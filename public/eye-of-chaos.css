@@ -94,3 +94,6 @@
 .chaos-quota-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:12px 0}
 .chaos-quota-links a{display:flex;align-items:center;min-height:44px;padding:10px 13px;border:1px solid #627d86;border-radius:10px;background:#111c27;color:#baf7ed;text-decoration:none;font-weight:700;overflow-wrap:anywhere}
 .chaos-quota-links a:hover,.chaos-quota-links a:focus-visible{border-color:#e8a4cf;background:#253044;outline-offset:3px}
+
+/* Match the compact Osiris workspace navigation; avoid a tall mobile button wall. */
+.chaos-console .chaos-stats{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}.chaos-console .chaos-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding-bottom:.4rem}.chaos-console .chaos-tabs button{width:auto;flex:0 0 auto;white-space:nowrap;min-height:44px;padding:.65rem .85rem}.chaos-console #knowledge-roster-filter{margin:.7rem 0;width:100%;max-width:460px}.chaos-console #knowledge-roster{max-height:520px;overflow:auto;overscroll-behavior:contain}.chaos-console .chaos-grid>*{min-width:0}@media(max-width:520px){.chaos-console .chaos-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

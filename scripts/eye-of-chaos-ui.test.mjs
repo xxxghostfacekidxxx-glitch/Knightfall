@@ -86,3 +86,5 @@ test("Quota Guardian provides GOD-only official Cloudflare analytics access with
  assert.match(js,/provider_usage_note/);
  assert.doesNotMatch(html,/api[_-]?token/i);
 });
+
+test("operations console defers mission, draft and history fetches until their workspace opens",()=>{assert.doesNotMatch(js,/Promise\.allSettled\(\[loadMissions\(\),loadDrafts\(\),loadEvents\(\)\]\)/);assert.match(js,/if\(name==="missions"\)\{void loadSources\(\);loadMissions\(\);\}/);assert.match(js,/pending_drafts/);assert.match(html,/id="knowledge-roster-filter"/);});

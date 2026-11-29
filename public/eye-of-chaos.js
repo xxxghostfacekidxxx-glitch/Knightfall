@@ -3,7 +3,7 @@
 const API="https://api.ash-fall.com/api/god/chaos";
 const $=id=>document.getElementById(id);
 const state={fleet:null,sources:[],missions:[],drafts:[],events:[],ready:false,paused:false,canGod:false,canApprove:false,section:"overview"};
-const root=$("chaos-workspace"),notice=$("chaos-status");
+const root=$("chaos-workspace"),notice=$("chaos-status");const rendered=new Set();let sourcesLoaded=false;
 const node=(tag,cls,text)=>{
  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);
  return el;
@@ -57,8 +57,8 @@ async function loadKnowledge(){
  const status=$("knowledge-status"),totals=$("knowledge-totals"),candidates=$("knowledge-candidates"),runs=$("knowledge-runs");
  status.textContent="Reading archive evidence…";
  try{const d=await api("/knowledge");totals.replaceChildren();candidates.replaceChildren();runs.replaceChildren();
- const roster=$("knowledge-roster"),tools=$("knowledge-tools");roster.replaceChildren();tools.replaceChildren();for(const r of d.divisions||[]){const card=node("article","chaos-agent");card.append(node("h3","",r.name),node("p","",r.divisionName),node("p","",r.topics.join(" · ")));roster.append(card);}for(const t of d.tools||[]){const card=node("article","chaos-mission");card.append(node("h3","",t.title),node("p","",t.source+" · declared license: "+t.declared_license+" · "+t.review_status),node("p","",t.source_url));if(state.canApprove&&t.review_status==="pending"){for(const decision of ["approved","rejected"]){const b=node("button","",decision==="approved"?"Approve for evaluation":"Reject");b.type="button";b.addEventListener("click",async()=>{if(!confirm("Record tool review? This never installs or executes software."))return;b.disabled=true;try{await api("/knowledge/tools/review","POST",{tool_id:t.tool_id,decision});await loadKnowledge();}catch(e){status.textContent=e.message;b.disabled=false;}});card.append(b);}}tools.append(card);}if(!(d.tools||[]).length)tools.append(node("p","chaos-empty","No tool discoveries yet."));
- status.textContent=(d.active?"Collection enabled":"Collection paused")+" · "+d.roster+" Endless Chaos specialists · "+d.cron+" UTC · "+d.training;
+ const roster=$("knowledge-roster"),tools=$("knowledge-tools");roster.replaceChildren();tools.replaceChildren();for(const r of d.divisions||[]){const card=node("article","chaos-agent");card.dataset.search=[r.key,r.name,r.divisionName,...r.topics].join(" ").toLowerCase();card.append(node("h3","",r.name),node("p","",r.divisionName),node("p","",r.topics.join(" · ")));roster.append(card);}for(const t of d.tools||[]){const card=node("article","chaos-mission");card.append(node("h3","",t.title),node("p","",t.source+" · declared license: "+t.declared_license+" · "+t.review_status),node("p","",t.source_url));if(state.canApprove&&t.review_status==="pending"){for(const decision of ["approved","rejected"]){const b=node("button","",decision==="approved"?"Approve for evaluation":"Reject");b.type="button";b.addEventListener("click",async()=>{if(!confirm("Record tool review? This never installs or executes software."))return;b.disabled=true;try{await api("/knowledge/tools/review","POST",{tool_id:t.tool_id,decision});await loadKnowledge();}catch(e){status.textContent=e.message;b.disabled=false;}});card.append(b);}}tools.append(card);}if(!(d.tools||[]).length)tools.append(node("p","chaos-empty","No tool discoveries yet."));
+ filterKnowledgeRoster();status.textContent=(d.active?"Collection enabled":"Collection paused")+" · "+d.roster+" Endless Chaos specialists · "+d.cron+" UTC · "+d.training;
  const health=d.health||{},outcomes=health.outcomes||[],complete=outcomes.find(x=>x.status==="complete"),failed=outcomes.find(x=>x.status==="failed"),total=outcomes.reduce((n,x)=>n+Number(x.count||0),0);
  const metrics=[["Completed research (24h)",complete?.count??0],["Failed research (24h)",failed?.count??0],["Completion rate (24h)",total?Math.round(Number(complete?.count||0)*100/total)+"%":"No runs"],["Successful specialists (24h)",complete?.agents??0],["Verified coding specialists",health.verifiedSpecialists],["Verified coding practice records",health.verifiedPractice],["Verified peer exchanges",health.peerExchanges],["Distinct coding teachers",health.distinctTeachers],["Reviewed peer lessons",d.lessons],["Assignments/hour (capacity)",d.assignmentsPerHour],["Full fleet rotation (minutes)",d.rotationMinutes],["Peer lessons/assignment (maximum)",d.peerLessonsPerAssignment]];
  for(const key of ["pending","approved","rejected"]){metrics.push(["Knowledge "+key,d.totals.find(x=>x.review_status===key)?.count??0],["Software "+key,(d.toolTotals||[]).find(x=>x.review_status===key)?.count??0]);}
@@ -69,19 +69,24 @@ async function loadKnowledge(){
  if(!d.latest.length)runs.append(node("p","chaos-empty","No recorded runs. Scheduler execution not yet verified."));
  }catch(e){status.textContent=e.message;}
 }
+function filterKnowledgeRoster(){const q=$("knowledge-roster-filter").value.trim().toLowerCase();for(const card of $("knowledge-roster").children)card.hidden=!!q&&!card.dataset.search.includes(q);}
+$("knowledge-roster-filter").addEventListener("input",filterKnowledgeRoster);
 $("knowledge-refresh")?.addEventListener("click",loadKnowledge);
 $("knowledge-run")?.addEventListener("click",async()=>{if(!state.canGod)return;const b=$("knowledge-run");b.disabled=true;try{await api("/knowledge/run","POST",{});await loadKnowledge();}catch(e){$("knowledge-status").textContent=e.message;}finally{b.disabled=false;}});
 $("knowledge-export")?.addEventListener("click",async()=>{if(!state.canGod)return;try{const data=await api("/knowledge/export"),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=node("a");a.href=url;a.download="miss-chaos-reviewed-cc0.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("knowledge-status").textContent=e.message;}});
 
 function openSection(name){
- if(name==="knowledge")void loadKnowledge();
  if(name==="quota"&&!state.canGod)return;
  const section=document.querySelector('.chaos-panel[data-panel="'+name+'"]');
  if(!section)return;
  for(const el of document.querySelectorAll(".chaos-panel"))el.hidden=el!==section;
  for(const b of document.querySelectorAll(".chaos-tabs button")){if(b.dataset.section===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
  state.section=name;
- if(name==="missions")loadMissions();
+ if(name==="knowledge")void loadKnowledge();
+ if(name==="fleet"&&!rendered.has(name)){renderCards($("chaos-registry"),state.fleet.agents,"Chaos");rendered.add(name);}
+ if(name==="qa"&&!rendered.has(name)){renderCards($("chaos-qa-registry"),state.fleet.arcade,"QA");rendered.add(name);}
+ if(name==="forums"&&!rendered.has(name)){renderCards($("chaos-forum-registry"),state.fleet.forums,"Forum");rendered.add(name);}
+ if(name==="missions"){void loadSources();loadMissions();}
  if(name==="approvals")loadDrafts();
  if(name==="history")loadEvents();
  if(name==="qa")loadQA();
@@ -111,6 +116,7 @@ function renderCards(target,items,label){
 }
 function refreshAssignee(){fillSelect($("chaos-assignee"),names[$("chaos-division").value]?.()||[]);}
 function refreshDraftAssignee(){fillSelect($("chaos-draft-agent"),names[$("chaos-draft-division").value]?.()||[]);}
+async function loadSources(){if(sourcesLoaded)return;sourcesLoaded=true;try{state.sources=(await api("/sources")).sources||[];refreshSource();}catch{sourcesLoaded=false;}}
 function refreshSource(){
  const target=$("chaos-source");target.replaceChildren(new Option("No automated source",""));
  for(const source of state.sources)target.append(new Option(source.label+" · "+source.category,source.key));
@@ -347,15 +353,13 @@ $("chaos-quota-refresh")?.addEventListener("click",loadQuotaGuardian);
   $("chaos-agent-count").textContent=String(data.agents.length);
   $("chaos-qa-count").textContent=String(data.arcade.length);
   $("chaos-forum-count").textContent=data.forums_loaded?String(data.forums.length):"—";
-  renderCards($("chaos-registry"),data.agents,"Chaos");
-  renderCards($("chaos-qa-registry"),data.arcade,"QA");
-  renderCards($("chaos-forum-registry"),data.forums,"Forum");
+  $("chaos-pending-count").textContent=Number.isInteger(data.pending_drafts)?String(data.pending_drafts):"—";
+  $("chaos-research-count").textContent=String(data.research_roster??100);
   $("chaos-qa-link").href=data.qa_workflow;
   root.hidden=false;refreshAssignee();refreshDraftAssignee();refreshMaster();
-  try{state.sources=(await api("/sources")).sources||[];refreshSource()}catch{}
   if(!state.ready){lockForms();message("Staff authorized. Fleet registry online; controls require D1 migrations 0142 and 0143.");return}
   message(state.paused?"Staff authorized. Osiris execution lock is active.":(state.canGod?"Osiris controls online. Publishing is locked.":(state.canApprove?"Isis approvals available. Osiris master controls remain locked.":"Admin command deck online. Royal draft approval and master controls are restricted.")));
-  await Promise.allSettled([loadMissions(),loadDrafts(),loadEvents()]);
+  const initial=location.hash.slice(1);if(document.querySelector('.chaos-panel[data-panel="'+(initial.match(/^[a-z-]+$/)?initial:"overview")+'"]'))openSection(initial||"overview");
  }catch(error){
   $("chaos-denied").hidden=false;message(error.message);
  }

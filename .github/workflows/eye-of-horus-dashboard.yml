@@ -1,0 +1,25 @@
+name: Eye of Horus dashboard
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/eye-of-horus*'
+      - 'backend/src/eye-native-workbench.mjs'
+      - 'backend/src/eye-tool-review.mjs'
+      - 'scripts/eye-of-horus-browser.mjs'
+      - '.github/workflows/eye-of-horus-dashboard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/eye-of-horus-browser.mjs
