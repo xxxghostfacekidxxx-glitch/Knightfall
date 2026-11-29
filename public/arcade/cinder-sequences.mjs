@@ -17,7 +17,7 @@ export function validSequence(cards){
 export function newGame(players=2,rng=Math.random){
  if(!Number.isInteger(players)||players<2||players>4)throw Error("Choose two to four players.");
  const deck=shuffleDeck(createDeck(),rng);
- return {deck,hands:Array.from({length:players},()=>deck.splice(0,5)),discard:[],scores:Array(players).fill(0),turn:0,phase:"draw",winner:null};
+ return {deck,hands:Array.from({length:players},()=>deck.splice(0,5)),discard:[],scores:Array(players).fill(0),turn:0,round:1,phase:"draw",winner:null};
 }
 export function move(state,seat,action,rng=Math.random){
  if(state.winner!==null||seat!==state.turn||!action)return false;
@@ -55,7 +55,7 @@ export function move(state,seat,action,rng=Math.random){
   const index=hand.findIndex(c=>c.id===action.id);
   if(index<0&&hand.length)return false;
   if(index>=0)state.discard.push(hand.splice(index,1)[0]);
-  state.turn=(seat+1)%state.hands.length;state.phase="draw";return true;
+  state.turn=(seat+1)%state.hands.length;if(state.turn===0)state.round=(state.round||1)+1;state.phase="draw";return true;
  }
  return false;
 }
@@ -69,4 +69,15 @@ export function chooseBotMove(state){
   }
  }
  return {type:"discard",id:hand[0]?.id};
+}
+
+// Keep asynchronous local bot turns attached to their original table. A restart
+// invalidates old timers before they can mutate a new game or access null state.
+export async function runBotTurns(table,{current,wait,render=()=>{}}){
+ for(let count=0;count<30&&current()&&table.winner===null&&table.turn!==0;count++){
+  await wait();if(!current())return false;
+  if(!move(table,table.turn,chooseBotMove(table))){table.phase="finished";table.winner=table.scores.indexOf(Math.max(...table.scores));break;}
+  render();
+ }
+ return current();
 }

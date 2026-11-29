@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createDeck,newGame,validSequence,move,chooseBotMove} from "../public/arcade/cinder-sequences.mjs";
+import {createDeck,newGame,validSequence,move,chooseBotMove,runBotTurns} from "../public/arcade/cinder-sequences.mjs";
 test("unique deck and legal sequences",()=>{
  const deck=createDeck();assert.equal(deck.length,36);assert.equal(new Set(deck.map(c=>c.id)).size,36);
  assert.equal(validSequence(deck.slice(0,3)),true);
@@ -31,4 +31,13 @@ test("an exhausted table ends cleanly with the current score leader",()=>{
  assert.equal(move(s,0,{type:"draw",from:"deck"}),true);
  assert.equal(s.phase,"finished");
  assert.equal(s.winner,0);
+});
+
+test("restarting during a bot timer never mutates the replacement table",async()=>{
+ const table=newGame(2,()=>.5);table.turn=1;let active=table,release,paints=0;
+ const old=JSON.stringify(table),pending=runBotTurns(table,{current:()=>active===table,wait:()=>new Promise(r=>{release=r}),render:()=>paints++});
+ active=newGame(2,()=>.5);const replacement=JSON.stringify(active);release();assert.equal(await pending,false);assert.equal(JSON.stringify(table),old);assert.equal(JSON.stringify(active),replacement);assert.equal(paints,0);
+});
+test("a full rotation increments the round and a bot returns control",async()=>{
+ const table=newGame(2,()=>.5);assert.equal(table.round,1);assert.ok(move(table,0,{type:"draw",from:"deck"}));assert.ok(move(table,0,{type:"discard",id:table.hands[0][0].id}));await runBotTurns(table,{current:()=>true,wait:async()=>{}});assert.equal(table.turn,0);assert.equal(table.round,2);
 });

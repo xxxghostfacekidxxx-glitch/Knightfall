@@ -33,6 +33,7 @@
     },
     {
       "id": "cinder-sequence",
+      "score_mode": "local-table",
       "name": "Cinder Sequences",
       "genre": "Card",
       "sprites": [],

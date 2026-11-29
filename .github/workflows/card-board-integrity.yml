@@ -10,6 +10,9 @@ on:
       - 'public/arcade-spades.html'
       - 'scripts/card-room-runtime.test.mjs'
       - 'scripts/cinder-eights-runtime.test.mjs'
+      - 'scripts/cinder-sequences.test.mjs'
+      - 'public/arcade/cinder-sequence.html'
+      - 'public/arcade/cinder-sequences.mjs'
       - 'scripts/cinder-reversi-runtime.test.mjs'
       - 'scripts/chaos-cards-integration.test.mjs'
       - 'scripts/chaos-deck-variety.test.mjs'
@@ -43,6 +46,9 @@ on:
       - 'public/arcade-spades.html'
       - 'scripts/card-room-runtime.test.mjs'
       - 'scripts/cinder-eights-runtime.test.mjs'
+      - 'scripts/cinder-sequences.test.mjs'
+      - 'public/arcade/cinder-sequence.html'
+      - 'public/arcade/cinder-sequences.mjs'
       - 'scripts/cinder-reversi-runtime.test.mjs'
       - 'scripts/chaos-cards-integration.test.mjs'
       - 'scripts/chaos-deck-variety.test.mjs'
@@ -77,7 +83,7 @@ jobs:
         with:
           node-version: '22'
       - name: Exercise card-room and modern Cinder Eights rules and controls
-        run: node --test scripts/card-room-runtime.test.mjs scripts/cinder-eights-runtime.test.mjs scripts/cinder-reversi-runtime.test.mjs
+        run: node --test scripts/card-room-runtime.test.mjs scripts/cinder-eights-runtime.test.mjs scripts/cinder-reversi-runtime.test.mjs scripts/cinder-sequences.test.mjs
       - name: Exercise authenticated four-seat card rules and secrecy
         run: |
           node --test backend/src/chaos-card-matches.test.mjs scripts/chaos-cards-integration.test.mjs scripts/chaos-deck-variety.test.mjs scripts/cards-cabinet-ui.test.mjs scripts/deck-locker-integrity.test.mjs backend/src/arcade-deck-locker.test.mjs scripts/deck-locker-account-sync.test.mjs
