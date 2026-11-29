@@ -3,7 +3,7 @@
 const API="https://api.ash-fall.com",ROOT="/api/god/eye";
 const $=id=>document.getElementById(id);
 const status=$("eye-status"),results=$("eye-results");
-let current=null,next=0,hasMore=false,showingTrash=false;
+let current=null,next=0,hasMore=false,showingTrash=false,verifiedOwner=false,activeView="overview",toolData=null;const loaded=new Set();
 function element(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=String(value);return node}
 function message(text){status.textContent=text}
 async function request(path,opts={}){
@@ -40,7 +40,6 @@ async function loadProgress(){
 $("eye-progress-refresh").addEventListener("click",loadProgress);
 async function loadRoundtable(){
  const panel=$("eye-roundtable"),picker=$("eye-episode"),lines=$("eye-roundtable-lines"),notice=$("eye-roundtable-status");
- panel.hidden=false;
  try{const d=await request(ROOT+"/roundtable");if(d.kind!=="authored-fiction"||!Array.isArray(d.episodes))throw Error("Editorial unavailable");
  picker.replaceChildren();for(const ep of d.episodes){const option=element("option","",ep.title);option.value=ep.id;picker.append(option);}
  function render(){const ep=d.episodes.find(x=>x.id===picker.value);lines.replaceChildren();if(!ep)return;for(const [name,division,body] of ep.turns){const row=element("article","eye-whisper");row.dataset.speaker=name.toLowerCase();const mark=element("span","eye-whisper-mark",name.slice(0,1));mark.setAttribute("aria-hidden","true");const copy=element("div","eye-whisper-copy");copy.append(element("h3","",name),element("small","",division),element("p","",body));row.append(mark,copy);lines.append(row);}notice.textContent="Authored fictional conversation · "+ep.date;}
@@ -49,14 +48,16 @@ async function loadRoundtable(){
 }
 
 let alienReport=null;
-async function loadLearning(){const panel=$("eye-learning"),out=$("eye-learning-status"),rows=$("eye-learning-rows"),refresh=$("eye-learning-refresh");refresh.disabled=true;out.textContent="Reading recorded agent progress…";try{const d=await request(ROOT+"/tools/learning");if(d.kind!=="recorded-peer-evidence"||!Array.isArray(d.agents))throw Error("Learning evidence unavailable.");panel.hidden=false;rows.replaceChildren();for(const a of d.agents){const row=element("tr");const cell=element("td"),button=element("button","eye-subtle",a.name);button.type="button";button.addEventListener("click",async()=>{const detail=$("eye-learning-detail");detail.textContent="Loading curriculum…";try{const result=await request(ROOT+"/tools/learning/"+encodeURIComponent(a.key));detail.textContent=a.name+" · "+JSON.stringify({reviewedKnowledge:result.evidence,sharedReviewedKnowledge:result.sharedReviewed||[],softwareResearchReferences:result.softwareReferences||[],peerCurriculum:result.curriculum||null,latestPeerAssessment:result.peerAssessment||null,codingPractice:result.codingPractice||null,note:"Reference delivery only; pending tool metadata is not approved training data."},null,2);}catch(error){detail.textContent=error.message;}});cell.append(button);row.append(cell);for(const v of [a.division,a.completed,a.failed,a.discoveries,a.learned,a.teachers,time(a.lastLesson)||"Never"])row.append(element("td","",v));rows.append(row);}const trained=d.agents.filter(a=>a.learned>0).length;out.textContent=(d.enabled?"Collector enabled":"Collector disabled")+(d.masterPaused?" · Master pause active":"")+" · "+trained+"/"+d.agents.length+" agents have reviewed knowledge receipts. All registered agents can access shared reviewed references; individual receipts are historical delivery records, not proof of comprehension.";}catch(e){rows.replaceChildren();out.textContent=e.message;}finally{refresh.disabled=false;}}
+async function loadLearning(){const panel=$("eye-learning"),out=$("eye-learning-status"),rows=$("eye-learning-rows"),refresh=$("eye-learning-refresh");refresh.disabled=true;out.textContent="Reading recorded agent progress…";try{const d=await request(ROOT+"/tools/learning");if(d.kind!=="recorded-peer-evidence"||!Array.isArray(d.agents))throw Error("Learning evidence unavailable.");panel.hidden=false;rows.replaceChildren();for(const a of d.agents){const row=element("tr");row.dataset.search=[a.key,a.name,a.division].join(" ").toLowerCase();const cell=element("td"),button=element("button","eye-subtle",a.key+" · "+a.name);button.type="button";button.addEventListener("click",async()=>{const detail=$("eye-learning-detail");detail.textContent="Loading curriculum…";try{const result=await request(ROOT+"/tools/learning/"+encodeURIComponent(a.key));detail.textContent=a.name+" · "+JSON.stringify({reviewedKnowledge:result.evidence,sharedReviewedKnowledge:result.sharedReviewed||[],softwareResearchReferences:result.softwareReferences||[],peerCurriculum:result.curriculum||null,latestPeerAssessment:result.peerAssessment||null,codingPractice:result.codingPractice||null,note:"Reference delivery only; pending tool metadata is not approved training data."},null,2);}catch(error){detail.textContent=error.message;}});cell.append(button);row.append(cell);for(const v of [a.division,a.completed,a.failed,a.discoveries,a.learned,a.teachers,time(a.lastLesson)||"Never"])row.append(element("td","",v));rows.append(row);}applyLearningFilter();const trained=d.agents.filter(a=>a.learned>0).length;out.textContent=(d.enabled?"Collector enabled":"Collector disabled")+(d.masterPaused?" · Master pause active":"")+" · "+trained+"/"+d.agents.length+" agents have reviewed knowledge receipts. All registered agents can access shared reviewed references; individual receipts are historical delivery records, not proof of comprehension.";}catch(e){rows.replaceChildren();out.textContent=e.message;}finally{refresh.disabled=false;}}
+function applyLearningFilter(){const q=$("eye-learning-search").value.trim().toLowerCase();for(const row of $("eye-learning-rows").children)row.hidden=!!q&&!row.dataset.search.includes(q);}
+$("eye-learning-search").addEventListener("input",applyLearningFilter);
 $("eye-learning-refresh").addEventListener("click",loadLearning);
 $("eye-tutor-form").addEventListener("submit",async e=>{e.preventDefault();const button=$("eye-tutor-run"),out=$("eye-tutor-result");button.disabled=true;out.textContent="Searching the original curriculum…";try{const r=await request(ROOT+"/tools/original-tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:$("eye-tutor-input").value})});out.textContent=r.answer?JSON.stringify(r,null,2):"Insufficient curriculum evidence. No answer invented.";}catch(error){out.textContent=error.message;}finally{button.disabled=false;}});
 $("eye-local-model-form").addEventListener("submit",async e=>{e.preventDefault();const button=$("eye-local-model-run"),out=$("eye-local-model-result");button.disabled=true;out.textContent="Generating with original local weights…";try{const r=await request(ROOT+"/tools/local-model",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:$("eye-local-model-input").value,seed:Number($("eye-local-model-seed").value),model:$("eye-local-model-version").value})});out.textContent=JSON.stringify(r,null,2);}catch(error){out.textContent=error.message;}finally{button.disabled=false;}});
 $("eye-format-form").addEventListener("submit",async e=>{e.preventDefault();const button=$("eye-format-run"),out=$("eye-format-result");button.disabled=true;out.textContent="Running trained checkpoint…";try{const result=await request(ROOT+"/tools/format-classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:$("eye-format-input").value})});out.textContent=JSON.stringify(result,null,2);}catch(error){out.textContent=error.message;}finally{button.disabled=false;}});
-async function loadTools(){
+async function loadTools(prefetched=null){
  const panel=$("eye-tool-review"),list=$("eye-tools-list"),notice=$("eye-tools-status");
- try{const data=await request(ROOT+"/tools");panel.hidden=false;list.replaceChildren();notice.textContent=data.publication;$("eye-learning").hidden=false;void loadLearning();
+ try{const data=prefetched||await request(ROOT+"/tools");toolData=data;verifiedOwner=true;list.replaceChildren();notice.textContent=data.publication;
  const alien=data.tools.find(t=>t.id==="alien-eyes");$("eye-alien-panel").hidden=!alien||alien.decision==="scrapped";
  for(const tool of data.tools){
  const card=element("article","eye-result"),select=element("select",""),label=element("label","","Osiris availability"),save=element("button","eye-subtle","Save decision");
@@ -64,7 +65,7 @@ async function loadTools(){
  select.value=tool.decision;label.append(select);save.type="button";
  save.addEventListener("click",async()=>{const decision=select.value;if(decision===tool.decision)return;if(!confirm("Save "+decision+" review decision for "+tool.name+"? Access remains Osiris-only."))return;save.disabled=true;try{await request(ROOT+"/tools/"+encodeURIComponent(tool.id)+"/decision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision})});alienReport=null;$("eye-alien-report").textContent="";$("eye-alien-export").disabled=true;await loadTools();}catch(e){notice.textContent=e.message;save.disabled=false;}});
  card.append(element("h3","",tool.name),element("p","",tool.description),element("p","","Current decision: "+tool.decision+" · execution: "+tool.execution),label,save);if(tool.source){const source=element("a","","Upstream project");source.href=tool.source;source.rel="noopener noreferrer";source.target="_blank";const inspect=element("button","eye-subtle","Check upstream readiness"),out=element("pre","");inspect.type="button";inspect.disabled=tool.decision==="scrapped";inspect.addEventListener("click",async()=>{inspect.disabled=true;out.textContent="Checking upstream…";try{const result=await request(ROOT+"/tools/"+encodeURIComponent(tool.id)+"/inspect");out.textContent=JSON.stringify(result,null,2);}catch(e){out.textContent=e.message;}finally{inspect.disabled=false;}});card.append(element("p","",String(tool.license||"Unverified")+" · "+String(tool.division||"")),source,inspect,out);}list.append(card); }
- }catch(e){panel.hidden=true;notice.textContent=e.message;}
+ }catch(e){notice.textContent=e.message;}
 }
 $("eye-alien-form").addEventListener("submit",async e=>{e.preventDefault();const button=$("eye-alien-run"),status=$("eye-alien-status");if(button.disabled)return;button.disabled=true;alienReport=null;$("eye-alien-export").disabled=true;$("eye-alien-report").textContent="";status.textContent="Inspecting project, languages, license, release and manifest inventory…";try{const data=await request(ROOT+"/tools/alien-eyes/inspect?"+new URLSearchParams({repository:$("eye-alien-repo").value,detail:"full"}));alienReport=data.report;$("eye-alien-report").textContent=JSON.stringify(alienReport,null,2);$("eye-alien-export").disabled=false;status.textContent="Inspection complete.";}catch(error){status.textContent=error.message;}finally{button.disabled=false;}});
 $("eye-alien-catalog").addEventListener("click",async()=>{const button=$("eye-alien-catalog"),out=$("eye-alien-catalog-output");button.disabled=true;out.textContent="Reading scheduled reports…";try{const data=await request(ROOT+"/tools/alien-eyes/catalog");out.textContent=data.reports.length?JSON.stringify(data.reports,null,2):"No scheduled reports recorded yet.";}catch(e){out.textContent=e.message;}finally{button.disabled=false;}});
@@ -128,21 +129,28 @@ $("eye-next").addEventListener("click",()=>{
  }
 });
 $("eye-trash").addEventListener("click",trash);
-(async()=>{
- try{
-   const data=await request(ROOT+"/status");
-   if(!data.god)throw Error("GOD access required.");
-   const picker=$("eye-category");
-   for(const item of data.datasets||[]){
-     const option=document.createElement("option");option.value=item.id;option.textContent=item.label;picker.append(option);
-   }
-   $("eye-workspace").hidden=false;
-   message("GOD access confirmed.");
-   await loadRoundtable();
-   await loadTools();
-   if(location.hash!=="#eye-tool-review") await browse(false);
- }catch(e){$("eye-denied").hidden=false;message(e.message)}
-})();
+async function loadOverview(){const out=$("eye-overview-health"),grid=$("eye-overview-metrics"),b=$("eye-overview-refresh");b.disabled=true;out.textContent="Reading research health…";try{const d=await request(ROOT+"/roundtable/progress"),find=(rows,key,value)=>Number(rows.find(r=>r[key]===value)?.n||0),done=find(d.runs,"status","complete"),failed=find(d.runs,"status","failed");grid.replaceChildren();for(const [label,value] of [["Completed research",done],["Failed research",failed],["Lifetime completion",done+failed?Math.round(done*100/(done+failed))+"%":"No runs"],["Reviewed evidence",find(d.knowledge,"review_status","approved")],["Peer lessons",d.lessons],["Research status",d.enabled?"Enabled":"Paused"]]){const cell=element("div","eye-progress-stat");cell.append(element("strong","",value),element("small","",label));grid.append(cell);}out.textContent="Recorded research · "+time(d.as_of);}catch(e){out.textContent=e.message;}finally{b.disabled=false;}}
+$("eye-overview-refresh").addEventListener("click",loadOverview);
+async function loadModels(){const picker=$("eye-local-model-version");try{const catalog=await request(ROOT+"/tools/local-model"),prior=picker.value;picker.replaceChildren();for(const m of catalog.models||[]){const option=element("option","",m.title+" · "+m.parameters.toLocaleString()+" parameters · experimental");option.value=m.id;picker.append(option);}if([...picker.options].some(x=>x.value===prior))picker.value=prior;else if(catalog.recommendedCandidate)picker.value=catalog.recommendedCandidate;}catch(e){$("eye-local-model-result").textContent="Model catalog unavailable: "+e.message;}}
+const privateViews=new Set(["forge","models","art","fleet","upstream"]),viewTitles={forge:"Independent Forge",models:"AI laboratory",art:"Art studio",fleet:"Fist of Chaos",upstream:"Integration workbench"};
+async function openView(view,{hash=true}={}){
+ if(!["overview","court","records",...privateViews].includes(view)||privateViews.has(view)&&!verifiedOwner)view="overview";
+ if(activeView==="court"&&view!=="court"&&$("court-play").getAttribute("aria-pressed")==="true")$("court-play").click();
+ activeView=view;$("eye-overview").hidden=view!=="overview";$("eye-roundtable").hidden=view!=="court";$("eye-workspace").hidden=view!=="records";$("eye-tool-review").hidden=!privateViews.has(view);
+ for(const group of document.querySelectorAll("[data-eye-group]"))group.hidden=group.dataset.eyeGroup!==view;
+ for(const button of $("eye-command-nav").querySelectorAll("[data-eye-view]")){if(button.dataset.eyeView===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}
+ if(viewTitles[view])$("eye-tool-title").textContent=viewTitles[view];if(hash)history.replaceState(null,"","#"+view);
+ if(loaded.has(view))return;loaded.add(view);
+ if(view==="overview")await loadOverview();else if(view==="court")await loadRoundtable();else if(view==="upstream")await loadTools(toolData);else if(view==="fleet"){$("eye-learning").hidden=false;await loadLearning();}else if(view==="models")await loadModels();else if(view==="art")await refreshArtwork();else if(view==="forge")await refreshForgeFiles();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-eye-view]");if(b&&!$("eye-command-nav").hidden)void openView(b.dataset.eyeView);});
+(async()=>{try{const data=await request(ROOT+"/status");if(!data.god)throw Error("GOD access required.");const picker=$("eye-category");for(const item of data.datasets||[]){const option=element("option","",item.label);option.value=item.id;picker.append(option);}
+ try{toolData=await request(ROOT+"/tools");verifiedOwner=Array.isArray(toolData.tools);}catch(e){$("eye-tools-status").textContent=e.message;}
+ $("eye-command-nav").hidden=false;$("eye-command-links").hidden=!verifiedOwner;
+ for(const b of document.querySelectorAll("[data-eye-owner]"))b.hidden=!verifiedOwner;
+ message(verifiedOwner?"Osiris access confirmed.":"GOD access confirmed · owner tools unavailable.");
+ const aliases={"eye-tool-review":"upstream","eye-roundtable":"court","eye-workspace":"records"},target=location.hash.slice(1);await openView(aliases[target]||target||"overview",{hash:false});
+}catch(e){$("eye-denied").hidden=false;message(e.message);}})();
 async function verifiedForgeBytes(file){
  const r=await fetch(API+ROOT+"/tools/forge-download/"+encodeURIComponent(file.id),{credentials:"include",cache:"no-store"});
  if(!r.ok)throw Error("Download failed ("+r.status+").");
