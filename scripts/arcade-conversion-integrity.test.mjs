@@ -7,7 +7,8 @@ test("every cataloged original has a locally hosted entry point",()=>{
  const ids=new Set();
  for(const g of catalog.games){
   assert.ok(!ids.has(g.id),"duplicate cartridge: "+g.id);ids.add(g.id);
-  assert.ok(g.engine.startsWith("/arcade/hosted/"),g.id+" must be hosted locally");
+  const standalone=g.id==="cinder-sequence"&&g.engine==="/arcade/cinder-sequence.html";
+  assert.ok(standalone||/^\/arcade\/hosted\/[a-z0-9-]+\/index\.html$/.test(g.engine),g.id+" must be hosted locally");
   assert.ok(existsSync("public"+g.engine),g.id+" entry point missing");
   const directory=g.id==='cinder-slots'?readFileSync('public/casino/index.html','utf8'):shelf;
   assert.ok(directory.includes('href="'+g.engine+'"'),g.id+" is missing from its directory");

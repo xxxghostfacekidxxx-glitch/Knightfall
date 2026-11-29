@@ -28,7 +28,14 @@ export const SPECIES_TRIALS=Object.freeze({
  'butters':['memory','Butters’ Cozy Scarf Search','ferret'],
  'trouble':['catch','Trouble’s Raccoon Loot Dash','raccoon'],
  crush:['dodge','Crush’s Reef Run','turtle'],
- 'skunk-riot':['dodge','Skunk Riot’s Backstage Blitz','skunk']
+ 'skunk-riot':['dodge','Skunk Riot’s Backstage Blitz','skunk'],
+ havoc:['dodge','Havoc’s Midnight Escape','raccoon'],
+ rascal:['catch','Rascal’s Hidden Treasure','raccoon'],
+ foxfire:['runes','Foxfire’s Ember Cipher','fox'],
+ 'rosie-gills':['catch','Rosie Gills’ Bubble Garden','axolotl'],
+ mayhem:['memory','Mayhem’s Mischief Match','mascot'],
+ riot:['dodge','Riot’s Neon Breakout','mascot'],
+ boogie:['runes','Boogie’s Eclipse Encore','mouse-fox']
 });
 export const TRIAL_TYPES=Object.freeze(['catch','memory','runes','dodge']);
 export function challengeFor(species,level=1){

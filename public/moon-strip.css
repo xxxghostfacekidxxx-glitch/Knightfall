@@ -35,9 +35,7 @@ html body > .kf-header .kf-lunar-strip {
   .kf-lunar-disk { inline-size: 1.12rem; block-size: 1.12rem; font-size: .8rem; }
   .kf-lunar-label { max-width: 7rem; }
 }
-@media (max-width: 1080px) {
-  html body > .kf-header .kf-nav.open { max-height: calc(100dvh - 125px) !important; }
-}
+/* Drawer height is owned by theme.css and the measured --kf-drawer-room. */
 
 /* Pocket-sized phones have a real width budget. Keep installation and menu
  * reachable without pushing the lunar strip or the brand off-screen. */

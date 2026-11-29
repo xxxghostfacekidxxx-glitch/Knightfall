@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PET_AFFINITIES,SPECIES_AFFINITY,affinityFor,stagesFor,growthFor,GROWTH_FORM_NAMES} from '../backend/src/mascot-lineages.js';
 import {PET_MARKET} from '../backend/src/mascot-collectibles.js';
-test('all 32 sanctuary species have exactly one affinity and three named forms',()=>{
+test('every sanctuary species has exactly one affinity and three named forms',()=>{
  const ids=Object.keys(PET_MARKET);
- assert.equal(ids.length,32);
+ assert.ok(ids.length>=33&&ids.includes('boogie'));
+ assert.deepEqual(Object.keys(GROWTH_FORM_NAMES).sort(),[...ids].sort());
  assert.deepEqual(Object.keys(SPECIES_AFFINITY).sort(),ids.sort());
  for(const id of ids){
   assert.ok(PET_AFFINITIES[affinityFor(id).id]);

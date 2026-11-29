@@ -383,7 +383,7 @@
   if (!document.querySelector('link[data-moon-strip]')) {
     const sheet = document.createElement('link');
     sheet.rel = 'stylesheet';
-    sheet.href = '/moon-strip.css';
+    sheet.href = '/moon-strip.css?v=20261129-drawer1';
     sheet.dataset.moonStrip = 'true';
     document.head.append(sheet);
   }

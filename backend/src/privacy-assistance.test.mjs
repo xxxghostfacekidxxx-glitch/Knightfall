@@ -81,7 +81,7 @@ test("staff cannot close an assistance ticket without an auditable note", async 
   const key = PRIVACY_HELP_PREFIX + id;
   f.values.set(key, { request_id: id, email: "person@example.com", status: "awaiting_verification", created_at: new Date().toISOString(), operator_note: "" });
   const response = await handlePrivacyAssistance(new Request(origin + "/api/admin/privacy-assistance/" + id, {
-    method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "closed" })
+    method: "PATCH", headers: { Origin: origin, "content-type": "application/json" }, body: JSON.stringify({ status: "closed" })
   }), f.env, new URL(origin + "/api/admin/privacy-assistance/" + id), f.deps);
   assert.equal(response.status, 400);
   assert.equal(f.values.get(key).status, "awaiting_verification");
@@ -94,10 +94,18 @@ test("staff status edits preserve the original expiry and never claim deletion",
   const createdAt = new Date(Date.now() - 60_000).toISOString();
   f.values.set(key, { request_id: id, email: "person@example.com", status: "pending", created_at: createdAt, operator_note: "Identity check started" });
   const response = await handlePrivacyAssistance(new Request(origin + "/api/admin/privacy-assistance/" + id, {
-    method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ status: "closed", operator_note: "Contacted account recovery; no erasure performed." })
+    method: "PATCH", headers: { Origin: origin, "content-type": "application/json" }, body: JSON.stringify({ status: "closed", operator_note: "Contacted account recovery; no erasure performed." })
   }), f.env, new URL(origin + "/api/admin/privacy-assistance/" + id), f.deps);
   assert.equal(response.status, 200);
   assert.equal(f.values.get(key).status, "closed");
   assert.equal(f.writes.at(-1).options.expiration, Math.ceil((Date.parse(createdAt) + 90 * 24 * 60 * 60 * 1000) / 1000));
   assert.match(f.values.get(key).operator_note, /no erasure performed/);
+});
+
+test("staff cannot mutate tickets from an untrusted or missing Origin",async()=>{
+ const f=fixture({role:"god"}),id="0123456789abcdef0123456789abcdef",url=new URL(origin+"/api/admin/privacy-assistance/"+id);
+ for(const value of [null,"https://evil.example"]){const headers={"content-type":"application/json"};if(value)headers.Origin=value;
+ const result=await handlePrivacyAssistance(new Request(url,{method:"PATCH",headers,body:JSON.stringify({status:"closed",operator_note:"test"})}),f.env,url,f.deps);
+ assert.equal(result.status,403);}
+ assert.equal(f.writes.length,0);
 });

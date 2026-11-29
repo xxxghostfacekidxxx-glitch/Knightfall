@@ -33,7 +33,8 @@ const worldNames={
  craggle:'Craggle’s Moonwall Watch',prismare:'Prismare’s Lantern Drift',
  butters:'Butters’ Quiet-Corner Quest',trouble:'Trouble’s Midnight Treasure Hunt',
  crush:'Crush’s Dawn Patrol',
- 'skunk-riot':'Skunk Riot’s Midnight Mosh Pit'
+ 'skunk-riot':'Skunk Riot’s Midnight Mosh Pit',
+ boogie:'Boogie’s Midnight Encore'
 };
 export const QUEST_TITLES=Object.freeze(worldNames);
 export const todayUTC=(at=new Date())=>at.toISOString().slice(0,10);

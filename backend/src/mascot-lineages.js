@@ -50,7 +50,8 @@ const forms={
  glittergob:['Gem Hoarder','Crowned Glittergob'],craggle:['Stone Sentry','Moonspire Guardian'],
  prismare:['Prism Drifter','Tidal Kaleidoscope'],butters:['Cozy Scout','Hearthkeeper'],
  trouble:['Bottlecap Bandit','Midnight Trickster'],crush:['Reef Rider','Tidebreaker Crush'],
- 'skunk-riot':['Backstage Rebel','Riot Headliner']
+ 'skunk-riot':['Backstage Rebel','Riot Headliner'],
+ boogie:['Static Heart','Boogie: Eclipse Encore']
 };
 export const GROWTH_FORM_NAMES=Object.freeze(forms);
 export function affinityFor(id){

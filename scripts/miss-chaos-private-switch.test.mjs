@@ -69,7 +69,7 @@ test("full private chat requests use backend-authorized roles and account-bound 
 // Exercise the actual floating chat transport, not just a source-string match.
 test("floating stream handles fragmented CRLF and refuses incomplete replies", async () => {
   const src=read("public/miss-chaos-presence.js");
-  const start=src.indexOf("  async function streamReply("),end=src.indexOf("  let accountPending=null;",start);
+  const start=src.indexOf("  async function streamReply("),end=src.indexOf("  let accountPending=",start);
   assert.ok(start>=0&&end>start);
   const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
   const invoke=new AsyncFunction("fetch","request","API","TextDecoder","payload","onDelta",src.slice(start,end)+"\nreturn streamReply(payload,onDelta);");

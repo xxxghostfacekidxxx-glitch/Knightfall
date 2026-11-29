@@ -94,11 +94,13 @@ jobs:
           const tabletop=catalog.games.filter(g=>['Card','Board'].includes(g.genre));
           if(!tabletop.length)throw Error('No tabletop games registered');
           for(const game of tabletop){
-            if(!game.route.startsWith('/'))throw Error('External route in local tabletop shelf: '+game.id);
-            const file='public'+game.route;
+            const url=new URL(game.route,'https://local.invalid');
+            if(url.origin!=='https://local.invalid'||!game.route.startsWith('/')||game.route.startsWith('//'))throw Error('External route in local tabletop shelf: '+game.id);
+            const file='public'+url.pathname;
             if(!fs.existsSync(file))throw Error('Missing game: '+game.id+' '+file);
             const html=fs.readFileSync(file,'utf8');
             if(!html.trim())throw Error('Empty game: '+game.id);
+            if(url.hash&&!html.includes('id="'+decodeURIComponent(url.hash.slice(1))+'"')&&!html.includes("id='"+decodeURIComponent(url.hash.slice(1))+"'"))throw Error('Missing game anchor: '+game.id+' '+url.hash);
           }
           if(!fs.existsSync('public/chaos-cartridge.html'))throw Error('Missing category page');
           console.log('Validated '+tabletop.length+' tabletop launch routes');
