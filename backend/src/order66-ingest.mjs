@@ -1,10 +1,13 @@
 import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE} from "./chaos-knowledge-fleet.mjs";
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
 const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|response_limit|invalid_source|request_or_storage_error)$/;
+// Recover missed runner slots without unbounded replay or accepting arbitrary assignments.
+export const RESEARCH_REPLAY_SLOTS=20, RESEARCH_BACKLOG_PER_RUN=2;
+export function validResearchSlot(hour,now){const current=Math.floor(now/RESEARCH_SLOT_MS);return Number.isSafeInteger(hour)&&hour>=0&&hour<=current&&hour>=current-RESEARCH_REPLAY_SLOTS+1;}
 function failureValue(x){if(x==null)return null;if(typeof x!=="string"||!failure.test(x))throw Error("Invalid diagnostic");return x;}
 export function normalizeResearchUpload(payload,now=Date.now()){
  if(!payload||!Number.isSafeInteger(payload.runId)||payload.runId<1||!/^\d{1,12}$/.test(String(payload.hour))||!Number.isSafeInteger(payload.hour)||! /^[a-f0-9]{40}$/.test(payload.sha||""))throw Error("Invalid provenance");
- const current=Math.floor(now/RESEARCH_SLOT_MS);if(payload.hour!==current&&!(payload.hour===current-1&&now-current*RESEARCH_SLOT_MS<60000))throw Error("Stale slot");
+ if(!validResearchSlot(payload.hour,now))throw Error("Stale slot");
  const expected=assignments(payload.hour*RESEARCH_SLOT_MS);if(!Array.isArray(payload.results)||payload.results.length!==expected.length)throw Error("Invalid assignments");
  const results=new Map();for(const a of expected){const x=payload.results.find(x=>x?.key===a.key);if(!x||!Array.isArray(x.records)||x.records.length>3||!(x.source===a.source||(a.source==="wikidata"&&x.source==="npm")))throw Error("Invalid source");
  if(x.query!==undefined&&x.query!==a.query)throw Error("Assignment query mismatch");
@@ -30,12 +33,16 @@ export async function ingestResearch({env,body,token,now=Date.now(),verify=verif
 // The runner checks the shared budget BEFORE making upstream requests. No writes or data disclosure.
 export async function researchPreflight({env,token,hour,runId,sha,now=Date.now(),verify=verifyGitHubAuditToken}){
  const current=Math.floor(now/RESEARCH_SLOT_MS);
- if(!Number.isSafeInteger(hour)||hour!==current||!Number.isSafeInteger(runId)||runId<1||! /^[a-f0-9]{40}$/.test(sha||""))return {status:400};
+ if(!validResearchSlot(hour,now)||!Number.isSafeInteger(runId)||runId<1||! /^[a-f0-9]{40}$/.test(sha||""))return {status:400};
  if(!await verify({token,runId,sha,now,purpose:"order66"}))return {status:401};
  const state=await env.DB.prepare("SELECT k.enabled,e.paused,EXISTS(SELECT 1 FROM site_settings WHERE key=?) AS accepted FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").bind("order66_ingest:"+hour).first();
  if(!state||Number(state.enabled)!==1||Number(state.paused)!==0)return {status:200,result:{collect:false,reason:"paused"}};
- if(Number(state.accepted)===1)return {status:200,result:{collect:false,reason:"already-accepted"}};
+ // The current slot is always offered first. Select at most two older failed,
+ // unclaimed slots, excluding in-flight Worker work and the expiry boundary.
+ const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) GROUP BY r.hour HAVING SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 AND SUM(CASE WHEN r.status='running' THEN 1 ELSE 0 END)=0 ORDER BY r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
+ if(Number(state.accepted)===1)return {status:200,result:{collect:false,reason:"already-accepted",backlog}};
  const rows=(await env.DB.prepare("SELECT status,count(*) AS n FROM chaos_knowledge_runs WHERE hour=? GROUP BY status").bind(hour).all()).results||[];
- if(rows.some(x=>x.status==="complete"&&Number(x.n)>=RESEARCH_BATCH_SIZE))return {status:200,result:{collect:false,reason:"worker-complete"}};
- return {status:200,result:{collect:true,reason:"slot-open"}};
+ if(rows.some(x=>x.status==="complete"&&Number(x.n)>=RESEARCH_BATCH_SIZE))return {status:200,result:{collect:false,reason:"worker-complete",backlog}};
+ if(rows.some(x=>x.status==="running"&&Number(x.n)>0))return {status:200,result:{collect:false,reason:"worker-running",backlog}};
+ return {status:200,result:{collect:true,reason:"slot-open",backlog}};
 }

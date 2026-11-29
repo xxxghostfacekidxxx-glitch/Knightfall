@@ -15,14 +15,18 @@ function validReceipt(row){
  return {...r,program:validateProgram(r.program),ownProgram:validateProgram(r.ownProgram)};}catch{return null;}
 }
 export async function codingKnowledge(env){
- const rows=(await env.DB.prepare("SELECT agent_key,teacher_key,slot,receipt_json FROM chaos_coding_practice WHERE course=? AND verified=1 ORDER BY agent_key LIMIT 100").bind(COURSE_VERSION).all()).results||[];
- const receipts=rows.map(validReceipt).filter(Boolean);
- const history=await env.DB.prepare("SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM chaos_coding_peer_history WHERE course=? GROUP BY learner_key,json_extract(receipt_json,'$.program') ORDER BY learner_key,first_slot LIMIT 9900").bind(COURSE_VERSION).all();
+ // Read independent evidence queries concurrently and select the first concrete
+ // receipt per learner/program, rather than an arbitrary GROUP BY row.
+ const [latest,history,counts]=await Promise.all([
+  env.DB.prepare("SELECT agent_key,teacher_key,slot,receipt_json FROM chaos_coding_practice WHERE course=? AND verified=1 ORDER BY agent_key LIMIT 100").bind(COURSE_VERSION).all(),
+  env.DB.prepare("SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key,json_extract(receipt_json,'$.program') ORDER BY first_slot,teacher_key) AS rank FROM chaos_coding_peer_history WHERE course=?) WHERE rank=1 ORDER BY learner_key,first_slot LIMIT 1000").bind(COURSE_VERSION).all(),
+  env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first()
+ ]);
+ const receipts=(latest.results||[]).map(validReceipt).filter(Boolean);
  const past=(history.results||[]).map(validReceipt).filter(Boolean),distinct=new Map();
  for(const r of [...receipts,...past]){const key=r.learner+"|"+r.program.join("|");distinct.set(key,r.program);}
  // Cap the learned model to 1000 distinct contributions; no repeat-slot weighting.
  const samples=[...receipts.map(r=>r.ownProgram),...distinct.values()].slice(0,1000),prior=learnPrograms(samples,emptyPrior());
- const counts=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first();
  return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,prior,externalInference:false};
 }
 export async function readCodingPractice(env,key){

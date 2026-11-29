@@ -35,8 +35,11 @@ test('Every registered mascot has valid artwork and its supported local animatio
  // These six additions currently ship one idle pose; all other characters retain four.
  const idleOnly=new Set(['lydibug','sootsnoot','rumblefluff','glittergob','craggle','prismare']);
  for(const item of mascots.characters){
-  assert.deepEqual(Object.keys(item.variants||{}).sort(),idleOnly.has(item.id)?['idle']:['blink','bounce','idle','mischief'],item.id);
-  for(const path of [item.svg,...Object.values(item.variants)]){
+  // Explicit still-only gallery additions are not animated adoption pets.
+  const stillOnly=new Set(['havoc','rascal','foxfire','rosie-gills','mayhem','riot']);
+  assert.deepEqual(Object.keys(item.variants||{}).sort(),stillOnly.has(item.id)?[]:idleOnly.has(item.id)?['idle']:['blink','bounce','idle','mischief'],item.id);
+  if(stillOnly.has(item.id)){assert.match(item.portrait,/^\/assets\/devil-tools\/neon-nuisances\/portraits\/[a-z0-9-]+\.svg$/);assert.ok(existsSync(resolve(root,'public'+item.portrait)));}
+  for(const path of [item.svg,...Object.values(item.variants||{})]){
    assert.match(path,/^\/assets\/devil-tools\/neon-nuisances\/[a-z0-9-]+\.svg$/);
    const file='public'+path;assert.ok(existsSync(resolve(root,file)),file);
   }
