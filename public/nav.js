@@ -617,8 +617,25 @@
       }
     }).catch(() => {});
 
-  (cloudAccountAvailable ? fetch("https://api.ash-fall.com/api/auth/me", {credentials:"include",cache:"no-store"}) : Promise.resolve(null))
-    .then(r => r?.ok ? r.json() : null)
+  // An intermittent API failure or a newly issued KV session must not strand
+  // the header in guest mode. Retry only the read-only identity request.
+  async function loadNavigationIdentity() {
+    if (!cloudAccountAvailable) return null;
+    const delays=[0,600,1800];
+    for (const delay of delays) {
+      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+      try {
+        const response=await fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"});
+        if(response.status===401||response.status===403)return null;
+        if(!response.ok)continue;
+        const data=await response.json();
+        if(data?.user?.status==="active"&&data.user.staff_access&&typeof data.user.staff_access.can_admin==="boolean")return data;
+        if(data?.user===null)continue;
+      } catch {}
+    }
+    return null;
+  }
+  loadNavigationIdentity()
     .then(d => {
       const user = d?.user;
       accessUser=user||null;applyAccess();
