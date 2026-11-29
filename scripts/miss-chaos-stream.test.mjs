@@ -8,9 +8,15 @@ test("streaming uses authenticated chat endpoint and persists after completion",
  assert.match(api,/if\(body\.stream===true\)/);
  assert.match(api,/stream:true/);
  assert.match(api,/text\/event-stream/);
- assert.match(api,/send\("done",\{conversation_id:conversationId,mood\}\)/);
- const stream=api.slice(api.indexOf("if(body.stream===true)"),api.indexOf("    let reply=\"\";",api.indexOf("if(body.stream===true)")));
- assert.ok(stream.indexOf('await env.DB.batch(')>stream.indexOf('if(!reply.trim())'));
+ // Inspect the actual streaming inference block, not earlier independent or vision routes.
+ const start=api.indexOf("const inferenceStarted=Date.now();");
+ const end=api.indexOf('    let reply="";',start);
+ assert.ok(start>=0&&end>start,"streaming inference route exists");
+ const stream=api.slice(start,end);
+ assert.match(stream,/send\("done",\{conversation_id:conversationId,mood,inference:inference\.metadata\(\)\}\)/);
+ const validated=stream.indexOf('if(!reply.trim())'),persisted=stream.indexOf('await env.DB.batch('),done=stream.indexOf('send("done"');
+ assert.ok(validated>=0&&persisted>validated&&done>persisted,"nonempty output must be persisted before done");
+ assert.match(stream,/logChatLatency\(generatedAt,firstDeltaAt\)/);
 });
 test("client consumes deltas, requires done, and safely falls back when stream cannot start",()=>{
  assert.match(ui,/streamChaosReply\(/);
