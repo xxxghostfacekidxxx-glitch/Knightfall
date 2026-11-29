@@ -3,15 +3,17 @@
 body{background:#0d1013;color:#ece1d3;font:16px system-ui;margin:0}main{max-width:1050px;margin:auto;padding:2rem 1rem}h1{color:#c7a77c} .panel{background:#17171c;border:1px solid #827076;border-radius:16px;padding:1.2rem;margin:1rem 0}label{display:block;margin:1rem 0 .35rem}input,textarea,select{width:100%;box-sizing:border-box;background:#0d1013;border:1px solid #827076;border-radius:8px;padding:.7rem;color:white;font:inherit}textarea{min-height:125px}button{background:#b25b68;color:#fff3e4;border:0;border-radius:9px;padding:.7rem 1rem;font-weight:bold;cursor:pointer;margin:.5rem .5rem .5rem 0}button:disabled{opacity:.45;cursor:not-allowed}.notice{color:#c7a77c}.muted{color:#b9afa8}#app{display:none}</style></head>
 <body><header class="kf-header"></header><main><p><a href="/eye-of-chaos.html">← Eye of Chaos Command Center</a></p><h1>Madhouse Bot Profiles</h1><p class="muted">Existing service identities and explicit manual publishing by GOD or the verified accepted admin partner. Scheduled forum auto-posting is disabled.</p><p id="status" role="status">Checking authorization…</p><section id="app"><div class="panel"><label for="bot">Controlled account</label><select id="bot"></select><p id="disclosure" class="muted"></p><label for="display">Display name</label><input id="display" maxlength="80"><label for="bio">Profile biography</label><textarea id="bio"></textarea><label for="source">News source</label><input id="source" readonly><label for="frequency">Publishing cadence</label><select id="frequency" disabled><option value="manual">Manual approval only</option></select><input id="enabled" type="checkbox" disabled hidden><p class="notice">All bot publications require an explicit authorized staff action. Scheduled research leads go to Eye of Chaos for review, never directly to the forum.</p><button id="save">Save to server</button><button id="export">Export this bot's draft JSON</button><button id="reset">Reset draft</button></div><div class="panel"><h2>Publish as selected bot</h2><label for="post-title">New thread title</label><input id="post-title" maxlength="160"><label for="post-thread">Reply to thread ID (leave blank to create thread)</label><input id="post-thread" type="number" min="1"><label for="post-body">Message</label><textarea id="post-body" maxlength="10000"></textarea><button id="publish">Publish as bot</button><p id="publish-status" role="status"></p></div></section></main>
 <script src="/nav.js" defer></script><script type="module">
+const API='https://api.ash-fall.com';
 const status=document.getElementById('status'),app=document.getElementById('app');let bots=[],active=0;
 function render(){const b=bots[active];document.getElementById('display').value=b.display_name;document.getElementById('bio').value=b.bio.join('\n');document.getElementById('source').value=b.source_name+' — '+b.source_url;document.getElementById('disclosure').textContent='Account type: automated news curator';document.getElementById('frequency').value="manual";document.getElementById('enabled').checked=false}
 try{
-const auth=await fetch('/api/auth/me',{credentials:'include',headers:{accept:'application/json'},cache:'no-store'});
-if(!auth.ok)throw Error('Authentication required');
-const data=await auth.json();const user=data.user??data;
-if(!['god','admin'].includes(String(user.role??'').toLowerCase()))throw Error('Authorized staff account required');
-const response=await fetch('/api/god/bots',{credentials:'include',headers:{accept:'application/json'},cache:'no-store'});
-if(!response.ok)throw Error('Identity registry unavailable');
+const auth=await fetch(API+'/api/auth/me',{credentials:'include',headers:{accept:'application/json'},cache:'no-store'});
+if(!auth.ok)throw Error('Session verification failed (HTTP '+auth.status+').');
+const data=await auth.json();const user=data.user;
+if(!user)throw Error('Sign in to Knightfall to verify your account.');
+if(user.status!=='active'||!(user.staff_access?.can_eye_of_horus===true||(user.role==='admin'&&Number(user.is_isis)===1)))throw Error('GOD or accepted Isis administrator required');
+const response=await fetch(API+'/api/god/bots',{credentials:'include',headers:{accept:'application/json'},cache:'no-store'});
+if(!response.ok)throw Error('Identity registry unavailable (HTTP '+response.status+').');
 const registry=await response.json();bots=(registry.bots||[]).map(b=>({...b,username:b.bot_key,bio:String(b.bio||'').split('\\n')}));
 const select=document.getElementById('bot');bots.forEach((b,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=b.display_name;select.append(option)});
 select.addEventListener('change',()=>{active=Number(select.value);render()});
@@ -20,7 +22,7 @@ document.getElementById('save').addEventListener('click',async()=>{
  const button=document.getElementById('save');button.disabled=true;status.textContent='Saving profile…';
  try{
   const b=bots[active];const payload={display_name:document.getElementById('display').value.trim(),bio:document.getElementById('bio').value,cadence:'manual',posting_enabled:0};
-  const response=await fetch('/api/god/bots/'+encodeURIComponent(b.bot_key),{method:'PATCH',credentials:'include',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch(API+'/api/god/bots/'+encodeURIComponent(b.bot_key),{method:'PATCH',credentials:'include',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json();if(!response.ok)throw Error(result.error||'Save failed');
   b.display_name=payload.display_name;b.bio=payload.bio.split('\\n');b.cadence=payload.cadence;b.posting_enabled=payload.posting_enabled;
   document.getElementById('bot').options[active].textContent=b.display_name;
@@ -35,7 +37,7 @@ document.getElementById('publish').addEventListener('click',async()=>{
   const thread=document.getElementById('post-thread').value.trim();
   const payload={bot_key:bots[active].bot_key,body:document.getElementById('post-body').value,title:document.getElementById('post-title').value};
   if(thread)payload.thread_id=Number(thread);
-  const response=await fetch('/api/god/bot-publish',{method:'POST',credentials:'include',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(payload)});
+  const response=await fetch(API+'/api/god/bot-publish',{method:'POST',credentials:'include',headers:{'content-type':'application/json','accept':'application/json'},body:JSON.stringify(payload)});
   const result=await response.json();if(!response.ok)throw Error(result.error||'Publishing failed');
   out.textContent='Published successfully. Thread ID: '+(result.thread_id||result.id);
  }catch(e){out.textContent='Publishing failed: '+e.message}finally{button.disabled=false}
