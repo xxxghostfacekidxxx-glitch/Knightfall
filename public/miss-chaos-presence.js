@@ -182,7 +182,8 @@
       "Standard Miss Chaos · Your normal account assistant.");
     error.textContent="";
     showModeLabel();
-    if(conversationId){
+    // Do not fetch or render private chat history on every site page while the dock is closed.
+    if(conversationId&&!panel.hidden){
       const selected=assistantMode,id=conversationId;
       try{
         const data=await request("/api/chaos/conversations/"+encodeURIComponent(id)+"/messages");
@@ -227,6 +228,38 @@
   });
   function add(role,text){const follow=messages.scrollHeight-messages.scrollTop-messages.clientHeight<120;const el=document.createElement("div");el.className="mc-bubble "+role;el.textContent=text;messages.append(el);if(role==="assistant")fieldKit?.decorate(el,text);if(follow||role==="user")messages.scrollTop=messages.scrollHeight;return el;}
   async function request(path,options={}){const r=await fetch(API+path,{credentials:"include",cache:"no-store",...options,headers:{...(options.body==null||options.body instanceof FormData?{}:{"content-type":"application/json"}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok){const err=new Error(d.error||"Request failed ("+r.status+").");err.status=r.status;throw err;}return d;}
+  // Consume the same persisted-response event protocol as the full chat.
+  async function streamReply(payload,onDelta){
+    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({...payload,stream:true})});
+    if(!response.ok){
+      const data=await response.json().catch(()=>({}));
+      if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")
+        return request("/api/chaos/chat",{method:"POST",body:JSON.stringify(payload)});
+      const error=new Error(data.error||"Chat request failed ("+response.status+").");error.status=response.status;throw error;
+    }
+    if(!response.body)throw Error("Streaming unavailable in this browser.");
+    const reader=response.body.getReader(),decoder=new TextDecoder();let pending="",reply="",done=false;
+    function event(block){
+      const lines=block.split("\n"),type=(lines.find(line=>line.startsWith("event:"))||"").slice(6).trim();
+      const raw=lines.filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\n");
+      if(!raw)return;
+      let data;try{data=JSON.parse(raw)}catch{return;}
+      if(type==="delta"){reply+=typeof data.text==="string"?data.text:"";onDelta(reply);}
+      if(type==="error")throw Error(data.error||"Reply interrupted.");
+      if(type==="done")done=true;
+    }
+    try{
+      while(true){
+        const chunk=await reader.read();if(chunk.done)break;
+        pending=(pending+decoder.decode(chunk.value,{stream:true})).replaceAll("\r\n","\n");
+        let index;while((index=pending.indexOf("\n\n"))!==-1){event(pending.slice(0,index));pending=pending.slice(index+2);}
+      }
+      pending=(pending+decoder.decode()).replaceAll("\r\n","\n");
+      if(pending.trim())event(pending);
+      if(!done||!reply.trim())throw Error("Connection ended before a saved reply was confirmed. Check the conversation before retrying.");
+      return {reply};
+    }finally{reader.releaseLock();}
+  }
   let accountPending=null;
   function ensureAccount(refresh=false){
     if(accountPending)return accountPending;
@@ -310,8 +343,31 @@
   });
 
   $("#mc-form").addEventListener("submit",async e=>{e.preventDefault();const sendingPhoto=chatPhoto?.hasImage()===true;const message=input.value.trim()||(sendingPhoto?"Describe this image and explain what you can see.":"");if(!message||busy)return;error.textContent="";busy=true;send.disabled=true;modeSelect.disabled=true;privateToggle.disabled=true;chatPhoto?.setBusy(true);input.value="";try{sessionStorage.removeItem(draftKey());}catch(_){} input.style.height="auto";add("user",message+(sendingPhoto?"\n📷 Image attached (original not stored)":""));const typing=add("mc-typing","Miss Chaos is thinking…");typing.className="mc-typing";setExpression("thinking");
-    try{if(!(await ensureAccount())){typing.remove();return;}const id=await ensureConversation();const imageData=sendingPhoto?await chatPhoto.prepare():null;let result;try{result=await request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:id,message,mood:$("#mc-mood").value,companion:assistantMode==="standard"?undefined:assistantMode,image:imageData||undefined})});}catch(first){if(/conversation|not found|invalid/i.test(first.message)){conversationId="";sessionStorage.removeItem(key(userId,assistantMode));const fresh=await ensureConversation();result=await request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:fresh,message,mood:$("#mc-mood").value,companion:assistantMode==="standard"?undefined:assistantMode,image:imageData||undefined})});}else throw first;}typing.remove();chatPhoto?.clear();const reply=result.reply||"I got a response-shaped mystery. Try me again.";add("assistant",reply);setExpression(mood.value);speak(reply);}
-    catch(err){typing.remove();error.textContent=err.message||"I couldn't reach the backend. Try again in a moment.";input.value=message;try{sessionStorage.setItem(draftKey(),message);}catch(_){} }
+    let replyBubble=null,frame=0,latest="";
+    const paint=()=>{frame=0;const follow=messages.scrollHeight-messages.scrollTop-messages.clientHeight<120;
+      if(!replyBubble){typing.remove();replyBubble=document.createElement("div");replyBubble.className="mc-bubble assistant";messages.append(replyBubble);}
+      replyBubble.textContent=latest;if(follow)messages.scrollTop=messages.scrollHeight;
+    };
+    try{
+      if(!(await ensureAccount())){typing.remove();input.value=message;try{sessionStorage.setItem(draftKey(),message);}catch(_){}return;}
+      const id=await ensureConversation(),imageData=sendingPhoto?await chatPhoto.prepare():null;
+      const payload={conversation_id:id,message,mood:$("#mc-mood").value,companion:assistantMode==="standard"?undefined:assistantMode,image:imageData||undefined};
+      const onDelta=partial=>{latest=partial;if(!frame)frame=requestAnimationFrame(paint);};
+      let result;
+      try{result=await streamReply(payload,onDelta);}
+      catch(first){
+        // Only retry a confirmed missing conversation, before the server could save a message.
+        if(first.status!==404||first.message!=="Conversation not found.")throw first;
+        conversationId="";sessionStorage.removeItem(key(userId,assistantMode));
+        result=await streamReply({...payload,conversation_id:await ensureConversation()},onDelta);
+      }
+      if(frame){cancelAnimationFrame(frame);frame=0;}
+      typing.remove();chatPhoto?.clear();
+      const reply=result.reply||"The AI returned an empty reply.";
+      if(replyBubble){replyBubble.textContent=reply;fieldKit?.decorate(replyBubble,reply);}else add("assistant",reply);
+      setExpression(mood.value);speak(reply);
+    }
+    catch(err){if(frame){cancelAnimationFrame(frame);frame=0;}replyBubble?.remove();typing.remove();setExpression(mood.value);error.textContent=err.message||"I couldn't reach the backend. Check the conversation before retrying.";if(!input.value.trim()){input.value=message;try{sessionStorage.setItem(draftKey(),message);}catch(_){}} }
     finally{busy=false;send.disabled=false;modeSelect.disabled=availableModes.length<2;chatPhoto?.setBusy(false);showModeLabel();}
   });
   // Verify companion modes at startup; requiring an initial chat click hid

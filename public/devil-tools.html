@@ -280,7 +280,7 @@
   <section class="foundry-group" data-group="tools" aria-labelledby="foundry-media">
     <h2 id="foundry-media">Production &amp; testing tools</h2>
     <div class="foundry-grid">
-    <article class="foundry-card" data-search="open source arsenal research references elgg flarum immich projects free toolkit developer">
+    <article id="open-source-reference" class="foundry-card" data-search="open source arsenal research references elgg flarum immich projects free toolkit developer">
       <h3>Open-Source Research</h3>
       <p>Browse curated upstream projects, hosting notes and license reminders in the same Foundry.</p>
       <div class="actions"><a class="foundry-link-main" href="#foundry-art">Browse reference tools</a></div>
@@ -831,7 +831,6 @@ async function boot(){
     workshop.dataset.canPublish = String(administrator);
     workshop.classList.remove('hidden');workshop.hidden=false;
     document.getElementById('foundry-public-preview')?.setAttribute('hidden','');
-    document.getElementById('open-source-reference')?.setAttribute('hidden','');
     note('Signed in as @' + user.username + '.', true);
     for (const [category, panels] of Object.entries({
       art: ['knightfall-art-collection','gravewave-game-sprites','neon-nuisances','dt-vector-library'],

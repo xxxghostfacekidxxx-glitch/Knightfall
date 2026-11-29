@@ -31,6 +31,7 @@ for (const file of jsFiles) {
 const worker = await readFile(path.join(root, "backend/src/index.js"), "utf8");
 const workerApiSurface = worker + "\n" + await Promise.all([
   "mascot-pets.js",
+  "mascot-arena.js",
   "mascot-adventures.js",
   "mascot-passport.js",
   "mascot-furniture.js",
@@ -42,6 +43,7 @@ const workerApiSurface = worker + "\n" + await Promise.all([
   "profile-showcase.js",
   "home-activity-feed.js",
   "eye-of-horus.js",
+  "eye-tool-review.mjs",
   "eye-of-chaos.js",
   "theme-crew.js",
   "god-trash.js",
@@ -135,14 +137,14 @@ for (const [label, present] of [
   ["Creator Foundry searchable catalog", foundry.includes('id="foundry-search"')],
   ["Creator Foundry workspace routing", foundryScript.includes("target?.closest(\"[data-workspace]\")")],
   ["Creator Foundry all-tools filter", foundry.includes('data-category="all"')],
-  ["Creator Foundry role gate", foundry.includes("const administrator = isGod || role === 'admin'")]
+  ["Creator Foundry role gate", foundry.includes("const administrator=rights.can_admin===true") && foundry.includes("if(user.status!=='active'||rights.can_create!==true)throw Error('Workshop access required.')")]
 ]) {
   if (present) ok(label); else fail(label);
 }
 const friendInvariants = [
   ["friend list requires an authenticated user", /\/api\/friends[\s\S]{0,180}requireUser\(request,env\);if\(!user\)return json\(\{error:/],
   ["friend requests reject self-adds", /\/api\/friends\/request[\s\S]{0,1400}target\.id===user\.id/],
-  ["friend request mutations require ownership of the pending request", /SELECT id,requester_id FROM friend_requests WHERE id=\? AND addressee_id=\? AND status='pending'/],
+  ["friend request mutations require ownership of the pending request", /SELECT id,requester_id,status FROM friend_requests WHERE id=\? AND addressee_id=\?[\s\S]{0,1100}UPDATE friend_requests SET status=\?,updated_at=\? WHERE id=\? AND addressee_id=\? AND status='pending'/],
   ["blocking a member removes existing friend relationships", /blockMatch[\s\S]{0,1500}DELETE FROM friend_requests WHERE \(requester_id=\? AND addressee_id=\?\) OR \(requester_id=\? AND addressee_id=\?\)/],
   ["friend routes honor blocked relationships", /\/api\/friends\/request[\s\S]{0,2200}user_blocks/],
 ];

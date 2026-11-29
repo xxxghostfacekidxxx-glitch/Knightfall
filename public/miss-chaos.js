@@ -191,7 +191,8 @@
     const response = await fetch(API + path, {
       credentials: "include", cache: "no-store",
       ...options,
-      headers: {"content-type":"application/json", ...(options.headers || {})}
+      // GETs with no body should not trigger an unnecessary JSON CORS preflight.
+      headers: {...(options.body==null?{}:{"content-type":"application/json"}), ...(options.headers || {})}
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -845,10 +846,10 @@
     try{
       while(true){
         const chunk=await reader.read();if(chunk.done)break;
-        pending+=decoder.decode(chunk.value,{stream:true}).replaceAll("\r\n","\n");
+        pending=(pending+decoder.decode(chunk.value,{stream:true})).replaceAll("\r\n","\n");
         let index;while((index=pending.indexOf("\n\n"))>=0){const block=pending.slice(0,index);pending=pending.slice(index+2);handleEvent(block);}
       }
-      pending+=decoder.decode();
+      pending=(pending+decoder.decode()).replaceAll("\r\n","\n");
       if(pending.trim())handleEvent(pending.trim());
       if(!done)throw Error("Connection closed before the reply was saved.");
       return {reply,mood};

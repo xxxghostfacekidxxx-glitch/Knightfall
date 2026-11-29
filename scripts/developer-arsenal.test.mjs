@@ -7,8 +7,9 @@ const load = (file) => readFile(new URL("../" + file, import.meta.url), "utf8");
 test("developer arsenal has an authenticated workshop entry", async () => {
   const page = await load("public/devil-tools.html");
   assert.match(page, /id="developer-arsenal-ci"/);
-  assert.match(page, /\$\('#developer-arsenal-ci'\)\.remove\(\)/);
-  assert.match(page, /const administrator = isGod \|\|/);
+  assert.match(page, /\$\('#developer-arsenal-ci'\)\?\.remove\(\)/);
+  assert.match(page, /const administrator=rights\.can_admin===true/);
+  assert.match(page, /user\.status!=='active'\|\|rights\.can_create!==true/);
   assert.match(page, /if \(!administrator\) \{/);
   assert.match(page, /developer-arsenal-audit\.yml/);
 });

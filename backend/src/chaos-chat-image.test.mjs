@@ -35,7 +35,10 @@ test("vision rejects unavailable or empty models without inventing a description
 });
 test("chat route only accepts explicit signed-in uploads on controlled origin and never saves raw bytes",()=>{
  const index=readFileSync(new URL("index.js",import.meta.url),"utf8");
- const route=index.slice(index.indexOf('if(url.pathname==="/api/chaos/chat"'),index.indexOf('if(url.pathname==="/api/chaos/chat"')+5800);
+ const start=index.indexOf('if(url.pathname==="/api/chaos/chat"');
+ const end=index.indexOf("// Arcade persistence:",start);
+ assert.ok(start>=0&&end>start,"Locate the complete chat route, including the independent and vision branches");
+ const route=index.slice(start,end);
  assert.match(route,/980000/);
  assert.match(route,/reader\.read\(\)/);
  assert.match(route,/ALLOWED_ORIGINS\.has\(request\.headers\.get\("Origin"\)\)/);
