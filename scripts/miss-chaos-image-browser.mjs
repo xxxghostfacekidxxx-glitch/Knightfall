@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
+import {staffCapabilities} from "../backend/src/staff-capabilities.js";
 const BASE=process.env.CHAOS_IMAGE_TEST_BASE||"http://127.0.0.1:8765";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const bufferFromDataUrl=data=>Buffer.from(data.split(",")[1],"base64");
@@ -21,7 +22,7 @@ async function mockApi(page,kind="owner"){
    status,contentType:type,headers:{"access-control-allow-origin":BASE,"access-control-allow-credentials":"true"},
    body:type==="application/json"?JSON.stringify(data):data
   });
-  if(path==="/api/auth/me")return respond({user:{id:isOwner?93:24,username:isOwner?"osiris-tester":"regular-member",role:isOwner?"god":"member"}});
+  if(path==="/api/auth/me"){const user={id:isOwner?93:24,username:isOwner?"osiris-tester":"regular-member",role:isOwner?"god":"member",status:"active"};return respond({user:{...user,staff_access:staffCapabilities(user)}});}
   if(path==="/api/chaos/modes")return respond({modes:isOwner?[
    {id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"},
    {id:"owner",label:"Osiris · Private Chaos",full_chat:"/miss-chaos.html?companion=owner"}
@@ -74,8 +75,11 @@ async function verifyPopup(width,kind){
    assert.ok(send.y+send.height<=dimensions.y+dimensions.height,"composer must fit inside popup");
    await page.click("#mc-move");
   }
-  const avatar=await page.locator("#miss-chaos-window .mc-head>img").boundingBox();
-  assert.ok(Math.abs(avatar.width-avatar.height)<1.5,"portrait cannot become stretched");
+  const portrait=page.locator("#miss-chaos-window .mc-portrait-frame img");
+  await portrait.waitFor({state:"visible",timeout:10000});
+  await portrait.evaluate(img=>img.decode());
+  const avatar=await portrait.boundingBox();
+  assert.ok(avatar&&avatar.width>0&&Math.abs(avatar.width-avatar.height)<1.5,"portrait cannot become stretched");
   if(kind!=="owner"){
    assert.equal(await page.locator("#mc-private-switch").isHidden(),true);
   }else{
@@ -94,7 +98,7 @@ async function verifyPopup(width,kind){
    assert.equal(calls[0].companion,"owner");
    assert.match(calls[0].image,/^data:image\/jpeg;base64,/);
    assert.match(calls[0].message,/tattoo/);
-   assert.equal(await page.locator("#mc-form .mc-attachment-preview").isHidden(),true);
+   await page.locator("#mc-form .mc-attachment-preview").waitFor({state:"hidden",timeout:10000});
   }
   assert.deepEqual(errors.filter(x=>/TypeError|ReferenceError|SyntaxError/.test(x)),[],errors.join("\n"));
  }finally{await page.close();}
@@ -106,7 +110,7 @@ async function verifyFullChat(){
  try{
   const loaded=await page.goto(BASE+"/miss-chaos.html",{waitUntil:"domcontentloaded",timeout:30000});
   assert.equal(loaded.status(),200);
-  await page.locator("#chat-form .mc-attach-input").waitFor({timeout:15000});
+  await page.locator("#chat-form .mc-attach-input").waitFor({state:"attached",timeout:15000});
   const png=await syntheticPhoto(page);
   await page.locator("#chat-form .mc-attach-input").setInputFiles({name:"design.png",mimeType:"image/png",buffer:png});
   await page.locator(".mc-attachment-preview:not([hidden])").waitFor();
@@ -116,7 +120,7 @@ async function verifyFullChat(){
   assert.equal(calls.length,1);
   assert.match(calls[0].message,/Describe this image/);
   assert.match(calls[0].image,/^data:image\/jpeg;base64,/);
-  assert.equal(await page.locator("#chat-form .mc-attachment-preview").isHidden(),true);
+  await page.locator("#chat-form .mc-attachment-preview").waitFor({state:"hidden",timeout:10000});
   assert.deepEqual(errors.filter(x=>/TypeError|ReferenceError|SyntaxError/.test(x)),[],errors.join("\n"));
  }finally{await page.close();}
 }
