@@ -47,3 +47,11 @@ test("native workbench runs actual local operations only for verified Osiris",as
  assert.equal(f.counts().requests,0);
  const disabled=await f.call("/wasmtime/decision",{method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({decision:"scrapped"})});assert.equal(disabled.status,200);assert.equal((await f.call("/native",opts("wasmtime","0061736d01000000"))).status,403);
 });
+
+test("registered upstream readiness falls back only to the matching timestamped cached report",async()=>{
+ const report={project:"tree-sitter/tree-sitter",checkedAt:"2026-11-28T00:00:00.000Z",license:"MIT"},env={DB:{prepare(sql){return{bind(){return this;},async first(){return sql.includes("ai_handoff_partner")?{invited_by:7}:null;},async all(){return {results:[{value:JSON.stringify(report)}]};}};}}};
+ const call=async suffix=>{const url=new URL("https://api.ash-fall.com/api/god/eye/tools"+suffix);return handleEyeToolReview(new Request(url),env,url,owner,(data,status=200)=>({data,status}),{fetcher:async()=>{throw Error("upstream unreachable");}})};
+ const matched=await call("/tree-sitter/inspect");assert.equal(matched.status,200);assert.equal(matched.data.cached,true);assert.equal(matched.data.report.checkedAt,report.checkedAt);assert.match(matched.data.notice,/Cached metadata/);
+ assert.equal((await call("/pyright/inspect")).status,502);
+ const direct=await call("/alien-eyes/inspect?repository=tree-sitter/tree-sitter&detail=full");assert.equal(direct.data.cached,true);
+});

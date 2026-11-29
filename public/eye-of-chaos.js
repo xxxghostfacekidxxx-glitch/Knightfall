@@ -76,6 +76,7 @@ $("knowledge-run")?.addEventListener("click",async()=>{if(!state.canGod)return;c
 $("knowledge-export")?.addEventListener("click",async()=>{if(!state.canGod)return;try{const data=await api("/knowledge/export"),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=node("a");a.href=url;a.download="miss-chaos-reviewed-cc0.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$("knowledge-status").textContent=e.message;}});
 
 function openSection(name){
+ if(!/^[a-z-]+$/.test(name))return;
  if(name==="quota"&&!state.canGod)return;
  const section=document.querySelector('.chaos-panel[data-panel="'+name+'"]');
  if(!section)return;
@@ -357,9 +358,10 @@ $("chaos-quota-refresh")?.addEventListener("click",loadQuotaGuardian);
   $("chaos-research-count").textContent=String(data.research_roster??100);
   $("chaos-qa-link").href=data.qa_workflow;
   root.hidden=false;refreshAssignee();refreshDraftAssignee();refreshMaster();
+  openSection("overview");
   if(!state.ready){lockForms();message("Staff authorized. Fleet registry online; controls require D1 migrations 0142 and 0143.");return}
   message(state.paused?"Staff authorized. Osiris execution lock is active.":(state.canGod?"Osiris controls online. Publishing is locked.":(state.canApprove?"Isis approvals available. Osiris master controls remain locked.":"Admin command deck online. Royal draft approval and master controls are restricted.")));
-  const initial=location.hash.slice(1);if(document.querySelector('.chaos-panel[data-panel="'+(initial.match(/^[a-z-]+$/)?initial:"overview")+'"]'))openSection(initial||"overview");
+  const initial=location.hash.slice(1);if(initial&&/^[a-z-]+$/.test(initial))openSection(initial);
  }catch(error){
   $("chaos-denied").hidden=false;message(error.message);
  }
