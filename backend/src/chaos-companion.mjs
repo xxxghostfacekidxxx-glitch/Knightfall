@@ -23,14 +23,17 @@ export async function acceptedAdminPartner(env,user){
    return scope.accepted===true&&scope.role==="partner";
  }catch{return false;}
 }
-export async function companionPermissions(env,user){
- const base=staffCapabilities(user),delegated=await acceptedAdminPartner(env,user);
+function permissionsForScope(user,delegated){
+ const base=staffCapabilities(user);
  return {
    can_admin:base.can_admin,can_eye_of_chaos:base.can_eye_of_chaos,
    can_create:base.can_create,can_approve_drafts:base.can_eye_of_horus||delegated,
    can_theme_publish:base.can_eye_of_horus||delegated,
    can_eye_of_horus:base.can_eye_of_horus,can_master_control:base.can_eye_of_horus
  };
+}
+export async function companionPermissions(env,user){
+ return permissionsForScope(user,await acceptedAdminPartner(env,user));
 }
 /** Only the signed-in member can select one of these private AI modes.
  * The accepted invitation does not grant administrator/GOD permissions. */
@@ -189,7 +192,9 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
    return respond(await companionFleet(env,user,{adultConfirmed}));
   }
   const scope=await companionScope(env,user);
-  const permissions=await companionPermissions(env,user);
+  // This scope was freshly resolved from the verified session just above.
+  // Avoid a second invitation-table query for the same request.
+  const permissions=permissionsForScope(user,user.role==="admin"&&scope.accepted===true&&scope.role==="partner");
   if(url.pathname==="/api/chaos/modes")return respond({ok:true,role:scope.role,
    staff_role:user.role,permissions,modes:companionModeList(scope),account_bound:true});
   if(!scope.accepted)return respond({error:"This page requires the accepted Between the Flames partner account."},403);

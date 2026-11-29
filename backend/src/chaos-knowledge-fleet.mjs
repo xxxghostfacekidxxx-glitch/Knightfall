@@ -1449,19 +1449,28 @@ export async function collectAssignment(a,fetcher=runtimeFetch,{allowToolFallbac
 }
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment}={}){
  if(!await enabled(env))return {reason:"paused",completed:0};
- let count=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_candidates").first())?.n||0);
- let toolCount=Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_tools").first())?.n||0);
+ const [candidateTotal,toolTotal]=await Promise.all([
+  env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_candidates").first(),
+  env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_tools").first()
+ ]);
+ let count=Number(candidateTotal?.n||0),toolCount=Number(toolTotal?.n||0);
  let completed=0,failed=0,peerLessons=0,peerFailures=0,uniqueDiscoveries=0,returnedRecords=0,codingPractices=0,codingPracticeFailures=0;
  const pending=[];
  for(const a of assignments(time)){
   if(!await enabled(env))break;
-  try{await recordLogicPractice(env,a);}catch{console.warn("order100_logic_practice_unavailable");}
-  try{await recordDataPractice(env,a);}catch{console.warn("order100_data_practice_unavailable");}
-  try{const course=Math.floor(a.hour/20)%3;if(course===0)await recordJavaScriptPractice(env,a);else if(course===1)await recordControlSourcePractice(env,a);else await recordTablePractice(env,a);}catch{console.warn("order100_source_practice_unavailable");}
-  // Local coding practice continues even when public source requests fail or the archive is full.
-  try{const practice=await recordCodingPractice(env,a);codingPractices+=practice.recorded;codingPracticeFailures+=Number(!practice.verified);}catch{codingPracticeFailures++;console.warn("order100_coding_practice_unavailable");}
-  // Learning from existing reviewed evidence does not depend on successful network discovery or archive capacity.
-  try{peerLessons+=await sharePeerEvidence(env,a,new Date().toISOString());}catch{peerFailures++;}
+  // Independent course rows and approved-evidence receipts can be prepared concurrently.
+  // Bound concurrency to one specialist at a time; each existing write retains its pause guard.
+  const course=Math.floor(a.hour/20)%3;
+  const results=await Promise.allSettled([
+   recordLogicPractice(env,a),recordDataPractice(env,a),
+   course===0?recordJavaScriptPractice(env,a):course===1?recordControlSourcePractice(env,a):recordTablePractice(env,a),
+   recordCodingPractice(env,a),sharePeerEvidence(env,a,new Date().toISOString())
+  ]);
+  for(const [index,name] of [[0,"logic"],[1,"data"],[2,"source"]])if(results[index].status==="rejected")console.warn("order100_"+name+"_practice_unavailable");
+  if(results[3].status==="fulfilled"){codingPractices+=results[3].value.recorded;codingPracticeFailures+=Number(!results[3].value.verified);}
+  else{codingPracticeFailures++;console.warn("order100_coding_practice_unavailable");}
+  if(results[4].status==="fulfilled")peerLessons+=results[4].value;else peerFailures++;
+  if(!await enabled(env))break;
   if(a.source==="wikidata"?count>=LIMIT-3:toolCount>=TOOL_LIMIT-3)continue;
   const now=new Date().toISOString();
   let claim=await env.DB.prepare("INSERT OR IGNORE INTO chaos_knowledge_runs(hour,agent_key,division,query,status,started_at) VALUES(?,?,?,?,'running',?)").bind(a.hour,a.key,a.division,a.query,now).run();

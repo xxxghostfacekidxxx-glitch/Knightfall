@@ -13,7 +13,11 @@ const suspect=/\b(?:SkiFree|Doodle Jump|Candy Crush|Crossy Road|Tetris|Pac.Man|S
 const media=new Set([".png",".jpg",".jpeg",".gif",".webp",".svg",".mp3",".ogg",".wav",".woff",".woff2",".ttf",".otf"]);
 async function walk(dir,files=[]){for(const e of await readdir(dir,{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory())await walk(p,files);else if(e.isFile())files.push(p)}return files}
 for(const game of manifest.games){
- const dir=join(root,"arcade/hosted",game.id),files=await walk(dir),flags=[],sources=[];
+ const standalone=game.id==="cinder-sequence"&&game.engine==="/arcade/cinder-sequence.html"&&game.score_mode==="local-table";
+ // A standalone table has two explicit owned source files, not a hosted directory.
+ // Include its shared deck styling dependencies in the scan; do not imply clearance.
+ const files=standalone?[game.engine,"/arcade/cinder-sequences.mjs","/card-deck-skins.css","/card-deck-skins.js"].map(x=>join(root,x.slice(1))):await walk(join(root,"arcade/hosted",game.id));
+ const flags=[],sources=[];
  for(const file of files){
   const rel=relative(root,file).replaceAll("\\","/"),ext=extname(file).toLowerCase();
   if(media.has(ext)){
@@ -22,7 +26,7 @@ for(const game of manifest.games){
    if(!mediaHashes.has(hash))mediaHashes.set(hash,[]);
    mediaHashes.get(hash).push(rel);
   }
-  if(![".html",".js",".css",".svg",".md",".txt",".json"].includes(ext))continue;
+  if(![".html",".js",".mjs",".css",".svg",".md",".txt",".json"].includes(ext))continue;
   const content=await readFile(file,"utf8");
   const links=[...content.matchAll(/https?:\/\/[^\s"'<>\\)]+/g)].map(m=>m[0]).filter(u=>knownHost.test(u));
   if(links.length)flags.push({file:rel,type:"source-or-license-reference",samples:[...new Set(links)].slice(0,8)});
