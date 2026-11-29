@@ -25,5 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install backend dependencies
+        run: npm install --prefix backend --no-audit --no-fund
       - name: Run fixed public-source research and upload through scoped OIDC
         run: node scripts/order66-remote-research.mjs

@@ -1853,7 +1853,13 @@ export default { async queue(batch, env) {
     let conversation=null;
     if(conversationId){conversation=await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!conversation)return json({error:"Conversation not found."},404,origin);}
     else {conversationId=crypto.randomUUID();const now=new Date().toISOString();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now).run();conversation={id:conversationId,title:message.slice(0,64)};}
-    const {results:history}=await env.DB.prepare("SELECT role,content FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id DESC LIMIT 12").bind(conversationId,user.id).all();
+    // Independent, account-scoped reads overlap before inference.
+    const [{results:history},{results:allMemories},personality,behaviorConfig]=await Promise.all([
+      env.DB.prepare("SELECT role,content FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id DESC LIMIT 12").bind(conversationId,user.id).all(),
+      env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all(),
+      getSettings(env,CHAOS_PERSONALITY_KEYS),
+      readChaosConfig(env,"chaos_behavior_config",DEFAULT_BEHAVIOR_CONFIG)
+    ]);
     const moodGuidance={
       default:"Use a witty, candid, darkly playful voice. Be perceptive and conversational, not a generic customer-service bot.",
       playful:"Be playful, quick-witted, teasing without being cruel, and energetic.",
@@ -1863,16 +1869,14 @@ export default { async queue(batch, env) {
       astrology:"Be an interested, conversational astrology guide. Match the depth to the question, acknowledge different traditions, and avoid invented chart calculations.",
       custom:"Use a vivid, candid, witty voice while adapting to the user's requested style."
     };
-    const {results:allMemories}=await env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all();
+
     const stopWords=new Set(["the","and","for","that","with","this","from","have","your","you","are","was","were","what","when","where","why","how","about","into","then","them","they","their","there","here","can","could","would","should","will","just","not","but","our","out","all","any","who","its","it's","too","also","than","has","had","does","did","been","being","get","got","make","made","like","know","tell","please"]);
     const continuityText=[message,conversation?.title||"",...(history||[]).slice(0,6).map(m=>m.content)].join(" ").toLowerCase();
     const queryTokens=new Set((continuityText.match(/[a-z0-9][a-z0-9'-]{2,}/g)||[]).filter(t=>!stopWords.has(t)));
     const rankedMemories=(allMemories||[]).map((m,index)=>{const tokens=new Set((String(m.memory).toLowerCase().match(/[a-z0-9][a-z0-9'-]{2,}/g)||[]).filter(t=>!stopWords.has(t)));let score=0;for(const token of queryTokens)if(tokens.has(token))score+=1;return {...m,index,score};}).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,20);
     const explicitMemoryRequest=/\b(remember|memory|memories|recall|what do you know about me|what did i tell you|use what you know|based on what you know|saved context)\b/i.test(message);
     let memories=[];
-    const personality = {};
-    for (const key of CHAOS_PERSONALITY_KEYS) personality[key] = await getSetting(env, key);
-    const behaviorConfig=await readChaosConfig(env,"chaos_behavior_config",DEFAULT_BEHAVIOR_CONFIG);
+
     if(behaviorConfig.memoryPolicy==="explicit_only"){const relevant=rankedMemories.filter(m=>m.score>0);memories=explicitMemoryRequest?(relevant.length?relevant.slice(0,10):rankedMemories.slice(0,10)):[];}
     else if(behaviorConfig.memoryPolicy==="context_and_explicit"){const relevant=rankedMemories.filter(m=>m.score>0).slice(0,15);memories=[...relevant,...(allMemories||[]).slice(0,5).filter(m=>!relevant.some(r=>r.memory===m.memory))].slice(0,20);}
     else{memories=rankedMemories.filter(m=>m.score>0).slice(0,12);}

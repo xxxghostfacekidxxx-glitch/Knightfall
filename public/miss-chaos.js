@@ -386,7 +386,7 @@
     }
     return memories;
   }
-  async function openConversation(id) {
+  async function openConversation(id, {refreshList=true}={}) {
     if (busy) { showError("Wait for Miss Chaos to finish before switching chats."); return; }
     saveDraft();
     chatPhoto?.clear();
@@ -401,8 +401,8 @@
     else for (const message of data.messages) addMessage(message.role, message.content, message.role === "assistant" ? "Miss Chaos · " + (moodNames[message.mood] || "Default") : "You");
     restoreDraft();
     setHistory(false);
-    await refreshConversations();
     scrollToBottom();
+    if(refreshList) await refreshConversations();
   }
   async function exportConversation() {
     if (busy || adminViewing) { showError("Export is available for your own conversations when no reply is in progress."); return; }
@@ -517,13 +517,11 @@
       }
       // Unreported member AI chats are reviewed only in the God-only Eye of Horus.
       if (isAdmin) $("#admin-chaos-archive").hidden = true;
-      const [health, conversations] = await Promise.all([
-        fetch(API + "/health", {cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null),
-        refreshConversations(),
-        refreshMemories()
-      ]);
-      statusEl.textContent = health?.ok ? "Connected · AI model availability checked on send" : "API connection needs attention";
-      if (conversations.length) await openConversation(conversations[0].id);
+      // Optional memory panel must not delay or disable chat.
+      refreshMemories().catch(error=>showMemoryStatus(error.message,true));
+      const conversations = await refreshConversations();
+      statusEl.textContent = "Connected · AI model availability checked on send";
+      if (conversations.length) await openConversation(conversations[0].id,{refreshList:false});
       else showWelcome();
       // Textract keeps all original files on device. The short excerpt only
       // enters the composer after an explicit handoff; sending remains manual.
@@ -867,7 +865,14 @@
     const displayed=message+(sendingPhoto?"\n📷 Image attached (original not saved)":"");
     addMessage("user",displayed,"You");
     const typing = document.createElement("div"); typing.className = "typing"; typing.setAttribute("role","status"); typing.textContent = "Miss Chaos is thinking…";const face=document.createElement("img");face.src="/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c";face.alt="";face.width=32;face.height=32;typing.prepend(face); messagesEl.append(typing); scrollToBottom();
-    let streamedArticle=null;
+    let streamedArticle=null, renderFrame=0, latestPartial="";
+    const renderPartial=()=>{
+      renderFrame=0;
+      const follow=nearBottom();
+      if(!streamedArticle){typing.remove();streamedArticle=addMessage("assistant",latestPartial,"Miss Chaos · "+(moodNames[moodSelect.value]||"Default"));}
+      else streamedArticle.querySelector(".message-content").textContent=latestPartial;
+      if(follow)scrollToBottom();else syncJump();
+    };
     try {
       if (!activeConversation) {
         const created = await request("/api/chaos/conversations", {method:"POST",body:"{}"});
@@ -875,11 +880,10 @@
       }
       const imageData=sendingPhoto?await chatPhoto.prepare():null;
       const result=await streamChaosReply(activeConversation,message,moodSelect.value,partial=>{
-        const follow=nearBottom();
-        if(!streamedArticle){typing.remove();streamedArticle=addMessage("assistant",partial,"Miss Chaos · "+(moodNames[moodSelect.value]||"Default"));}
-        else streamedArticle.querySelector(".message-content").textContent=partial;
-        if(follow)scrollToBottom();else syncJump();
+        latestPartial=partial;
+        if(!renderFrame)renderFrame=requestAnimationFrame(renderPartial);
       },imageData);
+      if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0;}
       chatPhoto?.clear();
       typing.remove();
       if(!streamedArticle)addMessage("assistant",result.reply,"Miss Chaos · "+(moodNames[result.mood]||"Default"));
@@ -892,6 +896,7 @@
       }
       await refreshConversations().catch(() => {});
     } catch (error) {
+      if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0;}
       typing.remove();
       if (streamedArticle) streamedArticle.remove();
       showError(error.message || "Miss Chaos couldn't answer just now.");

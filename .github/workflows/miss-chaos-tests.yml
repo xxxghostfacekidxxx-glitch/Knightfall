@@ -220,6 +220,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install backend dependencies
+        run: npm install --prefix backend --no-audit --no-fund
       - name: Check original research tools and model checkpoint
         run: |
           node --check public/alien-eyes.mjs

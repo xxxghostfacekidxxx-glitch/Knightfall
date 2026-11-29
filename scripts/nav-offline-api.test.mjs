@@ -13,9 +13,17 @@ test("site navigation uses production APIs only on Ash-Fall's verified hosts",()
  for(const host of ["127.0.0.1","localhost","localhost.localdomain","evilash-fall.com","ash-fall.com.evil.example","knightfall.pages.dev","",undefined])
   assert.equal(testHost(host),false,String(host));
 });
-test("account and settings bootstrap never make production network requests on localhost",()=>{
+test("account and settings bootstrap never make production network requests on localhost",async()=>{
  assert.match(source,/\(cloudAccountAvailable \? fetch\("https:\/\/api\.ash-fall\.com\/api\/site-settings"/);
- assert.match(source,/\(cloudAccountAvailable \? fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
+ const identity=source.match(/async function loadNavigationIdentity\(\) \{[\s\S]*?\n  \}/)?.[0];
+ assert.ok(identity,"Extract the actual identity loader");
+ let requests=0;
+ const data=await runInNewContext(identity+"\nloadNavigationIdentity()",{cloudAccountAvailable:false,fetch(){requests++;throw Error("Offline preview accessed production");},setTimeout},{timeout:1000});
+ assert.equal(data,null);
+ assert.equal(requests,0);
+ const verified={user:{status:"active",staff_access:{can_admin:true}}};
+ const live=await runInNewContext(identity+"\nloadNavigationIdentity()",{cloudAccountAvailable:true,fetch:async(url,options)=>{assert.equal(url,"https://api.ash-fall.com/api/auth/me");assert.equal(options.credentials,"include");assert.equal(options.cache,"no-store");return {ok:true,status:200,json:async()=>verified};},setTimeout},{timeout:1000});
+ assert.equal(live,verified);
  assert.match(source,/function refreshNotifications\(\) \{\s*if \(!cloudAccountAvailable\) return;/);
  assert.match(source,/Promise\.resolve\(null\)/);
 });
