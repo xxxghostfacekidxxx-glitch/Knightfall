@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { staffCapabilities } from "../backend/src/staff-capabilities.js";
 
 const base = process.env.DEV_TOOLS_TEST_BASE || "http://127.0.0.1:8765";
 const browser = await chromium.launch({ headless: true });
@@ -29,7 +30,7 @@ try {
           status: 200,
           contentType: "application/json",
           headers: cors,
-          body: JSON.stringify({ user: { id: 1234, username: "fixture", role: role.role, public_title: role.title } })
+          body: JSON.stringify({ user: { id: 1234, username: "fixture", role: role.role, public_title: role.title, status:"active", staff_access:staffCapabilities({role:role.role,public_title:role.title,status:"active"}) } })
         });
       }
       return route.fulfill({ status: 403, contentType: "application/json", headers: cors, body: '{"error":"Fixture API denied"}' });

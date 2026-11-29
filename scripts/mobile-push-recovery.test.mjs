@@ -20,6 +20,7 @@ function harness({existing=false,registered=false}={}){
   let serverRegistered=registered;
   const registration={
     active:{},
+    async update(){calls.push("update");},
     pushManager:{
       async getSubscription(){calls.push("getSubscription");return subscription;},
       async subscribe(options){calls.push("subscribe");assert.equal(options.userVisibleOnly,true);subscription=sub;return sub;}
@@ -69,6 +70,7 @@ test("Android permission is requested before any async registration or API reque
   assert.equal(h.calls[0],"permission","Permission prompt must preserve the original mobile tap");
   assert.ok(h.calls.indexOf("permission")<h.calls.indexOf("api:/api/push/vapid-public-key"));
   assert.ok(h.calls.includes("subscribe"));
+  assert.ok(h.calls.indexOf("update")>h.calls.indexOf("permission"));
   assert.ok(h.calls.includes("api:/api/push/subscriptions"));
   assert.equal(h.registered,true);
   assert.equal(h.mock.pushToggle.dataset.mode,"disable");

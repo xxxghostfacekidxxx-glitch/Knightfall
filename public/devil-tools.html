@@ -41,6 +41,7 @@
  </div>
 </section>
 <div id="workshop" class="hidden" hidden>
+<p><a class="btn" href="/mascot-pets.html">✦ Creature Sanctuary · Adopt a Profile Pet</a></p>
 <section class="panel" id="bot-forge" data-workspace hidden aria-labelledby="bot-forge-title">
   <h2 id="bot-forge-title">Professional Bot Forge</h2>
   <p>Create, manage, and test personal bots directly in Creator Foundry with the full studio below.</p>
@@ -603,7 +604,7 @@ card.append(img,title,type,a);root.append(card);count++}status.textContent=count
 <section class="panel" id="neon-nuisances" style="margin:1rem 0;border-color:#b25b6877">
 <h2>Gravewave · Neon Nuisances · Deluxe Collection</h2>
 <p>Meet the original neon-horror character crew. Minion Mouse, Mini Villain, and The Eddie now have distinct hand-authored silhouettes and four animated expressions each. Preview all available variants, read their character lore, and download editable SVG masters.</p>
-<p><a class="btn" href="/mascot-pets.html" style="display:inline-block;border-color:#c7a77c;color:#c7a77c">✦ Enter the Sanctuary · Adopt a Profile Pet</a></p><p class="small" id="nuisances-status" role="status">Loading mascot collection…</p>
+<p class="small" id="nuisances-status" role="status">Loading mascot collection…</p>
 <div id="nuisances-gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.7rem"></div>
 <a class="btn" href="/assets/devil-tools/neon-nuisances/manifest.json" target="_blank" rel="noopener noreferrer">View mascot manifest</a>
 </section>
@@ -852,6 +853,7 @@ async function boot(){
     const container=document.createElement("div");container.className="kf-foundry-zones";
     for(const group of workspaceGroups){
       const zone=document.createElement("details");zone.className="kf-foundry-zone";zone.id="foundry-zone-"+group.id;
+      if(group.id==="collection")zone.open=true;
       const heading=document.createElement("summary");heading.innerHTML='<strong>'+group.title+'</strong><small>'+group.hint+'</small>';
       zone.append(heading);
       const body=document.createElement("div");body.className="kf-foundry-zone-body";

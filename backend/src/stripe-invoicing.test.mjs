@@ -5,7 +5,7 @@ const endpoint=new URL("https://api.ash-fall.com/api/stripe/invoices/draft");
 const actor={id:1,role:"god"};
 const request=(payload,origin="https://ash-fall.com")=>new Request(endpoint,{method:"POST",headers:{"content-type":"application/json","origin":origin},body:JSON.stringify(payload)});
 const sample={email:"customer@example.test",description:"Knightfall sponsorship",amount_cents:12500,due_days:30};
-async function data(r){return {status:r.status,...await r.json()}}
+async function data(r){const payload=await r.json();return {...payload,invoice_status:payload.status,status:r.status}}
 test("draft invoices are staff only and disabled by default",async()=>{
  const env={};
  assert.equal((await data(await handleStripeInvoiceDraft(request(sample),env,endpoint,null))).status,403);
@@ -32,6 +32,7 @@ test("valid invoice request creates UNSENT Stripe draft with correct amount",asy
  try{
   const result=await data(await handleStripeInvoiceDraft(request(sample),env,endpoint,actor));
   assert.equal(result.status,201);
+  assert.equal(result.invoice_status,"draft");
   assert.equal(result.sent,false);
   assert.equal(result.invoice_id,"in_mock123");
   assert.deepEqual(operations.map(x=>x.route),["customers","invoices","invoiceitems"]);

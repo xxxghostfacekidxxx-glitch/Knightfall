@@ -37,7 +37,7 @@ function mock(){
   }
   return items.map(()=>({success:true}));
  }
- }};
+ };
  return {state,env:{DB}};
 }
 const path=p=>new URL("https://api.ash-fall.com/api/stripe/billing/"+p);

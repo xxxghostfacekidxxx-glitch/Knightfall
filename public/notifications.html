@@ -138,7 +138,7 @@ async function pushRegistration({activateUpdate=false}={}){
   if(!reg||!reg.active)reg=await navigator.serviceWorker.register("/sw.js",{scope:"/"});
   // A user's explicit Enable, Repair or Test tap can activate a waiting worker,
   // rather than testing a months-old SW that cannot send receipt confirmations.
-  if(activateUpdate)await reg.update().catch(()=>{});
+  if(activateUpdate&&typeof reg.update==="function")await reg.update().catch(()=>{});
   if(activateUpdate&&reg.waiting){
     const change=new Promise(resolve=>{
       const onChange=()=>{clearTimeout(timer);navigator.serviceWorker.removeEventListener("controllerchange",onChange);resolve();};

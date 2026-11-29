@@ -29,6 +29,13 @@ test("all original game pages use one versioned visual layer without losing game
    assert.ok(cssVersion,"Kitchen stylesheet must be versioned: "+path);
    assert.equal(cssVersion,jsVersion,"Standalone CSS and JS must share the same cache revision");
    assert.match(read("public/arcade/hosted/hex-and-whisk/game.css"),/prefers-reduced-motion:reduce/,"Standalone animated art must honor reduced-motion preferences");
+  }else if(game.id==="cinder-sequence"){
+   // This card game deliberately uses its own deck renderer; do not stack canvas effects.
+   const css=html.match(/href="\/card-deck-skins\.css\?v=([^"]+)"/)?.[1];
+   const js=html.match(/src="\/card-deck-skins\.js\?v=([^"]+)"/)?.[1];
+   assert.ok(css,"Versioned deck skin must exist");assert.equal(css,js);
+   assert.match(read("public/card-deck-skins.css"),/prefers-reduced-motion:reduce/);
+   assert.doesNotMatch(html,/\/arcade\/nextgen\.(?:css|js)/);
   }else{
    assert.match(html,/<link rel="stylesheet" href="\/arcade\/nextgen\.css\?v=20261102-1">/,path);
    assert.match(html,/<script src="\/arcade\/nextgen\.js\?v=20261102-1" defer><\/script>/,path);

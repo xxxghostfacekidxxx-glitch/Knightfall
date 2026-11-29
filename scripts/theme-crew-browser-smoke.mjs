@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {mkdirSync} from "node:fs";
 import {chromium} from "playwright";
+import {staffCapabilities} from "../backend/src/staff-capabilities.js";
 
 // Prism Warden: actual browser rendering, not keyword matching masquerading as QA.
 // Served from localhost; NEVER connects to authenticated member or GOD sessions.
@@ -52,11 +53,18 @@ try{
       const link='a[href="/mascot-pets.html"]:visible';
       assert.equal(await page.locator(link).count(),1,
         "Guest Foundry should expose a single visible Sanctuary entrance");
-      await page.evaluate(()=>document.getElementById("workshop")?.classList.remove("hidden"));
-      await page.waitForFunction(()=>{
-        const guest=document.getElementById("foundry-public-preview");
-        return guest&&getComputedStyle(guest).display==="none";
-      },null,{timeout:5000});
+      // Exercise real Foundry boot with a fixture session, never bypass the hidden attribute.
+      await page.route("https://api.ash-fall.com/**",async route=>{
+        const headers={"access-control-allow-origin":new URL(base).origin,"access-control-allow-credentials":"true"};
+        if(new URL(route.request().url()).pathname==="/api/auth/me"){
+          const user={id:1234,username:"theme-fixture",role:"admin",status:"active"};
+          return route.fulfill({status:200,contentType:"application/json",headers,body:JSON.stringify({user:{...user,staff_access:staffCapabilities(user)}})});
+        }
+        return route.fulfill({status:403,contentType:"application/json",headers,body:'{"error":"Fixture API denied"}'});
+      });
+      await page.reload({waitUntil:"domcontentloaded"});
+      await page.locator("#workshop:visible").waitFor({timeout:10000});
+      await page.locator("#foundry-public-preview").waitFor({state:"hidden",timeout:5000});
       assert.equal(await page.locator(link).count(),1,
         "Staff Foundry should expose one Sanctuary link, not a duplicate");
      }
