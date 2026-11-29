@@ -45,3 +45,23 @@ test("restricted cards and links start hidden, including dynamically generated a
  assert.match(read("public/theme.css"),/\[data-kf-access\]\[hidden\]/);
  assert.doesNotMatch(nav,/username[^\n]*=== "knightfallsamantha"/);
 });
+
+test("login and session refresh share the verified account projection",()=>{
+ const source=read("backend/src/index.js");
+ assert.match(source,/async function readAuthenticatedAccount\(env,userId\)/);
+ assert.match(source,/readAuthenticatedAccount\(env,session\.user_id\)/);
+ assert.match(source,/safeUser=await readAuthenticatedAccount\(env,user\.id\)/);
+});
+test("navigation retries temporary session failures without trusting unverified roles",async()=>{
+ const source=nav.slice(nav.indexOf("  async function loadNavigationIdentity()"),nav.indexOf("  loadNavigationIdentity()\n"));
+ const owner={status:"active",role:"god",staff_access:staffCapabilities({status:"active",role:"god"})};
+ const run=async(responses,live=true)=>{
+  let calls=0;
+  const fakeFetch=async()=>{const value=responses[calls++];if(value instanceof Error)throw value;return {status:value.status,ok:value.status===200,json:async()=>value.data};};
+  const load=new Function("cloudAccountAvailable","fetch","setTimeout",source+";return loadNavigationIdentity;")(live,fakeFetch,fn=>fn());
+  return {data:await load(),calls};
+ };
+ assert.deepEqual(await run([{status:503},{status:200,data:{user:null}},{status:200,data:{user:owner}}]),{data:{user:owner},calls:3});
+ assert.deepEqual(await run([{status:200,data:{user:{status:"active",role:"god"}}},{status:403}]),{data:null,calls:2});
+ assert.deepEqual(await run([],false),{data:null,calls:0});
+});
