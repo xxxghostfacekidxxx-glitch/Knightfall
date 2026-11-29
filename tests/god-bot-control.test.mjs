@@ -30,3 +30,28 @@ test('God bot profile route uses full prefix length rather than a hard-coded off
  assert.match(backend,/url\.pathname\.slice\("\/api\/god\/bots\/".length\)/);
  assert.equal('/api/god/bots/'.length,14);
 });
+
+test('bot control uses the API host and verified owner/Isis session',async()=>{
+ const source=dashboard.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+ const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+ const run=new AsyncFunction('document','fetch',source);
+ const scenarios=[
+  [{role:'god',status:'active',staff_access:{can_eye_of_horus:true}},true],
+  [{role:'admin',status:'active',is_isis:1},true],
+  [{role:'admin',status:'active',is_isis:0},false],
+  [{role:'member',status:'active'},false],
+  [{role:'god',status:'suspended',staff_access:{can_eye_of_horus:true}},false],
+  [null,false]
+ ];
+ for(const [user,allowed] of scenarios){
+  const elements=new Map(),element=()=>({style:{},options:[],append(o){this.options.push(o)},addEventListener(){}});
+  const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id)},createElement:element};
+  const requests=[];
+  await run(document,async(url,opts)=>{
+   requests.push(url);assert.equal(opts.credentials,'include');
+   return {ok:true,status:200,json:async()=>url.endsWith('/auth/me')?{user}:{bots:[{display_name:'Test',bot_key:'test',bio:'',source_name:'test',source_url:''}]}};
+  });
+  assert.equal(elements.get('app').style.display==='block',allowed);
+  assert.deepEqual(requests,allowed?['https://api.ash-fall.com/api/auth/me','https://api.ash-fall.com/api/god/bots']:['https://api.ash-fall.com/api/auth/me']);
+ }
+});
