@@ -34,3 +34,16 @@ test("Chaos Core catalog and named model execution stay Osiris-only",async()=>{c
 test("Chaos Core 004 uses original attention weights through verified owner endpoint",async()=>{const f=fixture();const req={method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({prompt:"what is a compiler",model:"chaos-core-004",seed:66})};const r=await f.call("/local-model",req);assert.equal(r.status,200);assert.equal(r.data.modelId,"chaos-core-004");assert.equal(r.data.architecture.context,32);assert.equal(r.data.externalInference,false);assert.equal(r.data.productionReady,false);assert.deepEqual(f.counts(),{requests:0,writes:0});assert.equal((await fixture({...owner,id:8}).call("/local-model",req)).status,403);});
 
 test("Chaos Core 005 original BPE generation remains owner-only and explicitly experimental",async()=>{const f=fixture();const req={method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({prompt:"Write a JavaScript function to double x.",model:"chaos-core-005",seed:66})};const r=await f.call("/local-model",req);assert.equal(r.status,200);assert.equal(r.data.modelId,"chaos-core-005");assert.equal(r.data.architecture.parameters,132130);assert.equal(r.data.externalInference,false);assert.equal(r.data.productionReady,false);assert.deepEqual(f.counts(),{requests:0,writes:0});assert.equal((await fixture({...owner,id:8}).call("/local-model",req)).status,403);});
+
+test("native workbench runs actual local operations only for verified Osiris",async()=>{
+ const opts=(id,input,origin="https://ash-fall.com")=>({method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({id,input})});
+ const f=fixture(),catalog=await f.call("/native");assert.equal(catalog.data.capabilities.length,6);assert.ok(catalog.data.capabilities.every(x=>x.available&&!x.upstreamInstalled));
+ for(const [id,input,check] of [["tree-sitter","export const x=1;",r=>r.valid&&r.counts.ExportNamedDeclaration===1],["pyright",JSON.stringify({fields:["x"],source:"def solve(x):\n    return x*x"}),r=>r.translated.fields[0]==="x"],["tokenizers","Chaos 𓂀",r=>r.roundTrip&&r.decoded==="Chaos 𓂀"],["wasmtime","0061736d01000000",r=>r.valid],["lm-evaluation-harness",'{"index":0}',r=>r.total===4],["llama-cpp",'{"prompt":"we learn","seed":66}',r=>r.experimental===true]]){
+  const response=await f.call("/native",opts(id,input));assert.equal(response.status,200,id+":"+JSON.stringify(response.data));assert.equal(response.data.upstreamInstalled,false);
+  assert.ok(id==="llama-cpp"?response.data.result.productionReady===false:check(response.data.result),id);
+ }
+ assert.equal((await f.call("/native",opts("wasmtime","0061736d01000000","https://evil.example"))).status,403);
+ assert.equal((await fixture({...owner,id:8}).call("/native",opts("tree-sitter","const x=1"))).status,403);
+ assert.equal(f.counts().requests,0);
+ const disabled=await f.call("/wasmtime/decision",{method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({decision:"scrapped"})});assert.equal(disabled.status,200);assert.equal((await f.call("/native",opts("wasmtime","0061736d01000000"))).status,403);
+});

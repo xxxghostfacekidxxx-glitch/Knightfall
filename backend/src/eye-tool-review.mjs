@@ -1,3 +1,4 @@
+import {nativeCapabilities,runNativeTool} from "./eye-native-workbench.mjs";
 import {tableCoverage} from "../chaos-forge-table-course.mjs";
 import {controlSourceCoverage} from "../chaos-forge-control-source-course.mjs";
 import {javascriptCoverage} from "../chaos-forge-javascript-course.mjs";
@@ -30,6 +31,12 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  try{
  const partner=await env.DB.prepare("SELECT invited_by FROM ai_handoff_partner WHERE slot=1").first();
  if(!canReviewTools(user,partner))return respond({error:"Verified Osiris owner access required."},403);
+ if(url.pathname===prefix+"/native"&&request.method==="GET")return respond({capabilities:nativeCapabilities});
+ if(url.pathname===prefix+"/native"&&request.method==="POST"){
+  if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"Same-site JSON required."},403);
+  const reader=request.body?.getReader();if(!reader)return respond({error:"Request body required."},400);let raw="",size=0;const decoder=new TextDecoder("utf-8",{fatal:true});
+  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>40000){await reader.cancel();return respond({error:"Input too large."},413);}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();const spec=JSON.parse(raw);if(!nativeCapabilities.some(t=>t.id===spec.id))return respond({error:"Unknown operation."},400);const decision=normalizeDecision(await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(key(spec.id)).first());if(decision.decision==="scrapped")return respond({error:"Tool disabled."},403);return respond(runNativeTool(spec.id,spec.input));}catch(e){return respond({error:String(e.message||"Operation failed").slice(0,240)},400);}finally{reader.releaseLock();}
+ }
  const artworkMatch=url.pathname.match(/^\/api\/god\/eye\/tools\/artwork\/([a-f0-9-]{36})$/);
  if(url.pathname===prefix+"/artwork"&&request.method==="GET")return respond(await listArtwork(env,user.id));
  if(artworkMatch&&request.method==="GET"){
@@ -79,7 +86,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   if(typeof input?.question!=="string"||!input.question.trim()||input.question.length>3000)return respond({error:"Provide a question of 1–3000 characters."},400);
   return respond(await independentAnswer(env,input.question,user.id));
  }
- if(url.pathname===prefix+"/coding-knowledge"&&request.method==="GET")return respond({...await codingKnowledge(env),logic:await logicCoverage(env),data:await dataCoverage(env),javascript:await javascriptCoverage(env),controlSource:await controlSourceCoverage(env),tables:await tableCoverage(env)});
+ if(url.pathname===prefix+"/coding-knowledge"&&request.method==="GET"){const [coding,logic,data,javascript,controlSource,tables]=await Promise.all([codingKnowledge(env),logicCoverage(env),dataCoverage(env),javascriptCoverage(env),controlSourceCoverage(env),tableCoverage(env)]);return respond({...coding,logic,data,javascript,controlSource,tables});}
  const lessonMatch=url.pathname.match(/^\/api\/god\/eye\/tools\/learning\/(mc-\d{2,3})$/);
  if(lessonMatch&&request.method==="GET"){if(!RESEARCH_FLEET.some(a=>a.key===lessonMatch[1]))return respond({error:"Unknown research agent."},404);return respond({agent:lessonMatch[1],evidence:await agentEvidence(env,lessonMatch[1]),sharedReviewed:await sharedReviewedKnowledge(env),softwareReferences:await agentSoftwareReferences(env,lessonMatch[1]),curriculum:peerCurriculum(lessonMatch[1]),peerAssessment:await readPeerAssessment(env,lessonMatch[1]).catch(()=>null),codingPractice:await readCodingPractice(env,lessonMatch[1]).catch(()=>null)});}
  if(url.pathname===prefix+"/learning"&&request.method==="GET"){
@@ -96,7 +103,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(url.pathname===prefix+"/local-model"&&request.method==="POST"){const source=request.headers.get("origin");if(source!=="https://ash-fall.com"&&source!=="https://www.ash-fall.com")return respond({error:"Invalid request origin."},403);if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);const raw=await request.text();if(raw.length>2000)return respond({error:"Input too large."},413);try{const input=JSON.parse(raw);if(input.seed!==undefined&&(!Number.isSafeInteger(input.seed)||input.seed<0||input.seed>4294967295))throw Error("Invalid seed");return respond(localModelReply(input.prompt,input.seed??66,input.model??CHAOS_MODEL_CANDIDATE));}catch{return respond({error:"Provide a prompt of at most 200 characters, a known local model and an optional uint32 seed."},400);}}
  if(url.pathname===prefix+"/format-classify"&&request.method==="POST"){const source=request.headers.get("origin");if(source!=="https://ash-fall.com"&&source!=="https://www.ash-fall.com")return respond({error:"Invalid request origin."},403);if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);const raw=await request.text();if(raw.length>6500)return respond({error:"Input too large."},413);try{return respond(order66Format(JSON.parse(raw).text));}catch{return respond({error:"Provide 1–1000 characters of text."},400);}}
  const read=async id=>normalizeDecision(await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(key(id)).first());
- if(url.pathname===prefix&&request.method==="GET"){const tools=await Promise.all(registry.map(async t=>({...t,...await read(t.id)})));return respond({tools,publication:"Osiris-only implementation authorized. Installation and execution status are tracked separately; no public or Isis access."});}
+ if(url.pathname===prefix&&request.method==="GET"){const tools=await Promise.all(registry.map(async t=>({...t,...await read(t.id),native:nativeCapabilities.find(n=>n.id===t.id)||null})));return respond({tools,publication:"Osiris-only implementation authorized. Installation and execution status are tracked separately; no public or Isis access."});}
  if(url.pathname===prefix+"/alien-eyes/catalog"&&request.method==="GET"){if((await read("alien-eyes")).decision==="scrapped")return respond({error:"Tool disabled."},403);return respond({reports:await readAlienCatalog(env)});}
  if(url.pathname===prefix+"/alien-eyes/inspect"&&request.method==="GET"){
  if((await read("alien-eyes")).decision==="scrapped")return respond({error:"This candidate has been scrapped."},403);
