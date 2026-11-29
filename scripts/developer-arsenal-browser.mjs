@@ -91,7 +91,10 @@ try {
         await search.fill("production lab");
         await catalog.getByRole("link", { name: "Open Production Lab" }).click();
         await page.locator("#production-workbench:visible").waitFor();
-        await page.locator("#lab-pixel-canvas").click({ position: { x: 25, y: 25 } });
+        const pixelCanvas=page.locator("#lab-pixel-canvas");
+        const canvasSize=await pixelCanvas.boundingBox();
+        assert.ok(canvasSize&&canvasSize.width>0&&canvasSize.height>0);
+        await pixelCanvas.click({position:{x:Math.floor(canvasSize.width*2.5/32),y:Math.floor(canvasSize.height*2.5/32)}});
         assert.ok(await page.locator("#lab-pixel-info").textContent().then(text => /Frame 1 \/ 1/.test(text)));
         const drawn = await page.evaluate(() => [...document.getElementById("lab-pixel-canvas").getContext("2d").getImageData(2, 2, 1, 1).data]);
         assert.equal(drawn[3], 255, "pixel editor paints opaque pixels on touch-sized viewport");

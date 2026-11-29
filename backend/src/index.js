@@ -1771,6 +1771,7 @@ export default { async queue(batch, env) {
     }catch(error){return json({error:String(error?.message||"Library unavailable.").slice(0,180)},503,origin);}
   }
   if(url.pathname==="/api/chaos/chat"&&request.method==="POST"){
+    const chatStarted=Date.now();
     if(!(await rateLimit(env,request,"chaos-chat",20,60)))return json({error:"Miss Chaos needs a breather. Try again in a minute."},429,origin);
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
 
@@ -1960,6 +1961,12 @@ For complex questions, organize the answer clearly and provide actionable detail
    const aiOptions={messages:[{role:"system",content:systemPrompt+companionGuidance+"\n\n"+CHAOS_CONVERSATION_VOICE+"\n"+chaosReplyGuidance(message)+siteLookupContext+utilityContext+"\n\n"+MISS_CHAOS_NO_NSFW_GUIDANCE},...messages],max_tokens:mood==="astrology"?1600:/\b(full|detailed|thorough|complete|explain|write code|debug|step.by.step|in.depth)\b/i.test(message)?1800:1050,temperature:mood==="astrology"?0.55:0.8};
     const agentHandlers=createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,readGodAuditSummary,adultConfirmed:(await env.SESSIONS.get("adult-confirmed:"+user.id))==="true"});
     const inference=createChaosInference({ai:env.AI,mode:env.CHAOS_INFERENCE_MODE,message,mood});
+    const inferenceStarted=Date.now();
+    // Counts/timings only: no prompts, messages, account or conversation identifiers.
+    const logChatLatency=(generatedAt,firstDeltaAt=null)=>{
+      const savedAt=Date.now();
+      console.info("miss_chaos_latency",JSON.stringify({stream:body.stream===true,context_ms:inferenceStarted-chatStarted,inference_ms:generatedAt-inferenceStarted,first_delta_ms:firstDeltaAt===null?null:firstDeltaAt-chatStarted,persist_ms:savedAt-generatedAt,total_ms:savedAt-chatStarted}));
+    };
     if(body.stream===true){
       let source;
       try{
@@ -1971,7 +1978,7 @@ For complex questions, organize the answer clearly and provide actionable detail
         async start(controller){
           const send=(event,data)=>controller.enqueue(encoder.encode("event: "+event+"\ndata: "+JSON.stringify(data)+"\n\n"));
           const reader=source.getReader(),decoder=new TextDecoder();
-          let pending="",reply="";
+          let pending="",reply="",firstDeltaAt=null;
           const processLine=(line)=>{
             if(!line.startsWith("data:"))return;
             const data=line.slice(5).trim();
@@ -1979,7 +1986,7 @@ For complex questions, organize the answer clearly and provide actionable detail
             let packet;try{packet=JSON.parse(data)}catch{return}
             if(packet.error)throw Error("Model stream reported an inference error.");
             const delta=typeof packet.response==="string"?packet.response:"";
-            if(delta){reply+=delta;send("delta",{text:delta});}
+            if(delta){if(firstDeltaAt===null)firstDeltaAt=Date.now();reply+=delta;send("delta",{text:delta});}
           };
           try{
             while(true){
@@ -1996,12 +2003,14 @@ For complex questions, organize the answer clearly and provide actionable detail
             pending+=decoder.decode();
             if(pending.trim())processLine(pending.trim());
             if(!reply.trim())throw Error("The model returned an empty response.");
+            const generatedAt=Date.now();
             const now=new Date().toISOString();
             await env.DB.batch([
               env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
               env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply.trim(),mood,new Date(Date.now()+1).toISOString()),
               env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
             ]);
+            logChatLatency(generatedAt,firstDeltaAt);
             send("done",{conversation_id:conversationId,mood,inference:inference.metadata()});
           }catch(error){console.error("miss_chaos_stream_failed",error);send("error",{error:"The reply was interrupted and was not saved. Please retry."});}
           finally{try{reader.releaseLock()}catch{}controller.close();}
@@ -2015,12 +2024,14 @@ For complex questions, organize the answer clearly and provide actionable detail
       reply=String(result?.response||"").trim();
       if(!reply)throw new Error("The model returned an empty response.");
     }catch(error){console.error("miss_chaos_inference_failed",error);return json({error:"Miss Chaos couldn't reach her AI engine just now. Your message was not saved. Please try again shortly."},502,origin);}
+    const generatedAt=Date.now();
     const now=new Date().toISOString();
     await env.DB.batch([
       env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
       env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
       env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
     ]);
+    logChatLatency(generatedAt);
     return json({conversation_id:conversationId,reply,mood,inference:inference.metadata()},200,origin);
   }
   // Arcade persistence: scoreboards are public; score submissions and saves require a session.

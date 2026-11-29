@@ -176,7 +176,7 @@ async function api(path,opts={}){
  if(external?.aborted)abort();else external?.addEventListener("abort",abort,{once:true});
  const timer=setTimeout(abort,30000);
  try{
-  const response=await fetch(API+path,{credentials:"include",cache:"no-store",...opts,signal:controller.signal,headers:{...(opts.body instanceof FormData?{}:{"content-type":"application/json"}),...(opts.headers||{})}});
+  const response=await fetch(API+path,{credentials:"include",cache:"no-store",...opts,signal:controller.signal,headers:{...(opts.body==null||opts.body instanceof FormData?{}:{"content-type":"application/json"}),...(opts.headers||{})}});
   const data=await response.json().catch(()=>null);
   if(!response.ok){const error=Error(data?.error||("Messaging API returned HTTP "+response.status));error.status=response.status;throw error;}
   if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Invalid messaging response. Please retry.");

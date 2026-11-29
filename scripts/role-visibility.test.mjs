@@ -53,7 +53,7 @@ test("login and session refresh share the verified account projection",()=>{
  assert.match(source,/safeUser=await readAuthenticatedAccount\(env,user\.id\)/);
 });
 test("navigation retries temporary session failures without trusting unverified roles",async()=>{
- const source=nav.slice(nav.indexOf("  async function loadNavigationIdentity()"),nav.indexOf("  loadNavigationIdentity()\n"));
+ const source=nav.slice(nav.indexOf("  async function loadNavigationIdentity()"),nav.indexOf("  const initialIdentity=loadNavigationIdentity();"));
  const owner={status:"active",role:"god",staff_access:staffCapabilities({status:"active",role:"god"})};
  const run=async(responses,live=true)=>{
   let calls=0;

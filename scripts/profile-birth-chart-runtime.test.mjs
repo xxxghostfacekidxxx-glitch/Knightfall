@@ -12,11 +12,17 @@ const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(s
 
 // Exercise the real Worker handler with isolated test storage; no production accounts or records.
 function fixture(){
- const charts=new Map(),kv=new Map();
+ const charts=new Map(),kv=new Map(),rateLimits=new Map();
  for(const [token,id] of [['owner',1],['other',2]])kv.set('session:'+token,JSON.stringify({user_id:id,expires_at:Date.now()+60000}));
  const env={SESSIONS:{async get(key,type){const value=kv.get(key)??null;return type==='json'&&value?JSON.parse(value):value;},async put(key,value){kv.set(key,value);},async delete(key){kv.delete(key);}},DB:{prepare(sql){let values=[];return {
   bind(...args){values=args;return this;},
   async first(){
+   if(sql.includes('INSERT INTO request_rate_limits')){
+    const [key,resetAt,now,limit]=values,old=rateLimits.get(key);
+    if(old&&old.reset_at>now&&old.count>=limit)return null;
+    const next=old&&old.reset_at>now?{...old,count:old.count+1}:{count:1,reset_at:resetAt};
+    rateLimits.set(key,next);return {count:next.count};
+   }
    if(sql.includes('FROM site_settings'))return {value:'false'};
    if(sql.includes('FROM users WHERE id = ?'))return {id:values[0],username:'test-'+values[0],role:'member',status:'active'};
    if(sql.includes('FROM profile_birth_charts'))return charts.get(values[0])??null;

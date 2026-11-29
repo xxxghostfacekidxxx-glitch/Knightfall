@@ -6,8 +6,8 @@ const html=readFileSync('public/messages.html','utf8');
 function deferred(){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}}
 function harness(){
  const nodes=new Map(),drafts=new Map();const $=s=>{if(!nodes.has(s))nodes.set(s,{value:'',style:{},addEventListener(type,fn){this[type]=fn},focus(){},dispatchEvent(){},hidden:false,disabled:false});return nodes.get(s)};
- const request=deferred(),uploadStarted=deferred(),posts=[],deleted=[];
- const c={$ ,currentId:1,historyPinnedConversationId:null,composerEpoch:1,sendingConversation:null,sendingAttachmentIds:new Set(),messageSendQueues:new Map(),conversationDrafts:drafts,persistConversationDrafts:()=>{},rememberConversationDraft:(id,value)=>{if(value)drafts.set(id,value);else drafts.delete(id);},pendingAttachments:[],attachmentUploads:0,typingHandle:null,clearTimeout,Set,Number,JSON,Event,document:{hidden:false},console,
+ const request=deferred(),uploadStarted=deferred(),posts=[],deleted=[],deliveryQueue=new Map();let deliverySequence=0;
+ const c={$ ,window:{},currentId:1,historyPinnedConversationId:null,composerEpoch:1,attachmentPickerConversation:null,attachmentDrafts:new Map(),persistInboxAttachmentDrafts(){},deliveryQueue,beginDelivery(id){const key=++deliverySequence;deliveryQueue.set(key,{id});return key;},finishDelivery(key){deliveryQueue.delete(key);},messageSendQueues:new Map(),conversationDrafts:drafts,persistConversationDrafts:()=>{},rememberConversationDraft:(id,value)=>{if(value)drafts.set(id,value);else drafts.delete(id);},pendingAttachments:[],attachmentUploads:0,typingHandle:null,clearTimeout,Set,Number,JSON,Event,document:{hidden:false},console,
  activeConversation:()=>({}),status(){},drawPendingAttachments(){},sendTypingState:async()=>{},loadConversations:async()=>{},refreshCurrent:async()=>{},
  KnightfallPhotoUpload:{prepareAttachment:async file=>file},api:async(path,opts)=>{posts.push({path,opts});return request.promise},uploadAttachment:async()=>{uploadStarted.resolve();return request.promise},deletePendingAttachment:async id=>deleted.push(id)};
  vm.createContext(c);vm.runInContext(html.slice(html.indexOf('$("#composer").onsubmit='),html.indexOf('\nfunction drawPendingAttachments')),c);
@@ -26,10 +26,17 @@ test('keyboard resubmit cannot send twice while request is pending',async()=>{
  const send=h.$('#composer').onsubmit(event);await h.$('#composer').onsubmit(event);h.request.resolve({});await send;assert.equal(h.posts.length,1);
 });
 test('failed send retains draft and releases sending lock',async()=>{
- const h=harness();h.$('#body').value='keep me';const send=h.$('#composer').onsubmit({preventDefault(){}});h.request.reject(Error('network'));await send;assert.equal(h.$('#body').value,'keep me');assert.equal(h.c.sendingConversation,null);
+ const h=harness();h.$('#body').value='keep me';const send=h.$('#composer').onsubmit({preventDefault(){}});h.request.reject(Error('network'));await send;assert.equal(h.$('#body').value,'keep me');assert.equal(h.c.deliveryQueue.size,0);
 });
-for(const returnToOriginal of [false,true])test('late upload is discarded after switch'+(returnToOriginal?' and return':''),async()=>{
- const h=harness();const upload=h.$('#attachment-input').change({target:{files:[{name:'photo.jpg'}],value:'file'}});await h.uploadStarted.promise;h.c.currentId=returnToOriginal?1:2;h.c.composerEpoch+=2;h.request.resolve({id:9});await upload;assert.equal(h.c.pendingAttachments.length,0);assert.deepEqual(h.deleted,[9]);assert.equal(h.c.attachmentUploads,0);
+for(const returnToOriginal of [false,true])test('late upload stays with the original conversation'+(returnToOriginal?' after switching back':''),async()=>{
+ const h=harness();h.c.attachmentPickerConversation=1;
+ const upload=h.$('#attachment-input').change({isTrusted:true,target:{files:[{name:'photo.jpg'}],value:'file'}});
+ await h.uploadStarted.promise;h.c.currentId=2;h.c.pendingAttachments=[{id:6}];
+ if(returnToOriginal){h.c.currentId=1;h.c.pendingAttachments=[];}
+ h.request.resolve({id:9});await upload;
+ if(returnToOriginal){assert.equal(h.c.pendingAttachments.length,1);assert.equal(h.c.pendingAttachments[0].id,9);}
+ else{assert.equal(h.c.pendingAttachments.length,1);assert.equal(h.c.pendingAttachments[0].id,6);assert.equal(h.c.attachmentDrafts.get(1)[0].id,9);}
+ assert.deepEqual(h.deleted,[]);assert.equal(h.c.attachmentUploads,0);
 });
 test('attachment refresh leaves older history attachments intact outside its request window',async()=>{
  const nodes=Array.from({length:105},(_,i)=>({dataset:{message:String(i+1)},box:{innerHTML:'saved-'+i},querySelector(){return this.box}}));
@@ -52,7 +59,7 @@ test('second message can send before slow inbox refresh completes',async()=>{
  const first=h.$('#composer').onsubmit({preventDefault(){}});
  h.request.resolve({});
  await first;
- assert.equal(h.c.sendingConversation,null,'send lock must release after POST, not refresh');
+ assert.equal(h.c.deliveryQueue.size,0,'delivery lock must release after POST, not refresh');
  h.$('#body').value='second';
  const second=h.$('#composer').onsubmit({preventDefault(){}});
  await second;

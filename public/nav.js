@@ -275,7 +275,7 @@
   const mountMissChaos = () => {
     if (document.getElementById("miss-chaos-presence") || document.querySelector('script[data-miss-chaos-presence]')) return;
     const companion = document.createElement("script");
-    companion.src = "/miss-chaos-presence.js?v=20261129-perf2";
+    companion.src = "/miss-chaos-presence.js?v=20261129-perf3";
     companion.dataset.missChaosPresence = "true";
     companion.onerror = () => console.warn("Miss Chaos floating tools could not be loaded.");
     document.body.append(companion);
@@ -635,7 +635,10 @@
     }
     return null;
   }
-  loadNavigationIdentity()
+  const initialIdentity=loadNavigationIdentity();
+  // Per-document bootstrap only; never persist or reuse this snapshot for writes.
+  window.KnightfallIdentity=Object.freeze({initial:()=>initialIdentity});
+  initialIdentity
     .then(d => {
       const user = d?.user;
       accessUser=user||null;applyAccess();

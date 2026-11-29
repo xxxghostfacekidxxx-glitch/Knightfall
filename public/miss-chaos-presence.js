@@ -260,7 +260,7 @@
       return {reply};
     }finally{reader.releaseLock();}
   }
-  let accountPending=null;
+  let accountPending=null,initialIdentityUnused=true;
   function ensureAccount(refresh=false){
     if(accountPending)return accountPending;
     if(userId&&!refresh)return Promise.resolve(true);
@@ -269,7 +269,13 @@
   }
   async function discoverAccount(){
     let d;
-    try{d=await request("/api/auth/me");}
+    try{
+      const shared=initialIdentityUnused&&["ash-fall.com","www.ash-fall.com"].includes(location.hostname)?window.KnightfallIdentity?.initial?.():null;
+      initialIdentityUnused=false;
+      d=shared?await shared:await request("/api/auth/me");
+      // A temporary failure is not a verified signed-out identity.
+      if(!d)d=await request("/api/auth/me");
+    }
     catch(e){if(e.status!==401&&!/unauth|sign in|401/i.test(e.message))throw e;d={user:null};}
     if(!d.user){
       userId=null;conversationId=null;assistantMode="standard";verifiedPermissions=null;
