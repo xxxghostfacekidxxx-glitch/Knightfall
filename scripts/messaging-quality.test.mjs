@@ -74,7 +74,7 @@ test("floating chats retain per-conversation drafts and do not overwrite newer e
 test("chat heads poll for incoming messages and avoid redundant thread redraws",()=>{
   assert.match(bubbles,/await refreshConversations\(\{force:true\}\)/);
   assert.match(bubbles,/if\(state\.lastThreadKey===fingerprint\)/);
-  assert.match(bubbles,/window\.addEventListener\("pagehide",event=>\{if\(!event\.persisted\)/);
+  assert.match(bubbles,/window\.addEventListener\("pagehide",event=>\{stopPolling\(\);if\(!event\.persisted\)/);
 });
 test("Miss Chaos, memo pad and member chats coordinate their floating panels",()=>{
   assert.match(bubbles,/detail:\{panel:"member-chat"\}/);

@@ -73,3 +73,5 @@ body.eye-page{background:radial-gradient(ellipse at 15% 4%,#6b37652b,transparent
 .eye-page [data-eye-group][hidden],.eye-page .eye-panel[hidden]{display:none!important}
 .eye-page .eye-runtime-health{font-size:.82rem;overflow-wrap:anywhere;color:inherit}
 @media(max-width:620px){.eye-page .eye-work-group>section{box-shadow:none;backdrop-filter:none}}
+
+.eye-page .eye-fist-stack{display:grid;gap:.65rem;min-width:0}.eye-page #eye-fist-research .chaos-card,.eye-page #eye-fist-research .chaos-mission,.eye-page #eye-fist-research .chaos-agent{border:1px solid #624a64;padding:.75rem;border-radius:10px;min-width:0;overflow-wrap:anywhere}.eye-page #eye-fist-research button{margin:.25rem}.eye-page #eye-fist-research [hidden]{display:none!important}.eye-page #eye-fist-research .chaos-status{overflow-wrap:anywhere}

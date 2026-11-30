@@ -20,6 +20,9 @@ try{
    else if(p==="/api/god/eye/tools"){status=role==="owner"?200:403;json=role==="owner"?{publication:"Osiris only",tools:[{id:"tree-sitter",name:"Tree-sitter",description:"Syntax trees",decision:"osiris",execution:"not installed",native:{engine:"Acorn"}}]}:{error:"Verified Osiris owner required"};}
    else if(p==="/api/god/eye/roundtable/progress"&&role==="owner"&&paths.filter(x=>x===p).length===1){status=503;json={error:"Temporary research outage"};}
    else if(p==="/api/god/eye/roundtable/progress")json={kind:"research-aggregate",as_of:new Date().toISOString(),runs:[{status:"complete",n:15}],recent:[{status:"complete",n:15}],tools:[],knowledge:[],lessons:7,enabled:true,verifiedSpecialists:100,peerExchanges:9500};
+   else if(p==="/api/god/chaos/status"){assert.equal(role,"owner");json={schema_ready:true,execution_paused:false,permissions:{can_control:true,can_approve:true}};}
+   else if(p==="/api/god/chaos/knowledge"){assert.equal(role,"owner");json={active:true,roster:100,divisions:[],tools:[],totals:[],candidates:[],latest:[],health:{}};}
+   else if(p==="/api/god/eye/tools/learning"){assert.equal(role,"owner");json={kind:"recorded-peer-evidence",agents:[{key:"mc-01",name:"Fixture",division:"Code",completed:1,failed:0,discoveries:1,learned:1,teachers:1}]};}
    else if(p==="/api/god/eye/tools/forge")json={artifacts:[]};
    else if(p==="/api/god/eye/tools/native"){assert.equal(role,"owner");const payload=route.request().postDataJSON();assert.equal(payload.id,"tree-sitter");assert.match(payload.input,/square/);json={engine:"Acorn",upstreamInstalled:false,result:{valid:true}};}
    else if(p==="/api/god/eye/browse")json={items:[],has_more:false};
@@ -38,6 +41,7 @@ try{
   assert.equal(await page.locator("#eye-overview").isVisible(),true);assert.ok(!paths.includes("/api/god/eye/browse"));assert.ok(!paths.includes("/api/god/eye/roundtable"));assert.ok(!paths.includes("/api/god/eye/tools/learning"));
   assert.equal(await page.locator('#eye-command-nav [data-eye-view="upstream"]').isVisible(),role==="owner");
   if(role==="owner"){
+   await page.locator('#eye-command-nav [data-eye-view="fleet"]').click();await page.locator("#eye-learning-rows tr").first().waitFor();await page.locator("#knowledge-totals .chaos-card").first().waitFor();assert.equal(await page.locator("#eye-fist-control").isEnabled(),true);assert.equal(await page.locator("#knowledge-run").isVisible(),true);assert.equal(paths.filter(x=>x==="/api/god/chaos/knowledge").length,1);
    await page.locator('#eye-command-nav [data-eye-view="forge"]').click();await page.locator("#eye-forge-tool").waitFor();assert.equal(await page.locator("#eye-overview").isVisible(),false);
    const count=await page.locator("#eye-forge-tool option:not([disabled])").count();assert.equal(count,59,"all existing Forge commands must remain available");
    await page.locator("#eye-forge-input").fill("my edited command");await page.locator("#eye-forge-search").fill("Python");assert.ok(await page.locator("#eye-forge-tool option:not([disabled])").count()<count);assert.equal(await page.locator("#eye-forge-input").inputValue(),"my edited command");

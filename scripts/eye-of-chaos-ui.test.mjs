@@ -88,3 +88,11 @@ test("Quota Guardian provides GOD-only official Cloudflare analytics access with
 });
 
 test("operations console defers mission, draft and history fetches until their workspace opens",()=>{assert.doesNotMatch(js,/Promise\.allSettled\(\[loadMissions\(\),loadDrafts\(\),loadEvents\(\)\]\)/);assert.match(js,/if\(name==="missions"\)\{void loadSources\(\);loadMissions\(\);\}/);assert.match(js,/pending_drafts/);assert.match(html,/id="knowledge-roster-filter"/);});
+
+test("Fist of Chaos research controls use one shared component in both dashboards",()=>{
+ const shared=read("../public/fist-of-chaos-dashboard.js"),horus=read("../public/eye-of-horus.html");
+ assert.match(html,/fist-of-chaos-dashboard\.js/);assert.match(horus,/fist-of-chaos-dashboard\.js/);
+ assert.match(js,/KnightfallFistOfChaos\.mount/);assert.match(shared,/if\(pending\)return pending/);
+ assert.match(shared,/\/knowledge\/tools\/review/);assert.match(shared,/\/knowledge\/run/);
+ assert.doesNotMatch(shared,/\.innerHTML\s*=/);
+});
