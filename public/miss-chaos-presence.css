@@ -109,7 +109,7 @@
 #miss-chaos-presence[data-minimized="true"] #mc-dock{padding:3px;border-color:#64456f}
 #miss-chaos-presence :is(button,a,input,select,textarea):focus-visible{outline:2px solid #39ff88;outline-offset:3px}
 #miss-chaos-presence[data-dock="bl"],#miss-chaos-presence[data-dock="tl"]{right:auto!important;left:calc(var(--mc-visual-left,0px) + max(12px,env(safe-area-inset-left)))!important}
-#miss-chaos-presence[data-dock="br"],#miss-chaos-presence[data-dock="tr"]{left:auto!important;right:max(12px,env(safe-area-inset-right))!important}
+#miss-chaos-presence[data-dock="br"],#miss-chaos-presence[data-dock="tr"]{left:auto!important;right:calc(var(--mc-visual-right-clearance,0px) + max(12px,env(safe-area-inset-right)))!important}
 #miss-chaos-presence[data-dock="tr"],#miss-chaos-presence[data-dock="tl"]{bottom:auto!important;top:calc(var(--mc-visual-top,0px) + max(calc(var(--mc-header-bottom,0px) + 12px),env(safe-area-inset-top)))!important}
 #miss-chaos-presence[data-dock="br"],#miss-chaos-presence[data-dock="bl"]{top:auto!important;bottom:calc(var(--mc-visual-bottom-clearance,0px) + max(12px,env(safe-area-inset-bottom)))!important}
 #miss-chaos-presence #miss-chaos-window,#miss-chaos-presence #mc-memo-panel{position:absolute;right:0;left:auto;top:auto;bottom:calc(100% + 10px);width:min(404px,calc(100vw - 24px));max-height:min(74dvh,650px);border:1px solid #8e50a2;border-radius:16px;box-shadow:0 16px 55px #000c,0 0 30px #ff2f9220;background:linear-gradient(145deg,#1b1329,#0c0e19);pointer-events:auto;overflow:hidden}
@@ -138,3 +138,8 @@
 #miss-chaos-presence #miss-chaos-launcher>span:first-child{display:block!important;position:relative;width:44px!important;height:44px!important;flex:none}
 #miss-chaos-presence #miss-chaos-launcher img{display:block!important;box-sizing:border-box!important;width:44px!important;height:44px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;aspect-ratio:1;transform:none!important;border-radius:50%!important}
 #miss-chaos-presence[data-minimized="true"] #mc-dock #miss-chaos-launcher{display:none!important}
+
+/* Single measured visible-area constraint for all four corners and both panels. */
+#miss-chaos-presence[data-dock] :is(#miss-chaos-window,#mc-memo-panel){box-sizing:border-box;width:min(404px,var(--mc-panel-width,calc(100vw - 24px)));max-width:var(--mc-panel-width,calc(100vw - 24px));max-height:min(74dvh,650px,var(--mc-panel-room,calc(100dvh - 115px)))}
+#miss-chaos-presence[data-dock] #miss-chaos-window{height:min(550px,var(--mc-panel-room,calc(100dvh - 115px)));min-height:0}
+#miss-chaos-presence[data-dock] #mc-memo-panel{max-height:min(80dvh,710px,var(--mc-panel-room,calc(100dvh - 115px)))}

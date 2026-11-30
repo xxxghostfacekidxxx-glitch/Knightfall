@@ -223,7 +223,7 @@ function showForgeTool(){
  activeForge=chosen;fileRevision++;$("eye-forge-description").textContent=chosen.option.dataset.description||"";
  $("eye-forge-active").textContent="Active command: "+chosen.label;forgeInput.value=chosen.option.dataset.example||"";forgeFile.value="";forgeFile.disabled=!chosen.option.dataset.prefix;
 }
-forgePicker.addEventListener("change",()=>{const previous=activeForge;if(forgeInput.value!==previous.option.dataset.example&&!confirm("Replace your edited command with the selected tool's example?")){forgePicker.value=[...forgePicker.options].some(x=>x.value===previous.id)?previous.id:"";return;}showForgeTool();});
+forgePicker.addEventListener("change",()=>{const previous=activeForge;if(previous&&forgeInput.value!==previous.option.dataset.example&&!confirm("Replace your edited command with the selected tool's example?")){forgePicker.value=[...forgePicker.options].some(x=>x.value===previous.id)?previous.id:"";return;}showForgeTool();});
 $("eye-forge-search").addEventListener("input",filterForge);$("eye-forge-category").addEventListener("change",filterForge);
 $("eye-forge-example").addEventListener("click",()=>{if(activeForge){forgePicker.value=activeForge.id;if(forgePicker.value)showForgeTool();else{fileRevision++;forgeInput.value=activeForge.option.dataset.example||"";forgeFile.value="";}}});
 filterForge();

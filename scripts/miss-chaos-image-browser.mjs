@@ -67,6 +67,9 @@ async function verifyPopup(width,kind){
   await page.waitForSelector('#miss-chaos-window:not([hidden])',{timeout:10000});
   await page.waitForSelector("#mc-form .mc-attach-button",{timeout:10000});
   for(let corner=0;corner<4;corner++){
+   // Wait for measured dock geometry, not merely a non-hidden element during
+   // the pending initial CSS/layout or manual corner transition.
+   await page.waitForFunction(()=>{const root=document.querySelector("#miss-chaos-presence"),panel=document.querySelector("#miss-chaos-window"),r=panel.getBoundingClientRect();return root.dataset.dockReady==="true"&&r.width>=300&&r.height>=260&&r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1;},null,{timeout:10000});
    const dimensions=await page.locator("#miss-chaos-window").boundingBox();
    assert.ok(dimensions&&dimensions.width>=300&&dimensions.height>=260,"popup must be usable at "+width+"px");
    assert.ok(dimensions.x>=-1&&dimensions.x+dimensions.width<=width+1,"popup must stay horizontally on screen");

@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const root=document.getElementById('miss-chaos-presence');
 if(!root||root.dataset.dockReady)return;
-root.dataset.dockReady='true';
+// Mark readiness only after the initial dock geometry is applied.
 const button=id=>root.querySelector('#'+id),move=button('mc-move'),mini=button('mc-minimize'),restore=button('mc-restore');
 const options=['br','bl','tl','tr'],descriptions={br:'bottom right',bl:'bottom left',tl:'top left',tr:'top right'};
 let preference='auto',frame=0,timer=0,lastScan=0,current='br',headerBottom=0;
@@ -72,10 +72,18 @@ function score(position,width,height,blocked){
  return total;
 }
 function apply(position){
- if(current===position&&root.dataset.dock===position)return;
- current=position;root.dataset.dock=position;
+ if(current===position&&root.dataset.dock===position){fitPanels();return;}
+ current=position;root.dataset.dock=position;fitPanels();
  move.title='Parked '+descriptions[position]+'. Tap to move to another corner.';
  move.setAttribute('aria-label','Move Miss Chaos tools, currently '+descriptions[position]);
+}
+function fitPanels(){
+ const visual=window.visualViewport,dock=button('mc-dock');if(!dock)return;
+ const left=visual?.offsetLeft||0,top=visual?.offsetTop||0,width=visual?.width||innerWidth,height=visual?.height||innerHeight;
+ const bounds=dock.getBoundingClientRect(),bottom=top+height,gap=10;
+ const room=current.startsWith('b')?bounds.top-top-gap-12:bottom-bounds.bottom-gap-12;
+ root.style.setProperty('--mc-panel-room',Math.max(0,Math.floor(room))+'px');
+ root.style.setProperty('--mc-panel-width',Math.max(0,Math.floor(width-24))+'px');
 }
 function occupiedSize(dock){
  const panels=['miss-chaos-window','mc-memo-panel'].map(button).filter(el=>el&&!el.hidden&&getComputedStyle(el).display!=='none');
@@ -102,6 +110,7 @@ function recalculate(){
  root.style.setProperty('--mc-visual-bottom-clearance',Math.max(0,window.innerHeight-((visual?.offsetTop||0)+(visual?.height||window.innerHeight)))+'px');
  root.style.setProperty('--mc-visual-right-clearance',Math.max(0,window.innerWidth-((visual?.offsetLeft||0)+(visual?.width||window.innerWidth)))+'px');
  if(preference!=='auto'){apply(preference);return}
+ fitPanels();
  const dock=button('mc-dock');if(!dock)return;
  const oldPosition=root.dataset.dock||'br';
  const dockBounds=dock.getBoundingClientRect();
@@ -115,7 +124,7 @@ function recalculate(){
  const currentScore=score(oldPosition,width,height,blocked);
  // Avoid flickering between corners when a page scrolls by just a few pixels.
  // Never let anti-flicker preserve a corner over a compose field or dock control.
- if(oldPosition!==winner&&currentScore-best<1.2&&currentScore<2)return;
+ if(oldPosition!==winner&&currentScore-best<1.2&&currentScore<2){fitPanels();return;}
  apply(winner);
 }
 // Page dialogs and custom modal sheets own the foreground while they are open.
@@ -205,4 +214,8 @@ root.dataset.minimized=initiallyMinimized?'true':'false';
 restore.hidden=!initiallyMinimized;
 root.dataset.dock='br';
 syncFullscreenDock();
+// Establish initial geometry synchronously; stylesheet loading is awaited by
+// the presence loader. Resize and viewport observers handle subsequent changes.
+if(frame){cancelAnimationFrame(frame);frame=0;}if(timer){clearTimeout(timer);timer=0;}
+recalculate();root.dataset.dockReady='true';
 })();

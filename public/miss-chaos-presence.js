@@ -4,9 +4,10 @@
   if (document.getElementById("miss-chaos-presence")) return;
   const API = "https://api.ash-fall.com";
   const AVATAR = "/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c";
-  const css = document.createElement("link"); css.rel="stylesheet"; css.href="/miss-chaos-presence.css?v=20261127-core1"; document.head.append(css);
-  const experience=document.createElement("link");experience.rel="stylesheet";experience.href="/miss-chaos-experience.css?v=20261127-core1";document.head.append(experience);
-  const glitchCss = document.createElement("link"); glitchCss.rel="stylesheet"; glitchCss.href="/chaos-glitch.css?v=20261119-popup2"; document.head.append(glitchCss);
+  const css = document.createElement("link"); css.rel="stylesheet"; css.href="/miss-chaos-presence.css?v=20261129-viewport1";
+  const experience=document.createElement("link");experience.rel="stylesheet";experience.href="/miss-chaos-experience.css?v=20261127-core1";
+  const glitchCss = document.createElement("link"); glitchCss.rel="stylesheet"; glitchCss.href="/chaos-glitch.css?v=20261119-popup2";
+  const stylesReady=Promise.all([css,experience,glitchCss].map(link=>new Promise(resolve=>{let timeout;const settle=()=>{clearTimeout(timeout);resolve();};link.addEventListener("load",settle,{once:true});link.addEventListener("error",settle,{once:true});timeout=setTimeout(settle,5000);document.head.append(link);})));
   const root=document.createElement("div"); root.id="miss-chaos-presence";
   root.innerHTML=`
     <section id="miss-chaos-window" aria-label="Chat with Miss Chaos" aria-hidden="true" hidden>
@@ -382,8 +383,8 @@
   // Optional chat tools load on first open, not during every page startup.
   // Overlay placement and minimize controls are isolated from chat logic.
   const dockScript=document.createElement("script");
-  dockScript.src="/miss-chaos-dock.js?v=20261126-perf2";
-  document.head.append(dockScript);
+  dockScript.src="/miss-chaos-dock.js?v=20261129-viewport1";
+  void stylesReady.then(()=>document.head.append(dockScript));
   };
   // This module may also load directly in the <head> on legacy routes.
   if (document.readyState === "loading")
