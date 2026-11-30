@@ -1,4 +1,4 @@
-import {compositionStatus} from "./order150-composition-practice.mjs";
+import {compositionStatus,runLocalComposition} from "./order150-composition-practice.mjs";
 import {DISCIPLINES,MISSIONS,DISCIPLINE_START_SLOT,disciplinaryMission} from "./order150-disciplines.mjs";
 import {runSupportCycle,supportStatus,SUPPORT_ROSTER} from "./order150-support.mjs";
 import {storeMilitaryLibrary} from "./military-public-library.mjs";
@@ -1465,6 +1465,9 @@ export async function collectAssignment(a,fetcher=runtimeFetch,{allowToolFallbac
 }
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment,archiveOutcome=null,militaryOutcome=null}={}){
  if(!await enabled(env))return {reason:"paused",completed:0};
+ const batch=assignments(time),slot=Math.floor(time/RESEARCH_SLOT_MS);
+ let localComposition=null;
+ if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{localComposition=await runLocalComposition(env,batch,slot);}catch{console.warn("order150_local_composition_unavailable");}
  const [candidateTotal,toolTotal]=await Promise.all([
   env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_candidates").first(),
   env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_tools").first()
@@ -1472,7 +1475,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let count=Number(candidateTotal?.n||0),toolCount=Number(toolTotal?.n||0);
  let completed=0,failed=0,peerLessons=0,peerFailures=0,uniqueDiscoveries=0,returnedRecords=0,codingPractices=0,codingPracticeFailures=0;
  const pending=[];
- for(const a of assignments(time)){
+ for(const a of batch){
   if(!await enabled(env))break;
   // Independent course rows and approved-evidence receipts can be prepared concurrently.
   // Bound concurrency to one specialist at a time; each existing write retains its pause guard.
@@ -1524,14 +1527,13 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  // One additional fixed-topic archive request per five-minute slot; independent of coding outcomes.
  let archive=null;try{archive=await collectArchiveSnapshot(env,archiveAssignment(assignments(time)),fetcher,archiveOutcome);}catch{console.warn("order100_archive_unavailable");}
  // Only current research slots run catalog backfill; replay slots do not multiply review scans.
- const slot=Math.floor(time/RESEARCH_SLOT_MS);
  let military=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)||militaryOutcome)try{military=await storeMilitaryLibrary(env,slot,militaryOutcome,fetcher);}catch{console.warn("military_public_library_unavailable");}
  let review=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}
  // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
  let support=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{support=await runSupportCycle(env,slot,await learningCheckpointStatus(env),{fetcher});}catch{console.warn("order150_support_unavailable");}
- return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review,military,support};
+ return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review,military,support,localComposition};
 }
 export async function knowledgeStatus(env){
  const current=Math.floor(Date.now()/RESEARCH_SLOT_MS);

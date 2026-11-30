@@ -1,3 +1,7 @@
 # Recurring advanced coding practice
 
 Every authenticated fallback research batch now runs five independently synthesized composition programs in the GitHub runner, even if catalog lookups fail. The Worker rechecks each scheduled learner's program against eight demonstration and seven separate validation cases, and stores the latest attempt per learner with a monotonic slot guard and existing pause controls. At most 100 compact records. No generated source is executed on production. Verified programs enrich the existing composition candidate, still subject to both no-regression benchmarks. Dashboard reports distinct learners and actual validation results. Older runner payloads remain valid; no migration, new credentials, external inference or new scheduler. This is restricted program synthesis, not general neural weight training.
+
+## Worker-native execution
+
+The existing five-minute Worker research cycle runs one local five-learner composition batch before catalog or network work. This is independent of GitHub scheduling; no additional cron, external model or network request. Duplicate verified same-slot receipts are skipped; a verified fallback can repair an unsuccessful same-slot receipt but never overwrite a newer one. Stored execution origin distinguishes Worker and GitHub receipts. Pause checks apply before solving and atomically at storage. Local CPU usage and production results must be measured; this is not a guarantee of general coding proficiency.

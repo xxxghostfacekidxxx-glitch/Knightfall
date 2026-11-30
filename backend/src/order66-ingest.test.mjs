@@ -20,6 +20,16 @@ test("authenticated archive upload is schedule-bound",()=>{const a=archiveAssign
 
 test("replay prioritizes multidisciplinary misses with the same four-slot cap",async()=>{let params;const env={DB:{prepare(sql){return{bind(...args){if(sql.includes("HAVING")){assert.match(sql,/ORDER BY CASE WHEN r\.hour>=\? THEN 0 ELSE 1 END,r\.hour LIMIT \?/);params=args;}return this;},async first(){return {enabled:1,paused:0,accepted:0};},async all(){return {results:[]};}};}}};await researchPreflight({env,token:"fixture",hour,runId:42,sha:"a".repeat(40),now,verify:async()=>true});assert.deepEqual(params,[hour-RESEARCH_REPLAY_SLOTS+2,hour-1,DISCIPLINE_START_SLOT,4]);});
 
-import {normalizeCompositionBatch,storeCompositionBatch,compositionEvidence} from "./order150-composition-practice.mjs";
+import {normalizeCompositionBatch,storeCompositionBatch,compositionEvidence,runLocalComposition} from "./order150-composition-practice.mjs";
 import {solveCompositionAssignment} from "../order100-code-curriculum.mjs";import {createSynthesisSession} from "../order100-code-synthesis.mjs";
 test("authenticated composition practice verifies scheduled learners and ignores claimed scores",async()=>{const a=assignments(hour*300000),solve=createSynthesisSession(),batch=a.map(x=>({...solveCompositionAssignment(x.key,hour,solve),verified:true,passed:999}));const receipts=normalizeCompositionBatch(batch,a,hour);assert.equal(receipts.length,5);assert.ok(receipts.every(r=>r.tests===15&&r.passed<=15));assert.throws(()=>normalizeCompositionBatch([batch[0],...batch.slice(0,4)],a,hour));assert.throws(()=>normalizeCompositionBatch([{...batch[0],slot:hour-1},...batch.slice(1)],a,hour));const invalid=normalizeCompositionBatch([{...batch[0],program:null},...batch.slice(1)],a,hour);assert.equal(invalid[0].verified,false);const env={DB:{prepare(sql){assert.match(sql,/e.paused=0/);assert.match(sql,/json_extract\(excluded.value/);return {bind(...args){return args;}};},async batch(rows){return rows.map(()=>({meta:{changes:1}}));}}};assert.equal((await storeCompositionBatch(env,receipts)).recorded,5);const read={DB:{prepare(){return{bind(){return this;},async all(){return{results:[{key:"order150_composition:"+receipts[0].agent,value:JSON.stringify({...receipts[0],program:null,verified:true})}]};}};}}};assert.equal((await compositionEvidence(read))[0].verified,false);});
+
+test("local composition works without network, skips already verified learners and respects pause",async()=>{
+ const a=assignments(hour*300000),stored=new Map();let paused=0,solves=0;
+ const env={DB:{prepare(sql){return{bind(...args){this.args=args;return this;},async first(){return{enabled:1,paused};},async all(){return{results:[...stored].filter(([k])=>this.args.includes(k)).map(([key,value])=>({key,value}))};}};},async batch(rows){return rows.map(r=>{const [k,v]=r.args;stored.set(k,v);return{meta:{changes:1}};});}}};
+ const options={createSession(){const solve=createSynthesisSession();return(...args)=>{solves++;return solve(...args);};}};
+ const first=await runLocalComposition(env,a,hour,options);assert.equal(first.recorded,5);assert.equal(first.verified,5);assert.equal(solves,5);assert.ok([...stored.values()].every(v=>JSON.parse(v).origin==="worker"));
+ assert.equal((await runLocalComposition(env,a,hour,options)).status,"already-verified");assert.equal(solves,5);
+ paused=1;assert.equal((await runLocalComposition(env,a,hour,options)).status,"paused");assert.equal(solves,5);
+ await assert.rejects(runLocalComposition(env,a.slice(1),hour,options),/Invalid local/);
+});
