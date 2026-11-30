@@ -268,3 +268,8 @@ Eye of Chaos retains shared staff operations and existing Isis/Osiris approvals.
 Moved the developer docket and repository intake from Eye of Chaos to Eye of Horus. Miss Chaos chat points to the private workbench. Repository URLs trigger pinned intake and compatible candidate preparation, with explicit review before the existing isolated CI queue applies to main. Large upstream repositories fall back to bounded partial inventory; Python/Rust/C/C++ source can be reviewed for adaptation. Native upstream installation is not established by this change.
 
 - Follow-up: private review lists now show real integration queue receipts, selected alternative source files remain pinned to the original upstream commit, and visual workflow modules are included among automatic tested-target choices. Added partial-inventory and private docket regression tests.
+
+### Production review schema and upstream evidence
+- Applied only migration 0151 to production D1, verified both tables, all three indexes and foreign key, then recorded the migration in the existing ledger (2026-11-30 03:23 UTC). No unrelated pending migrations applied.
+- Staged six real upstream revisions in the verified owner repository intake queue. Five contain a selected bounded public source and exact license text; Pyright remains license-review-required because repository metadata is NOASSERTION. All are partial source inventories, not installed runtimes or approved code changes.
+- Preserve upstream provenance in server-generated proposal summaries; retain pinned inventory when automatic source fetch fails; display exact license and intake provenance on the private dashboard. Existing approval and isolated CI gates remain unchanged.
