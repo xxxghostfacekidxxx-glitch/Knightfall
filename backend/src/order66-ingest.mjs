@@ -1,3 +1,4 @@
+import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";
 import {normalizeMilitaryOutcome} from "./military-public-library.mjs";
 import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archive.mjs";
 import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE} from "./chaos-knowledge-fleet.mjs";
@@ -43,7 +44,8 @@ export async function researchPreflight({env,token,hour,runId,sha,now=Date.now()
  if(!state||Number(state.enabled)!==1||Number(state.paused)!==0)return {status:200,result:{collect:false,reason:"paused"}};
  // The current slot is always offered first. Select at most four older failed,
  // unclaimed slots, excluding in-flight Worker work and the expiry boundary.
- const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) GROUP BY r.hour HAVING SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 AND SUM(CASE WHEN r.status='running' THEN 1 ELSE 0 END)=0 ORDER BY r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
+ // Prioritize missed multidisciplinary assignments before legacy backlog; oldest first within each cohort.
+ const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) GROUP BY r.hour HAVING SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 AND SUM(CASE WHEN r.status='running' THEN 1 ELSE 0 END)=0 ORDER BY CASE WHEN r.hour>=? THEN 0 ELSE 1 END,r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,DISCIPLINE_START_SLOT,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
  if(Number(state.accepted)===1)return {status:200,result:{collect:false,reason:"already-accepted",backlog}};
  const rows=(await env.DB.prepare("SELECT status,count(*) AS n FROM chaos_knowledge_runs WHERE hour=? GROUP BY status").bind(hour).all()).results||[];
  if(rows.some(x=>x.status==="complete"&&Number(x.n)>=RESEARCH_BATCH_SIZE))return {status:200,result:{collect:false,reason:"worker-complete",backlog}};

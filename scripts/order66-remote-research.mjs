@@ -25,6 +25,6 @@ async function collectSlot(slot,plan){
  const outcome=await upload.json();console.log(JSON.stringify({slot,collected:results.map(x=>({key:x.key,source:x.source,count:x.records.length,error:x.error||null})),archive:{key:archive.key,status:archive.status,count:archive.records.length,error:archive.error},outcome}));return outcome;
 }
 const plan=await preflight(hour),slots=[hour,...new Set((Array.isArray(plan.backlog)?plan.backlog:[]).filter(x=>Number.isSafeInteger(x)&&x<hour&&x>=hour-RESEARCH_REPLAY_SLOTS+2).slice(0,RESEARCH_BACKLOG_PER_RUN))];
-let completed=0,failed=0;
-for(const slot of slots){try{const outcome=await collectSlot(slot,slot===hour?plan:await preflight(slot));completed+=Number(outcome?.completed||0);failed+=Number(outcome?.failed||0);}catch(error){failed++;console.error("Slot "+slot+" failed: "+String(error.message).slice(0,160));}}
-console.log(JSON.stringify({slots:slots.length,completed,failed}));if(failed>0&&completed===0)process.exitCode=1;
+let completed=0,failed=0,currentOutcome=null;
+for(const slot of slots){try{const outcome=await collectSlot(slot,slot===hour?plan:await preflight(slot));if(slot===hour)currentOutcome=outcome;completed+=Number(outcome?.completed||0);failed+=Number(outcome?.failed||0);}catch(error){failed++;console.error("Slot "+slot+" failed: "+String(error.message).slice(0,160));}}
+console.log(JSON.stringify({slots:slots.length,completed,failed,currentSlot:hour,currentCompleted:currentOutcome?.completed??null,currentFailed:currentOutcome?.failed??null}));if(currentOutcome&&Number(currentOutcome.failed)>0)console.warn("::warning::Current research slot has failed assignments; replay successes do not establish current-slot health.");if(failed>0&&completed===0)process.exitCode=1;

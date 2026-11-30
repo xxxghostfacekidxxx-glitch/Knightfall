@@ -7,3 +7,7 @@ Disciplinary research begins at fixed slot 5986760; prior assignments remain sta
 ## Roster and telemetry clarification (2026-11-30)
 
 The private research API now exposes the active discipline and mission per researcher while retaining stable legacy identities and replay schedules. The UI uses those fields and reports Order 150 separately from the 160-role federation. Support snapshots aged 40 minutes or more are flagged stale; missing or future snapshots are unavailable. Missing counters are not displayed as zero. These are observability changes, not extra model calls, permission changes or new bots.
+
+## Bounded recovery priority
+
+Replay prioritizes unclaimed failed multidisciplinary slots (oldest first within the cohort), then legacy slots; existing four-slot cap, six-hour expiry, authenticated provenance and pause controls remain. CI reports current-slot successes and failures independently from replay results, so older recovery cannot mask current research outages. Already accepted slots are unchanged.
