@@ -33,3 +33,13 @@ test("local composition works without network, skips already verified learners a
  paused=1;assert.equal((await runLocalComposition(env,a,hour,options)).status,"paused");assert.equal(solves,5);
  await assert.rejects(runLocalComposition(env,a.slice(1),hour,options),/Invalid local/);
 });
+
+import {runTypedExercise,runTypedPractice} from "./order150-typed-practice.mjs";
+test("typed specialists reconstruct record, text, boolean and numeric transformations without seeing validation inputs",()=>{
+ const rows=Array.from({length:6},(_,i)=>runTypedExercise(i,0));assert.equal(new Set(rows.map(r=>r.kind)).size,6);
+ assert.ok(rows.every(r=>r.verified&&r.passed===7&&r.checked<=128&&r.visited<=4096),JSON.stringify(rows.map(r=>({kind:r.kind,passed:r.passed}))));
+});
+test("typed practice has one guarded compact receipt per learner and skips paused or duplicate slots",async()=>{
+ let paused=0,value=null,writes=0;const env={DB:{prepare(sql){return{bind(...a){this.a=a;return this;},async first(){return sql.includes("site_settings")?(value?{value}:null):{enabled:1,paused};},async run(){assert.match(sql,/e.paused=0/);assert.match(sql,/site_settings.value=\?/);value=this.a[1];writes++;return{meta:{changes:1}};}};}}};
+ assert.equal((await runTypedPractice(env,0)).recorded,1);assert.equal((await runTypedPractice(env,0)).status,"already-attempted");paused=1;assert.equal((await runTypedPractice(env,1)).status,"paused");assert.equal(writes,1);
+});
