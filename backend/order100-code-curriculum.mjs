@@ -1,6 +1,6 @@
 // Original curriculum: 100 distinct seeded exercises and independent example oracles.
 // Deliberately disjoint held-out operation sequences measure transfer, not memorization.
-import {runProgram,learnPrograms,emptyPrior,synthesize,createSynthesisSession,verifyProgram,emitProgram} from "./order100-code-synthesis.mjs";
+import {runProgram,learnPrograms,emptyPrior,synthesize,createSynthesisSession,verifyProgram,emitProgram,validateProgram} from "./order100-code-synthesis.mjs";
 const FAMILIES=[
  {program:["even","sum"],oracle:a=>a.filter(x=>x%2===0).reduce((s,x)=>s+x,0)},
  {program:["odd","square"],oracle:a=>a.filter(x=>x%2!==0).map(x=>x*x)},
@@ -116,6 +116,7 @@ export function solveCompositionAssignment(agent,slot,solve){
 export function verifyCompositionAssignment(agent,slot,program){
  const e=compositionExercise(agent,slot);
  if(program===null)return {course:COMPOSITION_COURSE,agent,slot,lesson:e.id,program:null,passed:0,tests:15,verified:false};
- const checks=[...verifyProgram(program,e.training),...verifyProgram(program,e.validation)],passed=checks.filter(x=>x.passed).length;
- return {course:COMPOSITION_COURSE,agent,slot,lesson:e.id,program:program.slice(),passed,tests:checks.length,verified:passed===checks.length};
+ const names=validateProgram(program);
+ const checks=[...verifyProgram(names,e.training),...verifyProgram(names,e.validation)],passed=checks.filter(x=>x.passed).length;
+ return {course:COMPOSITION_COURSE,agent,slot,lesson:e.id,program:names,passed,tests:checks.length,verified:passed===checks.length};
 }
