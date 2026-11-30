@@ -42,6 +42,8 @@ on:
       - 'backend/src/chaos-knowledge-fleet*'
       - 'backend/src/chaos-internet-archive*'
       - 'backend/src/order100-review-council*'
+      - 'backend/src/military-public-library*'
+      - 'backend/src/chaos-infrastructure-diagnostics*'
       - 'public/fist-of-chaos-dashboard.js'
       - 'training/miss-chaos-local*'
       - 'training/checkpoints/miss-chaos-local*'
@@ -216,7 +218,7 @@ jobs:
           node --check public/mad-court.mjs
           node --check public/order66-neural-router-ui.mjs
           node --check public/fist-of-chaos-dashboard.js
-          node --test backend/src/chaos-internet-archive.test.mjs backend/src/order100-review-council.test.mjs
+          node --test backend/src/chaos-internet-archive.test.mjs backend/src/order100-review-council.test.mjs backend/src/military-public-library.test.mjs backend/src/chaos-infrastructure-diagnostics.test.mjs
           node --test scripts/mad-court.test.mjs scripts/order66-code-lab.test.mjs scripts/order66-neural-router.test.mjs backend/src/chaos-knowledge-fleet.test.mjs backend/src/eye-of-horus.test.mjs backend/src/order66-ingest.test.mjs backend/src/developer-audit-oidc.test.mjs
 
   independent-native-tools:

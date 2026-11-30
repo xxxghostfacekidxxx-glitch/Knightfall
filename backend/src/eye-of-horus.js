@@ -1,3 +1,5 @@
+import {searchMilitaryLibrary} from "./military-public-library.mjs";
+import {infrastructureDiagnostics} from "./chaos-infrastructure-diagnostics.mjs";
 import {handleEyeToolReview} from "./eye-tool-review.mjs";
 import { founderRoundtable } from "./founder-roundtable.mjs";
 import { canAccessEyeOfHorus } from "./staff-capabilities.js";
@@ -70,6 +72,8 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
  const toolReview=await handleEyeToolReview(request,env,url,user,respond);
  if(toolReview)return toolReview;
  if(request.method!=="GET"&&request.method!=="HEAD")return respond({error:"Eye of Horus is read-only."},405);
+ if(url.pathname===prefix+"/military-library"){try{return respond(await searchMilitaryLibrary(env,url.searchParams.get("q")||"",Number(url.searchParams.get("offset")||0)));}catch{return respond({error:"Library query unavailable."},503);}}
+ if(url.pathname===prefix+"/infrastructure"){try{return respond(await infrastructureDiagnostics(env));}catch{return respond({error:"Infrastructure diagnostics unavailable."},503);}}
  if(url.pathname===prefix+"/roundtable")return respond(founderRoundtable());
  if(url.pathname===prefix+"/roundtable/progress"){
   try{const [runs,tools,knowledge,lessons,control,recent,practice,exchanges]=await Promise.all([

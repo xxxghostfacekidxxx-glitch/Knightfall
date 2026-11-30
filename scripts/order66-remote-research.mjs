@@ -1,3 +1,4 @@
+import {collectMilitaryOutcome} from "../backend/src/military-public-library.mjs";
 import {archiveAssignment,collectArchiveOutcome} from "../backend/src/chaos-internet-archive.mjs";
 // Only predetermined public software research; no Cloudflare credentials or SQL access.
 import {assignments,collectAssignment,RESEARCH_SLOT_MS} from "../backend/src/chaos-knowledge-fleet.mjs";
@@ -15,8 +16,8 @@ async function preflight(slot){
 async function collectSlot(slot,plan){
  if(plan.collect!==true){console.log("No source requests needed for slot "+slot+": "+String(plan.reason));return null;}
  const batch=assignments(slot*RESEARCH_SLOT_MS);
- const [results,archive]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch))]);
- const body=JSON.stringify({hour:slot,runId,sha,results,archive});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
+ const [results,archive,military]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch)),slot===hour?collectMilitaryOutcome(slot):null]);
+ const body=JSON.stringify({hour:slot,runId,sha,results,archive,military});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
  const upload=await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body,redirect:"error",signal:AbortSignal.timeout(25000)});
  if(upload.status===409){console.log("Research paused or already accepted for slot "+slot);return null;}
  if(!upload.ok)throw Error("Research upload rejected: HTTP "+upload.status);
