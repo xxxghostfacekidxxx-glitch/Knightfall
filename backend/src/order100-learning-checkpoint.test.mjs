@@ -53,3 +53,5 @@ test("missed rotation boundary recovers without repeated evaluation; generation 
  assert.equal((await advanceLearningCheckpoint(d.env,42,args)).status,"unchanged");
  const s=await learningCheckpointStatus(d.env);assert.equal(s.generation,1);assert.equal(s.history.length,2);assert.equal(s.transfer.cases,48);
 });
+
+test("rotation explores diversity weighting without bypassing regression gate",async()=>{const d=db();const args={knowledge:async()=>({prior:extra,diversityPrior:trained,distinctStructures:2,verifiedLearners:2,distinctTeachers:2}),evaluate:p=>report(p.samples===3?[7,7,0,0,0,0]:p.samples===2?[7,7,7,0,0,0]:[7,0,0,0,0,0]),evaluateTransfer:()=>transferReport([8,0,0,0,0,0,1,1])};assert.equal((await advanceLearningCheckpoint(d.env,19,args)).strategy,"fleet-frequency");const result=await advanceLearningCheckpoint(d.env,39,args);assert.equal(result.strategy,"structural-diversity");assert.equal(result.status,"improved");assert.equal((await learningCheckpointStatus(d.env)).distinctStructures,2);});

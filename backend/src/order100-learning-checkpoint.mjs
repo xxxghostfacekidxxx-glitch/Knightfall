@@ -64,7 +64,7 @@ function decode(row){
  try{const x=JSON.parse(row.value);if(x.schema!==SCHEMA||x.benchmark!==BENCH||x.course!==COURSE_VERSION||!integer(x.lastSlot,0,Number.MAX_SAFE_INTEGER))return null;
   const active=normalizeCheckpoint(x.active),previous=normalizeCheckpoint(x.previous);
   if(!active||active.slot>x.lastSlot)return null;
-  return {schema:SCHEMA,benchmark:BENCH,course:COURSE_VERSION,lastSlot:x.lastSlot,active,previous:previous&&previous.slot<=active.slot?previous:null,lastDecision:String(x.lastDecision||"unknown").slice(0,80),candidateVector:validVector(x.candidateVector)?x.candidateVector:null,baselineVector:validVector(x.baselineVector)?x.baselineVector:null,baselineTransfer:validTransfer(x.baselineTransfer)?x.baselineTransfer:null,candidateTransfer:validTransfer(x.candidateTransfer)?x.candidateTransfer:null,generation:integer(x.generation,0,100000000)?x.generation:0,history:Array.isArray(x.history)?x.history.slice(-12).filter(h=>integer(h?.slot,0,Number.MAX_SAFE_INTEGER)&&validVector(h.vector)&&validTransfer(h.transfer)&&integer(h.samples,0,1000)&&integer(h.generation,0,100000000)).map(h=>({slot:h.slot,vector:h.vector,transfer:h.transfer,samples:h.samples,generation:h.generation,decision:String(h.decision||"").slice(0,80)})):[],at:String(x.at||"").slice(0,40)};
+  return {schema:SCHEMA,benchmark:BENCH,course:COURSE_VERSION,lastSlot:x.lastSlot,active,previous:previous&&previous.slot<=active.slot?previous:null,lastDecision:String(x.lastDecision||"unknown").slice(0,80),candidateVector:validVector(x.candidateVector)?x.candidateVector:null,baselineVector:validVector(x.baselineVector)?x.baselineVector:null,baselineTransfer:validTransfer(x.baselineTransfer)?x.baselineTransfer:null,candidateTransfer:validTransfer(x.candidateTransfer)?x.candidateTransfer:null,strategy:["structural-diversity","fleet-frequency"].includes(x.strategy)?x.strategy:null,distinctStructures:integer(x.distinctStructures,0,1000)?x.distinctStructures:null,generation:integer(x.generation,0,100000000)?x.generation:0,history:Array.isArray(x.history)?x.history.slice(-12).filter(h=>integer(h?.slot,0,Number.MAX_SAFE_INTEGER)&&validVector(h.vector)&&validTransfer(h.transfer)&&integer(h.samples,0,1000)&&integer(h.generation,0,100000000)).map(h=>({slot:h.slot,vector:h.vector,transfer:h.transfer,samples:h.samples,generation:h.generation,decision:String(h.decision||"").slice(0,80)})):[],at:String(x.at||"").slice(0,40)};
  }catch{return null;}
 }
 async function readRow(env){return env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();}
@@ -74,7 +74,7 @@ export async function activeLearningPrior(env){
 }
 export async function learningCheckpointStatus(env){
  const s=decode(await readRow(env));if(!s)return null;
- return {benchmark:BENCH,course:COURSE_VERSION,lastSlot:s.lastSlot,activeSlot:s.active.slot,previousSlot:s.previous?.slot??null,decision:s.lastDecision,activeSamples:s.active.prior.samples,learners:s.active.learners,teachers:s.active.teachers,active:score(s.active.vector),baseline:s.baselineVector?score(s.baselineVector):null,candidate:s.candidateVector?score(s.candidateVector):null,transferBenchmark:TRANSFER,transfer:s.active.transfer?transferScore(s.active.transfer):null,baselineTransfer:s.baselineTransfer?transferScore(s.baselineTransfer):null,generation:s.generation,gaps:learningGaps(s.active.vector,s.active.transfer),history:s.history.map(h=>({slot:h.slot,generation:h.generation,samples:h.samples,decision:h.decision,composition:score(h.vector),transfer:transferScore(h.transfer)})),at:s.at};
+ return {benchmark:BENCH,course:COURSE_VERSION,lastSlot:s.lastSlot,activeSlot:s.active.slot,previousSlot:s.previous?.slot??null,decision:s.lastDecision,activeSamples:s.active.prior.samples,learners:s.active.learners,teachers:s.active.teachers,active:score(s.active.vector),baseline:s.baselineVector?score(s.baselineVector):null,candidate:s.candidateVector?score(s.candidateVector):null,transferBenchmark:TRANSFER,transfer:s.active.transfer?transferScore(s.active.transfer):null,baselineTransfer:s.baselineTransfer?transferScore(s.baselineTransfer):null,generation:s.generation,strategy:s.strategy,distinctStructures:s.distinctStructures,gaps:learningGaps(s.active.vector,s.active.transfer),history:s.history.map(h=>({slot:h.slot,generation:h.generation,samples:h.samples,decision:h.decision,composition:score(h.vector),transfer:transferScore(h.transfer)})),at:s.at};
 }
 export async function advanceLearningCheckpoint(env,slot,{knowledge=codingKnowledge,evaluate=p=>codingBenchmark(p,{budget:512}),evaluateTransfer=p=>freshCodingBenchmark(p,512)}={}){
  if(!integer(slot,0,Number.MAX_SAFE_INTEGER))throw Error("Invalid learning slot");
@@ -87,8 +87,12 @@ export async function advanceLearningCheckpoint(env,slot,{knowledge=codingKnowle
  if(old&&Math.floor((old.lastSlot+1)/CHECKPOINT_INTERVAL_SLOTS)>=rotation&&old.active.transfer)return {status:"not-due"};
  const control=await env.DB.prepare("SELECT k.enabled,e.paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first();
  if(Number(control?.enabled)!==1||Number(control?.paused)!==0)return {status:"paused"};
- const k=await knowledge(env),prior=normalizeLearningPrior(k.prior);
- if(!prior||!prior.samples)return {status:"no-verified-samples"};
+ const k=await knowledge(env),full=normalizeLearningPrior(k.prior);
+ if(!full||!full.samples)return {status:"no-verified-samples"};
+ // Alternate independently derived candidate weightings instead of repeating the saturated prior forever.
+ const diversity=normalizeLearningPrior(k.diversityPrior);
+ const strategy=rotation%2===0&&diversity?.samples?"structural-diversity":"fleet-frequency";
+ const prior=strategy==="structural-diversity"?diversity:full;
  const baselineVector=old?.baselineVector||benchmarkVector(evaluate(emptyPrior()));
  const baselineTransfer=old?.baselineTransfer||transferVector(evaluateTransfer(emptyPrior()));
  const baseline={slot:0,prior:emptyPrior(),vector:baselineVector,transfer:baselineTransfer,learners:0,teachers:0};
@@ -102,9 +106,9 @@ export async function advanceLearningCheckpoint(env,slot,{knowledge=codingKnowle
  const generation=(old?.generation||0)+Number(promote);
  const chosen=promote?candidate:active;
  const history=[...(old?.history||[]),{slot,generation,samples:chosen.prior.samples,vector:chosen.vector,transfer:chosen.transfer,decision}].slice(-12);
- const next={schema:SCHEMA,benchmark:BENCH,course:COURSE_VERSION,lastSlot:slot,active:chosen,previous:promote?active:old?.previous||null,lastDecision:decision,candidateVector:candidate.vector,candidateTransfer:candidate.transfer,baselineVector,baselineTransfer,generation,history,at:new Date().toISOString()};
+ const next={schema:SCHEMA,benchmark:BENCH,course:COURSE_VERSION,lastSlot:slot,strategy,distinctStructures:k.distinctStructures??null,active:chosen,previous:promote?active:old?.previous||null,lastDecision:decision,candidateVector:candidate.vector,candidateTransfer:candidate.transfer,baselineVector,baselineTransfer,generation,history,at:new Date().toISOString()};
  // Single compare-and-swap, with the existing pause guard. Never overwrite a concurrent checkpoint.
  const write=await env.DB.prepare("INSERT INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at WHERE site_settings.value=?").bind(KEY,JSON.stringify(next),next.at,row?.value??"").run();
  if(Number(write.meta?.changes||0)!==1)return {status:"not-recorded"};
- return {status:decision,activeSamples:next.active.prior.samples,active:score(next.active.vector),candidate:score(candidate.vector),generation,transfer:transferScore(next.active.transfer),gaps:learningGaps(next.active.vector,next.active.transfer).length};
+ return {status:decision,strategy,activeSamples:next.active.prior.samples,active:score(next.active.vector),candidate:score(candidate.vector),generation,transfer:transferScore(next.active.transfer),gaps:learningGaps(next.active.vector,next.active.transfer).length};
 }

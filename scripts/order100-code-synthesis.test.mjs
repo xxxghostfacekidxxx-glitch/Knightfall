@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {runProgram,emitProgram,parseProgram,synthesize,emptyPrior,learnPrograms,validateExamples,validateProgram} from "../backend/order100-code-synthesis.mjs";
+import {runProgram,emitProgram,parseProgram,synthesize,emptyPrior,learnPrograms,validateExamples,validateProgram,createSynthesisSession} from "../backend/order100-code-synthesis.mjs";
 import {peerRound,practicePeer,exerciseFor,codingBenchmark,COURSE_VERSION} from "../backend/order100-code-curriculum.mjs";
 import {codingKnowledge,recordCodingPractice} from "../backend/src/order100-coding-practice.mjs";
 
@@ -62,3 +62,5 @@ test("each specialist carries distinct verified historical peer programs into it
  const all=Array.from({length:100},(_,i)=>practicePeer(i,1,[practicePeer(i,0).program]));
  assert.equal(all.filter(r=>r.verified).length,100);
 });
+
+test("session reuses rankings without changing search results or sharing mutable priors",()=>{const p=learnPrograms([["even","sum"]]),session=createSynthesisSession(p),x=[{input:[1,2],output:2},{input:[2,4],output:6},{input:[-2,3],output:-2}];const expected=synthesize(x,{prior:p});assert.deepEqual(session(x),expected);p.counts["START>odd"]=999;assert.deepEqual(session(x),expected);});

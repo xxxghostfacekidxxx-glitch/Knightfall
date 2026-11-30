@@ -1,0 +1,5 @@
+# Order 100 optimization audit
+
+Production readback: 100 distinct successful researchers and 267 completed assignments in 24h; 11,805 stored coding exchanges across courses; 88 review catalog entries (30 review-ready, 58 reference-only); generation 1 active 1,000 samples, composition 28/42, transfer 23/48. These are dated measurements, not future guarantees.
+
+Changes: request-local synthesis ranking reuse across benchmark tasks; precomputed sort keys; alternate frequency and distinct-structure weighting of verified programs across rotations, gated against the incumbent on both suites; review query stopword filtering, relevance reranking, bounded results and parallel capacity reads. No new database, no billing change, no role changes. Training diversity weighting is experimental and may be rejected; it does not expand the grammar or count as neural weight training. Existing review lookup is still a bounded-output scan of catalog rows, not a full-text index. Source metadata is not factual verification. Live Between the Flames board not modified.

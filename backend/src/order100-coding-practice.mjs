@@ -32,7 +32,11 @@ export async function codingKnowledge(env){
  for(const r of [...receipts,...past]){const key=r.learner+"|"+r.program.join("|");distinct.set(key,r.program);}
  // Cap the learned model to 1000 distinct contributions; no repeat-slot weighting.
  const samples=[...receipts.map(r=>r.ownProgram),...distinct.values()].slice(0,1000),prior=learnPrograms(samples,emptyPrior());
- return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,prior,externalInference:false};
+ // A diversity-weighted alternative counts distinct program structures, not popularity across 100 learners.
+ // The checkpoint gate decides whether this independent weighting actually helps.
+ const structures=new Map();for(const program of samples)structures.set(program.join("|"),program);
+ const diversityPrior=learnPrograms([...structures.values()],emptyPrior());
+ return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,distinctStructures:structures.size,prior,diversityPrior,externalInference:false};
 }
 export async function readCodingPractice(env,key){
  if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key))throw Error("Unknown specialist");

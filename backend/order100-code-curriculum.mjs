@@ -1,6 +1,6 @@
 // Original curriculum: 100 distinct seeded exercises and independent example oracles.
 // Deliberately disjoint held-out operation sequences measure transfer, not memorization.
-import {runProgram,learnPrograms,emptyPrior,synthesize,verifyProgram,emitProgram} from "./order100-code-synthesis.mjs";
+import {runProgram,learnPrograms,emptyPrior,synthesize,createSynthesisSession,verifyProgram,emitProgram} from "./order100-code-synthesis.mjs";
 const FAMILIES=[
  {program:["even","sum"],oracle:a=>a.filter(x=>x%2===0).reduce((s,x)=>s+x,0)},
  {program:["odd","square"],oracle:a=>a.filter(x=>x%2!==0).map(x=>x*x)},
@@ -56,9 +56,10 @@ export function peerRound(round=0){
  return {course:COURSE_VERSION,round,lessons,receipts,prior,accepted:accepted.length,externalInference:false,method:"local program synthesis with independently authored oracle checks; not general neural model training"};
 }
 export function codingBenchmark(prior,{budget=512}={}){
+ const solve=createSynthesisSession(prior);
  const rows=HOLDOUT.map((f,i)=>{
   const training=examples(f,600+i),validation=examples(f,900+i,true);
-  const found=synthesize(training,{maxSteps:3,budget,prior});
+  const found=solve(training,{maxSteps:3,budget});
   const checks=found.program?verifyProgram(found.program,validation):[];
   return {task:i+1,expected:f.program,selected:found.program,status:found.status,checked:found.checked,searchSpace:found.total,validationPassed:checks.filter(x=>x.passed).length,validationTests:validation.length,solved:checks.length===validation.length&&checks.every(x=>x.passed)};
  });
