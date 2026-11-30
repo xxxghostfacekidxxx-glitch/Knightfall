@@ -1,3 +1,5 @@
+import {readArcadeDivision,bundledArcadeDivision} from "./chaos-arcade-division.mjs";
+import {planCollectiveTasks} from "./order160-task-planner.mjs";
 // Forty support roles, executing bounded deterministic audits, not independent neural models.
 // Each division shares one evidence read per slot; each role produces a distinct measured receipt.
 const groups=[
@@ -19,21 +21,22 @@ export function supportReceipts(data,slot){
  const alerts={ "il-01":v=>v<80,"il-02":v=>v>0,"rp-01":v=>v>0,"rp-02":v=>v>0,"rp-03":v=>v>0,"rp-04":v=>v>0,"rp-05":v=>v>0,"sn-01":v=>v>0,"cr-01":v=>v>0,"cr-02":v=>v>0,"cr-03":v=>v>0,"cr-04":v=>v>0,"cr-05":v=>v==="regression-rejected","cr-09":v=>v>0,"cr-10":v=>v>40,"na-08":v=>v>40};
  return SUPPORT_ROSTER.map((role,i)=>({...role,slot,value:values[i]??null,status:values[i]==null?"unavailable":alerts[role.id]?.(values[i])?"needs-attention":"measured"}));
 }
-export async function runSupportCycle(env,slot,learning){
+export async function runSupportCycle(env,slot,learning,{fetcher=fetch,now=Date.now()}={}){
  // Once per 20-minute window. No additional network, model calls, or write privileges.
  const window=Math.floor(slot/4),prior=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
  let old=null;try{old=JSON.parse(prior?.value||"null");}catch{}
  if(old?.window>=window)return {status:"already-measured"};
- const [research,catalog]=await Promise.all([
+ const [research,catalog,arcade]=await Promise.all([
  env.DB.prepare("SELECT SUM(r.status='complete') complete,SUM(r.status='failed') failed,SUM(r.status='running') running,COUNT(DISTINCT CASE WHEN r.status='complete' THEN r.agent_key END) agents,SUM(r.status='failed' AND d.error_code='fetch_or_runtime_type_error') network,SUM(r.status='failed' AND d.error_code IS NULL) unrecorded,SUM(r.status='failed' AND d.error_code IN ('http_401','http_403','http_429')) denied,MAX(r.hour) latest,COUNT(DISTINCT CASE WHEN r.status='failed' AND s.key IS NULL THEN r.hour END) backlog FROM chaos_knowledge_runs r LEFT JOIN chaos_knowledge_run_diagnostics d ON r.hour=d.hour AND r.agent_key=d.agent_key LEFT JOIN site_settings s ON s.key='order66_ingest:'||r.hour WHERE r.hour BETWEEN ? AND ?").bind(slot-287,slot).first(),
- env.DB.prepare("SELECT (SELECT count(*) FROM chaos_knowledge_candidates) knowledge,(SELECT count(*) FROM chaos_knowledge_tools) software,(SELECT count(*) FROM chaos_knowledge_candidates WHERE review_status='approved') approved,(SELECT count(*) FROM chaos_knowledge_candidates WHERE review_status='pending') pendingKnowledge,(SELECT count(*) FROM chaos_knowledge_tools WHERE review_status='pending') pendingSoftware,(SELECT count(*) FROM chaos_knowledge_tools WHERE review_status='rejected') rejectedSoftware,(SELECT count(*) FROM chaos_coding_peer_history) peers,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;') reviews,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;' AND json_valid(value) AND json_extract(value,'$.decision')='quarantined') quarantined,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;' AND json_valid(value) AND json_extract(value,'$.decision')='reference-only') referenceOnly,(SELECT count(*) FROM site_settings WHERE key GLOB 'order100_archive:mc-*') archive,(SELECT count(*) FROM site_settings WHERE key>='military_public:' AND key<'military_public;') military,(SELECT count(*) FROM site_settings WHERE key GLOB 'military_public_slot:*') militarySlots").first()
+ env.DB.prepare("SELECT (SELECT count(*) FROM chaos_knowledge_candidates) knowledge,(SELECT count(*) FROM chaos_knowledge_tools) software,(SELECT count(*) FROM chaos_knowledge_candidates WHERE review_status='approved') approved,(SELECT count(*) FROM chaos_knowledge_candidates WHERE review_status='pending') pendingKnowledge,(SELECT count(*) FROM chaos_knowledge_tools WHERE review_status='pending') pendingSoftware,(SELECT count(*) FROM chaos_knowledge_tools WHERE review_status='rejected') rejectedSoftware,(SELECT count(*) FROM chaos_coding_peer_history) peers,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;') reviews,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;' AND json_valid(value) AND json_extract(value,'$.decision')='quarantined') quarantined,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;' AND json_valid(value) AND json_extract(value,'$.decision')='reference-only') referenceOnly,(SELECT count(*) FROM site_settings WHERE key GLOB 'order100_archive:mc-*') archive,(SELECT count(*) FROM site_settings WHERE key>='military_public:' AND key<'military_public;') military,(SELECT count(*) FROM site_settings WHERE key GLOB 'military_public_slot:*') militarySlots").first(),
+ readArcadeDivision({fetcher,now,previous:old?.arcade}).catch(()=>bundledArcadeDivision(now))
  ]);
- const receipts=supportReceipts({research,catalog,learning},slot),at=new Date().toISOString(),report={schema:"order150-support-v1",window,slot,at,receipts};
+ const receipts=supportReceipts({research,catalog,learning},slot),at=new Date().toISOString(),report={schema:"order150-support-v1",window,slot,at,receipts,arcade,tasks:planCollectiveTasks(receipts,arcade,old?.tasks||[])};
  const out=await env.DB.prepare("INSERT INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at WHERE site_settings.value=?").bind(KEY,JSON.stringify(report),at,prior?.value??"").run();
- return {status:out.meta?.changes===1?"measured":"not-recorded",roles:receipts.length,attention:receipts.filter(x=>x.status==="needs-attention").length};
+ return {status:out.meta?.changes===1?"measured":"not-recorded",roles:receipts.length,attention:receipts.filter(x=>x.status==="needs-attention").length,arcade:arcade.report?.sourceRunId??null,proposals:report.tasks.length};
 }
 export async function supportStatus(env){
  const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
  let report=null;try{const r=JSON.parse(row?.value||"null");if(r?.schema==="order150-support-v1"&&Array.isArray(r.receipts))report=r;}catch{}
- return {roster:SUPPORT_ROSTER,report,mode:"bounded deterministic monitoring and advisory receipts; no autonomous code writes or neural training"};
+ return {roster:SUPPORT_ROSTER,report,arcade:report?.arcade||bundledArcadeDivision(),tasks:report?.tasks||[],mode:"bounded deterministic monitoring and advisory receipts; no autonomous code writes or neural training"};
 }
