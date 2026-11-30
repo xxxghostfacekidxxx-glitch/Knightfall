@@ -71,14 +71,16 @@ export async function inspectDevReviewCandidate(payload,{readSource=readKnightfa
      unified_diff:diff.unified_diff},
    source_url:verified.source_url};
 }
+function integrationReceipt(row){let job=null;try{job=JSON.parse(row.integration_value||"null");}catch{}return job;}
 export function devReviewSummary(row){
+ const job=integrationReceipt(row);
  return {id:row.id,created_by:row.author_id,source_sha:row.source_sha,path:row.path,
    change_summary:row.change_summary,syntax_status:row.syntax_status,
    status:row.status,revision:row.revision,reviewer_id:row.reviewer_id,
    review_note:row.review_note,reviewed_at:row.reviewed_at,
    created_at:row.created_at,updated_at:row.updated_at,
-   integration_status:"not_integrated",ci_status:"not_run_on_proposal",
-   deployment_status:"not_deployed"};
+   integration_status:job?.status||"not_integrated",ci_status:job?.status==="runner_reported_committed"?"runner_reported_passed":job?.status==="runner_failed"?"runner_failed":"not_verified",
+   integration_commit:job?.commit_sha||null,deployment_status:"not_verified"};
 }
 export async function handleChaosDevReviews(request,env,url,{requireUser,json,origin,rateLimit,readSource=readKnightfallFile}){
  if(url.pathname!==BASE&&!url.pathname.startsWith(BASE+"/"))return null;
@@ -125,8 +127,8 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
    const status=url.searchParams.get("status")||"pending";
    if(!["pending","approved","rejected","all"].includes(status))return reply({error:"Unsupported filter."},400);
    const rows=await env.DB.prepare(status==="all"?
-     "SELECT id,author_id,source_sha,path,change_summary,syntax_status,status,revision,reviewer_id,review_note,reviewed_at,created_at,updated_at FROM chaos_dev_reviews ORDER BY created_at DESC LIMIT 40":
-     "SELECT id,author_id,source_sha,path,change_summary,syntax_status,status,revision,reviewer_id,review_note,reviewed_at,created_at,updated_at FROM chaos_dev_reviews WHERE status=? ORDER BY created_at DESC LIMIT 40")
+     "SELECT r.id,r.author_id,r.source_sha,r.path,r.change_summary,r.syntax_status,r.status,r.revision,r.reviewer_id,r.review_note,r.reviewed_at,r.created_at,r.updated_at,s.value AS integration_value FROM chaos_dev_reviews r LEFT JOIN site_settings s ON s.key='chaos_integration:'||r.id ORDER BY r.created_at DESC LIMIT 40":
+     "SELECT r.id,r.author_id,r.source_sha,r.path,r.change_summary,r.syntax_status,r.status,r.revision,r.reviewer_id,r.review_note,r.reviewed_at,r.created_at,r.updated_at,s.value AS integration_value FROM chaos_dev_reviews r LEFT JOIN site_settings s ON s.key='chaos_integration:'||r.id WHERE r.status=? ORDER BY r.created_at DESC LIMIT 40")
     .bind(...(status==="all"?[]:[status])).all();
    return reply({reviews:(rows.results||[]).map(devReviewSummary),can_approve:canApprove,can_apply:owner,integration_ready:owner&&true,schema_ready:true,
      notice:"Review approval does not apply code, run CI, commit, merge or deploy."});
@@ -136,7 +138,7 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
    if(!row)return reply({error:"Review not found."},404);
    const diff=compareChaosCode({before:row.original,after:row.candidate},{fullReview:validIntegrationPath(row.path)});
    const job=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind("chaos_integration:"+row.id).first();let integration=null;try{integration=JSON.parse(job?.value||"null");}catch{}
-   return reply({...devReviewSummary(row),can_apply:owner&&validIntegrationPath(row.path),integration_ready:owner&&true,integration,original:row.original,candidate:row.candidate,
+   return reply({...devReviewSummary({...row,integration_value:job?.value}),can_apply:owner&&validIntegrationPath(row.path),integration_ready:owner&&true,integration,original:row.original,candidate:row.candidate,
      diff:diff.unified_diff,source_url:"https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/"+row.source_sha+"/"+row.path,
      events:(await env.DB.prepare("SELECT actor_id,action,source_sha,occurred_at FROM chaos_dev_review_events WHERE proposal_id=? ORDER BY id DESC LIMIT 20").bind(row.id).all()).results||[]});
  }

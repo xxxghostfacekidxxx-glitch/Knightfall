@@ -20,11 +20,13 @@ test("Code Studio collects an explicit, full-file-only review submission",()=>{
  assert.doesNotMatch(js,/\.innerHTML\s*=/);
  assert.doesNotMatch(js,/localStorage|sessionStorage/);
 });
-test("Eye of Chaos displays only backend-authenticated approvals and raw text",()=>{
- const html=read("public/eye-of-chaos.html");
+test("Eye of Horus displays only backend-authenticated approvals and raw text",()=>{
+ const html=read("public/eye-of-horus.html");
+ const staff=read("public/eye-of-chaos.html");
  const js=read("public/chaos-dev-review-ui.mjs");
- const css=read("public/eye-of-chaos.css");
- assert.match(html,/data-panel="approvals"/);
+ const css=read("public/eye-of-horus.css");
+ assert.match(html,/data-eye-group="upstream"/);
+ assert.doesNotMatch(staff,/id="chaos-dev-review-panel"|chaos-dev-review-ui\.mjs/);
  assert.match(html,/id="chaos-dev-review-panel"/);
  assert.match(html,/id="chaos-dev-review-list"/);
  assert.match(html,/src="\/chaos-dev-review-ui\.mjs\?v=/);

@@ -9,7 +9,8 @@ const FEATURES=Object.freeze({
  "backend/chaos-public-tools.mjs":"public site navigation metadata and help lookup",
  "public/chaos-crucible-core.mjs":"deterministic creative project briefs and production planning",
  "public/chaos-crucible-progress.mjs":"project milestone calculations and portable workspace data",
- "public/chaos-crucible-shelf.mjs":"local project shelf and workspace storage"
+ "public/chaos-crucible-shelf.mjs":"local project shelf and workspace storage",
+ "public/chaos-flow-core.mjs":"deterministic visual workflow graph planning and validation"
 });
 export function parseIntegrationPlan(raw){
  const clean=String(raw||"").trim().replace(/^\x60{3}(?:json)?\s*/i,"").replace(/\s*\x60{3}$/,"");

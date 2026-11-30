@@ -266,3 +266,5 @@ Eye of Chaos retains shared staff operations and existing Isis/Osiris approvals.
 
 ### Private repository implementation workbench
 Moved the developer docket and repository intake from Eye of Chaos to Eye of Horus. Miss Chaos chat points to the private workbench. Repository URLs trigger pinned intake and compatible candidate preparation, with explicit review before the existing isolated CI queue applies to main. Large upstream repositories fall back to bounded partial inventory; Python/Rust/C/C++ source can be reviewed for adaptation. Native upstream installation is not established by this change.
+
+- Follow-up: private review lists now show real integration queue receipts, selected alternative source files remain pinned to the original upstream commit, and visual workflow modules are included among automatic tested-target choices. Added partial-inventory and private docket regression tests.
