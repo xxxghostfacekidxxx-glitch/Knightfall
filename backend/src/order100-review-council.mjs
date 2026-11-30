@@ -58,11 +58,40 @@ export async function runReviewCouncil(env,now=new Date().toISOString()){
 }
 export async function reviewCouncilStatus(env){
  const r=await env.DB.prepare("SELECT json_extract(value,'$.decision') AS decision,count(*) AS n,sum(length(CAST(value AS BLOB))) AS bytes FROM site_settings WHERE key>=? AND key<? AND json_valid(value) GROUP BY 1").bind(PREFIX,END).all();
- return {reviewers:REVIEWERS,capacity:REVIEW_CAP,sourceCaps:RESEARCH_CAPS,records:rows(r).reduce((n,x)=>n+Number(x.n||0),0),payloadBytes:rows(r).reduce((n,x)=>n+Number(x.bytes||0),0),decisions:rows(r),mode:"deterministic metadata review; human factual and software approvals unchanged"};
+ return {reviewers:REVIEWERS,capacity:REVIEW_CAP,sourceCaps:RESEARCH_CAPS,records:rows(r).reduce((n,x)=>n+Number(x.n||0),0),payloadBytes:rows(r).reduce((n,x)=>n+Number(x.bytes||0),0),decisions:rows(r),mode:"Archive Council automatically admits screened CC0 public metadata; factual corroboration is separate; software approvals remain manual"};
 }
 export async function curatedReferences(env,query){
  const term=str(query,120).toLowerCase();if(term.length<3||/[%_\r\n]/.test(term))return [];
  const tokens=[...words(term)].slice(0,6);if(!tokens.length)return [];
  const r=await env.DB.prepare("SELECT value FROM site_settings s WHERE key>=? AND key<? AND json_valid(value) AND json_extract(value,'$.decision') IN ('review-ready','reference-only') AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_candidates c WHERE c.entity_id=json_extract(s.value,'$.id') AND json_extract(s.value,'$.source')='wikidata' AND c.review_status='rejected') AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_tools t WHERE t.tool_id=json_extract(s.value,'$.id') AND t.review_status='rejected') AND (instr(lower(json_extract(value,'$.title')),?)>0 OR instr(lower(json_extract(value,'$.query')),?)>0 OR instr(?,lower(json_extract(value,'$.query')))>0 OR "+tokens.map(()=>"(instr(lower(json_extract(value,'$.title')),?)>0 OR instr(lower(json_extract(value,'$.query')),?)>0)").join(" OR ")+") ORDER BY updated_at DESC,key LIMIT 32").bind(PREFIX,END,term,term,term,...tokens.flatMap(w=>[w,w])).all();
  return rows(r).flatMap(x=>{try{const v=JSON.parse(x.value);const checked=reviewRecord({source:v.source,id:v.id,title:v.title,description:v.description,query:v.query,license:v.license,version:v.version,agent:v.researcher,at:v.retrievedAt,url:v.url});const combined=words(checked.title+" "+checked.query);const relevance=tokens.filter(w=>combined.has(w)).length;return checked.decision==="quarantined"||!relevance?[]:[{source:checked.source,title:checked.title,url:checked.url,query:checked.query,license:checked.license,decision:checked.decision,retrievedAt:checked.retrievedAt,relevance}];}catch{return [];}}).sort((a,b)=>b.relevance-a.relevance||Number(b.decision==="review-ready")-Number(a.decision==="review-ready")||a.url.localeCompare(b.url)).slice(0,8);
+}
+
+export const KNOWLEDGE_AUTO_REVIEWER="archive-council-v1";
+export function knowledgeDisposition(raw){
+ const r=reviewRecord(raw);
+ if(raw?.source!=="wikidata")return {decision:"not-knowledge",review:r};
+ // Relevance is advisory for a shared multidisciplinary archive. All other checks must pass.
+ // Reject altered/truncated input and scan the original fields, not merely the displayed prefix.
+ const exact=raw.id===r.id&&raw.title===r.title&&raw.description===r.description&&raw.query===r.query&&raw.license===r.license&&raw.agent===r.researcher&&raw.at===r.retrievedAt;
+ const safe=exact&&!unsafe([raw.title,raw.description,raw.query].join(" "))&&r.checks.slice(0,9).every((x,i)=>i===3||x.result==="pass");
+ return {decision:safe?"approved":"rejected",review:r};
+}
+export async function admitKnowledge(env,now=new Date().toISOString(),limit=15){
+ if(!Number.isInteger(limit)||limit<1||limit>50)throw Error("Invalid admission limit");
+ const control=await env.DB.prepare("SELECT k.enabled,e.paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first();
+ if(Number(control?.enabled)!==1||Number(control?.paused)!==0)return {status:"paused",approved:0,rejected:0,examined:0};
+ const pending=rows(await env.DB.prepare("SELECT 'wikidata' AS source,entity_id AS id,title,description,query,license,agent_key AS agent,retrieved_at AS at,source_url AS url FROM chaos_knowledge_candidates WHERE review_status='pending' ORDER BY retrieved_at,entity_id LIMIT ?").bind(limit).all());
+ if(!pending.length)return {status:"idle",approved:0,rejected:0,examined:0};
+ const statements=[],decisions=[];
+ for(const raw of pending){
+  const {decision,review}=knowledgeDisposition(raw);if(decision==="not-knowledge")continue;
+  // Persist the disposition on the original row only if the complete screened snapshot still matches.
+  // Software tables are never written by this function. A previous human decision remains intact.
+  const sql="UPDATE chaos_knowledge_candidates SET review_status=?,reviewed_by=?,reviewed_at=? WHERE review_status='pending' AND entity_id=? AND title=? AND description=? AND query=? AND license=? AND agent_key=? AND retrieved_at=? AND source_url=? AND "+guard;
+  statements.push(env.DB.prepare(sql).bind(decision,KNOWLEDGE_AUTO_REVIEWER,now,raw.id,raw.title,raw.description,raw.query,raw.license,raw.agent,raw.at,raw.url));decisions.push(decision);
+ }
+ if(!statements.length)return {status:"idle",approved:0,rejected:0,examined:pending.length};
+ const result=await env.DB.batch(statements);
+ return {status:"complete",examined:pending.length,approved:result.reduce((n,r,i)=>n+Number(decisions[i]==="approved"&&r.meta?.changes===1),0),rejected:result.reduce((n,r,i)=>n+Number(decisions[i]==="rejected"&&r.meta?.changes===1),0)};
 }

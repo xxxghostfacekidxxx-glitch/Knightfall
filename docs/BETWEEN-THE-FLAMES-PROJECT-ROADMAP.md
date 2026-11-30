@@ -280,3 +280,6 @@ Moved the developer docket and repository intake from Eye of Chaos to Eye of Hor
 
 ### Order 150 shared foundation
 - Added 100 original discipline-specific lessons and incorporated 120 existing authored core lessons into a shared 220-lesson, 16-bundle library. Every research specialist has a distinct assigned foundation and access to all lessons. Private council supports shared knowledge queries; support cycle includes bounded failure diagnosis and links to curriculum. Seed separately from unreviewed catalog metadata; no external auto-approval or neural weight claims. Production activation requires verified deployment.
+
+### Knowledge admission policy
+- Owner directive: archive bots automatically admit safe source-bound CC0 Wikidata metadata, reject malformed or unsafe records, preserve existing human dispositions, and share admitted references through existing peer learning. Relevance warnings do not block general archive admission. Metadata screening is not factual corroboration. Software, program installation and repository integration approvals remain unchanged. Knowledge backlog is processed in bounded batches using the existing pause control; provenance records the archive council actor.
