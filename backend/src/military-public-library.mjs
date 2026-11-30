@@ -24,7 +24,7 @@ export function militaryRecord(record,slot){
  const a=militaryAssignment(slot);if(!a||!record||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(record.id||"")||record.url!=="https://archive.org/details/"+record.id||!publicRights.test(record.declaredRights||""))return null;
  const title=String(record.title||"").trim().slice(0,180);if(!title||blocked.test(title+" "+record.id)||!/\b(?:army|military|soldier|soldiers|armed forces)\b/i.test(title))return null;
  const terms=a.query.split(" ").filter(w=>w!=="army"&&w!=="military");if(!terms.every(w=>title.toLowerCase().includes(w)))return null;
- return {id:record.id,title,url:record.url,category:topics[Math.floor(slot/4)%topics.length][1],source:"internet-archive",rights:"catalog-declared public domain or CC0; not independently verified",note:"Public bibliographic reference; no content ingested.",query:a.query};
+ return {id:record.id,title,url:record.url,category:topics[Math.floor(slot/4)%topics.length][1],source:"internet-archive",rights:"catalog-declared public domain or CC0; not independently verified",note:"Public bibliographic reference; no content ingested.",query:a.query,slot,declaredRights:record.declaredRights};
 }
 export async function collectMilitaryOutcome(slot,fetcher){const a=militaryAssignment(slot);return a?collectArchiveOutcome(a,fetcher):null;}
 export function normalizeMilitaryOutcome(slot,outcome){const a=militaryAssignment(slot);if(!a)throw Error("Military collection not scheduled");return normalizeArchiveOutcome(a,outcome);}
@@ -46,6 +46,6 @@ export async function searchMilitaryLibrary(env,query="",offset=0){
  const term=String(query||"").trim().toLowerCase().slice(0,120);if(!Number.isSafeInteger(offset)||offset<0||offset>10000)throw Error("Invalid page");
  const matches=seeds.filter(r=>!term||[r.title,r.category,r.note].join(" ").toLowerCase().includes(term));
  const result=await env.DB.prepare("SELECT value FROM site_settings WHERE key>=? AND key<? AND json_valid(value) AND (?='' OR instr(lower(json_extract(value,'$.title')),?)>0 OR instr(lower(json_extract(value,'$.category')),?)>0) ORDER BY key LIMIT ? OFFSET ?").bind(PREFIX,END,term,term,term,21,Math.max(0,offset-matches.length)).all();
- const records=(result.results||[]).flatMap(x=>{try{const r=JSON.parse(x.value);return /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(r.id)&&r.url==="https://archive.org/details/"+r.id&&!blocked.test(r.title+" "+r.id)&&r.source==="internet-archive"?[r]:[];}catch{return [];}});
+ const records=(result.results||[]).flatMap(x=>{try{const r=JSON.parse(x.value);const checked=militaryRecord({id:r.id,title:r.title,url:r.url,declaredRights:r.declaredRights},r.slot);return checked?[{...checked,retrievedAt:r.retrievedAt}]:[];}catch{return [];}});
  const combined=[...matches.slice(offset,offset+21),...records];return {items:combined.slice(0,20),hasMore:combined.length>20,offset,capacity:CAP,mode:"public reference catalog; not full-text or declassification verification"};
 }
