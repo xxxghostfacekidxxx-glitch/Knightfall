@@ -22,3 +22,18 @@ test("approval binds exact immutable digest and denies stale or foreign-origin r
  const approved=await handleBuildInsight(request(digest),env,url,{id:1},respond);assert.equal(approved.status,200);assert.equal(approved.body.item.state,"approved-for-development");assert.equal(writes,1);
  assert.equal((await handleBuildInsight(request(digest),env,url,{id:1},respond)).status,409);assert.equal(writes,1);
 });
+
+test("failed coding drafts can retry after a bounded lease, but cannot bypass cooldown or save invalid code",async()=>{
+ const artifact={project:"owner/project",goal:"test",license:"MIT",files:[],revision:sha("a")},digest=await artifactDigest(artifact);
+ let value=JSON.stringify({id,state:"staged",artifact,digest}),lease=null,writes=0,calls=0,source="not valid javascript !!!";
+ const env={AI:{async run(){calls++;return {response:source};}},DB:{prepare(sql){let args;return{bind(...p){args=p;return this;},async first(){return{value};},async run(){
+  if(sql.startsWith("INSERT INTO")){assert.match(sql,/ON CONFLICT\(key\) DO UPDATE/);assert.match(sql,/site_settings.updated_at<=\?/);if(lease&&lease>args[7])return{meta:{changes:0}};lease=args[3];return{meta:{changes:1}};}
+  assert.match(sql,/AND value=\?/);assert.equal(args[4],value);value=args[0];writes++;return{meta:{changes:1}};
+ }};}}};
+ const url=new URL("https://api.ash-fall.com"+base+"/"+id+"/draft"),respond=(body,status=200)=>({body,status});
+ const call=()=>handleBuildInsight(new Request(url,{method:"POST",headers:{origin:"https://ash-fall.com","Content-Type":"application/json"},body:JSON.stringify({digest,target:"backend/src/build-insight-test.mjs"})}),env,url,{id:1},respond);
+ assert.equal((await call()).status,502);assert.equal(writes,0);assert.equal(calls,1);
+ assert.equal((await call()).status,429);assert.equal(calls,1);
+ lease="2000-01-01T00:00:00.000Z";source="export const answer=42;";
+ const result=await call();assert.equal(result.status,200);assert.equal(result.body.item.artifact.draft.syntaxChecked,true);assert.equal(result.body.item.artifact.draft.status,"generated-unverified");assert.equal(writes,1);assert.equal(calls,2);
+});

@@ -249,3 +249,8 @@ Owner command `build composed script:` accepts explicit acyclic steps (add/sub/m
 
 ### 2026-11-29 Eye of Horus command center
 - Overview, Forge, AI laboratory, Art studio, Fist of Chaos, Integrations, Fractured Mind and Records separated into lazy-loaded workspaces. No default retained member-record query. Existing Osiris tool gate and GOD records gate preserved. Local workbench uses Acorn, original numeric Python frontend, original BPE tokenizer, Chaos Core inference, authored benchmark and WebAssembly validation. Six upstream runtimes remain uninstalled; exact source intake remains through Build Insight. No submitted code executed; no publication or role changes. Native CI and real browser acceptance pending.
+
+### 2026-11-29 continued command center cleanup
+- Preserved all 59 Forge command examples, searchable categories, draft-safe filters and upload race guard. Artifact list refresh only when a result creates an artifact.
+- Visual Lab waits for actual SVG decoding and invalidates outdated vector requests. Miss Chaos dock uses measured visible-area geometry and waits for core styles before initial positioning. Browser regressions retained; full device verification remains open.
+- Build Insight failed-draft reservation now has a five-minute retry lease and preserves global one-minute cooldown; generated modules parsed with Acorn before storage (not execution or functional verification). Staging dashboard has exact state counters and filters. Existing approval digest checks unchanged. No third-party runtime installation or production schema migration in this batch.
