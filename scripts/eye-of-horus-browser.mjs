@@ -18,6 +18,7 @@ try{
    if(p==="/api/auth/me"){json=role==="guest"?{}:{user:{id:1,username:"fixture",status:"active",role:"god",staff_access:{can_admin:true}}};status=role==="guest"?401:200;}
    else if(p==="/api/god/eye/status"){status=role==="guest"?401:200;json={god:role!=="guest",datasets:[{id:"direct_messages",label:"Messages"}]};}
    else if(p==="/api/god/eye/tools"){status=role==="owner"?200:403;json=role==="owner"?{publication:"Osiris only",tools:[{id:"tree-sitter",name:"Tree-sitter",description:"Syntax trees",decision:"osiris",execution:"not installed",native:{engine:"Acorn"}}]}:{error:"Verified Osiris owner required"};}
+   else if(p==="/api/god/eye/roundtable/progress"&&role==="owner"&&paths.filter(x=>x===p).length===1){status=503;json={error:"Temporary research outage"};}
    else if(p==="/api/god/eye/roundtable/progress")json={kind:"research-aggregate",as_of:new Date().toISOString(),runs:[{status:"complete",n:15}],recent:[{status:"complete",n:15}],tools:[],knowledge:[],lessons:7,enabled:true,verifiedSpecialists:100,peerExchanges:9500};
    else if(p==="/api/god/eye/tools/forge")json={artifacts:[]};
    else if(p==="/api/god/eye/tools/native"){assert.equal(role,"owner");const payload=route.request().postDataJSON();assert.equal(payload.id,"tree-sitter");assert.match(payload.input,/square/);json={engine:"Acorn",upstreamInstalled:false,result:{valid:true}};}
@@ -27,7 +28,13 @@ try{
   const page=await context.newPage();
   await page.goto(origin+"/eye-of-horus.html",{waitUntil:"domcontentloaded"});
   if(role==="guest"){await page.locator("#eye-denied").waitFor();assert.equal(await page.locator("#eye-command-nav").isVisible(),false);assert.ok(!paths.includes("/api/god/eye/tools"));continue;}
+  if(role==="owner"){
+   await page.getByText("Temporary research outage",{exact:true}).waitFor();
+   await page.locator('#eye-command-nav [data-eye-view="records"]').click();
+   await page.locator('#eye-command-nav [data-eye-view="overview"]').click();
+  }
   await page.locator("#eye-overview-metrics .eye-progress-stat").first().waitFor();
+  if(role==="owner")assert.equal(paths.filter(x=>x==="/api/god/eye/roundtable/progress").length,2,"failed overview retries after returning");
   assert.equal(await page.locator("#eye-overview").isVisible(),true);assert.ok(!paths.includes("/api/god/eye/browse"));assert.ok(!paths.includes("/api/god/eye/roundtable"));assert.ok(!paths.includes("/api/god/eye/tools/learning"));
   assert.equal(await page.locator('#eye-command-nav [data-eye-view="upstream"]').isVisible(),role==="owner");
   if(role==="owner"){
