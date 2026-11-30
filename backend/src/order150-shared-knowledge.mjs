@@ -21,6 +21,6 @@ export async function sharedKnowledgeCoverage(env){
 }
 export async function specialistKnowledge(env,key){
  if(!keyPattern.test(key))throw Error("Unknown specialist");
- const r=await env.DB.prepare("SELECT c.entity_id,c.title,c.description,c.agent_key,c.reviewed_by,l.received_at FROM chaos_knowledge_lessons l JOIN chaos_knowledge_candidates c ON c.entity_id=l.entity_id WHERE l.learner_key=? AND c.review_status='approved' ORDER BY l.received_at DESC,c.entity_id LIMIT 8").bind(key).all();
+ const r=await env.DB.prepare("SELECT c.entity_id,c.title,c.description,c.agent_key,c.reviewed_by,l.received_at FROM chaos_knowledge_lessons l JOIN chaos_knowledge_candidates c ON c.entity_id=l.entity_id WHERE l.learner_key=? AND c.review_status='approved' ORDER BY l.received_at DESC,l.entity_id LIMIT 8").bind(key).all();
  return (r.results||[]).filter(x=>/^Q[1-9][0-9]{0,14}$/.test(x.entity_id)).map(x=>({id:x.entity_id,title:String(x.title).slice(0,150),description:String(x.description).slice(0,300),teacher:x.agent_key,reviewer:x.reviewed_by??null,url:"https://www.wikidata.org/wiki/"+x.entity_id,receivedAt:x.received_at}));
 }

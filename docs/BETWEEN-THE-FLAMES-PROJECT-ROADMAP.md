@@ -286,3 +286,6 @@ Moved the developer docket and repository intake from Eye of Chaos to Eye of Hor
 
 ### Shared archive distribution
 - Automatic admission deployed successfully on `5938a59`; production approved count increased beyond the manually backfilled 220. Added bounded next-slot pre-sharing for five specialists, oldest-first within discipline to avoid starvation, current approved-reference coverage (including zero-coverage specialists), and private `specialist knowledge: mc-01` retrieval. References retain teacher/source attribution and are not proof of factual mastery. Software approval remains separate.
+
+### Shared archive streamlining and repair briefs
+- Indexed specialist reference retrieval by learner and newest receipt, with deterministic entity tie-breaker. Added exact outstanding metadata review counts independent of unrelated archive reviews, evidence-derived repair briefs with explicit verification and no automatic code execution, and aligned peer knowledge labels with automatic archive screening. No software permission changes.

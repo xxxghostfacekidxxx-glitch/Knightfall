@@ -15,7 +15,7 @@ export function evaluateAssignment(roster,a,data){
   const sourceValid=source==="wikidata"?/^Q[1-9][0-9]{0,14}$/.test(id)&&license==="CC0-1.0":source==="github"?/^github:[-\w.]+\/[-\w.]+$/.test(id)&&id==="github:"+title:source==="gitlab"?/^gitlab:[1-9][0-9]*$/.test(id):source==="npm"?id==="npm:"+title&&/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/.test(title):false;
   const versionReported=source==="wikidata"?null:Boolean(r.version&&r.version!=="unknown");
   const ownDecision=!sourceValid?"reject-reference":!relevance?"investigate-relevance":"request-peer-review";
-  const peerDecision=!sourceValid?"reject-reference":!eligible.has(license)||versionReported===false?"request-license-or-version-evidence":!relevance?"request-topic-evidence":"candidate-for-human-review";
+  const peerDecision=!sourceValid?"reject-reference":!eligible.has(license)||versionReported===false?"request-license-or-version-evidence":source==="wikidata"?"archive-screening":!relevance?"request-topic-evidence":"candidate-for-human-review";
   return {id,title,source,license,sourceValid,relevance,versionReported,ownDecision,peerDecision,disclaimer:"Metadata only; not independent corroboration or code validation."};
  });
  return {agent:a.key,peer,slot:a.hour,query:a.query,source,assessments,method:"deterministic metadata evaluation by two assigned roles",externalInference:false};
