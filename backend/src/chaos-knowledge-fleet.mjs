@@ -1,3 +1,4 @@
+import {advanceLearningCheckpoint,learningCheckpointStatus} from "./order100-learning-checkpoint.mjs";
 import {recordTablePractice} from "../chaos-forge-table-course.mjs";
 import {recordControlSourcePractice} from "../chaos-forge-control-source-course.mjs";
 import {recordJavaScriptPractice} from "../chaos-forge-javascript-course.mjs";
@@ -1508,11 +1509,14 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let softwareBroadcasts=0;try{softwareBroadcasts=await shareSoftwareReferences(env);}catch{console.warn("order66_software_share_unavailable");}
  // One additional fixed-topic archive request per five-minute slot; independent of coding outcomes.
  let archive=null;try{archive=await collectArchiveSnapshot(env,archiveAssignment(assignments(time)),fetcher,archiveOutcome);}catch{console.warn("order100_archive_unavailable");}
- return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive};
+ // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
+ let learning=null;const slot=Math.floor(time/RESEARCH_SLOT_MS);
+ if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
+ return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning};
 }
 export async function knowledgeStatus(env){
  const current=Math.floor(Date.now()/RESEARCH_SLOT_MS);
- const [active,totals,latest,candidates,tools,toolTotals,lessons,outcomes,practice,exchanges,archive,participation]=await Promise.all([
+ const [active,totals,latest,candidates,tools,toolTotals,lessons,outcomes,practice,exchanges,archive,participation,learning]=await Promise.all([
   enabled(env),
   env.DB.prepare("SELECT review_status,count(*) AS count FROM chaos_knowledge_candidates GROUP BY review_status").all(),
   env.DB.prepare("SELECT r.agent_key,r.division,r.query,r.status,r.found,r.started_at,d.source_requested,d.source_used,d.primary_failure,d.error_code FROM chaos_knowledge_runs r LEFT JOIN chaos_knowledge_run_diagnostics d ON d.hour=r.hour AND d.agent_key=r.agent_key ORDER BY r.hour DESC,r.agent_key LIMIT 32").all(),
@@ -1524,9 +1528,10 @@ export async function knowledgeStatus(env){
   env.DB.prepare("SELECT count(*) AS records,count(DISTINCT agent_key) AS agents FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null),
   env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history").first().catch(()=>null),
   archiveStatus(env).catch(()=>null),
-  env.DB.prepare("SELECT agent_key,COUNT(*) AS attempts,SUM(CASE WHEN status='complete' THEN 1 ELSE 0 END) AS completed,MAX(hour) AS last_slot FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY agent_key").bind(current-287,current).all().catch(()=>null)
+  env.DB.prepare("SELECT agent_key,COUNT(*) AS attempts,SUM(CASE WHEN status='complete' THEN 1 ELSE 0 END) AS completed,MAX(hour) AS last_slot FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY agent_key").bind(current-287,current).all().catch(()=>null),
+  learningCheckpointStatus(env).catch(()=>null)
  ]);
- return {active,archive,participation:participation?RESEARCH_FLEET.map(a=>{const p=(participation.results||[]).find(r=>r.agent_key===a.key);return {key:a.key,attempts:Number(p?.attempts||0),completed:Number(p?.completed||0),lastSlot:p?.last_slot??null};}):null,roster:RESEARCH_FLEET.length,divisions:RESEARCH_FLEET,totals:totals.results||[],latest:latest.results||[],candidates:candidates.results||[],tools:tools.results||[],toolTotals:toolTotals.results||[],lessons:lessons?.count||0,health:{windowHours:24,outcomes:outcomes.results||[],verifiedPractice:practice?.records??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.exchanges??null,distinctTeachers:exchanges?.teachers??null},cron:KNOWLEDGE_CRON,slotMinutes:5,batchSize:RESEARCH_BATCH_SIZE,assignmentsPerHour:RESEARCH_BATCH_SIZE*12,rotationMinutes:RESEARCH_FLEET.length/RESEARCH_BATCH_SIZE*5,peerLessonsPerAssignment:PEER_LESSONS_PER_ASSIGNMENT,training:"five-minute coding research; public-source runner recovery; reviewed knowledge available to owner; no automatic weight update"};
+ return {active,archive,learning,participation:participation?RESEARCH_FLEET.map(a=>{const p=(participation.results||[]).find(r=>r.agent_key===a.key);return {key:a.key,attempts:Number(p?.attempts||0),completed:Number(p?.completed||0),lastSlot:p?.last_slot??null};}):null,roster:RESEARCH_FLEET.length,divisions:RESEARCH_FLEET,totals:totals.results||[],latest:latest.results||[],candidates:candidates.results||[],tools:tools.results||[],toolTotals:toolTotals.results||[],lessons:lessons?.count||0,health:{windowHours:24,outcomes:outcomes.results||[],verifiedPractice:practice?.records??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.exchanges??null,distinctTeachers:exchanges?.teachers??null},cron:KNOWLEDGE_CRON,slotMinutes:5,batchSize:RESEARCH_BATCH_SIZE,assignmentsPerHour:RESEARCH_BATCH_SIZE*12,rotationMinutes:RESEARCH_FLEET.length/RESEARCH_BATCH_SIZE*5,peerLessonsPerAssignment:PEER_LESSONS_PER_ASSIGNMENT,training:"five-minute research; verified peer learning; benchmark-gated coding prior every full fleet rotation; no general neural weight update"};
 }
 export async function reviewKnowledge(env,id,decision,actor){if(!/^Q[1-9][0-9]{0,14}$/.test(id)||!["approved","rejected"].includes(decision))throw Error("invalid review");const r=await env.DB.prepare("UPDATE chaos_knowledge_candidates SET review_status=?,reviewed_by=?,reviewed_at=? WHERE entity_id=? AND review_status='pending'").bind(decision,String(actor),new Date().toISOString(),id).run();return r.meta?.changes===1;}
 export async function exportKnowledge(env){const rows=(await env.DB.prepare("SELECT entity_id,title,description,source_url,license,reviewed_at FROM chaos_knowledge_candidates WHERE review_status='approved' ORDER BY entity_id LIMIT 10000").all()).results||[];return {schema:"miss-chaos-reviewed-cc0-v1",rows};}

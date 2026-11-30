@@ -20,6 +20,7 @@ on:
       - 'scripts/chaos-forge-source-library.test.mjs'
       - 'scripts/chaos-forge-collections.test.mjs'
       - 'backend/src/order100-coding-practice.mjs'
+      - 'backend/src/order100-learning-checkpoint*'
       - 'backend/chaos-order100-council.mjs'
       - 'scripts/order100-code-*.mjs'
       - 'scripts/run-order100-coding-benchmark.mjs'
@@ -41,7 +42,7 @@ jobs:
         with:
           node-version: '22'
       - name: Execute generated source and peer practice regression tests
-        run: node --test scripts/order100-code-synthesis.test.mjs
+        run: node --test scripts/order100-code-synthesis.test.mjs backend/src/order100-learning-checkpoint.test.mjs
       - name: Install pinned parser dependencies
         run: npm install --prefix backend --ignore-scripts --no-package-lock --no-audit --no-fund
       - name: Verify independent applet, native compiler and reverse engineering
