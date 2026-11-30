@@ -19,7 +19,7 @@ export function reviewRecord(r){
  const safePath=title.split("/").every(p=>p!=="."&&p!=="..");
  if(safePath&&source==="github"&&id==="github:"+title&&/^[-\w.]+\/[-\w.]+$/.test(title))canonical="https://github.com/"+title;
  if(safePath&&source==="gitlab"&&/^gitlab:[1-9][0-9]*$/.test(id)&&/^[-\w.]+(?:\/[-\w.]+)+$/.test(title))canonical="https://gitlab.com/"+title;
- if(safePath&&source==="npm"&&id==="npm:"+title&&/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/.test(title))canonical="https://www.npmjs.com/package/"+title;
+ if(safePath&&source==="npm"&&id==="npm:"+title&&/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/.test(title))canonical="https://www.npmjs.com/package/"+encodeURIComponent(title).replace(/%2F/gi,"/");
  const q=words(query),relevance=[...words(title+" "+description)].some(w=>q.has(w));
  const rights=source==="wikidata"?license==="CC0-1.0":source==="archive"?false:allowedLicenses.has(license);
  const provenance=agent.test(researcher)||researcher==="manual-curation";
@@ -61,6 +61,6 @@ export async function reviewCouncilStatus(env){
 }
 export async function curatedReferences(env,query){
  const term=str(query,120).toLowerCase();if(term.length<3||/[%_\r\n]/.test(term))return [];
- const r=await env.DB.prepare("SELECT value FROM site_settings WHERE key>=? AND key<? AND json_extract(value,'$.decision') IN ('review-ready','reference-only') AND (instr(lower(json_extract(value,'$.title')),?)>0 OR instr(lower(json_extract(value,'$.query')),?)>0 OR instr(?,lower(json_extract(value,'$.query')))>0) ORDER BY updated_at DESC,key LIMIT 8").bind(PREFIX,END,term,term,term).all();
+ const r=await env.DB.prepare("SELECT value FROM site_settings s WHERE key>=? AND key<? AND json_extract(value,'$.decision') IN ('review-ready','reference-only') AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_candidates c WHERE c.entity_id=json_extract(s.value,'$.id') AND json_extract(s.value,'$.source')='wikidata' AND c.review_status='rejected') AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_tools t WHERE t.tool_id=json_extract(s.value,'$.id') AND t.review_status='rejected') AND (instr(lower(json_extract(value,'$.title')),?)>0 OR instr(lower(json_extract(value,'$.query')),?)>0 OR instr(?,lower(json_extract(value,'$.query')))>0) ORDER BY updated_at DESC,key LIMIT 8").bind(PREFIX,END,term,term,term).all();
  return rows(r).flatMap(x=>{try{const v=JSON.parse(x.value);const checked=reviewRecord({source:v.source,id:v.id,title:v.title,description:v.description,query:v.query,license:v.license,version:v.version,agent:v.researcher,at:v.retrievedAt,url:v.url});return checked.decision==="quarantined"?[]:[{source:checked.source,title:checked.title,url:checked.url,query:checked.query,license:checked.license,decision:checked.decision,retrievedAt:checked.retrievedAt}];}catch{return [];}});
 }
