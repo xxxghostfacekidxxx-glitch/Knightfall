@@ -34,7 +34,7 @@ test("local composition works without network, skips already verified learners a
  await assert.rejects(runLocalComposition(env,a.slice(1),hour,options),/Invalid local/);
 });
 
-import {runTypedExercise,runTypedPractice} from "./order150-typed-practice.mjs";
+import {runTypedExercise,runTypedPractice,verifyTypedReceipt,reuseTypedPractice} from "./order150-typed-practice.mjs";
 test("typed specialists reconstruct record, text, boolean and numeric transformations without seeing validation inputs",()=>{
  const rows=Array.from({length:6},(_,i)=>runTypedExercise(i,0));assert.equal(new Set(rows.map(r=>r.kind)).size,6);
  assert.ok(rows.every(r=>r.verified&&r.passed===7&&r.checked<=128&&r.visited<=4096),JSON.stringify(rows.map(r=>({kind:r.kind,passed:r.passed}))));
@@ -42,4 +42,14 @@ test("typed specialists reconstruct record, text, boolean and numeric transforma
 test("typed practice has one guarded compact receipt per learner and skips paused or duplicate slots",async()=>{
  let paused=0,value=null,writes=0;const env={DB:{prepare(sql){return{bind(...a){this.a=a;return this;},async first(){return sql.includes("site_settings")?(value?{value}:null):{enabled:1,paused};},async run(){assert.match(sql,/e.paused=0/);assert.match(sql,/site_settings.value=\?/);value=this.a[1];writes++;return{meta:{changes:1}};}};}}};
  assert.equal((await runTypedPractice(env,0)).recorded,1);assert.equal((await runTypedPractice(env,0)).status,"already-attempted");paused=1;assert.equal((await runTypedPractice(env,1)).status,"paused");assert.equal(writes,1);
+});
+
+test("fleet typed reuse rechecks stored programs and independent owner examples, rejects forged evidence",async()=>{
+ const receipt=runTypedExercise(0,0),key="order150_typed:mc-01",row={key,value:JSON.stringify(receipt)};
+ assert.ok(verifyTypedReceipt(row));assert.equal(verifyTypedReceipt({...row,value:JSON.stringify({...receipt,program:null,verified:true})}),null);
+ const env={DB:{prepare(sql){assert.match(sql,/LIMIT 100/);return{bind(){return this;},async all(){return{results:[row,row,{...row,key:"order150_typed:mc-02"}]};}};}}};
+ const input={inputType:"text",outputType:"texts",examples:[{values:["a a b"],expected:["a","b"]},{values:[" x y x "],expected:["x","y"]},{values:["c"],expected:["c"]}],holdout:[{values:["z z q z"],expected:["z","q"]}]};
+ const result=await reuseTypedPractice(env,input);assert.equal(result.status,"memory-example-match");assert.equal(result.checked,1);assert.equal(result.teacher,"mc-01");assert.match(result.source,/uniqueTexts/);
+ assert.equal((await reuseTypedPractice(env,{...input,holdout:[{values:["z z q z"],expected:["q","z"]}]})).status,"no-memory-match");
+ await assert.rejects(reuseTypedPractice(env,{...input,holdout:[]}),/holdout/);
 });

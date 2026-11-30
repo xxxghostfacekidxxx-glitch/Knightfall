@@ -14,7 +14,7 @@ const grammar={
 const probes={text:[" A b A ","Hello WORLD","", "2.5","one two one"],texts:[["b","a","b"],[],["a","b"],["","x"]],numbers:[[3,-2,3,1],[],[-1,-2],[4,1,2]],number:[0,-2,3.5],boolean:[true,false],record:[{b:2,a:"x"},{}],records:[[],[{value:2,label:"x"},{value:1,label:"y"}]]};
 const comparable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
 const eq=(a,b)=>comparable(a)===comparable(b);
-export function synthesizeData(input){
+export function validateDataSynthesisInput(input){
  if(!input||!Object.hasOwn(grammar,input.inputType)||!Object.hasOwn(grammar,input.outputType)||!Array.isArray(input.examples)||input.examples.length<3||input.examples.length>8||!Array.isArray(input.holdout??[])||(input.holdout??[]).length>8)throw Error("Provide input/output types, 3–8 examples and optional independent holdout.");
  const examples=input.examples,holdout=input.holdout??[],all=[...examples,...holdout];
  if(all.some(e=>!e||!Array.isArray(e.values)||e.values.length!==1||!Object.hasOwn(e,"expected")))throw Error("One input and expected output per example required.");
@@ -27,6 +27,10 @@ export function synthesizeData(input){
  const identity=compileData({fields,steps:[],result:"value"});
  const outputIdentity=compileData({fields:[{name:"value",type:input.outputType}],steps:[],result:"value"});
  for(const e of all){runData(identity,e.values);runData(outputIdentity,[e.expected]);}
+ return {examples,holdout,all,maxDepth,budget,fields};
+}
+export function synthesizeData(input){
+ const {examples,holdout,all,maxDepth,budget,fields}=validateDataSynthesisInput(input);
  // Infer only common, consistently typed keys from the training inputs; never inspect holdout answers.
  const records=input.inputType==="record"?examples.map(e=>e.values[0]):input.inputType==="records"?examples.flatMap(e=>e.values[0]):[];
  const columns=records.length?Object.keys(records[0]).sort().filter(k=>records.every(r=>Object.hasOwn(r,k)&&typeof r[k]===typeof records[0][k])).slice(0,4):[];

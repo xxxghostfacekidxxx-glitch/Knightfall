@@ -1,5 +1,6 @@
-import {synthesizeData} from "../chaos-forge-data-synthesis.mjs";
-import {runData} from "../chaos-forge-data.mjs";
+import {synthesizeData,validateDataSynthesisInput} from "../chaos-forge-data-synthesis.mjs";
+import {emitDataSource} from "../chaos-forge-data-source.mjs";
+import {runData,decompileData} from "../chaos-forge-data.mjs";
 const PREFIX="order150_typed:",END="order150_typed;",COURSE="order150-typed-v1";
 const equal=(a,b)=>JSON.stringify(a,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)===JSON.stringify(b,(_,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
 export function typedExercise(index,slot){
@@ -33,4 +34,28 @@ export async function runTypedPractice(env,slot){
 export async function typedPracticeStatus(env){
  const r=await env.DB.prepare("SELECT count(*) AS attempted,coalesce(sum(json_extract(value,'$.verified')=1),0) AS verified,coalesce(sum(json_extract(value,'$.passed')),0) AS passed,coalesce(sum(json_extract(value,'$.tests')),0) AS tests,max(json_extract(value,'$.slot')) AS lastSlot FROM site_settings WHERE key>=? AND key<? AND json_valid(value) AND json_extract(value,'$.course')=?").bind(PREFIX,END,COURSE).first();
  return r||null;
+}
+
+ // Only original, bounded course programs may be reused. Rebuild and independently recheck every receipt.
+export function verifyTypedReceipt(row){
+ try{
+  const r=JSON.parse(row.value);
+  if(r.course!==COURSE||!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(r.agent)||row.key!==PREFIX+r.agent||!Number.isSafeInteger(r.slot)||r.slot<0||Number(r.agent.slice(3))-1!==r.slot%100||!r.program||r.program.steps?.length>3||r.program.fields?.length!==1)return null;
+  const e=typedExercise(Number(r.agent.slice(3))-1,r.slot),program=decompileData(r.program).program;
+  if(r.kind!==e.kind||program.fields[0].type!==e.inputType)return null;
+  const cases=[...e.examples,...e.validation];
+  if(!cases.every(c=>equal(runData(program,c.values),c.expected)))return null;
+  return {agent:r.agent,slot:r.slot,inputType:e.inputType,outputType:e.outputType,program};
+ }catch{return null;}
+}
+export async function reuseTypedPractice(env,input){
+ const {all,holdout,maxDepth}=validateDataSynthesisInput(input);
+ if(!holdout.length)throw Error("Supply at least one independent holdout example to reuse fleet solutions.");
+ const rows=(await env.DB.prepare("SELECT key,value FROM site_settings WHERE key>=? AND key<? AND json_valid(value) AND json_extract(value,'$.course')=? ORDER BY updated_at DESC,key LIMIT 100").bind(PREFIX,END,COURSE).all()).results||[];
+ const unique=new Map();
+ for(const row of rows){const r=verifyTypedReceipt(row);if(!r||r.inputType!==input.inputType||r.outputType!==input.outputType||r.program.steps.length>maxDepth)continue;const key=JSON.stringify(r.program);if(!unique.has(key))unique.set(key,r);}
+ const candidates=[...unique.values()].slice(0,32),matches=candidates.filter(r=>all.every(c=>{try{return equal(runData(r.program,c.values),c.expected);}catch{return false;}}));
+ const match=matches[0];
+ if(!match)return {status:"no-memory-match",checked:candidates.length,matching:0,source:null,holdout:holdout.length,externalInference:false,notice:"No verified fleet program matched these examples. Use synthesize data for a fresh search."};
+ return {status:matches.length>1?"memory-ambiguous":"memory-example-match",checked:candidates.length,matching:matches.length,source:emitDataSource(match.program),teacher:match.agent,trainingSlot:match.slot,holdout:holdout.length,externalInference:false,notice:"Revalidated on course cases and your examples. Other programs may also match; no proof of uniqueness, execution of generated source, automatic artifact, or deployment."};
 }

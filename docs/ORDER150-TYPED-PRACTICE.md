@@ -1,3 +1,7 @@
 # Order 150 typed coding practice
 
 Adds bounded example-driven record and record-list synthesis with common typed keys inferred exclusively from demonstrations. Supports column extraction, numeric sorting, boolean negation and record field access using the existing checked interpreter. Search visits at most 4096 nodes and evaluates at most 128 candidates in the new course. Six authored task families are assigned to one specialist each five-minute native Worker slot; three demonstration and four separate validation inputs per assignment. Latest receipt per specialist is guarded by pause and compare-and-swap, with a maximum of 100 records. Dashboard displays actual results. No external inference, generated source execution, permission change, or new cron. Typed receipts are separate from the numeric synthesis checkpoint; they do not imply general neural learning.
+
+## Private reuse of specialist programs
+
+The existing owner-only Forge command `reuse trained data: <JSON>` checks stored original typed programs against their assigned course cases, then against three or more owner demonstrations and at least one distinct owner holdout example. Uses the same input limits as typed synthesis, examines at most 100 receipts and tests at most 32 distinct candidates; returns teacher attribution and ambiguity without automatic artifact creation or deployment. A miss recommends the existing fresh synthesis command. Owner inputs are not stored in fleet memory. This is program reuse, not neural training.
