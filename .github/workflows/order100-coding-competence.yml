@@ -19,6 +19,8 @@ on:
       - 'scripts/chaos-forge-control-source.test.mjs'
       - 'scripts/chaos-forge-source-library.test.mjs'
       - 'scripts/chaos-forge-collections.test.mjs'
+      - 'backend/src/order150-typed-practice.mjs'
+      - 'backend/src/order150-disciplines.mjs'
       - 'backend/src/order100-coding-practice.mjs'
       - 'backend/src/order100-learning-checkpoint*'
       - 'backend/chaos-order100-council.mjs'
@@ -47,6 +49,8 @@ jobs:
         run: npm install --prefix backend --ignore-scripts --no-package-lock --no-audit --no-fund
       - name: Verify independent applet, native compiler and reverse engineering
         run: node --test scripts/chaos-independent-forge.test.mjs scripts/chaos-forge-logic.test.mjs scripts/chaos-forge-data.test.mjs scripts/chaos-forge-composition.test.mjs scripts/chaos-forge-image.test.mjs scripts/chaos-forge-artwork-archive.test.mjs scripts/chaos-forge-project.test.mjs scripts/chaos-forge-web-project.test.mjs scripts/chaos-forge-javascript.test.mjs scripts/chaos-forge-control-source.test.mjs scripts/chaos-forge-source-library.test.mjs scripts/chaos-forge-collections.test.mjs
+      - name: Run all 100 specialist release audits
+        run: node scripts/order100-code-fleet-audit.mjs fleet-audit.json
       - name: Produce independent coding competence report
         run: node scripts/run-order100-coding-benchmark.mjs coding-report.json 0
       - name: Produce typed synthesis holdout report
@@ -58,4 +62,5 @@ jobs:
           path: |
             coding-report.json
             typed-synthesis-report.json
+            fleet-audit.json
           retention-days: 14

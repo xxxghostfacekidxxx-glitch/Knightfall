@@ -10,6 +10,8 @@ on:
       - 'training/order66-peer-core.mjs'
       - 'training/checkpoints/order66-peer-002.json'
       - 'backend/package.json'
+      - 'backend/order100-code-*.mjs'
+      - 'scripts/order100-code-fleet-audit.mjs'
       - 'backend/migrations/**'
       - 'backend/src/profile-wall.test.mjs'
       - 'scripts/profile-wall-ui.test.mjs'
@@ -98,6 +100,8 @@ jobs:
       - name: Verify Osiris tool authorization and trained format checkpoint
         run: node --test scripts/miss-chaos-local-model.test.mjs scripts/miss-chaos-specialist.test.mjs scripts/miss-chaos-context.test.mjs scripts/miss-chaos-original-tutor.test.mjs scripts/eye-tool-review.test.mjs scripts/order66-software-sharing.test.mjs scripts/alien-eyes.test.mjs backend/chaos-order66-format.test.mjs backend/src/order66-ingest.test.mjs backend/src/developer-audit-oidc.test.mjs backend/src/chaos-knowledge-fleet.test.mjs backend/src/order150-support.test.mjs backend/src/order160-collective.test.mjs
 
+      - name: Require all 100 specialist coding audits before deployment
+        run: node scripts/order100-code-fleet-audit.mjs fleet-release-audit.json
       - name: Verify Cards Against Chaos deck counts and variety
         run: node --test scripts/chaos-deck-variety.test.mjs
 
