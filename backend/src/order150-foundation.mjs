@@ -20,9 +20,9 @@ export async function foundationStatus(env){
 }
 export function diagnoseResearch(research){
  const r=research||{},lessons=[],actions=[];
- if(Number(r.network)>0){lessons.push("foundation-017","foundation-039","foundation-040");actions.push("Compare transport error categories and deployed revision; reproduce with a bounded public-source request before modifying code.");}
- if(Number(r.denied)>0){lessons.push("foundation-004","foundation-040");actions.push("Honor source denial and retry-after; do not retry through alternate identities.");}
- if(Number(r.unrecorded)>0){lessons.push("foundation-005","foundation-036");actions.push("Reproduce the missing diagnostics path with a fixture and verify a bounded error code is persisted.");}
- if(Number(r.backlog)>0){lessons.push("foundation-004","foundation-033");actions.push("Inspect replay eligibility and deduplication; recover only eligible bounded slots.");}
+ if(Number(r.network)>0){lessons.push("foundation-017","foundation-041","foundation-045");actions.push("Compare transport error categories and deployed revision; reproduce with a bounded public-source request before modifying code.");}
+ if(Number(r.denied)>0){lessons.push("foundation-004","foundation-017");actions.push("Honor source denial and retry-after; do not retry through alternate identities.");}
+ if(Number(r.unrecorded)>0){lessons.push("foundation-005","foundation-041");actions.push("Reproduce the missing diagnostics path with a fixture and verify a bounded error code is persisted.");}
+ if(Number(r.backlog)>0){lessons.push("foundation-004","foundation-038");actions.push("Inspect replay eligibility and deduplication; recover only eligible bounded slots.");}
  return {lessonIds:[...new Set(lessons)],actions,mode:"read-only diagnosis; test and owner approval required for changes"};
 }
