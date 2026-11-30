@@ -30,7 +30,7 @@ const validTransfer=v=>Array.isArray(v)&&v.length===8&&v.every((x,i)=>integer(x,
 export function transferVector(result){
  if(!Array.isArray(result?.rows)||result.rows.length!==8)throw Error("Invalid transfer benchmark");
  return result.rows.map((r,i)=>{
-  if(r.inGrammar!==(i<6)||r.tests!==8||!integer(r.passed,0,8)||typeof r.abstained!=="boolean")throw Error("Invalid transfer task");
+  if(r.inGrammar!==(i<6)||r.tests!==8||!integer(r.passed,0,8)||typeof r.abstained!=="boolean"||(r.abstained&&r.passed!==0))throw Error("Invalid transfer task");
   return i<6?r.passed:Number(r.abstained);
  });
 }
@@ -74,7 +74,7 @@ export async function activeLearningPrior(env){
 }
 export async function learningCheckpointStatus(env){
  const s=decode(await readRow(env));if(!s)return null;
- return {benchmark:BENCH,course:COURSE_VERSION,lastSlot:s.lastSlot,activeSlot:s.active.slot,previousSlot:s.previous?.slot??null,decision:s.lastDecision,activeSamples:s.active.prior.samples,learners:s.active.learners,teachers:s.active.teachers,active:score(s.active.vector),baseline:s.baselineVector?score(s.baselineVector):null,candidate:s.candidateVector?score(s.candidateVector):null,transferBenchmark:TRANSFER,transfer:s.active.transfer?transferScore(s.active.transfer):null,baselineTransfer:s.baselineTransfer?transferScore(s.baselineTransfer):null,generation:s.generation,strategy:s.strategy,distinctStructures:s.distinctStructures,gaps:learningGaps(s.active.vector,s.active.transfer),history:s.history.map(h=>({slot:h.slot,generation:h.generation,samples:h.samples,decision:h.decision,composition:score(h.vector),transfer:transferScore(h.transfer)})),at:s.at};
+ return {benchmark:BENCH,course:COURSE_VERSION,lastSlot:s.lastSlot,activeSlot:s.active.slot,previousSlot:s.previous?.slot??null,decision:s.lastDecision,activeSamples:s.active.prior.samples,learners:s.active.learners,teachers:s.active.teachers,active:score(s.active.vector),baseline:s.baselineVector?score(s.baselineVector):null,candidate:s.candidateVector?score(s.candidateVector):null,transferBenchmark:TRANSFER,transfer:s.active.transfer?transferScore(s.active.transfer):null,baselineTransfer:s.baselineTransfer?transferScore(s.baselineTransfer):null,candidateTransfer:s.candidateTransfer?transferScore(s.candidateTransfer):null,generation:s.generation,strategy:s.strategy,distinctStructures:s.distinctStructures,gaps:learningGaps(s.active.vector,s.active.transfer),history:s.history.map(h=>({slot:h.slot,generation:h.generation,samples:h.samples,decision:h.decision,composition:score(h.vector),transfer:transferScore(h.transfer)})),at:s.at};
 }
 export async function advanceLearningCheckpoint(env,slot,{knowledge=codingKnowledge,evaluate=p=>codingBenchmark(p,{budget:512}),evaluateTransfer=p=>freshCodingBenchmark(p,512)}={}){
  if(!integer(slot,0,Number.MAX_SAFE_INTEGER))throw Error("Invalid learning slot");

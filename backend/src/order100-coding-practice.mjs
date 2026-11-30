@@ -20,17 +20,18 @@ function validReceipt(row){
  return {...r,program,ownProgram};}catch{return null;}
 }
 export async function codingKnowledge(env){
- // Read independent evidence queries concurrently and select the first concrete
- // receipt per learner/program, rather than an arbitrary GROUP BY row.
+ // Read independent evidence queries concurrently. Prefer recent distinct programs
+ // and round-robin learner ranks so a capped sample does not freeze on early receipts.
  const [latest,history,counts]=await Promise.all([
   env.DB.prepare("SELECT agent_key,teacher_key,slot,receipt_json FROM chaos_coding_practice WHERE course=? AND verified=1 ORDER BY agent_key LIMIT 100").bind(COURSE_VERSION).all(),
-  env.DB.prepare("SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key,json_extract(receipt_json,'$.program') ORDER BY first_slot,teacher_key) AS rank FROM chaos_coding_peer_history WHERE course=?) WHERE rank=1 ORDER BY first_slot,learner_key LIMIT 1000").bind(COURSE_VERSION).all(),
+  env.DB.prepare("WITH distinct_programs AS (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key,json_extract(receipt_json,'$.program') ORDER BY first_slot DESC,teacher_key) AS program_rank FROM chaos_coding_peer_history WHERE course=? AND json_valid(receipt_json)), balanced AS (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key ORDER BY first_slot DESC,teacher_key) AS learner_rank FROM distinct_programs WHERE program_rank=1) SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM balanced ORDER BY learner_rank,first_slot DESC,learner_key LIMIT 1000").bind(COURSE_VERSION).all(),
   env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first()
  ]);
  const receipts=(latest.results||[]).map(validReceipt).filter(Boolean);
  const past=(history.results||[]).map(validReceipt).filter(Boolean),distinct=new Map();
  for(const r of [...receipts,...past]){const key=r.learner+"|"+r.program.join("|");distinct.set(key,r.program);}
- // Cap the learned model to 1000 distinct contributions; no repeat-slot weighting.
+ // Reserve room for the latest verified own lessons and then use bounded, balanced
+ // peer evidence. A repeated learner/program does not add extra weight.
  const samples=[...receipts.map(r=>r.ownProgram),...distinct.values()].slice(0,1000),prior=learnPrograms(samples,emptyPrior());
  // A diversity-weighted alternative counts distinct program structures, not popularity across 100 learners.
  // The checkpoint gate decides whether this independent weighting actually helps.
