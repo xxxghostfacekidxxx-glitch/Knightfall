@@ -35,8 +35,13 @@ export async function runSupportCycle(env,slot,learning,{fetcher=fetch,now=Date.
  const out=await env.DB.prepare("INSERT INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at WHERE site_settings.value=?").bind(KEY,JSON.stringify(report),at,prior?.value??"").run();
  return {status:out.meta?.changes===1?"measured":"not-recorded",roles:receipts.length,attention:receipts.filter(x=>x.status==="needs-attention").length,arcade:arcade.report?.sourceRunId??null,proposals:report.tasks.length};
 }
+export function supportFreshness(report,now=Date.now()){
+ if(!Number.isSafeInteger(report?.slot)||report.slot<0)return "unavailable";
+ const current=Math.floor(now/300000);if(report.slot>current)return "unavailable";
+ return current-report.slot>=8?"stale":"current";
+}
 export async function supportStatus(env){
  const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
  let report=null;try{const r=JSON.parse(row?.value||"null");if(r?.schema==="order150-support-v1"&&Array.isArray(r.receipts))report=r;}catch{}
- return {roster:SUPPORT_ROSTER,report,arcade:report?.arcade||bundledArcadeDivision(),tasks:report?.tasks||[],mode:"bounded deterministic monitoring and advisory receipts; no autonomous code writes or neural training"};
+ return {roster:SUPPORT_ROSTER,report,freshness:supportFreshness(report),arcade:report?.arcade||bundledArcadeDivision(),tasks:report?.tasks||[],mode:"bounded deterministic monitoring and advisory receipts; no autonomous code writes or neural training"};
 }
