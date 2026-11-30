@@ -4,6 +4,7 @@ import {compositionStatus,runLocalComposition} from "./order150-composition-prac
 import {DISCIPLINES,MISSIONS,DISCIPLINE_START_SLOT,disciplinaryMission} from "./order150-disciplines.mjs";
 import {runSupportCycle,supportStatus,SUPPORT_ROSTER} from "./order150-support.mjs";
 import {storeMilitaryLibrary} from "./military-public-library.mjs";
+import {sharedLessonStatement,SHARED_LESSON_LIMIT,sharedKnowledgeCoverage,broadcastKnowledge} from "./order150-shared-knowledge.mjs";
 import {admitKnowledge,runReviewCouncil,reviewCouncilStatus,RESEARCH_CAPS,REVIEWERS} from "./order100-review-council.mjs";
 import {advanceLearningCheckpoint,learningCheckpointStatus} from "./order100-learning-checkpoint.mjs";
 import {recordTablePractice} from "../chaos-forge-table-course.mjs";
@@ -1443,10 +1444,10 @@ export async function discoverTools(source,query,fetcher=runtimeFetch){
  return toolCandidates(source,await researchResponse(u.href,{"accept":"application/json","user-agent":"KnightfallKnowledge/2.0 (https://ash-fall.com)"},fetcher));
 }
 // A peer lesson is an approved evidence reference, not a generated fact or neural weight update.
-export const PEER_LESSONS_PER_ASSIGNMENT=16;
+export const PEER_LESSONS_PER_ASSIGNMENT=SHARED_LESSON_LIMIT;
 export async function sharePeerEvidence(env,a,now){
  // One atomic, bounded insert replaces the read-then-write race and avoids extra D1 round trips.
- const result=await env.DB.prepare("INSERT OR IGNORE INTO chaos_knowledge_lessons(learner_key,entity_id,teacher_key,received_at) SELECT ?,c.entity_id,c.agent_key,? FROM chaos_knowledge_candidates c WHERE c.review_status='approved' AND (c.agent_key LIKE 'mc-%' OR c.agent_key='manual-curation') AND c.agent_key<>? AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_lessons l WHERE l.learner_key=? AND l.entity_id=c.entity_id) AND EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ORDER BY CASE WHEN c.division=? THEN 0 ELSE 1 END,c.reviewed_at DESC,c.entity_id LIMIT ?").bind(a.key,now,a.key,a.key,a.division,PEER_LESSONS_PER_ASSIGNMENT).run();
+ const result=await sharedLessonStatement(env,a,now).run();
  return Number(result.meta?.changes||0);
 }
 export function failureCode(error){
@@ -1532,12 +1533,14 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let archive=null;try{archive=await collectArchiveSnapshot(env,archiveAssignment(assignments(time)),fetcher,archiveOutcome);}catch{console.warn("order100_archive_unavailable");}
  // Only current research slots run catalog backfill; replay slots do not multiply review scans.
  let military=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)||militaryOutcome)try{military=await storeMilitaryLibrary(env,slot,militaryOutcome,fetcher);}catch{console.warn("military_public_library_unavailable");}
- let review=null,knowledgeAdmission=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)){try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}try{knowledgeAdmission=await admitKnowledge(env);}catch{console.warn("order150_knowledge_admission_unavailable");}}
+ let review=null,knowledgeAdmission=null,knowledgeBroadcast=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)){try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}try{knowledgeAdmission=await admitKnowledge(env);}catch{console.warn("order150_knowledge_admission_unavailable");}
+ // One additional bounded batch for the next five specialists, independent of discovery success.
+ if(!retryFailed)try{knowledgeBroadcast=await broadcastKnowledge(env,assignments(time+RESEARCH_SLOT_MS));}catch{console.warn("order150_knowledge_broadcast_unavailable");}}
  // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
  let support=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{support=await runSupportCycle(env,slot,await learningCheckpointStatus(env),{fetcher});}catch{console.warn("order150_support_unavailable");}
- return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission};
+ return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission,knowledgeBroadcast};
 }
 export async function knowledgeStatus(env){
  const current=Math.floor(Date.now()/RESEARCH_SLOT_MS);
@@ -1558,8 +1561,8 @@ export async function knowledgeStatus(env){
   reviewCouncilStatus(env).catch(()=>null),
   supportStatus(env).catch(()=>null)
  ]);
- const [advanced,typed,foundation]=await Promise.all([compositionStatus(env).catch(()=>null),typedPracticeStatus(env).catch(()=>null),foundationStatus(env).catch(()=>null)]);
- return {active,archive,learning,review,support,advanced,typed,foundation,disciplines:DISCIPLINES,disciplineProgress:disciplineProgress(participation?.results),disciplineStartSlot:DISCIPLINE_START_SLOT,fistRoles:RESEARCH_FLEET.length+REVIEWERS.length+SUPPORT_ROSTER.length,collectiveRoles:RESEARCH_FLEET.length+REVIEWERS.length+SUPPORT_ROSTER.length+10,participation:participation?RESEARCH_FLEET.map(a=>{const p=(participation.results||[]).find(r=>r.agent_key===a.key);return {key:a.key,attempts:Number(p?.attempts||0),completed:Number(p?.completed||0),lastSlot:p?.last_slot??null};}):null,roster:RESEARCH_FLEET.length,divisions:currentResearchRoster(current),totals:totals.results||[],latest:latest.results||[],candidates:candidates.results||[],tools:tools.results||[],toolTotals:toolTotals.results||[],lessons:lessons?.count||0,health:{windowHours:24,outcomes:outcomes.results||[],verifiedPractice:practice?.records??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.exchanges??null,distinctTeachers:exchanges?.teachers??null},cron:KNOWLEDGE_CRON,slotMinutes:5,batchSize:RESEARCH_BATCH_SIZE,assignmentsPerHour:RESEARCH_BATCH_SIZE*12,rotationMinutes:RESEARCH_FLEET.length/RESEARCH_BATCH_SIZE*5,peerLessonsPerAssignment:PEER_LESSONS_PER_ASSIGNMENT,training:"five-minute research; verified peer learning; benchmark-gated coding prior every full fleet rotation; no general neural weight update"};
+ const [advanced,typed,foundation,sharedKnowledge]=await Promise.all([compositionStatus(env).catch(()=>null),typedPracticeStatus(env).catch(()=>null),foundationStatus(env).catch(()=>null),sharedKnowledgeCoverage(env).catch(()=>null)]);
+ return {active,archive,learning,review,support,advanced,typed,foundation,sharedKnowledge,disciplines:DISCIPLINES,disciplineProgress:disciplineProgress(participation?.results),disciplineStartSlot:DISCIPLINE_START_SLOT,fistRoles:RESEARCH_FLEET.length+REVIEWERS.length+SUPPORT_ROSTER.length,collectiveRoles:RESEARCH_FLEET.length+REVIEWERS.length+SUPPORT_ROSTER.length+10,participation:participation?RESEARCH_FLEET.map(a=>{const p=(participation.results||[]).find(r=>r.agent_key===a.key);return {key:a.key,attempts:Number(p?.attempts||0),completed:Number(p?.completed||0),lastSlot:p?.last_slot??null};}):null,roster:RESEARCH_FLEET.length,divisions:currentResearchRoster(current),totals:totals.results||[],latest:latest.results||[],candidates:candidates.results||[],tools:tools.results||[],toolTotals:toolTotals.results||[],lessons:lessons?.count||0,health:{windowHours:24,outcomes:outcomes.results||[],verifiedPractice:practice?.records??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.exchanges??null,distinctTeachers:exchanges?.teachers??null},cron:KNOWLEDGE_CRON,slotMinutes:5,batchSize:RESEARCH_BATCH_SIZE,assignmentsPerHour:RESEARCH_BATCH_SIZE*12,rotationMinutes:RESEARCH_FLEET.length/RESEARCH_BATCH_SIZE*5,peerLessonsPerAssignment:PEER_LESSONS_PER_ASSIGNMENT,training:"five-minute research; verified peer learning; benchmark-gated coding prior every full fleet rotation; no general neural weight update"};
 }
 export async function reviewKnowledge(env,id,decision,actor){if(!/^Q[1-9][0-9]{0,14}$/.test(id)||!["approved","rejected"].includes(decision))throw Error("invalid review");const r=await env.DB.prepare("UPDATE chaos_knowledge_candidates SET review_status=?,reviewed_by=?,reviewed_at=? WHERE entity_id=? AND review_status='pending'").bind(decision,String(actor),new Date().toISOString(),id).run();return r.meta?.changes===1;}
 export async function exportKnowledge(env){const rows=(await env.DB.prepare("SELECT entity_id,title,description,source_url,license,reviewed_at,reviewed_by FROM chaos_knowledge_candidates WHERE review_status='approved' ORDER BY entity_id LIMIT 10000").all()).results||[];return {schema:"miss-chaos-reviewed-cc0-v1",rows};}

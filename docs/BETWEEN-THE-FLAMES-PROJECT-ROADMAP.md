@@ -283,3 +283,6 @@ Moved the developer docket and repository intake from Eye of Chaos to Eye of Hor
 
 ### Knowledge admission policy
 - Owner directive: archive bots automatically admit safe source-bound CC0 Wikidata metadata, reject malformed or unsafe records, preserve existing human dispositions, and share admitted references through existing peer learning. Relevance warnings do not block general archive admission. Metadata screening is not factual corroboration. Software, program installation and repository integration approvals remain unchanged. Knowledge backlog is processed in bounded batches using the existing pause control; provenance records the archive council actor.
+
+### Shared archive distribution
+- Automatic admission deployed successfully on `5938a59`; production approved count increased beyond the manually backfilled 220. Added bounded next-slot pre-sharing for five specialists, oldest-first within discipline to avoid starvation, current approved-reference coverage (including zero-coverage specialists), and private `specialist knowledge: mc-01` retrieval. References retain teacher/source attribution and are not proof of factual mastery. Software approval remains separate.
