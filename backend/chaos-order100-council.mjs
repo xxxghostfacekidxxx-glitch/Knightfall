@@ -1,3 +1,4 @@
+import {foundationFor,searchFoundation,foundationStatus} from "./src/order150-foundation.mjs";
 import {supportStatus} from "./src/order150-support.mjs";
 import {activeLearningPrior,learningCheckpointStatus} from "./src/order100-learning-checkpoint.mjs";
 import {synthesizeControl,benchmark as controlBenchmark} from "./chaos-core-control-synthesis.mjs";
@@ -31,7 +32,7 @@ export function peerCurriculum(key){
  const index=roster.findIndex(a=>a.key===key);if(index<0)throw Error("Unknown specialist");
  // Six assigned cross-topic references, plus all lessons accessible via shared tutor.
  const received=curriculum.map((group,d)=>{let pos=(index*7+d*3)%group.length;let row=lessons[d*20+pos];if(row.teacher===key)row=lessons[d*20+(pos+1)%group.length];return row;});
- return {agent:key,mission:roster[index].mission,teaches:lessons.filter(x=>x.teacher===key),receives:received,sharedLessonCount:lessons.length,kind:"authored-curriculum-routing",externalInference:false};
+ return {agent:key,mission:roster[index].mission,teaches:lessons.filter(x=>x.teacher===key),receives:received,sharedLessonCount:lessons.length,foundation:foundationFor(key),kind:"authored-curriculum-routing",externalInference:false};
 }
 const permitted=new Set(["MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD","MPL-2.0","CC0-1.0","Unlicense"]);
 export function assessTool(tool,goal){
@@ -79,6 +80,8 @@ export async function independentAnswer(env,question,owner=null){
  if(/^data status$/i.test(text)){const r=await dataCoverage(env);return reply("Typed data learners: "+r.learners+"/100. Teachers: "+r.teachers+". Verified exchanges: "+r.exchanges+". Passed cases: "+r.passed+".","order100-data-course",{evidence:r});}
  if(/^logic status$/i.test(text)){const r=await logicCoverage(env);return reply("Structured coding learners: "+r.learners+"/100. Teachers: "+r.teachers+". Verified exchanges: "+r.exchanges+". Passed oracle cases: "+r.passed+".","order100-logic-course",{evidence:r});}
  if(/^(?:collective priorities|arcade fleet status)$/i.test(text)&&owner!==null){const s=await supportStatus(env).catch(()=>null);if(!s)return reply("Collective evidence unavailable.","collective-local-planner");if(/^arcade/i.test(text)){const a=s.arcade,r=a?.report;return reply(r?"Arcade fleet: 10 browser jobs; local "+r.targets.local.coveredRoutes+"/"+r.catalogRoutes+", live "+r.targets.live.coveredRoutes+"/"+r.catalogRoutes+". "+(a.stale?"Evidence is stale. ":"")+"Run "+r.sourceRunId+".":"Arcade evidence unavailable.","collective-arcade-evidence",{evidence:a});}return reply(s.tasks.length?s.tasks.map(t=>t.priority+" · "+t.division+": "+t.title+" — "+t.action).join("\n"):"No current proposals or awaiting support evidence.","collective-local-planner",{evidence:s.tasks});}
+ const shared=text.match(/^shared knowledge\s*:\s*([\s\S]+)$/i);
+ if(shared&&owner!==null){const matches=searchFoundation(shared[1]),status=await foundationStatus(env).catch(()=>null);return reply(matches.length?matches.map(l=>l.id+" | "+l.topic+": "+l.body).join("\n"):"No matching foundation lesson.","order150-shared-foundation",{evidence:matches,status});}
  if(/^learning status$/i.test(text)&&owner!==null){const s=await learningCheckpointStatus(env).catch(()=>null);return reply(s?"Active coding checkpoint: "+s.active.solved+"/"+s.active.tasks+" held-out tasks; "+s.active.passed+"/"+s.active.cases+" validation cases; "+s.activeSamples+" verified training samples. Generation "+s.generation+". "+(s.transfer?"Transfer: "+s.transfer.passed+"/"+s.transfer.cases+" cases. ":"Transfer evaluation pending. ")+"Last evaluation: "+s.decision+".":"No validated coding checkpoint has been recorded yet.","order100-learning-checkpoint",{evidence:s});}
  if(/^coding status$/i.test(text)){const knowledge=await codingKnowledge(env);return reply("Verified coding learners: "+knowledge.verifiedLearners+"/100. Distinct teachers: "+knowledge.distinctTeachers+". Verified peer exchanges: "+knowledge.verifiedExchanges+". Distinct learner programs: "+knowledge.distinctLearnerPrograms+". Learned program samples: "+knowledge.prior.samples+".","order100-coding-knowledge",{evidence:knowledge});}
  const code=text.match(/^code\s*:\s*(.{1,180})$/i);
