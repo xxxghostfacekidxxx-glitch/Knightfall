@@ -263,3 +263,6 @@ Owner command `build composed script:` accepts explicit acyclic steps (add/sub/m
 
 ### Correction: strict separation of the Eyes
 Eye of Chaos retains shared staff operations and existing Isis/Osiris approvals. Order 100 research UI is exclusive to Eye of Horus; legacy research API paths reject non-GOD users, including delegated Isis. Arcade QA remains independent. This supersedes the earlier shared research component decision.
+
+### Private repository implementation workbench
+Moved the developer docket and repository intake from Eye of Chaos to Eye of Horus. Miss Chaos chat points to the private workbench. Repository URLs trigger pinned intake and compatible candidate preparation, with explicit review before the existing isolated CI queue applies to main. Large upstream repositories fall back to bounded partial inventory; Python/Rust/C/C++ source can be reviewed for adaptation. Native upstream installation is not established by this change.

@@ -75,3 +75,5 @@ body.eye-page{background:radial-gradient(ellipse at 15% 4%,#6b37652b,transparent
 @media(max-width:620px){.eye-page .eye-work-group>section{box-shadow:none;backdrop-filter:none}}
 
 .eye-page .eye-fist-stack{display:grid;gap:.65rem;min-width:0}.eye-page #eye-fist-research .chaos-card,.eye-page #eye-fist-research .chaos-mission,.eye-page #eye-fist-research .chaos-agent{border:1px solid #624a64;padding:.75rem;border-radius:10px;min-width:0;overflow-wrap:anywhere}.eye-page #eye-fist-research button{margin:.25rem}.eye-page #eye-fist-research [hidden]{display:none!important}.eye-page #eye-fist-research .chaos-status{overflow-wrap:anywhere}
+
+#chaos-dev-review-panel{min-width:0;overflow-wrap:anywhere}#chaos-dev-review-panel .chaos-dev-review-item,#chaos-repo-stage-list article{border:1px solid var(--af-border,#68546d);border-radius:10px;padding:.75rem;margin:.75rem 0;min-width:0}#chaos-dev-review-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:28rem;overflow:auto}#chaos-dev-review-panel textarea,#chaos-dev-review-panel select,#chaos-dev-review-panel input{max-width:100%;box-sizing:border-box}#chaos-dev-review-panel [hidden]{display:none!important}
