@@ -89,3 +89,15 @@ export function verifiedCompositionLessons(){
   return {id:"composition-"+(i+1),program:f.program.slice(),tests:checks.length,passed:checks.filter(x=>x.passed).length,verified:checks.every(x=>x.passed)};
  });
 }
+
+// Crucible experiment: reconstruct from examples, not the reference program.
+export function compositionPractice(prior=emptyPrior(),budget=4096){
+ const solve=createSynthesisSession(prior);
+ return COMPOSITION_LESSONS.map((f,i)=>{
+  const training=examples(f,3000+i),validation=examples(f,2000+i,true);
+  const found=solve(training,{maxSteps:3,budget});
+  const checks=found.program?verifyProgram(found.program,validation):[];
+  const passed=checks.filter(x=>x.passed).length;
+  return {id:"composition-"+(i+1),program:found.program,passed,tests:validation.length,verified:passed===validation.length,checked:found.checked,status:found.status};
+ });
+}

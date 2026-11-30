@@ -1,0 +1,3 @@
+# Order 150 Crucible coding experiment
+
+The existing coding competence CI report now compares fleet-frequency, unique-structure and composition-enriched priors on both unchanged evaluation suites, reporting task-level deltas and regression decisions. The Crucible independently reconstructs 12 authored composition exercises from examples using the existing bounded compiler and checks seven separate cases per exercise. These are offline synthetic fleet experiments, not a production model update. Wikidata structured overload and rate-limit responses now have distinct bounded diagnostic codes; malformed payloads are not treated as empty successes. Existing source access rules, rate limits, role permissions and human approvals are unchanged.
