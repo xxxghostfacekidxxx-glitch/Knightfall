@@ -1,3 +1,4 @@
+import {RESEARCH_REPLAY_SLOTS,RESEARCH_BACKLOG_PER_RUN} from "../backend/src/order66-ingest.mjs";
 import {collectMilitaryOutcome} from "../backend/src/military-public-library.mjs";
 import {archiveAssignment,collectArchiveOutcome} from "../backend/src/chaos-internet-archive.mjs";
 // Only predetermined public software research; no Cloudflare credentials or SQL access.
@@ -16,14 +17,14 @@ async function preflight(slot){
 async function collectSlot(slot,plan){
  if(plan.collect!==true){console.log("No source requests needed for slot "+slot+": "+String(plan.reason));return null;}
  const batch=assignments(slot*RESEARCH_SLOT_MS);
- const [results,archive,military]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch)),slot===hour?collectMilitaryOutcome(slot):null]);
+ const [results,archive,military]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch)),collectMilitaryOutcome(slot)]);
  const body=JSON.stringify({hour:slot,runId,sha,results,archive,military});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
  const upload=await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body,redirect:"error",signal:AbortSignal.timeout(25000)});
  if(upload.status===409){console.log("Research paused or already accepted for slot "+slot);return null;}
  if(!upload.ok)throw Error("Research upload rejected: HTTP "+upload.status);
  const outcome=await upload.json();console.log(JSON.stringify({slot,collected:results.map(x=>({key:x.key,source:x.source,count:x.records.length,error:x.error||null})),archive:{key:archive.key,status:archive.status,count:archive.records.length,error:archive.error},outcome}));return outcome;
 }
-const plan=await preflight(hour),slots=[hour,...new Set((Array.isArray(plan.backlog)?plan.backlog:[]).filter(x=>Number.isSafeInteger(x)&&x<hour&&x>=hour-18).slice(0,2))];
+const plan=await preflight(hour),slots=[hour,...new Set((Array.isArray(plan.backlog)?plan.backlog:[]).filter(x=>Number.isSafeInteger(x)&&x<hour&&x>=hour-RESEARCH_REPLAY_SLOTS+2).slice(0,RESEARCH_BACKLOG_PER_RUN))];
 let completed=0,failed=0;
 for(const slot of slots){try{const outcome=await collectSlot(slot,slot===hour?plan:await preflight(slot));completed+=Number(outcome?.completed||0);failed+=Number(outcome?.failed||0);}catch(error){failed++;console.error("Slot "+slot+" failed: "+String(error.message).slice(0,160));}}
 console.log(JSON.stringify({slots:slots.length,completed,failed}));if(failed>0&&completed===0)process.exitCode=1;
