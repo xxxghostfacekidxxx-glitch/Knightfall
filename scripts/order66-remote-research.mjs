@@ -1,3 +1,5 @@
+import {solveCompositionAssignment} from "../backend/order100-code-curriculum.mjs";
+import {createSynthesisSession} from "../backend/order100-code-synthesis.mjs";
 import {RESEARCH_REPLAY_SLOTS,RESEARCH_BACKLOG_PER_RUN} from "../backend/src/order66-ingest.mjs";
 import {collectMilitaryOutcome} from "../backend/src/military-public-library.mjs";
 import {archiveAssignment,collectArchiveOutcome} from "../backend/src/chaos-internet-archive.mjs";
@@ -18,7 +20,8 @@ async function collectSlot(slot,plan){
  if(plan.collect!==true){console.log("No source requests needed for slot "+slot+": "+String(plan.reason));return null;}
  const batch=assignments(slot*RESEARCH_SLOT_MS);
  const [results,archive,military]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch)),collectMilitaryOutcome(slot)]);
- const body=JSON.stringify({hour:slot,runId,sha,results,archive,military});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
+ const solve=createSynthesisSession(),composition=batch.map(a=>solveCompositionAssignment(a.key,slot,solve));
+ const body=JSON.stringify({hour:slot,runId,sha,results,archive,military,composition});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
  const upload=await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body,redirect:"error",signal:AbortSignal.timeout(25000)});
  if(upload.status===409){console.log("Research paused or already accepted for slot "+slot);return null;}
  if(!upload.ok)throw Error("Research upload rejected: HTTP "+upload.status);

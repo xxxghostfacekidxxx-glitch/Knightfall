@@ -1,3 +1,4 @@
+import {normalizeCompositionBatch,storeCompositionBatch} from "./order150-composition-practice.mjs";
 import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";
 import {normalizeMilitaryOutcome} from "./military-public-library.mjs";
 import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archive.mjs";
@@ -23,7 +24,8 @@ export function normalizeResearchUpload(payload,now=Date.now()){
  results.set(a.key,{source:x.source,primaryFailure,error,records});}
  const archive=payload.archive==null?null:normalizeArchiveOutcome(archiveAssignment(expected),payload.archive);
  const military=payload.military==null?null:normalizeMilitaryOutcome(payload.hour,payload.military);
- return {runId:payload.runId,sha:payload.sha,hour:payload.hour,results,archive,military};
+ const composition=normalizeCompositionBatch(payload.composition,expected,payload.hour);
+ return {runId:payload.runId,sha:payload.sha,hour:payload.hour,results,archive,military,composition};
 }
 export async function ingestResearch({env,body,token,now=Date.now(),verify=verifyGitHubAuditToken}){
  let payload;try{payload=normalizeResearchUpload(JSON.parse(body),now);}catch{return {status:400};}
@@ -31,8 +33,9 @@ export async function ingestResearch({env,body,token,now=Date.now(),verify=verif
  const key="order66_ingest:"+payload.hour,stamp=new Date(now).toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(key,JSON.stringify({runId:payload.runId,sha:payload.sha}),stamp).run();
  if(claim.meta?.changes!==1)return {status:409};
+ const composition=await storeCompositionBatch(env,payload.composition).catch(()=>({recorded:0,verified:0,status:"unavailable"}));
  const result=await runKnowledgeResearch(env,payload.hour*RESEARCH_SLOT_MS,{retryFailed:true,collector:async a=>payload.results.get(a.key),archiveOutcome:payload.archive,militaryOutcome:payload.military});
- return {status:200,result};
+ return {status:200,result:{...result,composition}};
 }
 
 // The runner checks the shared budget BEFORE making upstream requests. No writes or data disclosure.

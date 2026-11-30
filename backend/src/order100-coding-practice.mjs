@@ -1,3 +1,4 @@
+import {compositionEvidence} from "./order150-composition-practice.mjs";
 import {practicePeer,exerciseFor,COURSE_VERSION,verifiedCompositionLessons} from "../order100-code-curriculum.mjs";
 import {learnPrograms,validateProgram,verifyProgram,emptyPrior} from "../order100-code-synthesis.mjs";
 export async function recordCodingPractice(env,a){
@@ -22,10 +23,11 @@ function validReceipt(row){
 export async function codingKnowledge(env){
  // Read independent evidence queries concurrently. Prefer recent distinct programs
  // and round-robin learner ranks so a capped sample does not freeze on early receipts.
- const [latest,history,counts]=await Promise.all([
+ const [latest,history,counts,advanced]=await Promise.all([
   env.DB.prepare("SELECT agent_key,teacher_key,slot,receipt_json FROM chaos_coding_practice WHERE course=? AND verified=1 ORDER BY agent_key LIMIT 100").bind(COURSE_VERSION).all(),
   env.DB.prepare("WITH distinct_programs AS (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key,json_extract(receipt_json,'$.program') ORDER BY first_slot DESC,teacher_key) AS program_rank FROM chaos_coding_peer_history WHERE course=? AND json_valid(receipt_json)), balanced AS (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key ORDER BY first_slot DESC,teacher_key) AS learner_rank FROM distinct_programs WHERE program_rank=1) SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM balanced ORDER BY learner_rank,first_slot DESC,learner_key LIMIT 1000").bind(COURSE_VERSION).all(),
-  env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first()
+  env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first(),
+  compositionEvidence(env).catch(()=>[])
  ]);
  const receipts=(latest.results||[]).map(validReceipt).filter(Boolean);
  const past=(history.results||[]).map(validReceipt).filter(Boolean),distinct=new Map();
@@ -40,8 +42,9 @@ export async function codingKnowledge(env){
  // Independent, oracle-verified composition lessons enrich a distinct-structure candidate.
  const composition=verifiedCompositionLessons().filter(x=>x.verified),expanded=new Map(structures);
  for(const lesson of composition)expanded.set(lesson.program.join("|"),lesson.program);
+ for(const receipt of advanced.filter(r=>r.verified))expanded.set(receipt.program.join("|"),receipt.program);
  const compositionPrior=learnPrograms([...expanded.values()].slice(-1000),emptyPrior());
- return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,distinctStructures:structures.size,prior,diversityPrior,compositionPrior,compositionLessons:composition.length,externalInference:false};
+ return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,distinctStructures:structures.size,prior,diversityPrior,compositionPrior,compositionLessons:composition.length,verifiedAdvancedLearners:advanced.filter(r=>r.verified).length,externalInference:false};
 }
 export async function readCodingPractice(env,key){
  if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key))throw Error("Unknown specialist");

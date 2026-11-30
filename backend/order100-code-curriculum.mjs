@@ -101,3 +101,21 @@ export function compositionPractice(prior=emptyPrior(),budget=4096){
   return {id:"composition-"+(i+1),program:found.program,passed,tests:validation.length,verified:passed===validation.length,checked:found.checked,status:found.status};
  });
 }
+
+export const COMPOSITION_COURSE="order150-composition-v1";
+export function compositionExercise(agent,slot){
+ if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(agent)||!Number.isSafeInteger(slot)||slot<0)throw Error("Invalid composition assignment");
+ const index=(Number(agent.slice(3))-1+Math.floor(slot/20))%COMPOSITION_LESSONS.length,f=COMPOSITION_LESSONS[index];
+ const seed=(slot%100000)*100+Number(agent.slice(3));
+ return {id:"composition-"+(index+1),training:examples(f,seed),validation:examples(f,seed+100000,true)};
+}
+export function solveCompositionAssignment(agent,slot,solve){
+ const e=compositionExercise(agent,slot),found=solve(e.training,{maxSteps:3,budget:4096});
+ return {agent,slot,program:found.program};
+}
+export function verifyCompositionAssignment(agent,slot,program){
+ const e=compositionExercise(agent,slot);
+ if(program===null)return {course:COMPOSITION_COURSE,agent,slot,lesson:e.id,program:null,passed:0,tests:15,verified:false};
+ const checks=[...verifyProgram(program,e.training),...verifyProgram(program,e.validation)],passed=checks.filter(x=>x.passed).length;
+ return {course:COMPOSITION_COURSE,agent,slot,lesson:e.id,program:program.slice(),passed,tests:checks.length,verified:passed===checks.length};
+}
