@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {runProgram,emitProgram,parseProgram,synthesize,emptyPrior,learnPrograms,validateExamples,validateProgram,createSynthesisSession} from "../backend/order100-code-synthesis.mjs";
-import {peerRound,practicePeer,exerciseFor,codingBenchmark,COURSE_VERSION} from "../backend/order100-code-curriculum.mjs";
+import {peerRound,practicePeer,exerciseFor,codingBenchmark,COURSE_VERSION,verifiedCompositionLessons} from "../backend/order100-code-curriculum.mjs";
 import {codingKnowledge,recordCodingPractice} from "../backend/src/order100-coding-practice.mjs";
 
 async function loadGenerated(program){
@@ -64,3 +64,5 @@ test("each specialist carries distinct verified historical peer programs into it
 });
 
 test("session reuses rankings without changing search results or sharing mutable priors",()=>{const p=learnPrograms([["even","sum"]]),session=createSynthesisSession(p),x=[{input:[1,2],output:2},{input:[2,4],output:6},{input:[-2,3],output:-2}];const expected=synthesize(x,{prior:p});assert.deepEqual(session(x),expected);p.counts["START>odd"]=999;assert.deepEqual(session(x),expected);});
+
+test("independent composition lessons contribute only oracle-verified three-operation programs",()=>{const lessons=verifiedCompositionLessons();assert.equal(lessons.length,12);assert.equal(new Set(lessons.map(x=>x.program.join("|"))).size,12);for(const l of lessons){assert.equal(l.program.length,3);assert.equal(l.tests,15);assert.equal(l.passed,15);assert.equal(l.verified,true);}});

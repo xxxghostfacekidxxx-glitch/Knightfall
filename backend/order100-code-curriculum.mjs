@@ -65,3 +65,27 @@ export function codingBenchmark(prior,{budget=512}={}){
  });
  return {budget,tasks:rows.length,solved:rows.filter(r=>r.solved).length,validationPassed:rows.reduce((n,r)=>n+r.validationPassed,0),validationTests:rows.reduce((n,r)=>n+r.validationTests,0),rows,externalInference:false};
 }
+
+// Authored composition lessons deliberately distinct from both benchmark suites.
+// Each reference program must pass independent oracle cases before contributing a sample.
+const COMPOSITION_LESSONS=[
+ {program:["odd","abs","sum"],oracle:a=>a.reduce((s,x)=>s+(x%2!==0?Math.abs(x):0),0)},
+ {program:["even","negate","ascending"],oracle:a=>a.filter(x=>x%2===0).map(x=>-x).sort((x,y)=>x-y)},
+ {program:["positive","square","min"],oracle:a=>{const b=a.filter(x=>x>0);return b.length?Math.min(...b)**2:null;}},
+ {program:["negative","double","sum"],oracle:a=>a.reduce((s,x)=>s+(x<0?2*x:0),0)},
+ {program:["abs","unique","max"],oracle:a=>a.length?Math.max(...a.map(Math.abs)):null},
+ {program:["nonzero","increment","descending"],oracle:a=>a.filter(x=>x!==0).map(x=>x+1).sort((x,y)=>y-x)},
+ {program:["reverse","unique","sum"],oracle:a=>Array.from(new Set(a.slice().reverse())).reduce((s,x)=>s+x,0)},
+ {program:["square","unique","ascending"],oracle:a=>Array.from(new Set(a.map(x=>x*x))).sort((x,y)=>x-y)},
+ {program:["odd","double","min"],oracle:a=>{const b=a.filter(x=>x%2!==0);return b.length?2*Math.min(...b):null;}},
+ {program:["positive","negate","reverse"],oracle:a=>a.slice().reverse().filter(x=>x>0).map(x=>-x)},
+ {program:["negative","square","max"],oracle:a=>{const b=a.filter(x=>x<0);return b.length?Math.min(...b)**2:null;}},
+ {program:["even","increment","count"],oracle:a=>a.filter(x=>x%2===0).length}
+];
+export function verifiedCompositionLessons(){
+ return COMPOSITION_LESSONS.map((f,i)=>{
+  const validation=examples(f,2000+i,true),training=examples(f,3000+i);
+  const checks=[...verifyProgram(f.program,training),...verifyProgram(f.program,validation)];
+  return {id:"composition-"+(i+1),program:f.program.slice(),tests:checks.length,passed:checks.filter(x=>x.passed).length,verified:checks.every(x=>x.passed)};
+ });
+}

@@ -1,4 +1,4 @@
-import {practicePeer,exerciseFor,COURSE_VERSION} from "../order100-code-curriculum.mjs";
+import {practicePeer,exerciseFor,COURSE_VERSION,verifiedCompositionLessons} from "../order100-code-curriculum.mjs";
 import {learnPrograms,validateProgram,verifyProgram,emptyPrior} from "../order100-code-synthesis.mjs";
 export async function recordCodingPractice(env,a){
  const key=String(a.key||"");if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key)||!Number.isSafeInteger(a.hour)||a.hour<0)throw Error("Invalid practice assignment");
@@ -37,7 +37,11 @@ export async function codingKnowledge(env){
  // The checkpoint gate decides whether this independent weighting actually helps.
  const structures=new Map();for(const program of samples)structures.set(program.join("|"),program);
  const diversityPrior=learnPrograms([...structures.values()],emptyPrior());
- return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,distinctStructures:structures.size,prior,diversityPrior,externalInference:false};
+ // Independent, oracle-verified composition lessons enrich a distinct-structure candidate.
+ const composition=verifiedCompositionLessons().filter(x=>x.verified),expanded=new Map(structures);
+ for(const lesson of composition)expanded.set(lesson.program.join("|"),lesson.program);
+ const compositionPrior=learnPrograms([...expanded.values()].slice(-1000),emptyPrior());
+ return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,distinctStructures:structures.size,prior,diversityPrior,compositionPrior,compositionLessons:composition.length,externalInference:false};
 }
 export async function readCodingPractice(env,key){
  if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key))throw Error("Unknown specialist");

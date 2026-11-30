@@ -1,0 +1,3 @@
+# Order 150 composition curriculum experiment
+
+Adds 12 independently authored three-operation lessons with 180 oracle checks, distinct from the existing composition and transfer benchmark task sequences. Verified lesson structures enrich a candidate prior alongside distinct fleet programs. The third rotation of each four-rotation cycle may evaluate this candidate; the incumbent remains active unless both existing benchmark vectors satisfy the existing per-task promotion gate. No new operation grammar, external inference, model weights, billing, schema migration, role or permission changes. CI and production checkpoint results must be verified independently. This is an experimental curriculum, not a claimed score improvement.

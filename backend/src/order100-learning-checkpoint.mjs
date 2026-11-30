@@ -64,7 +64,7 @@ function decode(row){
  try{const x=JSON.parse(row.value);if(x.schema!==SCHEMA||x.benchmark!==BENCH||x.course!==COURSE_VERSION||!integer(x.lastSlot,0,Number.MAX_SAFE_INTEGER))return null;
   const active=normalizeCheckpoint(x.active),previous=normalizeCheckpoint(x.previous);
   if(!active||active.slot>x.lastSlot)return null;
-  return {schema:SCHEMA,benchmark:BENCH,course:COURSE_VERSION,lastSlot:x.lastSlot,active,previous:previous&&previous.slot<=active.slot?previous:null,lastDecision:String(x.lastDecision||"unknown").slice(0,80),candidateVector:validVector(x.candidateVector)?x.candidateVector:null,baselineVector:validVector(x.baselineVector)?x.baselineVector:null,baselineTransfer:validTransfer(x.baselineTransfer)?x.baselineTransfer:null,candidateTransfer:validTransfer(x.candidateTransfer)?x.candidateTransfer:null,strategy:["structural-diversity","fleet-frequency"].includes(x.strategy)?x.strategy:null,distinctStructures:integer(x.distinctStructures,0,1000)?x.distinctStructures:null,generation:integer(x.generation,0,100000000)?x.generation:0,history:Array.isArray(x.history)?x.history.slice(-12).filter(h=>integer(h?.slot,0,Number.MAX_SAFE_INTEGER)&&validVector(h.vector)&&validTransfer(h.transfer)&&integer(h.samples,0,1000)&&integer(h.generation,0,100000000)).map(h=>({slot:h.slot,vector:h.vector,transfer:h.transfer,samples:h.samples,generation:h.generation,decision:String(h.decision||"").slice(0,80)})):[],at:String(x.at||"").slice(0,40)};
+  return {schema:SCHEMA,benchmark:BENCH,course:COURSE_VERSION,lastSlot:x.lastSlot,active,previous:previous&&previous.slot<=active.slot?previous:null,lastDecision:String(x.lastDecision||"unknown").slice(0,80),candidateVector:validVector(x.candidateVector)?x.candidateVector:null,baselineVector:validVector(x.baselineVector)?x.baselineVector:null,baselineTransfer:validTransfer(x.baselineTransfer)?x.baselineTransfer:null,candidateTransfer:validTransfer(x.candidateTransfer)?x.candidateTransfer:null,strategy:["structural-diversity","fleet-frequency","compositional-lessons"].includes(x.strategy)?x.strategy:null,distinctStructures:integer(x.distinctStructures,0,1000)?x.distinctStructures:null,generation:integer(x.generation,0,100000000)?x.generation:0,history:Array.isArray(x.history)?x.history.slice(-12).filter(h=>integer(h?.slot,0,Number.MAX_SAFE_INTEGER)&&validVector(h.vector)&&validTransfer(h.transfer)&&integer(h.samples,0,1000)&&integer(h.generation,0,100000000)).map(h=>({slot:h.slot,vector:h.vector,transfer:h.transfer,samples:h.samples,generation:h.generation,decision:String(h.decision||"").slice(0,80)})):[],at:String(x.at||"").slice(0,40)};
  }catch{return null;}
 }
 async function readRow(env){return env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();}
@@ -91,8 +91,9 @@ export async function advanceLearningCheckpoint(env,slot,{knowledge=codingKnowle
  if(!full||!full.samples)return {status:"no-verified-samples"};
  // Alternate independently derived candidate weightings instead of repeating the saturated prior forever.
  const diversity=normalizeLearningPrior(k.diversityPrior);
- const strategy=rotation%2===0&&diversity?.samples?"structural-diversity":"fleet-frequency";
- const prior=strategy==="structural-diversity"?diversity:full;
+ const composition=normalizeLearningPrior(k.compositionPrior);
+ const strategy=rotation%4===3&&composition?.samples?"compositional-lessons":rotation%2===0&&diversity?.samples?"structural-diversity":"fleet-frequency";
+ const prior=strategy==="compositional-lessons"?composition:strategy==="structural-diversity"?diversity:full;
  const baselineVector=old?.baselineVector||benchmarkVector(evaluate(emptyPrior()));
  const baselineTransfer=old?.baselineTransfer||transferVector(evaluateTransfer(emptyPrior()));
  const baseline={slot:0,prior:emptyPrior(),vector:baselineVector,transfer:baselineTransfer,learners:0,teachers:0};
