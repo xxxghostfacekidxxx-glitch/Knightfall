@@ -67,7 +67,7 @@ try{
   await page.selectOption("#visual-effect","ink");
   await page.waitForFunction(()=>document.querySelector("#visual-dimensions")?.textContent.includes("Blackwork threshold"),{timeout:14000});
   await page.click("#visual-trace");
-  await page.waitForFunction(()=>document.querySelector("#visual-svg")?.disabled===false,{timeout:14000});
+  await page.waitForFunction(()=>{const img=document.querySelector("#visual-svg-preview");return document.querySelector("#visual-svg")?.disabled===false&&img&&!img.hidden&&img.complete&&img.naturalWidth>0;},null,{timeout:14000});
   assert.equal(await page.locator("#visual-svg-preview").isVisible(),true);
   const svgDownloaded=page.waitForEvent("download");
   await page.click("#visual-svg");

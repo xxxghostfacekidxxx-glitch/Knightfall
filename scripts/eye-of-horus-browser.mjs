@@ -31,7 +31,10 @@ try{
   assert.equal(await page.locator("#eye-overview").isVisible(),true);assert.ok(!paths.includes("/api/god/eye/browse"));assert.ok(!paths.includes("/api/god/eye/roundtable"));assert.ok(!paths.includes("/api/god/eye/tools/learning"));
   assert.equal(await page.locator('#eye-command-nav [data-eye-view="upstream"]').isVisible(),role==="owner");
   if(role==="owner"){
-   await page.locator('#eye-command-nav [data-eye-view="forge"]').click();await page.locator("#eye-forge-tool").waitFor();assert.equal(await page.locator("#eye-overview").isVisible(),false);assert.equal(await page.locator("#eye-vector-form").isVisible(),false);
+   await page.locator('#eye-command-nav [data-eye-view="forge"]').click();await page.locator("#eye-forge-tool").waitFor();assert.equal(await page.locator("#eye-overview").isVisible(),false);
+   const count=await page.locator("#eye-forge-tool option:not([disabled])").count();assert.ok(count>=60);
+   await page.locator("#eye-forge-input").fill("my edited command");await page.locator("#eye-forge-search").fill("Python");assert.ok(await page.locator("#eye-forge-tool option:not([disabled])").count()<count);assert.equal(await page.locator("#eye-forge-input").inputValue(),"my edited command");
+   await page.locator("#eye-forge-search").fill("");assert.equal(await page.locator("#eye-forge-tool option:not([disabled])").count(),count);assert.equal(await page.locator("#eye-vector-form").isVisible(),false);
    await page.locator('#eye-command-nav [data-eye-view="upstream"]').click();await page.getByRole("button",{name:"Open Acorn"}).click();await page.locator("#eye-native-run").click();await page.waitForFunction(()=>document.getElementById("eye-native-result").textContent.includes('"valid": true'));assert.equal(await page.locator("#eye-forge-tool").isVisible(),false);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"mobile dashboard must not overflow");
   }

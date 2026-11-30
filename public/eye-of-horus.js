@@ -187,8 +187,8 @@ async function downloadForgeFile(file){
  const url=URL.createObjectURL(blob),a=element("a");a.href=url;a.download=file.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 async function refreshForgeFiles(){
- const out=$("eye-forge-files");out.replaceChildren();
- try{const r=await request(ROOT+"/tools/forge");for(const file of r.artifacts||[]){
+ const out=$("eye-forge-files"),status=$("eye-forge-files-status"),button=$("eye-forge-refresh");if(button.disabled)return;button.disabled=true;status.textContent="Reading private downloads…";
+ try{const r=await request(ROOT+"/tools/forge");out.replaceChildren();for(const file of r.artifacts||[]){
  if(!/^[a-f0-9-]{36}$/.test(file.id))continue;
  const row=element("article","eye-result"),download=element("button","eye-subtle","Download"),del=element("button","eye-subtle","Delete");
  const type=file.filename.endsWith(".html")?"Offline browser applet":file.filename.endsWith(".wasm")?"WebAssembly executable module":file.filename.endsWith(".mjs")?"Reusable JavaScript ES module":file.filename.endsWith(".svg")?"Independent vector artwork":file.filename.endsWith(".zip")?"Complete source project (ZIP)":"Portable bytecode / report";
@@ -196,16 +196,43 @@ async function refreshForgeFiles(){
  download.type=del.type="button";download.addEventListener("click",async()=>{download.disabled=true;try{await downloadForgeFile(file);}catch(e){$("eye-forge-result").textContent=e.message;}finally{download.disabled=false;}});
  del.addEventListener("click",async()=>{if(!confirm("Delete this download?"))return;try{await request(ROOT+"/tools/forge-download/"+file.id,{method:"DELETE"});await refreshForgeFiles();}catch(e){$("eye-forge-result").textContent=e.message;}});
  row.append(download,del);if(file.filename.endsWith(".svg")){const preview=element("button","eye-subtle","Preview / PNG");preview.type="button";preview.addEventListener("click",()=>previewVector(file).catch(e=>{$("eye-forge-result").textContent=e.message;}));row.append(preview);}out.append(row);
- }if(!out.children.length)out.textContent="No active artifacts.";}catch(e){out.textContent=e.message;}
+ }status.textContent=out.children.length?out.children.length+" active downloads.":"No active artifacts.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}
 }
 const forgePicker=$("eye-forge-tool"),forgeInput=$("eye-forge-input"),forgeFile=$("eye-forge-file");
-function showForgeTool(){const opt=forgePicker.selectedOptions[0];$("eye-forge-description").textContent=opt.dataset.description||"";forgeInput.value=opt.dataset.example||"";forgeFile.value="";}
-forgePicker.addEventListener("change",showForgeTool);
-$("eye-forge-example").addEventListener("click",showForgeTool);
+const forgeGroups=["Applets & projects","Compilers & modules","Analysis & recovery","Data & synthesis","Artwork & references"];
+function categoryFor(label){
+ if(/\b(reference|image generator)\b/i.test(label))return forgeGroups[4];
+ if(/^(inspect|decompile|analyze|recover)\b/i.test(label))return forgeGroups[2];
+ if(/\b(synthesize|compose|record-table|typed data|data bytecode|data program|readable source)\b/i.test(label))return forgeGroups[3];
+ if(/\b(applet|project|browser app|application|build named tool)\b/i.test(label))return forgeGroups[0];
+ return forgeGroups[1];
+}
+const forgeOptions=[...forgePicker.options].map((opt,index)=>{opt.value="forge-"+index;return {id:opt.value,label:opt.textContent,category:categoryFor(opt.textContent),option:opt.cloneNode(true),search:[opt.textContent,opt.dataset.description,opt.dataset.example].join(" ").toLowerCase()};});
+let activeForge=forgeOptions[0],fileRevision=0;
+function filterForge(){
+ const q=$("eye-forge-search").value.trim().toLowerCase(),category=$("eye-forge-category").value;
+ const matches=forgeOptions.filter(x=>(!category||x.category===category)&&(!q||x.search.includes(q)));
+ forgePicker.replaceChildren();
+ const placeholder=element("option","","Choose a matching tool");placeholder.value="";placeholder.disabled=true;forgePicker.append(placeholder);
+ for(const name of forgeGroups){const items=matches.filter(x=>x.category===name);if(!items.length)continue;const group=element("optgroup");group.label=name;for(const item of items)group.append(item.option.cloneNode(true));forgePicker.append(group);}
+ forgePicker.value=matches.some(x=>x.id===activeForge?.id)?activeForge.id:"";
+ $("eye-forge-count").textContent=matches.length+" of "+forgeOptions.length+" tools · filters do not change your current command.";
+}
+function showForgeTool(){
+ const chosen=forgeOptions.find(x=>x.id===forgePicker.value);if(!chosen)return;
+ activeForge=chosen;fileRevision++;$("eye-forge-description").textContent=chosen.option.dataset.description||"";
+ $("eye-forge-active").textContent="Active command: "+chosen.label;forgeInput.value=chosen.option.dataset.example||"";forgeFile.value="";forgeFile.disabled=!chosen.option.dataset.prefix;
+}
+forgePicker.addEventListener("change",()=>{const previous=activeForge;if(forgeInput.value!==previous.option.dataset.example&&!confirm("Replace your edited command with the selected tool's example?")){forgePicker.value=[...forgePicker.options].some(x=>x.value===previous.id)?previous.id:"";return;}showForgeTool();});
+$("eye-forge-search").addEventListener("input",filterForge);$("eye-forge-category").addEventListener("change",filterForge);
+$("eye-forge-example").addEventListener("click",()=>{if(activeForge){forgePicker.value=activeForge.id;if(forgePicker.value)showForgeTool();else{fileRevision++;forgeInput.value=activeForge.option.dataset.example||"";forgeFile.value="";}}});
+filterForge();
 forgeFile.addEventListener("change",async()=>{try{
  const file=forgeFile.files[0];if(!file)return;if(file.size>32768)throw Error("File exceeds 32 KiB.");
- const opt=forgePicker.selectedOptions[0],prefix=opt.dataset.prefix;if(!prefix)throw Error("Select a decompiler or source analyzer first.");
- const data=prefix.includes("wasm")||prefix.includes("function")||prefix.includes("Inspect project")?Array.from(new Uint8Array(await file.arrayBuffer()),b=>b.toString(16).padStart(2,"0")).join(""):await file.text();
+ const token=++fileRevision,prefix=activeForge?.option.dataset.prefix;if(!prefix)throw Error("Select a decompiler or source analyzer first.");
+ const originalCommand=forgeInput.value;
+ const data=/^(?:Decompile (?:wasm|function):|Inspect project:)/i.test(prefix)?Array.from(new Uint8Array(await file.arrayBuffer()),b=>b.toString(16).padStart(2,"0")).join(""):await file.text();
+ if(token!==fileRevision||forgeInput.value!==originalCommand)return;
  if(prefix.length+data.length>65536)throw Error("Encoded command exceeds size limit.");
  forgeInput.value=prefix+data;$("eye-forge-result").textContent="Loaded file locally. Run Forge to analyze it.";
  }catch(e){$("eye-forge-result").textContent=e.message;}});
@@ -215,7 +242,7 @@ $("eye-forge-form").addEventListener("submit",async e=>{
  try{const r=await request(ROOT+"/tools/forge",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:forgeInput.value})});out.textContent=r.answer;
  if(r.artifact){const btn=element("button","eye-subtle","Download "+r.artifact.filename);btn.type="button";btn.addEventListener("click",async()=>{btn.disabled=true;try{await downloadForgeFile(r.artifact);}catch(error){out.textContent=error.message;}finally{btn.disabled=false;}});$("eye-forge-latest").append(btn);}
  if(r.artifact?.filename?.endsWith(".svg"))await previewVector(r.artifact);
- await refreshForgeFiles();}catch(error){out.textContent=error.message;}finally{btn.disabled=false;}
+ if(r.artifact)await refreshForgeFiles();}catch(error){out.textContent=error.message;}finally{btn.disabled=false;}
 });
 async function previewArchivedArtwork(item,target=$("eye-artwork-preview")){
  const r=await fetch(API+ROOT+"/tools/artwork/"+encodeURIComponent(item.id),{credentials:"include",cache:"no-store"});if(!r.ok)throw Error("Artwork unavailable ("+r.status+").");

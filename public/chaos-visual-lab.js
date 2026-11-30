@@ -15,7 +15,7 @@ const preview=$("visual-preview"),drop=$("visual-drop");
 const swatches=$("visual-swatches"),css=$("visual-css");
 const copyButton=$("visual-copy-colors"),textButton=$("visual-save-colors");
 const status=$("visual-status"),dimensions=$("visual-dimensions"),placeholder=$("visual-placeholder");
-let revision=0,loadRevision=0,compareOriginal=false,traceUrl=null,traceSvg="",qrSvg="",qrCanvas=null;
+let revision=0,loadRevision=0,traceRevision=0,compareOriginal=false,traceUrl=null,traceSvg="",qrSvg="",qrCanvas=null;
 const types=new Set(["image/png","image/jpeg","image/webp","image/gif","image/avif","image/heic","image/heif"]);
 let bitmap=null,outputCanvas=null,palette=[];
 function say(s){status.textContent=s;}
@@ -316,13 +316,13 @@ const svgPreview=$("visual-svg-preview"),traceStyle=$("visual-trace-style"),trac
 function traceStatusText(message){traceStatus.textContent=message;}
 traceButton.addEventListener("click",async()=>{
  if(!bitmap||!outputCanvas)return;
- const tracingRevision=revision,tracingBitmap=bitmap;
+ const tracingRevision=revision,tracingBitmap=bitmap,traceAttempt=++traceRevision;
  traceButton.disabled=true;svgButton.disabled=true;
  traceStatusText("Building local vector paths from the processed pixels...");
  try{
   // One yield lets the status paint before a deliberately limited synchronous trace.
   await new Promise(resolve=>setTimeout(resolve,0));
-  if(tracingRevision!==revision||tracingBitmap!==bitmap||!outputCanvas)return;
+  if(tracingRevision!==revision||tracingBitmap!==bitmap||traceAttempt!==traceRevision||!outputCanvas)return;
   if(!window.ImageTracer?.imagedataToSVG)throw Error("ImageTracerJS did not initialize.");
   const style=traceStyle.value,detail=traceDetail.value;
   if(!["blackwork","grayscale","color"].includes(style)||
@@ -358,14 +358,19 @@ traceButton.addEventListener("click",async()=>{
    throw Error("SVG output failed the safety and size checks.");
   const blob=new Blob([vector],{type:"image/svg+xml;charset=utf-8"});
   if(traceUrl)URL.revokeObjectURL(traceUrl);
-  traceUrl=URL.createObjectURL(blob);svgPreview.src=traceUrl;svgPreview.hidden=false;
-  traceSvg=vector;svgButton.disabled=false;
+  const candidateUrl=URL.createObjectURL(blob);traceUrl=candidateUrl;svgPreview.src=candidateUrl;
+  // Export only after the SVG has actually decoded. A newer image or trace
+  // settings change invalidates this attempt while decode is pending.
+  await svgPreview.decode();
+  if(tracingRevision!==revision||tracingBitmap!==bitmap||traceAttempt!==traceRevision||traceUrl!==candidateUrl)return;
+  svgPreview.hidden=false;traceSvg=vector;svgButton.disabled=false;
   traceStatusText("Created a real "+style+" vector SVG ("+frame.width+" × "+frame.height+" trace grid, "+
    Math.round(vector.length/1024)+" KB). Review and edit curves before production.");
- }catch(err){traceSvg="";traceStatusText(String(err.message||"Could not trace the selected image.").slice(0,180));}
- finally{traceButton.disabled=!bitmap||!outputCanvas;}
+ }catch(err){if(tracingRevision===revision&&traceAttempt===traceRevision){traceSvg="";if(traceUrl){URL.revokeObjectURL(traceUrl);traceUrl=null;}svgPreview.removeAttribute("src");svgPreview.hidden=true;svgButton.disabled=true;traceStatusText(String(err.message||"Could not trace the selected image.").slice(0,180));}}
+ finally{if(tracingRevision===revision&&traceAttempt===traceRevision)traceButton.disabled=!bitmap||!outputCanvas;}
 });
 for(const control of [traceStyle,traceDetail])control.addEventListener("change",()=>{
+ traceRevision++;traceButton.disabled=!bitmap||!outputCanvas;
  if(traceUrl){URL.revokeObjectURL(traceUrl);traceUrl=null;}
  traceSvg="";svgButton.disabled=true;svgPreview.removeAttribute("src");svgPreview.hidden=true;
  traceStatusText("Trace settings changed. Generate a new vector preview before export.");
