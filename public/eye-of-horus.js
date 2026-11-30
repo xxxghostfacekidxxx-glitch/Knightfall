@@ -202,7 +202,7 @@ async function refreshForgeFiles(){
  download.type=del.type="button";download.addEventListener("click",async()=>{download.disabled=true;try{await downloadForgeFile(file);}catch(e){$("eye-forge-result").textContent=e.message;}finally{download.disabled=false;}});
  del.addEventListener("click",async()=>{if(!confirm("Delete this download?"))return;try{await request(ROOT+"/tools/forge-download/"+file.id,{method:"DELETE"});await refreshForgeFiles();}catch(e){$("eye-forge-result").textContent=e.message;}});
  row.append(download,del);if(file.filename.endsWith(".svg")){const preview=element("button","eye-subtle","Preview / PNG");preview.type="button";preview.addEventListener("click",()=>previewVector(file).catch(e=>{$("eye-forge-result").textContent=e.message;}));row.append(preview);}out.append(row);
- }status.textContent=out.children.length?out.children.length+" active downloads.":"No active artifacts.";}catch(e){status.textContent=e.message;}finally{button.disabled=false;}
+ }status.textContent=out.children.length?out.children.length+" active downloads.":"No active artifacts.";}catch(e){loaded.delete("forge");status.textContent=e.message;}finally{button.disabled=false;}
 }
 const forgePicker=$("eye-forge-tool"),forgeInput=$("eye-forge-input"),forgeFile=$("eye-forge-file");
 const forgeGroups=["Applets & projects","Compilers & modules","Analysis & recovery","Data & synthesis","Artwork & references"];
@@ -266,9 +266,12 @@ function restoreArtworkSettings(item){
  $("eye-neural-prompt").value=s.prompt;$("eye-neural-confirm").checked=false;$("eye-neural-status").textContent="Prompt restored. Confirm a new hosted request to generate again.";
  }
 }
+let artworkVersion=0;
 async function refreshArtwork(){
- const list=$("eye-artwork-list"),status=$("eye-artwork-status");list.replaceChildren();status.textContent="Loading private artwork history…";
+ const version=++artworkVersion,list=$("eye-artwork-list"),status=$("eye-artwork-status"),button=$("eye-artwork-refresh");button.disabled=true;status.textContent="Loading private artwork history…";
  try{const data=await request(ROOT+"/tools/artwork"),items=data.artworks||[];
+ if(version!==artworkVersion)return;
+ list.replaceChildren();
  status.textContent=items.length+" / "+data.limit+" originals · "+(items.reduce((sum,a)=>sum+a.byte_count,0)/1048576).toFixed(2)+" MiB used";
  for(const item of items){
  if(!/^[a-f0-9-]{36}$/.test(item.id))continue;
@@ -276,7 +279,7 @@ async function refreshArtwork(){
  if(item.state==="ready"){const view=element("button","eye-subtle","Preview / download");view.type="button";view.addEventListener("click",async()=>{view.disabled=true;try{await previewArchivedArtwork(item);}catch(e){status.textContent=e.message;}finally{view.disabled=false;}});const reuse=element("button","eye-subtle","Reuse settings");reuse.type="button";reuse.addEventListener("click",()=>restoreArtworkSettings(item));row.append(view,reuse);}
  const del=element("button","eye-subtle","Delete original");del.type="button";del.addEventListener("click",async()=>{if(!confirm("Permanently delete this private artwork?"))return;del.disabled=true;try{await request(ROOT+"/tools/artwork/"+encodeURIComponent(item.id),{method:"DELETE"});const preview=$("eye-artwork-preview");if(preview.dataset.previewUrl)URL.revokeObjectURL(preview.dataset.previewUrl);preview.replaceChildren();await refreshArtwork();}catch(e){status.textContent=e.message;del.disabled=false;}});row.append(del);list.append(row);
  }if(!items.length)list.textContent="No archived originals yet.";
- }catch(e){status.textContent=e.message;}
+ }catch(e){if(version===artworkVersion){loaded.delete("art");status.textContent=e.message;}}finally{if(version===artworkVersion)button.disabled=false;}
 }
 $("eye-artwork-refresh").addEventListener("click",refreshArtwork);
 $("eye-vector-width").value="768";$("eye-vector-height").value="768";

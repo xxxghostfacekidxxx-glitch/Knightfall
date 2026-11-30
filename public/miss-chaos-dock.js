@@ -7,7 +7,10 @@ if(!root||root.dataset.dockReady)return;
 const button=id=>root.querySelector('#'+id),move=button('mc-move'),mini=button('mc-minimize'),restore=button('mc-restore');
 const options=['br','bl','tl','tr'],descriptions={br:'bottom right',bl:'bottom left',tl:'top left',tr:'top right'};
 let preference='auto',frame=0,timer=0,lastScan=0,current='br',headerBottom=0;
-const SCAN_INTERVAL=180;
+const SCAN_INTERVAL=240;
+// Avoid invalidating layout by writing identical viewport geometry on every scan.
+function setGeometry(name,value){if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value);}
+let obstacleCache=null,obstacleCacheAt=0;
 const obstacleSelector='a[href],button,input,select,textarea,h1,h2,h3,[role="button"],[role="navigation"],[data-mc-keep-clear],#ashfall-support-footer,#kf-chat-heads,.kf-chat-panel,.kf-chat-head-row';
 const modalSelector='dialog[open],[aria-modal="true"],[role="dialog"][data-overlay-blocking="true"]';
 const compactKey='kf:miss-chaos:compact';
@@ -32,10 +35,12 @@ function overlap(a,b){
 function obstacles(width,height){
  const result=[];
  const corners=options.map(position=>anchorBox(position,width,height));
- const elements=document.querySelectorAll(obstacleSelector);
+ // Cache membership briefly, never geometry: scrolling and resizing still measure live rectangles.
+ if(!obstacleCache||performance.now()-obstacleCacheAt>1000){obstacleCache=document.querySelectorAll(obstacleSelector);obstacleCacheAt=performance.now();}
+ const elements=obstacleCache;
  for(const el of elements){
   if(result.length>=500)break;
-  if(root.contains(el))continue;
+  if(!el.isConnected||root.contains(el))continue;
   let rect=el.getBoundingClientRect();
   if(rect.width<10||rect.height<10||!corners.some(corner=>overlap(corner,rect)>0))continue;
   const style=getComputedStyle(el);
@@ -82,8 +87,8 @@ function fitPanels(){
  const left=visual?.offsetLeft||0,top=visual?.offsetTop||0,width=visual?.width||innerWidth,height=visual?.height||innerHeight;
  const bounds=dock.getBoundingClientRect(),bottom=top+height,gap=10;
  const room=current.startsWith('b')?bounds.top-top-gap-12:bottom-bounds.bottom-gap-12;
- root.style.setProperty('--mc-panel-room',Math.max(0,Math.floor(room))+'px');
- root.style.setProperty('--mc-panel-width',Math.max(0,Math.floor(width-24))+'px');
+ setGeometry('--mc-panel-room',Math.max(0,Math.floor(room))+'px');
+ setGeometry('--mc-panel-width',Math.max(0,Math.floor(width-24))+'px');
 }
 function occupiedSize(dock){
  const panels=['miss-chaos-window','mc-memo-panel'].map(button).filter(el=>el&&!el.hidden&&getComputedStyle(el).display!=='none');
@@ -101,14 +106,14 @@ function recalculate(){
  const header=document.querySelector('body > .kf-header');
  const bounds=header?.getBoundingClientRect();
  headerBottom=bounds && bounds.top<=1 ? Math.max(0,bounds.bottom) : 0;
- root.style.setProperty('--mc-header-bottom',headerBottom+'px');
+ setGeometry('--mc-header-bottom',headerBottom+'px');
  const visual=window.visualViewport;
  // The layout viewport can extend behind the on-screen keyboard. Keep the dock
  // inside the actually visible area and re-score when pinch zoom moves it.
- root.style.setProperty('--mc-visual-top',(visual?.offsetTop||0)+'px');
- root.style.setProperty('--mc-visual-left',(visual?.offsetLeft||0)+'px');
- root.style.setProperty('--mc-visual-bottom-clearance',Math.max(0,window.innerHeight-((visual?.offsetTop||0)+(visual?.height||window.innerHeight)))+'px');
- root.style.setProperty('--mc-visual-right-clearance',Math.max(0,window.innerWidth-((visual?.offsetLeft||0)+(visual?.width||window.innerWidth)))+'px');
+ setGeometry('--mc-visual-top',(visual?.offsetTop||0)+'px');
+ setGeometry('--mc-visual-left',(visual?.offsetLeft||0)+'px');
+ setGeometry('--mc-visual-bottom-clearance',Math.max(0,window.innerHeight-((visual?.offsetTop||0)+(visual?.height||window.innerHeight)))+'px');
+ setGeometry('--mc-visual-right-clearance',Math.max(0,window.innerWidth-((visual?.offsetLeft||0)+(visual?.width||window.innerWidth)))+'px');
  if(preference!=='auto'){apply(preference);return}
  fitPanels();
  const dock=button('mc-dock');if(!dock)return;
@@ -188,7 +193,7 @@ function syncFullscreenDock(){
 document.addEventListener('fullscreenchange',syncFullscreenDock);
 document.addEventListener('webkitfullscreenchange',syncFullscreenDock);
 // Re-score the full chat/memo footprint after the user opens or closes it.
-document.addEventListener('click',()=>setTimeout(schedule,0),true);
+document.addEventListener('click',schedule,true);
 document.addEventListener('toggle',schedule,true);
 window.addEventListener('pageshow',schedule,{passive:true});
 const header=document.querySelector('body > .kf-header');
@@ -199,6 +204,7 @@ if(window.MutationObserver){
  const relevantNode=node=>node.nodeType===1&&!root.contains(node)&&
   (node.matches(obstacleSelector)||node.matches(structuralSelector)||!!node.querySelector(structuralSelector+','+obstacleSelector));
  const observer=new MutationObserver(records=>{
+  if(records.some(r=>!root.contains(r.target)))obstacleCache=null;
   if(records.some(r=>{
    if(root.contains(r.target))return false;
    if(r.type==='attributes')return r.target.matches(structuralSelector)||

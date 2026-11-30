@@ -42,3 +42,20 @@ test("lunar header skips hidden documents and does not repaint an unchanged phas
  assert.match(moon,/requestIdleCallback\(refresh/);
  assert.doesNotMatch(moon,/lunarSnapshot\(/);
 });
+
+
+test("shared runtime avoids unchanged geometry and theme storage writes",()=>{
+ const dock=read("public/miss-chaos-dock.js"),theme=read("public/theme-crew-runtime.js");
+ assert.match(dock,/root\.style\.getPropertyValue\(name\)!==value/);
+ assert.match(dock,/obstacleCache=null/);
+ assert.match(dock,/!el\.isConnected/);
+ assert.match(theme,/localStorage\.getItem\(LIVE_CACHE\)!==serialized/);
+ assert.match(theme,/signal:controller\.signal/);
+ assert.match(theme,/finally\{clearTimeout\(timeout\)\}/);
+});
+test("Eye private artwork ignores stale refreshes and failed views can retry",()=>{
+ const eye=read("public/eye-of-horus.js");
+ assert.match(eye,/if\(version!==artworkVersion\)return/);
+ assert.match(eye,/loaded\.delete\("art"\)/);
+ assert.match(eye,/loaded\.delete\("forge"\)/);
+});

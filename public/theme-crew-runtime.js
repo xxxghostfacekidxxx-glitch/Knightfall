@@ -96,7 +96,10 @@ const refresh=(force=false)=>{
  lastRefreshStart=Date.now();
  pendingRefresh=(async()=>{
   try{
-   const response=await fetch(API,{credentials:"include",cache:"no-store",headers:{accept:"application/json"}});
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),12000);
+   try{
+   const response=await fetch(API,{credentials:"include",cache:"no-store",headers:{accept:"application/json"},signal:controller.signal});
    if(!response.ok)return;
    const result=await response.json();
    if(!validState(result))return;
@@ -108,8 +111,11 @@ const refresh=(force=false)=>{
    }
    const next={preset:result.preset,revision:result.revision,realms,
     globalControls:validGlobal(result.globalControls)?safeGlobal(result.globalControls):GLOBAL_DEFAULT};
-   if(JSON.stringify(next)!==JSON.stringify(live)){live=next;paint()}
-   try{localStorage.setItem(LIVE_CACHE,JSON.stringify(next))}catch{}
+   const serialized=JSON.stringify(next);
+   if(serialized!==JSON.stringify(live)){live=next;paint()}
+   // Do not trigger synchronous storage writes for an unchanged recipe.
+   try{if(localStorage.getItem(LIVE_CACHE)!==serialized)localStorage.setItem(LIVE_CACHE,serialized)}catch{}
+   }finally{clearTimeout(timeout)}
   }catch{/* Offline fallback: last known vetted theme, no blank screens. */}
  })().finally(()=>{pendingRefresh=null});
  return pendingRefresh;

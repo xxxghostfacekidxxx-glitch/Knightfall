@@ -383,7 +383,7 @@
   // Optional chat tools load on first open, not during every page startup.
   // Overlay placement and minimize controls are isolated from chat logic.
   const dockScript=document.createElement("script");
-  dockScript.src="/miss-chaos-dock.js?v=20261129-viewport1";
+  dockScript.src="/miss-chaos-dock.js?v=20261129-runtime2";
   void stylesReady.then(()=>document.head.append(dockScript));
   };
   // This module may also load directly in the <head> on legacy routes.
