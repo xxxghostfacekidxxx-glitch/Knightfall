@@ -1,9 +1,11 @@
-import {practicePeer,COURSE_VERSION} from "../order100-code-curriculum.mjs";
-import {learnPrograms,validateProgram,emptyPrior} from "../order100-code-synthesis.mjs";
+import {practicePeer,exerciseFor,COURSE_VERSION} from "../order100-code-curriculum.mjs";
+import {learnPrograms,validateProgram,verifyProgram,emptyPrior} from "../order100-code-synthesis.mjs";
 export async function recordCodingPractice(env,a){
  const key=String(a.key||"");if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key)||!Number.isSafeInteger(a.hour)||a.hour<0)throw Error("Invalid practice assignment");
  // A course round rotates each specialist through 99 peers; no dependency on source collection.
- const result=practicePeer(Number(key.slice(3))-1,Math.floor(a.hour/20));
+ const rows=(await env.DB.prepare("SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM chaos_coding_peer_history WHERE course=? AND learner_key=? AND first_slot<? ORDER BY first_slot DESC,teacher_key LIMIT 99").bind(COURSE_VERSION,key,a.hour).all().catch(()=>({results:[]}))).results||[];
+ const history=rows.map(validReceipt).filter(r=>r&&r.learner===key&&r.slot<a.hour);
+ const result=practicePeer(Number(key.slice(3))-1,Math.floor(a.hour/20),history.map(r=>r.program));
  const row={course:COURSE_VERSION,slot:a.hour,...result},stamp=new Date().toISOString();
  const r=await env.DB.prepare("INSERT INTO chaos_coding_practice(agent_key,course,slot,teacher_key,verified,receipt_json,updated_at) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ON CONFLICT(agent_key,course) DO UPDATE SET slot=excluded.slot,teacher_key=excluded.teacher_key,verified=excluded.verified,receipt_json=excluded.receipt_json,updated_at=excluded.updated_at WHERE excluded.slot>chaos_coding_practice.slot").bind(key,COURSE_VERSION,a.hour,result.teacher,Number(result.verified),JSON.stringify(row),stamp).run();
  let taught=0;
@@ -12,14 +14,17 @@ export async function recordCodingPractice(env,a){
 }
 function validReceipt(row){
  try{const r=JSON.parse(row.receipt_json);if(r.course!==COURSE_VERSION||r.learner!==row.agent_key||r.teacher!==row.teacher_key||r.teacher===r.learner||r.slot!==row.slot||!r.verified||!r.ownVerified||r.tests!==7||r.passed!==r.tests)return null;
- return {...r,program:validateProgram(r.program),ownProgram:validateProgram(r.ownProgram)};}catch{return null;}
+ if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(r.learner)||!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(r.teacher))return null;
+ const own=exerciseFor(Number(r.learner.slice(3))-1),teacher=exerciseFor(Number(r.teacher.slice(3))-1),program=validateProgram(r.program),ownProgram=validateProgram(r.ownProgram);
+ if(!verifyProgram(program,teacher.validation).every(x=>x.passed)||!verifyProgram(ownProgram,own.validation).every(x=>x.passed))return null;
+ return {...r,program,ownProgram};}catch{return null;}
 }
 export async function codingKnowledge(env){
  // Read independent evidence queries concurrently and select the first concrete
  // receipt per learner/program, rather than an arbitrary GROUP BY row.
  const [latest,history,counts]=await Promise.all([
   env.DB.prepare("SELECT agent_key,teacher_key,slot,receipt_json FROM chaos_coding_practice WHERE course=? AND verified=1 ORDER BY agent_key LIMIT 100").bind(COURSE_VERSION).all(),
-  env.DB.prepare("SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key,json_extract(receipt_json,'$.program') ORDER BY first_slot,teacher_key) AS rank FROM chaos_coding_peer_history WHERE course=?) WHERE rank=1 ORDER BY learner_key,first_slot LIMIT 1000").bind(COURSE_VERSION).all(),
+  env.DB.prepare("SELECT learner_key AS agent_key,teacher_key,first_slot AS slot,receipt_json FROM (SELECT learner_key,teacher_key,first_slot,receipt_json,ROW_NUMBER() OVER(PARTITION BY learner_key,json_extract(receipt_json,'$.program') ORDER BY first_slot,teacher_key) AS rank FROM chaos_coding_peer_history WHERE course=?) WHERE rank=1 ORDER BY first_slot,learner_key LIMIT 1000").bind(COURSE_VERSION).all(),
   env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first()
  ]);
  const receipts=(latest.results||[]).map(validReceipt).filter(Boolean);

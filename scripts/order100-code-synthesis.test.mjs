@@ -54,3 +54,11 @@ test("database practice stores only current verified course and shared prior exc
  assert.equal((await recordCodingPractice(env,{key:"mc-01",hour:20})).recorded,1);
  const knowledge=await codingKnowledge(env);assert.equal(knowledge.verifiedLearners,1);assert.equal(knowledge.prior.samples,2);assert.equal(knowledge.verifiedExchanges,1);assert.equal(knowledge.distinctLearnerPrograms,1);
 });
+
+test("each specialist carries distinct verified historical peer programs into its next lesson",()=>{
+ const previous=practicePeer(0,0);
+ const next=practicePeer(0,1,[previous.program,previous.program]);
+ assert.equal(next.verified,true);assert.equal(next.priorSamples,2);
+ const all=Array.from({length:100},(_,i)=>practicePeer(i,1,[practicePeer(i,0).program]));
+ assert.equal(all.filter(r=>r.verified).length,100);
+});

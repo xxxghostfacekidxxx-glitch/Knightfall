@@ -1,3 +1,4 @@
+import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archive.mjs";
 import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE} from "./chaos-knowledge-fleet.mjs";
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
 const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|response_limit|invalid_source|request_or_storage_error)$/;
@@ -18,7 +19,8 @@ export function normalizeResearchUpload(payload,now=Date.now()){
  else records=toolCandidates("npm",{objects:x.records.map(y=>({package:{name:y?.title,license:y?.license,version:y?.version}}))});
  if(error&&records.length)throw Error("Failed source cannot contain records");
  results.set(a.key,{source:x.source,primaryFailure,error,records});}
- return {runId:payload.runId,sha:payload.sha,hour:payload.hour,results};
+ const archive=payload.archive==null?null:normalizeArchiveOutcome(archiveAssignment(expected),payload.archive);
+ return {runId:payload.runId,sha:payload.sha,hour:payload.hour,results,archive};
 }
 export async function ingestResearch({env,body,token,now=Date.now(),verify=verifyGitHubAuditToken}){
  let payload;try{payload=normalizeResearchUpload(JSON.parse(body),now);}catch{return {status:400};}
@@ -26,7 +28,7 @@ export async function ingestResearch({env,body,token,now=Date.now(),verify=verif
  const key="order66_ingest:"+payload.hour,stamp=new Date(now).toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(key,JSON.stringify({runId:payload.runId,sha:payload.sha}),stamp).run();
  if(claim.meta?.changes!==1)return {status:409};
- const result=await runKnowledgeResearch(env,payload.hour*RESEARCH_SLOT_MS,{retryFailed:true,collector:async a=>payload.results.get(a.key)});
+ const result=await runKnowledgeResearch(env,payload.hour*RESEARCH_SLOT_MS,{retryFailed:true,collector:async a=>payload.results.get(a.key),archiveOutcome:payload.archive});
  return {status:200,result};
 }
 

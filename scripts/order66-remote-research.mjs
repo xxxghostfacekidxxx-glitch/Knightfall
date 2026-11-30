@@ -1,3 +1,4 @@
+import {archiveAssignment,collectArchiveOutcome} from "../backend/src/chaos-internet-archive.mjs";
 // Only predetermined public software research; no Cloudflare credentials or SQL access.
 import {assignments,collectAssignment,RESEARCH_SLOT_MS} from "../backend/src/chaos-knowledge-fleet.mjs";
 import {verifyGitHubAuditToken} from "../backend/src/developer-audit-oidc.js";
@@ -13,12 +14,13 @@ async function preflight(slot){
 }
 async function collectSlot(slot,plan){
  if(plan.collect!==true){console.log("No source requests needed for slot "+slot+": "+String(plan.reason));return null;}
- const results=await Promise.all(assignments(slot*RESEARCH_SLOT_MS).map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)})));
- const body=JSON.stringify({hour:slot,runId,sha,results});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
+ const batch=assignments(slot*RESEARCH_SLOT_MS);
+ const [results,archive]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch))]);
+ const body=JSON.stringify({hour:slot,runId,sha,results,archive});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
  const upload=await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body,redirect:"error",signal:AbortSignal.timeout(25000)});
  if(upload.status===409){console.log("Research paused or already accepted for slot "+slot);return null;}
  if(!upload.ok)throw Error("Research upload rejected: HTTP "+upload.status);
- const outcome=await upload.json();console.log(JSON.stringify({slot,collected:results.map(x=>({key:x.key,source:x.source,count:x.records.length,error:x.error||null})),outcome}));return outcome;
+ const outcome=await upload.json();console.log(JSON.stringify({slot,collected:results.map(x=>({key:x.key,source:x.source,count:x.records.length,error:x.error||null})),archive:{key:archive.key,status:archive.status,count:archive.records.length,error:archive.error},outcome}));return outcome;
 }
 const plan=await preflight(hour),slots=[hour,...new Set((Array.isArray(plan.backlog)?plan.backlog:[]).filter(x=>Number.isSafeInteger(x)&&x<hour&&x>=hour-18).slice(0,2))];
 let completed=0,failed=0;

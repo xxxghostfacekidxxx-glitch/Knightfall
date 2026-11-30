@@ -38,14 +38,15 @@ export function verifiedLesson(index){
  const verified=results.every(r=>r.passed);
  return {agent:e.agent,id:e.id,program:e.program,source:emitProgram(e.program),tests:results.length,passed:results.filter(r=>r.passed).length,verified,externalInference:false};
 }
-export function practicePeer(index,round=0){
+export function practicePeer(index,round=0,peerPrograms=[]){
  if(!Number.isSafeInteger(round)||round<0)throw Error("Invalid round");
  const own=verifiedLesson(index),t=(index+1+round%99)%100,teacher=verifiedLesson(t),exercise=exerciseFor(t);
  // The learner receives examples rather than the teacher's code. Its own verified lesson initializes its search prior.
- const localPrior=learnPrograms(own.verified?[own.program]:[],emptyPrior());
+ const unique=new Map();for(const p of [...(own.verified?[own.program]:[]),...peerPrograms.slice(0,99)]){if(Array.isArray(p))unique.set(p.join("|"),p);}
+ const localPrior=learnPrograms([...unique.values()],emptyPrior());
  const found=synthesize(exercise.training,{maxSteps:2,budget:256,prior:localPrior});
  const checks=found.program?verifyProgram(found.program,exercise.validation):[];
- return {learner:own.agent,teacher:teacher.agent,lesson:teacher.id,ownProgram:own.program,ownVerified:own.verified,program:found.program,passed:checks.filter(c=>c.passed).length,tests:exercise.validation.length,verified:own.verified&&teacher.verified&&checks.length===exercise.validation.length&&checks.every(c=>c.passed),checked:found.checked,externalInference:false};
+ return {learner:own.agent,teacher:teacher.agent,lesson:teacher.id,ownProgram:own.program,ownVerified:own.verified,program:found.program,passed:checks.filter(c=>c.passed).length,tests:exercise.validation.length,verified:own.verified&&teacher.verified&&checks.length===exercise.validation.length&&checks.every(c=>c.passed),checked:found.checked,priorSamples:localPrior.samples,externalInference:false};
 }
 export function peerRound(round=0){
  const lessons=Array.from({length:100},(_,i)=>verifiedLesson(i));
