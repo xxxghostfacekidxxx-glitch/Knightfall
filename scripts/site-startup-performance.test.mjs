@@ -59,3 +59,22 @@ test("Eye private artwork ignores stale refreshes and failed views can retry",()
  assert.match(eye,/loaded\.delete\("art"\)/);
  assert.match(eye,/loaded\.delete\("forge"\)/);
 });
+
+test("Eye request metrics stay local and shared reads have bounded timeouts",()=>{
+ const eye=read("public/eye-of-horus.js");
+ assert.match(eye,/const pendingReads=new Map/);
+ assert.match(eye,/if\(!read\)pendingReads\.clear\(\)/);
+ assert.match(eye,/setTimeout\(\(\)=>controller\.abort\(\),20000\)/);
+ assert.match(eye,/requestStats\.active--/);
+});
+test("floating chat polling suspends while hidden or offline",()=>{
+ const chat=read("public/chat-bubbles.js");
+ assert.match(chat,/if\(document\.hidden\)stopPolling\(\);else startPolling\(\)/);
+ assert.match(chat,/addEventListener\("offline",stopPolling\)/);
+ assert.match(chat,/addEventListener\("online",startPolling\)/);
+});
+test("unchanged quiet task refresh does not rebuild the board",()=>{
+ const handoff=read("public/ai-handoff.js");
+ assert.match(handoff,/if\(needsRender\)render\(\)/);
+});
+

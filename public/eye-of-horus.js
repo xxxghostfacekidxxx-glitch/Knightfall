@@ -6,11 +6,29 @@ const status=$("eye-status"),results=$("eye-results");
 let current=null,next=0,hasMore=false,showingTrash=false,verifiedOwner=false,activeView="overview",toolData=null;const loaded=new Set();
 function element(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=String(value);return node}
 function message(text){status.textContent=text}
-async function request(path,opts={}){
- const r=await fetch(API+path,{credentials:"include",cache:"no-store",...opts});
- const data=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(data.error||"Request failed ("+r.status+").");
- return data;
+// Per-document metrics only: never store request paths, content, or private records.
+const requestStats={count:0,failed:0,active:0,lastMs:0,totalMs:0};
+function paintRequestStats(){const out=$("eye-runtime-health");if(out)out.textContent=requestStats.count+" requests · "+requestStats.failed+" failed · "+requestStats.active+" active · "+Math.round(requestStats.lastMs)+" ms last · "+Math.round(requestStats.totalMs/Math.max(1,requestStats.count))+" ms mean (this page only)";}
+const pendingReads=new Map();
+function request(path,opts={}){
+ const read=(!opts.method||opts.method==="GET")&&!opts.signal&&Object.keys(opts).length===0;
+ if(read&&pendingReads.has(path))return pendingReads.get(path);
+ if(!read)pendingReads.clear();
+ const task=performRequest(path,opts,read);
+ if(read){pendingReads.set(path,task);const release=()=>{if(pendingReads.get(path)===task)pendingReads.delete(path);};void task.then(release,release); }
+ return task;
+}
+async function performRequest(path,opts,read){
+ const started=performance.now();requestStats.active++;paintRequestStats();
+ const controller=read?new AbortController():null;
+ const timeout=controller?setTimeout(()=>controller.abort(),20000):0;
+ try{
+  const r=await fetch(API+path,{credentials:"include",cache:"no-store",...opts,...(controller?{signal:controller.signal}:{})});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(data.error||"Request failed ("+r.status+").");
+  return data;
+ }catch(error){requestStats.failed++;throw error.name==="AbortError"?Error("Read timed out. Refresh to retry."):error;}
+ finally{if(timeout)clearTimeout(timeout);requestStats.active--;requestStats.count++;requestStats.lastMs=performance.now()-started;requestStats.totalMs+=requestStats.lastMs;paintRequestStats();}
 }
 // Share concurrent aggregate reads only; never persist private responses.
 let progressPending=null;

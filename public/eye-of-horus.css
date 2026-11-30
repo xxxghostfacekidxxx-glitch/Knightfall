@@ -68,3 +68,8 @@ body.eye-page{background:radial-gradient(ellipse at 15% 4%,#6b37652b,transparent
 @media(max-width:620px){.eye-page .eye-shell{width:calc(100% - 1rem)}.eye-page .eye-panel{padding:.85rem}.eye-page .eye-command-nav{margin-inline:-.2rem}.eye-page .eye-hero p:last-child{font-size:.86rem}.eye-page .eye-progress-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.eye-page .eye-work-group form button[type=submit]{width:100%}.eye-page .eye-tool-grid{grid-template-columns:minmax(0,1fr)}}
 
 .eye-page .eye-forge-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.8rem}.eye-page #eye-forge-active{font-size:.86rem;color:var(--eye-gold);font-weight:750}.eye-page #eye-forge-count{font-size:.82rem}.eye-page #eye-forge-files{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.7rem}.eye-page #eye-forge-files small{overflow-wrap:anywhere}.eye-page #eye-forge-files button{margin:.35rem .35rem 0 0}@media(max-width:620px){.eye-page .eye-forge-filters{grid-template-columns:minmax(0,1fr)}}
+
+/* Scoped mobile budget: no offscreen private workspace rendering. */
+.eye-page [data-eye-group][hidden],.eye-page .eye-panel[hidden]{display:none!important}
+.eye-page .eye-runtime-health{font-size:.82rem;overflow-wrap:anywhere;color:inherit}
+@media(max-width:620px){.eye-page .eye-work-group>section{box-shadow:none;backdrop-filter:none}}

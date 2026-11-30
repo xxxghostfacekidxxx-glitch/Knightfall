@@ -22,7 +22,8 @@ const topics=["Language","Mathematics","Engineering","Neural","Verification","Cr
 const keyPattern=/^mc-(?:0[1-9]|[1-9][0-9]|100)$/;
 const roster=RESEARCH_FLEET.map((a,i)=>({...a,index:i,mission:assignments(Math.floor(i/RESEARCH_BATCH_SIZE)*RESEARCH_SLOT_MS)[i%RESEARCH_BATCH_SIZE].query}));
 const words=s=>new Set((String(s||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(w=>!["the","and","for","with","from","this","that","what","how","should","would","could","use"].includes(w)));
-const overlap=(a,b)=>[...a].filter(x=>b.has(x)).length;
+const overlap=(a,b)=>{let count=0;for(const x of a)if(b.has(x))count++;return count;};
+const missionWords=new Map(roster.map(a=>[a.key,words(a.mission)]));
 const lessons=curriculum.flatMap((group,d)=>group.map((text,i)=>({id:"curriculum-"+(d+1)+"-"+(i+1),topic:topics[d],text,teacher:roster[(d*20+i)%roster.length].key})));
 export function peerCurriculum(key){
  const index=roster.findIndex(a=>a.key===key);if(index<0)throw Error("Unknown specialist");
@@ -38,7 +39,8 @@ export function assessTool(tool,goal){
  const identity=safePath&&(source==="github"&&/^[-\w.]+\/[-\w.]+$/.test(title)&&id==="github:"+title||source==="gitlab"&&/^[-\w.]+(?:\/[-\w.]+)+$/.test(title)&&/^gitlab:[1-9][0-9]*$/.test(id)||source==="npm"&&/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/.test(title)&&id==="npm:"+title);
  const sourceUrl=identity?(source==="github"?"https://github.com/":source==="gitlab"?"https://gitlab.com/":"https://www.npmjs.com/package/")+title:null;
  const evidence={identity:!!identity,licenseDeclared:permitted.has(license),versionReported:!!version&&version!=="unknown",relevance:overlap(words(goal),words(title+" "+tool.query)),reviewed:tool.review_status==="approved"};
- const ranked=roster.map(a=>({key:a.key,name:a.name,mission:a.mission,score:overlap(words(a.mission),words(goal+" "+title+" "+tool.query)),division:a.division})).sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
+ const combinedWords=words(goal+" "+title+" "+tool.query);
+ const ranked=roster.map(a=>({key:a.key,name:a.name,mission:a.mission,score:overlap(missionWords.get(a.key),combinedWords),division:a.division})).sort((a,b)=>b.score-a.score||a.key.localeCompare(b.key));
  const verdict=!identity||tool.review_status==="rejected"?"reject-reference":!evidence.licenseDeclared||!evidence.versionReported?"needs-evidence":evidence.relevance===0?"insufficient-relevance":evidence.reviewed?"candidate-for-isolated-evaluation":"candidate-for-owner-review";
  // One assessment per discipline: rule outputs are not independent corroborating sources.
  const perspectives=[["provenance",evidence.identity,"Canonical identity only; publisher metadata is not independent verification."],["license",evidence.licenseDeclared,"Declared license only; inspect the exact license file and dependencies."],["version",evidence.versionReported,"Reported version is not an immutable source pin."],["relevance",evidence.relevance>0,"Lexical relevance, not compatibility or correctness."],["review",evidence.reviewed,"Human review of the reference, not authorization to run it."],["validation",false,"No isolated build or test has been recorded."]];

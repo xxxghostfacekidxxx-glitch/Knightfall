@@ -28,6 +28,7 @@ function browser(pathname,payload,sharedSession=new Map(),search=""){
   location:{pathname,search,hostname:"ash-fall.com"},
   document,window,URLSearchParams,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}},
   localStorage:storage(local),sessionStorage:storage(sharedSession),
+  AbortController,setTimeout,clearTimeout,
   fetch:async()=>({ok:true,json:async()=>payload}),
  };
  vm.runInNewContext(runtime,ctx,{filename:"theme-crew-runtime.js"});

@@ -295,11 +295,12 @@ async function load(quiet=false){
  try{
   const data=await api();
   if(data.role==='invited'){gate("You've been invited","Ronnie has invited you to share his Knightfall to-do list and AI handoff notes. Accept to join.",'accept');status('Invitation awaiting your acceptance.');return}
-  const next=JSON.stringify([data.tasks?.map(t=>[t.id,t.version,t.status]),data.notes?.map(n=>n.id),data.activity?.map(e=>e.id)]);
+  const next=JSON.stringify([data.role,data.partner,data.instructions,data.tasks,data.notes,data.activity]);
   const changed=!!state.fingerprint&&next!==state.fingerprint;
   Object.assign(state,data);
+  const needsRender=!state.fingerprint||changed||!quiet||$("handoff-app").hidden;
   state.fingerprint=next;
-  render();
+  if(needsRender)render();
   $('live-sync-status').textContent='Automatic refresh enabled · checked '+stamp()+' · every 20 seconds while this tab is open';
   if(changed&&quiet)status('The shared workspace has new updates. Both accounts now see the latest records.');
   else if(!quiet)status('Connected. Your shared list is up to date.');

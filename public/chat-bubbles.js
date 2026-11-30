@@ -772,11 +772,21 @@ async function api(path,opts={}){
 
   tick();
   // Realtime events refresh immediately. Polling remains a recovery mechanism.
-  const timer=setInterval(()=>{
-    if(document.hidden||navigator.onLine===false||tickRunning)return;
-    bindLive();
-    const interval=window.KnightfallLive?.connected?(state.visible?30000:90000):(state.visible?15000:45000);
-    if(Date.now()-lastTickStart>=interval)void tick();
-  },15000);
-  window.addEventListener("pagehide",event=>{if(!event.persisted){clearInterval(timer);clearTimeout(bubbleLiveDelay);clearTimeout(tickRetry);if(typeof liveUnsubscribe==="function")liveUnsubscribe();}});
+  let timer=0;
+  function stopPolling(){if(timer)clearInterval(timer);timer=0;}
+  function startPolling(){
+    if(timer||document.hidden||navigator.onLine===false)return;
+    timer=setInterval(()=>{
+      if(document.hidden||navigator.onLine===false||tickRunning)return;
+      bindLive();
+      const interval=window.KnightfallLive?.connected?(state.visible?30000:90000):(state.visible?15000:45000);
+      if(Date.now()-lastTickStart>=interval)void tick();
+    },15000);
+  }
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopPolling();else startPolling();});
+  window.addEventListener("offline",stopPolling);
+  window.addEventListener("online",startPolling);
+  window.addEventListener("pageshow",startPolling);
+  startPolling();
+  window.addEventListener("pagehide",event=>{stopPolling();if(!event.persisted){clearTimeout(bubbleLiveDelay);clearTimeout(tickRetry);if(typeof liveUnsubscribe==="function")liveUnsubscribe();}});
 })();
