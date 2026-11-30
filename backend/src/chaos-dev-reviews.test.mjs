@@ -184,7 +184,9 @@ test("stale HEAD between submission and approval leaves exact proposal pending",
  assert.deepEqual(f.events.map(e=>e.action),["submitted"]);
 });
 test("UI only exposes approval to verified backend and never calls GitHub write",()=>{
- const html=readFileSync(new URL("../../public/eye-of-chaos.html",import.meta.url),"utf8");
+ const html=readFileSync(new URL("../../public/eye-of-horus.html",import.meta.url),"utf8");
+ const staff=readFileSync(new URL("../../public/eye-of-chaos.html",import.meta.url),"utf8");
+ assert.doesNotMatch(staff,/id="chaos-dev-review-panel"/);
  const ui=readFileSync(new URL("../../public/chaos-dev-review-ui.mjs",import.meta.url),"utf8");
  const studio=readFileSync(new URL("../../public/chaos-code-studio.js",import.meta.url),"utf8");
  const studioHTML=readFileSync(new URL("../../public/chaos-code-studio.html",import.meta.url),"utf8");
