@@ -1510,9 +1510,11 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let softwareBroadcasts=0;try{softwareBroadcasts=await shareSoftwareReferences(env);}catch{console.warn("order66_software_share_unavailable");}
  // One additional fixed-topic archive request per five-minute slot; independent of coding outcomes.
  let archive=null;try{archive=await collectArchiveSnapshot(env,archiveAssignment(assignments(time)),fetcher,archiveOutcome);}catch{console.warn("order100_archive_unavailable");}
- let review=null;try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}
+ // Only current research slots run catalog backfill; replay slots do not multiply review scans.
+ const slot=Math.floor(time/RESEARCH_SLOT_MS);
+ let review=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}
  // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
- let learning=null;const slot=Math.floor(time/RESEARCH_SLOT_MS);
+ let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
  return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review};
 }
