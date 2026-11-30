@@ -260,3 +260,6 @@ Owner command `build composed script:` accepts explicit acyclic steps (add/sub/m
 
 ### 2026-11-29 Fist of Chaos command center
 - Eye of Horus #fleet consolidates Order 100 research operations, manual bounded runs, evidence and software review, export, master control, specialist learning ledger, local council and coding coverage. Both staff and owner dashboards use one shared research component; staff retains existing delegated permissions. Private tooling remains Osiris-gated. Existing Forge, model, native integration and art workbenches are reused rather than duplicated. Per-specialist independent D1 reads run concurrently. Actual upstream installation, live device and deployment checks remain pending.
+
+### Correction: strict separation of the Eyes
+Eye of Chaos retains shared staff operations and existing Isis/Osiris approvals. Order 100 research UI is exclusive to Eye of Horus; legacy research API paths reject non-GOD users, including delegated Isis. Arcade QA remains independent. This supersedes the earlier shared research component decision.

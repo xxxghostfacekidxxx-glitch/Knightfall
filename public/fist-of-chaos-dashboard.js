@@ -1,6 +1,6 @@
 (()=>{"use strict";
 if(window.KnightfallFistOfChaos)return;
-// Both consoles use the same real research API; permissions are supplied only after server verification.
+// Private Eye of Horus research component; permissions are supplied only after server verification.
 window.KnightfallFistOfChaos=Object.freeze({mount({api,state,showRoster=true,onMutation=async()=>{}}){
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el;};

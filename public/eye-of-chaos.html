@@ -7,7 +7,7 @@
 <meta name="description" content="Eye of Chaos staff fleet and game QA command console.">
 <title>𓂀 Eye of Chaos | Knightfall Staff</title>
 <link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/eye-of-chaos.css?v=20261129-ops1">
-<script src="/nav.js" defer></script><script src="/fist-of-chaos-dashboard.js?v=20261129-shared2" defer></script><script src="/eye-of-chaos.js?v=20261129-fist1" defer></script>
+<script src="/nav.js" defer></script><script src="/eye-of-chaos.js?v=20261129-separate1" defer></script>
 <script type="module" src="/chaos-dev-review-ui.mjs?v=20261128-auto-plan2"></script>
 </head>
 <body class="chaos-console"><header class="kf-header"></header>
@@ -25,7 +25,7 @@
   <article><strong id="chaos-agent-count">20</strong><span>Chaos agents</span></article>
   <article><strong id="chaos-qa-count">10</strong><span>QA workers</span></article>
   <article><strong id="chaos-forum-count">—</strong><span>Forum identities</span></article>
-  <article><strong id="chaos-pending-count">—</strong><span>Awaiting approval</span></article><article><strong id="chaos-research-count">100</strong><span>Fist of Chaos research specialists</span></article>
+  <article><strong id="chaos-pending-count">—</strong><span>Awaiting approval</span></article>
  </section>
  <nav class="chaos-tabs" aria-label="Eye of Chaos divisions">
   <button type="button" data-section="overview" aria-current="page">Command Deck</button>
@@ -36,12 +36,10 @@
   <button type="button" data-section="identity-qa">Identity QA</button>
   <button type="button" data-section="forums">Madhouse</button>
   <button type="button" data-section="quota" data-chaos-god-only hidden>Quota Guardian</button>
-  <button type="button" data-section="knowledge">Knowledge Fleet</button>
   <button type="button" data-section="history">History</button>
  </nav>
  <section class="chaos-panel" data-panel="overview">
   <div class="chaos-grid">
-   <article class="chaos-card"><span class="chaos-eyebrow">MISS CHAOS / ORDER 100</span><h2>Fist of Chaos</h2><p>Research, local coding exercises, shared evidence and actual assignment outcomes. Separate from the ten game QA workers.</p><button type="button" data-open="knowledge">Open staff research operations</button><a href="/eye-of-horus.html#fleet" data-chaos-god-only hidden>Open Osiris unified Fist of Chaos dashboard</a></article>
    <article class="chaos-card"><span class="chaos-eyebrow">DIVISION I</span><h2>Agents of Chaos</h2><p>Twenty approved research and content personalities. Inactive as autonomous accounts. Staff can assign work for authorized review.</p><button type="button" data-open="fleet">Explore the 20 agents</button></article>
    <article class="chaos-card"><span class="chaos-eyebrow">DIVISION II</span><h2>Chaos Cartridge Test Fleet</h2><p>Ten existing GitHub Actions workers. Preserve real CI execution and evidence rather than inventing bot accounts.</p><button type="button" data-open="qa">Open game QA</button></article>
    <article class="chaos-card"><span class="chaos-eyebrow">DIVISION III</span><h2>Madhouse Forum Fleet</h2><p>Existing service identities and profiles. Automated publishing is disabled. Osiris and the authorized Isis supervise manual review.</p><button type="button" data-open="forums">Manage forum bots</button></article>
@@ -138,9 +136,7 @@
   </article>
   <article class="chaos-card"><h3>Configured service bindings</h3><div id="chaos-quota-services" class="chaos-registry"></div></article>
  </section>
- <section class="chaos-panel" data-panel="knowledge" hidden>
-<div class="chaos-section-head"><div><h2>Endless Chaos · Order 100 · Fist of Chaos</h2><p>Miss Chaos leads 100 dedicated research identities. Shared mission CODE-001: software comprehension, encoding, original implementation and defensive review. Original fleet duties preserved.</p></div><button type="button" id="knowledge-refresh">Refresh evidence</button><button id="knowledge-run" type="button" data-chaos-god-only hidden>Run current research batch</button></div>
-<p id="knowledge-status" role="status" class="chaos-status">Awaiting evidence.</p><div id="knowledge-totals" class="chaos-grid"></div><article class="chaos-card"><h3>Endless Chaos · Order 100 · roster</h3><label>Filter research specialists<input id="knowledge-roster-filter" type="search" maxlength="100" placeholder="Name or division"></label><div id="knowledge-roster" class="chaos-registry"></div></article><article class="chaos-card"><h3>Tool discovery queue</h3><p>Declared licenses require verification. No installation or execution is automatic.</p><div id="knowledge-tools" class="chaos-stack"></div></article><article class="chaos-card"><h3>Candidate review</h3><p>Verify each source before approving it for training. Approval does not update model weights.</p><button id="knowledge-export" type="button" data-chaos-god-only hidden>Export approved training metadata</button><div id="knowledge-candidates" class="chaos-stack"></div></article><article class="chaos-card"><h3>Recent scheduled runs</h3><div id="knowledge-runs" class="chaos-stack"></div></article></section>
+
  <section class="chaos-panel" data-panel="history" hidden>
   <div class="chaos-section-head"><div><h2>Mission history</h2><p>Operational changes are recorded without copying private research text into event logs.</p></div><button id="chaos-history-refresh" class="chaos-quiet" type="button">Refresh</button></div>
   <div id="chaos-history-list" class="chaos-stack"></div>

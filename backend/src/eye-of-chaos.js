@@ -170,6 +170,8 @@ export async function handleEyeOfChaos(request,env,url,{requireUser,json,origin,
   // GOD retains the master execution lock. Only the accepted, already-admin
   // Between the Flames partner additionally receives versioned draft approval.
   const canApprove=isGod||await acceptedAdminPartner(env,user);
+  // Order 100 is private Osiris R&D, even when using legacy API paths.
+  if((url.pathname===API+"/knowledge"||url.pathname.startsWith(API+"/knowledge/"))&&!isGod)return respond({error:"Osiris-only research access required."},403);
  if(request.method!=="GET"){
   const incoming=request.headers.get("Origin");
   if(incoming!=="https://ash-fall.com"&&incoming!=="https://www.ash-fall.com")
@@ -192,7 +194,7 @@ export async function handleEyeOfChaos(request,env,url,{requireUser,json,origin,
  const ready=await schemaReady(env);
  if(url.pathname===API+"/status"&&request.method==="GET"){
   const [f,paused,pending]=await Promise.all([fleet(env),ready?isExecutionPaused(env):true,ready?env.DB.prepare("SELECT COUNT(*) AS n FROM eye_chaos_drafts WHERE status='pending'").first().catch(()=>null):null]);
-  return respond({...f,pending_drafts:pending?.n??null,research_roster:100,schema_ready:ready,execution_paused:paused,publishing_enabled:false,permissions:{can_view:true,can_manage_missions:true,can_manage_drafts:true,can_approve:canApprove,can_control:isGod,can_view_god_tools:isGod},research_scheduler:ready?"available":"pending_migration"});
+  return respond({...f,pending_drafts:pending?.n??null,schema_ready:ready,execution_paused:paused,publishing_enabled:false,permissions:{can_view:true,can_manage_missions:true,can_manage_drafts:true,can_approve:canApprove,can_control:isGod,can_view_god_tools:isGod},research_scheduler:ready?"available":"pending_migration"});
  }
  if(url.pathname===API+"/sources"&&request.method==="GET")
   return respond({sources:Object.entries(CHAOS_SOURCES).map(([key,value])=>({key,...value}))});

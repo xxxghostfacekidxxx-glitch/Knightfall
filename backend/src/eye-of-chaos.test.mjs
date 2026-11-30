@@ -307,3 +307,5 @@ test("accepted admin partner may approve and reject reviewed drafts, but cannot 
  assert.equal(rejected.status,403);
  assert.equal(independent.queries.some(q=>q.sql.includes("UPDATE eye_chaos_drafts")),false);
 });
+
+test("Order 100 research is private even for delegated Isis",async()=>{for(const delegated of [false,true]){const f=fixture("admin",true,delegated);for(const [path,method] of [["/knowledge","GET"],["/knowledge/export","GET"],["/knowledge/run","POST"],["/knowledge/review","POST"],["/knowledge/tools/review","POST"]])assert.equal((await f.call(base+path,method)).status,403);}});

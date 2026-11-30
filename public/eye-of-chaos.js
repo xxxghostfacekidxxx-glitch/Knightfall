@@ -53,8 +53,6 @@ async function loadQuotaGuardian(){
   status.textContent="D1 diagnostics updated "+new Date(data.collected_at).toLocaleString()+". "+(data.provider_usage_note||"Account usage unavailable.");
  }catch(error){status.textContent="Quota Guardian unavailable: "+error.message;}
 }
-const knowledgeDashboard=window.KnightfallFistOfChaos.mount({api,state});
-const loadKnowledge=knowledgeDashboard.refresh;
 
 function openSection(name){
  if(!/^[a-z-]+$/.test(name))return;
@@ -64,7 +62,6 @@ function openSection(name){
  for(const el of document.querySelectorAll(".chaos-panel"))el.hidden=el!==section;
  for(const b of document.querySelectorAll(".chaos-tabs button")){if(b.dataset.section===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");}
  state.section=name;
- if(name==="knowledge")void loadKnowledge();
  if(name==="fleet"&&!rendered.has(name)){renderCards($("chaos-registry"),state.fleet.agents,"Chaos");rendered.add(name);}
  if(name==="qa"&&!rendered.has(name)){renderCards($("chaos-qa-registry"),state.fleet.arcade,"QA");rendered.add(name);}
  if(name==="forums"&&!rendered.has(name)){renderCards($("chaos-forum-registry"),state.fleet.forums,"Forum");rendered.add(name);}
@@ -336,7 +333,6 @@ $("chaos-quota-refresh")?.addEventListener("click",loadQuotaGuardian);
   $("chaos-qa-count").textContent=String(data.arcade.length);
   $("chaos-forum-count").textContent=data.forums_loaded?String(data.forums.length):"—";
   $("chaos-pending-count").textContent=Number.isInteger(data.pending_drafts)?String(data.pending_drafts):"—";
-  $("chaos-research-count").textContent=String(data.research_roster??100);
   $("chaos-qa-link").href=data.qa_workflow;
   root.hidden=false;refreshAssignee();refreshDraftAssignee();refreshMaster();
   openSection("overview");
