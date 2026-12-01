@@ -133,3 +133,19 @@ test("planner outage explicitly says no research was retrieved",async()=>{
  await inferWithChaosTools({ai,model:"fast",messages:[{role:"user",content:"research unverified breaking science"}]});
  assert.match(seen[0].messages[0].content,/NO live lookup/);
 });
+
+
+test("bounded evidence preserves later source outcomes and valid JSON",async()=>{
+ const {boundedChaosEvidence}=await import("./chaos-model-tools.mjs");
+ const records=[{name:"research.wikipedia",result:{body:'"\\\n'.repeat(9000)},available:true},
+  {name:"resource.wikidata",result:{url:"https://www.wikidata.org/wiki/Q42"},available:true},
+  {name:"site.search",available:false,notice:"No verified result"}];
+ const raw=boundedChaosEvidence(records),parsed=JSON.parse(raw);
+ assert.ok(raw.length<=6500);
+ assert.equal(parsed.length,3);
+ assert.equal(parsed[0].truncated,true);
+ assert.match(parsed[0].notice,/Partial evidence/);
+ assert.equal(parsed[1].result.url,records[1].result.url);
+ assert.equal(parsed[2].available,false);
+ assert.deepEqual(JSON.parse(boundedChaosEvidence(records.slice(1))),records.slice(1));
+});
