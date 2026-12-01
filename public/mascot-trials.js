@@ -15,7 +15,7 @@ const info={
 };
 const node=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=String(content);return el};
 const say=text=>{status.textContent=String(text)};
-const safeAvatar=s=>/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(s)?s:'';
+const safeAvatar=s=>window.KnightfallPetRenderer?.premiumPath(s)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(s)?s:'');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 let pets=[],pet=null,challenge=null,active=false,roundId=0,deadline=0,ticker=0,raf=0,
  score=0,lives=3,timers=[],run=null,pressed={left:false,right:false};
@@ -50,6 +50,7 @@ function selectPet(){
  document.querySelector('.trials-meta')?.setAttribute('data-affinity',pet.affinity||window.KnightfallPetRenderer?.typeFor(pet.species)||'feral');
  playfield.dataset.mode=challenge.mode;
  const portraitSrc=safeAvatar(pet.idle||pet.image||pet.portrait);
+ portrait.decoding='async';
  portrait.src=portraitSrc?portraitSrc+(portraitSrc.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1'):'';
  portrait.alt=pet.species_name+' original companion';
  start.disabled=false;playfield.replaceChildren();controls.replaceChildren();
