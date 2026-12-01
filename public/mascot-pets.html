@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/mascot-visuals.css?v=20261113-lineages1">
 <link rel="stylesheet" href="/mascot-cartoon.css?v=20261115-noir4-premium4-harvest1">
 <link rel="stylesheet" href="/forge2d-avatar.css?v=20261115-forge2d2">
+<link rel="stylesheet" href="/mascot-provisions.css?v=20261201">
 </head><body class="sanctuary-page">
 <header class="kf-header"></header>
 <main class="sanctuary-shell">
@@ -19,7 +20,7 @@
   <div class="sanctuary-links"><a href="#companion-spotlight">Care for a pet</a><a href="#adoption-gallery">Find a companion</a></div>
   </header>
   <nav class="sanctuary-directory" aria-label="Sanctuary sections">
-    <a href="#my-pets-section">Collection</a><a href="#companion-bestiary">Bestiary</a><a href="#adoption-gallery">Adoption</a>
+    <a href="#my-pets-section">Collection</a><a href="#sanctuary-provisions">Pantry &amp; shop</a><a href="#companion-bestiary">Bestiary</a><a href="#adoption-gallery">Adoption</a>
     <a href="/mascot-room.html">Pet rooms</a><a href="#sanctuary-expeditions">Expeditions</a><a href="#pet-arena">Pet arena</a>
     <a href="#sanctuary-hatchery">Hatchery</a><a href="#sanctuary-wardrobe">Wardrobe</a>
     <a href="#species-trials-title">Trials</a><a href="#cinder-catch">Cinder Catch</a><a href="#sanctuary-passport">Passport</a>
@@ -57,6 +58,7 @@
    </div>
    <div id="owned-pets" class="pet-grid pet-owned-grid"></div>
   </section>
+  <section id="sanctuary-provisions" aria-labelledby="provision-title"><div class="sanctuary-section-heading"><h2 id="provision-title">The Misfit Market &amp; Pantry</h2></div><p>Collect your free daily kit, buy supplies with earned Cinders, and choose which companion receives a treat, toy or grooming item. Regular free care stays available.</p><div class="provision-toolbar"><button type="button" data-provision-daily disabled>Collect daily supplies</button><label>Companion <select data-provision-pet></select></label><label>Category <select data-provision-filter><option value="all">All items</option><option value="owned">In my pantry</option><option value="feed">Food</option><option value="play">Toys</option><option value="groom">Grooming</option></select></label></div><p role="status" data-provision-status>Checking pantry…</p><div class="provision-list" data-provision-list></div></section>
   <section id="sanctuary-expeditions" aria-labelledby="expeditions-title">
    <div class="sanctuary-section-heading"><h2 id="expeditions-title">✦ Expeditions · Daily Species Quests</h2><span id="quest-slots">3 quests per day</span></div>
    <p class="pet-shop-intro">Every misfit has a story. Start up to three missions per day (reset at midnight UTC), complete the care challenge and earn 75 Cinders plus a Rescue Shell. No paywalls or random rewards.</p>
@@ -90,7 +92,7 @@
    <div id="passport-badges" class="passport-grid"></div>
   </section>
   <section id="companion-bestiary" aria-labelledby="pet-bestiary-title">
-   <div class="pet-bestiary-head"><div><h2 id="pet-bestiary-title">Creature Bestiary</h2><p>Meet every creature, discover its affinity and unlock three new forms. The ones you haven't rescued yet remain hidden in shadow.</p></div><strong id="pet-bestiary-count" class="bestiary-counter">0 discovered</strong></div>
+   <div class="pet-bestiary-head"><div><h2 id="pet-bestiary-title">Creature Bestiary</h2><p>Meet every creature, discover its affinity and unlock new evolutionary forms. The ones you haven't rescued yet remain hidden in shadow.</p></div><strong id="pet-bestiary-count" class="bestiary-counter">0 discovered</strong></div>
    <div class="pet-filter-bar">
     <label for="pet-bestiary-search">Search</label><input id="pet-bestiary-search" type="search" placeholder="Name, creature or affinity…" autocomplete="off">
     <label for="pet-bestiary-type">Affinity</label><select id="pet-bestiary-type"><option value="all">All types</option></select>
@@ -121,7 +123,7 @@
 <script src="/nav.js" defer></script>
 <script src="/mascot-care-clock.js?v=20261115-storybook1" defer></script>
 <script src="/mascot-renderer.js?v=20261114-book3-premium4-harvest1" defer></script>
-<script src="/mascot-pets.js?v=20261115-starforms1-premium4-essence2" defer></script>
+<script src="/mascot-pets.js?v=20261115-starforms1-premium4-essence2-provisions1" defer></script>
 <script src="/misfit-avatar.js?v=20261115-forge2d2" defer></script>
 <script src="/mascot-pet-life.js?v=20261111" defer></script>
 <script src="/mascot-sanctuary-deck.js?v=20261103-sanctuary-deck1&rev=20261111" defer></script>
@@ -129,4 +131,5 @@
 <script src="/mascot-arena.js?v=20261124-arena1" defer></script>
 <script src="/mascot-passport.js?v=20261102-passport1" defer></script>
 <script src="/mascot-cinder-catch.js?v=20261102-cinder-catch2" defer></script>
+<script src="/mascot-provisions.js?v=20261201" defer></script>
 </body></html>
