@@ -5,7 +5,7 @@ const API='https://api.ash-fall.com/api/mascot-pets/provisions';
 const status=root.querySelector('[data-provision-status]'),list=root.querySelector('[data-provision-list]'),claim=root.querySelector('[data-provision-daily]'),picker=root.querySelector('[data-provision-pet]'),filter=root.querySelector('[data-provision-filter]');
 let pets=[],items=[],signedIn=false,loaded=false,busy=false,claimed=false,generation=0,pending=null,cinders=0;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
-async function api(path='',body){const response=await fetch(API+path,{credentials:'include',cache:'no-store',...(body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await response.json().catch(()=>({}));if(!response.ok){const e=Error(d.error||'Supplies unavailable');e.status=response.status;throw e}return d}
+async function api(path='',body){if(path===''&&body===undefined&&window.KnightfallPetReads)return window.KnightfallPetReads.get('/api/mascot-pets/provisions');const response=await fetch(API+path,{credentials:'include',cache:'no-store',...(body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await response.json().catch(()=>({}));if(!response.ok){const e=Error(d.error||'Supplies unavailable');e.status=response.status;throw e}return d}
 function render(){
  claim.disabled=!signedIn||busy||claimed||!loaded;claim.textContent=claimed?'Daily supplies collected':'Collect daily supplies';
  picker.disabled=!signedIn||busy||!pets.length;
@@ -37,7 +37,7 @@ async function act(kind,sku){
  busy=true;render();try{
   const body=kind==='daily'?{}:{sku,pet_id,request_id:pending.request_id};
   const d=await api('/'+kind,body);pending=null;status.textContent=d.message||'Updated.';
-  await load();document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'provisions'}}));
+  document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'provisions'}}));await load();
  }catch(e){if(e.status&&e.status<500&&e.status!==429)pending=null;status.textContent=e.message}
  finally{busy=false;render()}
 }
