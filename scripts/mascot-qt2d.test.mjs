@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,statSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const src=readFileSync(new URL('../public/mascot-renderer.js',import.meta.url),'utf8');
 const core=readFileSync(new URL('../public/mascot-qt2d.js',import.meta.url),'utf8');
@@ -25,4 +25,25 @@ test('reviewed placement registry validates entries and leaves fallback alone',(
 test('pilot atlas uses one image and draws source rectangles',()=>{
  const calls=[];const {r,requests}=fixture();const a=r.actor('/assets/devil-tools/neon-nuisances/pippa-idle.svg');assert.equal(requests(),1);
  a.setPose('bounce',0);assert.equal(requests(),1);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(calls.length,1);assert.equal(calls[0][1],2);assert.equal(calls[0][2],262);
+});
+
+test('slow atlas falls back to current stage art and later switches to sheet',()=>{
+ const pending=[];class Image{constructor(){this.complete=true;this.naturalWidth=this.naturalHeight=256}addEventListener(){}set src(v){if(v.includes('/qt-atlases/')){this.complete=false;this.naturalWidth=this.naturalHeight=0;pending.push(this)}}}
+ const window={},context={window,Image,document:{}};runInNewContext(src,context);runInNewContext(core,context);
+ const a=window.KnightfallQT2D.actor('/assets/devil-tools/neon-nuisances/pippa-idle.svg'),calls=[],ctx={drawImage(...args){calls.push(args)}};
+ assert.equal(a.draw(ctx,0,0,80,80,0),true);assert.equal(calls[0].length,5);
+ pending[0].complete=true;pending[0].naturalWidth=pending[0].naturalHeight=520;
+ assert.equal(a.draw(ctx,0,0,80,80,1),true);assert.equal(calls[1].length,9);
+});
+
+test('QT roster covers every manifest identity and every declared form and pose asset',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8'));
+ const window={};runInNewContext(readFileSync(new URL('mascot-qt-catalog.js',root),'utf8'),{window});runInNewContext(src,{window,document:{}});
+ const characters=window.KnightfallQTArtCatalog.characters,renderer=window.KnightfallSpriteRenderer;
+ assert.deepEqual(Array.from(characters,c=>c.id).sort(),manifest.characters.map(c=>c.id).sort());
+ assert.equal(new Set(Array.from(characters,c=>c.id)).size,characters.length);
+ for(const c of characters){assert.ok(c.forms.length,c.id+' has no form art');const seen=new Set();
+  for(const form of c.forms){assert.ok(Number.isInteger(form.stage)&&form.stage>=1&&form.stage<=4&&!seen.has(form.stage),c.id+' invalid stage');seen.add(form.stage);}
+  for(const path of [...c.forms.map(form=>form.art),...Object.values(c.poses||{})]){assert.equal(renderer.spritePath(path),path,c.id+' unsafe art path');const variants=renderer.variants(path);for(const asset of variants.length?Array.from(variants,v=>v.src):[path])assert.ok(statSync(new URL(asset.slice(1),root)).size>0,asset+' is missing or empty');}
+ }
 });

@@ -61,8 +61,9 @@ function actor(source,pixels=128,dpr=1){
  },draw(ctx,x,y,w,h,now=0){
   const animated=!reduced()&&now>=since&&now<until&&pose!=='idle';
   const offset=animated&&pose==='bounce'?Math.sin(Math.PI*clamp((now-since)/(until-since),0,1))*Math.min(4,h*.05):0;
-  if(atlas&&sheet.complete&&sheet.naturalWidth>0)return r.drawAtlasFrame(ctx,sheet,atlas.frames[animated?pose:'idle']||atlas.frames.idle,x,y-offset,w,h,1);
-  if(atlas&&sheet.complete&&!sheet.naturalWidth)fallback||=loadSprite(source,pixels,dpr);
+  if(atlas&&sheet.complete&&sheet.naturalWidth>0&&r.drawAtlasFrame(ctx,sheet,atlas.frames[animated?pose:'idle']||atlas.frames.idle,x,y-offset,w,h,1))return true;
+  // Keep current-stage art visible while the atlas loads or if it is unusable.
+  if(atlas)fallback||=loadSprite(source,pixels,dpr);
   const image=animated&&posed?.complete&&posed.naturalWidth?posed:idle||fallback;
   return r.drawSprite(ctx,image,x,y-offset,w,h,1);
  }};
