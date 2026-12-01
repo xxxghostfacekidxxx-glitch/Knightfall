@@ -21,6 +21,10 @@
 <script src="/creator-theme-art-gallery.js?v=20261126-celestial" defer></script>
 <script type="module" src="/creator-foundry-workspaces.js?v=20261115-workspaces1"></script>
 <script type="module" src="/creator-motion-preview.js?v=20261114-motion1"></script>
+<script src="/mascot-renderer.js?v=20261201-qt10" defer></script>
+<script src="/mascot-qt2d.js?v=20261201-qt10" defer></script>
+<script src="/mascot-qt-catalog.js?v=20261201-1" defer></script>
+<script src="/mascot-qt-author.js?v=20261201-1" defer></script>
 <script type="module" src="/creator-production-lab.js?v=20261124-import4"></script>
 </head><body><header class="kf-header"></header><main>
 <a class="back" href="/">← Knightfall</a>
@@ -716,6 +720,7 @@ if(!document.getElementById('workshop').classList.contains('hidden')){observer.d
   <button type="button" role="tab" data-lab-tab="pixels" aria-selected="true">Pixel Studio</button>
   <button type="button" role="tab" data-lab-tab="atlas" aria-selected="false">Atlas Packer</button>
   <button type="button" role="tab" data-lab-tab="maps" aria-selected="false">Tilemap Forge</button>
+  <button type="button" role="tab" data-lab-tab="qt" aria-selected="false">QT Character Lab</button>
  </div>
  <section data-lab-panel="pixels" aria-label="Pixel Studio">
   <div class="lab-grid"><div class="lab-canvas-wrap"><canvas id="lab-pixel-canvas" width="32" height="32" aria-label="32 by 32 editable pixel art canvas; drag or tap to draw"></canvas></div>
@@ -748,6 +753,17 @@ if(!document.getElementById('workshop').classList.contains('hidden')){observer.d
    <div class="lab-tools"><button type="button" id="lab-tile-json">Export level JSON</button><button type="button" id="lab-tile-tileset">Export tileset PNG</button><button type="button" id="lab-tile-png">Export preview PNG</button></div>
    <p class="lab-status" id="lab-tile-info" role="status"></p><p class="lab-status" id="lab-tile-status" role="status">Save the JSON and tileset PNG in the same directory.</p>
   </div></div></section>
+ <section data-lab-panel="qt" hidden aria-label="QT Character Lab">
+  <div class="lab-grid"><div class="lab-canvas-wrap"><canvas id="qt-preview" width="512" height="512" aria-label="Character and accessory placement preview"></canvas></div>
+  <div class="lab-controls"><h3>QT Character Lab</h3><p>Preview original pet art, calibrate equipment per species and form, and export pose atlases. Calibration files are drafts until reviewed and committed. No automatic publishing.</p>
+   <label>Character <select id="qt-species"></select></label><label>Form <select id="qt-form"></select></label><label>Accessory <select id="qt-gear"></select></label>
+   <div class="lab-tools"><label>X (%) <input id="qt-x" type="number" min="0" max="100" value="0"></label><label>Y (%) <input id="qt-y" type="number" min="0" max="100" value="0"></label><label>Width (%) <input id="qt-w" type="number" min="1" max="100" value="100"></label><label>Height (%) <input id="qt-h" type="number" min="1" max="100" value="100"></label></div>
+   <div class="lab-tools"><button type="button" id="qt-save-anchor">Save draft placement</button><button type="button" id="qt-reset-anchor">Reset placement</button><button type="button" id="qt-export-anchor">Export calibration JSON</button></div>
+   <label>Atlas cell size <select id="qt-cell"><option value="128">128</option><option value="256" selected>256</option><option value="512">512</option></select></label>
+   <div class="lab-tools"><button type="button" id="qt-pack">Pack declared poses</button><button type="button" id="qt-png" disabled>Export PNG</button><button type="button" id="qt-json" disabled>Export atlas JSON</button></div>
+   <p id="qt-status" class="lab-status" role="status">Select a character to begin.</p>
+  </div></div><canvas id="qt-atlas-preview" width="1" height="1" hidden aria-label="Transparent pet pose atlas"></canvas>
+ </section>
  <p id="lab-status" class="lab-note" role="status">Local-only: no uploads, automatic publishing, or backend writes. Import files you own or are licensed to use.</p>
 </section>
 <section id="sprite-workshop" data-workspace hidden aria-label="Sprite Workshop">

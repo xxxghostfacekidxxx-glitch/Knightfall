@@ -147,3 +147,6 @@
 .sanctuary-shell .pet-card .pet-art img[data-qt-calibrated="true"],.mascot-profile-pet .mascot-profile-art img[data-qt-calibrated="true"],.room-avatar>#room-outfit img[data-qt-calibrated="true"]{
  position:absolute;inset:auto;left:var(--qt-gear-x);top:var(--qt-gear-y);width:var(--qt-gear-w);height:var(--qt-gear-h);object-fit:contain;transform:none!important;
 }
+
+/* Anchor rectangles use the same padded reference as the premium base layer. */
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5[data-art-kind="raster"]>img.pet-overlay[data-qt-calibrated="true"],.mascot-profile-pet[data-affinity] .pet-render-v5[data-art-kind="raster"]>img.mascot-profile-layer[data-qt-calibrated="true"]{inset:auto;left:calc(5% + var(--qt-gear-x)*.9);top:calc(5% + var(--qt-gear-y)*.9);width:calc(var(--qt-gear-w)*.9);height:calc(var(--qt-gear-h)*.9);scale:1;transform:none!important}

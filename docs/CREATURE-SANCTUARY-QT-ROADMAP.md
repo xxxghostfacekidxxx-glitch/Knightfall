@@ -38,3 +38,7 @@ Reconcile asset and gameplay checklist against all actual species. CI, API/Pages
 
 ## December 1 — QT V7–V10 runtime batch
 Shared QT2D composition module, validated clip compilation and binary-search sampling, bounded static sprite cache, actor pose transitions, layer ordering, atlas grid geometry and capped high-density Canvas2D surfaces. Both minigames use the actor path; pet cards, profile and rooms have opt-in anchor adapter (unreviewed gear keeps original geometry). Confirmed reactions consumed once. Six new harness cases passed. No 3D, database calls, paid services or character art changes. Full CI, actual artwork calibration and authoring workbench acceptance remain open.
+
+
+## December 1 — QT Character Lab and V10 follow-up
+Added QT Character Lab to the existing Creator Production Lab tabs; lazy-loads selected existing art only, previews 40 manifest characters (34 adoption-catalog species plus six preview identities), per-form gear placement drafts, declared-pose atlas PNG/JSON export using bounded Canvas2D. No upload or automatic publishing. Seven QT2D harness cases passed (including reviewed-anchor validation). Actual calibrated placements are not yet approved, and no new original artwork was generated. Live browser/device QA and full deployment readback pending. Existing general Atlas Packer remains intact.

@@ -5,6 +5,7 @@ const finite=Number.isFinite,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const gearPath=p=>typeof p==='string'&&/^\/assets\/devil-tools\/neon-nuisances\/accessories\/[a-z0-9_-]+\.svg$/.test(p)?p:'';
 const full=Object.freeze({x:0,y:0,w:1,h:1});
 const calibrations=Object.create(null); // Only reviewed, authored placements belong in this registry.
+for(const entry of window.KnightfallQTApprovedPlacements||[]){if(entry&&/^[a-z0-9-]+$/.test(entry.species)&&Number.isInteger(entry.stage)&&entry.stage>=1&&entry.stage<=4&&gearPath(entry.asset)&&validAnchor(entry.anchor))calibrations[entry.species+':'+entry.stage+':'+entry.asset]=Object.freeze({...entry.anchor})}
 function validAnchor(a){return !!r.anchorRect({x:0,y:0,width:1,height:1},a)}
 function calibration(species,stage,asset){
  const key=String(species)+':'+stage+':'+asset;
@@ -45,7 +46,8 @@ function loadSprite(source,pixels=128,dpr=1){
  const img=new Image();img.decoding='async';img.addEventListener('error',()=>{if(images.get(path)===img)images.delete(path)},{once:true});img.src=path;
  images.set(path,img);while(images.size>maxImages)images.delete(images.keys().next().value);return img;
 }
-const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
+const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const reduced=()=>motion?.matches===true;
 function actor(source,pixels=128,dpr=1){
  const idle=loadSprite(source,pixels,dpr);if(!idle)return null;
  let pose='idle',since=0,until=0,posed=null;
@@ -63,7 +65,7 @@ function actor(source,pixels=128,dpr=1){
 function surface(canvas,ctx,w,h,dpr=1){
  if(!canvas||!ctx||![w,h,dpr].every(finite)||w<=0||h<=0)return 1;
  const ratio=Math.min(clamp(dpr,1,2),Math.sqrt(1600000/(w*h)));
- const scale=Math.max(.25,ratio),bw=Math.max(1,Math.round(w*scale)),bh=Math.max(1,Math.round(h*scale));
+ const scale=ratio,bw=Math.max(1,Math.floor(w*scale)),bh=Math.max(1,Math.floor(h*scale));
  if(canvas.width!==bw)canvas.width=bw;if(canvas.height!==bh)canvas.height=bh;
  ctx.setTransform(bw/w,0,0,bh/h,0,0);return scale;
 }
