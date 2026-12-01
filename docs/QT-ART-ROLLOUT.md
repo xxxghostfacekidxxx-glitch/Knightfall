@@ -20,3 +20,6 @@ Skunk Riot asset commit ee50b759; first-party premium folder. Source art archive
 
 ## December 1 — Storybook reaction refresh
 21 vector reactions committed for the seven storybook pets (`13e38a2`, `978415d6`); runtime, Character Lab, manifest and cache revisions synchronized in `16cd8432`. Five new blink geometries; two nods; hop and wiggle motion for all seven. Reduced-motion mode retains current master. Mascot Sanctuary Integration Tests, Mascot Art Integrity, Neon Nuisances validation and Pages Preflight passed on `978415d6`. Devil Tools SVG Quality failed its outdated idle-only Lydibug expectation; corrected in `b994d1f5`. Final CI and browser visual QA remain pending. No new premium base art, ownership changes or task closures. Between the Flames repository roadmap updated; live dashboard state not verified.
+
+## December 1 — Butters and Crush QT vector masters staged
+Eight new transparent SVG masters (four distinct poses per species) added separately from legacy files; not yet active in the runtime. Preserve the concurrent Storybook reaction refresh. Final WebP sizes and visual review remain open.
