@@ -48,17 +48,22 @@ function loadSprite(source,pixels=128,dpr=1){
 }
 const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const reduced=()=>motion?.matches===true;
+const gameAtlases=Object.freeze({"/assets/devil-tools/neon-nuisances/pippa-idle.svg":{path:"/assets/devil-tools/neon-nuisances/qt-atlases/pippa.svg",frames:{"idle":{"x":2,"y":2,"w":256,"h":256},"blink":{"x":262,"y":2,"w":256,"h":256},"bounce":{"x":2,"y":262,"w":256,"h":256},"mischief":{"x":262,"y":262,"w":256,"h":256}}}});
 function actor(source,pixels=128,dpr=1){
- const idle=loadSprite(source,pixels,dpr);if(!idle)return null;
- let pose='idle',since=0,until=0,posed=null;
+ const atlas=Object.hasOwn(gameAtlases,source)?gameAtlases[source]:null;
+ let sheet=null;if(atlas){sheet=new Image();sheet.decoding='async';sheet.src=atlas.path+'?v=20261201-1'}
+ const idle=atlas?null:loadSprite(source,pixels,dpr);if(!atlas&&!idle)return null;
+ let fallback=null;let pose='idle',since=0,until=0,posed=null;
  return {setPose(next,now,duration=450){
   if(!['idle','blink','bounce','mischief'].includes(next)||!finite(now))return;
   pose=next;since=now;until=now+clamp(finite(duration)?duration:450,16,5000);
-  const asset=r.resolvePose(source,next);posed=asset===source||reduced()?null:loadSprite(asset,pixels,dpr);
+  const asset=r.resolvePose(source,next);posed=atlas||asset===source||reduced()?null:loadSprite(asset,pixels,dpr);
  },draw(ctx,x,y,w,h,now=0){
   const animated=!reduced()&&now>=since&&now<until&&pose!=='idle';
-  const image=animated&&posed?.complete&&posed.naturalWidth?posed:idle;
   const offset=animated&&pose==='bounce'?Math.sin(Math.PI*clamp((now-since)/(until-since),0,1))*Math.min(4,h*.05):0;
+  if(atlas&&sheet.complete&&sheet.naturalWidth>0)return r.drawAtlasFrame(ctx,sheet,atlas.frames[animated?pose:'idle']||atlas.frames.idle,x,y-offset,w,h,1);
+  if(atlas&&sheet.complete&&!sheet.naturalWidth)fallback||=loadSprite(source,pixels,dpr);
+  const image=animated&&posed?.complete&&posed.naturalWidth?posed:idle||fallback;
   return r.drawSprite(ctx,image,x,y-offset,w,h,1);
  }};
 }
