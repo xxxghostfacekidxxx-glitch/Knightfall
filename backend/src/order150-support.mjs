@@ -24,10 +24,11 @@ export function supportReceipts(data,slot){
  return SUPPORT_ROSTER.map((role,i)=>({...role,slot,value:values[i]??null,status:values[i]==null?"unavailable":alerts[role.id]?.(values[i])?"needs-attention":"measured"}));
 }
 export async function runSupportCycle(env,slot,learning,{fetcher=fetch,now=Date.now()}={}){
- // Once per 20-minute window. No additional network, model calls, or write privileges.
- const window=Math.floor(slot/4),prior=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
+ // Expensive whole-library audits run hourly; research assignments keep their normal cadence.
+ const window=Math.floor(slot/12),prior=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
  let old=null;try{old=JSON.parse(prior?.value||"null");}catch{}
- if(old?.window>=window)return {status:"already-measured"};
+ if(Number.isSafeInteger(old?.slot)&&Math.floor(old.slot/12)>=window)return {status:"already-measured"};
+ if(typeof learning==="function")learning=await learning();
  const [research,catalog,arcade]=await Promise.all([
  env.DB.prepare("SELECT SUM(r.status='complete') complete,SUM(r.status='failed') failed,SUM(r.status='running') running,COUNT(DISTINCT CASE WHEN r.status='complete' THEN r.agent_key END) agents,SUM(r.status='failed' AND d.error_code='fetch_or_runtime_type_error') network,SUM(r.status='failed' AND d.error_code IS NULL) unrecorded,SUM(r.status='failed' AND d.error_code IN ('http_401','http_403','http_429')) denied,MAX(r.hour) latest,COUNT(DISTINCT CASE WHEN r.status='failed' AND s.key IS NULL THEN r.hour END) backlog FROM chaos_knowledge_runs r LEFT JOIN chaos_knowledge_run_diagnostics d ON r.hour=d.hour AND r.agent_key=d.agent_key LEFT JOIN site_settings s ON s.key='order66_ingest:'||r.hour WHERE r.hour BETWEEN ? AND ?").bind(slot-287,slot).first(),
  env.DB.prepare("SELECT (SELECT count(*) FROM chaos_knowledge_candidates) knowledge,(SELECT count(*) FROM chaos_knowledge_tools) software,(SELECT count(*) FROM chaos_knowledge_candidates WHERE review_status='approved') approved,(SELECT count(*) FROM chaos_knowledge_candidates WHERE review_status='pending') pendingKnowledge,((SELECT count(*) FROM chaos_knowledge_candidates c WHERE NOT EXISTS(SELECT 1 FROM site_settings r WHERE r.key='order100_review:wikidata:'||c.entity_id))+(SELECT count(*) FROM chaos_knowledge_tools t WHERE NOT EXISTS(SELECT 1 FROM site_settings r WHERE r.key='order100_review:'||t.source||':'||t.tool_id))) reviewBacklog,(SELECT count(*) FROM chaos_knowledge_tools WHERE review_status='pending') pendingSoftware,(SELECT count(*) FROM chaos_knowledge_tools WHERE review_status='rejected') rejectedSoftware,(SELECT count(*) FROM chaos_coding_peer_history) peers,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;') reviews,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;' AND json_valid(value) AND json_extract(value,'$.decision')='quarantined') quarantined,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;' AND json_valid(value) AND json_extract(value,'$.decision')='reference-only') referenceOnly,(SELECT count(*) FROM site_settings WHERE key GLOB 'order100_archive:mc-*') archive,(SELECT count(*) FROM site_settings WHERE key>='military_public:' AND key<'military_public;') military,(SELECT count(*) FROM site_settings WHERE key GLOB 'military_public_slot:*') militarySlots").first(),
@@ -41,7 +42,7 @@ export async function runSupportCycle(env,slot,learning,{fetcher=fetch,now=Date.
 export function supportFreshness(report,now=Date.now()){
  if(!Number.isSafeInteger(report?.slot)||report.slot<0)return "unavailable";
  const current=Math.floor(now/300000);if(report.slot>current)return "unavailable";
- return current-report.slot>=8?"stale":"current";
+ return current-report.slot>=24?"stale":"current";
 }
 export async function supportStatus(env){
  const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
