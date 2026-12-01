@@ -15,6 +15,7 @@ const note=value=>{status.textContent=String(value)};
 const rnd=(min,max)=>min+Math.random()*(max-min);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 async function getPets(){
+ if(window.KnightfallPetReads)return (await window.KnightfallPetReads.get('/api/mascot-pets/me')).pets||[];
  const response=await fetch(API+'/api/mascot-pets/me',{credentials:'include',cache:'no-store'});
  if(!response.ok)throw Error(response.status===401?'Sign in to play with an adopted mascot.':'Could not load companions.');
  const data=await response.json();
@@ -181,7 +182,7 @@ canvas.addEventListener('pointermove',event=>{if(event.buttons||event.pointerTyp
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&running){running=false;cancelAnimationFrame(frame);start.disabled=false;note('Game paused because the tab was hidden. Start a fresh round when you return.')}
 });
-document.addEventListener('sanctuary-changed',event=>{if(event.detail?.source!=='pets'&&event.detail?.source!=='adventures')return;void load()});
+document.addEventListener('sanctuary-changed',event=>{if(!['pets','adventures','bulk','provisions','arena'].includes(event.detail?.source))return;void load()});
 async function load(){
  try{pets=await getPets();updateSelector();
   if(!pets.length)note('Rescue your first companion to play Cinder Catch.');
