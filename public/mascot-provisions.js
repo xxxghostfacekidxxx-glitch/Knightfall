@@ -41,6 +41,7 @@ async function act(kind,sku){
  }catch(e){if(e.status&&e.status<500&&e.status!==429)pending=null;status.textContent=e.message}
  finally{busy=false;render()}
 }
+const scheduleLoad=window.KnightfallPetReads?.visiblePanel(root,async()=>{if(signedIn&&!loaded)await load()})||(()=>{if(signedIn&&!loaded)void load()});
 claim.addEventListener('click',()=>act('daily'));filter.addEventListener('change',render);
 document.addEventListener('sanctuary-rendered',e=>{
  const d=e.detail||{},was=signedIn;signedIn=!!d.signedIn;pets=d.pets||[];cinders=Number(d.cinders)||0;
