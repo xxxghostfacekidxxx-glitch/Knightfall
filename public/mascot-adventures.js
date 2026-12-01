@@ -100,9 +100,9 @@ async function perform(action){
  try{
   const result=await action();
   say(result.message||'Your expedition has been updated.');
+  document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'adventures'}}));
   const mine=await api('/api/mascot-pets/me');
   pets=mine.pets||[];adventures=result.adventures||await api('/api/mascot-pets/adventures');
-  document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'adventures'}}));
  }catch(error){say(error.message)}
  finally{busy=false;render()}
 }
