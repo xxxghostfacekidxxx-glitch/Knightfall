@@ -210,3 +210,11 @@ test('Hollow Harvest is gift-only and uses persistent essence to select each for
   assert.equal(pet.growth.stage,stage);assert.ok(pet.image.endsWith('/'+slug+'-256.webp'));
  }
 });
+
+
+test('Boogie QT2D growth art follows server-owned stage in public and private views',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../../public/assets/devil-tools/neon-nuisances/manifest.json',import.meta.url),'utf8')),c=manifest.characters.find(c=>c.id==='boogie');
+ for(const [experience,bond,stage] of [[0,0,1],[360,99,1],[360,100,2],[2560,499,2],[2560,500,3]])for(const publicView of [false,true]){
+  const pet=serializePet({...sample,species:'boogie',experience,bond_experience:bond},Date.now(),publicView),art=stage===1?c.svg:c.growthVariants[stage].idle;assert.equal(pet.growth.stage,stage);for(const field of ['image','portrait','idle'])assert.equal(pet[field],art);
+ }
+});
