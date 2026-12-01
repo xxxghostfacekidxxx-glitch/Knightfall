@@ -1,4 +1,4 @@
-/* Knightfall Sanctuary art compositor v2.
+/* Knightfall Sanctuary art compositor v4: premium raster and legacy vector.
  * Existing character drawings remain the silhouette layer while each type has
  * its own environment, paper/grain lighting, color grade and earned form effects.
  * No CDN, WebGL dependency or fake local evolution state.
@@ -7,7 +7,7 @@
 const byType={
  wildwood:'thornriot lydibug chunky-monkey',
  tidal:'crypt-koi prismare crush',
- ember:'pippa emberbun sootsnoot',
+ ember:'pippa emberbun sootsnoot pumpkin-bandit',
  dusk:'nib mini-villain gutterkit',
  spectral:'glim rattlepop casket-pup boo-thang',
  stone:'mini-eddie glittergob craggle',
@@ -15,7 +15,7 @@ const byType={
  celestial:'moxie void-sprout',
  feral:'kiki minion-mouse butters trouble',
  toxic:'bloop zuzu',
- neon:'gravebyte statichex skunk-riot'
+ neon:'gravebyte statichex skunk-riot boogie'
 };
 const affinity=Object.fromEntries(Object.entries(byType).flatMap(([key,ids])=>ids.split(' ').map(id=>[id,key])));
 const landscapes={
@@ -77,21 +77,39 @@ function cartoonStamp(type){
    (typeIcons[type]||typeIcons.feral)+'</g>';
  return svg;
 }
+// Raster paths are first-party only; the size suffix is the export contract.
+const premiumPattern=/^\/assets\/devil-tools\/neon-nuisances\/(?:hollow-harvest\/|premium\/[a-z0-9-]+\/)[a-z0-9-]+-(128|256|512|1024)\.webp$/;
+function premiumPath(src){return typeof src==='string'&&premiumPattern.test(src)?src:''}
+function prepareImage(img,sizes='(max-width: 550px) 140px, 240px'){
+ if(!img)return false;
+ const src=premiumPath((img.getAttribute('src')||'').split('?')[0]);
+ img.decoding='async';
+ if(!src)return false;
+ const stem=src.replace(/-(128|256|512|1024)\.webp$/,'');
+ img.sizes=sizes;
+ img.srcset=[128,256,512,1024].map(size=>stem+'-'+size+'.webp '+size+'w').join(', ');
+ return true;
+}
 function decorate(visual,item){
  if(!visual)return visual;
  const id=String(item?.species||item?.id||'');
  const type=landscapes[item?.affinity]?item.affinity:(affinity[id]||'feral');
- const stage=Math.max(1,Math.min(3,Number(item?.growth?.stage)||1));
- visual.classList.add('pet-render-v2','pet-render-v3');
+ const stage=Math.max(1,Math.min(4,Math.floor(Number(item?.growth?.stage)||1)));
+ const img=visual.querySelector('img.pet-base-image, img.mascot-profile-master');
+ const premium=prepareImage(img,visual.classList.contains('mascot-profile-art')?'(max-width: 620px) 116px, 144px':undefined);
+ if(visual.dataset.renderer==='4')return visual;
+ visual.dataset.renderer='4';visual.dataset.artKind=premium?'raster':'vector';
+ visual.classList.add('pet-render-v2','pet-render-v3','pet-render-v4');
  visual.dataset.affinity=type;visual.dataset.form=String(stage);
  const parent=visual.closest('.pet-card');
  if(parent){parent.dataset.affinity=type;parent.dataset.form=String(stage)}
- visual.prepend(scene(type,id));
+ if(!premium)visual.prepend(scene(type,id));
  const light=document.createElement('span');light.className='pet-world-light';light.setAttribute('aria-hidden','true');
  const texture=document.createElement('span');texture.className='pet-world-texture';texture.setAttribute('aria-hidden','true');
- visual.append(light,texture,cartoonStamp(type));
- if(stage>1){const mark=document.createElement('span');mark.className='pet-growth-crown';mark.setAttribute('aria-hidden','true');visual.append(mark)}
+ if(!premium)visual.append(light,texture);
+ visual.append(cartoonStamp(type));
+ if(stage>1&&!premium){const mark=document.createElement('span');mark.className='pet-growth-crown';mark.setAttribute('aria-hidden','true');visual.append(mark)}
  return visual;
 }
-window.KnightfallPetRenderer=Object.freeze({decorate,typeFor:id=>affinity[id]||'feral',artDirection:'storybook-comic-v3'});
+window.KnightfallPetRenderer=Object.freeze({decorate,typeFor:id=>affinity[id]||'feral',premiumPath,prepareImage,artDirection:'cinematic-companion-v4'});
 })();
