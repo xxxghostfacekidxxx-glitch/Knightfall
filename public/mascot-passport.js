@@ -61,9 +61,10 @@ grid.addEventListener('click',async event=>{
  }catch(e){status.textContent=e.message}
  finally{working=false;render()}
 });
+const scheduleRefresh=window.KnightfallPetReads?.visiblePanel(root,refresh)||(()=>void refresh());
 document.addEventListener('sanctuary-changed',event=>{
  if(event.detail?.source==='passport')return;
- void refresh();
+ scheduleRefresh();
 });
-void refresh();
+if(!window.KnightfallPetReads)void refresh();
 })();
