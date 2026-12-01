@@ -147,7 +147,6 @@
    if(!res.ok)throw Error(data.error||'Unable to care for your companions.');
    const info=get('sanctuary-care-result');if(info)info.textContent=(data.message||'Care session complete.')+(data.cared_for?' +'+data.xp_awarded+' XP · +'+(data.bond_awarded||0)+' bond total':'');
    document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'bulk'}}));
-   document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'pets'}}));
   }catch(error){const info=get('sanctuary-care-result');if(info)info.textContent=error.message;}
   finally{busy=false;overview()}
  });
