@@ -35,6 +35,18 @@ test('Every registered mascot has valid artwork and its supported local animatio
  // These six additions currently ship one idle pose; all other characters retain four.
  const idleOnly=new Set(['lydibug','sootsnoot','rumblefluff','glittergob','craggle','prismare']);
  for(const item of mascots.characters){
+  if(item.id==='pumpkin-bandit'){
+   assert.equal(item.evolutionForms.length,4);
+   assert.deepEqual(Object.keys(item.variants),['idle']);
+   const forms=['pumpkin-bandit','gourdmaw','hollowmaw-goblin','goblin-king'];
+   for(const name of forms)for(const size of [128,256,512,1024]){
+    const file=resolve(root,'public/assets/devil-tools/neon-nuisances/hollow-harvest/'+name+'-'+size+'.webp');
+    const bytes=readFileSync(file);assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.equal(bytes.toString('ascii',12,16),'VP8X');assert.ok(bytes[20]&16,'transparent alpha');
+    assert.equal(bytes.readUIntLE(24,3)+1,size);assert.equal(bytes.readUIntLE(27,3)+1,size);
+   }
+   continue;
+  }
   // Explicit still-only gallery additions are not animated adoption pets.
   const stillOnly=new Set(['havoc','rascal','foxfire','rosie-gills','mayhem','riot']);
   assert.deepEqual(Object.keys(item.variants||{}).sort(),stillOnly.has(item.id)?[]:idleOnly.has(item.id)?['idle']:['blink','bounce','idle','mischief'],item.id);
