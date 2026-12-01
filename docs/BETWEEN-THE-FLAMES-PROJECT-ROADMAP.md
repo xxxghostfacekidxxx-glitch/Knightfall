@@ -347,3 +347,7 @@ Tasks #159/#85/#86/#89/#156: Vexwing, Gillrot, Nocturnib and Cryptglow receive 1
 
 ## December 1 — QT2D atlas integration
 Gillrot and Nocturnib original transparent QT pose art now has two real 520x520 four-pose vector atlases and frame metadata registered in the existing QT2D game actor. Tests added for one-image source rectangle drawing; CI/browser visual QA pending. No ownership or database changes. #159/#85 remain open.
+
+
+## December 1 — QT2D Sludgebyte, Riotpaws and Cinderfang
+Three more original transparent 512-viewBox pet redraws, 12 distinct pose assets plus three new four-pose vector atlases and frame metadata registered in the existing QT2D actor. Updated active species API, manifest, Character Lab and renderer cache paths. Fixed stale Gillrot/Nocturnib test assertions to verify both active and rollback assets. No ownership or database changes. New art is interim vector work, not a final raster or device-approved art package; CI pending. #159/#85 remain open.

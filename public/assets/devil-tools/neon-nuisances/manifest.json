@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 18,
+  "version": 19,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -145,16 +145,28 @@
       "type": "slime",
       "primary": "#b4ff63",
       "accent": "#ff80dd",
-      "svg": "/assets/devil-tools/neon-nuisances/zuzu.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-zuzu-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/zuzu-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/zuzu-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/zuzu-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/zuzu-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-zuzu-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-zuzu-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-zuzu-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-zuzu-mischief.svg"
       },
       "description": "Toxic mutant slime with acid bubbles, exposed glowing ribs and dripping neon sludge.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/zuzu.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-zuzu-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/zuzu.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/zuzu.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/zuzu-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/zuzu-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/zuzu-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/zuzu-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "kiki",
@@ -162,16 +174,28 @@
       "type": "cat",
       "primary": "#ff8cce",
       "accent": "#76f6ff",
-      "svg": "/assets/devil-tools/neon-nuisances/kiki.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-kiki-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/kiki-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/kiki-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/kiki-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/kiki-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-kiki-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-kiki-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-kiki-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-kiki-mischief.svg"
       },
       "description": "Undead alley cat with torn ears, bone collar, luminous whiskers and fierce cheek markings.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/kiki.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-kiki-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/kiki.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/kiki.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/kiki-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/kiki-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/kiki-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/kiki-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "emberbun",
@@ -179,16 +203,28 @@
       "type": "rabbit",
       "primary": "#ffb36c",
       "accent": "#ff65c7",
-      "svg": "/assets/devil-tools/neon-nuisances/emberbun.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-emberbun-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/emberbun-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/emberbun-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/emberbun-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/emberbun-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-emberbun-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-emberbun-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-emberbun-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-emberbun-mischief.svg"
       },
       "description": "Scorched undead rabbit with glowing stitches, tattered ears and ember dust.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/emberbun.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-emberbun-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/emberbun.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/emberbun.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/emberbun-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/emberbun-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/emberbun-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/emberbun-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "gravebyte",

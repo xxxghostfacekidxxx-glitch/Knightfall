@@ -11,8 +11,9 @@ test('Both remastered characters keep stable original gallery IDs',()=>{
   const item=manifest.characters.find(x=>x.id===id);
   assert.ok(item,id+' exists');assert.equal(item.name,name);assert.equal(item.type,type);
   assert.match(item.personality,/Mischief:/);
-  assert.equal(item.svg,'/assets/devil-tools/neon-nuisances/'+id+'.svg');
-  for(const mode of modes)assert.equal(item.variants[mode],'/assets/devil-tools/neon-nuisances/'+id+'-'+mode+'.svg');
+  assert.equal(item.legacyArt.svg,'/assets/devil-tools/neon-nuisances/'+id+'.svg');
+  assert.equal(item.svg,'/assets/devil-tools/neon-nuisances/qt-'+id+'-idle.svg');
+  for(const mode of modes){assert.equal(item.legacyArt.variants[mode],'/assets/devil-tools/neon-nuisances/'+id+'-'+mode+'.svg');assert.equal(item.variants[mode],'/assets/devil-tools/neon-nuisances/qt-'+id+'-'+mode+'.svg');assert.ok(existsSync('public'+item.variants[mode]));}
  }
 });
 test('Every pose is detailed, standalone, accessible SVG with reduced motion support',()=>{

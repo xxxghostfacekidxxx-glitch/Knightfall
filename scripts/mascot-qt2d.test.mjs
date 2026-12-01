@@ -71,3 +71,9 @@ test('Gillrot and Nocturnib migrated artwork uses a single four-pose QT2D atlas'
  const before=requests(),actor=r.actor(atlas.source),calls=[];assert.equal(requests(),before+1);actor.setPose('mischief',0);assert.equal(actor.draw({drawImage(...a){calls.push(a)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);
  }
 });
+
+
+test('three additional QT2D characters have distinct new vector masters and real game atlases',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
+ for(const id of ["zuzu","kiki","emberbun"]){const c=manifest.characters.find(x=>x.id===id);const bodies=new Set();for(const path of Object.values(c.variants)){const svg=readFileSync(new URL(path.slice(1),root),'utf8');assert.match(svg,/viewBox="0 0 512 512"/);bodies.add(svg.slice(svg.indexOf('</defs>')))}assert.equal(bodies.size,4);const before=requests(),a=r.actor(c.svg),calls=[];a.setPose('bounce',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}
+});
