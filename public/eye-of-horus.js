@@ -179,16 +179,38 @@ $("eye-fist-refresh").addEventListener("click",()=>void loadFist());
 $("eye-fist-control").addEventListener("click",async()=>{if(!verifiedOwner||!fistPermissions.canGod||masterPaused===null)return;const target=!masterPaused;if(!confirm(target?"Pause all Eye of Chaos agent execution?":"Resume all Eye of Chaos agent execution?"))return;const b=$("eye-fist-control");b.disabled=true;try{const result=await fistApi("/control","POST",{paused:target});masterPaused=result.paused;paintFistControl();await fist.refresh();await loadLearning();}catch(e){$("eye-fist-control-status").textContent=e.message;b.disabled=false;}});
 $("eye-fist-council").addEventListener("submit",async e=>{e.preventDefault();if(!verifiedOwner)return;const b=e.target.querySelector("button"),out=$("eye-fist-answer");if(b.disabled)return;b.disabled=true;out.textContent="Consulting recorded evidence and local engines…";try{const result=await request(ROOT+"/tools/council",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:$("eye-fist-question").value})});out.textContent=JSON.stringify(result,null,2);}catch(error){out.textContent=error.message;}finally{b.disabled=false;}});
 $("eye-fist-coverage").addEventListener("click",async()=>{if(!verifiedOwner)return;const b=$("eye-fist-coverage"),out=$("eye-fist-coverage-output");b.disabled=true;out.textContent="Reading verified coding records…";try{const result=await request(ROOT+"/tools/coding-knowledge");out.textContent=JSON.stringify(result,null,2);}catch(e){out.textContent=e.message;}finally{b.disabled=false;}});
+let mindGeneration=0,mindOffset=0,mindPageQuery="";
+async function loadMind(next=false){
+ if(!verifiedOwner)return;
+ const generation=++mindGeneration,category=$("mind-category").value,query=$("mind-query").value.trim(),out=$("mind-status"),list=$("mind-results"),more=$("mind-next");
+ const pageKey=category+"\n"+query;if(!next||pageKey!==mindPageQuery)mindOffset=0;mindPageQuery=pageKey;more.hidden=true;
+ out.textContent="Reading research catalog…";list.replaceChildren();
+ try{
+ const d=await request(ROOT+"/tools/mind-of-madness?"+new URLSearchParams({category,q:query,offset:String(mindOffset)}));
+ if(generation!==mindGeneration)return;
+ for(const item of d.items||[]){
+ const card=element("article","eye-result");card.append(element("small","",item.category+" · "+(item.type||item.source||"Public catalog")),element("h3","",item.title),element("p","",item.description||item.note||""),element("small","",item.source||""));
+ try{const u=new URL(item.url);if(u.protocol==="https:"){const a=element("a","","Open source");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}}catch{}
+ list.append(card);
+ }
+ out.textContent=(d.items||[]).length+" references shown · "+d.mode;
+ if(!list.childElementCount)list.append(element("p","","No matching references."));
+ more.hidden=!d.hasMore;mindOffset+=20;
+ }catch(e){if(generation===mindGeneration){out.textContent=e.message;loaded.delete("mind");}}
+}
+$("mind-search").addEventListener("submit",e=>{e.preventDefault();void loadMind();});
+$("mind-category").addEventListener("change",()=>void loadMind());
+$("mind-next").addEventListener("click",()=>void loadMind(true));
 const privateViews=new Set(["forge","models","art","fleet","upstream"]),viewTitles={forge:"Independent Forge",models:"AI laboratory",art:"Art studio",fleet:"Fist of Chaos",upstream:"Integration workbench"};
 async function openView(view,{hash=true}={}){
- if(!["overview","court","records",...privateViews].includes(view)||privateViews.has(view)&&!verifiedOwner)view="overview";
+ if(!["overview","court","records","mind",...privateViews].includes(view)||(privateViews.has(view)||view==="mind")&&!verifiedOwner)view="overview";
  if(activeView==="court"&&view!=="court"&&$("court-play").getAttribute("aria-pressed")==="true")$("court-play").click();
- activeView=view;$("eye-overview").hidden=view!=="overview";$("eye-roundtable").hidden=view!=="court";$("eye-workspace").hidden=view!=="records";$("eye-tool-review").hidden=!privateViews.has(view);
+ activeView=view;$("eye-overview").hidden=view!=="overview";$("eye-roundtable").hidden=view!=="court";$("eye-mind").hidden=view!=="mind";$("eye-workspace").hidden=view!=="records";$("eye-tool-review").hidden=!privateViews.has(view);
  for(const group of document.querySelectorAll("[data-eye-group]"))group.hidden=group.dataset.eyeGroup!==view;
  for(const button of $("eye-command-nav").querySelectorAll("[data-eye-view]")){if(button.dataset.eyeView===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}
  if(viewTitles[view])$("eye-tool-title").textContent=viewTitles[view];if(hash)history.replaceState(null,"","#"+view);
  if(loaded.has(view)){if(view==="upstream")document.dispatchEvent(new Event("knightfall:private-development-open"));if(view==="fleet"){renderFistTools();if(Date.now()-lastFistCheck>60000)await loadFist();}return;}loaded.add(view);
- if(view==="overview")await loadOverview();else if(view==="court")await loadRoundtable();else if(view==="upstream"){await loadTools(toolData);document.dispatchEvent(new Event("knightfall:private-development-open"));}else if(view==="fleet"){$("eye-learning").hidden=false;await loadFist();}else if(view==="models")await loadModels();else if(view==="art")await refreshArtwork();else if(view==="forge")await refreshForgeFiles();
+ if(view==="overview")await loadOverview();else if(view==="mind")await loadMind();else if(view==="court")await loadRoundtable();else if(view==="upstream"){await loadTools(toolData);document.dispatchEvent(new Event("knightfall:private-development-open"));}else if(view==="fleet"){$("eye-learning").hidden=false;await loadFist();}else if(view==="models")await loadModels();else if(view==="art")await refreshArtwork();else if(view==="forge")await refreshForgeFiles();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-eye-view]");if(b&&!$("eye-command-nav").hidden)void openView(b.dataset.eyeView);});
 (async()=>{try{const data=await request(ROOT+"/status");if(!data.god)throw Error("GOD access required.");const picker=$("eye-category");for(const item of data.datasets||[]){const option=element("option","",item.label);option.value=item.id;picker.append(option);}

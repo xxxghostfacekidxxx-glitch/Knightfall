@@ -19,6 +19,8 @@ import {localModelReply,chaosModelCatalog,CHAOS_MODEL_CANDIDATE} from "../miss-c
 import {originalTutor} from "../miss-chaos-original-tutor.mjs";
 import {agentEvidence,sharedReviewedKnowledge,reviewedTutorAnswer} from "../chaos-order66-context.mjs";
 import {agentSoftwareReferences} from "./order66-software-sharing.mjs";
+import {searchMindResearch,mindResearch} from "./mind-of-madness.mjs";
+import {searchMilitaryLibrary as mindMilitaryLibrary} from "./military-public-library.mjs";
 export function canReviewTools(user,partner){return Boolean(user?.status==="active"&&user.role==="god"&&Number.isSafeInteger(Number(user.id))&&Number(user.id)>0&&Number(partner?.invited_by)===Number(user.id));}
 const registry=Object.freeze([{"id":"alien-eyes","name":"Alien Eyes","description":"Inspect a known public software repository; review declared license and maintenance metadata.","scope":"Public software projects only","execution":"owner-only"},{"id":"tree-sitter","name":"Tree-sitter","description":"Incremental concrete syntax trees and language grammars","source":"https://github.com/tree-sitter/tree-sitter","license":"MIT","division":"Forge / Byte","scope":"Software development research","execution":"not installed"},{"id":"pyright","name":"Pyright","description":"Python static type analysis","source":"https://github.com/microsoft/pyright","license":"MIT","division":"Patch / Forge","scope":"Software development research","execution":"not installed"},{"id":"tokenizers","name":"Hugging Face Tokenizers","description":"Train and evaluate original subword tokenizers","source":"https://github.com/huggingface/tokenizers","license":"Apache-2.0","division":"Tokenizer / Corpus","scope":"Software development research","execution":"not installed"},{"id":"llama-cpp","name":"llama.cpp","description":"Local inference runtime for compatible independently licensed weights","source":"https://github.com/ggml-org/llama.cpp","license":"MIT","division":"Relay / Quant","scope":"Software development research","execution":"not installed"},{"id":"lm-evaluation-harness","name":"LM Evaluation Harness","description":"Reproducible model benchmarking","source":"https://github.com/EleutherAI/lm-evaluation-harness","license":"MIT","division":"Baseline / Distill","scope":"Software development research","execution":"not installed"},{"id":"wasmtime","name":"Wasmtime","description":"WebAssembly runtime candidate for isolated execution research","source":"https://github.com/bytecodealliance/wasmtime","license":"Apache-2.0 with LLVM exception (verify exact revision)","division":"Kernel / Warden","scope":"Software development research","execution":"not installed"}]);
 const key=id=>"eye_tool_review:"+id;
@@ -31,6 +33,12 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  try{
  const partner=await env.DB.prepare("SELECT invited_by FROM ai_handoff_partner WHERE slot=1").first();
  if(!canReviewTools(user,partner))return respond({error:"Verified Osiris owner access required."},403);
+ if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
+ const category=url.searchParams.get("category")||"",q=(url.searchParams.get("q")||"").slice(0,120),offset=Number(url.searchParams.get("offset")||0);
+ if(!Number.isSafeInteger(offset)||offset<0||offset>10000)return respond({error:"Invalid page."},400);
+ if(category==="military-live")return respond(await mindMilitaryLibrary(env,q,offset));
+ return respond({items:searchMindResearch(q,category),hasMore:false,total:mindResearch.length,mode:"curated study references; summaries and links, not full text"});
+ }
  if(url.pathname===prefix+"/native"&&request.method==="GET")return respond({capabilities:nativeCapabilities});
  if(url.pathname===prefix+"/native"&&request.method==="POST"){
   if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"Same-site JSON required."},403);
