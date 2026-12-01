@@ -15,6 +15,7 @@ const say=text=>{message.textContent=String(text)};
 const safeSrc=src=>window.KnightfallPetRenderer?.premiumPath(src)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|accessories\/|habitats\/|evolutions\/)?[a-z0-9_-]+\.svg$/.test(src)?src:'');
 const ownedSku=sku=>wardrobe.some(x=>x.sku===sku);
 async function api(path,options={}){
+ if(!options.method&&window.KnightfallPetReads?.paths.includes(path))return window.KnightfallPetReads.get(path);
  const r=await fetch(API+path,{credentials:'include',cache:'no-store',...options,
   headers:{'content-type':'application/json',...(options.headers||{})}});
  const data=await r.json().catch(()=>({}));
@@ -404,7 +405,7 @@ document.addEventListener('click',event=>{
  }
 });
 document.addEventListener('sanctuary-changed',async event=>{
- if(!['adventures','passport','minigame','bulk','provisions'].includes(event.detail?.source))return;
+ if(!['adventures','passport','minigame','bulk','provisions','arena'].includes(event.detail?.source))return;
  try{updateMe(await api('/api/mascot-pets/me'));
   const a=await api('/api/mascot-pets/adventures');incubatingSpecies=(a.eggs||[]).filter(x=>x.status==='incubating').map(x=>x.species);
   render()}catch(error){say(error.message)}
