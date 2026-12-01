@@ -10,7 +10,7 @@ if(!canvas||!selector||!start||!status)return;
 const ctx=canvas.getContext('2d'),W=720,H=400,GOAL=12,DURATION=35000,API='https://api.ash-fall.com';
 if(!ctx){status.textContent='This browser cannot run the Cinder Catch canvas.';start.disabled=true;return}
 let pets=[],running=false,frame=0,last=0,startAt=0,spawnAt=0,items=[],score=0,lives=3,player=360,pressed={left:false,right:false},
- gamePet=null,memoryBest=0,petAvatar=null,petActor=null;
+ gamePet=null,memoryBest=0,petActor=null;
 window.KnightfallQT2D?.surface(canvas,ctx,W,H,window.devicePixelRatio||1);
 const note=value=>{status.textContent=String(value)};
 const rnd=(min,max)=>min+Math.random()*(max-min);
@@ -80,11 +80,7 @@ function drawPlayer(t=0){
  ctx.beginPath();ctx.moveTo(-36,-12);ctx.lineTo(-27,20);ctx.quadraticCurveTo(0,30,27,20);ctx.lineTo(36,-12);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.shadowBlur=0;ctx.strokeStyle='#ff55d8';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-36,-12);ctx.lineTo(36,-12);ctx.stroke();
  ctx.fillStyle='#c6ff45';ctx.beginPath();ctx.arc(0,4,7,0,Math.PI*2);ctx.fill();ctx.restore();
- if(petActor){petActor.draw(ctx,player-30,253,60,65,t)}else if(petAvatar?.complete&&petAvatar.naturalWidth>0){
-  ctx.save();ctx.shadowColor='#ff55d8';ctx.shadowBlur=10;
-  if(window.KnightfallSpriteRenderer)window.KnightfallSpriteRenderer.drawSprite(ctx,petAvatar,player-30,253,60,65,1);
-  else ctx.drawImage(petAvatar,player-30,253,60,65);ctx.restore();
- }
+ petActor?.draw(ctx,player-30,253,60,65,t);
  if(gamePet){ctx.save();ctx.textAlign='center';ctx.font='800 11px system-ui,sans-serif';ctx.fillStyle='#eaffec';ctx.fillText(gamePet.nickname.slice(0,22),player,392);ctx.restore()}
 
 }
@@ -156,10 +152,8 @@ function tick(t){
 start.addEventListener('click',()=>{
  if(running||!pets.length)return;
  gamePet=pets.find(x=>String(x.id)===selector.value)||pets[0];if(!gamePet)return;
- petAvatar=null;petActor=window.KnightfallQT2D?.actor(gamePet.idle||gamePet.image,65,window.devicePixelRatio||1)||null;
+ petActor=window.KnightfallQT2D?.actor(gamePet.idle||gamePet.image,65,window.devicePixelRatio||1)||null;
  petActor?.setPose('bounce',performance.now(),500);
- const sprite=window.KnightfallSpriteRenderer?.chooseSprite(gamePet.idle||gamePet.image,65,window.devicePixelRatio);
- if(sprite&&!petActor){petAvatar=new Image();petAvatar.decoding='async';petAvatar.src=sprite+'?v=20261201-qt5';}
 
  running=true;score=0;lives=3;items=[];player=360;pressed.left=false;pressed.right=false;
  start.disabled=true;startAt=performance.now();last=startAt;spawnAt=startAt-550;

@@ -15,7 +15,7 @@ const info={
 };
 const node=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=String(content);return el};
 const say=text=>{status.textContent=String(text)};
-const safeAvatar=s=>window.KnightfallPetRenderer?.premiumPath(s)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(s)?s:'');
+const safeAvatar=s=>window.KnightfallSpriteRenderer?.spritePath(s)||'';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 let pets=[],pet=null,challenge=null,active=false,roundId=0,deadline=0,ticker=0,raf=0,
  score=0,lives=3,timers=[],run=null,pressed={left:false,right:false};
@@ -193,9 +193,8 @@ function arcadeTrial(){
  window.KnightfallQT2D?.surface(canvas,context,W,H,window.devicePixelRatio||1);
  const backdrop=new Image();
  backdrop.src='/assets/devil-tools/neon-nuisances/trials/'+mode+'.svg?v=20261102-trials-art1';
- const sprite=new Image();
  const spritePath=safeAvatar(pet.idle||pet.image),actor=window.KnightfallQT2D?.actor(spritePath,74,window.devicePixelRatio||1);
- if(spritePath&&!actor){sprite.decoding='async';sprite.src=(window.KnightfallSpriteRenderer?.chooseSprite(spritePath,74,window.devicePixelRatio)||spritePath)+'?v=20261201-qt5';}
+
  let x=W/2,items=[],spawn=0,last=performance.now(),started=last;
  let pointerHeld=false;
  const canvasX=event=>{
@@ -248,12 +247,7 @@ function arcadeTrial(){
   context.beginPath();context.moveTo(x,287);context.lineTo(x-37,341);context.lineTo(x+37,341);
   context.closePath();context.fill();context.stroke();
   context.fillStyle='#c6ff45';context.beginPath();context.arc(x,324,8,0,2*Math.PI);context.fill();
-  if(actor){actor.draw(context,x-35,251,70,74,t)}else if(sprite.complete&&sprite.naturalWidth){
-   context.save();context.shadowColor=mode==='dodge'?'#ff55d8':'#79ffe7';context.shadowBlur=12;
-   if(window.KnightfallSpriteRenderer)window.KnightfallSpriteRenderer.drawSprite(context,sprite,x-35,251+Math.sin(t/230)*2,70,74,1);
-   else context.drawImage(sprite,x-35,251+Math.sin(t/230)*2,70,74);
-   context.restore();
-  }
+  actor?.draw(context,x-35,251,70,74,t);
   context.font='700 12px system-ui,sans-serif';context.textAlign='center';
   context.fillStyle='#f3edff';context.fillText(pet.nickname.slice(0,22),x,365);
   raf=requestAnimationFrame(paint);

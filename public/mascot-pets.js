@@ -12,7 +12,7 @@ let affinities=[],species=[],pets=[],accessories=[],wardrobe=[],signedIn=false,w
     cinders=0,level=1,premiumEnabled=false,habitatThemes=[],habitatDecorations=[],incubatingSpecies=[];
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el};
 const say=text=>{message.textContent=String(text)};
-const safeSrc=src=>window.KnightfallPetRenderer?.premiumPath(src)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|accessories\/|habitats\/|evolutions\/)?[a-z0-9_-]+\.svg$/.test(src)?src:'');
+const safeSrc=src=>window.KnightfallSpriteRenderer?.assetPath(src)||'';
 const ownedSku=sku=>wardrobe.some(x=>x.sku===sku);
 async function api(path,options={}){
  if(!options.method&&window.KnightfallPetReads?.paths.includes(path))return window.KnightfallPetReads.get(path);
@@ -139,7 +139,7 @@ function renderSpotlight(){
  if(!pet){
   const starters=make('div','spotlight-starters');
   for(const item of species.filter(item=>item.first_rescue_free).slice(0,4)){
-   const image=make('img');image.src=safeSrc(item.idle||item.svg)+'?v=20261115-storybook1';image.alt='';starters.append(image);
+   const image=make('img');window.KnightfallSpriteRenderer?.setImage(image,window.KnightfallSpriteRenderer.imageSource(item),{sizes:'80px'});image.alt='';starters.append(image);
   }
   const panel=make('div','spotlight-empty');
   panel.append(starters,make('h3','','Your first rescue is free'),make('p','','Choose a starter in the adoption gallery to meet your first companion.'));

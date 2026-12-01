@@ -100,6 +100,18 @@ function drawSprite(ctx,img,x,y,w,h,anchorY=.5){
  const rect=fitRect(img.naturalWidth??img.width,img.naturalHeight??img.height,x,y,w,h,anchorY);
  if(!rect)return false;ctx.drawImage(img,rect.x,rect.y,rect.width,rect.height);return true;
 }
+const assetPath=src=>spritePath(src)||(typeof src==='string'&&/^\/assets\/devil-tools\/neon-nuisances\/(?:accessories|habitats|furniture|badges|eggs)\/[a-z0-9_-]+\.svg$/.test(src)?src:'');
+function imageSource(pet){
+ for(const value of [pet?.idle,pet?.image,pet?.portrait,pet?.svg]){const safe=spritePath(value);if(safe)return safe}
+ return '';
+}
+function setImage(img,source,{sizes,revision='20261201-qt-universal1',lazy=true}={}){
+ if(!img)return false;const safe=assetPath(source);
+ if(!safe){img.removeAttribute?.('src');img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');return false}
+ const target=safe+'?v='+revision;
+ if(img.getAttribute('src')!==target){img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');img.src=target}
+ img.loading=lazy?'lazy':'eager';img.decoding='async';prepareImage(img,sizes);return true;
+}
 const prepared=new WeakMap(),decorated=new WeakMap();
 function prepareImage(img,sizes='(max-width: 550px) 140px, 240px'){
  if(!img)return false;
@@ -183,6 +195,6 @@ function reactImage(img,action,duration=1500){
  return true;
 }
 
-window.KnightfallSpriteRenderer=Object.freeze({spritePath,variants,chooseSprite,fitRect,drawSprite,prepareImage,frameAt,drawAtlasFrame,anchorRect,resolvePose,poseForAction,reactImage});
+window.KnightfallSpriteRenderer=Object.freeze({spritePath,assetPath,imageSource,setImage,variants,chooseSprite,fitRect,drawSprite,prepareImage,frameAt,drawAtlasFrame,anchorRect,resolvePose,poseForAction,reactImage});
 window.KnightfallPetRenderer=Object.freeze({decorate,typeFor,premiumPath,prepareImage,artDirection:'cinematic-companion-v6'});
 })();

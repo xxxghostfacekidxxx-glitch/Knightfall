@@ -83,3 +83,14 @@ test('reaction restoration is race-safe and disabled by reduced motion',()=>{
  img.src=path;for(const fn of tasks.values())fn();assert.equal(img.src,path);
  const reduced=fixture({window:{matchMedia:()=>({matches:true})}}).sprites;img.src=base;assert.equal(reduced.reactImage(img,'play'),false);assert.equal(img.src,base);
 });
+
+test('universal image source uses server art and rejects nonlocal paths',()=>{
+ const {sprites:r}=fixture(),p='/assets/devil-tools/neon-nuisances/premium/skunk-riot/idle-256.webp';
+ assert.equal(r.imageSource({idle:p,image:'/assets/devil-tools/neon-nuisances/skunk-riot.svg'}),p);
+ assert.equal(r.imageSource({idle:'https://bad.test/a.svg',image:p}),p);
+ assert.equal(r.imageSource({species:'unknown'}),'');
+ assert.equal(r.assetPath('/assets/devil-tools/neon-nuisances/accessories/witch_hat.svg'),'/assets/devil-tools/neon-nuisances/accessories/witch_hat.svg');
+ assert.equal(r.assetPath('/assets/devil-tools/neon-nuisances/accessories/../x.svg'),'');
+ const img={getAttribute(k){return this[k]},removeAttribute(k){delete this[k]}};
+ assert.equal(r.setImage(img,p,{sizes:'72px'}),true);assert.ok(img.srcset.includes('128.webp'));assert.equal(img.sizes,'72px');
+});
