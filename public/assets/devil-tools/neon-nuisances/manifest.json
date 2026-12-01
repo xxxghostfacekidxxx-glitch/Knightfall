@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 22,
+  "version": 23,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -484,20 +484,20 @@
       "type": "cyberpunk scavenger mouse",
       "primary": "#c6ff45",
       "accent": "#ff55d8",
-      "svg": "/assets/devil-tools/neon-nuisances/minion-mouse.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/minion-mouse-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/minion-mouse-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/minion-mouse-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/minion-mouse-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-mischief.svg"
       },
       "description": "Lydia-inspired clever little lady mouse with giant stitched ears, mint goggles, a lucky ladybug patch and a pink bow.",
       "personality": "Quick-witted, shamelessly curious, fiercely loyal to the crew. Steals broken tech and turns it into improbable inventions. Mischief: goggles wink as sparks fly.",
       "role": "The scrapyard inventor",
       "tagline": "If it beeps, I can steal it.",
-      "styleVersion": 17,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/minion-mouse.svg",
-      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/minion-mouse.svg",
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-idle.svg",
+      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-idle.svg",
       "companion": {
         "id": "pink-axolotl-mount",
         "name": "Bubblemaw",
@@ -509,7 +509,26 @@
       "signatureEars": "red fox",
       "signatureTails": 3,
       "collection": "Miss Chaos's Kids",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/minion-mouse.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/minion-mouse.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/minion-mouse-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/minion-mouse-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/minion-mouse-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/minion-mouse-mischief.svg"
+        },
+        "evolved": "/assets/devil-tools/neon-nuisances/evolutions/minion-mouse.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01",
+      "evolvedVariants": {
+        "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-mischief.svg"
+      }
     },
     {
       "id": "mini-villain",
@@ -517,20 +536,20 @@
       "type": "pocket-sized supervillain",
       "primary": "#ff55d8",
       "accent": "#c6ff45",
-      "svg": "/assets/devil-tools/neon-nuisances/mini-villain.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-mini-villain-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/mini-villain-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/mini-villain-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/mini-villain-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/mini-villain-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-mini-villain-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-mini-villain-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-mini-villain-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-mini-villain-mischief.svg"
       },
       "description": "Mini Villain · theatrical tiny gothic tyrant in an enormous tattered magenta cape, towering asymmetric horns, high-collar armor and glowing acid-green scepter.",
       "personality": "Magnificent in their own mind, hilariously overconfident and secretly protective of the smaller misfits. Mishap expert with a flair for dramatic entrances. Mischief: smug wink with crackling arcane sparks.",
       "role": "The would-be overlord",
       "tagline": "Kneel. Or don't. I'll remember.",
-      "styleVersion": 17,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/mini-villain.svg",
-      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/mini-villain.svg",
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-mini-villain-idle.svg",
+      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-idle.svg",
       "companion": {
         "id": "nox-dragon",
         "name": "Nox",
@@ -539,7 +558,26 @@
         "asset": "/assets/devil-tools/neon-nuisances/companions/nox-dragon.svg"
       },
       "collection": "Miss Chaos's Kids",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/mini-villain.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/mini-villain.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/mini-villain-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/mini-villain-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/mini-villain-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/mini-villain-mischief.svg"
+        },
+        "evolved": "/assets/devil-tools/neon-nuisances/evolutions/mini-villain.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01",
+      "evolvedVariants": {
+        "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-mischief.svg"
+      }
     },
     {
       "id": "mini-eddie",
@@ -547,21 +585,21 @@
       "type": "undead punk street guardian",
       "primary": "#c6ff45",
       "accent": "#ff55d8",
-      "svg": "/assets/devil-tools/neon-nuisances/mini-eddie.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/mini-eddie-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/mini-eddie-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/mini-eddie-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/mini-eddie-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-mischief.svg"
       },
       "legacyName": "Mini Eddie",
       "description": "The Eddie · undead punk tough-guy with a towering neon-green mohawk, stitched face, mismatched eyes, ripped leather jacket, exposed ribs, heavy boots and serrated grin.",
       "personality": "Defiant, chaotic and protective. The first into the pit and last to abandon a friend. Mischief: flashes his fanged grin and headbangs hard enough to shake the screen.",
       "role": "The pit guardian",
       "tagline": "Still standing. Still trouble.",
-      "styleVersion": 17,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/mini-eddie.svg",
-      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/mini-eddie.svg",
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-idle.svg",
+      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-idle.svg",
       "companion": {
         "id": "ruckus-beast",
         "name": "Ruckus",
@@ -570,7 +608,26 @@
         "asset": "/assets/devil-tools/neon-nuisances/companions/ruckus-beast.svg"
       },
       "collection": "Miss Chaos's Kids",
-      "rarity": "legendary"
+      "rarity": "legendary",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/mini-eddie.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/mini-eddie.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/mini-eddie-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/mini-eddie-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/mini-eddie-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/mini-eddie-mischief.svg"
+        },
+        "evolved": "/assets/devil-tools/neon-nuisances/evolutions/mini-eddie.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01",
+      "evolvedVariants": {
+        "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-mischief.svg"
+      }
     },
     {
       "id": "gutterkit",
@@ -608,15 +665,27 @@
       "primary": "#c6ff45",
       "accent": "#ff55d8",
       "description": "Big-hearted punk monkey girl with bright cheeky eyes, flower clip, tiny hoop earrings, bandana and trusty banana blade.",
-      "svg": "/assets/devil-tools/neon-nuisances/chunky-monkey.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/chunky-monkey-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/chunky-monkey-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/chunky-monkey-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/chunky-monkey-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-mischief.svg"
       },
-      "styleVersion": 17,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/chunky-monkey.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/chunky-monkey.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/chunky-monkey.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/chunky-monkey-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/chunky-monkey-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/chunky-monkey-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/chunky-monkey-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "boo-thang",
@@ -625,16 +694,35 @@
       "primary": "#b0f9ff",
       "accent": "#ff55d8",
       "description": "Sweetly spooky ghost girl with moonlit veil, heart-shaped spectral glow and playful punk sparkle.",
-      "svg": "/assets/devil-tools/neon-nuisances/boo-thang.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-boo-thang-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/boo-thang-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/boo-thang-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/boo-thang-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/boo-thang-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-boo-thang-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-boo-thang-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-boo-thang-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-boo-thang-mischief.svg"
       },
-      "styleVersion": 17,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/boo-thang.svg",
-      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/boo-thang.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-boo-thang-idle.svg",
+      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/boo-thang.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/boo-thang.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/boo-thang-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/boo-thang-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/boo-thang-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/boo-thang-mischief.svg"
+        },
+        "evolved": "/assets/devil-tools/neon-nuisances/evolutions/boo-thang.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01",
+      "evolvedVariants": {
+        "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-mischief.svg"
+      }
     },
     {
       "id": "lydibug",
@@ -642,17 +730,36 @@
       "type": "starlight beetle",
       "primary": "#ff62d7",
       "accent": "#c6ff45",
-      "svg": "/assets/devil-tools/neon-nuisances/lydibug.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-lydibug-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/lydibug-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/lydibug-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/lydibug-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/lydibug-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-lydibug-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-lydibug-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-lydibug-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-lydibug-mischief.svg"
       },
       "description": "A star-spotted garden beetle with glowing lantern wings and a tiny bow.",
-      "styleVersion": 17,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/lydibug.svg",
-      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/lydibug.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-lydibug-idle.svg",
+      "evolved": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/lydibug.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/lydibug.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/lydibug-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/lydibug-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/lydibug-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/lydibug-mischief.svg"
+        },
+        "evolved": "/assets/devil-tools/neon-nuisances/evolutions/lydibug.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01",
+      "evolvedVariants": {
+        "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-mischief.svg"
+      }
     },
     {
       "id": "sootsnoot",
@@ -984,20 +1091,20 @@
       "type": "legendary triple-tail fox mouse",
       "primary": "#e85da9",
       "accent": "#a269d6",
-      "svg": "/assets/devil-tools/neon-nuisances/boogie.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/boogie.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-boogie-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-boogie-idle.svg",
       "description": "Boogie, legendary neon-goth triple-tail fox-mouse: black fox ears, three dramatic tails, hot-pink accents, shadowy hair, punk accessories and a fearless imagination.",
       "personality": "Wildly creative, delightfully unpredictable, and always bringing a little magic to the crew.",
-      "styleVersion": 3,
+      "styleVersion": 19,
       "availability": "owned-exclusive",
       "rarity": "legendary",
       "collection": "Miss Chaos's Kids",
       "role": "The chaos artist",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/boogie-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/boogie-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/boogie-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/boogie-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-boogie-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-boogie-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-boogie-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-boogie-mischief.svg"
       },
       "companion": {
         "id": "specter-wolf",
@@ -1013,7 +1120,19 @@
       },
       "signatureEars": "black fox",
       "signatureTails": 3,
-      "tagline": "Too legendary for ordinary."
+      "tagline": "Too legendary for ordinary.",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/boogie.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/boogie.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/boogie-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/boogie-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/boogie-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/boogie-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "pumpkin-bandit",

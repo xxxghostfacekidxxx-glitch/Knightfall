@@ -74,7 +74,7 @@ test('QT storybook reactions preserve all seven masters and never downgrade evol
    const path=prefix+id+'-'+pose+'.svg';const xml=read('public'+path);
    assert.equal(r.resolvePose(idle+'?v=1',pose),path+'?v=1');
    const active=manifest.characters.find(c=>c.id===id),lab=cat.characters.find(c=>c.id===id);
-   if(id==='crush'){
+   if(active.legacyArt){
     assert.equal(active.legacyArt.variants[pose],path);
     assert.equal(lab.poses[pose],active.variants[pose]);
     assert.equal(r.resolvePose(active.variants.idle,pose),active.variants[pose]);

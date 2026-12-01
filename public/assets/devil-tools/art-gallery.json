@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools Visual Asset Library",
-  "version": 10,
+  "version": 11,
   "updated": "2026-12-01",
   "count": 135,
   "assets": [
@@ -512,7 +512,7 @@
       "id": "mascot-portrait-boo-thang",
       "title": "Boo Thang · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/boo-thang.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-boo-thang-idle.svg",
       "remastered": true
     },
     {
@@ -526,7 +526,7 @@
       "id": "mascot-portrait-chunky-monkey",
       "title": "Chunky Monkey · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/chunky-monkey.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-chunky-monkey-idle.svg",
       "remastered": true
     },
     {
@@ -582,14 +582,14 @@
       "id": "mascot-portrait-mini-villain",
       "title": "Mini Villain · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/mini-villain.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-mini-villain-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-minion-mouse",
       "title": "Minion Mouse · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/minion-mouse.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-minion-mouse-idle.svg",
       "remastered": true
     },
     {
@@ -631,7 +631,7 @@
       "id": "mascot-portrait-mini-eddie",
       "title": "The Eddie · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/mini-eddie.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-mini-eddie-idle.svg",
       "remastered": true
     },
     {
