@@ -303,7 +303,7 @@
       "personality": "Quick-witted, shamelessly curious, fiercely loyal to the crew. Steals broken tech and turns it into improbable inventions. Mischief: goggles wink as sparks fly.",
       "role": "The scrapyard inventor",
       "tagline": "If it beeps, I can steal it.",
-      "styleVersion": 12,
+      "styleVersion": 17,
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/minion-mouse.svg",
       "evolved": "/assets/devil-tools/neon-nuisances/evolutions/minion-mouse.svg",
       "companion": {
@@ -336,7 +336,7 @@
       "personality": "Magnificent in their own mind, hilariously overconfident and secretly protective of the smaller misfits. Mishap expert with a flair for dramatic entrances. Mischief: smug wink with crackling arcane sparks.",
       "role": "The would-be overlord",
       "tagline": "Kneel. Or don't. I'll remember.",
-      "styleVersion": 12,
+      "styleVersion": 17,
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/mini-villain.svg",
       "evolved": "/assets/devil-tools/neon-nuisances/evolutions/mini-villain.svg",
       "companion": {
@@ -367,7 +367,7 @@
       "personality": "Defiant, chaotic and protective. The first into the pit and last to abandon a friend. Mischief: flashes his fanged grin and headbangs hard enough to shake the screen.",
       "role": "The pit guardian",
       "tagline": "Still standing. Still trouble.",
-      "styleVersion": 12,
+      "styleVersion": 17,
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/mini-eddie.svg",
       "evolved": "/assets/devil-tools/neon-nuisances/evolutions/mini-eddie.svg",
       "companion": {
@@ -411,7 +411,7 @@
         "bounce": "/assets/devil-tools/neon-nuisances/chunky-monkey-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/chunky-monkey-mischief.svg"
       },
-      "styleVersion": 12,
+      "styleVersion": 17,
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/chunky-monkey.svg"
     },
     {
@@ -428,7 +428,7 @@
         "bounce": "/assets/devil-tools/neon-nuisances/boo-thang-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/boo-thang-mischief.svg"
       },
-      "styleVersion": 12,
+      "styleVersion": 17,
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/boo-thang.svg",
       "evolved": "/assets/devil-tools/neon-nuisances/evolutions/boo-thang.svg"
     },
@@ -440,10 +440,13 @@
       "accent": "#c6ff45",
       "svg": "/assets/devil-tools/neon-nuisances/lydibug.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/lydibug-idle.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/lydibug-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/lydibug-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/lydibug-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/lydibug-mischief.svg"
       },
       "description": "A star-spotted garden beetle with glowing lantern wings and a tiny bow.",
-      "styleVersion": 13,
+      "styleVersion": 17,
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/lydibug.svg",
       "evolved": "/assets/devil-tools/neon-nuisances/evolutions/lydibug.svg"
     },
@@ -607,7 +610,7 @@
         "mischief": "/assets/devil-tools/neon-nuisances/crush-mischief.svg"
       },
       "portrait": "/assets/devil-tools/neon-nuisances/portraits/crush.svg",
-      "styleVersion": 16
+      "styleVersion": 17
     },
     {
       "id": "havoc",
