@@ -31,10 +31,16 @@ function drawLayers(ctx,body,parts){
  let drawn=0;for(const p of layout(body,parts)){const b=p.rect;if(r.drawSprite(ctx,p.image,b.x,b.y,b.width,b.height,1))drawn++}return drawn;
 }
 function applyGear(node,pet,asset){
- if(!node||!gearPath(asset))return false;
- const a=calibration(pet?.species||pet?.id,pet?.growth?.stage||1,asset);
- // Legacy assets are authored on transparent full-frame canvases. Keep their placement.
- if(a===full)return false;
+ if(!node)return false;
+ const a=gearPath(asset)?calibration(pet?.species||pet?.id,pet?.growth?.stage||1,asset):full;
+ // Reused room/equipment nodes must not retain another form's calibrated placement.
+ if(a===full){
+  if(node.dataset?.qtCalibrated==='true'){
+   for(const key of ['x','y','w','h'])node.style.removeProperty('--qt-gear-'+key);
+   delete node.dataset.qtCalibrated;
+  }
+  return false;
+ }
  for(const [key,value] of Object.entries({x:a.x,y:a.y,w:a.w,h:a.h}))node.style.setProperty('--qt-gear-'+key,String(value*100)+'%');
  node.dataset.qtCalibrated='true';return true;
 }
