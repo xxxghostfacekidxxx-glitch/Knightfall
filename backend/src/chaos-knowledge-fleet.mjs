@@ -1468,7 +1468,7 @@ export async function collectAssignment(a,fetcher=runtimeFetch,{allowToolFallbac
  source="npm";try{return {source,records:await discoverTools(source,a.query,fetcher),primaryFailure};}catch(error){return {source,records:[],primaryFailure,error:failureCode(error)};}
 }
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment,archiveOutcome=null,militaryOutcome=null}={}){
- const budget=d1BackgroundPolicy(await readD1Traffic(env));
+ const budget=d1BackgroundPolicy(await readD1Traffic(env),Boolean(env.CLOUDFLARE_ACCOUNT_ID));
  if(!budget.allow)return {reason:"d1_budget_reserve",completed:0,quota:budget.mode};
  if(!await enabled(env))return {reason:"paused",completed:0};
  const batch=assignments(time),slot=Math.floor(time/RESEARCH_SLOT_MS);
@@ -1531,14 +1531,14 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
   await env.DB.prepare("UPDATE chaos_knowledge_runs SET status=?,found=?,finished_at=? WHERE hour=? AND agent_key=?").bind(status,found,new Date().toISOString(),a.hour,a.key).run();
   try{await env.DB.prepare("INSERT OR REPLACE INTO chaos_knowledge_run_diagnostics(hour,agent_key,source_requested,source_used,primary_failure,error_code) VALUES(?,?,?,?,?,?)").bind(a.hour,a.key,a.source,source,primaryFailure,errorCode).run();}catch{console.warn("chaos_knowledge_diagnostics_unavailable");}
  }
- let softwareBroadcasts=0;try{softwareBroadcasts=await shareSoftwareReferences(env);}catch{console.warn("order66_software_share_unavailable");}
+ let softwareBroadcasts=0;if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)&&(uniqueDiscoveries>0||slot%12===0))try{softwareBroadcasts=await shareSoftwareReferences(env);}catch{console.warn("order66_software_share_unavailable");}
  // One additional fixed-topic archive request per five-minute slot; independent of coding outcomes.
  let archive=null;try{archive=await collectArchiveSnapshot(env,archiveAssignment(assignments(time)),fetcher,archiveOutcome);}catch{console.warn("order100_archive_unavailable");}
  // Only current research slots run catalog backfill; replay slots do not multiply review scans.
  let military=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)||militaryOutcome)try{military=await storeMilitaryLibrary(env,slot,militaryOutcome,fetcher);}catch{console.warn("military_public_library_unavailable");}
- let review=null,knowledgeAdmission=null,knowledgeBroadcast=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)){try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}try{knowledgeAdmission=await admitKnowledge(env);}catch{console.warn("order150_knowledge_admission_unavailable");}
+ let review=null,knowledgeAdmission=null,knowledgeBroadcast=null;if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)){if(slot%3===0)try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}try{knowledgeAdmission=await admitKnowledge(env);}catch{console.warn("order150_knowledge_admission_unavailable");}
  // One additional bounded batch for the next five specialists, independent of discovery success.
- if(!retryFailed)try{knowledgeBroadcast=await broadcastKnowledge(env,assignments(time+RESEARCH_SLOT_MS));}catch{console.warn("order150_knowledge_broadcast_unavailable");}}
+ // Next-slot learners already have shared archive access; do not duplicate lesson writes.}
  // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}

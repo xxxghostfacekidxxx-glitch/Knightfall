@@ -26,17 +26,18 @@ test("configured analytics uses server token, account scope, and UTC day", async
 test("account D1 quota is measured without D1 calls, shared within the UTC day, and guarded at 75 percent",async()=>{
  const env={CLOUDFLARE_ANALYTICS_TOKEN:"private",CLOUDFLARE_ACCOUNT_ID:"d1-test"};
  let calls=0;const now=Date.UTC(2026,11,1,23,59);
- const fetcher=async(url,options)=>{calls++;assert.equal(JSON.parse(options.body).variables.day,new Date(now+(calls===2?60000:0)).toISOString().slice(0,10));return {ok:true,json:async()=>({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:3750000,rowsWritten:2}}]}]}}})}};
+ const fetcher=async(url,options)=>{calls++;assert.equal(new URL(url).searchParams.get("since").slice(0,10),new Date(now+(calls===2?60000:0)).toISOString().slice(0,10));return {ok:true,json:async()=>({success:true,result:[{rows_read:3750000,rows_written:2}]})}};
  const first=await Promise.all([readD1Traffic(env,now,fetcher),readD1Traffic(env,now,fetcher)]);
  assert.equal(calls,1);assert.equal(first[0].rows_read,3750000);assert.equal(d1BackgroundPolicy(first[0]).allow,false);
  await readD1Traffic(env,now+60000,fetcher);assert.equal(calls,2);
  assert.equal(d1BackgroundPolicy({available:true,rows_read:1,rows_written:75000}).allow,false);
  assert.equal(d1BackgroundPolicy({available:true,rows_read:1,rows_written:1}).allow,true);
  assert.equal(d1BackgroundPolicy({available:false}).mode,"unknown");
+ assert.equal(d1BackgroundPolicy({available:false},true).allow,false);
  assert.equal(d1BackgroundPolicy({available:true,rows_read:null,rows_written:1}).mode,"unknown");
 });
 test("absent or rejected D1 analytics is not interpreted as zero usage",async()=>{
  const env={CLOUDFLARE_ANALYTICS_TOKEN:"test",CLOUDFLARE_ACCOUNT_ID:"missing-test"};
- const r=await readD1Traffic(env,Date.UTC(2026,11,1),async()=>({ok:true,json:async()=>({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[]}]}}})}));
+ const r=await readD1Traffic(env,Date.UTC(2026,11,1),async()=>({ok:true,json:async()=>({success:false,result:[]})}));
  assert.equal(r.available,false);assert.equal(r.rows_read,undefined);
 });

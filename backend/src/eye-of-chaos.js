@@ -1,3 +1,4 @@
+import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
 import {knowledgeStatus,reviewKnowledge,exportKnowledge,reviewToolCandidate,runKnowledgeResearch} from "./chaos-knowledge-fleet.mjs";
 import {canAccessEyeOfChaos,canAccessEyeOfHorus} from "./staff-capabilities.js";
 import {readIdentityQA,IDENTITY_QA_WORKERS} from "./identity-qa.js";
@@ -149,6 +150,7 @@ async function executeResearch(env,mission,actorId){
  }
 }
 export async function runEyeChaosScheduledResearch(env){
+ if(!d1BackgroundPolicy(await readD1Traffic(env),Boolean(env.CLOUDFLARE_ACCOUNT_ID)).allow)return {executed:0,reason:'d1_budget_reserve'};
  if(!await schemaReady(env))return {executed:0,reason:"migration_pending"};
  if(await isExecutionPaused(env))return {executed:0,reason:"god_paused"};
  // Never publish. Due research only produces pending, source-linked review drafts.

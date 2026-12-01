@@ -1,7 +1,7 @@
 // Shared archive references, not replicated model weights or independently corroborated facts.
 const keyPattern=/^mc-(?:0[1-9]|[1-9][0-9]|100)$/;
-export const SHARED_LESSON_LIMIT=16;
-export const SHARED_LESSON_SQL="INSERT OR IGNORE INTO chaos_knowledge_lessons(learner_key,entity_id,teacher_key,received_at) SELECT ?,c.entity_id,c.agent_key,? FROM chaos_knowledge_candidates c WHERE c.review_status='approved' AND (c.agent_key LIKE 'mc-%' OR c.agent_key='manual-curation') AND c.agent_key<>? AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_lessons l WHERE l.learner_key=? AND l.entity_id=c.entity_id) AND EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ORDER BY CASE WHEN c.division=? THEN 0 ELSE 1 END,c.reviewed_at ASC,c.entity_id LIMIT ?";
+export const SHARED_LESSON_LIMIT=2;
+export const SHARED_LESSON_SQL="WITH recent AS MATERIALIZED (SELECT entity_id,agent_key,division,review_status,reviewed_at FROM chaos_knowledge_candidates WHERE review_status=\'approved\' ORDER BY retrieved_at DESC,entity_id DESC LIMIT 32) INSERT OR IGNORE INTO chaos_knowledge_lessons(learner_key,entity_id,teacher_key,received_at) SELECT ?,c.entity_id,c.agent_key,? FROM recent c WHERE c.review_status='approved' AND (c.agent_key LIKE 'mc-%' OR c.agent_key='manual-curation') AND c.agent_key<>? AND NOT EXISTS(SELECT 1 FROM chaos_knowledge_lessons l WHERE l.learner_key=? AND l.entity_id=c.entity_id) AND EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0) ORDER BY CASE WHEN c.division=? THEN 0 ELSE 1 END,c.reviewed_at DESC,c.entity_id LIMIT ?";
 export function sharedLessonStatement(env,a,now){
  if(!keyPattern.test(a?.key)||typeof a.division!=="string"||a.division.length>120)throw Error("Invalid knowledge learner");
  return env.DB.prepare(SHARED_LESSON_SQL).bind(a.key,now,a.key,a.key,a.division,SHARED_LESSON_LIMIT);

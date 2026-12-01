@@ -1,3 +1,4 @@
+import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
 // Original public project metadata inspector. No person or username discovery.
 export function parseRepository(input){
  const s=String(input??"").trim();
@@ -40,6 +41,7 @@ export async function inspectProjectDetails(input,{fetcher=runtimeFetch,signal}=
 export const ALIEN_PROJECTS=Object.freeze(["tree-sitter/tree-sitter","microsoft/pyright","huggingface/tokenizers","ggml-org/llama.cpp","EleutherAI/lm-evaluation-harness","bytecodealliance/wasmtime"]);
 export async function readAlienCatalog(env){const rows=(await env.DB.prepare("SELECT value,updated_at FROM site_settings WHERE key LIKE 'alien_software_report:%' ORDER BY updated_at DESC LIMIT 6").all()).results||[];return rows.flatMap(row=>{try{const x=JSON.parse(row.value);return ALIEN_PROJECTS.some(p=>p.toLowerCase()===String(x.project).toLowerCase())?[x]:[];}catch{return [];}});}
 export async function refreshAlienCatalog(env,time,{fetcher=runtimeFetch}={}){
+ if(!d1BackgroundPolicy(await readD1Traffic(env),Boolean(env.CLOUDFLARE_ACCOUNT_ID)).allow)return {status:'d1_budget_reserve',updated:0};
  const control=await env.DB.prepare("SELECT k.enabled,e.paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first();if(Number(control?.enabled)!==1||Number(control?.paused)!==0)return {status:"paused"};
  const setting=await env.DB.prepare("SELECT value FROM site_settings WHERE key='eye_tool_review:alien-eyes'").first();if(setting){try{if(JSON.parse(setting.value).decision==="scrapped")return {status:"disabled"};}catch{return {status:"invalid-control"};}}
  const hour=Math.floor(Number(time)/3600000);if(!Number.isSafeInteger(hour)||hour<0)throw Error("Invalid schedule");const project=ALIEN_PROJECTS[hour%ALIEN_PROJECTS.length],key="alien_software_report:"+project.toLowerCase();

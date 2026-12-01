@@ -43,13 +43,6 @@ export async function readWorkerTraffic(env, now = Date.now(), fetcher = fetch) 
  }
 }
 
-const D1_QUERY = `query KnightfallD1Usage($accountTag: string!, $day: Date!) {
- viewer { accounts(filter: {accountTag: $accountTag}) {
-  d1AnalyticsAdaptiveGroups(limit: 1, filter: {date_geq: $day, date_leq: $day}) {
-   sum { rowsRead rowsWritten }
-  }
- } }
-}`;
 let d1Cache=null,d1Pending=null;
 export async function readD1Traffic(env,now=Date.now(),fetcher=fetch){
  if(!env.CLOUDFLARE_ANALYTICS_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID)return {available:false,reason:"Cloudflare analytics credentials not configured."};
@@ -59,24 +52,26 @@ export async function readD1Traffic(env,now=Date.now(),fetcher=fetch){
  const promise=(async()=>{
   let value;
   try{
-   const r=await fetcher("https://api.cloudflare.com/client/v4/graphql",{method:"POST",headers:{Authorization:"Bearer "+env.CLOUDFLARE_ANALYTICS_TOKEN,"content-type":"application/json"},body:JSON.stringify({query:D1_QUERY,variables:{accountTag:env.CLOUDFLARE_ACCOUNT_ID,day}})});
+   const u=new URL("https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+"/d1/insights/databases");
+   u.search=new URLSearchParams({since:day+"T00:00:00.000Z",until:new Date(now).toISOString(),limit:"1000",order_by:"rows_read"}).toString();
+   const r=await fetcher(u.href,{headers:{Authorization:"Bearer "+env.CLOUDFLARE_ANALYTICS_TOKEN},signal:AbortSignal.timeout(8000)});
    if(!r.ok)throw Error("Analytics HTTP "+r.status);
-   const p=await r.json(),rows=p.data?.viewer?.accounts?.[0]?.d1AnalyticsAdaptiveGroups;
-   if(p.errors?.length||!Array.isArray(rows)||!rows.length)throw Error("D1 analytics unavailable");
-   const total=field=>rows.reduce((sum,row)=>{const v=row.sum?.[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0)throw Error("Missing analytics metric");return sum+v},0);
-   value={available:true,scope:"account-wide D1",day,observed_at:new Date(now).toISOString(),rows_read:total("rowsRead"),rows_written:total("rowsWritten")};
+   const p=await r.json(),rows=p.result;
+   if(p.success!==true||!Array.isArray(rows)||rows.length>=1000)throw Error("D1 analytics unavailable");
+   const total=field=>rows.reduce((sum,row)=>{const v=row[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0)throw Error("Missing analytics metric");return sum+v},0);
+   value={available:true,scope:"account-wide D1",day,observed_at:new Date(now).toISOString(),rows_read:total("rows_read"),rows_written:total("rows_written")};
   }catch{value={available:false,reason:"D1 analytics temporarily unavailable."}}
-  d1Cache={key,until:now+300000,value};return value;
+  d1Cache={key,until:now+60000,value};return value;
  })();
  d1Pending={key,promise};
  try{return await promise}finally{if(d1Pending?.promise===promise)d1Pending=null}
 }
 // Preserve at least 25% of the free-plan allowance for interactive requests.
 // Analytics are delayed estimates: this is a soft guard, not a hard quota guarantee.
-export function d1BackgroundPolicy(usage){
- if(!usage?.available)return {mode:"unknown",allow:true};
- if(![usage.rows_read,usage.rows_written].every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0))return {mode:"unknown",allow:true};
+export function d1BackgroundPolicy(usage,strict=false){
+ if(!usage?.available)return {mode:"unknown",allow:!strict};
+ if(![usage.rows_read,usage.rows_written].every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0))return {mode:"unknown",allow:!strict};
  const fraction=Math.max(usage.rows_read/5000000,usage.rows_written/100000);
- if(!Number.isFinite(fraction)||fraction<0)return {mode:"unknown",allow:true};
+ if(!Number.isFinite(fraction)||fraction<0)return {mode:"unknown",allow:!strict};
  return {mode:fraction>=.75?"reserve":fraction>=.5?"caution":"normal",allow:fraction<.75,fraction};
 }
