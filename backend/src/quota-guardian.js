@@ -1,4 +1,4 @@
-import { readWorkerTraffic } from "./quota-telemetry.js";
+import { readWorkerTraffic, readD1Traffic, d1BackgroundPolicy } from "./quota-telemetry.js";
 // Read-only resource guardian. Never exposes provider credentials or claims live usage
 // without a Cloudflare analytics integration.
 export const FREE_TIER_BUDGETS = Object.freeze({
@@ -23,8 +23,8 @@ export async function handleQuotaGuardian(request, env, url, { requireUser, json
   const user = await requireUser(request, env);
   // GOD alone. ISIS/admin/staff cannot inspect the private infrastructure panel.
   if (!user || user.role !== "god") return json({ error: "Forbidden." }, 403, origin);
-  const rows = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN reset_at <= ? THEN 1 ELSE 0 END) AS expired FROM request_rate_limits").bind(Date.now()).first();
-  const workerTraffic = await readWorkerTraffic(env);
+  const rows = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN reset_at <= ? THEN 1 ELSE 0 END) AS expired FROM request_rate_limits").bind(Date.now()).first().catch(()=>null);
+  const [workerTraffic,d1Traffic] = await Promise.all([readWorkerTraffic(env),readD1Traffic(env)]);
   const workerRequestBudget = workerTraffic.available
     ? {
         used: workerTraffic.requests,
@@ -38,12 +38,14 @@ export async function handleQuotaGuardian(request, env, url, { requireUser, json
     worker_traffic: workerTraffic,
     worker_request_budget: workerRequestBudget,
     collected_at: new Date().toISOString(),
-    provider_usage_available: false,
-    provider_usage_note: "Daily Cloudflare account usage is not connected. Limits are reference values, not consumption measurements.",
+    d1_traffic: d1Traffic,
+    d1_background_policy: d1BackgroundPolicy(d1Traffic),
+    provider_usage_available: d1Traffic.available,
+    provider_usage_note: d1Traffic.available ? "Account-wide D1 analytics may be delayed; the background guard is a soft reserve." : "Daily Cloudflare account usage is not connected. Limits are reference values, not consumption measurements.",
     free_tier_reference: FREE_TIER_BUDGETS,
     local_diagnostics: {
-      rate_limit_counter_rows: Number(rows?.total || 0),
-      expired_rate_limit_counter_rows: Number(rows?.expired || 0),
+      rate_limit_counter_rows: rows?Number(rows.total||0):null,
+      expired_rate_limit_counter_rows: rows?Number(rows.expired||0):null,
       rate_limit_storage: "D1",
       rate_limit_cleanup_batch_size: 500
     },
