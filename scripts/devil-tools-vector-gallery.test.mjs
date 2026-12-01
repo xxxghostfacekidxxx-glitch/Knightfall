@@ -47,6 +47,20 @@ test('Every registered mascot has valid artwork and its supported local animatio
    }
    continue;
   }
+  if(item.svg.includes('/premium/')){
+   assert.deepEqual(Object.keys(item.variants),['idle']);
+   assert.equal(item.svg,item.variants.idle);
+   assert.equal(item.portrait,item.svg.replace('-256.webp','-512.webp'));
+   for(const size of [128,256,512,1024]){
+    const path=item.svg.replace('-256.webp','-'+size+'.webp');
+    assert.match(path,/^\/assets\/devil-tools\/neon-nuisances\/premium\/[a-z0-9-]+\/idle-(128|256|512|1024)\.webp$/);
+    const bytes=readFileSync(resolve(root,'public'+path));
+    assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.equal(bytes.toString('ascii',12,16),'VP8X');assert.ok(bytes[20]&16);
+    assert.equal(bytes.readUIntLE(24,3)+1,size);assert.equal(bytes.readUIntLE(27,3)+1,size);
+   }
+   continue;
+  }
   // Explicit still-only gallery additions are not animated adoption pets.
   const stillOnly=new Set(['havoc','rascal','foxfire','rosie-gills','mayhem','riot']);
   assert.deepEqual(Object.keys(item.variants||{}).sort(),stillOnly.has(item.id)?[]:idleOnly.has(item.id)?['idle']:['blink','bounce','idle','mischief'],item.id);
@@ -62,7 +76,7 @@ test('Madhouse Memory cached sprites match their canonical mascot originals',()=
  for(const item of mascots.characters){
   const duplicate='public/arcade/hosted/crypt-pairs/sprites/'+item.id+'.svg';
   if(existsSync(resolve(root,duplicate))){
-   assert.equal(read(duplicate),read('public'+item.svg),'stale copy: '+item.id);
+   assert.equal(read(duplicate),read('public'+(item.legacyArt?.svg||item.svg)),'stale copy: '+item.id);
   }
  }
 });

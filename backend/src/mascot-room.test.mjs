@@ -75,7 +75,8 @@ test('room scene preserves the pet and account-owned cosmetic overlay layering',
  assert.match(html,/id="room-outfit"/);
  assert.match(js,/renderOutfit\(\)/);
  assert.match(js,/selected\?\.equipment/);
- assert.match(js,/accessories/);
+ assert.match(js,/KnightfallSpriteRenderer\?\.assetPath/);
+ assert.match(js,/KnightfallQT2D\?\.applyGear/);
  assert.match(css,/room-outfit/);
  assert.match(css,/\[hidden\]\{display:none!important\}/);
 });

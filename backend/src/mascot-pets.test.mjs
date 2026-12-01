@@ -22,7 +22,11 @@ test('all mascot IDs are unique, safe, first-party and match the real art catalo
  assert.ok(MASCOT_SPECIES.some(x=>x.id==='boogie'));
  assert.equal(MASCOT_SPECIES.length,34);
  assert.deepEqual(new Set(MASCOT_SPECIES.map(x=>x.id)),new Set(manifest.characters.filter(x=>x.availability!=='art-preview-only').map(x=>x.id)));
- for(const pet of MASCOT_SPECIES.filter(p=>p.id!=='pumpkin-bandit'))assert.match(pet.svg,/^\/assets\/devil-tools\/neon-nuisances\/[a-z0-9-]+\.svg$/);
+ for(const pet of MASCOT_SPECIES){
+  const entry=manifest.characters.find(x=>x.id===pet.id);
+  if(pet.svg.endsWith('.webp'))assert.equal(pet.svg,entry.svg);
+  assert.match(pet.svg,/^\/assets\/devil-tools\/neon-nuisances\/(?:[a-z0-9-]+\.svg|(?:hollow-harvest|premium\/[a-z0-9-]+)\/[a-z0-9-]+-(128|256|512|1024)\.webp)$/);
+ }
 });
 
 

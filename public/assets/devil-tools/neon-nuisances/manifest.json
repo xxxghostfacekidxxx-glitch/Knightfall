@@ -538,20 +538,31 @@
     {
       "id": "trouble",
       "name": "Trouble",
-      "type": "infernal-imp",
-      "primary": "#ef4b3d",
-      "accent": "#ffcc68",
-      "description": "Trouble · chibi Egyptian-infernal imp with engraved horns, an X tattoo on his forehead, gold jewelry, scorched wings and a wicked grin.",
+      "type": "masked raccoon",
+      "primary": "#807e86",
+      "accent": "#e5b36a",
+      "description": "Trouble · expressive chibi masked raccoon with a black forehead X, striped tail, nimble paws and a mischievous grin.",
       "personality": "Loud, mischievous and fiercely loyal. His optional four-step speech intensity ranges from kid-friendly to profane.",
-      "svg": "/assets/devil-tools/neon-nuisances/trouble.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/premium/trouble/idle-256.webp",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/trouble-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/trouble-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/trouble-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/trouble-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/premium/trouble/idle-256.webp"
       },
-      "styleVersion": 16,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/trouble.svg"
+      "styleVersion": 17,
+      "portrait": "/assets/devil-tools/neon-nuisances/premium/trouble/idle-512.webp",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/trouble.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/trouble.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/trouble-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/trouble-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/trouble-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/trouble-mischief.svg"
+        },
+        "type": "infernal-imp",
+        "description": "Trouble · chibi Egyptian-infernal imp with engraved horns, an X tattoo on his forehead, gold jewelry, scorched wings and a wicked grin."
+      },
+      "artDirection": "QT premium chibi",
+      "assetSource": "generated original character art, 2026-12-01"
     },
     {
       "id": "skunk-riot",
