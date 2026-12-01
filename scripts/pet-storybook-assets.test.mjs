@@ -73,8 +73,12 @@ test('QT storybook reactions preserve all seven masters and never downgrade evol
   for(const pose of ['blink','bounce','mischief']){
    const path=prefix+id+'-'+pose+'.svg';const xml=read('public'+path);
    assert.equal(r.resolvePose(idle+'?v=1',pose),path+'?v=1');
-   assert.equal(cat.characters.find(c=>c.id===id).poses[pose],path);
-   assert.equal(manifest.characters.find(c=>c.id===id).variants[pose],path);
+   const active=manifest.characters.find(c=>c.id===id),lab=cat.characters.find(c=>c.id===id);
+   if(id==='crush'){
+    assert.equal(active.legacyArt.variants[pose],path);
+    assert.equal(lab.poses[pose],active.variants[pose]);
+    assert.equal(r.resolvePose(active.variants.idle,pose),active.variants[pose]);
+   }else{assert.equal(lab.poses[pose],path);assert.equal(active.variants[pose],path);}
    assert.match(xml,/viewBox="0 0 512 512"/);assert.match(xml,/<g class="creature"/);
    assert.match(xml,/prefers-reduced-motion: no-preference/);assert.match(xml,/@keyframes/);
    assert.ok(xml.includes(master.match(/<desc[^>]*>[^<]+<\/desc>/)[0]));
@@ -83,4 +87,20 @@ test('QT storybook reactions preserve all seven masters and never downgrade evol
   const evolved=prefix+'evolutions/'+id+'.svg';assert.equal(r.resolvePose(evolved,'bounce'),evolved);
  }
  for(const id of ['trouble','skunk-riot']){const obsolete=prefix+id+'-idle.svg';assert.equal(r.resolvePose(obsolete,'bounce'),obsolete)}
+});
+
+
+test('QT Butters and Crush transparent masters are complete and registered without losing rollback art',()=>{
+ const manifest=JSON.parse(read(base+'manifest.json'));const context={window:{}};
+ vm.runInNewContext(read('public/mascot-renderer.js'),context);vm.runInNewContext(read('public/mascot-qt-catalog.js'),context);
+ for(const id of ['butters','crush']){
+  const pet=manifest.characters.find(c=>c.id===id),lab=context.window.KnightfallQTArtCatalog.characters.find(c=>c.id===id),r=context.window.KnightfallSpriteRenderer;
+  assert.equal(pet.svg,pet.variants.idle);assert.equal(pet.portrait,pet.svg);assert.equal(lab.forms[0].art,pet.svg);
+  assert.equal(context.window.KnightfallPetRenderer.artKind(pet.svg),'qt-vector');assert.equal(pet.legacyArt.svg,'/assets/devil-tools/neon-nuisances/'+id+'.svg');
+  const bodies=[];for(const pose of ['idle','blink','bounce','mischief']){
+   const src=pet.variants[pose],xml=read('public'+src);assert.equal(lab.poses[pose],src);assert.equal(r.resolvePose(pet.svg,pose),src);
+   assert.match(xml,/viewBox="0 0 512 512"/);assert.doesNotMatch(xml,/<script\b|<foreignObject\b|<image\b|<rect width="512"/i);bodies.push(xml.slice(xml.indexOf('</defs>')));
+  }
+  assert.equal(new Set(bodies).size,4);assert.ok(read('public'+pet.legacyArt.svg).length>0);
+ }
 });
