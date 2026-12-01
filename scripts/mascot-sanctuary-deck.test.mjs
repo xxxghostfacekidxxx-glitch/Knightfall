@@ -73,7 +73,7 @@ test('Creature Bestiary preserves ownership, filters and all affinities from tru
  assert.match(pets,/function renderBestiary\(\)/);
  assert.match(pets,/new Map\(pets\.map\(p=>\[p\.species,p\]\)\)/);
  assert.match(pets,/pet\.growth/);
- assert.match(server,/growth:growthFor\(/);
+ assert.match(server,/const growth=growthFor\(/);
  assert.match(server,/affinity:affinityFor\(id\)\.id/);
  assert.match(lineage,/neon:\{id:'neon'/);
  assert.match(engine,/window\.KnightfallPetRenderer/);
