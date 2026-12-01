@@ -89,3 +89,9 @@ test('Volt Imp, Crypt Koi, Casket Pup, Void Sprout and Gutterkit have distinct Q
  const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
  for(const id of ["volt-imp","crypt-koi","casket-pup","void-sprout","gutterkit"]){const c=manifest.characters.find(x=>x.id===id);const bodies=new Set();for(const path of Object.values(c.variants)){const svg=readFileSync(new URL(path.slice(1),root),'utf8');assert.match(svg,/viewBox="0 0 512 512"/);bodies.add(svg.slice(svg.indexOf('</defs>')))}assert.equal(bodies.size,4);const before=requests(),a=r.actor(c.svg),calls=[];a.setPose('bounce',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}
 });
+
+
+test('the five formerly idle-only adoption pets now have four original QT2D poses and atlases',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
+ for(const id of ["sootsnoot","rumblefluff","glittergob","craggle","prismare"]){const c=manifest.characters.find(x=>x.id===id);assert.equal(Object.keys(c.variants).length,4);assert.equal(Object.keys(c.legacyArt.variants).length,1);const bodies=new Set();for(const path of Object.values(c.variants)){const svg=readFileSync(new URL(path.slice(1),root),'utf8');assert.match(svg,/viewBox="0 0 512 512"/);bodies.add(svg.slice(svg.indexOf('</defs>')))}assert.equal(bodies.size,4);const before=requests(),a=r.actor(c.svg),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}
+});

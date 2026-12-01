@@ -47,3 +47,7 @@ Hexgourd, Gravebyte, Statichex, Rattlepop and Thornriot: 20 authored transparent
 
 ## December 1 — QT2D elemental and feral character batch
 Volt Imp, Crypt Koi, Casket Pup, Void Sprout and Gutterkit: 20 original transparent 512-viewBox vector poses, five actual atlas sheets and frame metadata registered with QT2D.actor. API, manifest, renderer, Character Lab and Creator gallery updated. No ownership or database changes. Interim vector art; final device visual acceptance and CI pending. #159/#85 remain open.
+
+
+## December 1 — QT2D five formerly idle-only pets
+Sootsnoot, Rumblefluff, Glittergob, Craggle and Prismare now have original 512-viewBox transparent chibi vector art and four distinct poses each, plus actual QT2D atlases. Updated API, manifest, compositor, gallery and Character Lab. Original one-pose art archived. No ownership or database changes. Interim art; CI and device QA pending. #159/#85 remain open.

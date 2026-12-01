@@ -33,7 +33,7 @@ test('Every registered mascot has valid artwork and its supported local animatio
  assert.ok(mascots.characters.length>=31,'expanded mascot roster must not lose characters');
  assert.equal(new Set(mascots.characters.map(x=>x.id)).size,mascots.characters.length);
  // These five additions currently ship one idle pose; all other characters retain four.
- const idleOnly=new Set(['sootsnoot','rumblefluff','glittergob','craggle','prismare']);
+ const idleOnly=new Set(); // All SVG adoption species now declare four poses.
  for(const item of mascots.characters){
   if(item.id==='pumpkin-bandit'){
    assert.equal(item.evolutionForms.length,4);

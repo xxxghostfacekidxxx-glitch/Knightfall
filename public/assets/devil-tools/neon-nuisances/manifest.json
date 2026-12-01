@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 21,
+  "version": 22,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -660,13 +660,25 @@
       "type": "ember badger",
       "primary": "#202634",
       "accent": "#ff9a42",
-      "svg": "/assets/devil-tools/neon-nuisances/sootsnoot.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-sootsnoot-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/sootsnoot-idle.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-sootsnoot-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-sootsnoot-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-sootsnoot-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-sootsnoot-mischief.svg"
       },
       "description": "A soot-soft badger with ember cheeks, aqua ash-stripes and a fearless little nose.",
-      "styleVersion": 13,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/sootsnoot.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-sootsnoot-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/sootsnoot.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/sootsnoot.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/sootsnoot-idle.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "rumblefluff",
@@ -674,13 +686,25 @@
       "type": "storm lamb",
       "primary": "#b58bff",
       "accent": "#79ffe7",
-      "svg": "/assets/devil-tools/neon-nuisances/rumblefluff.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-rumblefluff-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/rumblefluff-idle.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-rumblefluff-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-rumblefluff-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-rumblefluff-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-rumblefluff-mischief.svg"
       },
       "description": "A storm-cloud lamb with curled lightning horns, soft wool and bright rain-speck eyes.",
-      "styleVersion": 13,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/rumblefluff.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-rumblefluff-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/rumblefluff.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/rumblefluff.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/rumblefluff-idle.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "glittergob",
@@ -688,13 +712,25 @@
       "type": "crystal goblin",
       "primary": "#baff38",
       "accent": "#ff55d8",
-      "svg": "/assets/devil-tools/neon-nuisances/glittergob.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-glittergob-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/glittergob-idle.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-glittergob-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-glittergob-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-glittergob-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-glittergob-mischief.svg"
       },
       "description": "A playful crystal goblin with a jagged gem crown, oversized ears and a pocket full of shine.",
-      "styleVersion": 13,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/glittergob.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-glittergob-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/glittergob.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/glittergob.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/glittergob-idle.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "craggle",
@@ -702,13 +738,25 @@
       "type": "moonstone gargoyle",
       "primary": "#8798b7",
       "accent": "#79ffe7",
-      "svg": "/assets/devil-tools/neon-nuisances/craggle.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-craggle-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/craggle-idle.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-craggle-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-craggle-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-craggle-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-craggle-mischief.svg"
       },
       "description": "A moonstone rooftop guardian with chunky wings, pink runes and a brave little grin.",
-      "styleVersion": 13,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/craggle.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-craggle-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/craggle.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/craggle.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/craggle-idle.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "prismare",
@@ -716,13 +764,25 @@
       "type": "prism jelly",
       "primary": "#79ffe7",
       "accent": "#ff55d8",
-      "svg": "/assets/devil-tools/neon-nuisances/prismare.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-prismare-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/prismare-idle.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-prismare-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-prismare-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-prismare-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-prismare-mischief.svg"
       },
       "description": "A floating jelly spirit with a translucent rainbow bell and long glowing ribbons.",
-      "styleVersion": 13,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/prismare.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-prismare-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/prismare.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/prismare.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/prismare-idle.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "butters",
