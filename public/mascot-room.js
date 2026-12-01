@@ -8,7 +8,7 @@ const stage=q('room-stage'),avatar=q('room-avatar'),background=q('room-backgroun
 if(!stage||!avatar||!picker||!theme||!decor||!pose||!save)return;
 let pets=[],themes=[],decorations=[],selected=null,point={x:50,y:65},dirty=false,busy=false,drag=null,visitor=false,currentReaction=null,reactionTimer=0;
 const say=text=>{status.textContent=String(text)};
-const safeAsset=url=>/^\/assets\/devil-tools\/neon-nuisances\/(?:habitats\/|accessories\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(url||'')?url:'';
+const safeAsset=url=>window.KnightfallPetRenderer?.premiumPath(url)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:habitats\/|accessories\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(url||'')?url:'');
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 async function request(path,options={}){
  const response=await fetch(API+path,{credentials:'include',cache:'no-store',...options,
@@ -19,7 +19,8 @@ async function request(path,options={}){
 }
 function img(node,source){
  const valid=safeAsset(source);
- if(valid){node.src=valid+(valid.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1');node.hidden=false;}
+ node.removeAttribute('srcset');node.removeAttribute('sizes');
+ if(valid){node.src=valid+(valid.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1');node.hidden=false;if(node===photo)window.KnightfallPetRenderer?.prepareImage(node,'(max-width: 620px) 160px, 280px');}
  else{node.removeAttribute('src');node.hidden=true}
 }
 function renderVisitorFurniture(){
@@ -58,6 +59,7 @@ function draw(){
  if(selected){
   avatar.dataset.affinity=selected.affinity||'feral';avatar.dataset.form=String(selected.growth?.stage||1);
   const base=selected.idle||selected.image;
+  avatar.dataset.artKind=window.KnightfallPetRenderer?.premiumPath(base)?'raster':'vector';
   img(photo,clock.poseAsset(base,visiblePose));
  }
  const chosenTheme=themes.find(x=>x.id===theme.value),chosenDecor=decorations.find(x=>x.id===decor.value);
