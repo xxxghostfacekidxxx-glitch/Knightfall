@@ -99,6 +99,7 @@ function decorate(visual,item){
  const premium=prepareImage(img,visual.classList.contains('mascot-profile-art')?'(max-width: 620px) 116px, 144px':undefined);
  if(visual.dataset.renderer==='4')return visual;
  visual.dataset.renderer='4';visual.dataset.artKind=premium?'raster':'vector';
+ if(premium&&Number.isFinite(item?.growth?.scale))visual.style?.setProperty('--pet-art-scale',String(Math.max(.75,Math.min(1.08,item.growth.scale))));
  visual.classList.add('pet-render-v2','pet-render-v3','pet-render-v4');
  visual.dataset.affinity=type;visual.dataset.form=String(stage);
  const parent=visual.closest('.pet-card');

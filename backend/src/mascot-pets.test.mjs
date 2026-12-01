@@ -20,9 +20,9 @@ test('all mascot IDs are unique, safe, first-party and match the real art catalo
  assert.ok(MASCOT_SPECIES.some(x=>x.id==='crush'));
  assert.ok(MASCOT_SPECIES.some(x=>x.id==='skunk-riot'));
  assert.ok(MASCOT_SPECIES.some(x=>x.id==='boogie'));
- assert.equal(MASCOT_SPECIES.length,33);
+ assert.equal(MASCOT_SPECIES.length,34);
  assert.deepEqual(new Set(MASCOT_SPECIES.map(x=>x.id)),new Set(manifest.characters.filter(x=>x.availability!=='art-preview-only').map(x=>x.id)));
- for(const pet of MASCOT_SPECIES)assert.match(pet.svg,/^\/assets\/devil-tools\/neon-nuisances\/[a-z0-9-]+\.svg$/);
+ for(const pet of MASCOT_SPECIES.filter(p=>p.id!=='pumpkin-bandit'))assert.match(pet.svg,/^\/assets\/devil-tools\/neon-nuisances\/[a-z0-9-]+\.svg$/);
 });
 
 
@@ -195,4 +195,14 @@ test('care by need selects the lowest ready meter, skips healthy pets, and count
  assert.equal(progress[0].values[3],'feed');
  assert.equal(serializePet(hungry).recommended_care,'feed');
  assert.equal(serializePet(hungry,Date.now(),true).recommended_care,undefined);
+});
+
+test('Hollow Harvest is gift-only and uses persistent essence to select each form',async()=>{
+ const species=MASCOT_SPECIES.find(p=>p.id==='pumpkin-bandit');assert.equal(species.exclusive,true);
+ const db=stub(()=>{throw Error('Exclusive adoption must not access DB')});
+ assert.equal((await invoke('/api/mascot-pets/adopt','POST',{species:species.id},db)).status,403);
+ for(const [e,stage,slug] of [[0,1,'pumpkin-bandit'],[25,2,'gourdmaw'],[100,3,'hollowmaw-goblin'],[300,4,'goblin-king']]){
+  const pet=serializePet({...sample,species:species.id,pumpkin_essence:e},now);
+  assert.equal(pet.growth.stage,stage);assert.ok(pet.image.endsWith('/'+slug+'-256.webp'));
+ }
 });

@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PET_AFFINITIES,SPECIES_AFFINITY,affinityFor,stagesFor,growthFor,GROWTH_FORM_NAMES} from '../backend/src/mascot-lineages.js';
 import {PET_MARKET} from '../backend/src/mascot-collectibles.js';
-test('every sanctuary species has exactly one affinity and three named forms',()=>{
+test('every sanctuary species has exactly one affinity and the correct named forms',()=>{
  const ids=Object.keys(PET_MARKET);
  assert.ok(ids.length>=33&&ids.includes('boogie'));
  assert.deepEqual(Object.keys(GROWTH_FORM_NAMES).sort(),[...ids].sort());
  assert.deepEqual(Object.keys(SPECIES_AFFINITY).sort(),ids.sort());
  for(const id of ids){
   assert.ok(PET_AFFINITIES[affinityFor(id).id]);
+  if(id==='pumpkin-bandit'){assert.equal(GROWTH_FORM_NAMES[id].length,3);assert.equal(stagesFor(id,id).length,4);continue;}
   assert.equal(GROWTH_FORM_NAMES[id].length,2);
   const chain=stagesFor(id,id);
   assert.equal(chain.length,3);assert.equal(new Set(chain.map(f=>f.name)).size,3);
@@ -53,7 +54,7 @@ test('storybook pet compositor retains server-owned lineage and separate type pa
  for(const html of [page,room,profile])assert.match(html,/mascot-cartoon\.css\?v=2026111[45]-[a-z0-9-]+/);
  assert.match(renderer,/pet-render-v2','pet-render-v3/);
  assert.match(renderer,/pet-comic-affinity-mark/);
- assert.match(renderer,/storybook-comic-v3/);
+ assert.match(renderer,/cinematic-companion-v4/);
  assert.match(css,/data-affinity="neon"/);
  assert.match(css,/prefers-reduced-motion/);
  assert.doesNotMatch(renderer,/localStorage|fetch\(/);

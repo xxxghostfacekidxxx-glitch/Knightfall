@@ -112,6 +112,7 @@ export async function handleMascotAdventures(request,env,url,user,{json,rateLimi
  if(path==='/api/mascot-pets/eggs/craft'&&request.method==='POST'){
   const species=speciesCatalog.find(x=>x.id===body.species);
   if(!species)return respond({error:'Choose a known mascot species.'},400);
+  if(species.exclusive)return respond({error:'This special companion is awarded directly.'},403);
   const nickname=cleanName(body.nickname,species.name);
   if(!nickname)return respond({error:'Egg nickname must be 1–28 valid characters.'},400);
   const ready=new Date(Date.now()+35*60000).toISOString();

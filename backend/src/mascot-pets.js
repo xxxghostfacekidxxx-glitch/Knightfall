@@ -7,11 +7,13 @@ import {PET_MARKET,PET_ACCESSORIES,MAX_PET_SPECIES,FREE_STARTER_SPECIES,petMarke
 import {handleMascotAdventures,careQuestProgress,HABITAT_THEMES,HABITAT_DECORATIONS} from './mascot-adventures.js';
 import {handleMascotPassport,publicPassportBadges} from './mascot-passport.js';
 import {handleMascotRoom} from './mascot-room-api.js';
+import {HARVEST_ID,HARVEST_LORE,harvestArt,harvestGrowth} from './mascot-hollow-harvest.js';
 import {PET_AFFINITIES,affinityFor,stagesFor,growthFor} from './mascot-lineages.js';
 import {handleMascotFurniture,FURNITURE} from './mascot-furniture.js';
 import {petLevel} from './mascot-progression.js';
 import {handleMascotArena} from './mascot-arena.js';
 export const SPECIES_PERSONALITIES=Object.freeze({
+ 'pumpkin-bandit':['Mischievous','Pumpkin pie and midnight heists',HARVEST_LORE],
  boogie:['Defiant','Midnight music, pink lightning and impossible schemes','A neon-goth mouse-fox with a razor-sharp grin and a heart hidden beneath the noise.'],
  moxie:['Curious','Moonlight and abandoned lanterns','A velvet-winged scout who finds the beauty in forgotten places.'],
  bloop:['Mischievous','Shimmering puddles','A gilled little troublemaker who treats every pool as a portal.'],
@@ -58,6 +60,7 @@ const evolvedAsset=id=>'/assets/devil-tools/neon-nuisances/evolutions/'+id+'.svg
 // Six tiny, species-specific responses make the same care action feel different
 // across the collection. These are flavor only; rewards remain server-defined below.
 const SPECIES_REACTIONS=Object.freeze({
+ 'pumpkin-bandit':['devours a pumpkin pie and grows a little stronger','practices sneaking with its sack of pumpkin loot','curls up, dreaming of another pumpkin feast','whispers that no pumpkin is safe','offers a tiny pumpkin seed as a token of affection','polishes its mask and untangles its living vines'],
  boogie:['accepts the midnight snack with a wicked little grin and shares the last bite with Specter','dashes through a neon-lit maze while all three fox tails trail pink sparks','curls into her oversized black hoodie while Specter keeps watch','sketches a daring new creature in her notebook and insists it needs more fangs','leans in for a quick fierce hug before pretending it never happened','straightens her eyeliner, polishes her ear charms and fluffs all three fox tails'],
  moxie:['sniffs the snack like a clue from a moonlit lantern','loops a velvet wing around the room on a scout’s patrol','folds into a soft wing-cocoon for a moonbeam nap','shares a careful little thought about forgotten places','tucks close beneath a wing, safe as a lantern glow','smooths every wing edge with mothlike precision'],
  bloop:['scoops up the treat as if it fell through a puddle portal','splash-skips after you, leaving tiny ripples everywhere','settles into a wobbling puddle and lets the ripples fade','gurgles a story from the other side of the puddle','melts happily into a cool, squishy cuddle','polishes each frill until it gleams like rainwater'],
@@ -111,15 +114,16 @@ const SPECIES = [
  ['crush','Crush','surfer sea turtle'],
  ['skunk-riot','Skunk Riot','punk skunk'],
  ['boogie','Boogie','goth mouse-fox'],
+ ['pumpkin-bandit','Pumpkin Bandit','haunted harvest goblin'],
 ].map(([id,name,type])=>({id,name,type,
   temperament:SPECIES_PERSONALITIES[id][0],favorite:SPECIES_PERSONALITIES[id][1],lore:SPECIES_PERSONALITIES[id][2],
  cost_cinders:PET_MARKET[id][0],unlock_level:PET_MARKET[id][1],
-  rarity:id==='boogie'?'Legendary':STAR_IDS.has(id)?'Starborn':'Misfit',rarity_label:id==='boogie'?'✦ Legendary':STAR_IDS.has(id)?'✦ Starborn':'Misfit',
-  first_rescue_free:FREE_STARTER_SPECIES.includes(id),exclusive:id==='boogie',featured:STAR_IDS.has(id),evolution:STAR_FORMS[id]||null,
+  rarity:id===HARVEST_ID?'Epic':id==='boogie'?'Legendary':STAR_IDS.has(id)?'Starborn':'Misfit',rarity_label:id===HARVEST_ID?'✦ Epic':id==='boogie'?'✦ Legendary':STAR_IDS.has(id)?'✦ Starborn':'Misfit',
+  first_rescue_free:FREE_STARTER_SPECIES.includes(id),exclusive:id==='boogie'||id===HARVEST_ID,featured:STAR_IDS.has(id),evolution:STAR_FORMS[id]||null,
   affinity:affinityFor(id).id,affinity_label:affinityFor(id).name,growth_stages:stagesFor(id,name,STAR_FORMS[id]),
- svg:'/assets/devil-tools/neon-nuisances/'+id+'.svg',
- portrait:'/assets/devil-tools/neon-nuisances/portraits/'+id+'.svg',
- idle:'/assets/devil-tools/neon-nuisances/'+id+'-idle.svg'}));
+ svg:id===HARVEST_ID?harvestArt(1,256):'/assets/devil-tools/neon-nuisances/'+id+'.svg',
+ portrait:id===HARVEST_ID?harvestArt(1,512):'/assets/devil-tools/neon-nuisances/portraits/'+id+'.svg',
+ idle:id===HARVEST_ID?harvestArt(1,256):'/assets/devil-tools/neon-nuisances/'+id+'-idle.svg'}));
 export const MASCOT_SPECIES = Object.freeze(SPECIES);
 const BY_ID=new Map(SPECIES.map(species=>[species.id,species]));
 const LIMIT=MAX_PET_SPECIES;
@@ -133,7 +137,9 @@ const INTERACTIONS=Object.freeze({
  cuddle:{column:'cuddled_at',seconds:45*60,bond:12},
  groom:{column:'groomed_at',seconds:3*60*60,bond:15}
 });
-const ownSelect='SELECT id,user_id,species,nickname,adopted_at,fed_at,played_at,rested_at,experience,featured,bond_experience,talked_at,cuddled_at,groomed_at FROM mascot_pets';
+// Feed cooldown and essence are updated in the same SQL statement; a rejected feed grants nothing.
+const harvestFeedSQL=kind=>kind==='feed'?",pumpkin_essence=CASE WHEN species='pumpkin-bandit' THEN MIN(pumpkin_essence+5,500000) ELSE pumpkin_essence END":'';
+const ownSelect='SELECT id,user_id,species,nickname,adopted_at,fed_at,played_at,rested_at,experience,featured,bond_experience,talked_at,cuddled_at,groomed_at,pumpkin_essence FROM mascot_pets';
 async function petsFor(env,userId,publicView=false){
  const rows=await env.DB.prepare(ownSelect+' WHERE user_id=? ORDER BY featured DESC,adopted_at DESC,id DESC LIMIT ?').bind(userId,LIMIT).all();
  const [gear,rooms,layouts,furniture]=await Promise.all([
@@ -245,7 +251,7 @@ async function careByNeed(env,ownerId,now){
   if(!kind)continue;
   const rule=CARE[kind],cutoff=new Date(now-rule.seconds*1000).toISOString();
   updates.push({id:pet.id,kind,statement:env.DB.prepare(
-   'UPDATE mascot_pets SET '+rule.column+'=?,experience=MIN(experience+?,500000),bond_experience=MIN(bond_experience+?,500000) WHERE id=? AND user_id=? AND ('+rule.column+' IS NULL OR '+rule.column+'<=?) RETURNING id'
+   'UPDATE mascot_pets SET '+rule.column+'=?,experience=MIN(experience+?,500000),bond_experience=MIN(bond_experience+?,500000)'+harvestFeedSQL(kind)+' WHERE id=? AND user_id=? AND ('+rule.column+' IS NULL OR '+rule.column+'<=?) RETURNING id'
   ).bind(stamp,rule.xp,rule.bond,pet.id,ownerId,cutoff)});
  }
  if(!updates.length)return [];
@@ -257,13 +263,14 @@ export function serializePet(pet,now=Date.now(),publicView=false){
  const species=BY_ID.get(pet.species);
  const experience=Number(pet.experience)||0;
  const bondExperience=Number(pet.bond_experience)||0,evolution=STAR_FORMS[pet.species]||null;
+ const harvest=pet.species===HARVEST_ID?harvestGrowth(Math.max(0,Math.min(500000,Math.floor(Number(pet.pumpkin_essence)||0)))):null;
  const evolved=!!evolution&&petLevel(experience)>=evolution.level&&bondExperience>=evolution.bond;
  const base={id:Number(pet.id),species:pet.species,species_name:species?.name||pet.species,
-  nickname:pet.nickname,image:evolved?evolvedAsset(pet.species):(species?.svg||''),portrait:evolved?evolvedAsset(pet.species):(species?.portrait||''),idle:evolved?evolvedAsset(pet.species):(species?.idle||''),
+  nickname:pet.nickname,image:harvest?harvest.image:evolved?evolvedAsset(pet.species):(species?.svg||''),portrait:harvest?harvest.portrait:evolved?evolvedAsset(pet.species):(species?.portrait||''),idle:harvest?harvest.idle:evolved?evolvedAsset(pet.species):(species?.idle||''),
   level:petLevel(experience),featured:!!pet.featured,adopted_at:pet.adopted_at,
-  rarity:species?.rarity||'Misfit',rarity_label:species?.rarity_label||'Misfit',
+  rarity:harvest?.rarity||species?.rarity||'Misfit',rarity_label:harvest?'✦ '+harvest.rarity:(species?.rarity_label||'Misfit'),
   affinity:species?.affinity||'feral',affinity_label:species?.affinity_label||'Feral',
-  growth:growthFor(pet.species,species?.name||pet.species,petLevel(experience),bondExperience,evolution),
+  growth:growthFor(pet.species,species?.name||pet.species,petLevel(experience),bondExperience,evolution,harvest?.essence),
   evolution:evolution?{name:evolution.name,level:evolution.level,bond_required:evolution.bond,bond_experience:publicView?undefined:bondExperience,progress:publicView?undefined:Math.min(100,Math.floor(Math.min(petLevel(experience)/evolution.level,bondExperience/evolution.bond)*100)),evolved,tagline:evolution.tagline,art:evolvedAsset(pet.species)}:null,
   temperament:species?.temperament||'Curious',favorite:species?.favorite||'',lore:species?.lore||''};
  const currentLevel=base.level,previousXP=40*(currentLevel-1)**2,nextXP=40*currentLevel**2;
@@ -354,7 +361,7 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
   // One conditional D1 update for the entire collection: no per-pet browser request
   // flood, no double XP for cooldowns, and always scoped to the authenticated owner.
   const updated=await env.DB.prepare(
-   'UPDATE mascot_pets SET '+rule.column+'=?,experience=MIN(experience+?,500000),bond_experience=MIN(bond_experience+'+rule.bond+',500000) WHERE user_id=? AND ('+rule.column+' IS NULL OR '+rule.column+'<=?) RETURNING id'
+   'UPDATE mascot_pets SET '+rule.column+'=?,experience=MIN(experience+?,500000),bond_experience=MIN(bond_experience+'+rule.bond+',500000)'+harvestFeedSQL(kind)+' WHERE user_id=? AND ('+rule.column+' IS NULL OR '+rule.column+'<=?) RETURNING id'
   ).bind(stamp,rule.xp,user.id,cutoff).all();
   const changed=(updated.results||[]).map(row=>Number(row.id)).filter(id=>Number.isSafeInteger(id)&&id>0);
   await advanceCareQuests(env,user.id,changed.map(id=>({id,kind})));
@@ -364,7 +371,7 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
  if(path==='/api/mascot-pets/adopt'&&request.method==='POST'){
   const species=typeof body.species==='string'?BY_ID.get(body.species):null;
   if(!species)return respond({error:'Choose an available sanctuary mascot.'},400);
-  if(species.exclusive)return respond({error:'This legendary companion is awarded directly and cannot be adopted from the public catalog.'},403);
+  if(species.exclusive)return respond({error:'This special companion is awarded directly and cannot be adopted from the public catalog.'},403);
   const nickname=body.nickname===undefined?species.name:nameOf(body.nickname);
   if(!nickname)return respond({error:'Pet names must be 1–28 simple characters.'},400);
   const pending=await env.DB.prepare("SELECT id FROM mascot_rescue_eggs WHERE user_id=? AND species=? AND status='incubating'").bind(user.id,species.id).first();
@@ -454,7 +461,7 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
   const rule=CARE[kind];
   const now=Date.now(),stamp=new Date(now).toISOString(),cutoff=new Date(now-rule.seconds*1000).toISOString();
   const pet=await env.DB.prepare(
-   'UPDATE mascot_pets SET '+rule.column+'=?,experience=MIN(experience+?,500000),bond_experience=MIN(bond_experience+'+rule.bond+',500000) WHERE id=? AND user_id=? AND ('+rule.column+' IS NULL OR '+rule.column+'<=?) RETURNING *'
+   'UPDATE mascot_pets SET '+rule.column+'=?,experience=MIN(experience+?,500000),bond_experience=MIN(bond_experience+'+rule.bond+',500000)'+harvestFeedSQL(kind)+' WHERE id=? AND user_id=? AND ('+rule.column+' IS NULL OR '+rule.column+'<=?) RETURNING *'
   ).bind(stamp,rule.xp,id,user.id,cutoff).first();
   if(!pet){
    const current=await env.DB.prepare(ownSelect+' WHERE id=? AND user_id=?').bind(id,user.id).first();
@@ -462,7 +469,7 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
   }
   try{await careQuestProgress(env,user.id,id,kind)}catch(error){console.error('sanctuary_quest_progress',error)}
   const reply=petActionReply(pet,kind,rule.xp,'XP');
-  return respond({ok:true,pet:serializePet(pet),...reply,bond_awarded:rule.bond,message:reply.message+' +'+rule.bond+' bond.'});
+  return respond({ok:true,pet:serializePet(pet),...reply,bond_awarded:rule.bond,message:reply.message+' +'+rule.bond+' bond.'+(pet.species===HARVEST_ID&&kind==='feed'?' +5 Pumpkin Essence.':'')});
  }
  return respond({error:'Unsupported pet action.'},405);
 }

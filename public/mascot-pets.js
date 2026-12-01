@@ -8,7 +8,7 @@ if(!owned||!adopt||!shop||!message||!slots)return;
 const clock=window.KnightfallPetCare;
 let spotlightId=null;
 const openDetails=new Map();
-let affinities=[],species=[],pets=[],accessories=[],wardrobe=[],signedIn=false,working=false,max=33,
+let affinities=[],species=[],pets=[],accessories=[],wardrobe=[],signedIn=false,working=false,max=34,
     cinders=0,level=1,premiumEnabled=false,habitatThemes=[],habitatDecorations=[],incubatingSpecies=[];
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el};
 const say=text=>{message.textContent=String(text)};
@@ -231,7 +231,7 @@ function renderOwned(){
 function renderAdopt(){
  adopt.replaceChildren();
  for(const pet of species){
-  if(pet.exclusive)continue; // Gifted legendaries cannot be purchased or adopted.
+  if(pet.exclusive)continue; // Direct-award companions cannot be purchased or adopted.
   const already=pets.some(x=>x.species===pet.id),incubating=incubatingSpecies.includes(pet.id),first=pets.length===0,free=first&&!!pet.first_rescue_free;
   const unlock=Number(pet.unlock_level||1),locked=first?!pet.first_rescue_free:level<unlock,full=pets.length>=max;
   const price=free?0:Number(pet.cost_cinders||0),canAfford=cinders>=price;

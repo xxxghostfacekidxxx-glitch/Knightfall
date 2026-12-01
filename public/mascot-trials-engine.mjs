@@ -35,6 +35,7 @@ export const SPECIES_TRIALS=Object.freeze({
  'rosie-gills':['catch','Rosie Gills’ Bubble Garden','axolotl'],
  mayhem:['memory','Mayhem’s Mischief Match','mascot'],
  riot:['dodge','Riot’s Neon Breakout','mascot'],
+ 'pumpkin-bandit':['catch','Pumpkin Bandit’s Midnight Heist','pumpkin'],
  boogie:['runes','Boogie’s Eclipse Encore','mouse-fox']
 });
 export const TRIAL_TYPES=Object.freeze(['catch','memory','runes','dodge']);

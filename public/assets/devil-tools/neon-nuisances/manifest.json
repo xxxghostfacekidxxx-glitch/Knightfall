@@ -703,6 +703,42 @@
       "signatureEars": "black fox",
       "signatureTails": 3,
       "tagline": "Too legendary for ordinary."
+    },
+    {
+      "id": "pumpkin-bandit",
+      "name": "Pumpkin Bandit",
+      "type": "haunted harvest goblin",
+      "primary": "#f79425",
+      "accent": "#86a34b",
+      "description": "A masked jack-o'-lantern thief devours stolen pumpkin prizes and grows into a goblin king.",
+      "personality": "Mischievous, nocturnal, insatiable.",
+      "svg": "/assets/devil-tools/neon-nuisances/hollow-harvest/pumpkin-bandit-256.webp",
+      "portrait": "/assets/devil-tools/neon-nuisances/hollow-harvest/pumpkin-bandit-512.webp",
+      "styleVersion": 4,
+      "availability": "owned-exclusive",
+      "rarity": "epic",
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/hollow-harvest/pumpkin-bandit-256.webp"
+      },
+      "evolutionForms": [
+        {
+          "stage": 1,
+          "art": "/assets/devil-tools/neon-nuisances/hollow-harvest/pumpkin-bandit-512.webp"
+        },
+        {
+          "stage": 2,
+          "art": "/assets/devil-tools/neon-nuisances/hollow-harvest/gourdmaw-512.webp"
+        },
+        {
+          "stage": 3,
+          "art": "/assets/devil-tools/neon-nuisances/hollow-harvest/hollowmaw-goblin-512.webp"
+        },
+        {
+          "stage": 4,
+          "art": "/assets/devil-tools/neon-nuisances/hollow-harvest/goblin-king-512.webp"
+        }
+      ],
+      "tagline": "Steal. Devour. Evolve. Reign."
     }
   ],
   "animationVariants": [

@@ -3,6 +3,7 @@
  * All forms derive from level and bond already stored in D1. No purchases, client
  * flags, or extra migrations are involved. Five legacy Starborn thresholds remain.
  */
+import {HARVEST_ID,HARVEST_STAGES,harvestGrowth} from './mascot-hollow-harvest.js';
 export const PET_AFFINITIES=Object.freeze({
  wildwood:{id:'wildwood',name:'Wildwood',description:'Forest, gardens and living roots'},
  tidal:{id:'tidal',name:'Tidal',description:'Oceans, reefs and deep water'},
@@ -19,7 +20,7 @@ export const PET_AFFINITIES=Object.freeze({
 const groups={
  wildwood:['thornriot','lydibug','chunky-monkey'],
  tidal:['crypt-koi','prismare','crush'],
- ember:['pippa','emberbun','sootsnoot'],
+ ember:['pippa','emberbun','sootsnoot',HARVEST_ID],
  dusk:['nib','mini-villain','gutterkit'],
  spectral:['glim','rattlepop','casket-pup','boo-thang'],
  stone:['mini-eddie','glittergob','craggle'],
@@ -51,6 +52,7 @@ const forms={
  prismare:['Prism Drifter','Tidal Kaleidoscope'],butters:['Cozy Scout','Hearthkeeper'],
  trouble:['Bottlecap Bandit','Midnight Trickster'],crush:['Reef Rider','Tidebreaker Crush'],
  'skunk-riot':['Backstage Rebel','Riot Headliner'],
+ [HARVEST_ID]:HARVEST_STAGES.slice(1).map(s=>s.name),
  boogie:['Static Heart','Boogie: Eclipse Encore']
 };
 export const GROWTH_FORM_NAMES=Object.freeze(forms);
@@ -58,6 +60,7 @@ export function affinityFor(id){
  return PET_AFFINITIES[SPECIES_AFFINITY[id]]||PET_AFFINITIES.feral;
 }
 export function stagesFor(id,name,signature=null){
+ if(id===HARVEST_ID)return HARVEST_STAGES;
  const names=forms[id]||[name+' Awakened',name+' Ascended'];
  return [
   {stage:1,label:'First Form',name,level:1,bond:0},
@@ -65,7 +68,8 @@ export function stagesFor(id,name,signature=null){
   {stage:3,label:'Ascended',name:signature?.name||names[1],level:signature?.level||9,bond:signature?.bond||500}
  ];
 }
-export function growthFor(id,name,level,bond,signature=null){
+export function growthFor(id,name,level,bond,signature=null,essence=0){
+ if(id===HARVEST_ID)return harvestGrowth(essence);
  const stages=stagesFor(id,name,signature);
  const current=[...stages].reverse().find(s=>level>=s.level&&bond>=s.bond)||stages[0];
  const next=stages.find(s=>s.stage===current.stage+1);

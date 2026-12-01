@@ -114,3 +114,8 @@
 @media(prefers-reduced-motion:reduce){
  .pet-render-v4[data-art-kind="raster"]>img{transition:none!important;animation:none!important}
 }
+
+/* Progressive scale within a fixed, padded stage; keep the artwork inside its frame. */
+.pet-render-v4[data-art-kind="raster"]{--pet-art-scale:1}
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4[data-art-kind="raster"]>img.pet-base-image,.mascot-profile-pet[data-affinity] .pet-render-v4[data-art-kind="raster"]>.mascot-profile-master{scale:var(--pet-art-scale);transform-origin:center bottom;width:90%;height:90%}
+.mascot-profile-pet .pet-render-v4[data-art-kind="raster"]>.mascot-profile-master{inset:5%}
