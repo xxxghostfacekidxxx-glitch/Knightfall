@@ -49,10 +49,10 @@ test('new featured portraits are linked through existing canonical server paths'
 
 test('featured artwork is cache refreshed in Sanctuary, rooms, member profiles and trials',()=>{
  const checks={
-  'public/mascot-pets.js':'?v=20261115-storybook1',
-  'public/profile-mascots.js':'?v=20261115-storybook1',
-  'public/mascot-room.js':'?v=20261115-storybook1',
-  'public/mascot-trials.js':'?v=20261115-storybook1',
+  'public/mascot-pets.js':'20261115-storybook1',
+  'public/profile-mascots.js':'20261115-storybook1',
+  'public/mascot-room.js':'20261115-storybook1',
+  'public/mascot-trials.js':'20261115-storybook1',
   'public/mascot-pets.html':'/mascot-pets.js?v=20261115-starforms1',
   'public/mascot-room.html':'/mascot-room.js?v=20261201-single-care-qt6',
   'public/mascot-trials.html':'/mascot-trials.js?v=20261115-starforms1',

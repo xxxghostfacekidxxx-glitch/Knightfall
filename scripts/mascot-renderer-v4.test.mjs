@@ -94,3 +94,16 @@ test('universal image source uses server art and rejects nonlocal paths',()=>{
  const img={getAttribute(k){return this[k]},removeAttribute(k){delete this[k]}};
  assert.equal(r.setImage(img,p,{sizes:'72px'}),true);assert.ok(img.srcset.includes('128.webp'));assert.equal(img.sizes,'72px');
 });
+
+
+test('universal image setter preserves same-base reaction and cancels it on a new source',()=>{
+ const timers=new Map();let seq=0,writes=0;
+ const {sprites:r}=fixture({context:{setTimeout(fn){timers.set(++seq,fn);return seq},clearTimeout(id){timers.delete(id)}}});
+ const base='/assets/devil-tools/neon-nuisances/pippa-idle.svg';let src='';
+ const img={get src(){return src},set src(v){src=v;writes++},getAttribute(k){return k==='src'?src:this[k]},removeAttribute(k){if(k==='src')src='';else delete this[k]}};
+ r.setImage(img,base);assert.equal(writes,1);r.setImage(img,base);assert.equal(writes,1);
+ assert.equal(r.reactImage(img,'feed'),true);assert.ok(img.src.includes('pippa-bounce'));
+ r.setImage(img,base);assert.ok(img.src.includes('pippa-bounce'));assert.equal(timers.size,1);
+ r.setImage(img,path,{sizes:'72px',lazy:false});assert.equal(timers.size,0);assert.equal(img.loading,'eager');assert.equal(img.sizes,'72px');
+ r.prepareImage(img);assert.equal(img.sizes,'72px');r.setImage(img,'');assert.equal(img.src,'');assert.equal(img.srcset,undefined);assert.equal(img.sizes,undefined);
+});

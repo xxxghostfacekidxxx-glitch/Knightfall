@@ -11,3 +11,8 @@ Tasks #159/#158/#85/#86/#89/#156/#207: centralized local asset validation across
 - Trouble 1024: 0b8cd90b738bd4fd6f4b1d464b43e2d404f4f565
 
 Skunk Riot asset commit ee50b759; first-party premium folder. Source art archived in Library. Legacy vectors retained for compatibility and rollback, not active base artwork for the two upgraded pets.
+
+
+## December 1 — QT universal image lifecycle and roster gap audit
+- Tasks #159/#85/#89/#156/#158: Sanctuary cards, public profiles, room images and Trials portrait now share the renderer image setter with context-specific responsive sizing, stage-preserving local source validation, cache revisions and same-source reaction protection. Repeated room drag redraws no longer replace unchanged sources; replacing or clearing a sprite cancels pending reaction restoration. No ownership, economy or D1 changes.
+- Current QT catalog: 40 identities, 34 adoption species, six preview identities. Three adoption species have premium base artwork (Trouble, Skunk Riot, Pumpkin Bandit); 31 still have legacy vector base artwork. Hollow Harvest has four premium forms; Trouble and Skunk Riot reuse their current art across growth stages. All other original artwork, custom expressions, distinct growth forms and gear calibration remain open. No new artwork claimed in this runtime pass. CI and device verification pending.

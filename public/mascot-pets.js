@@ -30,12 +30,12 @@ function cardBase(item,image,ownedCard=false){
  if(ownedCard)card.dataset.petId=String(item.id);
  else card.dataset.species=item.id;
  card.dataset.rarity=item.rarity||'Misfit';
- const visual=make('div','pet-art'),src=safeSrc(image);
+ const visual=make('div','pet-art'),src=window.KnightfallSpriteRenderer?.spritePath(image)||window.KnightfallSpriteRenderer?.imageSource(item)||'';
  if(ownedCard&&item.habitat?.art){
   const scene=safeSrc(item.habitat.art);
   if(scene){const imageBg=make('img','pet-habitat-scene');imageBg.src=scene+'?v=20261102-adventures1';imageBg.alt='';imageBg.setAttribute('aria-hidden','true');visual.append(imageBg)}
  }
- if(src){const img=make('img','pet-base-image');img.src=src+(src.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1');img.alt=item.name||item.nickname||'Companion';img.loading='lazy';img.decoding='async';visual.append(img)}
+ if(src){const img=make('img','pet-base-image');window.KnightfallSpriteRenderer.setImage(img,src,{sizes:'(max-width: 550px) 140px, 240px',revision:src.endsWith('.webp')?'20261201-qt-universal2':src.includes('/evolutions/')?'20261115-starforms1':'20261115-storybook1'});img.alt=item.name||item.nickname||'Companion';visual.append(img)}
  if(ownedCard&&item.habitat?.decoration_art){
   const decor=safeSrc(item.habitat.decoration_art);
   if(decor){const layer=make('img','pet-habitat-decor');layer.src=decor+'?v=20261102-adventures1';layer.alt='';layer.setAttribute('aria-hidden','true');visual.append(layer)}

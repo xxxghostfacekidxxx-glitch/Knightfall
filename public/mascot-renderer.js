@@ -105,20 +105,23 @@ function imageSource(pet){
  for(const value of [pet?.idle,pet?.image,pet?.portrait,pet?.svg]){const safe=spritePath(value);if(safe)return safe}
  return '';
 }
-function setImage(img,source,{sizes,revision='20261201-qt-universal1',lazy=true}={}){
+function setImage(img,source,{sizes,revision='20261201-qt-universal2',lazy=true}={}){
  if(!img)return false;const safe=assetPath(source);
- if(!safe){img.removeAttribute?.('src');img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');return false}
- const target=safe+'?v='+revision;
- if(img.getAttribute('src')!==target){img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');img.src=target}
+ const target=safe?safe+'?v='+revision:'';
+ const running=activeReactions.get(img);
+ // Repeated rendering of the same base must not cut off a care reaction.
+ if(running&&target!==running.base){clearTimeout(running.timer);activeReactions.delete(img)}
+ if(!safe){const old=prepared.get(img);if(old?.onError)img.removeEventListener?.('error',old.onError);prepared.delete(img);img.removeAttribute?.('src');img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');return false}
+ if(!(running&&target===running.base&&img.getAttribute('src')===running.pose)&&img.getAttribute('src')!==target){img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');img.src=target}
  img.loading=lazy?'lazy':'eager';img.decoding='async';prepareImage(img,sizes);return true;
 }
 const prepared=new WeakMap(),decorated=new WeakMap();
-function prepareImage(img,sizes='(max-width: 550px) 140px, 240px'){
+function prepareImage(img,sizes){
  if(!img)return false;
- const raw=img.getAttribute('src')||'',src=premiumPath(raw.split('?')[0]),old=prepared.get(img);img.decoding='async';
+ const raw=img.getAttribute('src')||'',src=premiumPath(raw.split('?')[0]),old=prepared.get(img);sizes=sizes||old?.sizes||'(max-width: 550px) 140px, 240px';img.decoding='async';
  if(old?.raw===raw&&old?.sizes===sizes)return !!src;
  if(old?.onError)img.removeEventListener?.('error',old.onError);
- if(!src){if(old){img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');prepared.delete(img)}return false}
+ if(!src){img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');if(old)prepared.delete(img);return false}
  const suffix=raw.slice(src.length),onError=()=>{
   if(prepared.get(img)?.raw!==raw||img.getAttribute('src')!==raw)return;
   img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');img.removeEventListener?.('error',onError);

@@ -49,10 +49,8 @@ function selectPet(){
  level.textContent=(pet.affinity_label||'Feral')+' · '+(pet.growth?.label||'First Form')+' · Level '+challenge.level+' · Target '+challenge.target;
  document.querySelector('.trials-meta')?.setAttribute('data-affinity',pet.affinity||window.KnightfallPetRenderer?.typeFor(pet.species)||'feral');
  playfield.dataset.mode=challenge.mode;
- const portraitSrc=safeAvatar(pet.idle||pet.image||pet.portrait);
- portrait.decoding='async';
- portrait.src=portraitSrc?portraitSrc+(portraitSrc.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1'):'';
- window.KnightfallSpriteRenderer?.prepareImage(portrait,'(max-width: 620px) 120px, 200px');
+ const portraitSrc=window.KnightfallSpriteRenderer?.imageSource(pet)||'';
+ window.KnightfallSpriteRenderer?.setImage(portrait,portraitSrc,{lazy:false,sizes:'(max-width: 620px) 120px, 200px',revision:portraitSrc.endsWith('.webp')?'20261201-qt-universal2':portraitSrc.includes('/evolutions/')?'20261115-starforms1':'20261115-storybook1'});
  portrait.alt=pet.species_name+' original companion';
  start.disabled=false;playfield.replaceChildren();controls.replaceChildren();
  playfield.append(node('p','trial-ready','✦ '+challenge.title+' · '+info[challenge.mode]));

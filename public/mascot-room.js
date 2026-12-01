@@ -19,14 +19,8 @@ async function request(path,options={}){
 }
 function img(node,source){
  const valid=safeAsset(source);
- const target=valid?valid+(valid.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1'):'';
- // Room dragging redraws frequently. Only update an image when its source changes.
- if((node.getAttribute('src')||'')!==target){
-  node.removeAttribute('srcset');node.removeAttribute('sizes');
-  if(target){node.src=target;if(node===photo)window.KnightfallPetRenderer?.prepareImage(node,'(max-width: 620px) 160px, 280px');}
-  else node.removeAttribute('src');
- }
- node.hidden=!target;
+ // Shared setter keeps room drag redraws from restarting image loading.
+ node.hidden=!window.KnightfallSpriteRenderer?.setImage(node,valid,{lazy:false,sizes:'(max-width: 620px) 160px, 280px',revision:valid.endsWith('.webp')?'20261201-qt-universal2':valid.includes('/evolutions/')?'20261115-starforms1':'20261115-storybook1'});
 }
 function renderVisitorFurniture(){
  let layer=stage.querySelector('.room-visitor-furniture');
@@ -63,7 +57,7 @@ function draw(){
  if(reactionBubble){reactionBubble.textContent=currentReaction?.emote||'';reactionBubble.hidden=!currentReaction}
  if(selected){
   avatar.dataset.affinity=selected.affinity||'feral';avatar.dataset.form=String(selected.growth?.stage||1);
-  const base=selected.idle||selected.image;
+  const base=window.KnightfallSpriteRenderer?.imageSource(selected)||'';
   avatar.dataset.artKind=window.KnightfallPetRenderer?.premiumPath(base)?'raster':'vector';
   img(photo,clock.poseAsset(base,visiblePose));
  }
