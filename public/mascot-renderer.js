@@ -77,40 +77,61 @@ function cartoonStamp(type){
    (typeIcons[type]||typeIcons.feral)+'</g>';
  return svg;
 }
-// Raster paths are first-party only; the size suffix is the export contract.
+// Shared sprite core: DOM and Canvas2D, without its own render loop or API calls.
 const premiumPattern=/^\/assets\/devil-tools\/neon-nuisances\/(?:hollow-harvest\/|premium\/[a-z0-9-]+\/)[a-z0-9-]+-(128|256|512|1024)\.webp$/;
-function premiumPath(src){return typeof src==='string'&&premiumPattern.test(src)?src:''}
+const vectorPattern=/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|evolutions\/|animations\/)?[a-z0-9_-]+\.svg$/;
+const premiumPath=src=>typeof src==='string'&&premiumPattern.test(src)?src:'';
+const spritePath=src=>premiumPath(src)||(typeof src==='string'&&vectorPattern.test(src)?src:'');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d)=>Number.isFinite(x)?x:d;
+const variants=src=>premiumPath(src)?[128,256,512,1024].map(width=>({width,src:src.replace(/-(128|256|512|1024)\.webp$/,'-'+width+'.webp')})):[];
+function chooseSprite(src,pixels=128,dpr=1){
+ const safe=spritePath(src);if(!safe)return '';
+ const options=variants(safe);if(!options.length)return safe;
+ const target=clamp(finite(pixels,128),1,1024)*clamp(finite(dpr,1),1,4);
+ return (options.find(v=>v.width>=target)||options.at(-1)).src;
+}
+function fitRect(iw,ih,x,y,w,h,anchorY=.5){
+ if(![iw,ih,x,y,w,h].every(Number.isFinite)||iw<=0||ih<=0||w<=0||h<=0)return null;
+ const factor=Math.min(w/iw,h/ih),width=iw*factor,height=ih*factor;
+ return {x:x+(w-width)/2,y:y+(h-height)*clamp(finite(anchorY,.5),0,1),width,height};
+}
+function drawSprite(ctx,img,x,y,w,h,anchorY=.5){
+ if(!ctx||!img||img.complete===false)return false;
+ const rect=fitRect(img.naturalWidth??img.width,img.naturalHeight??img.height,x,y,w,h,anchorY);
+ if(!rect)return false;ctx.drawImage(img,rect.x,rect.y,rect.width,rect.height);return true;
+}
+const prepared=new WeakMap(),decorated=new WeakMap();
 function prepareImage(img,sizes='(max-width: 550px) 140px, 240px'){
  if(!img)return false;
- const src=premiumPath((img.getAttribute('src')||'').split('?')[0]);
- img.decoding='async';
- if(!src)return false;
- const stem=src.replace(/-(128|256|512|1024)\.webp$/,'');
- img.sizes=sizes;
- img.srcset=[128,256,512,1024].map(size=>stem+'-'+size+'.webp '+size+'w').join(', ');
- return true;
+ const raw=img.getAttribute('src')||'',src=premiumPath(raw.split('?')[0]),old=prepared.get(img);img.decoding='async';
+ if(old?.raw===raw&&old?.sizes===sizes)return !!src;
+ if(old?.onError)img.removeEventListener?.('error',old.onError);
+ if(!src){if(old){img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');prepared.delete(img)}return false}
+ const suffix=raw.slice(src.length),onError=()=>{
+  if(prepared.get(img)?.raw!==raw||img.getAttribute('src')!==raw)return;
+  img.removeAttribute?.('srcset');img.removeAttribute?.('sizes');img.removeEventListener?.('error',onError);
+ };
+ prepared.set(img,{raw,sizes,onError});img.sizes=sizes;img.srcset=variants(src).map(v=>v.src+suffix+' '+v.width+'w').join(', ');
+ img.addEventListener?.('error',onError,{once:true});return true;
 }
+const typeFor=id=>Object.hasOwn(affinity,id)?affinity[id]:'feral';
 function decorate(visual,item){
  if(!visual)return visual;
- const id=String(item?.species||item?.id||'');
- const type=landscapes[item?.affinity]?item.affinity:(affinity[id]||'feral');
- const stage=Math.max(1,Math.min(4,Math.floor(Number(item?.growth?.stage)||1)));
- const img=visual.querySelector('img.pet-base-image, img.mascot-profile-master');
- const premium=prepareImage(img,visual.classList.contains('mascot-profile-art')?'(max-width: 620px) 116px, 144px':undefined);
- if(visual.dataset.renderer==='4')return visual;
- visual.dataset.renderer='4';visual.dataset.artKind=premium?'raster':'vector';
- if(premium&&Number.isFinite(item?.growth?.scale))visual.style?.setProperty('--pet-art-scale',String(Math.max(.75,Math.min(1.08,item.growth.scale))));
- visual.classList.add('pet-render-v2','pet-render-v3','pet-render-v4');
- visual.dataset.affinity=type;visual.dataset.form=String(stage);
- const parent=visual.closest('.pet-card');
- if(parent){parent.dataset.affinity=type;parent.dataset.form=String(stage)}
- if(!premium)visual.prepend(scene(type,id));
- const light=document.createElement('span');light.className='pet-world-light';light.setAttribute('aria-hidden','true');
- const texture=document.createElement('span');texture.className='pet-world-texture';texture.setAttribute('aria-hidden','true');
- if(!premium)visual.append(light,texture);
- visual.append(cartoonStamp(type));
- if(stage>1&&!premium){const mark=document.createElement('span');mark.className='pet-growth-crown';mark.setAttribute('aria-hidden','true');visual.append(mark)}
- return visual;
+ const id=String(item?.species||item?.id||''),type=Object.hasOwn(landscapes,item?.affinity)?item.affinity:typeFor(id);
+ const stage=clamp(Math.floor(finite(Number(item?.growth?.stage),1)),1,4);
+ const premium=prepareImage(visual.querySelector('img.pet-base-image, img.mascot-profile-master'),visual.classList.contains('mascot-profile-art')?'(max-width: 620px) 116px, 144px':undefined);
+ visual.dataset.renderer='5';visual.dataset.artKind=premium?'raster':'vector';visual.dataset.affinity=type;visual.dataset.form=String(stage);
+ visual.style?.setProperty('--pet-art-scale',String(premium?clamp(finite(item?.growth?.scale,1),.75,1.08):1));
+ visual.classList.add('pet-render-v2','pet-render-v3','pet-render-v4','pet-render-v5');
+ const parent=visual.closest('.pet-card, .mascot-profile-pet');if(parent){parent.dataset.affinity=type;parent.dataset.form=String(stage)}
+ const signature=JSON.stringify([id,type,stage,premium]),old=decorated.get(visual);if(old?.signature===signature)return visual;
+ for(const node of old?.nodes||[])node.remove();
+ const nodes=[];if(!premium){const backdrop=scene(type,id);visual.prepend(backdrop);nodes.push(backdrop);
+ for(const name of ['pet-world-light','pet-world-texture']){const layer=document.createElement('span');layer.className=name;layer.setAttribute('aria-hidden','true');visual.append(layer);nodes.push(layer)}}
+ const stamp=cartoonStamp(type);visual.append(stamp);nodes.push(stamp);
+ if(stage>1&&!premium){const mark=document.createElement('span');mark.className='pet-growth-crown';mark.setAttribute('aria-hidden','true');visual.append(mark);nodes.push(mark)}
+ decorated.set(visual,{signature,nodes});return visual;
 }
-window.KnightfallPetRenderer=Object.freeze({decorate,typeFor:id=>affinity[id]||'feral',premiumPath,prepareImage,artDirection:'cinematic-companion-v4'});
+window.KnightfallSpriteRenderer=Object.freeze({spritePath,variants,chooseSprite,fitRect,drawSprite,prepareImage});
+window.KnightfallPetRenderer=Object.freeze({decorate,typeFor,premiumPath,prepareImage,artDirection:'cinematic-companion-v5'});
 })();

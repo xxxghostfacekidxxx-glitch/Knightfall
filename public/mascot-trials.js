@@ -52,6 +52,7 @@ function selectPet(){
  const portraitSrc=safeAvatar(pet.idle||pet.image||pet.portrait);
  portrait.decoding='async';
  portrait.src=portraitSrc?portraitSrc+(portraitSrc.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1'):'';
+ window.KnightfallSpriteRenderer?.prepareImage(portrait,'(max-width: 620px) 120px, 200px');
  portrait.alt=pet.species_name+' original companion';
  start.disabled=false;playfield.replaceChildren();controls.replaceChildren();
  playfield.append(node('p','trial-ready','✦ '+challenge.title+' · '+info[challenge.mode]));
@@ -193,7 +194,7 @@ function arcadeTrial(){
  backdrop.src='/assets/devil-tools/neon-nuisances/trials/'+mode+'.svg?v=20261102-trials-art1';
  const sprite=new Image();
  const spritePath=safeAvatar(pet.idle||pet.image);
- if(spritePath)sprite.src=spritePath+'?v=20261102-trials-sprite1';
+ if(spritePath){sprite.decoding='async';sprite.src=(window.KnightfallSpriteRenderer?.chooseSprite(spritePath,74,window.devicePixelRatio)||spritePath)+'?v=20261201-qt5';}
  let x=W/2,items=[],spawn=0,last=performance.now(),started=last;
  let pointerHeld=false;
  const canvasX=event=>{
@@ -248,7 +249,8 @@ function arcadeTrial(){
   context.fillStyle='#c6ff45';context.beginPath();context.arc(x,324,8,0,2*Math.PI);context.fill();
   if(sprite.complete&&sprite.naturalWidth){
    context.save();context.shadowColor=mode==='dodge'?'#ff55d8':'#79ffe7';context.shadowBlur=12;
-   context.drawImage(sprite,x-35,251+Math.sin(t/230)*2,70,74);
+   if(window.KnightfallSpriteRenderer)window.KnightfallSpriteRenderer.drawSprite(context,sprite,x-35,251+Math.sin(t/230)*2,70,74,1);
+   else context.drawImage(sprite,x-35,251+Math.sin(t/230)*2,70,74);
    context.restore();
   }
   context.font='700 12px system-ui,sans-serif';context.textAlign='center';

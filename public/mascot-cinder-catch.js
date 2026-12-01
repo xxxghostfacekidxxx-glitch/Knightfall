@@ -81,7 +81,8 @@ function drawPlayer(){
  ctx.fillStyle='#c6ff45';ctx.beginPath();ctx.arc(0,4,7,0,Math.PI*2);ctx.fill();ctx.restore();
  if(petAvatar?.complete&&petAvatar.naturalWidth>0){
   ctx.save();ctx.shadowColor='#ff55d8';ctx.shadowBlur=10;
-  ctx.drawImage(petAvatar,player-30,253,60,65);ctx.restore();
+  if(window.KnightfallSpriteRenderer)window.KnightfallSpriteRenderer.drawSprite(ctx,petAvatar,player-30,253,60,65,1);
+  else ctx.drawImage(petAvatar,player-30,253,60,65);ctx.restore();
  }
  if(gamePet){ctx.save();ctx.textAlign='center';ctx.font='800 11px system-ui,sans-serif';ctx.fillStyle='#eaffec';ctx.fillText(gamePet.nickname.slice(0,22),player,392);ctx.restore()}
 
@@ -155,9 +156,9 @@ start.addEventListener('click',()=>{
  if(running||!pets.length)return;
  gamePet=pets.find(x=>String(x.id)===selector.value)||pets[0];if(!gamePet)return;
  petAvatar=null;
- if(/^\/assets\/devil-tools\/neon-nuisances\/[a-z0-9-]+\.svg$/.test(gamePet.idle||'')){
-  petAvatar=new Image();petAvatar.src=gamePet.idle+'?v=20261102-catch-avatar1';
- }
+ const sprite=window.KnightfallSpriteRenderer?.chooseSprite(gamePet.idle||gamePet.image,65,window.devicePixelRatio);
+ if(sprite){petAvatar=new Image();petAvatar.decoding='async';petAvatar.src=sprite+'?v=20261201-qt5';}
+
  running=true;score=0;lives=3;items=[];player=360;pressed.left=false;pressed.right=false;
  start.disabled=true;startAt=performance.now();last=startAt;spawnAt=startAt-550;
  note('Playing with '+gamePet.nickname+'. Catch the lime crystals and dodge magenta hazards.');
