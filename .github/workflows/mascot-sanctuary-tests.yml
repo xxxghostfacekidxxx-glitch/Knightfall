@@ -66,6 +66,8 @@ on:
       - 'public/mascot-sanctuary-deck.js'
       - 'scripts/mascot-sanctuary-deck.test.mjs'
       - 'public/mascot-pets.*'
+      - 'public/mascot-request-broker.js'
+      - 'scripts/mascot-request-broker.test.mjs'
       - 'public/profile-mascots.*'
       - 'public/assets/devil-tools/neon-nuisances/portraits/**'
       - 'scripts/pet-storybook-assets.test.mjs'
@@ -84,7 +86,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate adoption rules, routes, ownership and privacy
-        run: node --test scripts/mascot-renderer-v4.test.mjs backend/src/mascot-hollow-harvest.test.mjs scripts/mascot-lineages.test.mjs scripts/pet-storybook-assets.test.mjs scripts/pet-storybook-evolutions.test.mjs backend/src/mascot-pets.test.mjs backend/src/mascot-payments.test.mjs backend/src/mascot-adventures.test.mjs backend/src/mascot-passport.test.mjs scripts/mascot-cinder-catch.test.mjs backend/src/mascot-room.test.mjs backend/src/mascot-room-api.test.mjs backend/src/mascot-furniture.test.mjs scripts/mascot-furniture-ui.test.mjs scripts/mascot-trials.test.mjs scripts/mascot-sanctuary-deck.test.mjs
+        run: node --test scripts/mascot-request-broker.test.mjs scripts/mascot-renderer-v4.test.mjs backend/src/mascot-hollow-harvest.test.mjs scripts/mascot-lineages.test.mjs scripts/pet-storybook-assets.test.mjs scripts/pet-storybook-evolutions.test.mjs backend/src/mascot-pets.test.mjs backend/src/mascot-payments.test.mjs backend/src/mascot-adventures.test.mjs backend/src/mascot-passport.test.mjs scripts/mascot-cinder-catch.test.mjs backend/src/mascot-room.test.mjs backend/src/mascot-room-api.test.mjs backend/src/mascot-furniture.test.mjs scripts/mascot-furniture-ui.test.mjs scripts/mascot-trials.test.mjs scripts/mascot-sanctuary-deck.test.mjs
       - name: Validate atomic Cinders pet rescues and accessory ownership
         run: python3 scripts/mascot-provisions-sql.test.py && python3 scripts/mascot-economy-sql.test.py && python3 scripts/mascot-adventures-sql.test.py && python3 scripts/mascot-passport-sql.test.py && python3 scripts/mascot-room-sql.test.py && python3 scripts/mascot-furniture-sql.test.py
       - name: Confirm Worker and browser syntax

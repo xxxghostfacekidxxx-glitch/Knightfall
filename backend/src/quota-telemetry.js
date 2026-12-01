@@ -62,7 +62,7 @@ export async function readD1Traffic(env,now=Date.now(),fetcher=fetch){
    const r=await fetcher("https://api.cloudflare.com/client/v4/graphql",{method:"POST",headers:{Authorization:"Bearer "+env.CLOUDFLARE_ANALYTICS_TOKEN,"content-type":"application/json"},body:JSON.stringify({query:D1_QUERY,variables:{accountTag:env.CLOUDFLARE_ACCOUNT_ID,day}})});
    if(!r.ok)throw Error("Analytics HTTP "+r.status);
    const p=await r.json(),rows=p.data?.viewer?.accounts?.[0]?.d1AnalyticsAdaptiveGroups;
-   if(p.errors?.length||!Array.isArray(rows))throw Error("D1 analytics unavailable");
+   if(p.errors?.length||!Array.isArray(rows)||!rows.length)throw Error("D1 analytics unavailable");
    const total=field=>rows.reduce((sum,row)=>{const v=row.sum?.[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0)throw Error("Missing analytics metric");return sum+v},0);
    value={available:true,scope:"account-wide D1",day,observed_at:new Date(now).toISOString(),rows_read:total("rowsRead"),rows_written:total("rowsWritten")};
   }catch{value={available:false,reason:"D1 analytics temporarily unavailable."}}
@@ -75,6 +75,7 @@ export async function readD1Traffic(env,now=Date.now(),fetcher=fetch){
 // Analytics are delayed estimates: this is a soft guard, not a hard quota guarantee.
 export function d1BackgroundPolicy(usage){
  if(!usage?.available)return {mode:"unknown",allow:true};
+ if(![usage.rows_read,usage.rows_written].every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0))return {mode:"unknown",allow:true};
  const fraction=Math.max(usage.rows_read/5000000,usage.rows_written/100000);
  if(!Number.isFinite(fraction)||fraction<0)return {mode:"unknown",allow:true};
  return {mode:fraction>=.75?"reserve":fraction>=.5?"caution":"normal",allow:fraction<.75,fraction};

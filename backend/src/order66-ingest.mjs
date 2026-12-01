@@ -3,6 +3,7 @@ import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";
 import {normalizeMilitaryOutcome} from "./military-public-library.mjs";
 import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archive.mjs";
 import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE} from "./chaos-knowledge-fleet.mjs";
+import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
 const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|response_limit|invalid_source|request_or_storage_error)$/;
 // Recover missed runner slots without unbounded replay or accepting arbitrary assignments.
@@ -30,6 +31,7 @@ export function normalizeResearchUpload(payload,now=Date.now()){
 export async function ingestResearch({env,body,token,now=Date.now(),verify=verifyGitHubAuditToken}){
  let payload;try{payload=normalizeResearchUpload(JSON.parse(body),now);}catch{return {status:400};}
  if(!await verify({token,runId:payload.runId,sha:payload.sha,now,purpose:"order66"}))return {status:401};
+ if(!d1BackgroundPolicy(await readD1Traffic(env,now)).allow)return {status:503,result:{reason:"d1_budget_reserve"}};
  const key="order66_ingest:"+payload.hour,stamp=new Date(now).toISOString();
  const claim=await env.DB.prepare("INSERT OR IGNORE INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(key,JSON.stringify({runId:payload.runId,sha:payload.sha}),stamp).run();
  if(claim.meta?.changes!==1)return {status:409};
@@ -43,6 +45,7 @@ export async function researchPreflight({env,token,hour,runId,sha,now=Date.now()
  const current=Math.floor(now/RESEARCH_SLOT_MS);
  if(!validResearchSlot(hour,now)||!Number.isSafeInteger(runId)||runId<1||! /^[a-f0-9]{40}$/.test(sha||""))return {status:400};
  if(!await verify({token,runId,sha,now,purpose:"order66"}))return {status:401};
+ if(!d1BackgroundPolicy(await readD1Traffic(env,now)).allow)return {status:200,result:{collect:false,reason:"d1_budget_reserve",backlog:[]}};
  const state=await env.DB.prepare("SELECT k.enabled,e.paused,EXISTS(SELECT 1 FROM site_settings WHERE key=?) AS accepted FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").bind("order66_ingest:"+hour).first();
  if(!state||Number(state.enabled)!==1||Number(state.paused)!==0)return {status:200,result:{collect:false,reason:"paused"}};
  // The current slot is always offered first. Select at most four older failed,
