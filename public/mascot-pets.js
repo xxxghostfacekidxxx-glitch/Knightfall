@@ -341,8 +341,8 @@ async function perform(fn,localStatus){
  working=true;tickCare();
  const feedback=text=>{say(text);if(localStatus)localStatus.textContent=text};
  try{const result=await fn();feedback(result?.message||'Your Sanctuary was updated.');
-  updateMe(await api('/api/mascot-pets/me'));
   document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'pets'}}));
+  updateMe(await api('/api/mascot-pets/me'));
  }catch(error){feedback(error.message)}
  finally{working=false;render()}
 }
