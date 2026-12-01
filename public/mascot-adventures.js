@@ -12,6 +12,7 @@ const button=(caption,action,disabled=false)=>{
  const b=el('button','pet-quest-button',caption);b.type='button';b.dataset.adventureAction=action;b.disabled=disabled;return b;
 };
 async function api(route,options={}){
+ if(!options.method&&window.KnightfallPetReads?.paths.includes(route))return window.KnightfallPetReads.get(route);
  const response=await fetch(API+route,{credentials:'include',cache:'no-store',...options,headers:{'content-type':'application/json',...(options.headers||{})}});
  const d=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(d.error||'Sanctuary request failed.');error.code=response.status;throw error}
@@ -121,6 +122,6 @@ document.addEventListener('click',event=>{
   perform(()=>api('/api/mascot-pets/eggs/'+Number(b.closest('[data-egg-id]')?.dataset.eggId)+'/hatch',{method:'POST',body:'{}'}));
  }
 });
-document.addEventListener('sanctuary-changed',event=>{if(['pets','minigame','passport'].includes(event.detail?.source))void refresh()});
+document.addEventListener('sanctuary-changed',event=>{if(['pets','minigame','passport','bulk','provisions'].includes(event.detail?.source))void refresh()});
 void refresh();
 })();
