@@ -116,3 +116,10 @@ test('every one of the 31 QT vector adoption species and five earned forms has a
  assert.equal(vector.filter(c=>c.evolvedVariants).length,5);
  for(const c of vector){for(const [variants,evolved] of [[c.variants,false],...(c.evolvedVariants?[[c.evolvedVariants,true]]:[])]){const path='assets/devil-tools/neon-nuisances/qt-atlases/qt-'+c.id+(evolved?'-evolved':'');const atlas=JSON.parse(readFileSync(new URL(path+'.json',root),'utf8'));assert.equal(atlas.source,variants.idle);assert.equal(Object.keys(atlas.frames).length,4);assert.ok(statSync(new URL(path+'.svg',root)).size>0);const before=requests(),a=r.actor(variants.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}}
 });
+
+
+test('six preview-only characters use QT2D art and atlases without becoming adoption species',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
+ const previews=manifest.characters.filter(c=>c.availability==='art-preview-only');assert.equal(previews.length,6);
+ for(const c of previews){assert.equal(Object.keys(c.variants).length,4);const before=requests(),a=r.actor(c.svg),calls=[];a.setPose('bounce',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}
+});

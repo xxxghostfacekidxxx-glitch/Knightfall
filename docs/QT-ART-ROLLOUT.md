@@ -61,3 +61,7 @@ Vexwing and Cryptglow QT2D atlas sheets and frame metadata committed; Character 
 
 ## December 1 — full QT2D adoption base roster atlas coverage
 All 34 adoption species now use QT-compatible first-form artwork (31 new transparent vector sets and 3 existing premium raster sets). All 31 vector base sets and five new earned evolution sets have actual four-pose QT2D game atlases and frame metadata; added full-roster regression guard. Four missing early atlases for Vexwing, Cryptglow, Butters and Crush are now committed. Creator Character Lab exports per-form declared poses. Remaining work: distinct intermediate stages, bespoke premium raster reactions, preview-only art, individually calibrated gear, production/device acceptance and CI. No ownership/economy changes; #159/#85 remain open.
+
+
+## December 1 — QT2D all 40 catalog identities base art coverage
+Six previously static art-preview identities (Havoc, Rascal, Foxfire, Rosie Gills, Mayhem and Riot) receive 24 original transparent pose SVGs and six four-pose atlases. Availability remains preview-only; no new adoption, unlock or owner records. All 40 catalog identities now use QT-compatible base artwork: 37 vector sets (31 adoption + six previews), and three existing premium raster adoption sets. All 37 vector base sets and five earned evolved sets have actual atlas-backed QT2D paths. Character Lab and gallery synchronized; prior artwork archived. Intermediate growth forms, premium bespoke expressions, calibrated gear and device-level visual acceptance still open; no task closed.

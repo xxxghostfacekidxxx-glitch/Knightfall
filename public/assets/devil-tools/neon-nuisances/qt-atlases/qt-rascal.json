@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "/assets/devil-tools/neon-nuisances/qt-rascal-idle.svg",
+  "image": "/assets/devil-tools/neon-nuisances/qt-atlases/qt-rascal.svg",
+  "width": 520,
+  "height": 520,
+  "frames": {
+    "idle": {
+      "x": 2,
+      "y": 2,
+      "w": 256,
+      "h": 256
+    },
+    "blink": {
+      "x": 262,
+      "y": 2,
+      "w": 256,
+      "h": 256
+    },
+    "bounce": {
+      "x": 2,
+      "y": 262,
+      "w": 256,
+      "h": 256
+    },
+    "mischief": {
+      "x": 262,
+      "y": 262,
+      "w": 256,
+      "h": 256
+    }
+  }
+}

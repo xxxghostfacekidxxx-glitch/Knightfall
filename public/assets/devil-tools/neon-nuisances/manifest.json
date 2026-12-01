@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 23,
+  "version": 24,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -1015,10 +1015,23 @@
       "accent": "#6efff4",
       "description": "Havoc · Trouble's violet and electric-cyan demon brother, a chibi infernal troublemaker.",
       "personality": "Trouble's mischievous brother; curious, theatrical and protective.",
-      "svg": "/assets/devil-tools/neon-nuisances/havoc.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/havoc.svg",
-      "styleVersion": 1,
-      "availability": "art-preview-only"
+      "svg": "/assets/devil-tools/neon-nuisances/qt-havoc-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-havoc-idle.svg",
+      "styleVersion": 19,
+      "availability": "art-preview-only",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/havoc.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/havoc.svg",
+        "variants": {}
+      },
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/qt-havoc-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-havoc-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-havoc-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-havoc-mischief.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "rascal",
@@ -1028,10 +1041,23 @@
       "accent": "#aaff6e",
       "description": "Rascal, a masked punk raccoon with a ringed tail and pink jacket.",
       "personality": "Curious, affectionate and mischievous.",
-      "svg": "/assets/devil-tools/neon-nuisances/rascal.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/rascal.svg",
-      "styleVersion": 1,
-      "availability": "art-preview-only"
+      "svg": "/assets/devil-tools/neon-nuisances/qt-rascal-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-rascal-idle.svg",
+      "styleVersion": 19,
+      "availability": "art-preview-only",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/rascal.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/rascal.svg",
+        "variants": {}
+      },
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/qt-rascal-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-rascal-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-rascal-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-rascal-mischief.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "foxfire",
@@ -1041,10 +1067,23 @@
       "accent": "#a2ffd4",
       "description": "Foxfire, a curious orange fox with an expressive face and oversized tail.",
       "personality": "Curious, affectionate and mischievous.",
-      "svg": "/assets/devil-tools/neon-nuisances/foxfire.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/foxfire.svg",
-      "styleVersion": 1,
-      "availability": "art-preview-only"
+      "svg": "/assets/devil-tools/neon-nuisances/qt-foxfire-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-foxfire-idle.svg",
+      "styleVersion": 19,
+      "availability": "art-preview-only",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/foxfire.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/foxfire.svg",
+        "variants": {}
+      },
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/qt-foxfire-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-foxfire-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-foxfire-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-foxfire-mischief.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "rosie-gills",
@@ -1054,10 +1093,23 @@
       "accent": "#ffe6f4",
       "description": "Rosie Gills, a sweet pink axolotl with six feathery external gills.",
       "personality": "Curious, affectionate and mischievous.",
-      "svg": "/assets/devil-tools/neon-nuisances/rosie-gills.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/rosie-gills.svg",
-      "styleVersion": 1,
-      "availability": "art-preview-only"
+      "svg": "/assets/devil-tools/neon-nuisances/qt-rosie-gills-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-rosie-gills-idle.svg",
+      "styleVersion": 19,
+      "availability": "art-preview-only",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/rosie-gills.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/rosie-gills.svg",
+        "variants": {}
+      },
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/qt-rosie-gills-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-rosie-gills-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-rosie-gills-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-rosie-gills-mischief.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "mayhem",
@@ -1067,10 +1119,23 @@
       "accent": "#f8ff52",
       "description": "Trouble and Havoc's wild-eyed infernal brother; asymmetrical, manic eyes and volatile orange-magenta palette.",
       "personality": "A fiercely loyal chaotic sibling, with a distinct voice and pet evolution planned.",
-      "svg": "/assets/devil-tools/neon-nuisances/mayhem.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/mayhem.svg",
-      "styleVersion": 1,
-      "availability": "art-preview-only"
+      "svg": "/assets/devil-tools/neon-nuisances/qt-mayhem-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-mayhem-idle.svg",
+      "styleVersion": 19,
+      "availability": "art-preview-only",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/mayhem.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/mayhem.svg",
+        "variants": {}
+      },
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/qt-mayhem-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-mayhem-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-mayhem-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-mayhem-mischief.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "riot",
@@ -1080,10 +1145,23 @@
       "accent": "#ff5bca",
       "description": "Trouble, Havoc and Mayhem's rebellious infernal brother; acid mint, cyan and hot-pink palette.",
       "personality": "A fiercely loyal chaotic sibling, with a distinct voice and pet evolution planned.",
-      "svg": "/assets/devil-tools/neon-nuisances/riot.svg",
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/riot.svg",
-      "styleVersion": 1,
-      "availability": "art-preview-only"
+      "svg": "/assets/devil-tools/neon-nuisances/qt-riot-idle.svg",
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-riot-idle.svg",
+      "styleVersion": 19,
+      "availability": "art-preview-only",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/riot.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/riot.svg",
+        "variants": {}
+      },
+      "variants": {
+        "idle": "/assets/devil-tools/neon-nuisances/qt-riot-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-riot-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-riot-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-riot-mischief.svg"
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "boogie",

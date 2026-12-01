@@ -62,7 +62,7 @@ test('Every registered mascot has valid artwork and its supported local animatio
    continue;
   }
   // Explicit still-only gallery additions are not animated adoption pets.
-  const stillOnly=new Set(['havoc','rascal','foxfire','rosie-gills','mayhem','riot']);
+  const stillOnly=new Set(); // All SVG preview art now has a four-pose set.
   assert.deepEqual(Object.keys(item.variants||{}).sort(),stillOnly.has(item.id)?[]:idleOnly.has(item.id)?['idle']:['blink','bounce','idle','mischief'],item.id);
   if(stillOnly.has(item.id)){assert.match(item.portrait,/^\/assets\/devil-tools\/neon-nuisances\/portraits\/[a-z0-9-]+\.svg$/);assert.ok(existsSync(resolve(root,'public'+item.portrait)));}
   for(const path of [item.svg,...Object.values(item.variants||{})]){

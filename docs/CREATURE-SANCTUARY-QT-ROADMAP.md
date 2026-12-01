@@ -63,3 +63,7 @@ Tasks #159/#85/#89/#156: original transparent, scalable 512-viewBox vector maste
 
 ## December 1 — QT starter quartet artwork migration
 Tasks #159/#85/#86/#89/#156: Vexwing, Gillrot, Nocturnib and Cryptglow receive 16 new transparent 512-viewBox vector assets (idle, blink, bounce, mischief), individual silhouettes and signature character features. Active species API, manifest, QT renderer and Character Lab mappings updated together. Existing legacy artwork is retained for compatibility. Shared growth artwork remains explicit; no new raster exports, distinct evolutions, gear calibration, ownership or database changes. CI and visual acceptance are pending; no tasks closed.
+
+
+## December 1 — QT2D all 40 catalog identities base art coverage
+Six previously static art-preview identities (Havoc, Rascal, Foxfire, Rosie Gills, Mayhem and Riot) receive 24 original transparent pose SVGs and six four-pose atlases. Availability remains preview-only; no new adoption, unlock or owner records. All 40 catalog identities now use QT-compatible base artwork: 37 vector sets (31 adoption + six previews), and three existing premium raster adoption sets. All 37 vector base sets and five earned evolved sets have actual atlas-backed QT2D paths. Character Lab and gallery synchronized; prior artwork archived. Intermediate growth forms, premium bespoke expressions, calibrated gear and device-level visual acceptance still open; no task closed.
