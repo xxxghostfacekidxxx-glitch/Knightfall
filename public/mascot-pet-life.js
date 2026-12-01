@@ -91,7 +91,7 @@ function rememberAction(event){
 }
 document.addEventListener('click',rememberAction,true);
 document.addEventListener('sanctuary-changed',event=>{
- if(event.detail?.source==='pets'&&life.lastAction){clearTimeout(life.expiry);life.confirmed=life.lastAction;life.lastAction=null}
+ if(['pets','pet-patch'].includes(event.detail?.source)&&life.lastAction){clearTimeout(life.expiry);life.confirmed=life.lastAction;life.lastAction=null}
 });
 document.addEventListener('sanctuary-rendered',event=>renderThoughts(event.detail));
 

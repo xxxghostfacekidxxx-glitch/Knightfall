@@ -11,7 +11,7 @@ if(visitor)return; // Public room spectators cannot purchase or reposition owner
 const safe=url=>/^\/assets\/devil-tools\/neon-nuisances\/furniture\/[a-z_]+\.svg$/.test(url||'')?url:'';
 const make=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=String(content);return e};
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-let collection=[],owned=new Set(),pets=[],placements=[],petId=0,busy=false,drag=null,rank=1,refreshToken=0;
+let collection=[],owned=new Set(),pets=[],placements=[],petId=0,busy=false,drag=null,rank=1,refreshToken=0,catalogSnapshot=null,catalogPending=null;
 const panel=make('section','room-furniture-shop');
 const heading=make('div','room-furniture-heading'),title=make('h2','','✦ The Curio Cabinet'),
  subtitle=make('p','','Unlock furnishings once, then decorate any of your rescued companions’ rooms. Drag items to place them. Up to eight pieces per room.');
@@ -100,13 +100,18 @@ function renderCatalog(){
  }
 }
 function render(){renderObjects();renderCatalog()}
-async function reload(){
+async function catalogOnce(){
+ if(catalogSnapshot)return catalogSnapshot;
+ if(!catalogPending)catalogPending=api('/api/mascot-pets/furniture/catalog').then(d=>{catalogSnapshot=d;return d}).finally(()=>{catalogPending=null});
+ return catalogPending;
+}
+async function reload(selectedPet){
  const serial=++refreshToken;
  const id=Number(pick.value);
  if(!Number.isSafeInteger(id)||id<1)return;
  const [mine,catalog,room]=await Promise.all([
-  api('/api/mascot-pets/me'),
-  api('/api/mascot-pets/furniture/catalog'),
+  selectedPet&&Number(selectedPet.id)===id?Promise.resolve({pets:[selectedPet]}):api('/api/mascot-pets/me'),
+  catalogOnce(),
   api('/api/mascot-pets/'+id+'/furniture')
  ]);
  if(serial!==refreshToken)return;
@@ -124,7 +129,7 @@ async function request(action){
  try{
   if(type==='buy'){
    const result=await api('/api/mascot-pets/furniture/buy',{method:'POST',body:JSON.stringify({key})});
-   tell(result.message);owned.add(key);
+   tell(result.message);owned.add(key);if(catalogSnapshot)catalogSnapshot.owned=[...owned];
   }else{
    const placement=placements.find(x=>x.item_key===key);
    if(type==='remove'){
@@ -155,7 +160,11 @@ gallery.addEventListener('click',event=>{
 });
 document.addEventListener('sanctuary-room-selected',event=>{
  if(event.detail?.visitor)return;
- void reload().catch(error=>tell('Furniture unavailable: '+error.message));
+ void reload(event.detail?.pet).catch(error=>tell('Furniture unavailable: '+error.message));
+});
+document.addEventListener('sanctuary-room-pet-updated',event=>{
+ const pet=event.detail?.pet;if(!pet||Number(pet.id)!==petId)return;
+ pets=pets.map(p=>Number(p.id)===petId?{...p,...pet}:p);rank=Number(pet.level||1);renderCatalog();
 });
 // Initial load is announced by the room controller after its authenticated fetch.
 if(Number(pick.value)>0)void reload().catch(e=>tell('Furniture unavailable: '+e.message));

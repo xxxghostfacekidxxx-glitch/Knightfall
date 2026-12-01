@@ -138,7 +138,7 @@ function activate(id){
  dirty=false;renderOutfit();renderVisitorFurniture();draw();roomSummary();syncCareButtons();
  say(visitor?('Visiting '+selected.nickname+'’s public room. Room changes are only available to its owner.'):
   ('Visiting '+selected.nickname+'. Tap the floor or drag your companion to explore the room.'));
- document.dispatchEvent(new CustomEvent('sanctuary-room-selected',{detail:{petId:selected.id,visitor}}));
+ document.dispatchEvent(new CustomEvent('sanctuary-room-selected',{detail:{petId:selected.id,visitor,pet:selected}}));
 }
 function coords(event){
  const rect=stage.getBoundingClientRect();
@@ -228,7 +228,12 @@ document.querySelectorAll('button[data-care]').forEach(button=>button.addEventLi
   const ritual=['talk','cuddle','groom'].includes(action);
   const answer=await request('/api/mascot-pets/'+id+(ritual?'/interact':'/care'),{method:'POST',body:JSON.stringify({action})});
   sparkle(answer.reaction?.emote||(action==='feed'?'♥':action==='rest'?'☾':'✦'));
-  await reloadPet(id);
+  if(answer.pet&&Number(answer.pet.id)===Number(id)){
+   pets=pets.map(p=>Number(p.id)===Number(id)?{...p,...answer.pet}:p);
+   selected=pets.find(p=>Number(p.id)===Number(id));clock.remember(selected);
+   level.textContent='Level '+selected.level;roomSummary();
+   document.dispatchEvent(new CustomEvent('sanctuary-room-pet-updated',{detail:{pet:selected}}));
+  }else await reloadPet(id);
   showReaction(answer.reaction);
   say(answer.message||'Your companion enjoyed that.');
   document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'room'}}));
