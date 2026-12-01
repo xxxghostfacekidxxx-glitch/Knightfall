@@ -3,7 +3,7 @@
 const root=document.getElementById('sanctuary-provisions');if(!root)return;
 const API='https://api.ash-fall.com/api/mascot-pets/provisions';
 const status=root.querySelector('[data-provision-status]'),list=root.querySelector('[data-provision-list]'),claim=root.querySelector('[data-provision-daily]'),picker=root.querySelector('[data-provision-pet]'),filter=root.querySelector('[data-provision-filter]');
-let pets=[],items=[],signedIn=false,loaded=false,busy=false,claimed=false,generation=0,pending=null;
+let pets=[],items=[],signedIn=false,loaded=false,busy=false,claimed=false,generation=0,pending=null,cinders=0;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 async function api(path='',body){const response=await fetch(API+path,{credentials:'include',cache:'no-store',...(body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const d=await response.json().catch(()=>({}));if(!response.ok){const e=Error(d.error||'Supplies unavailable');e.status=response.status;throw e}return d}
 function render(){
@@ -20,7 +20,7 @@ function render(){
   const name=el('strong',item.name);const count=el('small',item.quantity+' owned · '+item.price+' Cinders');
   const detail=el('p',item.action==='feed'?'Food · '+(item.essence?item.essence+' Pumpkin Essence for Pumpkin Bandit':'ordinary snack'):item.action==='play'?'Toy · improves joy':'Grooming · builds bond');
   const actions=el('div');actions.className='provision-actions';
-  const buy=el('button','Buy');buy.type='button';buy.disabled=busy||item.quantity>=999;
+  const buy=el('button','Buy');buy.type='button';buy.disabled=busy||item.quantity>=999||cinders<item.price;
   buy.addEventListener('click',()=>act('buy',item.sku));
   const use=el('button','Use');use.type='button';use.disabled=busy||!pets.length||item.quantity<1;
   use.addEventListener('click',()=>act('use',item.sku));
@@ -38,14 +38,14 @@ async function act(kind,sku){
   const body=kind==='daily'?{}:{sku,pet_id,request_id:pending.request_id};
   const d=await api('/'+kind,body);pending=null;status.textContent=d.message||'Updated.';
   await load();document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'provisions'}}));
- }catch(e){if(e.status&&e.status<500)pending=null;status.textContent=e.message}
+ }catch(e){if(e.status&&e.status<500&&e.status!==429)pending=null;status.textContent=e.message}
  finally{busy=false;render()}
 }
 claim.addEventListener('click',()=>act('daily'));filter.addEventListener('change',render);
 document.addEventListener('sanctuary-rendered',e=>{
- const d=e.detail||{},was=signedIn;signedIn=!!d.signedIn;pets=d.pets||[];
+ const d=e.detail||{},was=signedIn;signedIn=!!d.signedIn;pets=d.pets||[];cinders=Number(d.cinders)||0;
  const selected=picker.value;picker.replaceChildren(...pets.map(p=>{const o=el('option',p.nickname||p.species_name);o.value=String(p.id);return o}));if(pets.some(p=>String(p.id)===selected))picker.value=selected;
  if(!signedIn){generation++;loaded=false;items=[];claimed=false;pending=null}
- if(signedIn&&!was)void load();render()
+ if(signedIn&&(!was||!loaded)&&!busy)void load();render()
 });
 })();
