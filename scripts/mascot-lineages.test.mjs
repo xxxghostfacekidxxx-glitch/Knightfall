@@ -54,7 +54,7 @@ test('storybook pet compositor retains server-owned lineage and separate type pa
  for(const html of [page,room,profile])assert.match(html,/mascot-cartoon\.css\?v=2026111[45]-[a-z0-9-]+/);
  assert.match(renderer,/pet-render-v2','pet-render-v3/);
  assert.match(renderer,/pet-comic-affinity-mark/);
- assert.match(renderer,/cinematic-companion-v4/);
+ assert.match(renderer,/cinematic-companion-v6/);
  assert.match(css,/data-affinity="neon"/);
  assert.match(css,/prefers-reduced-motion/);
  assert.doesNotMatch(renderer,/localStorage|fetch\(/);

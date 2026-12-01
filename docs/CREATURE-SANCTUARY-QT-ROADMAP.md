@@ -29,3 +29,8 @@ Acceptance: concurrent/replayed requests, ownership, fair matchmaking, rewards, 
 
 ## P6 — Release and continuing audit (#85, #159, #158)
 Reconcile asset and gameplay checklist against all actual species. CI, API/Pages deployed revision, authenticated Android/iOS/desktop and owner acceptance. Record exact evidence and blockers; move only independently verified deliverables to Ready for Verification. Keep work on main, one source of truth, no competing dashboards. Reserve D1 headroom: shared page-local reads, mutation-return updates, on-demand panels, indexed user lookups, batch data, avoid full scans and polling, measure requests per action and rows read/write. Preserve 75% research cutoff.
+
+
+## December 1 — QT Renderer V6 (2D animation and atlas foundation)
+- Tasks #159 and #85: V5 shared sprite core extended with validated time-based animation clips, source-bounded atlas frame drawing, normalized accessory placement geometry, a manifest-derived pose registry (27 animated entries), and race-safe care reactions. Existing rooms and Sanctuary use explicit pose resolution; static premium art uses brief CSS reaction motion with reduced-motion support. No polling, API requests, WebGL or 3D runtime. Original assets/ownership preserved.
+- Eleven isolated renderer checks passed in the JavaScript harness. V5 full Sanctuary CI failed three stale version assertions; these are corrected to V6/current cache references. Full V6 CI, production readback, actual character-specific anchor calibration, new illustrated poses/atlases and device testing remain outstanding. Separate future 3D engine is outside the pet project. Do not mark #159 or #85 complete.

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../public/mascot-renderer.js',import.meta.url),'utf8');
-function fixture(){
+function fixture(overrides={}){
  const make=()=>({dataset:{},children:[],classList:{add(){},contains(){return false}},style:{setProperty(k,v){this[k]=v}},setAttribute(){},append(...nodes){for(const n of nodes){n.parent=this;this.children.push(n)}},prepend(n){n.parent=this;this.children.unshift(n)},remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this)}});
- const window={};runInNewContext(source,{window,document:{createElement:make,createElementNS:make}});
+ const window={...overrides.window};runInNewContext(source,{window,document:{createElement:make,createElementNS:make},...overrides.context});
  const renderer=window.KnightfallPetRenderer;
  return {renderer,make,sprites:window.KnightfallSpriteRenderer};
 }
@@ -52,4 +52,34 @@ test('responsive setup preserves cache revision and clears failed candidates onc
  const {renderer:r}=fixture();let handler,removed=0,raw=path+'?v=5';const img={getAttribute:()=>raw,addEventListener(k,fn){handler=fn},removeEventListener(){removed++},removeAttribute(k){delete this[k]}};
  r.prepareImage(img);const first=handler;r.prepareImage(img);assert.equal(first,handler);assert.ok(img.srcset.includes('128.webp?v=5 128w'));handler();assert.equal(img.srcset,undefined);assert.equal(removed,1);
  raw=path.replace('256','512')+'?v=6';r.prepareImage(img);assert.ok(img.srcset.includes('1024.webp?v=6'));
+});
+
+test('timed animation clips loop, clamp, honor reduced motion and reject malformed input',()=>{
+ const {sprites:r}=fixture(),clip={loop:true,frames:[{ms:100},{ms:200},{ms:50}]};
+ assert.equal(r.frameAt(clip,0),0);assert.equal(r.frameAt(clip,100),1);assert.equal(r.frameAt(clip,350),0);
+ assert.equal(r.frameAt({...clip,loop:false},2000),2);assert.equal(r.frameAt(clip,2000,true),0);assert.equal(r.frameAt({frames:[{ms:0}]},100),-1);
+});
+test('atlas frames enforce source bounds, aspect and bottom anchoring',()=>{
+ const {sprites:r}=fixture(),img={complete:true,naturalWidth:512,naturalHeight:256},calls=[],ctx={drawImage(...a){calls.push(a)}};
+ assert.equal(r.drawAtlasFrame(ctx,img,{x:128,y:0,w:128,h:64},0,0,100,100),true);assert.deepEqual(calls[0].slice(1),[128,0,128,64,0,50,100,50]);
+ assert.equal(r.drawAtlasFrame(ctx,img,{x:500,y:0,w:32,h:32},0,0,100,100),false);assert.equal(calls.length,1);
+});
+test('equipment anchors are normalized against actual fitted sprite bounds',()=>{
+ const {sprites:r}=fixture(),body={x:10,y:20,width:100,height:200};
+ const a=r.anchorRect(body,{x:.2,y:.1,w:.5,h:.25});assert.deepEqual([a.x,a.y,a.width,a.height],[30,40,50,50]);
+ assert.equal(r.anchorRect(body,{x:.9,y:0,w:.5,h:.2}),null);assert.equal(r.anchorRect(body,null),null);
+});
+test('pose resolver uses declared variants only and preserves revision and stage',()=>{
+ const {sprites:r}=fixture(),p='/assets/devil-tools/neon-nuisances/pippa-idle.svg?v=1';
+ assert.equal(r.resolvePose(p,'blink'),p.replace('-idle','-blink'));assert.equal(r.resolvePose(path,'bounce'),path);assert.equal(r.resolvePose(p,'constructor'),p);
+ assert.equal(r.resolvePose('/assets/devil-tools/neon-nuisances/unlisted-idle.svg','blink'),'/assets/devil-tools/neon-nuisances/unlisted-idle.svg');
+});
+test('reaction restoration is race-safe and disabled by reduced motion',()=>{
+ const tasks=new Map();let n=0;
+ const {sprites:r}=fixture({context:{setTimeout(fn){tasks.set(++n,fn);return n},clearTimeout(id){tasks.delete(id)}}});
+ const base='/assets/devil-tools/neon-nuisances/pippa-idle.svg?v=1',img={src:base,getAttribute(){return this.src}};
+ assert.equal(r.reactImage(img,'feed'),true);assert.equal(img.src,base.replace('-idle','-bounce'));
+ assert.equal(r.reactImage(img,'play'),true);assert.equal(img.src,base.replace('-idle','-mischief'));assert.equal(tasks.size,1);
+ img.src=path;for(const fn of tasks.values())fn();assert.equal(img.src,path);
+ const reduced=fixture({window:{matchMedia:()=>({matches:true})}}).sprites;img.src=base;assert.equal(reduced.reactImage(img,'play'),false);assert.equal(img.src,base);
 });

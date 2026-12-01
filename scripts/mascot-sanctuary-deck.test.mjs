@@ -46,7 +46,7 @@ test('Owned, adoption and wardrobe filters are usable and remain hidden on mobil
 });
 test('Companion room displays care feedback and never exposes private stats publicly',()=>{
  assert.match(room,/id="room-companion-summary"/);
- assert.match(room,/mascot-room\.js\?v=20261115-starforms1/);
+ assert.match(room,/mascot-room\.js\?v=[a-z0-9-]+-qt6/);
  assert.match(roomJs,/function syncCareButtons\(\)/);
  assert.match(roomJs,/button\.disabled=visitor\|\|busy\|\|!selected\|\|delay>0/);
  assert.match(roomJs,/if\(!visitor\)\{/);

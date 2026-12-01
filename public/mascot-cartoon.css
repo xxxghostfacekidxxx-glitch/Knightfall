@@ -132,3 +132,13 @@
 .pet-card.is-undiscovered .pet-render-v5[data-art-kind="raster"]>img.pet-base-image{filter:brightness(0) opacity(.55) drop-shadow(0 5px 5px #0008)!important}
 .room-avatar[data-art-kind="raster"]{filter:none!important}
 .room-avatar[data-art-kind="raster"]>#room-pet-image{filter:drop-shadow(0 6px 5px #0008)!important}
+
+/* QT6: short CSS fallback reactions for static premium portraits. No idle loop. */
+.pet-card.pet-reacted[data-reaction] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-hop .55s ease-out}
+.pet-card.pet-reacted[data-reaction="rest"] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-rest .7s ease-out}
+.pet-card.pet-reacted[data-reaction="talk"] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-nod .5s ease-out}
+.pet-card.pet-reacted[data-reaction="groom"] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-nod .6s ease-out}
+@keyframes qt-pet-hop{0%,100%{transform:none}35%{transform:translateY(-4px) scale(1.025)}}
+@keyframes qt-pet-rest{0%,100%{transform:none}50%{transform:scale(1.015,.985)}}
+@keyframes qt-pet-nod{0%,100%{transform:none}45%{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){.pet-card.pet-reacted[data-reaction] .pet-render-v6[data-art-kind="raster"]{animation:none!important}}

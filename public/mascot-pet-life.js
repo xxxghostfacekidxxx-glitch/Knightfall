@@ -69,13 +69,9 @@ function renderThoughts(detail){
     void card.offsetWidth;
     card.classList.add('pet-reacted');
     card.dataset.reaction=action;
-    const portrait=card.querySelector('.pet-base-image'),original=portrait?.getAttribute('src');
-    const pose={feed:'bounce',play:'mischief',rest:'blink',talk:'blink',cuddle:'bounce',groom:'mischief'}[action];
-    const reaction=window.KnightfallPetCare.poseAsset(original,pose);
-    if(reaction&&reaction!==original){
-     portrait.src=reaction;
-     setTimeout(()=>{if(portrait.getAttribute('src')===reaction)portrait.src=original},1500);
-    }
+    const portrait=card.querySelector('.pet-base-image');
+    window.KnightfallSpriteRenderer?.reactImage(portrait,action);
+
    }
   }
  }

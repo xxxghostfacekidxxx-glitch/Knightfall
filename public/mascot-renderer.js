@@ -1,4 +1,4 @@
-/* Knightfall Sanctuary art compositor v4: premium raster and legacy vector.
+/* Knightfall Sanctuary art compositor v6: premium raster and legacy vector.
  * Existing character drawings remain the silhouette layer while each type has
  * its own environment, paper/grain lighting, color grade and earned form effects.
  * No CDN, WebGL dependency or fake local evolution state.
@@ -120,9 +120,9 @@ function decorate(visual,item){
  const id=String(item?.species||item?.id||''),type=Object.hasOwn(landscapes,item?.affinity)?item.affinity:typeFor(id);
  const stage=clamp(Math.floor(finite(Number(item?.growth?.stage),1)),1,4);
  const premium=prepareImage(visual.querySelector('img.pet-base-image, img.mascot-profile-master'),visual.classList.contains('mascot-profile-art')?'(max-width: 620px) 116px, 144px':undefined);
- visual.dataset.renderer='5';visual.dataset.artKind=premium?'raster':'vector';visual.dataset.affinity=type;visual.dataset.form=String(stage);
+ visual.dataset.renderer='6';visual.dataset.artKind=premium?'raster':'vector';visual.dataset.affinity=type;visual.dataset.form=String(stage);
  visual.style?.setProperty('--pet-art-scale',String(premium?clamp(finite(item?.growth?.scale,1),.75,1.08):1));
- visual.classList.add('pet-render-v2','pet-render-v3','pet-render-v4','pet-render-v5');
+ visual.classList.add('pet-render-v2','pet-render-v3','pet-render-v4','pet-render-v5','pet-render-v6');
  const parent=visual.closest('.pet-card, .mascot-profile-pet');if(parent){parent.dataset.affinity=type;parent.dataset.form=String(stage)}
  const signature=JSON.stringify([id,type,stage,premium]),old=decorated.get(visual);if(old?.signature===signature)return visual;
  for(const node of old?.nodes||[])node.remove();
@@ -132,6 +132,57 @@ function decorate(visual,item){
  if(stage>1&&!premium){const mark=document.createElement('span');mark.className='pet-growth-crown';mark.setAttribute('aria-hidden','true');visual.append(mark);nodes.push(mark)}
  decorated.set(visual,{signature,nodes});return visual;
 }
-window.KnightfallSpriteRenderer=Object.freeze({spritePath,variants,chooseSprite,fitRect,drawSprite,prepareImage});
-window.KnightfallPetRenderer=Object.freeze({decorate,typeFor,premiumPath,prepareImage,artDirection:'cinematic-companion-v5'});
+const poseCatalog=Object.freeze({"/assets/devil-tools/neon-nuisances/moxie-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/moxie-idle.svg","blink":"/assets/devil-tools/neon-nuisances/moxie-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/moxie-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/moxie-mischief.svg"},"/assets/devil-tools/neon-nuisances/bloop-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/bloop-idle.svg","blink":"/assets/devil-tools/neon-nuisances/bloop-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/bloop-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/bloop-mischief.svg"},"/assets/devil-tools/neon-nuisances/pippa-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/pippa-idle.svg","blink":"/assets/devil-tools/neon-nuisances/pippa-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/pippa-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/pippa-mischief.svg"},"/assets/devil-tools/neon-nuisances/nib-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/nib-idle.svg","blink":"/assets/devil-tools/neon-nuisances/nib-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/nib-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/nib-mischief.svg"},"/assets/devil-tools/neon-nuisances/glim-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/glim-idle.svg","blink":"/assets/devil-tools/neon-nuisances/glim-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/glim-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/glim-mischief.svg"},"/assets/devil-tools/neon-nuisances/zuzu-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/zuzu-idle.svg","blink":"/assets/devil-tools/neon-nuisances/zuzu-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/zuzu-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/zuzu-mischief.svg"},"/assets/devil-tools/neon-nuisances/kiki-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/kiki-idle.svg","blink":"/assets/devil-tools/neon-nuisances/kiki-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/kiki-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/kiki-mischief.svg"},"/assets/devil-tools/neon-nuisances/emberbun-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/emberbun-idle.svg","blink":"/assets/devil-tools/neon-nuisances/emberbun-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/emberbun-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/emberbun-mischief.svg"},"/assets/devil-tools/neon-nuisances/gravebyte-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/gravebyte-idle.svg","blink":"/assets/devil-tools/neon-nuisances/gravebyte-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/gravebyte-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/gravebyte-mischief.svg"},"/assets/devil-tools/neon-nuisances/statichex-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/statichex-idle.svg","blink":"/assets/devil-tools/neon-nuisances/statichex-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/statichex-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/statichex-mischief.svg"},"/assets/devil-tools/neon-nuisances/rattlepop-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/rattlepop-idle.svg","blink":"/assets/devil-tools/neon-nuisances/rattlepop-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/rattlepop-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/rattlepop-mischief.svg"},"/assets/devil-tools/neon-nuisances/thornriot-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/thornriot-idle.svg","blink":"/assets/devil-tools/neon-nuisances/thornriot-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/thornriot-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/thornriot-mischief.svg"},"/assets/devil-tools/neon-nuisances/volt-imp-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/volt-imp-idle.svg","blink":"/assets/devil-tools/neon-nuisances/volt-imp-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/volt-imp-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/volt-imp-mischief.svg"},"/assets/devil-tools/neon-nuisances/crypt-koi-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/crypt-koi-idle.svg","blink":"/assets/devil-tools/neon-nuisances/crypt-koi-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/crypt-koi-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/crypt-koi-mischief.svg"},"/assets/devil-tools/neon-nuisances/casket-pup-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/casket-pup-idle.svg","blink":"/assets/devil-tools/neon-nuisances/casket-pup-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/casket-pup-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/casket-pup-mischief.svg"},"/assets/devil-tools/neon-nuisances/void-sprout-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/void-sprout-idle.svg","blink":"/assets/devil-tools/neon-nuisances/void-sprout-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/void-sprout-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/void-sprout-mischief.svg"},"/assets/devil-tools/neon-nuisances/minion-mouse-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/minion-mouse-idle.svg","blink":"/assets/devil-tools/neon-nuisances/minion-mouse-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/minion-mouse-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/minion-mouse-mischief.svg"},"/assets/devil-tools/neon-nuisances/mini-villain-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/mini-villain-idle.svg","blink":"/assets/devil-tools/neon-nuisances/mini-villain-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/mini-villain-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/mini-villain-mischief.svg"},"/assets/devil-tools/neon-nuisances/mini-eddie-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/mini-eddie-idle.svg","blink":"/assets/devil-tools/neon-nuisances/mini-eddie-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/mini-eddie-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/mini-eddie-mischief.svg"},"/assets/devil-tools/neon-nuisances/gutterkit-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/gutterkit-idle.svg","blink":"/assets/devil-tools/neon-nuisances/gutterkit-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/gutterkit-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/gutterkit-mischief.svg"},"/assets/devil-tools/neon-nuisances/chunky-monkey-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/chunky-monkey-idle.svg","blink":"/assets/devil-tools/neon-nuisances/chunky-monkey-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/chunky-monkey-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/chunky-monkey-mischief.svg"},"/assets/devil-tools/neon-nuisances/boo-thang-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/boo-thang-idle.svg","blink":"/assets/devil-tools/neon-nuisances/boo-thang-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/boo-thang-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/boo-thang-mischief.svg"},"/assets/devil-tools/neon-nuisances/butters-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/butters-idle.svg","blink":"/assets/devil-tools/neon-nuisances/butters-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/butters-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/butters-mischief.svg"},"/assets/devil-tools/neon-nuisances/trouble-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/trouble-idle.svg","blink":"/assets/devil-tools/neon-nuisances/trouble-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/trouble-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/trouble-mischief.svg"},"/assets/devil-tools/neon-nuisances/skunk-riot-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/skunk-riot-idle.svg","blink":"/assets/devil-tools/neon-nuisances/skunk-riot-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/skunk-riot-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/skunk-riot-mischief.svg"},"/assets/devil-tools/neon-nuisances/crush-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/crush-idle.svg","blink":"/assets/devil-tools/neon-nuisances/crush-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/crush-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/crush-mischief.svg"},"/assets/devil-tools/neon-nuisances/boogie-idle.svg":{"idle":"/assets/devil-tools/neon-nuisances/boogie-idle.svg","blink":"/assets/devil-tools/neon-nuisances/boogie-blink.svg","bounce":"/assets/devil-tools/neon-nuisances/boogie-bounce.svg","mischief":"/assets/devil-tools/neon-nuisances/boogie-mischief.svg"}});
+
+// Source-space atlas frames and equipment anchors are explicit, never guessed from filenames.
+// The caller owns the animation clock; there are no background loops or asset fetches.
+function frameAt(clip,elapsed=0,reducedMotion=false){
+ if(!Array.isArray(clip?.frames)||!clip.frames.length||clip.frames.length>256)return -1;
+ const durations=clip.frames.map(f=>f?.ms);
+ if(!durations.every(ms=>Number.isFinite(ms)&&ms>=16&&ms<=60000))return -1;
+ if(reducedMotion)return 0;
+ const total=durations.reduce((a,b)=>a+b,0),time=Math.max(0,finite(elapsed,0));
+ let pos=clip.loop===true?time%total:Math.min(time,total-1);
+ for(let i=0;i<durations.length;i++){if(pos<durations[i])return i;pos-=durations[i]}
+ return durations.length-1;
+}
+function drawAtlasFrame(ctx,img,frame,x,y,w,h,anchorY=1){
+ if(!ctx||!img||img.complete===false)return false;
+ const iw=img.naturalWidth??img.width,ih=img.naturalHeight??img.height;
+ if(!frame||![frame.x,frame.y,frame.w,frame.h,iw,ih].every(Number.isFinite)||frame.x<0||frame.y<0||frame.w<=0||frame.h<=0||frame.x+frame.w>iw||frame.y+frame.h>ih)return false;
+ const dst=fitRect(frame.w,frame.h,x,y,w,h,anchorY);if(!dst)return false;
+ ctx.drawImage(img,frame.x,frame.y,frame.w,frame.h,dst.x,dst.y,dst.width,dst.height);return true;
+}
+// Normalized coordinates in the exact padded character composition.
+// The art author specifies anchor rectangle; unknown gear retains the legacy overlay.
+function anchorRect(body,anchor){
+ if(!body||!anchor||![body.x,body.y,body.width,body.height,anchor.x,anchor.y,anchor.w,anchor.h].every(Number.isFinite))return null;
+ if(body.width<=0||body.height<=0||anchor.x<0||anchor.y<0||anchor.w<=0||anchor.h<=0||anchor.x+anchor.w>1.000001||anchor.y+anchor.h>1.000001)return null;
+ return {x:body.x+anchor.x*body.width,y:body.y+anchor.y*body.height,width:anchor.w*body.width,height:anchor.h*body.height};
+}
+function resolvePose(source,pose){
+ if(typeof source!=='string')return source;
+ const i=source.indexOf('?'),path=i<0?source:source.slice(0,i),suffix=i<0?'':source.slice(i);
+ if(!spritePath(path)||!Object.hasOwn(poseCatalog,path))return source;
+ const set=poseCatalog[path],next=Object.hasOwn(set,pose)?spritePath(set[pose]):'';
+ return next?next+suffix:source;
+}
+const reactionPose=Object.freeze({feed:'bounce',play:'mischief',rest:'blink',talk:'blink',cuddle:'bounce',groom:'mischief'});
+function poseForAction(action){return Object.hasOwn(reactionPose,action)?reactionPose[action]:'idle'}
+const activeReactions=new WeakMap();
+function reactImage(img,action,duration=1500){
+ if(!img)return false;
+ const previous=activeReactions.get(img);
+ if(previous){clearTimeout(previous.timer);if(img.getAttribute('src')===previous.pose){img.src=previous.base;prepareImage(img)}activeReactions.delete(img)}
+ if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return false;
+ const base=img.getAttribute('src')||'',pose=resolvePose(base,poseForAction(action));
+ if(!pose||pose===base)return false;
+ img.src=pose;prepareImage(img);
+ const state={base,pose,timer:null};activeReactions.set(img,state);
+ state.timer=setTimeout(()=>{if(activeReactions.get(img)!==state)return;activeReactions.delete(img);if(img.getAttribute('src')===pose){img.src=base;prepareImage(img)}},clamp(finite(duration,1500),100,5000));
+ return true;
+}
+
+window.KnightfallSpriteRenderer=Object.freeze({spritePath,variants,chooseSprite,fitRect,drawSprite,prepareImage,frameAt,drawAtlasFrame,anchorRect,resolvePose,poseForAction,reactImage});
+window.KnightfallPetRenderer=Object.freeze({decorate,typeFor,premiumPath,prepareImage,artDirection:'cinematic-companion-v6'});
 })();
