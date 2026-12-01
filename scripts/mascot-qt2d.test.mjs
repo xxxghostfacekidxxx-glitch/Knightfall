@@ -107,3 +107,12 @@ test('all family companion base and earned evolution QT2D assets have their own 
 test('Vexwing and Cryptglow use one four-pose QT2D atlas each',()=>{
  const {r,requests}=fixture();for(const id of ['moxie','glim']){const before=requests(),a=r.actor('/assets/devil-tools/neon-nuisances/qt-'+id+'-idle.svg'),calls=[];a.setPose('blink',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],2);assert.equal(calls[0].length,9);}
 });
+
+
+test('every one of the 31 QT vector adoption species and five earned forms has a functioning game atlas',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
+ const roster=manifest.characters.filter(c=>c.availability!=='art-preview-only');assert.equal(roster.length,34);
+ const vector=roster.filter(c=>c.svg.includes('/qt-'));assert.equal(vector.length,31);assert.equal(roster.filter(c=>c.svg.endsWith('.webp')).length,3);
+ assert.equal(vector.filter(c=>c.evolvedVariants).length,5);
+ for(const c of vector){for(const [variants,evolved] of [[c.variants,false],...(c.evolvedVariants?[[c.evolvedVariants,true]]:[])]){const path='assets/devil-tools/neon-nuisances/qt-atlases/qt-'+c.id+(evolved?'-evolved':'');const atlas=JSON.parse(readFileSync(new URL(path+'.json',root),'utf8'));assert.equal(atlas.source,variants.idle);assert.equal(Object.keys(atlas.frames).length,4);assert.ok(statSync(new URL(path+'.svg',root)).size>0);const before=requests(),a=r.actor(variants.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}}
+});
