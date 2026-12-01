@@ -13,7 +13,6 @@ import {PET_AFFINITIES,affinityFor,stagesFor,growthFor} from './mascot-lineages.
 import {handleMascotFurniture,FURNITURE} from './mascot-furniture.js';
 import {petLevel} from './mascot-progression.js';
 import {handleMascotArena} from './mascot-arena.js';
-import {handleMascotProvisions} from './mascot-provisions.js';
 export const SPECIES_PERSONALITIES=Object.freeze({
  'pumpkin-bandit':['Mischievous','Pumpkin pie and midnight heists',HARVEST_LORE],
  boogie:['Defiant','Midnight music, pink lightning and impossible schemes','A neon-goth mouse-fox with a razor-sharp grin and a heart hidden beneath the noise.'],
@@ -323,8 +322,6 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
  }
  const user=await getUser(request,env);
  if(!user)return respond({error:'Sign in to use your mascot sanctuary.'},401);
- const provisionsResponse=await handleMascotProvisions(request,env,url,user,{json,rateLimit,origin});
- if(provisionsResponse)return provisionsResponse;
  // Only the new inventory route can fail closed while its additive migration is pending.
  if(path==='/api/mascot-pets/provisions'||path.startsWith('/api/mascot-pets/provisions/')){
   try{return await handleMascotProvisions(request,env,url,user,{json,rateLimit,origin})}
