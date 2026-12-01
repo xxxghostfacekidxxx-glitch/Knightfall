@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/mascot-cartoon.css?v=20261115-noir4-premium4-harvest1">
 <link rel="stylesheet" href="/forge2d-avatar.css?v=20261115-forge2d2">
 <link rel="stylesheet" href="/mascot-provisions.css?v=20261201">
+<link rel="stylesheet" href="/mascot-provisions.css?v=20261201-1">
 </head><body class="sanctuary-page">
 <header class="kf-header"></header>
 <main class="sanctuary-shell">
@@ -22,7 +23,7 @@
   <nav class="sanctuary-directory" aria-label="Sanctuary sections">
     <a href="#my-pets-section">Collection</a><a href="#sanctuary-provisions">Pantry &amp; shop</a><a href="#companion-bestiary">Bestiary</a><a href="#adoption-gallery">Adoption</a>
     <a href="/mascot-room.html">Pet rooms</a><a href="#sanctuary-expeditions">Expeditions</a><a href="#pet-arena">Pet arena</a>
-    <a href="#sanctuary-hatchery">Hatchery</a><a href="#sanctuary-wardrobe">Wardrobe</a>
+    <a href="#sanctuary-provisions">Pantry &amp; supplies</a><a href="#sanctuary-hatchery">Hatchery</a><a href="#sanctuary-wardrobe">Wardrobe</a>
     <a href="#species-trials-title">Trials</a><a href="#cinder-catch">Cinder Catch</a><a href="#sanctuary-passport">Passport</a>
   </nav>
   <div class="pet-economy"><strong id="pet-wallet" aria-live="polite">Loading Cinders wallet…</strong><span>Earn Cinders through daily claims and arcade missions. Premium accessories are cosmetic only.</span></div>
@@ -36,6 +37,17 @@
     <p id="spotlight-result" role="status"></p>
   </section>
 
+  <section id="sanctuary-provisions" aria-labelledby="provision-title">
+   <div class="sanctuary-section-heading"><h2 id="provision-title">Sanctuary Pantry &amp; Supplies</h2><span>Food · Toys · Grooming</span></div>
+   <p>Collect a free daily supply crate. Store items in your inventory and choose which companion receives them. Existing basic care stays free.</p>
+   <div class="provision-toolbar">
+    <button type="button" data-provision-daily disabled>Collect daily supplies</button>
+    <label>Companion<select data-provision-pet disabled></select></label>
+    <label>Filter<select data-provision-filter><option value="all">All supplies</option><option value="owned">My inventory</option><option value="feed">Food</option><option value="play">Toys</option><option value="groom">Grooming</option></select></label>
+   </div>
+   <p data-provision-status role="status" aria-live="polite"></p>
+   <div class="provision-list" data-provision-list></div>
+  </section>
   <section class="sanctuary-command-deck" aria-labelledby="sanctuary-command-title">
    <div class="sanctuary-section-heading"><h2 id="sanctuary-command-title">Crew care</h2></div>
    <div id="sanctuary-overview" class="sanctuary-overview" aria-live="polite">
