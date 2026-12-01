@@ -60,3 +60,27 @@ test('featured artwork is cache refreshed in Sanctuary, rooms, member profiles a
  };
  for(const [path,expected] of Object.entries(checks))assert.ok(read(path).includes(expected),path+' must load refreshed storybook pet art');
 });
+
+
+test('QT storybook reactions preserve all seven masters and never downgrade evolved forms',()=>{
+ const context={window:{}};vm.runInNewContext(read('public/mascot-renderer.js'),context);
+ vm.runInNewContext(read('public/mascot-qt-catalog.js'),context);
+ const r=context.window.KnightfallSpriteRenderer,cat=context.window.KnightfallQTArtCatalog;
+ const manifest=JSON.parse(read(base+'manifest.json'));
+ const prefix='/assets/devil-tools/neon-nuisances/';
+ for(const id of ids){
+  const idle=prefix+id+'-idle.svg',master=read(base+id+'-idle.svg');
+  for(const pose of ['blink','bounce','mischief']){
+   const path=prefix+id+'-'+pose+'.svg';const xml=read('public'+path);
+   assert.equal(r.resolvePose(idle+'?v=1',pose),path+'?v=1');
+   assert.equal(cat.characters.find(c=>c.id===id).poses[pose],path);
+   assert.equal(manifest.characters.find(c=>c.id===id).variants[pose],path);
+   assert.match(xml,/viewBox="0 0 512 512"/);assert.match(xml,/<g class="creature"/);
+   assert.match(xml,/prefers-reduced-motion: no-preference/);assert.match(xml,/@keyframes/);
+   assert.ok(xml.includes(master.match(/<desc[^>]*>[^<]+<\/desc>/)[0]));
+   assert.doesNotMatch(xml,/<script\b|<foreignObject\b|<image\b/i);
+  }
+  const evolved=prefix+'evolutions/'+id+'.svg';assert.equal(r.resolvePose(evolved,'bounce'),evolved);
+ }
+ for(const id of ['trouble','skunk-riot']){const obsolete=prefix+id+'-idle.svg';assert.equal(r.resolvePose(obsolete,'bounce'),obsolete)}
+});
