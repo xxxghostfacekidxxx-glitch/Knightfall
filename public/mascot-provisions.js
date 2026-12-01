@@ -11,7 +11,7 @@ function render(){
  picker.disabled=!signedIn||busy||!pets.length;
  list.replaceChildren();
  if(!signedIn){list.append(el('p','Sign in to collect and use your supplies.'));return}
- if(!loaded){list.append(el('p','Loading the pantry…'));return}
+ if(!loaded){list.append(el('p',loadError?'The pantry is unavailable. Existing pet care remains available.':'Loading the pantry…'));if(loadError){const retry=el('button','Retry');retry.type='button';retry.addEventListener('click',()=>{loadError=false;render();void load()});list.append(retry)}return}
  const visible=items.filter(i=>filter.value==='all'||(filter.value==='owned'?i.quantity>0:i.action===filter.value));
  if(!visible.length){list.append(el('p','No matching items.'));return}
  for(const item of visible){
@@ -27,7 +27,7 @@ function render(){
   actions.append(buy,use);card.append(icon,name,count,detail,actions);list.append(card)
  }
 }
-async function load(){const id=++generation;try{const d=await api();if(id!==generation||!signedIn)return;items=d.items||[];claimed=!!d.daily_claimed;loaded=true;render()}catch(e){if(id===generation){status.textContent=e.message;loaded=false;render()}}}
+async function load(){const id=++generation;try{const d=await api();if(id!==generation||!signedIn)return;items=d.items||[];claimed=!!d.daily_claimed;loaded=true;loadError=false;render()}catch(e){if(id===generation){status.textContent=e.message;loaded=false;loadError=true;render()}}}
 async function act(kind,sku){
  if(busy||!signedIn)return;const pet_id=kind==='use'?Number(picker.value):null;
  if(kind==='use'&&!pets.some(p=>Number(p.id)===pet_id))return;
