@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 19,
+  "version": 20,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -68,16 +68,28 @@
       "type": "pumpkin",
       "primary": "#ff9b45",
       "accent": "#c6ff45",
-      "svg": "/assets/devil-tools/neon-nuisances/pippa.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-pippa-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/pippa-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/pippa-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/pippa-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/pippa-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-pippa-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-pippa-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-pippa-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-pippa-mischief.svg"
       },
       "description": "Engraved pumpkin gremlin with vine grooves, glowing grimace and a haunted stem.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/pippa.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-pippa-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/pippa.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/pippa.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/pippa-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/pippa-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/pippa-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/pippa-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "nib",
@@ -233,16 +245,28 @@
       "type": "robot",
       "primary": "#aaff48",
       "accent": "#fc4ca8",
-      "svg": "/assets/devil-tools/neon-nuisances/gravebyte.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-gravebyte-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/gravebyte-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/gravebyte-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/gravebyte-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/gravebyte-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-gravebyte-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-gravebyte-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-gravebyte-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-gravebyte-mischief.svg"
       },
       "personality": "Cold-sounding but secretly loyal. Talks in glitchy DJ jokes, loves bass drops and rewiring haunted machines. Mischief: LED wink and sparks.",
-      "styleVersion": 8,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/gravebyte.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-gravebyte-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/gravebyte.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/gravebyte.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/gravebyte-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/gravebyte-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/gravebyte-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/gravebyte-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "statichex",
@@ -251,16 +275,28 @@
       "type": "cyber alien",
       "primary": "#6af9ed",
       "accent": "#f97aff",
-      "svg": "/assets/devil-tools/neon-nuisances/statichex.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-statichex-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/statichex-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/statichex-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/statichex-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/statichex-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-statichex-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-statichex-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-statichex-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-statichex-mischief.svg"
       },
       "personality": "A fast-talking radio pirate obsessed with signal interference, arcade music and noisy machinery.",
-      "styleVersion": 10,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/statichex.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-statichex-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/statichex.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/statichex.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/statichex-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/statichex-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/statichex-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/statichex-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "rattlepop",
@@ -269,16 +305,28 @@
       "type": "coffin ghoul",
       "primary": "#ffb55b",
       "accent": "#c6ff45",
-      "svg": "/assets/devil-tools/neon-nuisances/rattlepop.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-rattlepop-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/rattlepop-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/rattlepop-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/rattlepop-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/rattlepop-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-rattlepop-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-rattlepop-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-rattlepop-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-rattlepop-mischief.svg"
       },
       "personality": "Overdramatic and sweetly sinister. Keeps snacks in his coffin and treats every jump scare like a birthday surprise.",
-      "styleVersion": 10,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/rattlepop.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-rattlepop-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/rattlepop.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/rattlepop.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/rattlepop-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/rattlepop-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/rattlepop-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/rattlepop-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "thornriot",
@@ -287,16 +335,28 @@
       "type": "thorn cyclops",
       "primary": "#a9ff45",
       "accent": "#ff5c83",
-      "svg": "/assets/devil-tools/neon-nuisances/thornriot.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-thornriot-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/thornriot-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/thornriot-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/thornriot-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/thornriot-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-thornriot-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-thornriot-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-thornriot-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-thornriot-mischief.svg"
       },
       "personality": "A stubborn garden of chaos, defensive but fiercely protective of smaller creatures.",
-      "styleVersion": 10,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/thornriot.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-thornriot-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/thornriot.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/thornriot.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/thornriot-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/thornriot-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/thornriot-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/thornriot-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "volt-imp",

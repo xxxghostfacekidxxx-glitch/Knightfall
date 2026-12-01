@@ -1,7 +1,7 @@
 {
   "pack": "Devil Tools Visual Asset Library",
-  "version": 7,
-  "updated": "2026-11-02",
+  "version": 8,
+  "updated": "2026-12-01",
   "count": 135,
   "assets": [
     {
@@ -533,7 +533,7 @@
       "id": "mascot-portrait-emberbun",
       "title": "Cinderfang · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/emberbun.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-emberbun-idle.svg",
       "remastered": true
     },
     {
@@ -547,21 +547,21 @@
       "id": "mascot-portrait-glim",
       "title": "Cryptglow · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/glim.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-glim-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-bloop",
       "title": "Gillrot · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/bloop.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-bloop-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-gravebyte",
       "title": "Gravebyte · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/gravebyte.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-gravebyte-idle.svg",
       "remastered": true
     },
     {
@@ -575,7 +575,7 @@
       "id": "mascot-portrait-pippa",
       "title": "Hexgourd · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/pippa.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-pippa-idle.svg",
       "remastered": true
     },
     {
@@ -596,35 +596,35 @@
       "id": "mascot-portrait-nib",
       "title": "Nocturnib · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/nib.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-nib-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-rattlepop",
       "title": "Rattlepop · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/rattlepop.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-rattlepop-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-kiki",
       "title": "Riotpaws · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/kiki.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-kiki-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-zuzu",
       "title": "Sludgebyte · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/zuzu.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-zuzu-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-statichex",
       "title": "Statichex · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/statichex.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-statichex-idle.svg",
       "remastered": true
     },
     {
@@ -638,14 +638,14 @@
       "id": "mascot-portrait-thornriot",
       "title": "Thornriot · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/thornriot.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-thornriot-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-moxie",
       "title": "Vexwing · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/moxie.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-moxie-idle.svg",
       "remastered": true
     },
     {

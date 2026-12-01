@@ -351,3 +351,7 @@ Gillrot and Nocturnib original transparent QT pose art now has two real 520x520 
 
 ## December 1 — QT2D Sludgebyte, Riotpaws and Cinderfang
 Three more original transparent 512-viewBox pet redraws, 12 distinct pose assets plus three new four-pose vector atlases and frame metadata registered in the existing QT2D actor. Updated active species API, manifest, Character Lab and renderer cache paths. Fixed stale Gillrot/Nocturnib test assertions to verify both active and rollback assets. No ownership or database changes. New art is interim vector work, not a final raster or device-approved art package; CI pending. #159/#85 remain open.
+
+
+## December 1 — QT2D pumpkin, DJ, alien, coffin and cyclops batch
+Hexgourd, Gravebyte, Statichex, Rattlepop and Thornriot: 20 authored transparent vector poses, five new four-pose game atlases and metadata; synchronized API, manifest, compositor and Character Lab. Madhouse Memory now loads base art from the shared catalog instead of stale bundled mascot copies; legacy files remain for fallback. Creator artwork gallery portrait links synchronized. No database or ownership changes. Interim SVG art only; final visual sign-off and CI pending. #159/#85 remain open.
