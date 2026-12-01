@@ -54,7 +54,7 @@ function loadSprite(source,pixels=128,dpr=1){
 }
 const motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const reduced=()=>motion?.matches===true;
-const gameAtlases=Object.freeze({"/assets/devil-tools/neon-nuisances/pippa-idle.svg":{path:"/assets/devil-tools/neon-nuisances/qt-atlases/pippa.svg",frames:{"idle":{"x":2,"y":2,"w":256,"h":256},"blink":{"x":262,"y":2,"w":256,"h":256},"bounce":{"x":2,"y":262,"w":256,"h":256},"mischief":{"x":262,"y":262,"w":256,"h":256}}}});
+const gameAtlases=Object.freeze({...{"/assets/devil-tools/neon-nuisances/pippa-idle.svg":{path:"/assets/devil-tools/neon-nuisances/qt-atlases/pippa.svg",frames:{"idle":{"x":2,"y":2,"w":256,"h":256},"blink":{"x":262,"y":2,"w":256,"h":256},"bounce":{"x":2,"y":262,"w":256,"h":256},"mischief":{"x":262,"y":262,"w":256,"h":256}}}},...{"/assets/devil-tools/neon-nuisances/qt-bloop-idle.svg":{"path":"/assets/devil-tools/neon-nuisances/qt-atlases/qt-bloop.svg","frames":{"idle":{"x":2,"y":2,"w":256,"h":256},"blink":{"x":262,"y":2,"w":256,"h":256},"bounce":{"x":2,"y":262,"w":256,"h":256},"mischief":{"x":262,"y":262,"w":256,"h":256}}},"/assets/devil-tools/neon-nuisances/qt-nib-idle.svg":{"path":"/assets/devil-tools/neon-nuisances/qt-atlases/qt-nib.svg","frames":{"idle":{"x":2,"y":2,"w":256,"h":256},"blink":{"x":262,"y":2,"w":256,"h":256},"bounce":{"x":2,"y":262,"w":256,"h":256},"mischief":{"x":262,"y":262,"w":256,"h":256}}}}});
 function actor(source,pixels=128,dpr=1){
  const atlas=Object.hasOwn(gameAtlases,source)?gameAtlases[source]:null;
  let sheet=null;if(atlas){sheet=new Image();sheet.decoding='async';sheet.src=atlas.path+'?v=20261201-1'}

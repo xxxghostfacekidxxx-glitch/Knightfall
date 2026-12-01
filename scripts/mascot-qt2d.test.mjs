@@ -62,3 +62,12 @@ test('reusing a gear node clears calibration on an unreviewed form or invalid as
  assert.equal(r.applyGear(node,{species:'pippa'},'https://invalid.test/x.svg'),false);
  assert.equal(node.dataset.qtCalibrated,undefined);
 });
+
+
+test('Gillrot and Nocturnib migrated artwork uses a single four-pose QT2D atlas',()=>{
+ const root=new URL('../public/',import.meta.url),{r,requests}=fixture();for(const id of ['bloop','nib']){
+ const path='assets/devil-tools/neon-nuisances/qt-atlases/qt-'+id,atlas=JSON.parse(readFileSync(new URL(path+'.json',root),'utf8')),svg=readFileSync(new URL(path+'.svg',root),'utf8');
+ const ids=[...svg.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);assert.equal(atlas.width,520);assert.equal(atlas.height,520);
+ const before=requests(),actor=r.actor(atlas.source),calls=[];assert.equal(requests(),before+1);actor.setPose('mischief',0);assert.equal(actor.draw({drawImage(...a){calls.push(a)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);
+ }
+});

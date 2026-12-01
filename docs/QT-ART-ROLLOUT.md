@@ -31,3 +31,7 @@ Tasks #159/#85/#89/#156: original transparent, scalable 512-viewBox vector maste
 
 ## December 1 — QT starter quartet artwork migration
 Tasks #159/#85/#86/#89/#156: Vexwing, Gillrot, Nocturnib and Cryptglow receive 16 new transparent 512-viewBox vector assets (idle, blink, bounce, mischief), individual silhouettes and signature character features. Active species API, manifest, QT renderer and Character Lab mappings updated together. Existing legacy artwork is retained for compatibility. Shared growth artwork remains explicit; no new raster exports, distinct evolutions, gear calibration, ownership or database changes. CI and visual acceptance are pending; no tasks closed.
+
+
+## December 1 — QT2D atlas integration
+Gillrot and Nocturnib original transparent QT pose art now has two real 520x520 four-pose vector atlases and frame metadata registered in the existing QT2D game actor. Tests added for one-image source rectangle drawing; CI/browser visual QA pending. No ownership or database changes. #159/#85 remain open.
