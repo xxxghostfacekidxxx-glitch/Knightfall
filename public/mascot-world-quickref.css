@@ -1,0 +1,7 @@
+/* Creature-world dashboard, isolated from global themes. */
+#creature-world-quickref{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:clamp(.9rem,2vw,1.5rem);border:1px solid var(--pet-border,#68507b);border-radius:1rem;background:var(--pet-panel,#181423);color:var(--pet-ink,#f5edf9)}
+#creature-world-quickref h2,#creature-world-quickref h3{margin:0 0 .65rem}#creature-world-quickref label{display:grid;gap:.4rem;font-size:.85rem}#creature-world-quickref select{max-width:100%;min-height:44px;color:inherit;background:var(--pet-panel,#241c32);border:1px solid #8c719c;border-radius:.6rem;padding:.5rem}
+#creature-world-quickref [data-world-summary]{display:grid;gap:.4rem;margin:.75rem 0}#creature-world-quickref [data-world-summary]>strong{font-size:1.2rem}
+#creature-world-quickref .world-quick-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}#creature-world-quickref .world-quick-stats>div{display:grid;gap:.2rem;font-size:.8rem}#creature-world-quickref meter{width:100%;height:.75rem}
+#creature-world-quickref nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}#creature-world-quickref a{display:flex;align-items:center;min-height:44px;padding:.5rem .75rem;border:1px solid #8c719c;border-radius:.65rem;color:inherit;text-decoration:none;background:#9867b51a}#creature-world-quickref a:hover,#creature-world-quickref a:focus-visible{border-color:#e7c176;outline-offset:2px}
+@media(max-width:680px){#creature-world-quickref{grid-template-columns:minmax(0,1fr)}}
