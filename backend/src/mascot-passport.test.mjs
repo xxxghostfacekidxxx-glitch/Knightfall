@@ -51,7 +51,8 @@ test('Profile badges come from the current owner and never return other members'
  const {env,calls}=mock();
  const badges=await publicPassportBadges(env,7);
  assert.deepEqual(badges,[]);
- assert.equal(calls.at(-1).args[0],7);
+ assert.deepEqual(calls.at(-1).args,[7,7]);
+ assert.match(calls.at(-1).sql,/mascot_profile_honors WHERE user_id=\?/);
 });
 test('Frontend only calls authenticated endpoints and does not fabricate reward states',()=>{
  const js=readFileSync(new URL('../../public/mascot-passport.js',import.meta.url),'utf8');

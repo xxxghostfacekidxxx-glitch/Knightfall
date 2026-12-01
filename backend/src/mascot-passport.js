@@ -12,7 +12,7 @@ async function counts(env,userId){
  return {pets:Number(pets?.count||0),hatched:Number(eggs?.count||0),quests:Number(quests?.count||0),equipped:Number(equipped?.count||0)};
 }
 export async function publicPassportBadges(env,userId){
- const rows=await env.DB.prepare('SELECT c.badge_id,b.title,b.description,c.claimed_at FROM mascot_passport_claims c JOIN mascot_passport_badges b ON b.badge_id=c.badge_id WHERE c.user_id=? ORDER BY c.claimed_at DESC').bind(userId).all();
+ const rows=await env.DB.prepare("SELECT c.badge_id,b.title,b.description,c.claimed_at FROM mascot_passport_claims c JOIN mascot_passport_badges b ON b.badge_id=c.badge_id WHERE c.user_id=? UNION ALL SELECT badge_id,'Pumpkin Pie Thief','A special honor from Osiris for the midnight pumpkin pie heist.',awarded_at FROM mascot_profile_honors WHERE user_id=? AND badge_id='pumpkin_pie_thief' ORDER BY claimed_at DESC").bind(userId,userId).all();
  return rows.results||[];
 }
 export async function passportOverview(env,userId){
