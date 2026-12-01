@@ -11,6 +11,9 @@ on:
       - 'backend/src/mascot-lineages.js'
       - 'public/mascot-renderer.js'
       - 'public/mascot-qt2d.js'
+      - 'public/mascot-qt-author.js'
+      - 'public/mascot-qt-catalog.js'
+      - 'public/assets/devil-tools/neon-nuisances/qt-atlases/**'
       - 'scripts/mascot-qt2d.test.mjs'
       - 'public/mascot-cartoon.css'
       - 'scripts/mascot-renderer-v4.test.mjs'
@@ -98,6 +101,8 @@ jobs:
           node --check backend/src/mascot-lineages.js
           node --check public/mascot-renderer.js
           node --check public/mascot-qt2d.js
+          node --check public/mascot-qt-author.js
+          node --check public/mascot-qt-catalog.js
           node --check backend/src/mascot-room-api.js
           node --check backend/src/mascot-furniture.js
           node --check public/mascot-room-furniture.js
