@@ -32,8 +32,8 @@ test('Devil Tools indexes all original non-mascot vector groups without broken p
 test('Every registered mascot has valid artwork and its supported local animation files',()=>{
  assert.ok(mascots.characters.length>=31,'expanded mascot roster must not lose characters');
  assert.equal(new Set(mascots.characters.map(x=>x.id)).size,mascots.characters.length);
- // These six additions currently ship one idle pose; all other characters retain four.
- const idleOnly=new Set(['lydibug','sootsnoot','rumblefluff','glittergob','craggle','prismare']);
+ // These five additions currently ship one idle pose; all other characters retain four.
+ const idleOnly=new Set(['sootsnoot','rumblefluff','glittergob','craggle','prismare']);
  for(const item of mascots.characters){
   if(item.id==='pumpkin-bandit'){
    assert.equal(item.evolutionForms.length,4);
