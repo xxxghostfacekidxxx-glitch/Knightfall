@@ -47,3 +47,18 @@ test('QT roster covers every manifest identity and every declared form and pose 
   for(const path of [...c.forms.map(form=>form.art),...Object.values(c.poses||{})]){assert.equal(renderer.spritePath(path),path,c.id+' unsafe art path');const variants=renderer.variants(path);for(const asset of variants.length?Array.from(variants,v=>v.src):[path])assert.ok(statSync(new URL(asset.slice(1),root)).size>0,asset+' is missing or empty');}
  }
 });
+
+
+test('reusing a gear node clears calibration on an unreviewed form or invalid asset',()=>{
+ const asset='/assets/devil-tools/neon-nuisances/accessories/witch_hat.svg',a={x:.1,y:.2,w:.5,h:.5};
+ const {r}=fixture({KnightfallQTApprovedPlacements:[{species:'pippa',stage:1,asset,anchor:a}]});
+ const node={style:{setProperty(k,v){this[k]=v},removeProperty(k){delete this[k]}},dataset:{}};
+ assert.equal(r.applyGear(node,{species:'pippa',growth:{stage:1}},asset),true);
+ assert.equal(node.dataset.qtCalibrated,'true');
+ assert.equal(r.applyGear(node,{species:'pippa',growth:{stage:2}},asset),false);
+ assert.equal(node.dataset.qtCalibrated,undefined);
+ for(const key of ['x','y','w','h'])assert.equal(node.style['--qt-gear-'+key],undefined);
+ assert.equal(r.applyGear(node,{species:'pippa'},asset),true);
+ assert.equal(r.applyGear(node,{species:'pippa'},'https://invalid.test/x.svg'),false);
+ assert.equal(node.dataset.qtCalibrated,undefined);
+});
