@@ -2,6 +2,7 @@ import {foundationStatus} from "./order150-foundation.mjs";
 import {runTypedPractice,typedPracticeStatus} from "./order150-typed-practice.mjs";
 import {compositionStatus,runLocalComposition} from "./order150-composition-practice.mjs";
 import {DISCIPLINES,MISSIONS,DISCIPLINE_START_SLOT,disciplinaryMission} from "./order150-disciplines.mjs";
+import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
 import {runSupportCycle,supportStatus,SUPPORT_ROSTER} from "./order150-support.mjs";
 import {storeMilitaryLibrary} from "./military-public-library.mjs";
 import {sharedLessonStatement,SHARED_LESSON_LIMIT,sharedKnowledgeCoverage,broadcastKnowledge} from "./order150-shared-knowledge.mjs";
@@ -1467,6 +1468,8 @@ export async function collectAssignment(a,fetcher=runtimeFetch,{allowToolFallbac
  source="npm";try{return {source,records:await discoverTools(source,a.query,fetcher),primaryFailure};}catch(error){return {source,records:[],primaryFailure,error:failureCode(error)};}
 }
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment,archiveOutcome=null,militaryOutcome=null}={}){
+ const budget=d1BackgroundPolicy(await readD1Traffic(env));
+ if(!budget.allow)return {reason:"d1_budget_reserve",completed:0,quota:budget.mode};
  if(!await enabled(env))return {reason:"paused",completed:0};
  const batch=assignments(time),slot=Math.floor(time/RESEARCH_SLOT_MS);
  let localComposition=null;
@@ -1539,7 +1542,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
- let support=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{support=await runSupportCycle(env,slot,await learningCheckpointStatus(env),{fetcher});}catch{console.warn("order150_support_unavailable");}
+ let support=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{support=await runSupportCycle(env,slot,()=>learningCheckpointStatus(env),{fetcher});}catch{console.warn("order150_support_unavailable");}
  return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission,knowledgeBroadcast};
 }
 export async function knowledgeStatus(env){
