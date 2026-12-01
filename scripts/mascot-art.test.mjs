@@ -117,7 +117,8 @@ test('Gillrot and Nocturnib upgraded artwork remains visible and all animated va
     const master = read(rootDir + '/' + id + '.svg');
     assert.ok(master.includes(name + ' | Ash-Fall Neon Nuisances'), name + ' keeps upgraded master');
     for (const mode of modes) {
-      assert.equal(mascot.variants[mode], '/assets/devil-tools/neon-nuisances/' + id + '-' + mode + '.svg');
+      assert.equal(mascot.legacyArt.variants[mode], '/assets/devil-tools/neon-nuisances/' + id + '-' + mode + '.svg');
+      assert.equal(mascot.variants[mode], '/assets/devil-tools/neon-nuisances/qt-' + id + '-' + mode + '.svg');
       const svg = read(rootDir + '/' + id + '-' + mode + '.svg');
       assert.ok(svg.includes(name + ' · ' + mode + ' | Ash-Fall Neon Nuisances'), name + ' ' + mode + ' is upgraded');
       assert.ok(svg.includes('prefers-reduced-motion'), name + ' ' + mode + ' supports reduced motion');

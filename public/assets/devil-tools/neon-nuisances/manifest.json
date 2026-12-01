@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 17,
+  "version": 18,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -9,16 +9,28 @@
       "type": "moth",
       "primary": "#ff66d9",
       "accent": "#86faff",
-      "svg": "/assets/devil-tools/neon-nuisances/moxie.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-moxie-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/moxie-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/moxie-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/moxie-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/moxie-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-moxie-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-moxie-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-moxie-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-moxie-mischief.svg"
       },
       "description": "Segmented bone-veined neon moth with iridescent wing armor and luminous skeletal chest.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/moxie.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-moxie-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/moxie.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/moxie.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/moxie-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/moxie-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/moxie-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/moxie-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "bloop",
@@ -26,17 +38,29 @@
       "type": "axolotl",
       "primary": "#5cf4e7",
       "accent": "#ff7ebd",
-      "svg": "/assets/devil-tools/neon-nuisances/bloop.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-bloop-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/bloop-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/bloop-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/bloop-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/bloop-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-bloop-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-bloop-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-bloop-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-bloop-mischief.svg"
       },
       "description": "Gillrot · radioactive punk axolotl: six feathery gills, toxic mohawk, glowing exposed rib cage, ragged hoodie, split-color eyes and sly serrated grin",
       "personality": "Chaotic, curious, toxic-puddle scavenger. Mischief: winks and bubbles radioactive slime.",
-      "styleVersion": 7,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/bloop.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-bloop-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/bloop.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/bloop.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/bloop-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/bloop-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/bloop-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/bloop-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "pippa",
@@ -61,17 +85,29 @@
       "type": "bat",
       "primary": "#b78cff",
       "accent": "#ff67c6",
-      "svg": "/assets/devil-tools/neon-nuisances/nib.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-nib-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/nib-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/nib-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/nib-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/nib-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-nib-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-nib-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-nib-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-nib-mischief.svg"
       },
       "description": "Nocturnib · gothic punk vampire bat: scalloped bone-ribbed wings, pierced ears, swept fringe, fangs and studded jacket",
       "personality": "Nocturnal, smug, dramatic little menace. Mischief: winks and sparks a pink star.",
-      "styleVersion": 7,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/nib.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-nib-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/nib.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/nib.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/nib-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/nib-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/nib-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/nib-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "glim",
@@ -79,17 +115,29 @@
       "type": "ghost",
       "primary": "#e6faff",
       "accent": "#79ffba",
-      "svg": "/assets/devil-tools/neon-nuisances/glim.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-glim-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/glim-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/glim-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/glim-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/glim-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-glim-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-glim-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-glim-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-glim-mischief.svg"
       },
       "description": "Cryptglow · mischievous ectoplasm ghost: spectral torn tails, exposed glowing rib cage, mint-green energy, broken chains, dark punk fringe, mismatched eyes and tiny fangs",
       "personality": "A curious, sardonic poltergeist who collects lost secrets and haunts broken arcade machines. Mischief: winks while the ectoplasm flashes.",
-      "styleVersion": 8,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/glim.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-glim-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/glim.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/glim.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/glim-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/glim-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/glim-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/glim-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "zuzu",

@@ -104,3 +104,14 @@ test('QT Butters and Crush transparent masters are complete and registered witho
   assert.equal(new Set(bodies).size,4);assert.ok(read('public'+pet.legacyArt.svg).length>0);
  }
 });
+
+
+test('QT starter quartet has distinct transparent poses and synchronized runtime mappings',()=>{
+ const manifest=JSON.parse(read(base+'manifest.json'));const context={window:{}};
+ vm.runInNewContext(read('public/mascot-renderer.js'),context);vm.runInNewContext(read('public/mascot-qt-catalog.js'),context);
+ for(const id of ["moxie","bloop","nib","glim"]){
+  const pet=manifest.characters.find(c=>c.id===id),lab=context.window.KnightfallQTArtCatalog.characters.find(c=>c.id===id),r=context.window.KnightfallSpriteRenderer;
+  assert.equal(pet.svg,pet.variants.idle);assert.equal(pet.portrait,pet.svg);assert.equal(lab.forms[0].art,pet.svg);assert.equal(context.window.KnightfallPetRenderer.artKind(pet.svg),'qt-vector');
+  const sources=new Set();for(const [mode,path] of Object.entries(pet.variants)){const svg=read('public'+path);assert.match(svg,/viewBox="0 0 512 512"/);assert.doesNotMatch(svg,/<script\b|<image\b|<foreignObject\b/i);assert.equal(r.resolvePose(pet.svg,mode),path);assert.equal(lab.poses[mode],path);sources.add(svg.replace(/<title[^>]*>.*?<\/title>/,''))}assert.equal(sources.size,4);
+ }
+});
