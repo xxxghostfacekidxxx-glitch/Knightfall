@@ -3,7 +3,7 @@
 const root=document.getElementById('profile');if(!root)return;
 const API='https://api.ash-fall.com';
 let current='',busy=false;
-const safeImage=src=>/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|habitats\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(src)?src:null;
+const safeImage=src=>window.KnightfallPetRenderer?.premiumPath(src)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|habitats\/|evolutions\/)?[a-z0-9-]+\.svg$/.test(src)?src:null);
 const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=String(text);return node};
 function displayUser(){
  const text=root.querySelector('.profile-heading .handle')?.textContent||'';
