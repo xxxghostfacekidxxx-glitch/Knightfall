@@ -23,3 +23,7 @@ Skunk Riot asset commit ee50b759; first-party premium folder. Source art archive
 
 ## December 1 — Butters and Crush QT vector masters staged
 Eight new transparent SVG masters (four distinct poses per species) added separately from legacy files; not yet active in the runtime. Preserve the concurrent Storybook reaction refresh. Final WebP sizes and visual review remain open.
+
+
+## December 1 — Butters and Crush transparent QT vector pass
+Tasks #159/#85/#89/#156: original transparent, scalable 512-viewBox vector masters and four authored poses per character, with identity-preserving details (Butters: cream ferret, lavender scarf, shy eyes; Crush: turtle, dark glasses, beaded dreads, pink squid, swallowtail board). Active API, manifest, Character Lab, Sanctuary, profile, rooms and game pose paths point at the new first-form art. Existing legacy files, including the concurrent Storybook reaction refresh, remain available as rollback assets. Transparent vectors use clean premium composition without being labeled raster. These are interim vector masters, not the final illustrated WebP package; 128/256/512/1024 exports, distinct growth forms, asset vault ingestion, individual visual and accessory fit QA, and live board sync remain open. No ownership or D1 changes. Full CI and browser QA pending. No tasks closed.

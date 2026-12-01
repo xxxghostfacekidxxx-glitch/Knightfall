@@ -107,3 +107,14 @@ test('universal image setter preserves same-base reaction and cancels it on a ne
  r.setImage(img,path,{sizes:'72px',lazy:false});assert.equal(timers.size,0);assert.equal(img.loading,'eager');assert.equal(img.sizes,'72px');
  r.prepareImage(img);assert.equal(img.sizes,'72px');r.setImage(img,'');assert.equal(img.src,'');assert.equal(img.srcset,undefined);assert.equal(img.sizes,undefined);
 });
+
+
+test('QT transparent vectors preserve authored poses without raster srcsets or legacy texture',()=>{
+ const {renderer:r,sprites,make}=fixture(),base='/assets/devil-tools/neon-nuisances/qt-butters-idle.svg';
+ assert.equal(r.artKind(base),'qt-vector');assert.equal(r.premiumPath(base),'');
+ assert.equal(r.artKind('/assets/devil-tools/neon-nuisances/qt-other-idle.svg'),'vector');
+ assert.equal(sprites.resolvePose(base+'?v=2','blink'),'/assets/devil-tools/neon-nuisances/qt-butters-blink.svg?v=2');
+ assert.equal(sprites.resolvePose('/assets/devil-tools/neon-nuisances/qt-crush-idle.svg','mischief'),'/assets/devil-tools/neon-nuisances/qt-crush-mischief.svg');
+ const visual=make();visual.querySelector=()=>({getAttribute:()=>base});visual.closest=()=>null;
+ r.decorate(visual,{species:'butters',growth:{stage:1}});assert.equal(visual.dataset.artKind,'qt-vector');assert.equal(visual.children.length,1);
+});

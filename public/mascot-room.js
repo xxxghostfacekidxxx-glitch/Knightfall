@@ -58,7 +58,7 @@ function draw(){
  if(selected){
   avatar.dataset.affinity=selected.affinity||'feral';avatar.dataset.form=String(selected.growth?.stage||1);
   const base=window.KnightfallSpriteRenderer?.imageSource(selected)||'';
-  avatar.dataset.artKind=window.KnightfallPetRenderer?.premiumPath(base)?'raster':'vector';
+  avatar.dataset.artKind=window.KnightfallPetRenderer?.artKind(base)||'vector';
   img(photo,clock.poseAsset(base,visiblePose));
  }
  const chosenTheme=themes.find(x=>x.id===theme.value),chosenDecor=decorations.find(x=>x.id===decor.value);

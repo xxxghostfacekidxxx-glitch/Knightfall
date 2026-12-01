@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 16,
+  "version": 17,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -528,15 +528,27 @@
       "accent": "#b987e5",
       "description": "Butters · bashful cream ferret with huge rose-pink ears, soft vanilla fur, lavender scarf and little paws tucked in close.",
       "personality": "Reserved and shy. Loves quiet spaces and slow introductions, and grows deeply attached to friends who are gentle with him.",
-      "svg": "/assets/devil-tools/neon-nuisances/butters.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-butters-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/butters-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/butters-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/butters-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/butters-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-butters-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-butters-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-butters-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-butters-mischief.svg"
       },
-      "styleVersion": 15,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/butters.svg"
+      "styleVersion": 16,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-butters-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/butters.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/butters.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/butters-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/butters-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/butters-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/butters-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "trouble",
@@ -602,15 +614,27 @@
       "accent": "#ff518c",
       "description": "A scruffy reef surfer with glasses and short, sea-glass-beaded dreadlocks. A pink squid grips his shell as they ride his wax-scarred swallowtail board.",
       "personality": "Patient enough to float through a whole flat set. Always gives a friend first pick of the waves.",
-      "svg": "/assets/devil-tools/neon-nuisances/crush.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-crush-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/crush-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/crush-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/crush-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/crush-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-crush-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-crush-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-crush-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-crush-mischief.svg"
       },
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/crush.svg",
-      "styleVersion": 17
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-crush-idle.svg",
+      "styleVersion": 18,
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/crush.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/crush.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/crush-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/crush-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/crush-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/crush-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "havoc",

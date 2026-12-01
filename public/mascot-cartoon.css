@@ -84,64 +84,64 @@
 }
 
 /* Cinematic v4: preserve the artist's lighting and keep the character foremost. */
-.sanctuary-shell .pet-card .pet-art.pet-render-v4[data-art-kind="raster"]{
+.sanctuary-shell .pet-card .pet-art.pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){
  border:1px solid color-mix(in srgb,var(--creature-light),transparent 70%);
  background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--creature-mid),transparent 45%),transparent 68%),linear-gradient(155deg,var(--creature-sky),#0d1019)!important;
  box-shadow:inset 0 -15px 26px #0004;
 }
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4[data-art-kind="raster"]>img.pet-base-image,
-.mascot-profile-pet[data-affinity] .pet-render-v4[data-art-kind="raster"]>.mascot-profile-master{
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.pet-base-image,
+.mascot-profile-pet[data-affinity] .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>.mascot-profile-master{
  filter:drop-shadow(0 9px 7px #0008)!important;
  object-fit:contain;object-position:center bottom;
  width:94%;height:94%;transform:none;
 }
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4[data-art-kind="raster"]>img.pet-base-image{
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.pet-base-image{
  transition:transform .25s ease;transform-origin:50% 90%;
 }
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4[data-art-kind="raster"] .pet-overlay{
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"]) .pet-overlay{
  width:94%;height:94%;object-position:center bottom;
 }
-.mascot-profile-pet .pet-render-v4[data-art-kind="raster"]>.mascot-profile-master{inset:3%;}
-.mascot-profile-art.pet-render-v4[data-art-kind="raster"]{
+.mascot-profile-pet .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>.mascot-profile-master{inset:3%;}
+.mascot-profile-art.pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){
  background:radial-gradient(ellipse at center,var(--creature-mid),transparent 72%),var(--creature-sky);
 }
-.pet-render-v4[data-art-kind="raster"]>.pet-comic-affinity-mark{width:24px;height:24px;top:5px;right:5px;opacity:.8}
-.sanctuary-shell .pet-card .pet-render-v4[data-art-kind="raster"]::before{bottom:5%;height:8%;box-shadow:none}
-.room-avatar[data-art-kind="raster"],.room-avatar[data-art-kind="raster"]>#room-pet-image{filter:drop-shadow(0 8px 7px #0008)!important}
+.pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>.pet-comic-affinity-mark{width:24px;height:24px;top:5px;right:5px;opacity:.8}
+.sanctuary-shell .pet-card .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])::before{bottom:5%;height:8%;box-shadow:none}
+.room-avatar:is([data-art-kind="raster"],[data-art-kind="qt-vector"]),.room-avatar:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>#room-pet-image{filter:drop-shadow(0 8px 7px #0008)!important}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
- .sanctuary-shell .pet-card:not(.is-undiscovered):not(:has(.pet-overlay)) :is(.pet-render-v4[data-art-kind="raster"]):hover>img.pet-base-image{transform:translateY(-3px) scale(1.025)}
+ .sanctuary-shell .pet-card:not(.is-undiscovered):not(:has(.pet-overlay)) :is(.pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])):hover>img.pet-base-image{transform:translateY(-3px) scale(1.025)}
 }
 @media(prefers-reduced-motion:reduce){
- .pet-render-v4[data-art-kind="raster"]>img{transition:none!important;animation:none!important}
+ .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img{transition:none!important;animation:none!important}
 }
 
 /* Progressive scale within a fixed, padded stage; keep the artwork inside its frame. */
-.pet-render-v4[data-art-kind="raster"]{--pet-art-scale:1}
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4[data-art-kind="raster"]>img.pet-base-image,.mascot-profile-pet[data-affinity] .pet-render-v4[data-art-kind="raster"]>.mascot-profile-master{scale:var(--pet-art-scale);transform-origin:center bottom;width:90%;height:90%}
-.mascot-profile-pet .pet-render-v4[data-art-kind="raster"]>.mascot-profile-master{inset:5%}
+.pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){--pet-art-scale:1}
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.pet-base-image,.mascot-profile-pet[data-affinity] .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>.mascot-profile-master{scale:var(--pet-art-scale);transform-origin:center bottom;width:90%;height:90%}
+.mascot-profile-pet .pet-render-v4:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>.mascot-profile-master{inset:5%}
 
 /* QT v5: shared padded character/equipment composition, preserving original colors. */
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5[data-art-kind="raster"]>img:is(.pet-base-image,.pet-overlay),
-.mascot-profile-pet[data-affinity] .pet-render-v5[data-art-kind="raster"]>img:is(.mascot-profile-master,.mascot-profile-layer){
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img:is(.pet-base-image,.pet-overlay),
+.mascot-profile-pet[data-affinity] .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img:is(.mascot-profile-master,.mascot-profile-layer){
  position:absolute;inset:5%;width:90%;height:90%;object-fit:contain;object-position:center bottom;
  transform:none!important;scale:var(--pet-art-scale,1);transform-origin:center bottom;
 }
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5[data-art-kind="raster"]>img.pet-base-image,
-.mascot-profile-pet[data-affinity] .pet-render-v5[data-art-kind="raster"]>img.mascot-profile-master{filter:drop-shadow(0 5px 5px #0008)!important}
-.sanctuary-shell .pet-card .pet-render-v5[data-art-kind="raster"]{isolation:isolate;overflow:hidden;border-radius:clamp(12px,2vw,20px);background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--creature-light,#b3a6cb),transparent 80%),transparent 68%),linear-gradient(160deg,var(--creature-sky,#242039),#10121b)!important}
-.pet-card.is-undiscovered .pet-render-v5[data-art-kind="raster"]>img.pet-base-image{filter:brightness(0) opacity(.55) drop-shadow(0 5px 5px #0008)!important}
-.room-avatar[data-art-kind="raster"]{filter:none!important}
-.room-avatar[data-art-kind="raster"]>#room-pet-image{filter:drop-shadow(0 6px 5px #0008)!important}
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.pet-base-image,
+.mascot-profile-pet[data-affinity] .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.mascot-profile-master{filter:drop-shadow(0 5px 5px #0008)!important}
+.sanctuary-shell .pet-card .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){isolation:isolate;overflow:hidden;border-radius:clamp(12px,2vw,20px);background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--creature-light,#b3a6cb),transparent 80%),transparent 68%),linear-gradient(160deg,var(--creature-sky,#242039),#10121b)!important}
+.pet-card.is-undiscovered .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.pet-base-image{filter:brightness(0) opacity(.55) drop-shadow(0 5px 5px #0008)!important}
+.room-avatar:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){filter:none!important}
+.room-avatar:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>#room-pet-image{filter:drop-shadow(0 6px 5px #0008)!important}
 
 /* QT6: short CSS fallback reactions for static premium portraits. No idle loop. */
-.pet-card.pet-reacted[data-reaction] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-hop .55s ease-out}
-.pet-card.pet-reacted[data-reaction="rest"] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-rest .7s ease-out}
-.pet-card.pet-reacted[data-reaction="talk"] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-nod .5s ease-out}
-.pet-card.pet-reacted[data-reaction="groom"] .pet-render-v6[data-art-kind="raster"]{animation:qt-pet-nod .6s ease-out}
+.pet-card.pet-reacted[data-reaction] .pet-render-v6:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){animation:qt-pet-hop .55s ease-out}
+.pet-card.pet-reacted[data-reaction="rest"] .pet-render-v6:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){animation:qt-pet-rest .7s ease-out}
+.pet-card.pet-reacted[data-reaction="talk"] .pet-render-v6:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){animation:qt-pet-nod .5s ease-out}
+.pet-card.pet-reacted[data-reaction="groom"] .pet-render-v6:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){animation:qt-pet-nod .6s ease-out}
 @keyframes qt-pet-hop{0%,100%{transform:none}35%{transform:translateY(-4px) scale(1.025)}}
 @keyframes qt-pet-rest{0%,100%{transform:none}50%{transform:scale(1.015,.985)}}
 @keyframes qt-pet-nod{0%,100%{transform:none}45%{transform:translateY(2px)}}
-@media(prefers-reduced-motion:reduce){.pet-card.pet-reacted[data-reaction] .pet-render-v6[data-art-kind="raster"]{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pet-card.pet-reacted[data-reaction] .pet-render-v6:is([data-art-kind="raster"],[data-art-kind="qt-vector"]){animation:none!important}}
 
 /* Reviewed anchors only; uncalibrated gear keeps its existing full composition. */
 .sanctuary-shell .pet-card .pet-art img[data-qt-calibrated="true"],.mascot-profile-pet .mascot-profile-art img[data-qt-calibrated="true"],.room-avatar>#room-outfit img[data-qt-calibrated="true"]{
@@ -149,4 +149,4 @@
 }
 
 /* Anchor rectangles use the same padded reference as the premium base layer. */
-.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5[data-art-kind="raster"]>img.pet-overlay[data-qt-calibrated="true"],.mascot-profile-pet[data-affinity] .pet-render-v5[data-art-kind="raster"]>img.mascot-profile-layer[data-qt-calibrated="true"]{inset:auto;left:calc(5% + var(--qt-gear-x)*.9);top:calc(5% + var(--qt-gear-y)*.9);width:calc(var(--qt-gear-w)*.9);height:calc(var(--qt-gear-h)*.9);scale:1;transform:none!important}
+.sanctuary-shell .pet-card:not(.is-undiscovered) .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.pet-overlay[data-qt-calibrated="true"],.mascot-profile-pet[data-affinity] .pet-render-v5:is([data-art-kind="raster"],[data-art-kind="qt-vector"])>img.mascot-profile-layer[data-qt-calibrated="true"]{inset:auto;left:calc(5% + var(--qt-gear-x)*.9);top:calc(5% + var(--qt-gear-y)*.9);width:calc(var(--qt-gear-w)*.9);height:calc(var(--qt-gear-h)*.9);scale:1;transform:none!important}
