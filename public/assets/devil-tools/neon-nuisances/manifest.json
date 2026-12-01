@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 24,
+  "version": 25,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -1210,7 +1210,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "pumpkin-bandit",

@@ -57,6 +57,7 @@ export const STAR_FORMS=Object.freeze({
  'boo-thang':{name:'Boo Thang: Heartlight',level:10,bond:800,tagline:'A beloved little haunting with a heart bright enough to guide ghosts home.'}
 });
 const STAR_IDS=new Set([...Object.keys(STAR_FORMS),'boogie']);
+const QT_GROWTH_ART=Object.freeze({"boogie":{"2":"/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-idle.svg","3":"/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-idle.svg"}});
 const evolvedAsset=id=>'/assets/devil-tools/neon-nuisances/evolutions/qt-'+id+'-idle.svg';
 // Six tiny, species-specific responses make the same care action feel different
 // across the collection. These are flavor only; rewards remain server-defined below.
@@ -266,12 +267,14 @@ export function serializePet(pet,now=Date.now(),publicView=false){
  const bondExperience=Number(pet.bond_experience)||0,evolution=STAR_FORMS[pet.species]||null;
  const harvest=pet.species===HARVEST_ID?harvestGrowth(Math.max(0,Math.min(500000,Math.floor(Number(pet.pumpkin_essence)||0)))):null;
  const evolved=!!evolution&&petLevel(experience)>=evolution.level&&bondExperience>=evolution.bond;
+ const growth=growthFor(pet.species,species?.name||pet.species,petLevel(experience),bondExperience,evolution,harvest?.essence);
+ const growthArt=Object.hasOwn(QT_GROWTH_ART,pet.species)?QT_GROWTH_ART[pet.species][growth.stage]:null;
  const base={id:Number(pet.id),species:pet.species,species_name:species?.name||pet.species,
-  nickname:pet.nickname,image:harvest?harvest.image:evolved?evolvedAsset(pet.species):(species?.svg||''),portrait:harvest?harvest.portrait:evolved?evolvedAsset(pet.species):(species?.portrait||''),idle:harvest?harvest.idle:evolved?evolvedAsset(pet.species):(species?.idle||''),
+  nickname:pet.nickname,image:harvest?harvest.image:evolved?evolvedAsset(pet.species):growthArt||(species?.svg||''),portrait:harvest?harvest.portrait:evolved?evolvedAsset(pet.species):growthArt||(species?.portrait||''),idle:harvest?harvest.idle:evolved?evolvedAsset(pet.species):growthArt||(species?.idle||''),
   level:petLevel(experience),featured:!!pet.featured,adopted_at:pet.adopted_at,
   rarity:harvest?.rarity||species?.rarity||'Misfit',rarity_label:harvest?'✦ '+harvest.rarity:(species?.rarity_label||'Misfit'),
   affinity:species?.affinity||'feral',affinity_label:species?.affinity_label||'Feral',
-  growth:growthFor(pet.species,species?.name||pet.species,petLevel(experience),bondExperience,evolution,harvest?.essence),
+  growth,
   evolution:evolution?{name:evolution.name,level:evolution.level,bond_required:evolution.bond,bond_experience:publicView?undefined:bondExperience,progress:publicView?undefined:Math.min(100,Math.floor(Math.min(petLevel(experience)/evolution.level,bondExperience/evolution.bond)*100)),evolved,tagline:evolution.tagline,art:evolvedAsset(pet.species)}:null,
   temperament:species?.temperament||'Curious',favorite:species?.favorite||'',lore:species?.lore||''};
  const currentLevel=base.level,previousXP=40*(currentLevel-1)**2,nextXP=40*currentLevel**2;

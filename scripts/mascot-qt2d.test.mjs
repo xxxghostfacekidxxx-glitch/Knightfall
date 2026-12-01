@@ -123,3 +123,9 @@ test('six preview-only characters use QT2D art and atlases without becoming adop
  const previews=manifest.characters.filter(c=>c.availability==='art-preview-only');assert.equal(previews.length,6);
  for(const c of previews){assert.equal(Object.keys(c.variants).length,4);const before=requests(),a=r.actor(c.svg),calls=[];a.setPose('bounce',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}
 });
+
+
+test('Boogie earned growth art has independent QT2D pose atlases',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture(),c=manifest.characters.find(c=>c.id==='boogie');
+ for(const [stage,variants] of Object.entries(c.growthVariants)){assert.notEqual(variants.idle,c.svg);const atlas=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/qt-atlases/qt-boogie-s'+stage+'.json',root),'utf8'));assert.equal(atlas.source,variants.idle);for(const path of Object.values(variants))assert.match(readFileSync(new URL(path.slice(1),root),'utf8'),/qt-growth-s[23]/);const before=requests(),a=r.actor(variants.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...args){calls.push(args)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0].length,9);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);}
+});

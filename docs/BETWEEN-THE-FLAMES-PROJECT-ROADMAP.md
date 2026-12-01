@@ -375,3 +375,7 @@ All 34 adoption species now use QT-compatible first-form artwork (31 new transpa
 
 ## December 1 — QT2D all 40 catalog identities base art coverage
 Six previously static art-preview identities (Havoc, Rascal, Foxfire, Rosie Gills, Mayhem and Riot) receive 24 original transparent pose SVGs and six four-pose atlases. Availability remains preview-only; no new adoption, unlock or owner records. All 40 catalog identities now use QT-compatible base artwork: 37 vector sets (31 adoption + six previews), and three existing premium raster adoption sets. All 37 vector base sets and five earned evolved sets have actual atlas-backed QT2D paths. Character Lab and gallery synchronized; prior artwork archived. Intermediate growth forms, premium bespoke expressions, calibrated gear and device-level visual acceptance still open; no task closed.
+
+
+## December 1 — QT2D Boogie growth artwork
+#159/#85/#210/#211: distinct Static Heart and Eclipse Encore growth costumes/signature layers authored on the approved base silhouette, eight SVG pose assets and two actual QT2D atlas sheets with metadata. All three tails, tagline, eligibility, unlock thresholds and owners preserved. Exact earned stage selected server-side, synchronized with Character Lab and QT2D actor. Not a full base redraw. CI, visual QA, other growth forms and premium bespoke expressions remain open; no task closure.
