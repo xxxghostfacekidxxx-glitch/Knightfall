@@ -293,3 +293,9 @@ Moved the developer docket and repository intake from Eye of Chaos to Eye of Hor
 ### Mind of Madness — Osiris research atlas (2026-11-30)
 - Source-present: owner-only research workspace, existing live military catalog, quantum/particle physics, astrophysics and cosmology reference collection, shared science references for specialist learning views, topic-based Miss Chaos retrieval. [Scope and verification](MIND-OF-MADNESS.md).
 - Next: verify CI, deployed route and role denial, mobile acceptance; inventory further owner-designated collections with provenance. Do not claim live task-board synchronization until verified.
+
+
+## December 1 — Creature Sanctuary QT overhaul and military-reference expansion
+- [Creature Sanctuary full virtual-pet world and QT register](CREATURE-SANCTUARY-QT-ROADMAP.md): existing #158 umbrella, #159 renderer and full art, #85/#86/#88/#89/#90/#156/#157/#206/#210/#211 species and visual acceptance, #202 economy, #207 arena. No duplicate pet project or separate Diablo/Arcade scope. Hollow Harvest deployed and gifted; pantry activation remains unverified.
+- [Mind of Madness public military reference register](MIND-OF-MADNESS-MILITARY-ROADMAP.md): #99/#260/#262/#93 and conditional distinct content task. Safe source metadata, public history/administrative corpus, citations and shared retrieval; software approval unchanged. Keep 75% research cutoff.
+- Live board snapshot returned 232 active (121 todo, 104 in progress, 7 done); subsequent D1 request hit error 7500. Source-only reconciliation staged in `backend/migrations/20261201_qt_research_handoff.sql`; verify existing details length, conditional insert and live readback after quota recovery. No statuses closed and no task IDs renumbered. This roadmap is current for this batch, not a claim of a complete fresh audit of all 232 tasks.
