@@ -6,6 +6,8 @@ on:
       - 'public/eye-of-horus*'
       - 'backend/src/eye-native-workbench.mjs'
       - 'backend/src/eye-tool-review.mjs'
+      - 'backend/src/mind-of-madness*'
+      - 'backend/src/eye-of-horus.test.mjs'
       - 'scripts/eye-of-horus-browser.mjs'
       - '.github/workflows/eye-of-horus-dashboard.yml'
   workflow_dispatch:
@@ -22,4 +24,5 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
+      - run: node --test backend/src/mind-of-madness.test.mjs
       - run: node scripts/eye-of-horus-browser.mjs

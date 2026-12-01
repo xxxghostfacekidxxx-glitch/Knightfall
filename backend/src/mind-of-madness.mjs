@@ -183,12 +183,15 @@ const rows=[
 ];
 export const mindResearch=Object.freeze(rows.map(([id,category,title,source,url,type,description,tags])=>Object.freeze({id,category,title,source,url,type,description,tags})));
 export function searchMindResearch(query="",category=""){
- const words=String(query).toLowerCase().replace(/[^a-z0-9\s-]/g," ").trim().split(/\s+/).filter(Boolean).slice(0,12);
- return mindResearch.filter(r=>(!category||r.category===category)&&words.every(w=>[r.title,r.tags,r.description,r.source,r.category].join(" ").toLowerCase().includes(w)));
+ const words=String(query).toLowerCase().replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean).slice(0,12);
+ return mindResearch.filter(r=>(!category||r.category===category)&&words.every(w=>[r.title,r.tags,r.description,r.source,r.category].join(" ").toLowerCase().replaceAll("-"," ").includes(w)));
 }
 export function relevantMindResearch(message){
  const q=String(message||"").toLowerCase().slice(0,3000);
  const phrases=["double slit","double-slit","electron interference","wave particle","wave-particle","quantum","decoherence","entanglement","bell inequalities","tunneling","black hole","gravitational wave","dark matter","dark energy","cosmology","astrophysics","standard model","cosmic microwave","spacetime","relativity"];
  const matches=phrases.filter(x=>q.includes(x));
- return mindResearch.filter(r=>r.category!=="Military history"&&matches.some(x=>[r.title,r.tags,r.description].join(" ").toLowerCase().replaceAll("-"," ").includes(x.replaceAll("-"," ")))).slice(0,8);
+ return mindResearch.filter(r=>r.category!=="Military history").map(r=>({r,score:matches.reduce((n,x)=>n+([r.title,r.tags,r.description,r.category].join(" ").toLowerCase().replaceAll("-"," ").includes(x.replaceAll("-"," "))?x.length:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.r);
 }
+
+// Shared scientific curriculum references are separate from CC0 metadata and private owner collections.
+export const sharedScienceReferences=Object.freeze(mindResearch.filter(r=>r.category!=="Military history"));

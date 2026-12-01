@@ -289,3 +289,7 @@ Moved the developer docket and repository intake from Eye of Chaos to Eye of Hor
 
 ### Shared archive streamlining and repair briefs
 - Indexed specialist reference retrieval by learner and newest receipt, with deterministic entity tie-breaker. Added exact outstanding metadata review counts independent of unrelated archive reviews, evidence-derived repair briefs with explicit verification and no automatic code execution, and aligned peer knowledge labels with automatic archive screening. No software permission changes.
+
+### Mind of Madness — Osiris research atlas (2026-11-30)
+- Source-present: owner-only research workspace, existing live military catalog, quantum/particle physics, astrophysics and cosmology reference collection, shared science references for specialist learning views, topic-based Miss Chaos retrieval. [Scope and verification](MIND-OF-MADNESS.md).
+- Next: verify CI, deployed route and role denial, mobile acceptance; inventory further owner-designated collections with provenance. Do not claim live task-board synchronization until verified.
