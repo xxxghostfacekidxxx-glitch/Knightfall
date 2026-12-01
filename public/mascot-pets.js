@@ -42,7 +42,7 @@ function cardBase(item,image,ownedCard=false){
  }
  if(ownedCard)for(const piece of item.equipment||[]){
   const overlay=safeSrc(piece.asset);
-  if(overlay){const layer=make('img','pet-overlay pet-overlay-'+piece.slot);layer.src=overlay+'?v=20261104-starborn1';layer.alt='';layer.setAttribute('aria-hidden','true');layer.loading='lazy';visual.append(layer)}
+  if(overlay){const layer=make('img','pet-overlay pet-overlay-'+piece.slot);layer.src=overlay+'?v=20261104-starborn1';layer.alt='';layer.setAttribute('aria-hidden','true');layer.loading='lazy';window.KnightfallQT2D?.applyGear(layer,item,overlay);visual.append(layer)}
  }
  if(item.featured)visual.append(make('span','pet-badge',ownedCard?'✦ PROFILE COMPANION':'✦ STARBORN'));
  card.append(visual);

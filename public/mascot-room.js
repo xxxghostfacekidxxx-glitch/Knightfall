@@ -53,7 +53,7 @@ function renderOutfit(){
   const source=safeAsset(item.asset);
   if(!source)continue;
   const layer=document.createElement('img');layer.src=source+'?v=20261102-room2';layer.alt='';
-  layer.setAttribute('aria-hidden','true');layer.draggable=false;outfit.append(layer);
+  layer.setAttribute('aria-hidden','true');layer.draggable=false;window.KnightfallQT2D?.applyGear(layer,selected,source);outfit.append(layer);
  }
 }
 function draw(){

@@ -67,7 +67,7 @@ async function mount(){
     const asset=String(gear.asset||'');const prefix='/assets/devil-tools/neon-nuisances/accessories/';
     if(!asset.startsWith(prefix)||!asset.endsWith('.svg')||asset.includes('..')||asset.slice(prefix.length,-4).includes('/'))continue;
     const img=el('img','mascot-profile-layer');
-    img.src=gear.asset+'?v=20261102-sanctuary6';img.alt='';img.setAttribute('aria-hidden','true');img.loading='lazy';art.append(img);
+    img.src=gear.asset+'?v=20261102-sanctuary6';img.alt='';img.setAttribute('aria-hidden','true');img.loading='lazy';window.KnightfallQT2D?.applyGear(img,pet,asset);art.append(img);
    }
    item.append(art,el('strong','',pet.nickname),el('small','',pet.species_name+' · Lv '+pet.level));
    window.KnightfallPetRenderer?.decorate(art,pet);

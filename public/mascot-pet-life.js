@@ -75,7 +75,8 @@ function renderThoughts(detail){
    }
   }
  }
- if(life.confirmed)setTimeout(()=>{life.confirmed=null},2500);
+ // Consume a confirmed reaction once, even if several panels rerender.
+ life.confirmed=null;
 }
 function rememberAction(event){
  const b=event.target.closest('button[data-action]');

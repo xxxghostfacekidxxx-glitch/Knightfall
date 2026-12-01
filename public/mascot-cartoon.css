@@ -142,3 +142,8 @@
 @keyframes qt-pet-rest{0%,100%{transform:none}50%{transform:scale(1.015,.985)}}
 @keyframes qt-pet-nod{0%,100%{transform:none}45%{transform:translateY(2px)}}
 @media(prefers-reduced-motion:reduce){.pet-card.pet-reacted[data-reaction] .pet-render-v6[data-art-kind="raster"]{animation:none!important}}
+
+/* Reviewed anchors only; uncalibrated gear keeps its existing full composition. */
+.sanctuary-shell .pet-card .pet-art img[data-qt-calibrated="true"],.mascot-profile-pet .mascot-profile-art img[data-qt-calibrated="true"],.room-avatar>#room-outfit img[data-qt-calibrated="true"]{
+ position:absolute;inset:auto;left:var(--qt-gear-x);top:var(--qt-gear-y);width:var(--qt-gear-w);height:var(--qt-gear-h);object-fit:contain;transform:none!important;
+}
