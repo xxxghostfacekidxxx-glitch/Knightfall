@@ -12,7 +12,7 @@ let affinities=[],species=[],pets=[],accessories=[],wardrobe=[],signedIn=false,w
     cinders=0,level=1,premiumEnabled=false,habitatThemes=[],habitatDecorations=[],incubatingSpecies=[];
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=String(text);return el};
 const say=text=>{message.textContent=String(text)};
-const safeSrc=src=>/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|accessories\/|habitats\/|evolutions\/)?[a-z0-9_-]+\.svg$/.test(src)?src:'';
+const safeSrc=src=>window.KnightfallPetRenderer?.premiumPath(src)||(/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|accessories\/|habitats\/|evolutions\/)?[a-z0-9_-]+\.svg$/.test(src)?src:'');
 const ownedSku=sku=>wardrobe.some(x=>x.sku===sku);
 async function api(path,options={}){
  const r=await fetch(API+path,{credentials:'include',cache:'no-store',...options,
@@ -34,7 +34,7 @@ function cardBase(item,image,ownedCard=false){
   const scene=safeSrc(item.habitat.art);
   if(scene){const imageBg=make('img','pet-habitat-scene');imageBg.src=scene+'?v=20261102-adventures1';imageBg.alt='';imageBg.setAttribute('aria-hidden','true');visual.append(imageBg)}
  }
- if(src){const img=make('img','pet-base-image');img.src=src+(src.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1');img.alt=item.name||item.nickname||'Companion';img.loading='lazy';visual.append(img)}
+ if(src){const img=make('img','pet-base-image');img.src=src+(src.includes('/evolutions/')?'?v=20261115-starforms1':'?v=20261115-storybook1');img.alt=item.name||item.nickname||'Companion';img.loading='lazy';img.decoding='async';visual.append(img)}
  if(ownedCard&&item.habitat?.decoration_art){
   const decor=safeSrc(item.habitat.decoration_art);
   if(decor){const layer=make('img','pet-habitat-decor');layer.src=decor+'?v=20261102-adventures1';layer.alt='';layer.setAttribute('aria-hidden','true');visual.append(layer)}
