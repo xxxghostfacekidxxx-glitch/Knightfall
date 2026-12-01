@@ -7,6 +7,7 @@ const API='https://api.ash-fall.com',iconPrefix='/assets/devil-tools/neon-nuisan
 let badges=[],working=false,guest=false;
 const el=(tag,cls,content)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=String(content);return node};
 async function api(path,init={}){
+ if(!init.method&&window.KnightfallPetReads?.paths.includes(path))return window.KnightfallPetReads.get(path);
  const response=await fetch(API+path,{credentials:'include',cache:'no-store',...init,headers:{'content-type':'application/json',...(init.headers||{})}});
  const result=await response.json().catch(()=>({}));
  if(!response.ok){const e=new Error(result.error||'Passport unavailable');e.code=response.status;throw e}
