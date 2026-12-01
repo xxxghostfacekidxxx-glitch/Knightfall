@@ -55,3 +55,5 @@ Sootsnoot, Rumblefluff, Glittergob, Craggle and Prismare now have original 512-v
 
 ## December 1 — QT2D complete adoption roster base artwork and earned evolution art
 Minion Mouse, Mini Villain, The Eddie, Chunky Monkey, Boo Thang, Lydibug and Boogie received 28 original transparent base pose SVGs. The five existing server-earned Starborn forms also received 20 distinct QT2D pose assets with character-specific extra layers and their own atlases. Family identities, Boogie tagline, three tails, companion metadata, rarity, unlock levels and owner records retained. All 31 non-premium adoption species now use new QT vector base artwork; the existing three premium species retain their raster masters. No database changes. Original legacy storybook and evolved art retained. Interim SVG visual design and distinct intermediate growth forms, premium expression packs, gear calibration, preview-only identities and browser/device acceptance remain open. No task closure.
+
+Vexwing and Cryptglow QT2D atlas sheets and frame metadata committed; Character Lab now packs each form's own declared poses (including earned evolutions), never substitute the baby form. CI pending.

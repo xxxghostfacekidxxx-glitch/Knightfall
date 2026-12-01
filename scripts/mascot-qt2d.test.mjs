@@ -102,3 +102,8 @@ test('all family companion base and earned evolution QT2D assets have their own 
  for(const id of ["minion-mouse","mini-villain","mini-eddie","chunky-monkey","boo-thang","lydibug","boogie"]){const c=manifest.characters.find(x=>x.id===id);for(const variants of [c.variants,...(c.evolvedVariants?[c.evolvedVariants]:[])]){assert.equal(Object.keys(variants).length,4);const bodies=new Set();for(const path of Object.values(variants)){const svg=readFileSync(new URL(path.slice(1),root),'utf8');assert.match(svg,/viewBox="0 0 512 512"/);bodies.add(svg.slice(svg.indexOf('</defs>')))}assert.equal(bodies.size,4);const before=requests(),a=r.actor(variants.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}}
  const boogie=manifest.characters.find(c=>c.id==='boogie');assert.equal(boogie.signatureTails,3);assert.equal(boogie.tagline,'Too legendary for ordinary.');assert.equal(boogie.availability,'owned-exclusive');
 });
+
+
+test('Vexwing and Cryptglow use one four-pose QT2D atlas each',()=>{
+ const {r,requests}=fixture();for(const id of ['moxie','glim']){const before=requests(),a=r.actor('/assets/devil-tools/neon-nuisances/qt-'+id+'-idle.svg'),calls=[];a.setPose('blink',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],2);assert.equal(calls[0].length,9);}
+});

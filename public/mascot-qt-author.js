@@ -37,7 +37,8 @@ async function pack(){
  if(busy||!stage())return;busy=true;$('qt-pack').disabled=true;clearAtlas();const token=epoch,packToken=packEpoch,f=stage(),c=item(),cell=Number($('qt-cell').value);
  try{
   // Existing base art has a declared pose set; evolved art is deliberately not replaced by baby poses.
-  const poses=Object.entries(c.poses).filter(([name,path])=>name!=='idle'&&Number(f.stage)===1&&r.resolvePose(c.poses.idle,name)===path);
+  const declared=f.poses||(c.poses?.idle===f.art?c.poses:{});
+  const poses=Object.entries(declared).filter(([name,path])=>name!=='idle'&&declared.idle===f.art&&r.resolvePose(f.art,name)===path);
   const refs=[['idle',f.art],...poses];const layout=q.atlasLayout(refs.length,cell,2);if(!layout)throw Error('Atlas exceeds its size budget.');
   const images=await Promise.all(refs.map(([,path])=>readImage(r.chooseSprite(path,cell,1))));if(token!==epoch||packToken!==packEpoch)return;
   atlas.width=layout.width;atlas.height=layout.height;
