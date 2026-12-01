@@ -45,7 +45,7 @@ function renderEggs(){
  const preview=el('img','pet-egg-craft-preview');preview.src='/assets/devil-tools/neon-nuisances/eggs/fragment.svg?v=20261102-eggs1';preview.alt='Glowing earned Rescue Shell fragment';hatchery.append(preview);
  hatchery.append(el('h3','','Craft a known-species rescue egg'),
    el('p','','Choose exactly which missing mascot you want. Eggs are earned, not random, and never sold for real money.'));
- const options=species.filter(x=>!pets.some(p=>p.species===x.id) &&
+ const options=species.filter(x=>!x.exclusive&&!pets.some(p=>p.species===x.id) &&
   !(adventures?.eggs||[]).some(e=>e.species===x.id));
  const select=el('select');select.id='pet-egg-species';select.setAttribute('aria-label','Species to incubate');
  for(const item of options){
