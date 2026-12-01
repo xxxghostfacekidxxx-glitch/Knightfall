@@ -1,3 +1,4 @@
+import {handleMascotProvisions} from './mascot-provisions.js';
 /**
  * Neon Nuisances Sanctuary: first-party, persistent member-owned profile pets.
  * Requires D1 migration 0103_mascot_pets.sql.
@@ -321,6 +322,8 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
  }
  const user=await getUser(request,env);
  if(!user)return respond({error:'Sign in to use your mascot sanctuary.'},401);
+ const provisionsResponse=await handleMascotProvisions(request,env,url,user,{json,rateLimit,origin});
+ if(provisionsResponse)return provisionsResponse;
  const arenaResponse=await handleMascotArena(request,env,url,user,{json,rateLimit,origin});
  if(arenaResponse)return arenaResponse;
  const adventureResponse=await handleMascotAdventures(request,env,url,user,{json,rateLimit,origin,petLevel,speciesCatalog:MASCOT_SPECIES});
