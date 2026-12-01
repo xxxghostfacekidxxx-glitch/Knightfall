@@ -188,7 +188,9 @@ function renderOwned(){
   if(pet.growth){
    const g=pet.growth,box=make('div','pet-growth-track');
    box.append(make('strong','',g.label+' · '+g.name));
-   box.append(make('small','',g.next?'Next: '+g.next.name+' · Lv '+g.next.level+' and '+g.next.bond+' bond':'Final form reached through care and friendship'));
+   const essenceBased=Number.isSafeInteger(g.essence)&&g.essence>=0;
+   if(essenceBased){box.append(make('small','',g.essence+' Pumpkin Essence'));}
+   box.append(make('small','',g.next?'Next: '+g.next.name+(essenceBased&&Number.isSafeInteger(g.next.essence)?' · '+g.next.essence+' Pumpkin Essence':' · Lv '+g.next.level+' and '+g.next.bond+' bond'):(essenceBased?'Final harvest form reached':'Final form reached through care and friendship')));
    if(g.next){const bar=make('progress');bar.max=100;bar.value=g.next.progress||0;bar.setAttribute('aria-label','Growth toward '+g.next.name);box.append(bar)}
    card.append(box);
   }else if(pet.evolution){
@@ -273,7 +275,7 @@ function renderBestiary(){
    detail.append(summary,make('p','',item.lore||''));
    const stages=make('ol');
    for(const s of item.growth_stages||g?.stages||[]){
-    const label=s.name+' · Lv '+s.level+(s.bond?' / '+s.bond+' bond':'');
+    const label=s.name+(Number.isSafeInteger(s.essence)?' · '+s.essence+' Pumpkin Essence':' · Lv '+s.level+(s.bond?' / '+s.bond+' bond':''));
     const li=make('li','',label);
     if(g?.stage>=s.stage)li.append(make('strong','',' ✓'));
     stages.append(li);
