@@ -19,9 +19,26 @@ async function get(path){
  try{return await task}finally{if(pending.get(path)===task)pending.delete(path)}
 }
 function clear(){for(const path of paths)invalidate(path)}
+// Only load secondary panels when they approach the viewport. Changes mark
+// them dirty instead of immediately reading the database in the background.
+function visiblePanel(root,refresh){
+ let visible=false,dirty=true,running=false;
+ async function flush(){
+  if(!visible||document.hidden||!dirty||running)return;
+  dirty=false;running=true;
+  try{await refresh()}finally{running=false;if(dirty&&visible&&!document.hidden)void flush()}
+ }
+ const changed=()=>{dirty=true;void flush()};
+ if(typeof IntersectionObserver==='function'){
+  const observer=new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);void flush()},{rootMargin:'180px'});
+  observer.observe(root);
+ }else{visible=true;void flush()}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void flush()});
+ return changed;
+}
 // Register before feature listeners. A completed mutation invalidates snapshots
 // before any dependent refresh. A single synchronous event fans out to readers.
 document.addEventListener('sanctuary-changed',()=>{for(const path of paths)if(!path.endsWith('/catalog'))invalidate(path)});
 window.addEventListener('pagehide',clear);
-window.KnightfallPetReads=Object.freeze({get,clear,paths:Object.freeze([...paths])});
+window.KnightfallPetReads=Object.freeze({get,clear,visiblePanel,paths:Object.freeze([...paths])});
 })();
