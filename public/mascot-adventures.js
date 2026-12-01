@@ -4,7 +4,7 @@ const API='https://api.ash-fall.com';
 const status=document.getElementById('adventure-status'),questRoot=document.getElementById('pet-quests'),
  eggRoot=document.getElementById('pet-eggs'),shells=document.getElementById('pet-shells');
 if(!status||!questRoot||!eggRoot||!shells)return;
-let adventures=null,pets=[],species=[],busy=false,guest=false;
+let adventures=null,pets=[],species=[],busy=false,guest=false,sharedState=false;
 const rarityFor=id=>{const spec=species.find(x=>x.id===id),level=Number(spec?.unlock_level||1);return level>=5?'legendary':level>=3?'rare':level>=2?'uncommon':'common'};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e};
 const say=message=>{status.textContent=String(message)};
@@ -86,8 +86,7 @@ function render(){
 }
 async function refresh(){
  try{
-  const catalog=await api('/api/mascot-pets/catalog');species=catalog.species||[];
-  const mine=await api('/api/mascot-pets/me');pets=mine.pets||[];
+  if(!sharedState){const catalog=await api('/api/mascot-pets/catalog');species=catalog.species||[];const mine=await api('/api/mascot-pets/me');pets=mine.pets||[];}
   adventures=await api('/api/mascot-pets/adventures');
   guest=false;render();
  }catch(error){
@@ -122,6 +121,8 @@ document.addEventListener('click',event=>{
   perform(()=>api('/api/mascot-pets/eggs/'+Number(b.closest('[data-egg-id]')?.dataset.eggId)+'/hatch',{method:'POST',body:'{}'}));
  }
 });
-document.addEventListener('sanctuary-changed',event=>{if(['pets','minigame','passport','bulk','provisions'].includes(event.detail?.source))void refresh()});
+document.addEventListener('sanctuary-rendered',event=>{const d=event.detail;if(!d)return;sharedState=true;pets=d.pets||[];species=d.species||[];guest=!d.signedIn;if(adventures)render()});
+const scheduleQuest=window.KnightfallPetReads?.visiblePanel(questRoot,refresh)||(()=>void refresh());
+document.addEventListener('sanctuary-changed',event=>{const d=event.detail||{};if(d.source==='pet-patch'){if(['feed','play','rest'].includes(d.action))scheduleQuest();return}if(['pets','minigame','passport','bulk','provisions'].includes(d.source))scheduleQuest()});
 void refresh();
 })();

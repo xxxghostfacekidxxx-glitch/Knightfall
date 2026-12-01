@@ -182,7 +182,7 @@ canvas.addEventListener('pointermove',event=>{if(event.buttons||event.pointerTyp
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&running){running=false;cancelAnimationFrame(frame);start.disabled=false;note('Game paused because the tab was hidden. Start a fresh round when you return.')}
 });
-document.addEventListener('sanctuary-changed',event=>{if(!['pets','adventures','bulk','provisions','arena'].includes(event.detail?.source))return;void load()});
+document.addEventListener('sanctuary-rendered',event=>{if(!event.detail)return;pets=event.detail.pets||[];updateSelector();if(!running)note(pets.length?'Choose a companion, then catch 12 Cinders to play together.':'Rescue your first companion to play Cinder Catch.')});
 async function load(){
  try{pets=await getPets();updateSelector();
   if(!pets.length)note('Rescue your first companion to play Cinder Catch.');

@@ -336,13 +336,21 @@ async function reload(){
  if(checkout==='cancelled')say('Checkout cancelled. No new item was granted.');
  render();
 }
-async function perform(fn,localStatus){
+async function perform(fn,localStatus,action=null){
  if(working)return;
  working=true;tickCare();
  const feedback=text=>{say(text);if(localStatus)localStatus.textContent=text};
  try{const result=await fn();feedback(result?.message||'Your Sanctuary was updated.');
-  document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'pets'}}));
-  updateMe(await api('/api/mascot-pets/me'));
+  const changed=result?.pet,existing=changed&&pets.find(p=>Number(p.id)===Number(changed.id));
+  if(existing&&['feed','play','rest','interact','rename','feature'].includes(action)){
+   pets=pets.map(p=>Number(p.id)===Number(changed.id)?{...p,...changed}:action==='feature'?{...p,featured:false}:p);
+   clock.remember(pets.find(p=>Number(p.id)===Number(changed.id)));
+   level=Math.max(1,...pets.map(p=>Number(p.level)||1));
+   document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'pet-patch',action}}));
+  }else{
+   document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'pets'}}));
+   updateMe(await api('/api/mascot-pets/me'));
+  }
  }catch(error){feedback(error.message)}
  finally{working=false;render()}
 }
@@ -381,15 +389,15 @@ document.addEventListener('click',event=>{
  }
  const localStatus=spotlight?.contains(card)?document.querySelector('#spotlight-result'):null;
  if(['feed','play','rest'].includes(action)){
-  perform(()=>api('/api/mascot-pets/'+id+'/care',{method:'POST',body:JSON.stringify({action})}),localStatus);return;
+  perform(()=>api('/api/mascot-pets/'+id+'/care',{method:'POST',body:JSON.stringify({action})}),localStatus,action);return;
  }
  if(action==='interact'){
-  perform(()=>api('/api/mascot-pets/'+id+'/interact',{method:'POST',body:JSON.stringify({action:b.dataset.interaction})}),localStatus);return;
+  perform(()=>api('/api/mascot-pets/'+id+'/interact',{method:'POST',body:JSON.stringify({action:b.dataset.interaction})}),localStatus,'interact');return;
  }
- if(action==='feature'){perform(()=>api('/api/mascot-pets/'+id+'/feature',{method:'PUT',body:'{}'}));return}
+ if(action==='feature'){perform(()=>api('/api/mascot-pets/'+id+'/feature',{method:'PUT',body:'{}'}),null,'feature');return}
  if(action==='rename'){
   const old=pets.find(x=>x.id===id)?.nickname||'',value=window.prompt('Nickname (1–28 characters)',old);
-  if(value!==null)perform(()=>api('/api/mascot-pets/'+id+'/nickname',{method:'PATCH',body:JSON.stringify({nickname:value})}));
+  if(value!==null)perform(()=>api('/api/mascot-pets/'+id+'/nickname',{method:'PATCH',body:JSON.stringify({nickname:value})}),null,'rename');
   return;
  }
  if(action==='habitat'){

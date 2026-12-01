@@ -9,6 +9,6 @@ function render(data){root.replaceChildren();if(!data.pets?.length){root.append(
 async function refresh(){try{const data=await api('/api/mascot-pets/arena');render(data);status.textContent='Arena ready · '+data.day+' UTC · '+data.bouts_left+' of 3 bouts left · practice XP only.'}catch(error){if(error.status===401){root.replaceChildren(el('p','pet-empty','Sign in and adopt a companion to enter the arena.'));status.textContent='The arena is ready when you are.'}else status.textContent=error.message}}
 root.addEventListener('click',async event=>{const button=event.target.closest('button[data-pet-id]');if(!button||busy)return;busy=true;button.disabled=true;button.textContent='Resolving bout…';try{const data=await api('/api/mascot-pets/arena/challenge',{method:'POST',body:JSON.stringify({pet_id:Number(button.dataset.petId)})});status.textContent=data.message;document.dispatchEvent(new CustomEvent('sanctuary-changed',{detail:{source:'arena'}}))}catch(error){status.textContent=error.message}finally{busy=false;await refresh()}});
 const scheduleRefresh=window.KnightfallPetReads?.visiblePanel(root.closest('section')||root,refresh)||(()=>void refresh());
-document.addEventListener('sanctuary-changed',event=>{if(event.detail?.source!=='arena')scheduleRefresh()});
+document.addEventListener('sanctuary-changed',event=>{if(event.detail?.source!=='arena'&&(event.detail?.source!=='pet-patch'||['feed','play','rest','rename'].includes(event.detail?.action)))scheduleRefresh()});
 if(!window.KnightfallPetReads)void refresh();
 })();

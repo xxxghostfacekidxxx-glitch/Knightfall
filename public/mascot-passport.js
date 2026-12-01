@@ -63,7 +63,7 @@ grid.addEventListener('click',async event=>{
 });
 const scheduleRefresh=window.KnightfallPetReads?.visiblePanel(root,refresh)||(()=>void refresh());
 document.addEventListener('sanctuary-changed',event=>{
- if(event.detail?.source==='passport')return;
+ if(['passport','pet-patch'].includes(event.detail?.source))return;
  scheduleRefresh();
 });
 if(!window.KnightfallPetReads)void refresh();
