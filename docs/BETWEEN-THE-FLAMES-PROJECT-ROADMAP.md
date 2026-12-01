@@ -355,3 +355,7 @@ Three more original transparent 512-viewBox pet redraws, 12 distinct pose assets
 
 ## December 1 — QT2D pumpkin, DJ, alien, coffin and cyclops batch
 Hexgourd, Gravebyte, Statichex, Rattlepop and Thornriot: 20 authored transparent vector poses, five new four-pose game atlases and metadata; synchronized API, manifest, compositor and Character Lab. Madhouse Memory now loads base art from the shared catalog instead of stale bundled mascot copies; legacy files remain for fallback. Creator artwork gallery portrait links synchronized. No database or ownership changes. Interim SVG art only; final visual sign-off and CI pending. #159/#85 remain open.
+
+
+## December 1 — QT2D elemental and feral character batch
+Volt Imp, Crypt Koi, Casket Pup, Void Sprout and Gutterkit: 20 original transparent 512-viewBox vector poses, five actual atlas sheets and frame metadata registered with QT2D.actor. API, manifest, renderer, Character Lab and Creator gallery updated. No ownership or database changes. Interim vector art; final device visual acceptance and CI pending. #159/#85 remain open.

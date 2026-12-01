@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools Visual Asset Library",
-  "version": 8,
+  "version": 9,
   "updated": "2026-12-01",
   "count": 135,
   "assets": [
@@ -519,7 +519,7 @@
       "id": "mascot-portrait-casket-pup",
       "title": "Casket Pup · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/casket-pup.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-casket-pup-idle.svg",
       "remastered": true
     },
     {
@@ -540,7 +540,7 @@
       "id": "mascot-portrait-crypt-koi",
       "title": "Crypt Koi · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/crypt-koi.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-idle.svg",
       "remastered": true
     },
     {
@@ -568,7 +568,7 @@
       "id": "mascot-portrait-gutterkit",
       "title": "Gutterkit · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/gutterkit.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-gutterkit-idle.svg",
       "remastered": true
     },
     {
@@ -652,14 +652,14 @@
       "id": "mascot-portrait-void-sprout",
       "title": "Void Sprout · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/void-sprout.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-void-sprout-idle.svg",
       "remastered": true
     },
     {
       "id": "mascot-portrait-volt-imp",
       "title": "Volt Imp · Deluxe Portrait",
       "category": "Mascot Portraits",
-      "src": "/assets/devil-tools/neon-nuisances/portraits/volt-imp.svg",
+      "src": "/assets/devil-tools/neon-nuisances/qt-volt-imp-idle.svg",
       "remastered": true
     },
     {

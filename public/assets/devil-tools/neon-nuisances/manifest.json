@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 20,
+  "version": 21,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -365,16 +365,28 @@
       "primary": "#c6ff45",
       "accent": "#ff27ce",
       "description": "An electric gremlin with jagged lightning horns, neon dragon wings, split-color eyes and an electrified forked tail.",
-      "svg": "/assets/devil-tools/neon-nuisances/volt-imp.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-volt-imp-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/volt-imp-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/volt-imp-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/volt-imp-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/volt-imp-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-volt-imp-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-volt-imp-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-volt-imp-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-volt-imp-mischief.svg"
       },
       "personality": "Hyperactive and impatient. A walking short circuit who loves to race the lightning.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/volt-imp.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-volt-imp-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/volt-imp.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/volt-imp.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/volt-imp-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/volt-imp-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/volt-imp-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/volt-imp-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "crypt-koi",
@@ -383,16 +395,28 @@
       "primary": "#79f7ff",
       "accent": "#ff5eaf",
       "description": "An aquatic spirit fish with transparent fins, exposed luminous fish-bones, neon scales and floating bubbles.",
-      "svg": "/assets/devil-tools/neon-nuisances/crypt-koi.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/crypt-koi-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/crypt-koi-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/crypt-koi-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/crypt-koi-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-mischief.svg"
       },
       "personality": "Dreamy, elusive and happiest haunting submerged arcades.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/crypt-koi.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-crypt-koi-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/crypt-koi.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/crypt-koi.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/crypt-koi-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/crypt-koi-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/crypt-koi-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/crypt-koi-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "casket-pup",
@@ -401,16 +425,28 @@
       "primary": "#ff9bcb",
       "accent": "#c6ff45",
       "description": "A skeletal coffin hound with floppy spectral ears, glowing ribs, hooked ghost tail and fanged grin.",
-      "svg": "/assets/devil-tools/neon-nuisances/casket-pup.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-casket-pup-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/casket-pup-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/casket-pup-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/casket-pup-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/casket-pup-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-casket-pup-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-casket-pup-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-casket-pup-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-casket-pup-mischief.svg"
       },
       "personality": "A mischievous little graveyard watchdog who follows friendly ghosts home.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/casket-pup.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-casket-pup-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/casket-pup.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/casket-pup.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/casket-pup-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/casket-pup-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/casket-pup-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/casket-pup-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "void-sprout",
@@ -419,16 +455,28 @@
       "primary": "#bd84ff",
       "accent": "#c6ff45",
       "description": "A spiked arcane bloom with a single luminous cosmic eye, radiant violet petals and creeping roots.",
-      "svg": "/assets/devil-tools/neon-nuisances/void-sprout.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-void-sprout-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/void-sprout-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/void-sprout-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/void-sprout-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/void-sprout-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-void-sprout-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-void-sprout-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-void-sprout-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-void-sprout-mischief.svg"
       },
       "personality": "Quietly curious; grows stronger wherever the light fails.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/void-sprout.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-void-sprout-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/void-sprout.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/void-sprout.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/void-sprout-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/void-sprout-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/void-sprout-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/void-sprout-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "minion-mouse",
@@ -530,16 +578,28 @@
       "type": "cat",
       "primary": "#ff27ce",
       "accent": "#c6ff45",
-      "svg": "/assets/devil-tools/neon-nuisances/gutterkit.svg",
+      "svg": "/assets/devil-tools/neon-nuisances/qt-gutterkit-idle.svg",
       "variants": {
-        "idle": "/assets/devil-tools/neon-nuisances/gutterkit-idle.svg",
-        "blink": "/assets/devil-tools/neon-nuisances/gutterkit-blink.svg",
-        "bounce": "/assets/devil-tools/neon-nuisances/gutterkit-bounce.svg",
-        "mischief": "/assets/devil-tools/neon-nuisances/gutterkit-mischief.svg"
+        "idle": "/assets/devil-tools/neon-nuisances/qt-gutterkit-idle.svg",
+        "blink": "/assets/devil-tools/neon-nuisances/qt-gutterkit-blink.svg",
+        "bounce": "/assets/devil-tools/neon-nuisances/qt-gutterkit-bounce.svg",
+        "mischief": "/assets/devil-tools/neon-nuisances/qt-gutterkit-mischief.svg"
       },
       "description": "Scrappy undead alley kitten with stitched fur, curled rat tail and luminous collar.",
-      "styleVersion": 11,
-      "portrait": "/assets/devil-tools/neon-nuisances/portraits/gutterkit.svg"
+      "styleVersion": 19,
+      "portrait": "/assets/devil-tools/neon-nuisances/qt-gutterkit-idle.svg",
+      "legacyArt": {
+        "svg": "/assets/devil-tools/neon-nuisances/gutterkit.svg",
+        "portrait": "/assets/devil-tools/neon-nuisances/portraits/gutterkit.svg",
+        "variants": {
+          "idle": "/assets/devil-tools/neon-nuisances/gutterkit-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/gutterkit-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/gutterkit-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/gutterkit-mischief.svg"
+        }
+      },
+      "artDirection": "QT transparent original vector · interim",
+      "assetSource": "Original authored vector, 2026-12-01"
     },
     {
       "id": "chunky-monkey",
