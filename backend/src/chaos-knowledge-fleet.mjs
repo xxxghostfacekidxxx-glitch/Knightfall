@@ -1538,7 +1538,8 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let military=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)||militaryOutcome)try{military=await storeMilitaryLibrary(env,slot,militaryOutcome,fetcher);}catch{console.warn("military_public_library_unavailable");}
  let review=null,knowledgeAdmission=null,knowledgeBroadcast=null;if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)){if(slot%3===0)try{review=await runReviewCouncil(env);}catch{console.warn("order100_review_council_unavailable");}try{knowledgeAdmission=await admitKnowledge(env);}catch{console.warn("order150_knowledge_admission_unavailable");}
  // One additional bounded batch for the next five specialists, independent of discovery success.
- // Next-slot learners already have shared archive access; do not duplicate lesson writes.}
+ // Next-slot learners already have shared archive access; do not duplicate lesson writes.
+ }
  // Evaluate after research writes, so checkpoint work cannot prevent receipt collection.
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}

@@ -39,7 +39,7 @@ export async function handleQuotaGuardian(request, env, url, { requireUser, json
     worker_request_budget: workerRequestBudget,
     collected_at: new Date().toISOString(),
     d1_traffic: d1Traffic,
-    d1_background_policy: d1BackgroundPolicy(d1Traffic),
+    d1_background_policy: d1BackgroundPolicy(d1Traffic,Boolean(env.CLOUDFLARE_ACCOUNT_ID)),
     provider_usage_available: d1Traffic.available,
     provider_usage_note: d1Traffic.available ? "Account-wide D1 analytics may be delayed; the background guard is a soft reserve." : "Daily Cloudflare account usage is not connected. Limits are reference values, not consumption measurements.",
     free_tier_reference: FREE_TIER_BUDGETS,
