@@ -26,6 +26,8 @@ Tasks #93–96, #99–101, #168–169, #171, #229; collaboration #147–151, #20
 - Current: Chaos Collective is a hub, not another model or database. Preserve private workspaces and owner-only controls. Check tools and route permissions, not only visible buttons; no autonomous publishing without approval.
 - Next: verify existing hub/bot filters and role-controlled creator builder; repair floating UI and test private memory isolation. Guide: [Miss Chaos field guide](MISS-CHAOS-OSIRIS-ISIS-FIELD-GUIDE.md).
 
+- December 2, 2026: independent inference resilience source now includes separately pinned first-party primary/standby routing, deterministic recovery and explicit bundled Core 005 reserve, plus a shared CPU serving implementation for Core 008/009. Track under existing Miss Chaos independent-model workstream; no duplicate task. JavaScript regression job for both commits succeeded; targeted Python serving CI and private service provisioning remain pending. General-purpose model quality gate remains open. See [independent core](MISS-CHAOS-INDEPENDENT-CORE.md).
+
 ### 4. Celestial Sanctum
 Tasks #216–220. Source: [Realm hubs and six expansion batches](KNIGHTFALL-REALM-HUBS.md).
 - I: Observatory, date numerology, Major Arcana, study archive and existing Moonology/journal/shadow work destinations.

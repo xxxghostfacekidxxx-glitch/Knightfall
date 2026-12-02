@@ -1,0 +1,25 @@
+name: Chaos Core private serving tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'training/chaos-core-008/core.py'
+      - 'training/chaos-core-009/expand.py'
+      - 'training/chaos-core-009/local_service.py'
+      - 'training/chaos-core-009/test_standby.py'
+      - '.github/workflows/chaos-core-private-serving.yml'
+permissions:
+  contents: read
+jobs:
+  cpu-serving:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU tensor runtime (no pretrained model)
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Test local protocol, checkpoint integrity and cached attention
+        run: python training/chaos-core-009/test_standby.py
