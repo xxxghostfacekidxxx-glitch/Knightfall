@@ -71,3 +71,7 @@ Six previously static art-preview identities (Havoc, Rascal, Foxfire, Rosie Gill
 
 ## December 1 — Boogie QT2D growth art
 #159/#85/#210/#211: Static Heart and Eclipse Encore growth-specific artwork (eight transparent pose SVGs, two atlas sheets plus metadata) now selected by earned stage, not by client state. Original body and three tails retained with new costume/emblem layers. Commit f3d95bf9; server, renderer, manifest and Character Lab mappings read back. CI and device visual acceptance pending; no ownership changes or task closure.
+
+
+## December 1 — Chunky Monkey QT2D growth art
+#159/#85/#89/#156: Canopy Cruiser and Jungle Heart growth-specific costume layers with eight transparent pose SVGs and two actual atlases. Commit 006b9907. Server-owned stage, Character Lab, manifest and game actor synchronized. Existing base artwork, unlock thresholds and ownership unchanged. Added stage regression and refreshed runtime cache revisions. CI/device visual acceptance pending; remaining shared growth forms and premium expression packs open.
