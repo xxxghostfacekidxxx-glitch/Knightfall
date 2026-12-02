@@ -1,0 +1,19 @@
+{
+  "schema": "chaos-reading-source-audit-v1",
+  "manifest_blob": "5b4b7a1088931bfbd6e9ae279f782f0183fd89c9",
+  "whole_book_splits": true,
+  "book_count": 5,
+  "source_words": 406595,
+  "chunks": {
+    "train": 2154,
+    "validation": 207,
+    "test": 817
+  },
+  "retained_words": {
+    "train": 275616,
+    "validation": 26460,
+    "test": 104519
+  },
+  "exact_cross_split_duplicates": 0,
+  "check": "Actual repository source readback and deterministic 128-word chunk simulation; no neural training on books. Python compiler tests remain separate."
+}
