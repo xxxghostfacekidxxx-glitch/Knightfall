@@ -1,3 +1,4 @@
+import {nativeReasoningReply} from "./chaos-native-reasoning.mjs";
 import {specialistKnowledge} from "./src/order150-shared-knowledge.mjs";
 import {foundationFor,searchFoundation,foundationStatus} from "./src/order150-foundation.mjs";
 import {supportStatus} from "./src/order150-support.mjs";
@@ -60,6 +61,7 @@ export async function councilResearch(env,goal){
 export async function independentAnswer(env,question,owner=null){
  if(typeof question!=="string"||!question.trim()||question.length>3000)throw Error("Question up to 3000 characters required");
  const text=question.trim(),reply=(answer,method,extra={})=>({answer,method,externalInference:false,...extra});
+ const computed=nativeReasoningReply(text);if(computed)return computed;
  if(owner!==null){try{const forged=await forgeCommand(env,owner,text);if(forged)return forged;}catch(error){return reply("Forge: "+String(error.message||"Request failed.").slice(0,240),"independent-forge-error");}}
  const fence=String.fromCharCode(96).repeat(3);
  const controlScript=text.match(/^synthesize control\s*:\s*([\s\S]+)$/i);
