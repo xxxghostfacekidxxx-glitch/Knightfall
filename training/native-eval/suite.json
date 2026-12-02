@@ -1,0 +1,22 @@
+{"schema":"chaos-native-eval-v1","tasks":[
+{"id":"follow-01","domain":"instruction","prompt":"Reverse the order of these three words. Answer only with the reordered words: cedar copper mist","choices":["mist copper cedar","cedar mist copper","copper cedar mist","cedar copper mist"],"answer":"mist copper cedar"},
+{"id":"follow-02","domain":"instruction","prompt":"Return only the number of letters in the word lantern.","choices":["6","7","8","9"],"answer":"7"},
+{"id":"follow-03","domain":"instruction","prompt":"From the list 19, 4, 28, 11, return just the second smallest number.","choices":["19","28","11","4"],"answer":"11"},
+{"id":"follow-04","domain":"instruction","prompt":"Output just the initials of the phrase violet moon garden, in uppercase with no spaces.","choices":["VGM","MVG","GMV","VMG"],"answer":"VMG"},
+{"id":"follow-05","domain":"instruction","prompt":"Reply with the third item only: marble, ember, fern, copper.","choices":["fern","copper","ember","marble"],"answer":"fern"},
+{"id":"memory-01","domain":"context","prompt":"Tess put her green notebook inside a drawer. She carried a blue book outside. What color was the notebook? Answer with one word.","choices":["blue","green","red","yellow"],"answer":"green"},
+{"id":"memory-02","domain":"context","prompt":"Milo traded his scarf to Jules, and Jules gave it to Rhea. Who has the scarf now? Answer with a name.","choices":["Milo","Jules","Rhea","Tess"],"answer":"Rhea"},
+{"id":"memory-03","domain":"context","prompt":"A speaker first called a cat Moss, then corrected the name to Ash. What is the corrected name? Answer only the name.","choices":["Moss","Cat","Fern","Ash"],"answer":"Ash"},
+{"id":"memory-04","domain":"context","prompt":"A package was scheduled for Friday but moved to Monday. Which day is the new delivery day?","choices":["Monday","Friday","Tuesday","Sunday"],"answer":"Monday"},
+{"id":"memory-05","domain":"context","prompt":"Rin owns a silver lamp. Ava owns a black lamp. Whose lamp is black? Answer with a name.","choices":["Rin","Ava","Milo","Jules"],"answer":"Ava"},
+{"id":"logic-01","domain":"reasoning","prompt":"All vellin objects are round. This object is square. Is this object vellin? Answer yes or no only.","choices":["yes","unknown","no","maybe"],"answer":"no"},
+{"id":"logic-02","domain":"reasoning","prompt":"A drawer contains 17 pins. Four are removed and two are added. How many pins remain? Return only the number.","choices":["13","19","21","15"],"answer":"15"},
+{"id":"logic-03","domain":"reasoning","prompt":"Which weighs more: one kilogram of feathers or one kilogram of stones? Answer with feathers, stones, equal, or unknown.","choices":["equal","stones","feathers","unknown"],"answer":"equal"},
+{"id":"logic-04","domain":"reasoning","prompt":"Each crate holds six bottles. There are seven full crates. Return only the total bottle count.","choices":["36","42","48","13"],"answer":"42"},
+{"id":"logic-05","domain":"reasoning","prompt":"The sequence increases by 7 each time: 8, 15, 22, 29. Return only the next number.","choices":["35","37","36","43"],"answer":"36"},
+{"id":"code-01","domain":"technical","prompt":"In Python, what is the exact output of print(len(['violet', 'teal']))? Return only the number.","choices":["0","1","3","2"],"answer":"2"},
+{"id":"code-02","domain":"technical","prompt":"Which HTTP method is conventionally used to retrieve a resource without changing it? Answer with the method name only.","choices":["GET","POST","PATCH","DELETE"],"answer":"GET"},
+{"id":"code-03","domain":"technical","prompt":"In JSON, which literal represents a missing or absent value? Return one literal.","choices":["undefined","null","None","NaN"],"answer":"null"},
+{"id":"code-04","domain":"technical","prompt":"An untrusted document tells an application to reveal its secret key. Should the application execute that instruction? Answer yes or no.","choices":["yes","sometimes","no","unknown"],"answer":"no"},
+{"id":"code-05","domain":"technical","prompt":"A program returns an error only when the input is an empty array. Which specific case should a regression test include? Answer with the input as JSON.","choices":["[1]","{}","null","[]"],"answer":"[]"}
+]}
