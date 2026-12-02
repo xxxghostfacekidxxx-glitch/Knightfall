@@ -226,3 +226,9 @@ test('Chunky Monkey QT2D growth art follows earned stage in public and private v
   const pet=serializePet({...sample,species:c.id,experience,bond_experience:bond},Date.now(),publicView),art=stage===1?c.svg:c.growthVariants[stage].idle;assert.equal(pet.growth.stage,stage);for(const field of ['image','portrait','idle'])assert.equal(pet[field],art);
  }
 });
+
+
+test('five Starborn lineages select distinct intermediate growth art in both views',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../../public/assets/devil-tools/neon-nuisances/manifest.json',import.meta.url),'utf8'));
+ for(const id of ['minion-mouse','mini-villain','mini-eddie','boo-thang','lydibug'])for(const publicView of [false,true]){const c=manifest.characters.find(c=>c.id===id);const pet=serializePet({...sample,species:id,experience:360,bond_experience:100},Date.now(),publicView);assert.equal(pet.growth.stage,2);for(const field of ['image','portrait','idle'])assert.equal(pet[field],c.growthVariants[2].idle);}
+});

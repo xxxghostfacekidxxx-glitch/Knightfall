@@ -1,0 +1,92 @@
+{
+  "schema": "chaos-core-006",
+  "config": {
+    "width": 64,
+    "heads": 4,
+    "layers": 3,
+    "context": 192
+  },
+  "parameters": 179008,
+  "seed": 6006,
+  "steps": 200,
+  "best_step": 150,
+  "corpus_sha256": "93aff850892734b2f43e5b5c05c0abd65ffba6959211766bac325ccfc21cbdf7",
+  "rows": {
+    "train": 55,
+    "validation": 8,
+    "test": 8
+  },
+  "validation_before": {
+    "loss": 5.603576030927835,
+    "accuracy": 0,
+    "tokens": 485,
+    "perplexity": 271.3951917918381
+  },
+  "validation": {
+    "loss": 2.690673828125,
+    "accuracy": 0.24536082474226803,
+    "tokens": 485,
+    "perplexity": 14.741605883174515
+  },
+  "test": {
+    "loss": 2.7452261554533766,
+    "accuracy": 0.23255813953488372,
+    "tokens": 559,
+    "perplexity": 15.568134352571166
+  },
+  "history": [
+    {
+      "step": 50,
+      "loss": 3.0088373872422682,
+      "accuracy": 0.18350515463917524,
+      "tokens": 485,
+      "perplexity": 20.263827240873635
+    },
+    {
+      "step": 100,
+      "loss": 2.7276699420103094,
+      "accuracy": 0.21855670103092784,
+      "tokens": 485,
+      "perplexity": 15.29720209411962
+    },
+    {
+      "step": 150,
+      "loss": 2.690673828125,
+      "accuracy": 0.24536082474226803,
+      "tokens": 485,
+      "perplexity": 14.741605883174515
+    },
+    {
+      "step": 200,
+      "loss": 2.897034824017397,
+      "accuracy": 0.1979381443298969,
+      "tokens": 485,
+      "perplexity": 18.12033564716311
+    }
+  ],
+  "weights_sha256": "6a2da7e5c77b1292f61dddd4edc6de94eb815d857654cdd0138754d4ad3cf26e",
+  "samples": [
+    {
+      "prompt": "Why is the sky blue?",
+      "generated": "A ates ante ates anten athe tes anthe the antend the anden."
+    },
+    {
+      "prompt": "Explain binary search.",
+      "generated": "A athe at athes s an athe te the te atere ates te at theres thes atene ond rete."
+    },
+    {
+      "prompt": "What is a simile?",
+      "generated": "A s s alerere s ateres rere tentes antherererendendenden nden."
+    },
+    {
+      "prompt": "How many minutes are in two hours?",
+      "generated": "A a re ant te te a ante atere a atend a thente antente ate and ret."
+    },
+    {
+      "prompt": "What is the purpose of a regression test?",
+      "generated": "A athente the te therere re the and t te thentes."
+    }
+  ],
+  "promotion": "research-only; independent task and safety evaluation required",
+  "evidence": "Local CPU PyTorch 2.10.0; checkpoint distributed separately, not in repository."
+}
