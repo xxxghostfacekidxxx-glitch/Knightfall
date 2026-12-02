@@ -190,7 +190,7 @@ async function loadMind(next=false){
  if(generation!==mindGeneration)return;
  for(const item of d.items||[]){
  const card=element("article","eye-result");card.append(element("small","",item.category+" · "+(item.type||item.source||"Public catalog")),element("h3","",item.title),element("p","",item.description||item.note||""),element("small","",item.source||""));
- const scope=category==="military-live"?"military":"research",filePath=ROOT+"/tools/mind-file/"+scope+"/"+encodeURIComponent(item.id);
+ const scope=category==="military-live"?(item.source==="internet-archive"?"military-archive":"military-curated"):"research",filePath=ROOT+"/tools/mind-file/"+scope+"/"+encodeURIComponent(item.id);
  const note=element("button","eye-subtle","Download local research note");note.type="button";
  const saveBlob=(blob,name)=>{const href=URL.createObjectURL(blob),a=element("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);};
  note.addEventListener("click",()=>{const fields=[item.title,"LOCAL RESEARCH NOTE — not the original publication",item.description||item.note||"",...["category","source","publisher","publicationId","edition","documentType","checkedOn","rights","url"].flatMap(k=>item[k]?[k+": "+item[k]]:[])];saveBlob(new Blob([fields.join("\n\n")],{type:"text/plain;charset=utf-8"}),item.id+".txt");});card.append(note);
