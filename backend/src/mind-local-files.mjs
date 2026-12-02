@@ -10,7 +10,8 @@ export async function handleMindFile(request,env,user,scope,id,respond){
  if(!env.VAULT)return respond({error:"Private document storage unavailable."},503);
  const origin=request.headers.get("origin");
  if(request.method==="GET"){
-  const object=await env.VAULT.get(key);if(!object)return respond({error:"No local original has been imported for this record."},404);
+  const officialIds=new Set(["army-ig-writing","army-civilian-timeline","army-civilian-sponsor","army-usarec-checklist"]);
+  const object=await env.VAULT.get(key)||(scope==="military-curated"&&officialIds.has(id)?await env.VAULT.get("mind-of-madness/official/military-curated/"+id+".pdf"):null);if(!object)return respond({error:"No local original has been imported for this record."},404);
   const headers=new Headers({"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="'+id+'.pdf"',"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow"});
   if(origins.has(origin)){headers.set("Access-Control-Allow-Origin",origin);headers.set("Access-Control-Allow-Credentials","true");headers.set("Vary","Origin");}
   return new Response(object.body,{headers});
