@@ -1,0 +1,16 @@
+{
+  "primary_answer_verified": true,
+  "unsupported_declined": true,
+  "standby_exact_verified": true,
+  "standby_neural_transport_verified": true,
+  "dual_outage_closed": true,
+  "launcher_exit_code": 0,
+  "restart_from_verified_copies": true,
+  "corrupt_standby_startup_rejected": true,
+  "schema": "chaos-core-018-local-failover-drill-v1",
+  "external_inference": false,
+  "checkpoint": "5aecb8d210f97fe0c9e157da2a07561e9159b0b705ce972060eee32711072172",
+  "tokenizer": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "scope": "two processes and one gateway on one host; no live canary or host failover",
+  "local_tests_passed": 41
+}

@@ -21,3 +21,5 @@ Use the pins in the evaluation receipt. Keep the checkpoint and per-prompt recei
 The pinned local API returned all 36 probe responses, rejected a wrong hash, and used no hosted fallback. It answered 4/36 correctly. The general free-answer diagnostic remained 0/20. All 29 local tests passed; no live model or hosting changes were made.
 
 For the opt-in deterministic endpoint and measured coverage, see [Exact tools](EXACT-TOOLS.md).
+
+For the two-worker local launcher and the real outage drill, see [the standalone service guide](standalone/README.md).

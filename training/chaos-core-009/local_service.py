@@ -113,7 +113,9 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766, *, enabl
                 result = exact_answer(prompt)
                 if result is None:
                     return self.respond(422, {"error": "unsupported or ambiguous local instruction",
-                                              "externalInference": False})
+                                              "model": model, "checkpoint": weights_pin,
+                                              "tokenizer": tokenizer_pin, "experimental": True,
+                                              "answerSource": "exact-tools", "externalInference": False})
                 return self.respond(200, {**result, "model": model, "checkpoint": weights_pin,
                                           "tokenizer": tokenizer_pin, "externalInference": False,
                                           "experimental": True, "answerSource": "exact-tools"})
