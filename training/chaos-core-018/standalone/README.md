@@ -25,7 +25,7 @@ curl -fsS -H 'Content-Type: application/json' \
 - With no mode specified, only the exact tools may answer. They return a supported result or 422; a valid decline is never retried as a neural guess.
 - Set `"mode":"neural"` explicitly for experimental local text generation. A successful transport response is not a guarantee of answer quality.
 - The gateway checks model identity and pinned weights and tokenizer on each response. If a replica is unavailable or unverified, it tries the other replica in the same mode. If both fail, it returns 503 and does not call a hosted model. Successful replies report the serving replica and answer source.
-- Worker transitions are visible in `/health`. The launcher does not automatically recycle crashed workers; restart the local stack to restore both replicas. Do not expose these development ports to the public internet or other users. This loopback program is not an authenticated owner bridge.
+- Worker transitions are visible in `/health`. The launcher restarts an exited worker automatically, up to five consecutive attempts with bounded backoff. A worker that remains up for 30 seconds resets its budget. An exhausted budget requires a launcher restart. Use `--no-auto-restart` for manual maintenance. A hung but still running worker may require manual intervention. Do not expose these development ports to the public internet or other users. This loopback program is not an authenticated owner bridge.
 
 ## Verification
 
@@ -35,4 +35,4 @@ Run `python training/chaos-core-018/standalone/test_gateway.py` for the fake-wor
 python training/chaos-core-018/standalone/drill.py PRIMARY_CHECKPOINT STANDBY_CHECKPOINT WEIGHTS_SHA256 TOKENIZER_SHA256
 ```
 
-The drill uses disposable worker processes and a disposable corrupted copy. It does not edit the supplied checkpoints. It verifies actual primary and standby answers, explicit neural transport after primary loss, local-only failure when both workers are gone, clean restart from the saved copies, and rejection of a corrupt standby. It does not prove failover between computers, availability after gateway failure, general chat quality, or a Knightfall production deployment.
+The drill uses disposable worker processes and a disposable corrupted copy. It does not edit the supplied checkpoints. It verifies actual primary and standby answers, explicit neural transport after primary loss, local-only failure when both workers are gone, clean restart from the saved copies, automatic primary recovery, and rejection of a corrupt standby. It does not prove failover between computers, availability after gateway failure, general chat quality, or a Knightfall production deployment.

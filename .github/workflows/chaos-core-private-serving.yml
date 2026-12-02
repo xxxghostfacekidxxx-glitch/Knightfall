@@ -44,3 +44,5 @@ jobs:
         run: python training/chaos-core-009/test_exact_tools.py
       - name: Test standalone gateway failover and request boundary
         run: python training/chaos-core-018/standalone/test_gateway.py
+      - name: Test bounded automatic restart policy
+        run: python training/chaos-core-018/standalone/test_recovery.py

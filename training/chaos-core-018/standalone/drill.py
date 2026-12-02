@@ -38,12 +38,13 @@ def ports():
         return tuple(s.getsockname()[1] for s in sockets)
 
 
-def launch(primary, standby, weights, tokenizer, endpoints):
+def launch(primary, standby, weights, tokenizer, endpoints, auto_restart=True):
     port,p,s=endpoints
-    return [sys.executable,str(Path(__file__).with_name("start.py")),
+    command=[sys.executable,str(Path(__file__).with_name("start.py")),
             str(primary),str(standby),"--weights-sha256",weights,
             "--tokenizer-sha256",tokenizer,"--port",str(port),
             "--primary-port",str(p),"--standby-port",str(s)]
+    return command if auto_restart else command+["--no-auto-restart"]
 
 
 def wait_health(port,expected):
@@ -88,7 +89,7 @@ def shutdown(child):
 def verify_pair(primary,standby,weights,tokenizer):
     endpoints=ports()
     port=endpoints[0]
-    child=subprocess.Popen(launch(primary,standby,weights,tokenizer,endpoints),
+    child=subprocess.Popen(launch(primary,standby,weights,tokenizer,endpoints,auto_restart=False),
                            stdout=subprocess.PIPE,text=True)
     try:
         pids=ready(child)
@@ -139,6 +140,29 @@ def verify_restart(primary,standby,weights,tokenizer):
     return True
 
 
+def verify_auto_recovery(primary,standby,weights,tokenizer):
+    endpoints=ports()
+    port=endpoints[0]
+    process=subprocess.Popen(launch(primary,standby,weights,tokenizer,endpoints),
+                             stdout=subprocess.PIPE,text=True)
+    try:
+        pids=ready(process)
+        os.kill(pids["primary"],signal.SIGTERM)
+        assert wait_health(port,"degraded")["replicas"]=={"primary":False,"standby":True}
+        status,data=fetch(port,"/answer",dict(prompt="Add 7 and 5"))
+        assert (status,data["response"],data["replica"])==(200,"12","standby")
+        assert wait_health(port,"ready")["replicas"]=={"primary":True,"standby":True}
+        status,data=fetch(port,"/answer",dict(prompt="Add 7 and 5"))
+        assert (status,data["response"],data["replica"])==(200,"12","primary")
+        assert data["externalInference"] is False and data["checkpoint"]==weights
+        assert process.poll() is None
+    finally:
+        shutdown(process)
+        process.stdout.close()
+    assert process.returncode==0
+    return True
+
+
 def verify_corruption(primary,standby,weights,tokenizer):
     with tempfile.TemporaryDirectory() as folder:
         path=Path(folder)
@@ -162,8 +186,9 @@ if __name__=="__main__":
     params=vars(args)
     data=verify_pair(**params)
     data["restart_from_verified_copies"]=verify_restart(**params)
+    data["automatic_primary_recovery_verified"]=verify_auto_recovery(**params)
     data["corrupt_standby_startup_rejected"]=verify_corruption(**params)
-    data.update(schema="chaos-core-018-local-failover-drill-v1",external_inference=False,
+    data.update(schema="chaos-core-018-local-failover-drill-v2",external_inference=False,
                 checkpoint=args.weights,tokenizer=args.tokenizer,
                 scope="two processes and one gateway on one host; no live canary or host failover")
     print(json.dumps(data,indent=2))

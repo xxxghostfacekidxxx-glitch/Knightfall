@@ -9,6 +9,7 @@ import sys
 import time
 
 from gateway import LOOPBACK, MODEL, Replicas, make_gateway
+from recovery import Recovery
 
 ARTIFACTS=("report.json","weights.pt","tokenizer.json")
 
@@ -56,12 +57,19 @@ def serve(args):
     checkpoints=verify_layout(args.primary,args.standby)
     replicas=Replicas(args.primary_port,args.standby_port,args.weights_sha256,args.tokenizer_sha256,args.replica_timeout)
     check_ports((args.port,replicas.primary,replicas.standby))
+    definitions={role:(folder,port) for (role,port),folder
+                 in zip(replicas.members,checkpoints,strict=True)}
+
+    def spawn(role):
+        folder,port=definitions[role]
+        return subprocess.Popen(worker_command(folder,port,replicas))
+
     workers={}
     server=make_gateway(replicas,args.port)
     startup=time.monotonic()+30
     try:
-        for (role,port),folder in zip(replicas.members,checkpoints,strict=True):
-            workers[role]=subprocess.Popen(worker_command(folder,port,replicas))
+        for role in definitions:
+            workers[role]=spawn(role)
         while time.monotonic()<startup:
             if any(p.poll() is not None for p in workers.values()):
                 raise RuntimeError("a replica exited before readiness")
@@ -73,7 +81,14 @@ def serve(args):
             raise RuntimeError("both pinned replicas did not become ready")
         print(json.dumps(dict(status="ready",port=args.port,externalInference=False,
                               workers={k:v.pid for k,v in workers.items()})),flush=True)
-        server.serve_forever()
+        if args.no_auto_restart:
+            server.serve_forever()
+        else:
+            recovery=Recovery(workers,spawn,time.monotonic())
+            server.timeout=.2
+            while True:
+                recovery.tick(time.monotonic())
+                server.handle_request()
     finally:
         server.server_close()
         stop(workers)
@@ -89,6 +104,7 @@ def main():
     p.add_argument("--primary-port",type=int,default=8867)
     p.add_argument("--standby-port",type=int,default=8868)
     p.add_argument("--replica-timeout",type=float,default=2.5)
+    p.add_argument("--no-auto-restart",action="store_true")
     args=p.parse_args()
     def exit_on_term(*_):
         raise SystemExit(0)
