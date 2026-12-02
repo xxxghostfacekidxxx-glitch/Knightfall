@@ -1,5 +1,6 @@
 // Fixed first-party service bindings only. No hosted inference or user-selected URL.
 import {chaosCalculate,chaosConvert,chaosWordCount} from "./chaos-utilities.mjs";
+import {nativeReasoningReply} from "./chaos-native-reasoning.mjs";
 import {researchReply} from "./chaos-local-research.mjs";
 import {localModelReply} from "./miss-chaos-local-model.mjs";
 const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010","chaos-core-011","chaos-core-012","chaos-core-013"]);
@@ -59,6 +60,7 @@ export async function standaloneChaosReply(env,question){
  if(typeof question!=="string"||!question.trim())throw Error("Standalone preview requires a prompt.");
  const bytes=new TextEncoder().encode(question).length;
  if(bytes>896)throw Error("Standalone preview accepts at most 896 UTF-8 bytes.");
+ const computed=nativeReasoningReply(question);if(computed)return computed;
  // Explicit public study-reference requests are not inference and never touch the service bindings.
  if(bytes<=140){const reference=researchReply(question);if(reference)return reference;}
  // Validate all configured routes before sending any prompt, even if primary is healthy.
