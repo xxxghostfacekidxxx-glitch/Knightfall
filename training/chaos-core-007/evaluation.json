@@ -1,0 +1,44 @@
+{
+  "schema": "chaos-core-007",
+  "config": {
+    "width": 64,
+    "heads": 4,
+    "layers": 3,
+    "context": 192
+  },
+  "parameters": 179008,
+  "parent_sha256": "6a2da7e5c77b1292f61dddd4edc6de94eb815d857654cdd0138754d4ad3cf26e",
+  "weights_sha256": "59311835217a1176beae7b1b8a0ba5369cb4f9b91f5475191935a4a11ae4ba8a",
+  "corpus_sha256": "17d0a75223eef8858d7955fec9913b4c13ebef057aae4129d55cf8db982354b1",
+  "rows": {
+    "train": 275,
+    "validation": 8,
+    "test": 8
+  },
+  "seed": 7007,
+  "steps": 1200,
+  "best_step": 120,
+  "validation_before": {
+    "loss": 2.690673828125,
+    "accuracy": 0.24536082474226803,
+    "tokens": 485
+  },
+  "validation": {
+    "loss": 2.592823272390464,
+    "accuracy": 0.2329896907216495,
+    "tokens": 485
+  },
+  "test": {
+    "loss": 2.6510826479343694,
+    "accuracy": 0.22003577817531306,
+    "tokens": 559
+  },
+  "final_step_validation": {
+    "loss": 3.7019234254188143,
+    "accuracy": 0.18350515463917524
+  },
+  "local_http_checks": "5/5 passed",
+  "architecture_checks": "5/5 passed",
+  "promotion": "research only; validation and test are reused for comparability; accuracy regressed; generated prose incoherent",
+  "binary": "separate downloadable checkpoint; not committed"
+}
