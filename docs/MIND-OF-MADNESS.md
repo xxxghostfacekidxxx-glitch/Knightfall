@@ -15,3 +15,12 @@ Verification: new catalog test covers six entries, AI filtering, topic retrieval
 
 ## Private local files (2026-12-01)
 All catalog cards support local research-note downloads. Owner-supplied original PDFs can be imported and downloaded using existing authenticated Osiris tool routes and the private VAULT binding, separated by owner and catalog namespace. PDF signature and 10 MiB limit are checked; SHA-256 is retained and overwrite is denied. Original source URLs remain provenance, not the primary action. No source files have been automatically mirrored: publisher access/rights and remote binary acquisition remain unresolved. Existing source records are unchanged. Tests added; live deployment, R2 access and role denial require verification.
+
+
+## 2026-12-02 — Local research dossiers and AI foundations
+
+The existing electron-double-slit and sydney-roose-transcript entries now contain full original study notes (experimental design, findings, evidentiary limits, timeline and research implications), rather than brief abstracts. The existing card's local note download includes the expanded description. Nine new AI reference entries cover transformer architecture, compute-optimal training, instruction following, retrieval-augmented generation, long-context limitations, benchmark contamination, sycophancy, calibration and defensive prompt-injection research. The atlas now has 33 references (15 AI; 31 non-military shared research records).
+
+The local catalog is version-controlled and available to Miss Chaos through topic retrieval and the specialist learning endpoint; no remote request is necessary to read the authored notes. Original publisher texts are not mirrored. The Sydney incident is documented behavior, not proof of a conscious, escaped or independently self-modifying model. The double-slit experiment does not establish a role for human consciousness.
+
+Training handoff: use the authored descriptions as provenance-linked candidate curriculum after document-family grouping, license/provenance review and held-out overlap screening. Keep independently authored tests separate. No weights were updated by this archive change; no claim of fleet mastery, production deployment or signed-in UI acceptance without evidence. Regression coverage added for the two dossiers, nine topics, shared reference membership and bounded retrieval; existing Sydney six-source behavior preserved.
