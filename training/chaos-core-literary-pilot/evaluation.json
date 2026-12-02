@@ -1,0 +1,96 @@
+{
+  "schema": "chaos-core-literary-pilot-v1",
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "parent_sha256": "b9ae72afb5d0c4f718dfaac5d10090bfb2246c2f229f2d18cf5e047adb9e1105",
+  "weights_sha256": "462db8e7ba829cc7330039abdc0f053d9efa68aa19515fb1d476fea6d5273976",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "source": {
+    "schema": "chaos-reading-chunks-v1",
+    "manifest_sha256": "610f05d6d820bba9673aaabaed638b95c59c654f960e6d99a841c5c35f4ee644",
+    "chunks": {
+      "train": 2154,
+      "validation": 207,
+      "test": 817
+    },
+    "words": {
+      "train": 275616,
+      "validation": 26460,
+      "test": 104519
+    },
+    "chunk_words": 128,
+    "limitations": "Whole-book split, exact passage deduplication only. Historical and semantic overlap unverified. These are reading examples, not Miss Chaos personality demonstrations."
+  },
+  "steps": 120,
+  "fresh_windows": 720,
+  "seed": 17017,
+  "peak_lr": 0.00012,
+  "baseline": {
+    "literary_validation": 3.8372403322732476,
+    "reference_validation": 3.5111821099721
+  },
+  "history": [
+    {
+      "step": 40,
+      "losses": {
+        "literary_validation": 3.5343090014109184,
+        "reference_validation": 3.521479237054363
+      }
+    },
+    {
+      "step": 80,
+      "losses": {
+        "literary_validation": 3.425849889102972,
+        "reference_validation": 3.4623381433481533
+      }
+    },
+    {
+      "step": 120,
+      "losses": {
+        "literary_validation": 3.346687538123308,
+        "reference_validation": 3.391060667767079
+      }
+    }
+  ],
+  "test_candidate": {
+    "literary_test": 3.0473258059074197,
+    "reference_test": 3.1580193178552207
+  },
+  "meets_pilot_validation": true,
+  "production_ready": false,
+  "external_inference": false,
+  "diagnostic_candidate": {
+    "total": 20,
+    "raw_choice": 5,
+    "token_choice": 3,
+    "byte_choice": 2,
+    "free_exact": 0
+  },
+  "test_parent": {
+    "literary_test": 3.4626379533908467,
+    "reference_test": 3.3052901351733244
+  },
+  "diagnostic_parent": {
+    "total": 20,
+    "raw_choice": 6,
+    "token_choice": 3,
+    "byte_choice": 2,
+    "free_exact": 0
+  },
+  "post_training_instruction_spot_check": {
+    "parent": {
+      "total": 12,
+      "correct": 0
+    },
+    "candidate": {
+      "total": 12,
+      "correct": 0
+    }
+  },
+  "limitations": "Short pilot, 720 unique literary training windows. Exact-window filtering does not establish historical or semantic independence; developer-authored spot check is not release acceptance. No dialogue tutoring, runtime or production promotion."
+}
