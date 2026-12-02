@@ -1,0 +1,28 @@
+name: Import private research originals
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-mind-originals.yml'
+      - 'scripts/import-mind-official-originals.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mind-official-originals
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Import and verify private originals
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash scripts/import-mind-official-originals.sh
