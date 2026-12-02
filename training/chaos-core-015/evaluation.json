@@ -1,0 +1,87 @@
+{
+  "schema": "chaos-core-015-reading",
+  "parent_sha256": "a695e1861baf6cf9712feb9ddcd84d436fb34fb665aeeb885b8a01887c7512e0",
+  "weights_sha256": "d075b0a1c1d2bec465bf994434aa77020d1d4a1fb890d04a685d704756ef27b5",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "archive_sha256": "ef3e8f1528eef6b6156fb9bff5a29c39327701038b6c8bf5c11519e7997541cc",
+  "archive_path": "Knightfall/Chaos Core Backups/Chaos-Core-015-reading.zip",
+  "report_sha256": "71c454cfe453f47ccddc28179ff8b8bde36b3980ef9d4b0022c9d606715db4b9",
+  "native_diagnostic_sha256": "f296bab5e92aa00f87cfceb1a27cceec8e1ebe77bf8cb482b1d4a65a7d0aaa1b",
+  "parameters": 2690176,
+  "steps_total": 120,
+  "selected_step": 60,
+  "source_words": {
+    "train": 2100,
+    "validation": 350,
+    "test": 350
+  },
+  "reading_windows": {
+    "train": 61,
+    "validation": 10,
+    "test": 10
+  },
+  "reading_manifest_sha256": "c10df2e15d05f38894847d124ecc82f2660c9e236906096c29d07dd880571408",
+  "trial1": {
+    "lr": 0.00012,
+    "status": "rejected",
+    "reading_validation": 3.512000273453952,
+    "reasoning_validation": 4.603562375855812
+  },
+  "trial2": {
+    "lr": 0.00006,
+    "status": "candidate",
+    "validation": {
+      "legacy": [
+        2.7520598780494385,
+        2.7558598469643627
+      ],
+      "reasoning": [
+        4.535744971934787,
+        4.556380119847975
+      ],
+      "recent": [
+        2.4422987822599755,
+        2.445687024701423
+      ],
+      "voice": [
+        2.992851636548417,
+        2.973553969555496
+      ],
+      "reading": [
+        3.71228288479329,
+        3.5534399246526553
+      ]
+    },
+    "test": {
+      "reading": [
+        3.6359004387593186,
+        3.471485669491611
+      ],
+      "reasoning": [
+        7.789213141312753,
+        7.795878465950069
+      ]
+    }
+  },
+  "native_neural_diagnostic": {
+    "total": 20,
+    "raw_choice": 8,
+    "token_choice": 4,
+    "byte_choice": 3,
+    "free_exact": 0,
+    "reused_suite": true
+  },
+  "native_deterministic_reasoning": {
+    "operation_checks": 240,
+    "natural_command_checks": 8,
+    "rejection_checks": 14,
+    "node_suites_passed": 3,
+    "external_inference": false,
+    "neural_generation": false,
+    "router_integration": "committed; full production CI unverified"
+  },
+  "architecture_checks": "6/6",
+  "production_ready": false,
+  "external_inference": false,
+  "limitations": "Only excerpts of the 406,595-word source archive were transferred and used. Source excerpt FNV-1a and local SHA-256 verified. No full corpus run, no independent general competence acceptance, no production deployment verification. No paid resources."
+}
