@@ -62,3 +62,9 @@ test("Core 013 longer prompts require compatible configured routes",async()=>{
  await assert.rejects(standaloneChaosReply(env,long),/140 UTF-8/);
  assert.equal(calls.length,1);
 });
+
+test("native reasoning is explicit local computation even during inference outage",async()=>{
+ const env={AI:{run(){assert.fail("external inference forbidden");}},CHAOS_LOCAL:{fetch(){assert.fail("neural inference not required");}}};
+ const r=await standaloneChaosReply(env,"next number in sequence: 3, 6, 9");assert.equal(r.answer,"12");assert.equal(r.route,"native-reasoning");assert.equal(r.neuralGeneration,false);assert.equal(r.externalInference,false);
+ assert.equal((await standaloneChaosReply(env,"reason: not json")).status,"invalid-input");
+});
