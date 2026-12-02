@@ -1,4 +1,4 @@
-"""First-party Core 008/009/010/011/012 CPU inference service, private loopback only.
+"""First-party Core 008/009/010/011/012/013 CPU inference service, private loopback only.
 
 Run two processes with distinct checkpoint directories and ports for standby.
 The platform's private service bridge must be provisioned separately.
@@ -23,6 +23,7 @@ CONFIGS = {
     "chaos-core-010": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-011": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-012": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
+    "chaos-core-013": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
 }
 
 def digest(path):
@@ -50,6 +51,9 @@ def load_engine(directory, model, weights_pin, tokenizer_pin):
     return lambda prompt: generate_cached(net, tokenizer, prompt, 64)
 
 def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
+    if model not in CONFIGS: raise ValueError("Unknown model")
+    prompt_limit = 896 if model == "chaos-core-013" else 140
+    body_limit = 8192 if model == "chaos-core-013" else 2048
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             super().setup()
@@ -69,7 +73,7 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
                 return self.respond(404, {"error": "unknown route"})
             self.respond(200, {"model": model, "checkpoint": weights_pin,
                                "tokenizer": tokenizer_pin, "externalInference": False,
-                               "experimental": True})
+                               "experimental": True, "promptLimitBytes": prompt_limit})
         def do_POST(self):
             if self.path != "/generate":
                 return self.respond(404, {"error": "unknown route"})
@@ -77,7 +81,7 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
                 if self.headers.get_content_type() != "application/json":
                     return self.respond(415, {"error": "JSON required"})
                 length = int(self.headers.get("Content-Length", "0"))
-                if not 0 < length <= 2048:
+                if not 0 < length <= body_limit:
                     return self.respond(413, {"error": "body limit"})
                 data = json.loads(self.rfile.read(length))
                 if not isinstance(data, dict) or set(data) != {"prompt", "checkpoint", "tokenizer"}:
@@ -85,7 +89,7 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
                 if data["checkpoint"] != weights_pin or data["tokenizer"] != tokenizer_pin:
                     return self.respond(409, {"error": "checkpoint or tokenizer mismatch"})
                 prompt = data["prompt"]
-                if not isinstance(prompt, str) or not prompt.strip() or len(prompt.encode("utf-8")) > 140:
+                if not isinstance(prompt, str) or not prompt.strip() or len(prompt.encode("utf-8")) > prompt_limit:
                     return self.respond(400, {"error": "prompt limit"})
             except (ValueError, TypeError, UnicodeError, socket.timeout):
                 return self.respond(400, {"error": "invalid request"})
