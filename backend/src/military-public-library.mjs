@@ -17,6 +17,152 @@ const seeds=[
  ["nara-release","National Declassification Center release lists","https://www.archives.gov/declassification/ndc/release-lists","history","Official release lists; not all records digitized."],
  ["usace-history","Army Corps of Engineers history publications","https://www.usace.army.mil/About/History/Publications/","history","Official historical publications."]
 ].map(([id,title,url,category,note])=>({id,title,url,category,note,source:"official-public-index",rights:"public access link; reuse rights not inferred"}));
+const curatedDocuments=[
+  [
+    "cmh-study-guide",
+    "Guide to the Study and Use of Military History",
+    "https://history.army.mil/Publications/Publications-Catalog/Guide-to-the-Study-and-Use-of-Military-History/",
+    "education",
+    "Bibliographic essays, institutional history and methods of historical scholarship.",
+    "U.S. Army Center of Military History",
+    "CMH Pub 70-3",
+    null,
+    "Book"
+  ],
+  [
+    "cmh-transportation-history",
+    "Spearhead of Logistics: A History of the United States Army Transportation Corps",
+    "https://history.army.mil/Publications/Publications-Catalog/Spearhead-of-Logistics/",
+    "history",
+    "Historical study of the Transportation Corps and its institutional development.",
+    "U.S. Army Center of Military History",
+    "CMH Pub 69-7-1",
+    null,
+    "Historical book"
+  ],
+  [
+    "cmh-science-board",
+    "The Army Science Board: A History of Army-Civilian Collaboration in Science",
+    "https://history.army.mil/Publications/Publications-Catalog/The-Army-Science-Board/",
+    "history",
+    "History of institutional collaboration between scientists and the Army.",
+    "U.S. Army Center of Military History",
+    "CMH Pub 70-134-1",
+    null,
+    "Historical book"
+  ],
+  [
+    "army-ig-writing",
+    "DAIG Correspondence and Reports Guide",
+    "https://ig.army.mil/IG-SCHOOL-RESOURCES/Resources-for-Correspondence-and-Reports/",
+    "administration",
+    "Official guide landing page for clear report writing and correspondence.",
+    "Department of the Army Inspector General",
+    null,
+    "2025-08",
+    "Guide"
+  ],
+  [
+    "army-civilian-handbook",
+    "New Army Civilian Professional Handbook",
+    "https://civilians.army.mil/Home/NewArmyCivilian",
+    "administration",
+    "Official onboarding portal lists the civilian employee handbook and benefit guide.",
+    "Army Civilian Career Management Activity",
+    null,
+    null,
+    "Handbook landing page"
+  ],
+  [
+    "army-civilian-recruiting-onboard",
+    "USAREC Civilian Onboarding Guide",
+    "https://recruiting.army.mil/usarec-onboarding/",
+    "administration",
+    "Employee orientation and administrative onboarding checklists.",
+    "U.S. Army Recruiting Command",
+    null,
+    null,
+    "Guide"
+  ],
+  [
+    "army-leadership-development",
+    "Interactive Leader Development Guide",
+    "https://usacac.army.mil/Organizations/CAC-Transformation-Integration-Directorate/Center-for-the-Army-Profession-and-Leadership-CAPL/Developing-Leaders/Interactive-Leader-Development-Guide",
+    "leadership",
+    "Professional leadership education, feedback, mentorship and organizational development.",
+    "U.S. Army Combined Arms Center",
+    null,
+    null,
+    "Guide"
+  ],
+  [
+    "naval-history-bibliography",
+    "Publications by Naval History and Heritage Command and its Predecessors: A Bibliography",
+    "https://www.history.navy.mil/research/library/bibliographies-and-research-guides/bibliographies/naval-history-and-heritage-command/publications-by-the-naval-history-and-heritage-command-and-its-predecessors-a-bibliography.html",
+    "history",
+    "Bibliographic record of official naval historical publications.",
+    "Naval History and Heritage Command",
+    null,
+    null,
+    "Bibliography"
+  ],
+  [
+    "coast-guard-documents",
+    "Coast Guard Historic Documents",
+    "https://www.history.uscg.mil/Historic-Documents/",
+    "history",
+    "Historical documents and reports from the Coast Guard and predecessor agencies.",
+    "U.S. Coast Guard Historian's Office",
+    null,
+    null,
+    "Archive index"
+  ],
+  [
+    "military-family-guides",
+    "Military Family Readiness Policy: MilLife Guides",
+    "https://www.militaryonesource.mil/programs/military-family-readiness-policy/millife-guides/",
+    "wellbeing",
+    "Guides to family support and readiness services.",
+    "Military OneSource",
+    null,
+    null,
+    "Guide collection"
+  ],
+  [
+    "military-family-policy",
+    "Military Family Readiness policy references",
+    "https://www.militaryonesource.mil/leaders-service-providers/sp-l-moving/department-of-war-policies-moving/",
+    "administration",
+    "Official policy index includes the August 2021 military family readiness instruction.",
+    "Military OneSource",
+    "DoDI 1342.22",
+    "2021-08-05",
+    "Policy landing page"
+  ],
+  [
+    "military-finance-guide",
+    "Personal Money Management Resources",
+    "https://www.militaryonesource.mil/leaders-service-providers/money-management/",
+    "finance",
+    "Financial education, counseling, and official policy references for service families.",
+    "Military OneSource",
+    null,
+    null,
+    "Resource guide"
+  ],
+  [
+    "military-heat-illness",
+    "Heat Illness Resources",
+    "https://ph.health.mil/topics/discond/hipss/Pages/Heat-Illness-Resources.aspx",
+    "public health",
+    "Public health education and prevention resources for heat-related illness.",
+    "Defense Centers for Public Health - Aberdeen",
+    null,
+    null,
+    "Resource guide"
+  ]
+].map(([id,title,url,category,note,publisher,publicationId,edition,documentType])=>({id,title,url,category,note,publisher,publicationId,edition,documentType,source:'official-public-index',rights:'public access link; reuse rights not inferred',checkedOn:'2026-12-01'}));
+seeds.push(...curatedDocuments.filter(r=>!seeds.some(s=>s.id===r.id||s.url===r.url)));
 const blocked=/\b(?:classified|restricted|secret|confidential|cui|fouo|weapon|weapons|explosive|explosives|demolition|munition|munitions|sabotage|sniper|marksmanship|combat|tactics|tactical|interrogation|surveillance|intelligence operations|chemical warfare|biological warfare|nuclear warfare|unconventional warfare|improvised|booby trap|targeting|infiltration)\b/i;
 const publicRights=/^https?:\/\/creativecommons\.org\/publicdomain\/(?:zero|mark)\/1\.0\/?$/i;
 export function militaryAssignment(slot){if(!Number.isSafeInteger(slot)||slot<0||slot%4!==0)return null;const [query]=topics[Math.floor(slot/4)%topics.length];return {key:"military-public",query};}
@@ -44,7 +190,8 @@ export async function storeMilitaryLibrary(env,slot,remote=null,fetcher){
 }
 export async function searchMilitaryLibrary(env,query="",offset=0){
  const term=String(query||"").trim().toLowerCase().slice(0,120);if(!Number.isSafeInteger(offset)||offset<0||offset>10000)throw Error("Invalid page");
- const matches=seeds.filter(r=>!term||[r.title,r.category,r.note].join(" ").toLowerCase().includes(term));
+ const matches=seeds.filter(r=>!term||[r.title,r.category,r.note,r.publisher,r.publicationId,r.edition,r.documentType].join(" ").toLowerCase().includes(term));
+ if(matches.length>offset+20)return {items:matches.slice(offset,offset+20),hasMore:true,offset,capacity:CAP,mode:"public reference catalog; not full-text or declassification verification"};
  const result=await env.DB.prepare("SELECT value FROM site_settings WHERE key>=? AND key<? AND json_valid(value) AND (?='' OR instr(lower(json_extract(value,'$.title')),?)>0 OR instr(lower(json_extract(value,'$.category')),?)>0) ORDER BY key LIMIT ? OFFSET ?").bind(PREFIX,END,term,term,term,21,Math.max(0,offset-matches.length)).all();
  const records=(result.results||[]).flatMap(x=>{try{const r=JSON.parse(x.value);const checked=militaryRecord({id:r.id,title:r.title,url:r.url,declaredRights:r.declaredRights},r.slot);return checked?[{...checked,retrievedAt:r.retrievedAt}]:[];}catch{return [];}});
  const combined=[...matches.slice(offset,offset+21),...records];return {items:combined.slice(0,20),hasMore:combined.length>20,offset,capacity:CAP,mode:"public reference catalog; not full-text or declassification verification"};
