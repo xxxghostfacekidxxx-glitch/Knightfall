@@ -190,7 +190,16 @@ async function loadMind(next=false){
  if(generation!==mindGeneration)return;
  for(const item of d.items||[]){
  const card=element("article","eye-result");card.append(element("small","",item.category+" · "+(item.type||item.source||"Public catalog")),element("h3","",item.title),element("p","",item.description||item.note||""),element("small","",item.source||""));
- try{const u=new URL(item.url);if(u.protocol==="https:"){const a=element("a","","Open source");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}}catch{}
+ const scope=category==="military-live"?"military":"research",filePath=ROOT+"/tools/mind-file/"+scope+"/"+encodeURIComponent(item.id);
+ const note=element("button","eye-subtle","Download local research note");note.type="button";
+ const saveBlob=(blob,name)=>{const href=URL.createObjectURL(blob),a=element("a");a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);};
+ note.addEventListener("click",()=>{const fields=[item.title,"LOCAL RESEARCH NOTE — not the original publication",item.description||item.note||"",...["category","source","publisher","publicationId","edition","documentType","checkedOn","rights","url"].flatMap(k=>item[k]?[k+": "+item[k]]:[])];saveBlob(new Blob([fields.join("\n\n")],{type:"text/plain;charset=utf-8"}),item.id+".txt");});card.append(note);
+ const local=element("button","eye-subtle","Open stored original PDF");local.type="button";const fileStatus=element("p","","Original availability not checked.");fileStatus.setAttribute("role","status");
+ local.addEventListener("click",async()=>{local.disabled=true;try{const r=await fetch(API+filePath,{credentials:"include",cache:"no-store"});if(!r.ok){const d=await r.json().catch(()=>({}));throw Error(d.error||"Local file unavailable");}if(!/^application\/pdf(?:;|$)/i.test(r.headers.get("content-type")||""))throw Error("Invalid local file response");saveBlob(await r.blob(),item.id+".pdf");fileStatus.textContent="Stored PDF retrieved from private archive.";}catch(e){fileStatus.textContent=e.message;}finally{local.disabled=false;}});
+ const upload=element("input");upload.type="file";upload.accept="application/pdf,.pdf";upload.setAttribute("aria-label","Import original PDF for "+item.title);const add=element("button","eye-subtle","Store original PDF");add.type="button";
+ add.addEventListener("click",async()=>{const file=upload.files?.[0];if(!file){fileStatus.textContent="Choose a PDF you have permission to store.";return;}if(file.size>10*1024*1024){fileStatus.textContent="PDF exceeds 10 MiB.";return;}if(!confirm("Store this original privately? Confirm you have permission to retain this copy."))return;add.disabled=true;try{const d=await request(filePath,{method:"POST",headers:{"Content-Type":"application/pdf"},body:file});fileStatus.textContent="Original stored privately · "+d.size+" bytes";upload.value="";}catch(e){fileStatus.textContent=e.message;}finally{add.disabled=false;}});
+ card.append(local,upload,add,fileStatus);
+ try{const u=new URL(item.url);if(u.protocol==="https:"){const detail=element("details"),summary=element("summary","","Original source / provenance"),a=element("a","","Publisher reference");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer";detail.append(summary,a);card.append(detail);}}catch{}
  list.append(card);
  }
  out.textContent=(d.items||[]).length+" references shown · "+d.mode;
