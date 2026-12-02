@@ -19,6 +19,7 @@ import { navigationContext } from "../chaos-navigation.mjs";
 import { inferWithChaosTools } from "../chaos-model-tools.mjs";
 import { createChaosInference } from "../chaos-independent-runtime.mjs";
 import { standaloneChaosReply } from "../chaos-standalone.mjs";
+import { ownerNativeChatReply } from "../chaos-owner-native-chat.mjs";
 import { createChaosAgentHandlers } from "../chaos-agent-handlers.mjs";
 import {handleChaosCompanion,companionScope,acceptedAdminPartner} from "./chaos-companion.mjs";
 import {handleIntegrationQueue} from "./chaos-integration-queue.mjs";
@@ -1819,13 +1820,15 @@ export default { async queue(batch, env) {
     const forgeIntent=/^\s*(?:applet|(?:make|create|build) (?:an? )?applet|compile\s+(?:wasm|stack|formula|function|logic(?: library(?: module)?)?|library|(?:data|source(?: library)?|javascript(?: control)?|python)(?: module)?)|(?:build|create)\s+project|build\s+web\s+project|build\s+tool|tool\s+presets|inspect\s+project|image\s+(?:vector|generate|options)|synthesize\s+data|run\s+(?:logic|data)|(?:decompile|disassemble|reverse engineer)\s+(?:wasm|stack|formula|function|logic(?: library)?|data|source|javascript|typescript|jsx|tsx|json)|analyze source\s+(?:javascript|typescript|jsx|tsx|json))\s*:/i.test(message);
     // Strict standalone mode is server-controlled; explicit preview remains owner-only.
     const standalone=env.CHAOS_INFERENCE_MODE==="standalone"||body.engine==="standalone";
-    const independent=standalone||body.engine==="independent"||independentPrefix.test(message)||(companionMode==="owner"&&forgeIntent);
+    // Run verified deterministic operations in normal Osiris chat; preserve explicit engine and photo routes.
+    const automaticNative=ownerNativeChatReply({companionMode,hasImage,standalone,engine:body.engine,message,forgeIntent,explicitIndependent:independentPrefix.test(message)});
+    const independent=Boolean(automaticNative)||standalone||body.engine==="independent"||independentPrefix.test(message)||(companionMode==="owner"&&forgeIntent);
     if(independent){
       if(companionMode!=="owner")return json({error:"Independent Core preview requires verified Osiris mode."},403,origin);
       if(hasImage)return json({error:"Independent Core does not process photos."},400,origin);
       const question=message.replace(independentPrefix,"").trim();
       if(!question||question.length>3000)return json({error:"Independent question must contain 1–3000 characters."},400,origin);
-      let local;try{local=standalone?await standaloneChaosReply(env,question):await independentAnswer(env,question,user.id);}catch{return json({error:standalone?"Standalone Chaos Core unavailable or prompt exceeds preview limits. No external AI was called.":"Independent Core could not read the local evidence."},503,origin);}
+      let local;try{local=automaticNative||(standalone?await standaloneChaosReply(env,question):await independentAnswer(env,question,user.id));}catch{return json({error:standalone?"Standalone Chaos Core unavailable or prompt exceeds preview limits. No external AI was called.":"Independent Core could not read the local evidence."},503,origin);}
       // Same conversation ownership checks and persisted message pair as the normal chat.
       const reply=local.answer,now=new Date().toISOString();
       if(conversationId){const own=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!own)return json({error:"Conversation not found."},404,origin);}
@@ -1835,7 +1838,7 @@ export default { async queue(batch, env) {
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
         env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
       ]);
-      const inference={runtime:"miss-chaos-independent-core",engine:standalone?"standalone":"independent",model:local.method,externalInference:false,fallback:standalone?local.fallback===true:false,...(standalone?{checkpoint:local.checkpoint,experimental:true,route:local.route}: {})};
+      const inference={runtime:"miss-chaos-independent-core",engine:automaticNative?"native":standalone?"standalone":"independent",model:local.method,externalInference:false,fallback:standalone?local.fallback===true:false,...(standalone?{checkpoint:local.checkpoint,experimental:local.experimental===true,route:local.route}: {}),...(local.neuralGeneration===false?{neuralGeneration:false,route:local.route||"native"}:{})};
       if(body.stream===true){const events="event: delta\ndata: "+JSON.stringify({text:reply})+"\n\nevent: done\ndata: "+JSON.stringify({conversation_id:conversationId,mood,inference})+"\n\n";return new Response(events,{headers:{"content-type":"text/event-stream; charset=utf-8","cache-control":"no-cache, no-transform","access-control-allow-origin":origin,"access-control-allow-credentials":"true","x-content-type-options":"nosniff"}});}
       return json({conversation_id:conversationId,reply,mood,inference},200,origin);
     }
