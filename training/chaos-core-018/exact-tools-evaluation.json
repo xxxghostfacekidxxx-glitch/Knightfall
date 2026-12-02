@@ -1,0 +1,61 @@
+{
+  "schema": "chaos-core-018-exact-tools-eval",
+  "weights_sha256": "5aecb8d210f97fe0c9e157da2a07561e9159b0b705ce972060eee32711072172",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "known_suite": {
+    "correct": 88,
+    "incorrect": 0,
+    "abstained": 56
+  },
+  "by_family": {
+    "add": {
+      "abstained": 8,
+      "correct": 8
+    },
+    "subtract": {
+      "abstained": 8,
+      "correct": 8
+    },
+    "larger": {
+      "abstained": 8,
+      "correct": 8
+    },
+    "smaller": {
+      "abstained": 8,
+      "correct": 8
+    },
+    "first": {
+      "correct": 8,
+      "abstained": 8
+    },
+    "last": {
+      "correct": 8,
+      "abstained": 8
+    },
+    "count": {
+      "correct": 16
+    },
+    "higher_next": {
+      "abstained": 8,
+      "correct": 8
+    },
+    "drop_count": {
+      "correct": 16
+    }
+  },
+  "authored_positive": {
+    "correct": 27
+  },
+  "unsupported_rejected": 30,
+  "unsupported_total": 30,
+  "unsupported_by_status": {
+    "422": 29,
+    "400": 1
+  },
+  "bad_pin_rejected": true,
+  "exact_route_neural_calls": 0,
+  "external_inference": false,
+  "production_ready": false,
+  "limitations": "Known Core 018 synthetic suite and developer-authored fixtures; not a blind general-language evaluation.",
+  "neural_route_preserved": true
+}

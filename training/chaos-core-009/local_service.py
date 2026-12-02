@@ -60,8 +60,12 @@ def load_engine(directory, model, weights_pin, tokenizer_pin):
     net.eval()
     return lambda prompt: generate_cached(net, tokenizer, prompt, 64)
 
-def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
+def make_server(model, weights_pin, tokenizer_pin, generate, port=8766, *, enable_exact_tools=False):
     if model not in CONFIGS: raise ValueError("Unknown model")
+    if enable_exact_tools and model != "chaos-core-018":
+        raise ValueError("Exact tools are an experimental Core 018 option")
+    if enable_exact_tools:
+        from exact_tools import answer as exact_answer
     prompt_limit = 896 if model in LONG_CONTEXT_MODELS else 140
     body_limit = 8192 if model in LONG_CONTEXT_MODELS else 2048
     class Handler(BaseHTTPRequestHandler):
@@ -83,9 +87,11 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
                 return self.respond(404, {"error": "unknown route"})
             self.respond(200, {"model": model, "checkpoint": weights_pin,
                                "tokenizer": tokenizer_pin, "externalInference": False,
-                               "experimental": True, "promptLimitBytes": prompt_limit})
+                               "experimental": True, "promptLimitBytes": prompt_limit,
+                               **({"exactTools": True} if enable_exact_tools else {})})
         def do_POST(self):
-            if self.path != "/generate":
+            exact = enable_exact_tools and self.path == "/tools/answer"
+            if self.path != "/generate" and not exact:
                 return self.respond(404, {"error": "unknown route"})
             try:
                 if self.headers.get_content_type() != "application/json":
@@ -103,6 +109,14 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
                     return self.respond(400, {"error": "prompt limit"})
             except (ValueError, TypeError, UnicodeError, socket.timeout):
                 return self.respond(400, {"error": "invalid request"})
+            if exact:
+                result = exact_answer(prompt)
+                if result is None:
+                    return self.respond(422, {"error": "unsupported or ambiguous local instruction",
+                                              "externalInference": False})
+                return self.respond(200, {**result, "model": model, "checkpoint": weights_pin,
+                                          "tokenizer": tokenizer_pin, "externalInference": False,
+                                          "experimental": True, "answerSource": "exact-tools"})
             try:
                 answer = generate(prompt)
                 if not isinstance(answer, str) or not answer.strip() or len(answer) > 2000:
@@ -121,9 +135,11 @@ if __name__ == "__main__":
     parser.add_argument("--weights-sha256", required=True)
     parser.add_argument("--tokenizer-sha256", required=True)
     parser.add_argument("--port", type=int, default=8766)
+    parser.add_argument("--enable-exact-tools", action="store_true")
     args = parser.parse_args()
     generate = load_engine(args.directory, args.model, args.weights_sha256, args.tokenizer_sha256)
-    server = make_server(args.model, args.weights_sha256, args.tokenizer_sha256, generate, args.port)
+    server = make_server(args.model, args.weights_sha256, args.tokenizer_sha256, generate, args.port,
+                         enable_exact_tools=args.enable_exact_tools)
     try:
         server.serve_forever()
     finally:
