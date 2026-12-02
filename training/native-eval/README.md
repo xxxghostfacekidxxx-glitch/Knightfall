@@ -1,0 +1,9 @@
+# Native language model diagnostic harness
+2026-12-02. Original, offline evaluation inspired by standardized evaluation approaches (EleutherAI LM Evaluation Harness, MIT; no upstream source imported). Measures conditional likelihood of each candidate (sum, per target token, per answer byte) and separate free generation from the same prompt without candidate options. No candidate choices sent to free generation. Scores are not calibrated confidence. Includes EOS in likelihood. Uses pinned original weights and tokenizer. Six unit tests passed; both original Core 013 and 014 were evaluated on CPU. The suite's normalized prompts had no exact overlap with 10,594 existing Core 011–014 corpus rows, but this cannot establish semantic or historical independence. The suite is developer-authored and public in the repository; do not treat it as a blind external test or use it as training data. Maintain a separate genuinely independent final release suite.
+
+Run from a repository checkout with original checkpoint paths and installed local PyTorch:
+```sh
+PYTHONPATH=training/chaos-core-008:training/chaos-core-009 python training/native-eval/test_benchmark.py
+PYTHONPATH=training/chaos-core-008:training/chaos-core-009 python training/native-eval/benchmark_native.py CHECKPOINT WEIGHTS_SHA TOKENIZER_SHA training/native-eval/suite.json output.json
+```
+Full scores and exact generation receipts are archived privately; comparison.json contains measured summary and report hashes. Core 014 raw 9/20, token-normalized 5/20, free 0/20. Core 013 raw 8/20, token-normalized 6/20, free 0/20. The raw increase is not a reasoning breakthrough. Four-choice random chance is 5/20 in expectation. Production promotion remains blocked. Next: broad causal reading pretraining with original weights, instruction tuning, then blind task and fluency acceptance. No paid services or external neural inference used.
