@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 26,
+  "version": 27,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -528,6 +528,14 @@
         "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-blink.svg",
         "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-mischief.svg"
+      },
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-minion-mouse-s2-mischief.svg"
+        }
       }
     },
     {
@@ -577,6 +585,14 @@
         "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-blink.svg",
         "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-mischief.svg"
+      },
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-villain-s2-mischief.svg"
+        }
       }
     },
     {
@@ -627,6 +643,14 @@
         "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-blink.svg",
         "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-mischief.svg"
+      },
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-mini-eddie-s2-mischief.svg"
+        }
       }
     },
     {
@@ -736,6 +760,14 @@
         "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-blink.svg",
         "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-mischief.svg"
+      },
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-boo-thang-s2-mischief.svg"
+        }
       }
     },
     {
@@ -773,6 +805,14 @@
         "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-blink.svg",
         "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-bounce.svg",
         "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-mischief.svg"
+      },
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-lydibug-s2-mischief.svg"
+        }
       }
     },
     {

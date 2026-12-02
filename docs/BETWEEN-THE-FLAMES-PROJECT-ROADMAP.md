@@ -383,3 +383,7 @@ Six previously static art-preview identities (Havoc, Rascal, Foxfire, Rosie Gill
 
 ## December 1 — QT2D Chunky Monkey growth artwork
 #159/#85/#89/#156: distinct Canopy Cruiser and Jungle Heart growth costumes/signature layers authored on existing silhouette, eight SVG pose assets and two actual QT2D atlas sheets with metadata. Earned stage selection, Character Lab and game actor mappings synchronized. No ownership or database changes. Not full original redraws; CI, visual QA, other growth forms and premium bespoke expressions remain open.
+
+
+## December 2 — QT2D five Starborn lineages' intermediate growth art
+#159/#85/#210/#211: Tinker Mouse, Cape Cadet, Night Guard, Moonheart and Lanternbug receive distinct signature outfits, 20 transparent pose SVGs and five actual atlas sheets with metadata. Existing base silhouettes and final earned Starborn artwork retained. Server-owned intermediate selection, Character Lab and game actor synchronized. No ownership or unlock changes. Interim layered art, device sign-off and remaining growth forms still open.
