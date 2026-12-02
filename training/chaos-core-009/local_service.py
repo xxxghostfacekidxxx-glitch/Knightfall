@@ -5,15 +5,19 @@ The platform's private service bridge must be provisioned separately.
 """
 import argparse
 import hashlib
+import io
 import json
+import os
 import re
 import socket
 import sys
+import stat
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "chaos-core-008"))
-from core import restore
+from core import Core, Tokenizer
+from worker_auth import KEY_ENV, NONCE, check_key, matches, sign
 from expand import generate_cached
 import torch
 
@@ -43,24 +47,51 @@ def digest(path):
             h.update(chunk)
     return h.hexdigest()
 
+ARTIFACT_LIMITS = {"report.json": 1024**2, "weights.pt": 64*1024**2, "tokenizer.json": 512*1024}
+
+def snapshot(directory, name):
+    """Read one bounded regular file without following an artifact symlink."""
+    limit = ARTIFACT_LIMITS[name]
+    fd = os.open(directory / name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as file:
+        info = os.fstat(file.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
+            raise ValueError("invalid checkpoint artifact type or size")
+        data = file.read(limit + 1)
+    if not 0 < len(data) <= limit:
+        raise ValueError("invalid checkpoint artifact size")
+    return data
+
 def load_engine(directory, model, weights_pin, tokenizer_pin):
     directory = Path(directory)
     if model not in CONFIGS or not all(isinstance(p, str) and re.fullmatch(r"[a-f0-9]{64}", p) for p in (weights_pin, tokenizer_pin)):
         raise ValueError("Explicit model and valid SHA-256 pins required")
-    report = json.loads((directory / "report.json").read_text())
-    if report.get("schema") != CHECKPOINT_SCHEMAS.get(model, model) or report.get("config") != CONFIGS[model]:
+    profile = CONFIGS[model]
+    report = json.loads(snapshot(directory, "report.json"))
+    if not isinstance(report, dict) or report.get("schema") != CHECKPOINT_SCHEMAS.get(model, model) or report.get("config") != profile:
         raise ValueError("Unexpected checkpoint architecture")
+    snapshots = {}
     for name, pin, field in (("weights.pt", weights_pin, "weights_sha256"), ("tokenizer.json", tokenizer_pin, "tokenizer_sha256")):
-        if report.get(field) != pin or digest(directory / name) != pin:
+        data = snapshot(directory, name)
+        if report.get(field) != pin or hashlib.sha256(data).hexdigest() != pin:
             raise ValueError("Checkpoint integrity mismatch")
+        snapshots[name] = data
+
     torch.set_num_threads(2)
-    net, tokenizer = restore(directory)
-    if net.config != CONFIGS[model] or tokenizer.size != 1024:
-        raise ValueError("Unexpected loaded architecture")
+    tokenizer = Tokenizer(json.loads(snapshots["tokenizer.json"]))
+    if tokenizer.size != profile["vocab"]:
+        raise ValueError("Unexpected tokenizer size")
+    net = Core(**profile)
+    # Deserialize only the in-memory bytes whose hashes we verified above.
+    state = torch.load(io.BytesIO(snapshots["weights.pt"]), weights_only=True, map_location="cpu")
+    net.load_state_dict(state, strict=True)
+    if any(not torch.isfinite(param).all().item() for param in net.parameters()):
+        raise ValueError("Non-finite checkpoint parameter")
     net.eval()
     return lambda prompt: generate_cached(net, tokenizer, prompt, 64)
 
-def make_server(model, weights_pin, tokenizer_pin, generate, port=8766, *, enable_exact_tools=False):
+def make_server(model, weights_pin, tokenizer_pin, generate, port=8766, *, enable_exact_tools=False, worker_key=None):
+    check_key(worker_key)
     if model not in CONFIGS: raise ValueError("Unknown model")
     if enable_exact_tools and model != "chaos-core-018":
         raise ValueError("Exact tools are an experimental Core 018 option")
@@ -74,15 +105,34 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766, *, enabl
             self.connection.settimeout(6)
         def log_message(self, *args):
             pass  # No prompt or response logging.
+        def authorize(self, raw=b""):
+            self.auth_nonce = None
+            if worker_key is None:
+                return True
+            nonce = self.headers.get("X-Chaos-Nonce", "")
+            signature = self.headers.get("X-Chaos-Signature", "")
+            if not NONCE.fullmatch(nonce) or not matches(signature, sign(
+                worker_key, "request", nonce, self.command.encode(), self.path.encode(), raw
+            )):
+                self.respond(403, {"error":"managed worker authentication required"})
+                return False
+            self.auth_nonce = nonce
+            return True
         def respond(self, status, data):
             body = json.dumps(data, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(body)))
+            nonce = getattr(self, "auth_nonce", None)
+            if nonce is not None:
+                self.send_header("X-Chaos-Signature", sign(worker_key, "response", nonce,
+                                                          str(status).encode(), body))
             self.end_headers()
             self.wfile.write(body)
         def do_GET(self):
+            if not self.authorize():
+                return
             if self.path != "/health":
                 return self.respond(404, {"error": "unknown route"})
             self.respond(200, {"model": model, "checkpoint": weights_pin,
@@ -99,7 +149,10 @@ def make_server(model, weights_pin, tokenizer_pin, generate, port=8766, *, enabl
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= body_limit:
                     return self.respond(413, {"error": "body limit"})
-                data = json.loads(self.rfile.read(length))
+                raw = self.rfile.read(length)
+                if not self.authorize(raw):
+                    return
+                data = json.loads(raw)
                 if not isinstance(data, dict) or set(data) != {"prompt", "checkpoint", "tokenizer"}:
                     return self.respond(400, {"error": "invalid request"})
                 if data["checkpoint"] != weights_pin or data["tokenizer"] != tokenizer_pin:
@@ -141,7 +194,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     generate = load_engine(args.directory, args.model, args.weights_sha256, args.tokenizer_sha256)
     server = make_server(args.model, args.weights_sha256, args.tokenizer_sha256, generate, args.port,
-                         enable_exact_tools=args.enable_exact_tools)
+                         enable_exact_tools=args.enable_exact_tools, worker_key=os.getenv(KEY_ENV))
     try:
         server.serve_forever()
     finally:

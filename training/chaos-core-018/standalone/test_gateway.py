@@ -102,6 +102,15 @@ class GatewayTests(unittest.TestCase):
             self.assertFalse(r["externalInference"])
             self.assertNotIn("response",r)
 
+    def test_managed_gateway_rejects_unverified_worker_replies(self):
+        with ExitStack() as stack:
+            p=stack.enter_context(running(stub()))
+            s=stack.enter_context(running(stub()))
+            gateway=make_gateway(Replicas(p,s,W,T,worker_key="d"*64),0)
+            port=stack.enter_context(running(gateway))
+            self.assertEqual(fetch(port,"/health")[0],503)
+            self.assertEqual(fetch(port,"/answer",{"prompt":"Add 1 and 2"})[0],503)
+
     def test_bad_requests_do_not_reach_replicas(self):
         with ExitStack() as stack:
             first,second=stub(),stub()

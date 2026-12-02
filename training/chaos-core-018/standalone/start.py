@@ -1,8 +1,10 @@
 """Start two local Core 018 processes and one pinned failover gateway."""
 import argparse
 import json
+import os
 from pathlib import Path
 import signal
+import secrets
 from socket import SOL_SOCKET, SO_REUSEADDR, socket
 import subprocess
 import sys
@@ -10,6 +12,7 @@ import time
 
 from gateway import LOOPBACK, MODEL, Replicas, make_gateway
 from recovery import Recovery
+from worker_auth import KEY_ENV
 
 ARTIFACTS=("report.json","weights.pt","tokenizer.json")
 
@@ -55,14 +58,16 @@ def stop(workers):
 
 def serve(args):
     checkpoints=verify_layout(args.primary,args.standby)
-    replicas=Replicas(args.primary_port,args.standby_port,args.weights_sha256,args.tokenizer_sha256,args.replica_timeout)
+    replicas=Replicas(args.primary_port,args.standby_port,args.weights_sha256,args.tokenizer_sha256,args.replica_timeout,
+                      worker_key=secrets.token_hex(32))
     check_ports((args.port,replicas.primary,replicas.standby))
     definitions={role:(folder,port) for (role,port),folder
                  in zip(replicas.members,checkpoints,strict=True)}
 
     def spawn(role):
         folder,port=definitions[role]
-        return subprocess.Popen(worker_command(folder,port,replicas))
+        return subprocess.Popen(worker_command(folder,port,replicas),
+                                env={**os.environ,KEY_ENV:replicas.worker_key})
 
     workers={}
     server=make_gateway(replicas,args.port)

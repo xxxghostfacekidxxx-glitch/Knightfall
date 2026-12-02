@@ -1,9 +1,15 @@
 """One loopback entry point for pinned Core 018 replicas. No external targets."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import re
+from pathlib import Path
+import secrets
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "chaos-core-009"))
+from worker_auth import check_key, matches, sign
 
 MODEL = "chaos-core-018"
 LOOPBACK = "127.0.0.1"
@@ -22,8 +28,10 @@ class Replicas:
     checkpoint: str
     tokenizer: str
     timeout: float = 2.5
+    worker_key: str | None = field(default=None, repr=False)
 
     def __post_init__(self):
+        check_key(self.worker_key)
         if any(type(p) is not int or not 1<=p<=65535 for p in (self.primary,self.standby)):
             raise ValueError("replica ports must be in 1..65535")
         if self.primary == self.standby or not .05 <= self.timeout <= 15:
@@ -44,8 +52,15 @@ class Replicas:
     def call(self, port, path, body=None):
         conn=HTTPConnection(LOOPBACK,port,timeout=self.timeout)
         try:
-            conn.request("GET" if body is None else "POST", path, body=body,
-                         headers={"Content-Type":"application/json"} if body is not None else {})
+            method = "GET" if body is None else "POST"
+            headers = {"Content-Type":"application/json"} if body is not None else {}
+            nonce = None
+            if self.worker_key is not None:
+                nonce = secrets.token_hex(16)
+                headers["X-Chaos-Nonce"] = nonce
+                headers["X-Chaos-Signature"] = sign(self.worker_key, "request", nonce,
+                                                   method.encode(), path.encode(), body or b"")
+            conn.request(method, path, body=body, headers=headers)
             response=conn.getresponse()
             if response.status not in (200,422):
                 return None
@@ -54,6 +69,9 @@ class Replicas:
                 return None
             raw=response.read(MAX_REPLY+1)
             if len(raw)>MAX_REPLY:
+                return None
+            if nonce is not None and not matches(response.getheader("X-Chaos-Signature"), sign(
+                    self.worker_key, "response", nonce, str(response.status).encode(), raw)):
                 return None
             result=json.loads(raw)
             if not isinstance(result,dict) or not self.identity_ok(result):

@@ -1,4 +1,5 @@
 {
+  "unsigned_worker_requests_rejected": true,
   "primary_answer_verified": true,
   "unsupported_declined": true,
   "standby_exact_verified": true,
@@ -8,16 +9,12 @@
   "restart_from_verified_copies": true,
   "automatic_primary_recovery_verified": true,
   "corrupt_standby_startup_rejected": true,
-  "schema": "chaos-core-018-local-failover-drill-v2",
+  "schema": "chaos-core-018-local-integrity-drill-v3",
   "external_inference": false,
   "checkpoint": "5aecb8d210f97fe0c9e157da2a07561e9159b0b705ce972060eee32711072172",
   "tokenizer": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
   "scope": "two processes and one gateway on one host; no live canary or host failover",
-  "local_tests_passed": 45,
-  "site_binding_check": {
-    "worker": "knightfall-api",
-    "checked": "2026-12-02",
-    "private_service_binding_present": false,
-    "live_site_changed": false
-  }
+  "local_tests_passed": 50,
+  "checks_under_python_optimization": 4,
+  "live_site_changed": false
 }

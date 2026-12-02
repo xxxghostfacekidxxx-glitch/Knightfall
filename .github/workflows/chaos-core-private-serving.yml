@@ -6,6 +6,8 @@ on:
       - 'training/chaos-core-008/core.py'
       - 'training/chaos-core-009/expand.py'
       - 'training/chaos-core-009/local_service.py'
+      - 'training/chaos-core-009/worker_auth.py'
+      - 'training/chaos-core-009/test_integrity.py'
       - 'training/chaos-core-009/exact_tools.py'
       - 'training/chaos-core-009/test_exact_tools.py'
       - 'training/chaos-core-009/test_standby.py'
@@ -46,3 +48,5 @@ jobs:
         run: python training/chaos-core-018/standalone/test_gateway.py
       - name: Test bounded automatic restart policy
         run: python training/chaos-core-018/standalone/test_recovery.py
+      - name: Verify pinned byte loading and managed worker authentication
+        run: python training/chaos-core-009/test_integrity.py

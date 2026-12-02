@@ -94,6 +94,8 @@ def verify_pair(primary,standby,weights,tokenizer):
     try:
         pids=ready(child)
         assert wait_health(port,"ready")["replicas"]=={"primary":True,"standby":True}
+        assert fetch(endpoints[1],"/health")[0]==403
+        assert fetch(endpoints[2],"/health")[0]==403
 
         def exact(prompt,response,replica):
             status,row=fetch(port,"/answer",dict(prompt=prompt))
@@ -120,7 +122,7 @@ def verify_pair(primary,standby,weights,tokenizer):
         shutdown(child)
         child.stdout.close()
     assert child.returncode==0
-    return {"primary_answer_verified":True,"unsupported_declined":True,
+    return {"unsigned_worker_requests_rejected":True,"primary_answer_verified":True,"unsupported_declined":True,
             "standby_exact_verified":True,"standby_neural_transport_verified":True,
             "dual_outage_closed":True,"launcher_exit_code":child.returncode}
 
@@ -188,7 +190,7 @@ if __name__=="__main__":
     data["restart_from_verified_copies"]=verify_restart(**params)
     data["automatic_primary_recovery_verified"]=verify_auto_recovery(**params)
     data["corrupt_standby_startup_rejected"]=verify_corruption(**params)
-    data.update(schema="chaos-core-018-local-failover-drill-v2",external_inference=False,
+    data.update(schema="chaos-core-018-local-integrity-drill-v3",external_inference=False,
                 checkpoint=args.weights,tokenizer=args.tokenizer,
                 scope="two processes and one gateway on one host; no live canary or host failover")
     print(json.dumps(data,indent=2))

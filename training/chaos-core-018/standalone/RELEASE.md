@@ -1,8 +1,10 @@
 # Core 018 release handoff: local complete, site cutover blocked
 
-**Verified offline scope.** Exact arithmetic and list tools, explicit experimental local generation, pinned primary/standby startup, bounded worker restarts, and one loopback entry point. The extracted archive is the runnable handoff. The [outage receipt](outage-evaluation.json) records 45 passing local checks and a real checkpoint drill: standby served while the primary was down, the launcher brought the primary back on its own, neither worker being available returned a local error, and a corrupt reserve was rejected. See the [launcher guide](README.md).
+**Verified offline scope.** Exact arithmetic and list tools, explicit experimental local generation, pinned primary/standby startup, bounded worker restarts, and one loopback entry point. The extracted archive is the runnable handoff. The [outage receipt](outage-evaluation.json) records 50 passing local checks and a real checkpoint drill: standby served while the primary was down, the launcher brought the primary back on its own, neither worker being available returned a local error, and a corrupt reserve was rejected. See the [launcher guide](README.md).
 
 **Do not switch live chat to Core 018.** Read-only inspection of the running Knightfall API Worker on 2026-12-02 found the existing AI binding but no private service binding for this runtime. The local launcher's two processes share one host; it does not provide host-level resilience or owner authentication. The unchanged Core 018 neural diagnostic still scored 0/20 on general free answers. No production flag, network ingress, credentials, billing, or live chat routing was changed by this release.
+
+The newer [integrity review](INTEGRITY.md) covers what the runtime verifies and the boundaries that still apply.
 
 ## Resume only when a site cutover is desired
 
