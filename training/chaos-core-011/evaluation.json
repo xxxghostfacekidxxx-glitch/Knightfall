@@ -1,0 +1,61 @@
+{
+  "schema": "chaos-core-011",
+  "parameters": 2690176,
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "parent_sha256": "d2abf76233f23c54ec8fd6652bb22a44e95d25db300106b77a4cbf50c5d1135a",
+  "weights_sha256": "cf71ae54629feade259a3f48dc338e98c0437cfcb4d73bf8f8a8985469b1189b",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e7b0456",
+  "archive_sha256": "90531a294ff0b28dd814fb7246fb41dd6b60f6b5c8169a3467094816b9826914",
+  "archive_path": "Knightfall/Chaos Core Backups/Chaos-Core-011-standalone.zip",
+  "rows": {
+    "train": 10145,
+    "legacy_replay": 1979,
+    "validation": 26,
+    "test": 56,
+    "validation011": 150,
+    "test011": 12
+  },
+  "quarantine": {
+    "near_duplicate": 2470,
+    "held_prompt": 3470,
+    "duplicate_pair": 658
+  },
+  "steps": 120,
+  "best_step": 120,
+  "comparison_bits_per_byte": {
+    "validation": [
+      2.796779,
+      2.889403
+    ],
+    "test": [
+      2.819426,
+      2.908169
+    ],
+    "validation011": [
+      7.74162,
+      4.665891
+    ],
+    "test011": [
+      7.799842,
+      7.611772
+    ]
+  },
+  "exact_fresh_probes": {
+    "core010": 0,
+    "core011": 0,
+    "total": 12
+  },
+  "architecture_checks": "6/6",
+  "restore_and_cached_logits": "passed",
+  "training_command_timed_out_during_post_evaluation": true,
+  "evaluation_recovered_from_saved_weights": true,
+  "production_ready": false,
+  "external_inference": false,
+  "scope": "Original procedural drills and legacy replay; lexical audit, shared templates, no proof of historical cleanliness. Fresh probes developer-authored, not independent acceptance. Old validation/test regressed; production must not promote."
+}
