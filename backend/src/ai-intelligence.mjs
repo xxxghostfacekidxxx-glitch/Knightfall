@@ -211,3 +211,63 @@ export function intelligenceRequest(message){
  const records=searchIntelligence(q,category);
  return {query:q,category:category||"All intelligence",records,discovery:category==="AI Tool Discovery"?intelligenceRecords.find(r=>r.id==="intel-taaft"):null,notice:"Curated source notes as of 2026-12-02; not a live directory search, installed capability or training clearance."};
 }
+
+
+// Explicit owner refresh only: fixed public source, no account or search terms sent upstream.
+export const ARXIV_FEED="https://rss.arxiv.org/rss/cs.CL";
+const MAX_FEED_BYTES=1024*1024;
+const TTL=15*60*1000;
+let cached=null, pending=null;
+const cleanXml=value=>String(value||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/<[^>]*>/g," ").replace(/&(amp|lt|gt|quot|apos|#\d{1,7}|#x[0-9a-f]{1,6});/gi,(_,s)=>{
+ const named={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"};
+ if(s[0]!=="#")return named[s.toLowerCase()]||"";
+ const n=s[1].toLowerCase()==="x"?parseInt(s.slice(2),16):Number(s.slice(1));
+ return Number.isInteger(n)&&n>31&&n<=0x10ffff&&!(n>=0xd800&&n<=0xdfff)?String.fromCodePoint(n):" ";
+}).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim();
+function field(item,tag){return cleanXml(item.match(new RegExp("<"+tag+"(?:\\s[^>]*)?>([\\s\\S]*?)</"+tag+"\\s*>","i"))?.[1]);}
+export function parseArxivFeed(xml){
+ if(typeof xml!=="string"||xml.length>MAX_FEED_BYTES||/<!DOCTYPE|<!ENTITY/i.test(xml)||!/<rss(?:\s|>)/i.test(xml))throw Error("Unexpected research feed format");
+ const results=[],seen=new Set();
+ for(const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item\s*>/gi)){
+  const item=match[1];let url;
+  try{url=new URL(field(item,"link"));}catch{continue;}
+  if(url.protocol!=="https:"||url.hostname!=="arxiv.org"||url.username||url.password||url.port||!/^\/abs\/\d{4}\.\d{4,5}(?:v\d+)?$/.test(url.pathname))continue;
+  const paper=url.pathname.slice(5),id=paper.replace(/v\d+$/,"");
+  const title=field(item,"title").slice(0,240);
+  if(!title||seen.has(id))continue;
+  seen.add(id);
+  const time=Date.parse(field(item,"pubDate"));const date=Number.isFinite(time)?new Date(time).toISOString().slice(0,10):null;
+  results.push(Object.freeze({id:"intel-arxiv-"+id,category:"AI Live Papers",title,source:"arXiv cs.CL"+(date?" · "+date:""),url:"https://arxiv.org/abs/"+paper,type:"Preprint feed entry",description:"New or updated language research indexed by arXiv. Read the paper and evaluate its methods before reuse; preprints are not necessarily peer-reviewed.",publicationDate:date,rights:"Title and canonical identifier only; abstract and full text not copied."}));
+  if(results.length>=120)break;
+ }
+ return results;
+}
+async function fetchFeed(fetcher){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);
+ try{
+  const r=await fetcher(ARXIV_FEED,{signal:ctl.signal,redirect:"error",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});
+  if(!r.ok||!/(?:rss\+xml|application\/xml|text\/xml)/i.test(r.headers.get("content-type")||""))throw Error("Feed unavailable");
+  if(Number(r.headers.get("content-length"))>MAX_FEED_BYTES)throw Error("Feed exceeds limit");
+  const reader=r.body?.getReader();if(!reader)throw Error("Feed body missing");
+  let size=0,xml="";const decoder=new TextDecoder("utf-8",{fatal:true});
+  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>MAX_FEED_BYTES){await reader.cancel();throw Error("Feed exceeds limit");}xml+=decoder.decode(value,{stream:true});}xml+=decoder.decode();}finally{reader.releaseLock();}
+  return parseArxivFeed(xml);
+ }finally{clearTimeout(timer);}
+}
+export async function liveArxivPapers(query="",{fetcher=globalThis.fetch}={}){
+ const useCache=fetcher===globalThis.fetch;
+ let all,updatedAt,stale=false;
+ try{
+  if(useCache&&cached&&Date.now()-cached.time<TTL){all=cached.items;updatedAt=cached.time;}
+  else if(useCache){
+   if(!pending)pending=fetchFeed(fetcher).then(items=>(cached={items,time:Date.now()})).finally(()=>{pending=null;});
+   const r=await pending;all=r.items;updatedAt=r.time;
+  }else{all=await fetchFeed(fetcher);updatedAt=Date.now();}
+ }catch{
+  if(useCache&&cached){all=cached.items;updatedAt=cached.time;stale=true;}
+  else return {items:[],hasMore:false,total:0,mode:"Live arXiv feed unavailable; use the curated research sources instead.",unavailable:true};
+ }
+ const words=normalize(query).split(" ").filter(Boolean).slice(0,12);
+ const matches=all.filter(r=>words.every(w=>normalize(r.title+" "+r.id).includes(w)));
+ return {items:matches.slice(0,20),hasMore:false,total:matches.length,mode:(stale?"Cached feed (refresh failed)":"Live or recently cached arXiv cs.CL metadata")+" · checked "+new Date(updatedAt).toISOString(),stale};
+}
