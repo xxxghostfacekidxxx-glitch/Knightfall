@@ -2,7 +2,7 @@
 export const MAX_MIND_FILE=10*1024*1024;
 const origins=new Set(["https://ash-fall.com","https://www.ash-fall.com"]);
 export function mindFileKey(owner,scope,id){
- if(!Number.isSafeInteger(Number(owner))||Number(owner)<1||!["research","military"].includes(scope)||! /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(id))return null;
+ if(!Number.isSafeInteger(Number(owner))||Number(owner)<1||!["research","military-curated","military-archive"].includes(scope)||! /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(id))return null;
  return "mind-of-madness/"+Number(owner)+"/"+scope+"/"+id+".pdf";
 }
 export async function handleMindFile(request,env,user,scope,id,respond){
