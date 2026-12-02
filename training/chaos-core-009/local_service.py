@@ -1,4 +1,4 @@
-"""First-party Core 008/009/010/011/012/013 CPU inference service, private loopback only.
+"""First-party Chaos Core CPU inference service, private loopback only.
 
 Run two processes with distinct checkpoint directories and ports for standby.
 The platform's private service bridge must be provisioned separately.
@@ -24,7 +24,11 @@ CONFIGS = {
     "chaos-core-011": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-012": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-013": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
+    "chaos-core-016": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
 }
+
+CHECKPOINT_SCHEMAS = {"chaos-core-016": "chaos-core-016-reference"}
+LONG_CONTEXT_MODELS = frozenset(("chaos-core-013", "chaos-core-016"))
 
 def digest(path):
     h = hashlib.sha256()
@@ -38,7 +42,7 @@ def load_engine(directory, model, weights_pin, tokenizer_pin):
     if model not in CONFIGS or not all(isinstance(p, str) and re.fullmatch(r"[a-f0-9]{64}", p) for p in (weights_pin, tokenizer_pin)):
         raise ValueError("Explicit model and valid SHA-256 pins required")
     report = json.loads((directory / "report.json").read_text())
-    if report.get("schema") != model or report.get("config") != CONFIGS[model]:
+    if report.get("schema") != CHECKPOINT_SCHEMAS.get(model, model) or report.get("config") != CONFIGS[model]:
         raise ValueError("Unexpected checkpoint architecture")
     for name, pin, field in (("weights.pt", weights_pin, "weights_sha256"), ("tokenizer.json", tokenizer_pin, "tokenizer_sha256")):
         if report.get(field) != pin or digest(directory / name) != pin:
@@ -52,8 +56,8 @@ def load_engine(directory, model, weights_pin, tokenizer_pin):
 
 def make_server(model, weights_pin, tokenizer_pin, generate, port=8766):
     if model not in CONFIGS: raise ValueError("Unknown model")
-    prompt_limit = 896 if model == "chaos-core-013" else 140
-    body_limit = 8192 if model == "chaos-core-013" else 2048
+    prompt_limit = 896 if model in LONG_CONTEXT_MODELS else 140
+    body_limit = 8192 if model in LONG_CONTEXT_MODELS else 2048
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             super().setup()
