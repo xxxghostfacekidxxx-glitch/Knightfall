@@ -1,0 +1,92 @@
+{
+  "schema": "chaos-native-eval-comparison-v1",
+  "suite_sha256": "56d7c56be77a21ddfdf5fb5431dff0cd9090af1560e128e46eaecd197467f449",
+  "suite_blob": "faaec2dfdc5df3cfcc6f9234beb0d9141f6add78",
+  "previous_corpus_rows_checked": 10594,
+  "exact_prompt_overlap": 0,
+  "semantic_or_historical_independence_verified": false,
+  "tests": "6/6 local CPU unit tests",
+  "max_generation_tokens": 24,
+  "checkpoints": {
+    "core013": {
+      "weights_sha256": "da52ecf3b904fd9ecda8a510aa3b2d1520608dbc2023a83f997ac2991cf18426",
+      "total": 20,
+      "raw_choice": 8,
+      "token_choice": 6,
+      "byte_choice": 2,
+      "free_exact": 0,
+      "domains": {
+        "instruction": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "context": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "reasoning": [
+          4,
+          3,
+          2,
+          0
+        ],
+        "technical": [
+          3,
+          2,
+          0,
+          0
+        ]
+      },
+      "full_report_sha256": "08da78eb3b03e6fbb974c266e777628ad6b7bc5fec9aa85aef434e56966b64bd"
+    },
+    "core014": {
+      "weights_sha256": "a695e1861baf6cf9712feb9ddcd84d436fb34fb665aeeb885b8a01887c7512e0",
+      "total": 20,
+      "raw_choice": 9,
+      "token_choice": 5,
+      "byte_choice": 4,
+      "free_exact": 0,
+      "domains": {
+        "instruction": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "context": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "reasoning": [
+          4,
+          2,
+          2,
+          0
+        ],
+        "technical": [
+          4,
+          2,
+          1,
+          0
+        ]
+      },
+      "full_report_sha256": "01711743d3cea4a43724b9713c77c7eff9c9f960872d0892baeb26e1debf8d49"
+    }
+  },
+  "domain_columns": [
+    "raw_choice",
+    "token_choice",
+    "byte_choice",
+    "free_exact"
+  ],
+  "full_report_archive": "Knightfall/Chaos Core Backups/Chaos-Core-Native-Evaluation-2026-12-02.zip",
+  "external_inference": false,
+  "production_ready": false,
+  "limitations": "New developer-authored diagnostic suite; four-option chance baseline 25%. Exact prompt overlap only. Not independent external acceptance. Model generation is 0/20 on both checkpoints; no new training performed."
+}
