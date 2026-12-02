@@ -1,0 +1,7 @@
+# Chaos Core 013 — research only
+
+Original Core 012 continuation, 120 CPU steps, same 2,690,176 parameters. The old corpus has 9,427 answers under ten characters and 718 longer answers. New objective weights each completion equally and adds 0.15 prompt reconstruction loss; stratified sampling uses eight short, three long and one recent record per batch. The validation-only gate requires at least 2% improvement on the reasoning validation set and no more than 1% regression on either other domain. Selected step 120; see evaluation.json. Structured generation remains 0/12 on reused developer-authored probes. Do not promote.
+
+Reproduce: `python train_balanced.py PARENT_DIR OLD_CORPUS_JSON RECENT_CORPUS_JSON OUTPUT_DIR --steps 120`. Parent and corpus bytes must match trusted pins. The private Library archive contains the actual weights, tokenizer, trainer, report, logs, architecture and local service tests. Core 011 and 012 backups supply the pinned corpora.
+
+The loopback service and standalone Worker router support Core 013 with up to 896 UTF-8 bytes only when all configured serving routes are compatible. Older models retain 140-byte limits; no truncation or hosted fallback. Local objective and HTTP tests passed (8/8). Worker integration tests were added but full CI/live deployment remain unverified. Next: diverse rights-reviewed natural text, independent evaluation and permanent private serving.
