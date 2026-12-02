@@ -31,3 +31,18 @@ test("explicit bundled original generation works without any service binding",as
 
 
 test("Core 010 accepts only its pinned original weights and tokenizer",async()=>{const {env,calls}=setup(()=>good("chaos-core-010",pin,token),()=>assert.fail("unexpected standby"));env.CHAOS_LOCAL_MODEL="chaos-core-010";const reply=await standaloneChaosReply(env,"hi");assert.equal(reply.method,"chaos-core-010");assert.equal(reply.externalInference,false);assert.equal(reply.fallback,false);assert.equal(calls.length,1);env.CHAOS_LOCAL={fetch:()=>good("chaos-core-009",pin,token)};await assert.rejects(standaloneChaosReply(env,"hi"),/Invalid standalone/);});
+
+test("explicit research is available even when both local hosts are offline",async()=>{
+ const forbidden=()=>assert.fail("inference must not be called");
+ const env={AI:{run:forbidden},CHAOS_LOCAL:{fetch:forbidden},CHAOS_LOCAL_BACKUP:{fetch:forbidden}};
+ for(const [q,id] of [["research: Sydney","sydney-roose-transcript"],["study reference: double slit","electron-double-slit"],["research: ai-rag","ai-rag"]]){
+  const r=await standaloneChaosReply(env,q);assert.equal(r.route,"reference");assert.equal(r.neuralGeneration,false);assert.equal(r.externalInference,false);assert.ok(r.evidence.some(x=>x.id===id));assert.match(r.answer,/https:\/\//);
+ }
+ const miss=await standaloneChaosReply(env,"research: nonexistentxyz");assert.equal(miss.status,"not-found");assert.deepEqual(miss.evidence,[]);
+ const military=await standaloneChaosReply(env,"research: military history");assert.equal(military.status,"not-found");
+});
+test("Core 011 pinning and no external inference",async()=>{
+ const {env,calls}=setup(()=>good("chaos-core-011",pin,token),()=>assert.fail("unexpected standby"));env.CHAOS_LOCAL_MODEL="chaos-core-011";
+ const r=await standaloneChaosReply(env,"hi");assert.equal(r.method,"chaos-core-011");assert.equal(r.externalInference,false);assert.equal(calls.length,1);
+ env.CHAOS_LOCAL={fetch:()=>good("chaos-core-010",pin,token)};await assert.rejects(standaloneChaosReply(env,"hi"),/Invalid standalone/);
+});
