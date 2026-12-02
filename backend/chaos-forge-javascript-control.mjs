@@ -39,8 +39,8 @@ export function translateControlJavaScript(input,{earlier=null}={}){
     const t=n.test;if(t.type!=="BinaryExpression"||!Object.hasOwn(comparisons,t.operator)||n.body.type!=="BlockStatement")fail(n,"Use numeric comparison and braced while body");out.push({op:"while",compare:comparisons[t.operator],left:expr(t.left),right:expr(t.right),body:block(n.body.body,depth+1)});
    }else if(n.type==="ForStatement"){
     const d=n.init?.type==="VariableDeclaration"&&n.init.kind==="let"&&n.init.declarations.length===1?n.init.declarations[0]:null,name=d?.id?.name,t=n.test,u=n.update;
-    if(!d||d.id.type!=="Identifier"||d.init?.type!=="Literal"||d.init.value!==0||t?.type!=="BinaryExpression"||t.operator!=="<"||t.left.type!=="Identifier"||t.left.name!==name||!(t.right.type==="Identifier"&&fields.includes(t.right.name)||t.right.type==="Literal"&&Number.isInteger(t.right.value)&&t.right.value>=0&&t.right.value<=1000)||u?.type!=="UpdateExpression"||u.operator!=="++"||u.argument.type!=="Identifier"||u.argument.name!==name||n.body.type!=="BlockStatement")fail(n,"Use for (let i=0; i<parameter; i++) with a braced body and integer bound");
-    const count=expr(t.right);declare(d,name);counters.add(name);const body=block(n.body.body,depth+1);counters.delete(name);active.delete(name);
+    if(!d||d.id.type!=="Identifier"||d.init?.type!=="Literal"||d.init.value!==0||t?.type!=="BinaryExpression"||t.operator!=="<"||t.left.type!=="Identifier"||t.left.name!==name||!(t.right.type==="Identifier"&&fields.includes(t.right.name)||t.right.type==="Literal"&&Number.isInteger(t.right.value)&&t.right.value>=0&&t.right.value<=1000)||u?.type!=="UpdateExpression"||u.operator!=="++"||u.argument.type!=="Identifier"||u.argument.name!==name||n.body.type!=="BlockStatement")fail(n,"Use for (let i=0; i<parameter; i++) with a braced body and numeric parameter or integer literal");
+    const count="max(0,ceil("+expr(t.right)+"))";declare(d,name);counters.add(name);const body=block(n.body.body,depth+1);counters.delete(name);active.delete(name);
     out.push({op:"set",name,expr:"0"},{op:"repeat",count,body:[...body,{op:"set",name,expr:name+"+1"}]});
    }else fail(n,"Unsupported control statement: "+n.type);
   }return out;
@@ -51,5 +51,5 @@ export function translateControlJavaScript(input,{earlier=null}={}){
 }
 export function verifyControlJavaScript(input){
  const translated=translateControlJavaScript(input),r=verifyLogic({...translated,examples:input.examples});
- return {...r,translated,module:runLogic.toString()+"\nconst program="+JSON.stringify(r.program)+";\nexport function solve(...values){return runLogic(program,values);}\n",notice:"Bounded finite numeric JavaScript subset; counted loops require immutable nonnegative integer bounds (0–1000); while loops capped at 1000 iterations and shared VM fuel. Submitted code never executed."};
+ return {...r,translated,module:runLogic.toString()+"\nconst program="+JSON.stringify(r.program)+";\nexport function solve(...values){return runLogic(program,values);}\n",notice:"Bounded finite numeric JavaScript subset; counted loops preserve numeric comparison semantics up to 1000 iterations; while loops capped at 1000 iterations and shared VM fuel. Submitted code never executed."};
 }
