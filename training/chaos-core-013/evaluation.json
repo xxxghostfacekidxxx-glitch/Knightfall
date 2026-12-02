@@ -1,0 +1,83 @@
+{
+  "schema": "chaos-core-013",
+  "parent_sha256": "54aef82a46243da3b61083842f18b6fe2d45b66d2b2e3d50cd1604872c5824e3",
+  "weights_sha256": "da52ecf3b904fd9ecda8a510aa3b2d1520608dbc2023a83f997ac2991cf18426",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "archive_sha256": "6ad87188544935f5ce951cb37e380bc6bfb323a555c52777b0d1a986db2b6bb3",
+  "archive_path": "Knightfall/Chaos Core Backups/Chaos-Core-013-standalone.zip",
+  "parameters": 2690176,
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "steps": 120,
+  "selected_step": 120,
+  "seed": 13013,
+  "learning_rate": 0.0003,
+  "training_pool": {
+    "short": 9427,
+    "long": 718,
+    "recent": 50,
+    "new_rows": 0
+  },
+  "objective": {
+    "completion": "per-example mean",
+    "prefix_weight": 0.15,
+    "batch_mix": [
+      8,
+      3,
+      1
+    ]
+  },
+  "validation": {
+    "legacy": [
+      2.820496450194009,
+      2.812429714152278
+    ],
+    "reasoning": [
+      4.699783838802413,
+      4.5157669177894775
+    ],
+    "recent": [
+      2.4944818623088056,
+      2.4956622337510557
+    ]
+  },
+  "test_bits_per_byte": {
+    "legacy": [
+      2.8214466312174955,
+      2.8188960399847183
+    ],
+    "reasoning": [
+      7.663283130209932,
+      7.637930718742376
+    ],
+    "recent": [
+      2.512327922963666,
+      2.4717798606516226
+    ]
+  },
+  "structured_generation": {
+    "passed": 0,
+    "total": 12
+  },
+  "validation_gate": {
+    "max_legacy_regression": 0.01,
+    "min_reasoning_improvement": 0.02,
+    "passed": true
+  },
+  "local_tests": {
+    "balanced_objective": "5/5",
+    "serving": "3/3 actual checkpoint and mock boundary tests"
+  },
+  "prompt_limit_bytes": {
+    "core013": 896,
+    "older": 140
+  },
+  "production_ready": false,
+  "external_inference": false,
+  "limitations": "Reused historical curriculum and repeated developer-authored tests. No new corpus rows or independent acceptance. Actual structured reasoning failed. Full Worker CI and production routing not verified. No paid resources activated."
+}
