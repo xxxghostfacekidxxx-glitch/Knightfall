@@ -1,0 +1,74 @@
+{
+  "schema": "chaos-core-009",
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 8,
+    "context": 768
+  },
+  "parameters": 1837184,
+  "parent_sha256": "66b6ac6ed6f818c4e28b70e089e821fa2170e371d3548343f9528dfc4b27461e",
+  "weights_sha256": "2738cd75fdfa33d37d8a3e4009806d40a6c6dba0d5a7b55d4494566cdcfcb8a0",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "corpus_sha256": "d24ba10438848a3d031b04b2ce593ca97b37888ec53ca87bee5dd00b2cb2b7ee",
+  "archive_sha256": "e7910a26e3a020434b163f451057524f2d091e40a563d3691113fddcc6c049fd",
+  "rows": {
+    "train": 1699,
+    "validation": 16,
+    "test": 8,
+    "fresh_test": 12,
+    "new_validation": 4,
+    "new_test": 18
+  },
+  "new_rows": {
+    "original_prose": 38,
+    "synthetic_drills": 300
+  },
+  "steps": 80,
+  "best_step": 60,
+  "selection": "mean relative bits/byte across old and new validation, no test selection",
+  "bits_per_byte_rounded": {
+    "validation": {
+      "core008": 2.973199,
+      "core009": 2.939134
+    },
+    "test": {
+      "core008": 3.093731,
+      "core009": 2.992476
+    },
+    "fresh_test": {
+      "core008": 3.073823,
+      "core009": 2.975915
+    },
+    "new_validation": {
+      "core008": 3.081133,
+      "core009": 2.748876
+    },
+    "new_test": {
+      "core008": 3.232372,
+      "core009": 2.765606
+    }
+  },
+  "exact_new_tasks": {
+    "total": 12,
+    "core008": 0,
+    "core009": 0
+  },
+  "expansion_initial_max_logit_delta": 0,
+  "cached_max_logit_delta": 0.000002384185791015625,
+  "inference_benchmark": {
+    "uncached_seconds_median": 0.09061752499928843,
+    "cached_seconds_median": 0.050873254999714845,
+    "speedup": 1.781240948702739,
+    "same_output": true,
+    "prompt": "Describe how a program can be tested before a release.",
+    "max_tokens": 64,
+    "runs": 3,
+    "threads": 2
+  },
+  "architecture_checks": "6/6 passed",
+  "local_http_checks": "6/6 passed",
+  "production_ready": false,
+  "external_inference": false
+}

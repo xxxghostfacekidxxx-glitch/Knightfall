@@ -1,0 +1,2 @@
+# Chaos Core 009
+Experimental continued training from original 008 weights. See evaluation.json. `expand.py` imports the original Core 008 model API; the downloadable standalone package contains the matching core.py, corpus builder, full training data, actual weights, trainer, HTTP service, tests and logs. Archive SHA-256 recorded in evaluation.json. No production promotion; the 768-token capacity is not evidence of long-context reasoning. Worker service binding remains unprovisioned. No hosted inference fallback.
