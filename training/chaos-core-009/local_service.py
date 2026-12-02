@@ -1,4 +1,4 @@
-"""First-party Core 008/009/010/011 CPU inference service, private loopback only.
+"""First-party Core 008/009/010/011/012 CPU inference service, private loopback only.
 
 Run two processes with distinct checkpoint directories and ports for standby.
 The platform's private service bridge must be provisioned separately.
@@ -22,6 +22,7 @@ CONFIGS = {
     "chaos-core-009": dict(vocab=1024, width=128, heads=4, layers=8, context=768),
     "chaos-core-010": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-011": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
+    "chaos-core-012": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
 }
 
 def digest(path):
