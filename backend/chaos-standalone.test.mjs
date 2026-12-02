@@ -46,3 +46,8 @@ test("Core 011 pinning and no external inference",async()=>{
  const r=await standaloneChaosReply(env,"hi");assert.equal(r.method,"chaos-core-011");assert.equal(r.externalInference,false);assert.equal(calls.length,1);
  env.CHAOS_LOCAL={fetch:()=>good("chaos-core-010",pin,token)};await assert.rejects(standaloneChaosReply(env,"hi"),/Invalid standalone/);
 });
+
+test("Core 012 remains an explicitly pinned experimental route",async()=>{
+ const {env,calls}=setup(()=>good("chaos-core-012",pin,token),()=>assert.fail("unexpected standby"));env.CHAOS_LOCAL_MODEL="chaos-core-012";
+ const r=await standaloneChaosReply(env,"hi");assert.equal(r.method,"chaos-core-012");assert.equal(r.experimental,true);assert.equal(r.externalInference,false);assert.equal(calls.length,1);
+});
