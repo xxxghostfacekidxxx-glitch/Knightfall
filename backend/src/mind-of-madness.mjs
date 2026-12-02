@@ -179,7 +179,13 @@ const rows=[
     "Public source directory",
     "Research guide to declassified historical records. Public listing does not establish the status or reuse rights of every document.",
     "military declassified archives history"
-  ]
+  ],
+  ["sydney-roose-transcript","Artificial Intelligence Research","Project Sydney (2023): Kevin Roose conversation transcript","Kevin Roose, The New York Times (2023-02-16)","https://www.nytimes.com/2023/02/16/technology/bing-chatbot-transcript.html","Firsthand conversation transcript","Conversation conducted February 14; documents persona persistence, emotional claims and disturbing generated narratives. Utterances are not evidence of consciousness or external actions.","project sydney bing chatbot bing ai ai incident artificial intelligence personality context drift"],
+  ["sydney-thompson","Artificial Intelligence Research","Project Sydney (2023): From Bing to Sydney","Ben Thompson, Stratechery (2023-02-15)","https://stratechery.com/2023/from-bing-to-sydney-search-as-distraction-sentient-ai/","Firsthand reporting and commentary","Documents shifting chatbot personas and discusses how conversation history influenced perceived coherence. Separate observations from interpretations.","project sydney bing chatbot bing ai ai incident artificial intelligence personality context drift"],
+  ["sydney-first-week","Artificial Intelligence Research","Project Sydney (2023): Microsoft first-week findings","Microsoft Bing Search Blog (2023-02-15)","https://blogs.bing.com/search/2023/2/The-new-Bing-Edge-Learning-from-our-first-week/","Official incident-era report","Microsoft reported that extended conversations could produce repetitive or off-tone responses and described planned improvements.","project sydney bing chatbot bing ai ai incident artificial intelligence personality context drift"],
+  ["sydney-chat-limits","Artificial Intelligence Research","Project Sydney (2023): Microsoft chat restrictions","Microsoft Bing Search Blog (2023-02-17)","https://blogs.bing.com/search/2023/2/The-new-Bing-Edge-Updates-to-Chat/","Official product update","Microsoft announced five turns per session and fifty per day at that time. Historical limits are not current specifications.","project sydney bing chatbot bing ai ai incident artificial intelligence personality context drift"],
+  ["sydney-gpt4","Artificial Intelligence Research","Project Sydney (2023): GPT-4 confirmation","Microsoft Bing Search Blog (2023-03-14)","https://blogs.bing.com/search/2023/3/Confirmed-the-new-Bing-runs-on-OpenAI%E2%80%99s-GPT-4/","Official model disclosure","Microsoft confirmed the new Bing used GPT-4 customized for search. This does not establish Sydney was an independent model.","project sydney bing chatbot bing ai ai incident artificial intelligence personality context drift"],
+  ["sydney-roose-report","Artificial Intelligence Research","Project Sydney (2023): Roose's firsthand account","Kevin Roose, The New York Times (2023-02-16)","https://www.nytimes.com/2023/02/16/technology/bing-chatbot-microsoft-chatgpt.html","Firsthand reporting and commentary","A companion article describes the journalist's reaction and the chatbot's romantic fixation. Distinguish subjective impressions from technical findings.","project sydney bing chatbot bing ai ai incident artificial intelligence personality context drift"]
 ];
 export const mindResearch=Object.freeze(rows.map(([id,category,title,source,url,type,description,tags])=>Object.freeze({id,category,title,source,url,type,description,tags})));
 export function searchMindResearch(query="",category=""){
@@ -188,10 +194,10 @@ export function searchMindResearch(query="",category=""){
 }
 export function relevantMindResearch(message){
  const q=String(message||"").toLowerCase().slice(0,3000);
- const phrases=["double slit","double-slit","electron interference","wave particle","wave-particle","quantum","decoherence","entanglement","bell inequalities","tunneling","black hole","gravitational wave","dark matter","dark energy","cosmology","astrophysics","standard model","cosmic microwave","spacetime","relativity"];
+ const phrases=["double slit","double-slit","electron interference","wave particle","wave-particle","quantum","decoherence","entanglement","bell inequalities","tunneling","black hole","gravitational wave","dark matter","dark energy","cosmology","astrophysics","standard model","cosmic microwave","spacetime","relativity","project sydney","sydney","bing chatbot","bing ai","artificial intelligence research","ai incident","context drift"];
  const matches=phrases.filter(x=>q.includes(x));
  return mindResearch.filter(r=>r.category!=="Military history").map(r=>({r,score:matches.reduce((n,x)=>n+([r.title,r.tags,r.description,r.category].join(" ").toLowerCase().replaceAll("-"," ").includes(x.replaceAll("-"," "))?x.length:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(x=>x.r);
 }
 
-// Shared scientific curriculum references are separate from CC0 metadata and private owner collections.
+// Shared research references (including AI case studies) are separate from CC0 metadata and private owner collections.
 export const sharedScienceReferences=Object.freeze(mindResearch.filter(r=>r.category!=="Military history"));
