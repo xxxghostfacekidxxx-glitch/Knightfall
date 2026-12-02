@@ -2,7 +2,7 @@
 import {chaosCalculate,chaosConvert,chaosWordCount} from "./chaos-utilities.mjs";
 import {researchReply} from "./chaos-local-research.mjs";
 import {localModelReply} from "./miss-chaos-local-model.mjs";
-const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010","chaos-core-011"]);
+const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010","chaos-core-011","chaos-core-012"]);
 const pinned=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 class Unavailable extends Error {}
 const transient=new Set([408,502,503,504]);
