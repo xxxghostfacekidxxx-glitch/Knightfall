@@ -87,3 +87,34 @@ assert invalid_lines(payload) == [3, 4, 5, 6, 7]
 assert invalid_lines('  \n{"sku":"é"}\n') == []
 `);
 });
+
+test("JavaScript left join keeps order and rejects ambiguous right keys",async()=>{
+ const {leftJoin}=await load(source('verified script: js-left-join {"key":"sku"}'));
+ const a=[{sku:2},{sku:"2"},{sku:2},{sku:null},{sku:9}];
+ const b=[{sku:"2",v:"string"},{sku:2,v:"number"},{sku:null,v:"null"}];
+ assert.deepEqual(leftJoin(a,b),[
+  {left:a[0],right:b[1]},{left:a[1],right:b[0]},{left:a[2],right:b[1]},
+  {left:a[3],right:b[2]},{left:a[4],right:null}
+ ]);
+ assert.deepEqual(leftJoin([],[]),[]);
+ assert.throws(()=>leftJoin(a,[b[1],b[1]]),/Duplicate right key/);
+ assert.throws(()=>leftJoin([{}],b),/Missing own key/);
+});
+
+test("Python CSV-to-JSONL streams quoted rows and preserves string values",()=>{
+ python(source('verified script: python-csv-to-jsonl'),String.raw`
+import io
+items = csv_to_jsonl(io.StringIO('id,label\n007,"two\nlines"\n1,"a,b"\n', newline=""))
+assert json.loads(next(items)) == {"id": "007", "label": "two\nlines"}
+assert json.loads(next(items)) == {"id": "1", "label": "a,b"}
+assert list(items) == []
+assert list(csv_to_jsonl(io.StringIO('id,label\n'))) == []
+for invalid in ["id,id\n1,2\n", "id, \n1,2\n", "id,label\n1\n"]:
+    try:
+        list(csv_to_jsonl(io.StringIO(invalid)))
+    except ValueError:
+        continue
+    raise AssertionError("bad CSV accepted")
+`);
+ assert.equal(request('verified script: python-csv-to-jsonl {"key":"name"}').status,"invalid-input");
+});
