@@ -1,0 +1,87 @@
+{
+  "schema": "chaos-core-016-reference",
+  "parent_sha256": "d075b0a1c1d2bec465bf994434aa77020d1d4a1fb890d04a685d704756ef27b5",
+  "weights_sha256": "b9ae72afb5d0c4f718dfaac5d10090bfb2246c2f229f2d18cf5e047adb9e1105",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "archive_sha256": "f29f3b3450e75999b4a32fc37068f50a74ec4a3293adff6ac6a665b2cd0e0c66",
+  "archive_path": "Knightfall/Chaos Core Backups/Chaos-Core-016-reference.zip",
+  "report_sha256": "d302c056c4d7f6f2100fa29089a32582cbecc79b3bad67a855639046b08aea5a",
+  "native_diagnostic_sha256": "f671d947c718a7befcdacfa8f28e69b153abd43a90d48d2418cac63d5670d582",
+  "source_manifest_sha256": "a93677e4ab794dc81d335e26c89cc743fdcc0b1e3c18ca943ef75125c9070f54",
+  "source_file_sha256": "057c9686d70d61a204219235af92f677cfb300e6980cf710a0eed535dd99e0a1",
+  "license_sha256": "f1cbf908e1daa8789b389fdcf17811ed36b675d736b39a103591399861350382",
+  "source": "Python 3.13.5 installed pydoc reference topics",
+  "source_url": "https://docs.python.org/release/3.13.5/reference/",
+  "source_words": {
+    "train": 59640,
+    "validation": 4867,
+    "test": 7372
+  },
+  "retained_windows": {
+    "train": 2606,
+    "validation": 179,
+    "test": 308
+  },
+  "duplicate_training_windows_removed": 17,
+  "reading_target_tokens_seen": 246937,
+  "parameters": 2690176,
+  "steps": 326,
+  "selected_step": 326,
+  "lr": 0.000045,
+  "validation": {
+    "legacy": [
+      2.7558598469643627,
+      2.695339748131334
+    ],
+    "reasoning": [
+      4.556380119847975,
+      4.36110246740413
+    ],
+    "recent": [
+      2.445687024701423,
+      2.4182288647008763
+    ],
+    "voice": [
+      2.973553969555496,
+      2.930904949098778
+    ],
+    "reference": [
+      4.369705624361864,
+      3.465900244883666
+    ]
+  },
+  "test": {
+    "legacy": [
+      2.7590038582728305,
+      2.7283980078245627
+    ],
+    "reasoning": [
+      7.795878465950069,
+      7.729111792646216
+    ],
+    "recent": [
+      2.4273113668556414,
+      2.4049837881292637
+    ],
+    "voice": [
+      2.943013674701233,
+      2.92516598503376
+    ],
+    "reference": [
+      4.826911646764366,
+      3.2592462763647605
+    ]
+  },
+  "diagnostic": {
+    "total": 20,
+    "raw_choice": 6,
+    "token_choice": 3,
+    "byte_choice": 2,
+    "free_exact": 0,
+    "reused": true
+  },
+  "local_native_route_tests": "6/6 suites including existing operations and new owner routing",
+  "production_ready": false,
+  "external_inference": false,
+  "limitations": "Technical reference prose/code, not general dialogue; whole-topic and exact-window splits not semantic contamination proof. Full literature transfer workflow had no visible run. Production CI/deployment unverified; native generation remains 0/20. No paid resources."
+}
