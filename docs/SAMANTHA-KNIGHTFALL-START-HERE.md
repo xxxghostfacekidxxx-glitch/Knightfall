@@ -1,5 +1,7 @@
 # Knightfall: start here for collaborators
 
+**Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
+
 This is a practical guide for Samantha and other approved collaborators. It does not grant access or change roles. The live **Between the Flames** task board is the source of truth for assignments and progress.
 
 ## First session (15 minutes)

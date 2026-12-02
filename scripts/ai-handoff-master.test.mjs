@@ -67,3 +67,6 @@ test('handoff timestamps use permanent IDs, UTC and Central time across midnight
  assert.ok(read('backend/src/ai-handoff.js').includes("'#'+n.id"));
  assert.ok(read('backend/src/ai-handoff-bridge.js').includes('timestamp_convention'));
 });
+
+
+test('completion-focused board keeps blocked and completed tasks discoverable without cluttering the actionable queue',()=>{const html=read('public/ai-handoff.html'),js=read('public/ai-handoff.js');assert.match(html,/id="task-focus"/);assert.match(html,/value="actionable" selected/);assert.match(html,/value="blocked"/);assert.match(html,/value="done"/);assert.match(js,/status:'actionable'/);assert.match(js,/t\.blocker&&!isReadyToVerify\(t\)/);assert.match(js,/task-evidence/);assert.match(js,/BETWEEN-THE-FLAMES-EXECUTION\.md/);assert.match(js,/Celestial #217/);assert.match(js,/Core 010 #269/);});

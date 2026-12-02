@@ -1,6 +1,8 @@
 # Between the Flames — project roadmap and continuation register
 Updated 2026-11-27. Start here for both project collaborators and their assistants.
 
+**Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
+
 **Canonical live assignments:** https://ash-fall.com/ai-handoff.html (accepted accounts only). This is the project directory and phase history, not a competing task board. Search by permanent ID or workstream, not a card's temporary display position. The production D1 read-back after reconciliation was 199 active tasks: 7 done, 82 in progress, 110 to do. This is a dated snapshot, not a live counter. No feature acceptance was inferred from documentation.
 
 ## Work order and gates

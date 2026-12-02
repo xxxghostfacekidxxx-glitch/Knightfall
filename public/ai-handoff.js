@@ -71,7 +71,7 @@ function gate(title,description,mode){
  $('gate-accept').hidden=mode!=='accept';$('gate-signin').hidden=mode==='accept';
 }
 function field(name,value){return elem('span','task-meta',name+': '+value)}
-const filters={area:'all',status:'open',priority:'all',verification:'all',query:'',limit:24};
+const filters={area:'all',status:'actionable',priority:'all',verification:'all',query:'',limit:24};
 const verifiedLabels={needs_review:'Needs review',source_checked:'Source checked',ci_passed:'CI passed',deployed:'Deployed',device_verified:'Device verified'};
 const priorities={high:0,normal:1,low:2};
 // Ready is a presentation stage, not a new API status: D1 permits todo/in_progress/done only.
@@ -104,12 +104,15 @@ function renderTaskOverview(groups){
  $('task-count').textContent='('+Math.max(0,total-done)+' open / '+total+' total)';
  $('task-metrics').replaceChildren(metric('Total tasks',total),metric('High priority open',urgent,'urgent'),metric('In progress',underway),metric('Ready to verify',ready),metric('Blocked / dependent',blocked,'blocked'),metric('Completed',done),metric('Needs verification',needsReview));
  const work=$('workstream-summary');work.replaceChildren();
+ const focus=$('task-focus');focus.replaceChildren();focus.append(elem('h3','','Finish next'));
+ const lanes=state.role==='partner'?[['Celestial #217',217],['Celestial #216',216],['Study circles #218',218]]:[['Checkpoint recovery #265',265],['Backup drill #266',266],['Core 010 #269',269],['QT2D art #159',159]];
+ const lane=elem('div','handoff-actions');for(const [label,id] of lanes){const t=state.tasks.find(t=>Number(t.id)===id);if(!t||t.status==='done')continue;lane.append(button(label,()=>{Object.assign(filters,{area:'all',status:'open',priority:'all',verification:'all',query:'#'+id,limit:24});$('filter-area').value='all';$('filter-status').value='open';$('filter-priority').value='all';$('filter-verification').value='all';$('filter-query').value='#'+id;renderTasks();},'workstream-chip'));}focus.append(lane);focus.append(elem('p','subtle','Choose a small batch; finish the acceptance queue before starting more. Blocked tasks remain available through the Progress filter.'));
  const entries=Object.entries(groups).sort((a,b)=>b[1].high-a[1].high||b[1].open-a[1].open||a[0].localeCompare(b[0]));
  const intro=elem('div','task-content');
  const title=elem('h3','','Project directory');
  const description=elem('p','subtle','Choose a project workstream below. The roadmap records phases, dependencies, stable task IDs and continuation steps. Live records remain authoritative.');
  const links=elem('p','handoff-actions');
- for(const [label,url] of [['Read project phases and task map',ROADMAP],['Read collaborator / GPT operating manual',START_HERE],['Isis development apprenticeship','https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/ISIS-DEVELOPMENT-APPRENTICESHIP.md'],['Complete repository tree','https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/KNIGHTFALL-REPOSITORY-TREE.md']]){
+ for(const [label,url] of [['Current execution outline and brainstorming index','https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/BETWEEN-THE-FLAMES-EXECUTION.md'],['Read project phases and task map',ROADMAP],['Read collaborator / GPT operating manual',START_HERE],['Isis development apprenticeship','https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/ISIS-DEVELOPMENT-APPRENTICESHIP.md'],['Complete repository tree','https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/KNIGHTFALL-REPOSITORY-TREE.md']]){
   const a=elem('a','handoff-button ghost',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
  }
  intro.append(title,description,links);work.append(intro);
@@ -145,6 +148,7 @@ function sourceLink(source){
 function matchesFilters(t){
  if(filters.area!=='all'&&(t.area||'General')!==filters.area)return false;
  if(filters.status==='open'&&t.status==='done')return false;
+ if(filters.status==='actionable'&&(t.status==='done'||(t.blocker&&!isReadyToVerify(t))))return false;
  if(filters.status==='ready'&&!isReadyToVerify(t))return false;
  if(filters.status==='in_progress'&&isReadyToVerify(t))return false;
  if(filters.status==='blocked'&&(!t.blocker||t.status==='done'))return false;
@@ -170,7 +174,7 @@ function renderTasks(){
   (a.status==='done'?1:0)-(b.status==='done'?1:0)||
   (priorities[a.priority]??1)-(priorities[b.priority]??1)||
   (a.status==='in_progress'?-1:0)-(b.status==='in_progress'?-1:0)||
-  (a.blocker?0:1)-(b.blocker?0:1)||
+  (a.blocker?1:0)-(b.blocker?1:0)||
   (a.area||'General').localeCompare(b.area||'General')||a.id-b.id
  );
  const readyTasks=matching.filter(isReadyToVerify);
@@ -194,7 +198,7 @@ function renderTasks(){
   chips.append(elem('span','task-verification',verifiedLabels[task.verification]||'Needs review'));
   if(task.blocker&&task.status!=='done')chips.append(elem('span','task-blocked-tag','Blocked / dependent'));
   content.append(chips);
-  if(task.details)content.append(elem('p','task-details',task.details));
+  if(task.details){const history=elem('details','task-evidence');history.append(elem('summary','','Context and evidence'),elem('p','task-details',task.details));content.append(history);}
   if(task.next_step){
    const step=elem('p','task-next');step.append(elem('strong','','Next: '),document.createTextNode(task.next_step));content.append(step);
   }
@@ -380,8 +384,8 @@ $('copy-mentor-guide').addEventListener('click',async()=>{
 $('filter-query').addEventListener('input',event=>{filters.query=String(event.target.value||'').trim().toLowerCase();filters.limit=24;renderTasks()});
 $('more-tasks').addEventListener('click',()=>{filters.limit+=24;renderTasks()});
 $('reset-task-filters').addEventListener('click',()=>{
- Object.assign(filters,{area:'all',status:'open',priority:'all',verification:'all',query:'',limit:24});
- $('filter-query').value='';$('filter-area').value='all';$('filter-status').value='open';
+ Object.assign(filters,{area:'all',status:'actionable',priority:'all',verification:'all',query:'',limit:24});
+ $('filter-query').value='';$('filter-area').value='all';$('filter-status').value='actionable';
  $('filter-priority').value='all';$('filter-verification').value='all';renderTasks();
 });
 $('gate-accept').addEventListener('click',async()=>{try{await api('/accept','POST',{});await load()}catch(e){status(e.message)}});
