@@ -62,6 +62,7 @@ class StandbyTests(unittest.TestCase):
             "chaos-core-013": 2690176,
             "chaos-core-016": 2690176,
             "chaos-core-017": 2690176,
+            "chaos-core-018": 2690176,
         }
         self.assertEqual(set(CONFIGS), set(expected_parameters))
         for model, config in CONFIGS.items():
@@ -80,6 +81,9 @@ class StandbyTests(unittest.TestCase):
 
     def test_core_017_serves_instruction_checkpoint(self):
         self.check_experimental_checkpoint("chaos-core-017", "chaos-core-017-instruction")
+
+    def test_core_018_serves_phrasing_checkpoint(self):
+        self.check_experimental_checkpoint("chaos-core-018", "chaos-core-018-phrasing")
 
     def check_experimental_checkpoint(self, model, schema):
         with tempfile.TemporaryDirectory() as directory:
