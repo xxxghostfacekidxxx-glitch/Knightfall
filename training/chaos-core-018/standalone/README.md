@@ -38,3 +38,5 @@ python training/chaos-core-018/standalone/drill.py PRIMARY_CHECKPOINT STANDBY_CH
 The drill uses disposable worker processes and a disposable corrupted copy. It does not edit the supplied checkpoints. It verifies actual primary and standby answers, explicit neural transport after primary loss, local-only failure when both workers are gone, clean restart from the saved copies, automatic recovery from primary exit and an intentionally frozen primary (Linux), and rejection of a corrupt standby. It does not prove failover between computers, availability after gateway failure, general chat quality, or a Knightfall production deployment.
 
 For the checkpoint-integrity and signed-worker review, see [offline integrity review](INTEGRITY.md).
+
+For the shorter launcher and the Python-only Lite package, see [device quickstart](PORTABILITY.md).
