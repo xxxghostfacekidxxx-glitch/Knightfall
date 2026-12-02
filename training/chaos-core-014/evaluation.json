@@ -1,0 +1,78 @@
+{
+  "schema": "chaos-core-014",
+  "parent_sha256": "da52ecf3b904fd9ecda8a510aa3b2d1520608dbc2023a83f997ac2991cf18426",
+  "weights_sha256": "a695e1861baf6cf9712feb9ddcd84d436fb34fb665aeeb885b8a01887c7512e0",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "archive_sha256": "cc16fff4262b30a4921b4e316714f76c9af66da9da6bcfa2ff413b74cd40d255",
+  "archive_path": "Knightfall/Chaos Core Backups/Chaos-Core-014-dialogue.zip",
+  "parameters": 2690176,
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "steps": 100,
+  "selected_step": 100,
+  "seed": 14014,
+  "lr": 0.00012,
+  "dialogue_source_sha256": "632288dd83077d48100b6c31665b89eaa55022093823774c338bc1028dfd9e0f",
+  "dialogue_rows": {
+    "train": 110,
+    "validation": 15,
+    "test": 15
+  },
+  "dialogue_target_words": {
+    "train": 2613,
+    "validation": 259,
+    "test": 255
+  },
+  "validation_bits_per_byte": {
+    "legacy": [
+      2.812429714152278,
+      2.7520598780494385
+    ],
+    "reasoning": [
+      4.5157669177894775,
+      4.535744971934787
+    ],
+    "recent": [
+      2.4956622337510557,
+      2.4422987822599755
+    ],
+    "voice": [
+      3.1866660263339086,
+      2.992851636548417
+    ]
+  },
+  "heldout_bits_per_byte": {
+    "legacy": 2.7493092139477904,
+    "reasoning": 7.789213141312753,
+    "recent": 2.434369462704516,
+    "voice": 2.9626685494704947
+  },
+  "structured_generation": {
+    "passed": 0,
+    "total": 12
+  },
+  "voice_generation": "15 held-out generations captured; incoherent, no style/quality acceptance",
+  "validation_gate_passed": true,
+  "local_tests": {
+    "architecture": "6/6",
+    "dialogue_audit": "5/5"
+  },
+  "reading": {
+    "source_words": 406595,
+    "training_words": 275616,
+    "validation_words": 26460,
+    "test_words": 104519,
+    "whole_book_splits": true,
+    "trained_this_trial": false,
+    "source_audit": "reading/audit.json",
+    "blocker": "Network-isolated local training container cannot retrieve staged GitHub files; run reading pretraining on authorized local repository checkout with original pinned weights."
+  },
+  "production_ready": false,
+  "external_inference": false,
+  "limitations": "New original dialogue data is small; scenario-group and lexical audit do not prove independent semantic or historical cleanliness. Book corpus is archived and verified, not trained. Full Worker CI and actual deployed conversational behavior unverified. Core 014 must not be promoted."
+}
