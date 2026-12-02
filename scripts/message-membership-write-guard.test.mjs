@@ -33,3 +33,40 @@ test("message deletion rechecks ownership and current membership in its write",(
   assert.match(remove,/UPDATE messages SET deleted_at=\? WHERE id=\? AND sender_id=\? AND deleted_at IS NULL[\s\S]*?EXISTS \(SELECT 1 FROM conversation_members cm/);
   assert.match(remove,/Number\(changed\.meta\?\.changes\|\|0\)!==1/);
 });
+
+test("report creation cannot bypass inbox membership through staff rank",()=>{
+  const report=source.slice(reportStart,source.indexOf('if(url.pathname==="/api/messages/conversations/mute"',reportStart));
+  assert.ok(report.includes("if(!member||Number(row.id)<=Number(member.joined_after_message_id))"));
+  assert.ok(!report.includes("isAdmin(user)"));
+});
+
+test("unrestricted message and conversation archive reads are Osiris-only",()=>{
+  for(const path of ["/api/admin/messages","/api/admin/conversations"]){
+    const start=source.indexOf('if(url.pathname==="'+path+'"&&request.method==="GET")');
+    assert.ok(start>=0);
+    const route=source.slice(start,source.indexOf("\n",start));
+    assert.ok(route.includes('if(user?.role!=="god")return json'));
+    assert.ok(route.indexOf('if(user?.role!=="god")')<route.indexOf("env.DB.prepare"));
+    assert.ok(route.includes('"cache-control":"private, no-store"'));
+  }
+});
+
+test("non-owner administrator deletion is constrained atomically to open reports",()=>{
+  const start=source.indexOf("const adminMessageAction=");
+  assert.ok(start>=0);
+  const route=source.slice(start,source.indexOf("\n",start));
+  assert.ok(route.includes('if(user.role!=="god"){if(action!=="delete")return json'));
+  assert.ok(route.includes("AND EXISTS (SELECT 1 FROM message_reports r WHERE r.message_id=messages.id AND r.status='open')"));
+  assert.ok(route.includes('error:"Reported message not found."'));
+  assert.ok(route.indexOf('error:"Reported message not found."')<route.indexOf('SELECT id,deleted_at FROM messages'));
+});
+
+test("shared audit log excludes archive details and new search audits omit text",()=>{
+  const start=source.indexOf('if(url.pathname==="/api/admin/audit"');
+  assert.ok(start>=0);
+  const route=source.slice(start,source.indexOf("\n",start));
+  assert.ok(route.includes("privateFilter"));
+  assert.ok(route.includes("a.action NOT GLOB 'message.*'"));
+  assert.ok(route.includes("a.action != 'admin.private_messages.review'"));
+  assert.ok(source.includes('"message.archive.search","messages",conversationId||null,{query_present:!!q,limit}'));
+});
