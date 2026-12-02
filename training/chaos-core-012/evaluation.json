@@ -1,0 +1,86 @@
+{
+  "schema": "chaos-core-012",
+  "parent_sha256": "cf71ae54629feade259a3f48dc338e98c0437cfcb4d73bf8f8a8985469b1189b",
+  "weights_sha256": "54aef82a46243da3b61083842f18b6fe2d45b66d2b2e3d50cd1604872c5824e3",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "archive_sha256": "e87cd1a766b775e9f7893870c57b9fffdf9c13619676adc76186e6b7b34dc237",
+  "archive_path": "Knightfall/Chaos Core Backups/Chaos-Core-012-standalone.zip",
+  "parameters": 2690176,
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "legacy_corpus_sha256": "71acee958736e2a815a29c3c9536bf563dd576608c6f1e36ea106266faf3074e",
+  "new_corpus_sha256": "704d58a6b31432301f331761b06e5d534a1dd6412b472ba6f49bd5b1e33df329",
+  "new_rows": {
+    "train": 50,
+    "validation": 9,
+    "test": 6
+  },
+  "training_steps": 120,
+  "selected_steps": 60,
+  "seed": 12012,
+  "rejected_trial": {
+    "replay_per_batch": 4,
+    "learning_rate": 0.00012,
+    "reason": "legacy reasoning validation regression >1%",
+    "last_validation": [
+      2.810480638725839,
+      4.737202762070843,
+      2.477062669154678
+    ]
+  },
+  "selected_trial": {
+    "replay_per_batch": 6,
+    "learning_rate": 0.00008,
+    "validation_gate": {
+      "max_legacy_regression": 0.01,
+      "min_new_improvement": 0.02
+    },
+    "validation": {
+      "legacy": [
+        2.8894028103737215,
+        2.820496450194009
+      ],
+      "reasoning": [
+        4.665890425984138,
+        4.699783838802413
+      ],
+      "new": [
+        2.619640877077065,
+        2.4944818623088056
+      ]
+    },
+    "test": {
+      "legacy": [
+        2.9081692875801277,
+        2.8214466312174955
+      ],
+      "reasoning": [
+        7.611772379083117,
+        7.663283130209932
+      ],
+      "new": [
+        2.6043038014838085,
+        2.512327922963666
+      ]
+    }
+  },
+  "structured_generation": {
+    "core011": 0,
+    "core012": 0,
+    "total": 12
+  },
+  "tests": {
+    "architecture": "6/6",
+    "curriculum": "6/6",
+    "validation_gate": "5/5",
+    "actual_loopback": "passed health, generation, mismatch pins, malformed and oversized prompt, invalid payload"
+  },
+  "production_ready": false,
+  "external_inference": false,
+  "limitations": "Small authored corpus; developer-authored tests are not independent acceptance. No proof of semantic or historical contamination clearance. Private production host still not provisioned. New validation passed loss gate but actual structured tasks failed. Full source, corpus, logs, and checkpoint in private standalone archive."
+}
