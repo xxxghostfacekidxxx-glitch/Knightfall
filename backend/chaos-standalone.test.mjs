@@ -51,3 +51,14 @@ test("Core 012 remains an explicitly pinned experimental route",async()=>{
  const {env,calls}=setup(()=>good("chaos-core-012",pin,token),()=>assert.fail("unexpected standby"));env.CHAOS_LOCAL_MODEL="chaos-core-012";
  const r=await standaloneChaosReply(env,"hi");assert.equal(r.method,"chaos-core-012");assert.equal(r.experimental,true);assert.equal(r.externalInference,false);assert.equal(calls.length,1);
 });
+
+test("Core 013 longer prompts require compatible configured routes",async()=>{
+ const {env,calls}=setup(()=>good("chaos-core-013",pin,token),()=>good("chaos-core-013",backupPin,backupToken));
+ env.CHAOS_LOCAL_MODEL="chaos-core-013";env.CHAOS_LOCAL_BACKUP_MODEL="chaos-core-013";
+ const long="é".repeat(448);assert.equal((await standaloneChaosReply(env,long)).method,"chaos-core-013");
+ assert.equal(calls[0][1].prompt,long);
+ await assert.rejects(standaloneChaosReply(env,long+"é"),/896 UTF-8/);
+ env.CHAOS_LOCAL_BACKUP_MODEL="chaos-core-012";
+ await assert.rejects(standaloneChaosReply(env,long),/140 UTF-8/);
+ assert.equal(calls.length,1);
+});
