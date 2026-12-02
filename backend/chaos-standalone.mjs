@@ -1,7 +1,7 @@
 // Fixed first-party service bindings only. No hosted inference or user-selected URL.
 import {chaosCalculate,chaosConvert,chaosWordCount} from "./chaos-utilities.mjs";
 import {localModelReply} from "./miss-chaos-local-model.mjs";
-const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009"]);
+const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010"]);
 const pinned=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 class Unavailable extends Error {}
 const transient=new Set([408,502,503,504]);

@@ -56,7 +56,7 @@ class StandbyTests(unittest.TestCase):
         for model, config in CONFIGS.items():
             with self.subTest(model=model):
                 net = Core(**config).eval()
-                self.assertEqual(sum(p.numel() for p in net.parameters()), 984192 if model.endswith("008") else 1837184)
+                self.assertEqual(sum(p.numel() for p in net.parameters()), {"chaos-core-008":984192,"chaos-core-009":1837184,"chaos-core-010":2690176}[model])
                 tokens = torch.tensor([[257, 4, 5, 6]])
                 with torch.no_grad():
                     expected = net(tokens)[:, -1]

@@ -28,3 +28,6 @@ test("recovery is disabled unless explicitly configured",async()=>{await assert.
 test("both unavailable services reach recovery, at most two calls",async()=>{const {env,calls}=setup(()=>new Response(null,{status:503}),()=>new Response(null,{status:504}));assert.equal((await standaloneChaosReply(env,"calculate: 2+2")).route,"recovery");assert.equal(calls.length,2);});
 
 test("explicit bundled original generation works without any service binding",async()=>{const {env}=setup(null,null);const r=await standaloneChaosReply(env,"generate local: explain testing");assert.equal(r.method,"chaos-core-005");assert.equal(r.route,"bundled-original");assert.equal(r.externalInference,false);assert.match(r.answer,/unverified generation/);});
+
+
+test("Core 010 accepts only its pinned original weights and tokenizer",async()=>{const {env,calls}=setup(()=>good("chaos-core-010",pin,token),()=>assert.fail("unexpected standby"));env.CHAOS_LOCAL_MODEL="chaos-core-010";const reply=await standaloneChaosReply(env,"hi");assert.equal(reply.method,"chaos-core-010");assert.equal(reply.externalInference,false);assert.equal(reply.fallback,false);assert.equal(calls.length,1);env.CHAOS_LOCAL={fetch:()=>good("chaos-core-009",pin,token)};await assert.rejects(standaloneChaosReply(env,"hi"),/Invalid standalone/);});

@@ -1,0 +1,80 @@
+{
+  "schema": "chaos-core-010",
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "parameters": 2690176,
+  "parent_sha256": "2738cd75fdfa33d37d8a3e4009806d40a6c6dba0d5a7b55d4494566cdcfcb8a0",
+  "weights_sha256": "d2abf76233f23c54ec8fd6652bb22a44e95d25db300106b77a4cbf50c5d1135a",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "corpus_sha256": "cd442467c2648832b2d7a343b129b9d768a4cd2aa1b99c33c1049b0bfc982cc8",
+  "archive_sha256": "2654f3955ef4d5554b0549fe4938569b892d64fc8b4198d5d754827b13f611a5",
+  "rows": {
+    "train": 2029,
+    "validation": 16,
+    "test": 8,
+    "fresh_test": 12,
+    "new_validation": 4,
+    "new_test": 18,
+    "validation010": 6,
+    "test010": 18
+  },
+  "steps": 80,
+  "best_step": 80,
+  "seed": 1010,
+  "selection": "Mean relative bits per byte across three validation splits only",
+  "comparison_bits_per_byte_rounded": {
+    "validation": [
+      2.93913,
+      2.91451
+    ],
+    "test": [
+      2.99248,
+      2.9638
+    ],
+    "fresh_test": [
+      2.97592,
+      2.96033
+    ],
+    "new_validation": [
+      2.74888,
+      2.74735
+    ],
+    "new_test": [
+      2.76561,
+      2.68001
+    ],
+    "validation010": [
+      2.64255,
+      2.52258
+    ],
+    "test010": [
+      2.84544,
+      2.69179
+    ]
+  },
+  "exact_structured": {
+    "total": 12,
+    "core009": 0,
+    "core010": 0
+  },
+  "initial_expansion_max_logit_delta": 0,
+  "cached_max_logit_delta": 0.0000021457672119140625,
+  "architecture_checks": "6/6",
+  "http_checks": "6/6 actual weights; repeated on recovered Library archive",
+  "backup": {
+    "private_library_archive": true,
+    "byte_identical_restore": true,
+    "corrupted_disposable_primary_rejected": true,
+    "missing_primary_restored": true,
+    "vault_identity": "497511f0325a1cc31df713851703f0fb15c830dd2e1762777672d3689d582898",
+    "scope": "Separate private Library archive and local content-addressed vault drill, not production Knightfall storage."
+  },
+  "production_ready": false,
+  "external_inference": false,
+  "scope": "Original authored/synthetic corpus. Near-duplicate and independent capability review still required. Actual selected weights and exact builder/trainer saved in private standalone archive; not in Git."
+}

@@ -9,7 +9,7 @@ Canonical live board: https://ash-fall.com/ai-handoff.html. This outline is a wo
 ## Osiris / main development queue
 | Order | Existing task IDs | Finish when |
 |---|---|---|
-| 1 | #265, #266, #269 | Original checkpoints recovered and verified; actual independent backup/restore drill; trained Core 010 candidate archived and benchmarked. |
+| 1 | #265, #266, #269 | Closed: original checkpoints, private backup restore drill, trained Core 010 research candidate. |
 | 2 | #273–275, #293 | Provenance-backed training corpus, held-out contamination check and independent task-level evaluation. |
 | 3 | #267–268, #294–295 | Private first-party serving and outage tests; no hosted AI fallback; general-purpose quality and owner canary accepted. |
 | 4 | #159, #86, #85 | Remaining QT2D growth/reactions, gear placements and physical-device acceptance. |

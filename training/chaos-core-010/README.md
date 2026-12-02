@@ -1,11 +1,7 @@
 # Chaos Core 010 research candidate
 
-Proposed 12-block, width-128, 1,024-context transformer (2,690,176 parameters with original 1,024-token vocabulary). Depth expansion preserves incumbent logits before training. Requires genuine Core 009 weights; no substitute initialization, automatic promotion or claim of training completion.
+Actual Core 009 continuation completed: 12 blocks, 2,690,176 parameters, context 1,024, unchanged 1,024-token tokenizer, 80 CPU steps. See evaluation.json. The separate private standalone archive contains exact runnable trainer, corpus builder, original data, logs, weights, tokenizer and HTTP checks. The existing generic continue_train.py remains available for future approved corpora; it is not the exact multi-validation experiment runner. The archived model is research-only: all seven loss sets improved, but 0/12 fresh structured exact tasks and incoherent generated prose. Do not activate production chat.
 
-```sh
-python training/chaos-core-010/checkpoint_vault.py backup /path/core009 --pins training/chaos-core-009/evaluation.json --destination /path/backup-vault
-python training/chaos-core-010/checkpoint_vault.py restore /path/backup-vault/<identity> --pins training/chaos-core-009/evaluation.json --destination /path/restored009
-python training/chaos-core-010/continue_train.py /path/core009 training/chaos-core-009/evaluation.json /path/approved-corpus.json /path/candidate010
-```
+Backup: Core 009 and 010 ZIPs retained in the owner's private Library under Knightfall/Chaos Core Backups. Both downloaded into a separate restore location and compared byte-for-byte. A disposable primary copy was corrupted, rejected, removed and restored from the content-addressed checkpoint vault using trusted pins. Actual Core 010 HTTP tests repeated on the restored Library copy. No production host/storage provisioned. The owner's personal Library is a recovery medium, not the permanent Knightfall serving vault.
 
-Backup directories are content-addressed, copied and rehashed before rename. Keep a second copy on an independent disk or private storage; local snapshot alone cannot protect against host loss. Backup does not encrypt files or provision storage. Use access-controlled directories, trusted pins and no concurrent writers to the same destination. Training requires an independently reviewed corpus and rejects exact cross-split prompt overlap; topic/near-duplicate review remains manual. The held-out test is evaluated only after validation selection. No live model or permissions are changed.
+Shared first-party service: `python training/chaos-core-009/local_service.py /path/checkpoint --model chaos-core-010 --weights-sha256 <trusted-pin> --tokenizer-sha256 <trusted-pin>`. Loopback only. Service binding and independently controlled primary/standby infrastructure remain separate open tasks. No hosted inference fallback; keep production config unchanged until acceptance.
