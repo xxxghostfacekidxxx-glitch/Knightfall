@@ -1,0 +1,79 @@
+"""Protocol and architecture regression tests; no production weights or network services."""
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from local_service import CONFIGS, digest, load_engine, make_server
+from core import Core, Tokenizer
+from expand import cached_forward
+import torch
+
+class StandbyTests(unittest.TestCase):
+    def test_loopback_protocol(self):
+        calls = []
+        def generate(prompt):
+            calls.append(prompt)
+            if prompt == "fail":
+                raise RuntimeError("private failure")
+            return "local output"
+        pin, tok = "a"*64, "b"*64
+        server = make_server("chaos-core-009", pin, tok, generate, 0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = "http://127.0.0.1:" + str(server.server_port)
+        def send(data, route="/generate"):
+            req = Request(base+route, data=json.dumps(data).encode(), headers={"Content-Type":"application/json"})
+            try:
+                with urlopen(req, timeout=3) as response:
+                    return response.status, json.load(response)
+            except HTTPError as error:
+                with error:
+                    return error.code, json.load(error)
+        try:
+            with urlopen(base+"/health", timeout=3) as response:
+                self.assertFalse(json.load(response)["externalInference"])
+            good = dict(prompt="test", checkpoint=pin, tokenizer=tok)
+            status, output = send(good)
+            self.assertEqual(status, 200)
+            self.assertEqual(output["model"], "chaos-core-009")
+            self.assertFalse(output["externalInference"])
+            self.assertEqual(send(dict(good, checkpoint="c"*64))[0], 409)
+            self.assertEqual(send(dict(good, prompt="é"*71))[0], 400)
+            self.assertEqual(send(dict(good, extra="untrusted"))[0], 400)
+            self.assertEqual(send(dict(good, prompt="fail"))[0], 503)
+            self.assertEqual(calls, ["test", "fail"])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+
+    def test_checkpoint_architecture_and_cached_forward(self):
+        torch.set_num_threads(2)
+        torch.manual_seed(90)
+        for model, config in CONFIGS.items():
+            with self.subTest(model=model):
+                net = Core(**config).eval()
+                self.assertEqual(sum(p.numel() for p in net.parameters()), 984192 if model.endswith("008") else 1837184)
+                tokens = torch.tensor([[257, 4, 5, 6]])
+                with torch.no_grad():
+                    expected = net(tokens)[:, -1]
+                    _, cache = cached_forward(net, tokens[:, :-1])
+                    result, _ = cached_forward(net, tokens[:, -1:], cache)
+                torch.testing.assert_close(expected, result[:, -1], rtol=1e-4, atol=1e-5)
+
+    def test_bad_pins_rejected_before_loading(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/"weights.pt").write_bytes(b"not a checkpoint")
+            (root/"tokenizer.json").write_text("[]")
+            (root/"report.json").write_text(json.dumps(dict(schema="chaos-core-009",config=CONFIGS["chaos-core-009"],weights_sha256="a"*64,tokenizer_sha256=digest(root/"tokenizer.json"))))
+            with self.assertRaisesRegex(ValueError, "integrity mismatch"):
+                load_engine(root,"chaos-core-009","a"*64,digest(root/"tokenizer.json"))
+            with self.assertRaisesRegex(ValueError, "architecture"):
+                load_engine(root,"chaos-core-008","a"*64,digest(root/"tokenizer.json"))
+
+if __name__ == "__main__":
+    unittest.main()

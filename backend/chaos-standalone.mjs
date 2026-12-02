@@ -1,5 +1,6 @@
 // Fixed first-party service bindings only. No hosted inference or user-selected URL.
 import {chaosCalculate,chaosConvert,chaosWordCount} from "./chaos-utilities.mjs";
+import {localModelReply} from "./miss-chaos-local-model.mjs";
 const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009"]);
 const pinned=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 class Unavailable extends Error {}
@@ -62,6 +63,10 @@ export async function standaloneChaosReply(env,question){
   if(!service)continue;
   try{return await attempt(service,question);}catch(error){if(!(error instanceof Unavailable))throw error;}
  }
- if(env.CHAOS_LOCAL_RECOVERY==="enabled"){const result=recovery(question);if(result)return result;}
+ if(env.CHAOS_LOCAL_RECOVERY==="enabled"){
+  const result=recovery(question);if(result)return result;
+  const explicit=question.match(/^generate local\s*:\s*([\s\S]+)$/i);
+  if(explicit){const r=localModelReply(explicit[1],66,"chaos-core-005");return {answer:"[Experimental bundled Core 005; unverified generation] "+(r.text||"[end of sequence]"),method:r.modelId,checkpoint:null,experimental:true,fallback:true,route:"bundled-original",externalInference:false};}
+ }
  throw Error("Knightfall local inference service is unavailable. No external AI was called.");
 }
