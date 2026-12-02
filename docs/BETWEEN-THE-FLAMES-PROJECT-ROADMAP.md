@@ -30,6 +30,8 @@ Tasks #93–96, #99–101, #168–169, #171, #229; collaboration #147–151, #20
 
 - December 2 continuation: prior private serving and Miss Chaos CI passed; API deploy workflow succeeded. Added content-addressed checkpoint backup/restore and Core 010 candidate trainer (12 blocks, 1,024 context); new tests pending, no checkpoint recovery or training claim. Existing independent-model workstream remains open.
 
+- Miss Chaos now has a dedicated [eight-wave project outline and granular task register](MISS-CHAOS-PROJECT-WAVES.md), with 32 individual child tasks. Existing parent task evidence is preserved; use stable MC-W identifiers and live D1 numerical IDs.
+
 ### 4. Celestial Sanctum
 Tasks #216–220. Source: [Realm hubs and six expansion batches](KNIGHTFALL-REALM-HUBS.md).
 - I: Observatory, date numerology, Major Arcana, study archive and existing Moonology/journal/shadow work destinations.
