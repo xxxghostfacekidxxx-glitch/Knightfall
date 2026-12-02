@@ -1,0 +1,63 @@
+{
+  "model": "chaos-core-008",
+  "parameters": 984192,
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 4,
+    "context": 384
+  },
+  "seed": 8008,
+  "steps": 500,
+  "best_step": 300,
+  "rows": {
+    "train": 1361,
+    "validation": 16,
+    "test": 8,
+    "fresh_test": 12
+  },
+  "training_target_tokens": 14986,
+  "training_input_tokens": 23768,
+  "training_bytes": 64154,
+  "corpus_sha256": "a8f1cf1f644e91f175fcc0c020b611b498e25d2cbccc6f8d0c4fceb734b68fa1",
+  "weights_sha256": "66b6ac6ed6f818c4e28b70e089e821fa2170e371d3548343f9528dfc4b27461e",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "bits_per_byte_including_eos": {
+    "validation": {
+      "core007": 3.845877353111203,
+      "core008": 2.97319898120778
+    },
+    "previous_test": {
+      "core007": 3.880234878659507,
+      "core008": 3.093731046126329
+    },
+    "fresh_test": {
+      "core007": 4.385732224271928,
+      "core008": 3.0738234629486456
+    }
+  },
+  "validation_loss_history": [
+    6.964450200398763,
+    5.779274622599284,
+    5.515881220499675,
+    5.304906527201335,
+    5.163125673929851,
+    5.155967394510905,
+    5.055558204650879,
+    5.1012875239054365,
+    5.140004793802897,
+    5.19277286529541,
+    5.2311248779296875
+  ],
+  "history_step_interval": 50,
+  "fresh_structured_exact": {
+    "passed": 0,
+    "total": 6
+  },
+  "architecture_checks": "6/6 passed",
+  "local_http_checks": "6/6 passed",
+  "production_ready": false,
+  "externalInference": false,
+  "scope": "Original authored and synthetic examples; many numeric templates, not large-scale general text pretraining. Full model source, corpus and binary weights packaged separately."
+}
