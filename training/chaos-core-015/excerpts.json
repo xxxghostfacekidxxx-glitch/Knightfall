@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1342",
+    "split": "train",
+    "source_blob": "879a92be4cd676d4b9e0bb2e3fa7cb267a826350",
+    "source": "https://www.gutenberg.org/ebooks/1342",
+    "word_offset": 1200,
+    "words": 700,
+    "fnv1a": "7106ec1f",
+    "sha256": "5ae801a098aa8d1108d3061ded95b8372627ff0e0a50a38bde4f855592185fe9",
+    "path": "reading/pg-1342.txt",
+    "rights": "U.S. public domain"
+  },
+  {
+    "id": "84",
+    "split": "train",
+    "source_blob": "75c86721411925de12ab4e4d53b9e3d59bc54497",
+    "source": "https://www.gutenberg.org/ebooks/84",
+    "word_offset": 1200,
+    "words": 700,
+    "fnv1a": "58cd76a1",
+    "sha256": "3f2a2ac6761ae1baf314289871ff01afd85180332326c16a7b95e1efcff8d933",
+    "path": "reading/pg-84.txt",
+    "rights": "U.S. public domain"
+  },
+  {
+    "id": "174",
+    "split": "train",
+    "source_blob": "bf3a416585a1dce5251971ae2f49584042cf2286",
+    "source": "https://www.gutenberg.org/ebooks/174",
+    "word_offset": 1200,
+    "words": 700,
+    "fnv1a": "2ab454d4",
+    "sha256": "11cd9ab6284c6b9e9bb0ba8eba164bc6b98d16f54733e3265351cfc98a97e752",
+    "path": "reading/pg-174.txt",
+    "rights": "U.S. public domain"
+  },
+  {
+    "id": "11",
+    "split": "validation",
+    "source_blob": "0c0656b133a7c0f0a5f3fd5d4c7c5a59e79fdf94",
+    "source": "https://www.gutenberg.org/ebooks/11",
+    "word_offset": 1200,
+    "words": 350,
+    "fnv1a": "1211f0f9",
+    "sha256": "457cb04fc1d499aedfd715cc58e563e53c0495600e473983063c0861efae6880",
+    "path": "reading/pg-11.txt",
+    "rights": "U.S. public domain"
+  },
+  {
+    "id": "1661",
+    "split": "test",
+    "source_blob": "b7c689b5b3f3e1e0d4c1a4d9502f54273bc82818",
+    "source": "https://www.gutenberg.org/ebooks/1661",
+    "word_offset": 1200,
+    "words": 350,
+    "fnv1a": "734e37cf",
+    "sha256": "7c33dde753e2eb8ceb0f279379394ef20564b5bfd4041d45f5f66fc3b447caf8",
+    "path": "reading/pg-1661.txt",
+    "rights": "U.S. public domain"
+  }
+]
