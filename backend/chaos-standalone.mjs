@@ -1,7 +1,8 @@
 // Fixed first-party service bindings only. No hosted inference or user-selected URL.
 import {chaosCalculate,chaosConvert,chaosWordCount} from "./chaos-utilities.mjs";
+import {researchReply} from "./chaos-local-research.mjs";
 import {localModelReply} from "./miss-chaos-local-model.mjs";
-const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010"]);
+const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010","chaos-core-011"]);
 const pinned=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 class Unavailable extends Error {}
 const transient=new Set([408,502,503,504]);
@@ -56,6 +57,8 @@ function recovery(question){
 }
 export async function standaloneChaosReply(env,question){
  if(typeof question!=="string"||!question.trim()||new TextEncoder().encode(question).length>140)throw Error("Standalone preview accepts up to 140 UTF-8 bytes.");
+ // Explicit public study-reference requests are not inference and never touch the service bindings.
+ const reference=researchReply(question);if(reference)return reference;
  // Validate all configured routes before sending any prompt, even if primary is healthy.
  const primary=configuration(env),backup=configuration(env,true);
  if(primary&&backup&&primary.binding===backup.binding)throw Error("Standalone backup must use a separate binding.");
