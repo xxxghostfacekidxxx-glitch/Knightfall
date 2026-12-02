@@ -49,8 +49,8 @@ class Replicas:
                 and data.get("tokenizer")==self.tokenizer
                 and data.get("externalInference") is False and data.get("experimental") is True)
 
-    def call(self, port, path, body=None):
-        conn=HTTPConnection(LOOPBACK,port,timeout=self.timeout)
+    def call(self, port, path, body=None, *, timeout=None):
+        conn=HTTPConnection(LOOPBACK,port,timeout=self.timeout if timeout is None else timeout)
         try:
             method = "GET" if body is None else "POST"
             headers = {"Content-Type":"application/json"} if body is not None else {}
@@ -82,11 +82,12 @@ class Replicas:
         finally:
             conn.close()
 
+    def probe(self, port):
+        result=self.call(port,"/health",timeout=min(self.timeout,1))
+        return bool(result and result[0]==200 and result[1].get("exactTools") is True)
+
     def health(self):
-        states={}
-        for role,port in self.members:
-            result=self.call(port,"/health")
-            states[role]=bool(result and result[0]==200 and result[1].get("exactTools") is True)
+        states={role:self.probe(port) for role,port in self.members}
         status="ready" if all(states.values()) else "degraded" if any(states.values()) else "unavailable"
         return status,states
 

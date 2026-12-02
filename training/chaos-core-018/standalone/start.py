@@ -11,7 +11,7 @@ import sys
 import time
 
 from gateway import LOOPBACK, MODEL, Replicas, make_gateway
-from recovery import Recovery
+from recovery import Recovery, Watchdog
 from worker_auth import KEY_ENV
 
 ARTIFACTS=("report.json","weights.pt","tokenizer.json")
@@ -71,6 +71,7 @@ def serve(args):
 
     workers={}
     server=make_gateway(replicas,args.port)
+    watchdog=None
     startup=time.monotonic()+30
     try:
         for role in definitions:
@@ -86,15 +87,16 @@ def serve(args):
             raise RuntimeError("both pinned replicas did not become ready")
         print(json.dumps(dict(status="ready",port=args.port,externalInference=False,
                               workers={k:v.pid for k,v in workers.items()})),flush=True)
-        if args.no_auto_restart:
-            server.serve_forever()
-        else:
-            recovery=Recovery(workers,spawn,time.monotonic())
-            server.timeout=.2
-            while True:
-                recovery.tick(time.monotonic())
-                server.handle_request()
+        if not args.no_auto_restart:
+            recovery=Recovery(workers,spawn,time.monotonic(),
+                              probe=lambda role: replicas.probe(definitions[role][1]),
+                              retire=lambda worker: worker.kill())
+            watchdog=Watchdog(recovery)
+            watchdog.start()
+        server.serve_forever()
     finally:
+        if watchdog is not None:
+            watchdog.close()
         server.server_close()
         stop(workers)
 

@@ -8,13 +8,15 @@
   "launcher_exit_code": 0,
   "restart_from_verified_copies": true,
   "automatic_primary_recovery_verified": true,
+  "frozen_primary_recovery": {
+    "standby_answer_seconds": 2.51,
+    "primary_restored_seconds": 17.26
+  },
   "corrupt_standby_startup_rejected": true,
-  "schema": "chaos-core-018-local-integrity-drill-v3",
+  "schema": "chaos-core-018-local-integrity-drill-v4",
   "external_inference": false,
   "checkpoint": "5aecb8d210f97fe0c9e157da2a07561e9159b0b705ce972060eee32711072172",
   "tokenizer": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
   "scope": "two processes and one gateway on one host; no live canary or host failover",
-  "local_tests_passed": 50,
-  "checks_under_python_optimization": 4,
   "live_site_changed": false
 }

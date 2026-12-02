@@ -165,6 +165,45 @@ def verify_auto_recovery(primary,standby,weights,tokenizer):
     return True
 
 
+def verify_frozen_worker(primary,standby,weights,tokenizer):
+    endpoints=ports()
+    port=endpoints[0]
+    process=subprocess.Popen(launch(primary,standby,weights,tokenizer,endpoints),
+                             stdout=subprocess.PIPE,text=True)
+    try:
+        pids=ready(process)
+        frozen=pids["primary"]
+        # Freeze a launcher-owned child without terminating it. The watcher must act
+        # without gateway traffic and replace the child with the same pinned weights.
+        os.kill(frozen,signal.SIGSTOP)
+        started=time.monotonic()
+        status,data=fetch(port,"/answer",dict(prompt="Add 7 and 5"))
+        elapsed=time.monotonic()-started
+        assert (status,data["response"],data["replica"])==(200,"12","standby")
+        assert data["checkpoint"]==weights and data["externalInference"] is False
+        assert elapsed<4.5
+        # Observe the stopped child disappear without asking the gateway to probe it.
+        deadline=started+35
+        while time.monotonic()<deadline:
+            try:
+                os.kill(frozen,0)
+            except ProcessLookupError:
+                break
+            time.sleep(.1)
+        else:
+            raise RuntimeError("watchdog did not reap the frozen child")
+        assert wait_health(port,"ready")["replicas"]=={"primary":True,"standby":True}
+        status,data=fetch(port,"/answer",dict(prompt="Add 7 and 5"))
+        assert (status,data["response"],data["replica"])==(200,"12","primary")
+        assert data["checkpoint"]==weights
+        recovery_elapsed=time.monotonic()-started
+    finally:
+        shutdown(process)
+        process.stdout.close()
+    assert process.returncode==0
+    return {"standby_answer_seconds":round(elapsed,2),"primary_restored_seconds":round(recovery_elapsed,2)}
+
+
 def verify_corruption(primary,standby,weights,tokenizer):
     with tempfile.TemporaryDirectory() as folder:
         path=Path(folder)
@@ -189,8 +228,9 @@ if __name__=="__main__":
     data=verify_pair(**params)
     data["restart_from_verified_copies"]=verify_restart(**params)
     data["automatic_primary_recovery_verified"]=verify_auto_recovery(**params)
+    data["frozen_primary_recovery"]=verify_frozen_worker(**params)
     data["corrupt_standby_startup_rejected"]=verify_corruption(**params)
-    data.update(schema="chaos-core-018-local-integrity-drill-v3",external_inference=False,
+    data.update(schema="chaos-core-018-local-integrity-drill-v4",external_inference=False,
                 checkpoint=args.weights,tokenizer=args.tokenizer,
                 scope="two processes and one gateway on one host; no live canary or host failover")
     print(json.dumps(data,indent=2))
