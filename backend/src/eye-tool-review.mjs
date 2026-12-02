@@ -34,7 +34,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  try{
  const partner=await env.DB.prepare("SELECT invited_by FROM ai_handoff_partner WHERE slot=1").first();
  if(!canReviewTools(user,partner))return respond({error:"Verified Osiris owner access required."},403);
- const mindFile=url.pathname.match(/^\/api\/god\/eye\/tools\/mind-file\/(research|military)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/);
+ const mindFile=url.pathname.match(/^\/api\/god\/eye\/tools\/mind-file\/(research|military-curated|military-archive)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/);
  if(mindFile)return await handleMindFile(request,env,user,mindFile[1],mindFile[2],respond);
  if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
  const category=url.searchParams.get("category")||"",q=(url.searchParams.get("q")||"").slice(0,120),offset=Number(url.searchParams.get("offset")||0);
