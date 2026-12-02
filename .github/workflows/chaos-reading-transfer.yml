@@ -1,0 +1,43 @@
+name: Chaos reading corpus transfer
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/chaos-reading-transfer.yml'
+permissions:
+  contents: read
+concurrency:
+  group: chaos-reading-corpus-transfer
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and package only public-domain reading files
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib, zipfile
+          root=pathlib.Path('training/chaos-core-014/reading')
+          m=json.loads((root/'manifest.json').read_text())
+          assert m['schema']=='chaos-reading-v1'
+          with zipfile.ZipFile('chaos-reading-public.zip','w',zipfile.ZIP_DEFLATED) as z:
+              z.write(root/'manifest.json','reading/manifest.json')
+              for b in m['books']:
+                  assert b['id'].isdigit() and b['rights'].startswith('public-domain-in-USA;')
+                  p=root/('pg-'+b['id']+'.txt')
+                  raw=p.read_bytes()
+                  assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==b['local_blob']
+                  assert len(raw.decode().split())==b['words']
+                  z.write(p,'reading/'+p.name)
+          print('Verified source words:',sum(b['words'] for b in m['books']))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chaos-reading-public
+          path: chaos-reading-public.zip
+          retention-days: 1
+          if-no-files-found: error
