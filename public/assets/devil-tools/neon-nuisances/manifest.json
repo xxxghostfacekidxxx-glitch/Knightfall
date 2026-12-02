@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 25,
+  "version": 26,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -685,7 +685,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "boo-thang",

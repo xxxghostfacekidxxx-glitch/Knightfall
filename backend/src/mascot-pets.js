@@ -57,7 +57,7 @@ export const STAR_FORMS=Object.freeze({
  'boo-thang':{name:'Boo Thang: Heartlight',level:10,bond:800,tagline:'A beloved little haunting with a heart bright enough to guide ghosts home.'}
 });
 const STAR_IDS=new Set([...Object.keys(STAR_FORMS),'boogie']);
-const QT_GROWTH_ART=Object.freeze({"boogie":{"2":"/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-idle.svg","3":"/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-idle.svg"}});
+const QT_GROWTH_ART=Object.freeze({"boogie":{"2":"/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s2-idle.svg","3":"/assets/devil-tools/neon-nuisances/evolutions/qt-boogie-s3-idle.svg"},"chunky-monkey":{"2":"/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s2-idle.svg","3":"/assets/devil-tools/neon-nuisances/evolutions/qt-chunky-monkey-s3-idle.svg"}});
 const evolvedAsset=id=>'/assets/devil-tools/neon-nuisances/evolutions/qt-'+id+'-idle.svg';
 // Six tiny, species-specific responses make the same care action feel different
 // across the collection. These are flavor only; rewards remain server-defined below.
