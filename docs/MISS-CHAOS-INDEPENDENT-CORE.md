@@ -16,3 +16,7 @@ https://developers.cloudflare.com/workers-ai/platform/pricing/
 
 ## Original weights priority (November 27)
 [Experiment 001](MISS-CHAOS-ORIGINAL-MODEL.md) supersedes provider switching as the primary research goal. Actual randomly initialized, trained checkpoint and standalone local browser lab committed. Existing production inference remains until independently trained models meet acceptance thresholds. No provider purchase or permission changes.
+
+
+## December 2 — Strict standalone text-chat preview
+Verified Osiris owner chat supports engine=standalone using fixed private CHAOS_LOCAL service binding and SHA-256 pinned checkpoint. Server CHAOS_INFERENCE_MODE=standalone forces this branch and rejects non-owner access in this experimental phase. Missing binding, missing pin, bad checkpoint, offline service, oversize prompt, empty result and photos fail closed; no hosted model, tool planner, retry or external inference. Existing hosted adapter explicitly rejects standalone mode. Local service only receives the current bounded prompt, not private memory/history or account credentials. Standard chat configuration remains unchanged until deployment and quality acceptance. Binding and hosted infrastructure not yet configured; no production replacement claim. Unit tests cover successful local response and zero hosted fallback on errors.

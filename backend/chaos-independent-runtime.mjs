@@ -21,6 +21,7 @@ function retryable(error){
  return [404,408,500,502,503,504].includes(status)||/model.{0,30}(?:unavailable|not found|not supported)|timeout|timed out|temporar|overload|unavailable|invalid response|empty response|stream unavailable/i.test(msg);
 }
 export function createChaosInference({ai,mode="economy",message="",mood=""}){
+ if(mode==="standalone")throw new Error("Standalone mode forbids hosted inference; use the private local service route.");
  if(!ai||typeof ai.run!=="function")throw new Error("AI binding unavailable");
  const selected=chooseChaosEngine({message,mode,mood});
  let actual=null,fallback=false,answerCalls=0,plannerCalls=0;

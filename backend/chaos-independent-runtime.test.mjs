@@ -28,3 +28,6 @@ test("stream returned unchanged; no replay after reader handed to caller",async(
 });
 
 test("hosted inference metadata does not claim original weights",async()=>{const r=createChaosInference({ai:{run:async()=>({response:"ok"})}});await r.ai.run(r.model,{messages:[]});assert.equal(r.metadata().runtimeTitle,"Miss Chaos Core");assert.equal(r.metadata().inferenceOrigin,"hosted-provider");assert.equal(r.metadata().originalWeights,false);assert.equal(r.metadata().model,ENGINES.fast);});
+
+
+test("standalone mode cannot instantiate any hosted inference adapter",()=>{let calls=0;assert.throws(()=>createChaosInference({mode:"standalone",ai:{run:()=>{calls++;}}}),/forbids hosted/);assert.equal(calls,0);});
