@@ -2,7 +2,7 @@
 import {chaosCalculate,chaosConvert,chaosWordCount} from "./chaos-utilities.mjs";
 import {researchReply} from "./chaos-local-research.mjs";
 import {localModelReply} from "./miss-chaos-local-model.mjs";
-const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010","chaos-core-011","chaos-core-012"]);
+const models=new Set(["chaos-core-007","chaos-core-008","chaos-core-009","chaos-core-010","chaos-core-011","chaos-core-012","chaos-core-013"]);
 const pinned=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
 class Unavailable extends Error {}
 const transient=new Set([408,502,503,504]);
@@ -56,12 +56,17 @@ function recovery(question){
  return {answer:"[Local recovery; no neural inference] "+answer,method:"chaos-local-recovery",checkpoint:null,experimental:true,fallback:true,route:"recovery",externalInference:false};
 }
 export async function standaloneChaosReply(env,question){
- if(typeof question!=="string"||!question.trim()||new TextEncoder().encode(question).length>140)throw Error("Standalone preview accepts up to 140 UTF-8 bytes.");
+ if(typeof question!=="string"||!question.trim())throw Error("Standalone preview requires a prompt.");
+ const bytes=new TextEncoder().encode(question).length;
+ if(bytes>896)throw Error("Standalone preview accepts at most 896 UTF-8 bytes.");
  // Explicit public study-reference requests are not inference and never touch the service bindings.
- const reference=researchReply(question);if(reference)return reference;
+ if(bytes<=140){const reference=researchReply(question);if(reference)return reference;}
  // Validate all configured routes before sending any prompt, even if primary is healthy.
  const primary=configuration(env),backup=configuration(env,true);
  if(primary&&backup&&primary.binding===backup.binding)throw Error("Standalone backup must use a separate binding.");
+ const services=[primary,backup].filter(Boolean);
+ const limit=services.length&&services.every(s=>s.model==="chaos-core-013")?896:140;
+ if(bytes>limit)throw Error(`Standalone preview accepts up to ${limit} UTF-8 bytes for the configured routes.`);
  for(const service of [primary,backup]){
   if(!service)continue;
   try{return await attempt(service,question);}catch(error){if(!(error instanceof Unavailable))throw error;}
