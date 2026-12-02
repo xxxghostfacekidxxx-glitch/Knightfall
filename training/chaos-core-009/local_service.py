@@ -25,10 +25,14 @@ CONFIGS = {
     "chaos-core-012": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-013": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
     "chaos-core-016": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
+    "chaos-core-017": dict(vocab=1024, width=128, heads=4, layers=12, context=1024),
 }
 
-CHECKPOINT_SCHEMAS = {"chaos-core-016": "chaos-core-016-reference"}
-LONG_CONTEXT_MODELS = frozenset(("chaos-core-013", "chaos-core-016"))
+CHECKPOINT_SCHEMAS = {
+    "chaos-core-016": "chaos-core-016-reference",
+    "chaos-core-017": "chaos-core-017-instruction",
+}
+LONG_CONTEXT_MODELS = frozenset(("chaos-core-013", "chaos-core-016", "chaos-core-017"))
 
 def digest(path):
     h = hashlib.sha256()

@@ -61,6 +61,7 @@ class StandbyTests(unittest.TestCase):
             "chaos-core-012": 2690176,
             "chaos-core-013": 2690176,
             "chaos-core-016": 2690176,
+            "chaos-core-017": 2690176,
         }
         self.assertEqual(set(CONFIGS), set(expected_parameters))
         for model, config in CONFIGS.items():
@@ -75,7 +76,12 @@ class StandbyTests(unittest.TestCase):
                 torch.testing.assert_close(expected, result[:, -1], rtol=1e-4, atol=1e-5)
 
     def test_core_016_serves_reference_checkpoint(self):
-        model = "chaos-core-016"
+        self.check_experimental_checkpoint("chaos-core-016", "chaos-core-016-reference")
+
+    def test_core_017_serves_instruction_checkpoint(self):
+        self.check_experimental_checkpoint("chaos-core-017", "chaos-core-017-instruction")
+
+    def check_experimental_checkpoint(self, model, schema):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             net = Core(**CONFIGS[model]).eval()
@@ -95,7 +101,7 @@ class StandbyTests(unittest.TestCase):
             (root / "report.json").write_text(json.dumps(report))
             with self.assertRaisesRegex(ValueError, "architecture"):
                 load_engine(root, model, pins["weights.pt"], pins["tokenizer.json"])
-            report["schema"] = "chaos-core-016-reference"
+            report["schema"] = schema
             (root / "report.json").write_text(json.dumps(report))
 
             # Bind an OS-assigned loopback port and run the very same engine used by the CLI.

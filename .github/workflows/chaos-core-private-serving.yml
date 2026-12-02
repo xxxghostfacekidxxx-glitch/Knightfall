@@ -8,6 +8,7 @@ on:
       - 'training/chaos-core-009/local_service.py'
       - 'training/chaos-core-009/test_standby.py'
       - 'training/chaos-core-010/**'
+      - 'training/chaos-core-017/**'
       - '.github/workflows/chaos-core-private-serving.yml'
 permissions:
   contents: read
@@ -28,3 +29,7 @@ jobs:
         run: python training/chaos-core-010/test_checkpoint_vault.py
       - name: Test candidate depth expansion and corpus separation
         run: python training/chaos-core-010/test_architecture.py
+      - name: Test instruction split, objective and runtime decoding parity
+        env:
+          PYTHONPATH: training/chaos-core-009:training/chaos-core-008
+        run: python training/chaos-core-017/test_instruction.py

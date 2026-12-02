@@ -1,0 +1,485 @@
+{
+  "schema": "chaos-core-017-instruction",
+  "config": {
+    "vocab": 1024,
+    "width": 128,
+    "heads": 4,
+    "layers": 12,
+    "context": 1024
+  },
+  "weights_sha256": "bd41234435d92b083936158f8ccb5a22d121a90a321fee6a4059c7b733e9fafe",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "parent": {
+    "weights.pt": "b9ae72afb5d0c4f718dfaac5d10090bfb2246c2f229f2d18cf5e047adb9e1105",
+    "tokenizer.json": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+    "reading.json": "21a56654d773c8d080a0034e9da095d39041b42affa0b591b909990fd12fd3c1",
+    "report.json": "d302c056c4d7f6f2100fa29089a32582cbecc79b3bad67a855639046b08aea5a"
+  },
+  "curriculum_sha256": "b80edf2406e28af74e282403bc3427fd2d39dea917c928e440f1a8fc3624d202",
+  "seed": 17017,
+  "steps": 480,
+  "selected_step": 320,
+  "threads": 3,
+  "split_sizes": {
+    "train": {
+      "add": 1357,
+      "subtract": 696,
+      "larger": 1322,
+      "smaller": 1322,
+      "first": 3087,
+      "last": 3087,
+      "count": 1895
+    },
+    "validation": {
+      "add": 78,
+      "subtract": 39,
+      "larger": 78,
+      "smaller": 78,
+      "first": 165,
+      "last": 165,
+      "count": 117
+    },
+    "test": {
+      "add": 165,
+      "subtract": 85,
+      "larger": 160,
+      "smaller": 160,
+      "first": 346,
+      "last": 346,
+      "count": 237
+    }
+  },
+  "history": [
+    {
+      "step": 80,
+      "training_objective": 3.3410836279392244,
+      "validation": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 6
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 6
+          },
+          "larger": {
+            "correct": 0,
+            "total": 6
+          },
+          "smaller": {
+            "correct": 0,
+            "total": 6
+          },
+          "first": {
+            "correct": 0,
+            "total": 6
+          },
+          "last": {
+            "correct": 0,
+            "total": 6
+          },
+          "count": {
+            "correct": 1,
+            "total": 6
+          }
+        },
+        "total": 42,
+        "correct": 1
+      }
+    },
+    {
+      "step": 160,
+      "training_objective": 2.710756313800812,
+      "validation": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 6
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 6
+          },
+          "larger": {
+            "correct": 0,
+            "total": 6
+          },
+          "smaller": {
+            "correct": 0,
+            "total": 6
+          },
+          "first": {
+            "correct": 0,
+            "total": 6
+          },
+          "last": {
+            "correct": 0,
+            "total": 6
+          },
+          "count": {
+            "correct": 2,
+            "total": 6
+          }
+        },
+        "total": 42,
+        "correct": 2
+      }
+    },
+    {
+      "step": 240,
+      "training_objective": 2.3973213493824006,
+      "validation": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 6
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 6
+          },
+          "larger": {
+            "correct": 0,
+            "total": 6
+          },
+          "smaller": {
+            "correct": 1,
+            "total": 6
+          },
+          "first": {
+            "correct": 0,
+            "total": 6
+          },
+          "last": {
+            "correct": 0,
+            "total": 6
+          },
+          "count": {
+            "correct": 2,
+            "total": 6
+          }
+        },
+        "total": 42,
+        "correct": 3
+      }
+    },
+    {
+      "step": 320,
+      "training_objective": 2.1339610770344732,
+      "validation": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 6
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 6
+          },
+          "larger": {
+            "correct": 1,
+            "total": 6
+          },
+          "smaller": {
+            "correct": 2,
+            "total": 6
+          },
+          "first": {
+            "correct": 0,
+            "total": 6
+          },
+          "last": {
+            "correct": 0,
+            "total": 6
+          },
+          "count": {
+            "correct": 2,
+            "total": 6
+          }
+        },
+        "total": 42,
+        "correct": 5
+      }
+    },
+    {
+      "step": 400,
+      "training_objective": 1.9723684519529343,
+      "validation": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 6
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 6
+          },
+          "larger": {
+            "correct": 1,
+            "total": 6
+          },
+          "smaller": {
+            "correct": 0,
+            "total": 6
+          },
+          "first": {
+            "correct": 0,
+            "total": 6
+          },
+          "last": {
+            "correct": 0,
+            "total": 6
+          },
+          "count": {
+            "correct": 2,
+            "total": 6
+          }
+        },
+        "total": 42,
+        "correct": 3
+      }
+    },
+    {
+      "step": 480,
+      "training_objective": 1.825240534543991,
+      "validation": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 6
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 6
+          },
+          "larger": {
+            "correct": 1,
+            "total": 6
+          },
+          "smaller": {
+            "correct": 0,
+            "total": 6
+          },
+          "first": {
+            "correct": 0,
+            "total": 6
+          },
+          "last": {
+            "correct": 0,
+            "total": 6
+          },
+          "count": {
+            "correct": 2,
+            "total": 6
+          }
+        },
+        "total": 42,
+        "correct": 3
+      }
+    }
+  ],
+  "comparisons": {
+    "unseen_wording_and_inputs": {
+      "parent": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 12
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 12
+          },
+          "larger": {
+            "correct": 0,
+            "total": 12
+          },
+          "smaller": {
+            "correct": 0,
+            "total": 12
+          },
+          "first": {
+            "correct": 0,
+            "total": 12
+          },
+          "last": {
+            "correct": 0,
+            "total": 12
+          },
+          "count": {
+            "correct": 0,
+            "total": 12
+          }
+        },
+        "total": 84,
+        "correct": 0
+      },
+      "candidate": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 12
+          },
+          "subtract": {
+            "correct": 0,
+            "total": 12
+          },
+          "larger": {
+            "correct": 2,
+            "total": 12
+          },
+          "smaller": {
+            "correct": 1,
+            "total": 12
+          },
+          "first": {
+            "correct": 2,
+            "total": 12
+          },
+          "last": {
+            "correct": 0,
+            "total": 12
+          },
+          "count": {
+            "correct": 2,
+            "total": 12
+          }
+        },
+        "total": 84,
+        "correct": 7
+      }
+    },
+    "familiar_wording_unseen_inputs": {
+      "parent": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 12
+          },
+          "subtract": {
+            "correct": 1,
+            "total": 12
+          },
+          "larger": {
+            "correct": 0,
+            "total": 12
+          },
+          "smaller": {
+            "correct": 0,
+            "total": 12
+          },
+          "first": {
+            "correct": 0,
+            "total": 12
+          },
+          "last": {
+            "correct": 1,
+            "total": 12
+          },
+          "count": {
+            "correct": 0,
+            "total": 12
+          }
+        },
+        "total": 84,
+        "correct": 2
+      },
+      "candidate": {
+        "families": {
+          "add": {
+            "correct": 0,
+            "total": 12
+          },
+          "subtract": {
+            "correct": 1,
+            "total": 12
+          },
+          "larger": {
+            "correct": 1,
+            "total": 12
+          },
+          "smaller": {
+            "correct": 3,
+            "total": 12
+          },
+          "first": {
+            "correct": 2,
+            "total": 12
+          },
+          "last": {
+            "correct": 0,
+            "total": 12
+          },
+          "count": {
+            "correct": 10,
+            "total": 12
+          }
+        },
+        "total": 84,
+        "correct": 17
+      }
+    }
+  },
+  "reference_test_bits_per_byte": {
+    "parent": 3.269939383782965,
+    "candidate": 2.742279289782667
+  },
+  "production_ready": false,
+  "external_inference": false,
+  "limitations": "Synthetic tasks only; holdouts use unseen groups and one held-out template per family. No general chat or release claim.",
+  "loopback": {
+    "model": "chaos-core-017",
+    "checkpoint": "bd41234435d92b083936158f8ccb5a22d121a90a321fee6a4059c7b733e9fafe",
+    "externalInference": false,
+    "pin_mismatch_rejected": true,
+    "families": {
+      "add": {
+        "correct": 0,
+        "total": 4,
+        "empty_or_failed": 0
+      },
+      "subtract": {
+        "correct": 0,
+        "total": 4,
+        "empty_or_failed": 0
+      },
+      "larger": {
+        "correct": 0,
+        "total": 4,
+        "empty_or_failed": 0
+      },
+      "smaller": {
+        "correct": 0,
+        "total": 4,
+        "empty_or_failed": 0
+      },
+      "first": {
+        "correct": 1,
+        "total": 4,
+        "empty_or_failed": 0
+      },
+      "last": {
+        "correct": 0,
+        "total": 4,
+        "empty_or_failed": 0
+      },
+      "count": {
+        "correct": 0,
+        "total": 4,
+        "empty_or_failed": 0
+      }
+    },
+    "correct": 1,
+    "total": 28,
+    "production_ready": false
+  },
+  "prior_general_diagnostic": {
+    "total": 20,
+    "raw_choice": 6,
+    "token_choice": 4,
+    "byte_choice": 4,
+    "free_exact": 0
+  },
+  "local_tests_passed": 22
+}
