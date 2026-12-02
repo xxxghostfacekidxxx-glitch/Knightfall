@@ -1,0 +1,12 @@
+# Miss Chaos Core 014 — language education and character development
+
+## Implemented
+- Five complete book texts with verified source/local Git blob identities and whole-title splits (406,595 words: 275,616 train, 26,460 validation, 104,519 test). Rights statements: U.S. public domain, jurisdiction check for redistribution; source/trademark wrappers stripped. See reading/manifest.json and reading/audit.json. Reading material is linguistic pretraining, not personality instruction.
+- Offline deterministic reading compiler and causal reading continuation trainer with replay and validation-only checkpoint selection. Reading source chunk audit on actual repository data passed. Python reading compiler tests are committed but not executed against the repository checkout in this session.
+- 140 original character dialogue and prose examples, 110 train / 15 validation / 15 test, 2,613 training answer words; 100 local CPU steps on actual original Core 013 weights. Training checkpoint passed loss gate; 15 held-out generations remain incoherent and exact structured generation is 0/12. Do not promote.
+- Shared conversation voice now emphasizes playful vanity, gothic wit, natural cadence, confidence without false claims, no unsolicited AI identity labels, genuine seriousness in difficult conversations, and direct correction without servility.
+
+## Recovery and next steps
+Private Library archive `Knightfall/Chaos Core Backups/Chaos-Core-014-dialogue.zip` includes actual trained weights, tokenizer, source code, original dialogue TSV, split/provenance files, full generation samples and test logs. Verify SHA-256 in evaluation.json. The staged books are versioned in this directory, not included in the archive or trained in the 100-step run. Use the original checkpoint and verified legacy corpus from prior archives. To prepare the reading data: `python build_reading.py reading/manifest.json prepared-reading`. To run continued causal reading training: `python pretrain_reading.py PARENT WEIGHTS_SHA TOKENIZER_SHA reading/manifest.json LEGACY_CORPUS LEGACY_SHA OUTPUT --steps 300`. Model selection is validation-only; the test title is evaluated after selection.
+
+Realistic engineering direction: much larger diverse rights-reviewed prose and conversations, sustained reading pretraining followed by character instruction tuning, independently scored fluency and instruction following, then stable private inference. The present 2.69M-parameter model is a tiny research prototype. No paid resource or production promotion approved or performed.
