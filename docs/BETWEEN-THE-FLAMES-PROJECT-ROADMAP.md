@@ -28,6 +28,8 @@ Tasks #93–96, #99–101, #168–169, #171, #229; collaboration #147–151, #20
 
 - December 2, 2026: independent inference resilience source now includes separately pinned first-party primary/standby routing, deterministic recovery and explicit bundled Core 005 reserve, plus a shared CPU serving implementation for Core 008/009. Track under existing Miss Chaos independent-model workstream; no duplicate task. JavaScript regression job for both commits succeeded; targeted Python serving CI and private service provisioning remain pending. General-purpose model quality gate remains open. See [independent core](MISS-CHAOS-INDEPENDENT-CORE.md).
 
+- December 2 continuation: prior private serving and Miss Chaos CI passed; API deploy workflow succeeded. Added content-addressed checkpoint backup/restore and Core 010 candidate trainer (12 blocks, 1,024 context); new tests pending, no checkpoint recovery or training claim. Existing independent-model workstream remains open.
+
 ### 4. Celestial Sanctum
 Tasks #216–220. Source: [Realm hubs and six expansion batches](KNIGHTFALL-REALM-HUBS.md).
 - I: Observatory, date numerology, Major Arcana, study archive and existing Moonology/journal/shadow work destinations.
