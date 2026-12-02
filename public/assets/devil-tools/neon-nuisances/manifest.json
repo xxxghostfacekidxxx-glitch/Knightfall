@@ -1,6 +1,6 @@
 {
   "pack": "Devil Tools: Neon Nuisances · Gravewave",
-  "version": 27,
+  "version": 28,
   "license": "Original artwork for Ash-Fall / Knightfall",
   "characters": [
     {
@@ -30,7 +30,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-moxie-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "bloop",
@@ -60,7 +74,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-bloop-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "pippa",
@@ -973,7 +1001,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-butters-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "trouble",
@@ -1059,7 +1101,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-crush-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "havoc",

@@ -77,3 +77,7 @@ Six previously static art-preview identities (Havoc, Rascal, Foxfire, Rosie Gill
 
 ## December 2 — QT2D five Starborn lineages' intermediate growth art
 #159/#85/#210/#211: Tinker Mouse, Cape Cadet, Night Guard, Moonheart and Lanternbug receive distinct signature outfits, 20 transparent pose SVGs and five actual atlas sheets with metadata. Existing base silhouettes and final earned Starborn artwork retained. Server-owned intermediate selection, Character Lab and game actor synchronized. No ownership or unlock changes. Interim layered art, device sign-off and remaining growth forms still open.
+
+
+## December 2 — QT2D Butters, Crush, Moxie and Bloop earned growth
+#159/#85/#210/#211: Cozy Scout/Hearthkeeper, Reef Rider/Tidebreaker Crush, Moonwing/Astral Vexwing and Miregill/Abyssal Gillrot have distinct authored costume/signature layers, 32 transparent pose files and eight actual atlas sheets plus frame metadata. Server selection, Character Lab and game actors synchronized. Existing silhouettes and ownership retained. Interim layered art; visual/device QA and remaining forms stay open.
