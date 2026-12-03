@@ -59,23 +59,12 @@
 @media(max-width:480px){#miss-chaos-presence{right:10px;bottom:max(10px,env(safe-area-inset-bottom))}#miss-chaos-launcher{padding:.35rem .6rem .35rem .35rem}#miss-chaos-launcher img{width:42px;height:42px}#miss-chaos-window{right:-2px;width:calc(100vw - 20px);height:min(68dvh,590px)}}
 @media(prefers-reduced-motion:reduce){#miss-chaos-launcher{transition:none}}
 
-/* Mood-aware presence cues and optional spoken-reply state. */
-.mc-head img{transition:transform .22s,filter .22s,box-shadow .22s}
-#miss-chaos-presence[data-expression="playful"] .mc-head img{filter:saturate(1.35);box-shadow:0 0 18px #ff2f9266;transform:rotate(-3deg)}
-#miss-chaos-presence[data-expression="dark"] .mc-head img{filter:contrast(1.12) saturate(.9);box-shadow:0 0 14px #39ff8844}
-#miss-chaos-presence[data-expression="supportive"] .mc-head img{box-shadow:0 0 18px #39ff8866}
-#miss-chaos-presence[data-expression="philosophical"] .mc-head img{filter:hue-rotate(12deg);box-shadow:0 0 18px #b58cff55}
-#miss-chaos-presence[data-expression="thinking"] .mc-head img{animation:mc-thinking 1.4s ease-in-out infinite}
-#miss-chaos-presence[data-expression="speaking"] .mc-head img{box-shadow:0 0 0 3px #39ff8866,0 0 24px #39ff8888}
-#mc-voice[aria-pressed="true"]{border-color:#39ff88;color:#39ff88;box-shadow:0 0 12px #39ff8833}
-@keyframes mc-thinking{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){.mc-head img{transition:none;animation:none!important}}
+/* Status changes use text and frame color, never alter the portrait pixels. */
+#mc-voice[aria-pressed="true"]{border-color:var(--mc-ex-accent);color:var(--mc-ex-accent)}
+#miss-chaos-presence[data-expression="thinking"] .mc-head-copy small,
+#miss-chaos-presence[data-expression="speaking"] .mc-head-copy small{color:var(--mc-ex-accent)}
 
 #mc-game-tips{margin:.45rem .75rem 0;align-self:flex-start;border:1px solid #56306b;border-radius:8px;background:#17130f;color:#c7ff8a;padding:.45rem .65rem;font:inherit;font-size:.72rem;font-weight:750;cursor:pointer}#mc-game-tips[hidden]{display:none}
-
-/* Keep portrait glitch treatment consistent with the Chaos Cartridge signal effect. */
-#miss-chaos-presence .mc-head img{image-rendering:auto;filter:drop-shadow(1px 0 #ff2f9255) drop-shadow(-1px 0 #54f5df44)}
-#miss-chaos-presence[data-expression="speaking"] .mc-head img{outline:1px solid #39ff8866}
 
 /* Footer-aware positioning: support and shop links must remain tappable. */
 #miss-chaos-presence{bottom:calc(max(16px,env(safe-area-inset-bottom)) + var(--mc-footer-clearance,0px))}
@@ -143,3 +132,29 @@
 #miss-chaos-presence[data-dock] :is(#miss-chaos-window,#mc-memo-panel){box-sizing:border-box;width:min(404px,var(--mc-panel-width,calc(100vw - 24px)));max-width:var(--mc-panel-width,calc(100vw - 24px));max-height:min(74dvh,650px,var(--mc-panel-room,calc(100dvh - 115px)))}
 #miss-chaos-presence[data-dock] #miss-chaos-window{height:min(550px,var(--mc-panel-room,calc(100dvh - 115px)));min-height:0}
 #miss-chaos-presence[data-dock] #mc-memo-panel{max-height:min(80dvh,710px,var(--mc-panel-room,calc(100dvh - 115px)))}
+
+/* Shared conversation styling, owned by the floating companion. */
+#miss-chaos-presence{--mc-ex-accent:var(--mc-realm-accent,#ff85c5);--mc-ex-edge:color-mix(in srgb,var(--mc-ex-accent),transparent 64%);--mc-ex-panel:#1c1527}
+#miss-chaos-presence #miss-chaos-window{border-radius:25px;border-color:var(--mc-ex-edge);background:linear-gradient(165deg,color-mix(in srgb,var(--mc-ex-accent) 8%,#161222),#0d0b14 55%)}
+#miss-chaos-presence .mc-head{padding:.75rem;gap:.55rem;flex:0 0 auto;border-color:var(--mc-ex-edge)}
+#miss-chaos-presence .mc-head-copy strong{font-size:1.03rem;letter-spacing:0}#miss-chaos-presence .mc-head-copy small{font-size:.74rem;color:#c8bbd4}
+#miss-chaos-presence .mc-head-actions{gap:.2rem}#miss-chaos-presence .mc-head-actions button{width:40px;height:40px;border-color:var(--mc-ex-edge);border-radius:11px}
+#miss-chaos-presence #mc-messages{min-height:0;gap:.65rem;padding:.75rem;scrollbar-width:thin}#miss-chaos-presence .mc-bubble{font-size:.94rem;line-height:1.55;border:1px solid var(--mc-ex-edge);border-radius:17px;background:var(--mc-ex-panel);padding:.7rem .85rem;flex-shrink:0}
+#miss-chaos-presence .mc-bubble.user{border-bottom-right-radius:5px;background:color-mix(in srgb,var(--mc-ex-accent) 19%,#100d18)}#miss-chaos-presence .mc-bubble.assistant{border-bottom-left-radius:5px}#miss-chaos-presence .mc-bubble.system{font-size:.86rem;color:#d9cee5}
+#miss-chaos-presence #mc-form{padding:.5rem;gap:.35rem;flex:0 0 auto;align-items:flex-end;background:#100d18;border-color:var(--mc-ex-edge);flex-wrap:wrap}
+#miss-chaos-presence #mc-input{font-size:16px;min-height:44px;min-width:105px;border-color:var(--mc-ex-edge);border-radius:15px;background:var(--mc-ex-panel)}
+#miss-chaos-presence #mc-send{background:var(--mc-ex-accent);color:#17101c;min-height:44px;border-radius:14px;font-size:.85rem}
+#miss-chaos-presence #mc-settings{flex:0 0 auto;max-height:32dvh;overflow:auto;border-color:var(--mc-ex-edge)}#miss-chaos-presence #mc-settings summary{padding:.5rem .75rem;cursor:pointer;color:#d9cee5;font-size:.78rem}
+#miss-chaos-presence .mc-footer{font-size:.7rem;color:#c4b7d0;flex:0 0 auto}#miss-chaos-presence #mc-dock{border-color:var(--mc-ex-edge)}
+@media(max-width:480px){#miss-chaos-presence .mc-head{padding:.5rem;gap:.4rem}#miss-chaos-presence .mc-head-actions button{width:36px;height:44px}#miss-chaos-presence .mc-head-copy small{font-size:.65rem}#miss-chaos-presence #mc-messages{padding:.55rem}#miss-chaos-presence .mc-bubble{max-width:94%}}
+
+#miss-chaos-presence #mc-dock{backdrop-filter:none;background:#15111f}
+#miss-chaos-presence .mc-head{background:linear-gradient(120deg,color-mix(in srgb,var(--mc-ex-accent) 16%,#1a1427),#10101b 78%)}
+#miss-chaos-presence .mc-portrait-frame::after{filter:none}
+#miss-chaos-presence .mc-head .mc-portrait-frame>img{filter:none;animation:none;transform:none;transition:none}
+#miss-chaos-presence .mc-minimized-sigil{filter:none}
+#miss-chaos-presence #mc-restore{width:44px;height:44px;padding:4px}
+#miss-chaos-presence #mc-restore img{display:block;width:34px;height:34px}
+#miss-chaos-presence #mc-jump-latest{flex:none;align-self:center;min-height:36px;margin:0 0 .35rem;padding:.3rem .75rem;border-radius:999px;border:1px solid var(--mc-ex-edge);background:#21182e;color:#f5edf8;font-size:.78rem;cursor:pointer}
+#miss-chaos-presence .mc-bubble.assistant{background:#1b1528}
+#miss-chaos-presence .mc-bubble.system{background:transparent;color:#cbc1d8;border-style:dashed}

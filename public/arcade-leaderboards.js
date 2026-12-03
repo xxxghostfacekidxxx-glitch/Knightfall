@@ -34,6 +34,10 @@
   let signedIn = false;
   let lastLoaded = 0;
   let loading = false;
+  let started = false;
+  let visible = false;
+  const deepLinked = () => validKey(new URLSearchParams(location.search).get("board")) ||
+    location.hash === "#arcade-leaderboards";
 
   function info(key) {
     return catalog.get(key) ||
@@ -172,6 +176,7 @@
   }
   async function load() {
     if (loading) return;
+    started = true;
     loading = true;
     refresh.disabled = true;
     status.textContent = "Refreshing community records…";
@@ -211,8 +216,24 @@
     history.replaceState(null, "", url.pathname + url.search + url.hash);
   });
   refresh.addEventListener("click", load);
+  const loadIfDue = () => {
+    if (document.hidden) return;
+    if (!started || (lastLoaded && Date.now() - lastLoaded > 120000)) void load();
+  };
+  root.addEventListener("focusin", loadIfDue);
+  window.addEventListener("hashchange", () => { if (deepLinked()) loadIfDue(); });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) loadIfDue();
+    });
+    observer.observe(root);
+  } else {
+    // Older engines must still get standings without requiring a UI action.
+    visible = true;
+  }
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && lastLoaded && Date.now() - lastLoaded > 120000) load();
+    if (visible || deepLinked()) loadIfDue();
   });
-  load();
+  if (visible || deepLinked()) loadIfDue();
 })();

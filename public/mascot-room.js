@@ -7,6 +7,7 @@ const stage=q('room-stage'),avatar=q('room-avatar'),background=q('room-backgroun
  theme=q('room-theme'),decor=q('room-decor'),pose=q('room-pose'),save=q('room-save'),status=q('room-message'),sparks=q('room-particles');
 if(!stage||!avatar||!picker||!theme||!decor||!pose||!save)return;
 let pets=[],themes=[],decorations=[],selected=null,point={x:50,y:65},dirty=false,busy=false,drag=null,visitor=false,currentReaction=null,reactionTimer=0;
+let outfitSignature;
 const say=text=>{status.textContent=String(text)};
 const safeAsset=url=>window.KnightfallSpriteRenderer?.assetPath(url)||'';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -42,15 +43,18 @@ function renderVisitorFurniture(){
  }
 }
 function renderOutfit(){
+ const assets=(selected?.equipment||[]).map(item=>safeAsset(item.asset)).filter(Boolean);
+ const signature=JSON.stringify([selected?.species,selected?.growth?.stage||1,assets]);
+ if(signature===outfitSignature)return;
+ outfitSignature=signature;
  outfit.replaceChildren();
- for(const item of selected?.equipment||[]){
-  const source=safeAsset(item.asset);
-  if(!source)continue;
+ for(const source of assets){
   const layer=document.createElement('img');if(!window.KnightfallQT2D?.setGearImage?.(layer,selected,source,'20261102-room2')){layer.src=source+'?v=20261102-room2';window.KnightfallQT2D?.applyGear(layer,selected,source)}layer.alt='';
   layer.setAttribute('aria-hidden','true');layer.draggable=false;outfit.append(layer);
  }
 }
 function draw(){
+ renderOutfit();
  avatar.style.left=point.x+'%';avatar.style.top=point.y+'%';
  const visiblePose=currentReaction?.pose||pose.value;
  avatar.dataset.pose=visiblePose;avatar.dataset.bondStage=currentReaction?.bond_stage||selected?.relationship?.id||'new';
@@ -129,7 +133,7 @@ function activate(id){
  choices(decor,decorations,selected.habitat?.decoration||'none',rank);
  pose.value=['idle','bounce','mischief'].includes(selected.room?.pose)?selected.room.pose:'idle';
  picker.value=String(selected.id);
- dirty=false;renderOutfit();renderVisitorFurniture();draw();roomSummary();syncCareButtons();
+ dirty=false;renderVisitorFurniture();draw();roomSummary();syncCareButtons();
  say(visitor?('Visiting '+selected.nickname+'’s public room. Room changes are only available to its owner.'):
   ('Visiting '+selected.nickname+'. Tap the floor or drag your companion to explore the room.'));
  document.dispatchEvent(new CustomEvent('sanctuary-room-selected',{detail:{petId:selected.id,visitor,pet:selected}}));

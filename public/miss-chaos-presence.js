@@ -4,14 +4,13 @@
   if (document.getElementById("miss-chaos-presence")) return;
   const API = "https://api.ash-fall.com";
   const AVATAR = "/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c";
-  const css = document.createElement("link"); css.rel="stylesheet"; css.href="/miss-chaos-presence.css?v=20261129-viewport1";
-  const experience=document.createElement("link");experience.rel="stylesheet";experience.href="/miss-chaos-experience.css?v=20261127-core1";
-  const glitchCss = document.createElement("link"); glitchCss.rel="stylesheet"; glitchCss.href="/chaos-glitch.css?v=20261119-popup2";
-  const stylesReady=Promise.all([css,experience,glitchCss].map(link=>new Promise(resolve=>{let timeout;const settle=()=>{clearTimeout(timeout);resolve();};link.addEventListener("load",settle,{once:true});link.addEventListener("error",settle,{once:true});timeout=setTimeout(settle,5000);document.head.append(link);})));
+  const SIGIL = "/assets/knightfall/miss-chaos/hex-sigil.svg?v=20261203-unicursal1";
+  const css = document.createElement("link"); css.rel="stylesheet"; css.href="/miss-chaos-presence.css?v=20261203-stable-ui1";
+  const stylesReady=new Promise(resolve=>{const settle=()=>{clearTimeout(timeout);resolve();};const timeout=setTimeout(settle,5000);css.addEventListener("load",settle,{once:true});css.addEventListener("error",settle,{once:true});document.head.append(css);});
   const root=document.createElement("div"); root.id="miss-chaos-presence";
   root.innerHTML=`
     <section id="miss-chaos-window" aria-label="Chat with Miss Chaos" aria-hidden="true" hidden>
-      <header class="mc-head"><span class="mc-portrait-frame"><img src="${AVATAR}" alt="Miss Chaos portrait"></span><div class="mc-head-copy"><strong>Miss Chaos</strong><small id="mc-presence-status"><span aria-hidden="true">● </span>Your chaos, one tap away</small></div><div class="mc-head-actions"><button type="button" id="mc-quick-memo" aria-label="Open Memo Pad" title="Memo Pad">📝</button><button type="button" id="mc-voice" aria-label="Enable spoken replies" aria-pressed="false" title="Spoken replies">♫</button><button type="button" id="mc-full-chat" aria-label="Open full Miss Chaos chat" title="Full chat">↗</button><button type="button" id="mc-close" aria-label="Close Miss Chaos" title="Close">×</button></div></header>
+      <header class="mc-head"><span class="mc-portrait-frame"><img src="${AVATAR}" alt="Miss Chaos portrait" width="128" height="128" loading="lazy" decoding="async"></span><div class="mc-head-copy"><strong>Miss Chaos</strong><small id="mc-presence-status"><span aria-hidden="true">● </span>Your chaos, one tap away</small></div><div class="mc-head-actions"><button type="button" id="mc-quick-memo" aria-label="Open Memo Pad" title="Memo Pad">📝</button><button type="button" id="mc-voice" aria-label="Enable spoken replies" aria-pressed="false" title="Spoken replies">♫</button><button type="button" id="mc-full-chat" aria-label="Open full Miss Chaos chat" title="Full chat">↗</button><button type="button" id="mc-close" aria-label="Close Miss Chaos" title="Close">×</button></div></header>
       <details id="mc-settings"><summary>Chat settings</summary><div class="mc-settings-body">
       <label id="mc-companion-label" class="mc-companion-control" for="mc-companion-mode" hidden>PRIVATE WORKSPACE
         <select id="mc-companion-mode" aria-label="Miss Chaos assistant workspace" disabled><option value="standard">Miss Chaos</option></select>
@@ -28,7 +27,7 @@
       <label class="sr-only" for="mc-mood">Miss Chaos mood</label><select id="mc-mood"><option value="default">Mood: Default</option><option value="playful">Playful</option><option value="dark">Dark humor</option><option value="supportive">Supportive</option><option value="philosophical">Philosophical</option></select>
       <button type="button" id="mc-game-tips" hidden>🎮 Ask for game tips</button>
       </div></details>
-      <div id="mc-messages" aria-live="polite"><div class="mc-bubble system">Hey, trouble. 🖤 Want to talk, make something, or untangle a thought?</div></div><div id="mc-error" role="status" aria-live="polite"></div>
+      <div id="mc-messages" role="log" aria-live="polite" aria-label="Miss Chaos conversation"><div class="mc-bubble system">Hey, trouble. 🖤 Want to talk, make something, or untangle a thought?</div></div><button id="mc-jump-latest" type="button" hidden>↓ Latest message</button><div id="mc-error" role="status" aria-live="polite"></div>
       <p id="mc-attachment-status" class="mc-attachment-status" aria-live="polite" role="status" hidden></p>
       <form id="mc-form"><label class="sr-only" for="mc-input">Message Miss Chaos</label><textarea id="mc-input" rows="1" maxlength="4000" placeholder="Talk to me…" ></textarea><button id="mc-send" type="submit">Send ↗</button></form>
       <div class="mc-footer">Account chat · Saved to your Miss Chaos conversations. AI can make mistakes.</div>
@@ -38,13 +37,13 @@
       <div id="mc-memo-host" aria-live="off"></div>
     </section>
     <div id="mc-dock" role="group" aria-label="Miss Chaos floating tools">
-      <button id="miss-chaos-launcher" type="button" aria-label="Chat with Miss Chaos" title="Chat with Miss Chaos" aria-expanded="false" aria-controls="miss-chaos-window"><span style="position:relative"><img src="/assets/knightfall/miss-chaos/hex-sigil.svg" class="mc-minimized-sigil" alt=""><i class="mc-status-dot" aria-hidden="true"></i></span><span class="mc-launch-copy"><strong>Miss Chaos</strong><small>Need me? I'm right here.</small></span></button>
+      <button id="miss-chaos-launcher" type="button" aria-label="Chat with Miss Chaos" title="Chat with Miss Chaos" aria-expanded="false" aria-controls="miss-chaos-window"><span style="position:relative"><img src="${SIGIL}" class="mc-minimized-sigil" width="44" height="44" alt=""><i class="mc-status-dot" aria-hidden="true"></i></span><span class="mc-launch-copy"><strong>Miss Chaos</strong><small>Need me? I'm right here.</small></span></button>
       <a class="mc-realm-entry mc-realm-dock" href="/miss-chaos-realm.html" title="Visit Miss Chaos realm">✦ Her Realm</a>
       <button id="mc-private-switch" type="button" aria-label="Switch Miss Chaos between standard and private workspace" title="Switch private assistant" hidden>𓂀 Private</button>
       <button id="mc-memo-toggle" type="button" aria-label="Open Memo Pad" aria-expanded="false" aria-controls="mc-memo-panel" title="Open Memo Pad">📝</button>
       <button id="mc-move" type="button" aria-label="Move floating tools to another corner" title="Move floating tools">⠿</button>
       <button id="mc-minimize" type="button" aria-label="Minimize floating tools" title="Minimize floating tools">−</button>
-      <button id="mc-restore" type="button" aria-label="Restore Miss Chaos tools" title="Restore Miss Chaos tools" hidden>✦</button>
+      <button id="mc-restore" type="button" aria-label="Restore Miss Chaos tools" title="Restore Miss Chaos tools" hidden><img src="${SIGIL}" width="32" height="32" alt=""></button>
     </div>`;
   document.body.append(root);
   // Dock placement evaluates visible controls and footers; no bottom offset that pushes a bubble over content.
@@ -100,21 +99,16 @@
   const visualThemes=new Set(["obsidian","bubblegum-havoc","hellfire","egypt","mustafar","korriban","vader","hex","anarchy","chaos","blood","astral","inferno"]);
   const themeKey="kf:miss-chaos-theme";
   const themeControl=root.querySelector("#mc-visual-theme");
-  const themeArt={
-    hex:"hex",anarchy:"anarchy",chaos:"chaos",blood:"blood",astral:"hex",inferno:"anarchy",
-    obsidian:"hex","bubblegum-havoc":"hex",hellfire:"anarchy",egypt:"hex",mustafar:"anarchy",korriban:"chaos",vader:"blood"
-  };
-  const setVisualTheme=value=>{
+  const setVisualTheme=(value,{persist=false}={})=>{
     const theme=visualThemes.has(value)?value:"obsidian";
     root.dataset.mcTheme=theme;
-    const sigil=root.querySelector(".mc-minimized-sigil");if(sigil)sigil.src="/assets/knightfall/miss-chaos/"+themeArt[theme]+"-sigil.svg?v=20261121-art2";
     if(themeControl)themeControl.value=theme;
-    try{localStorage.setItem(themeKey,theme)}catch{}
+    if(persist)try{localStorage.setItem(themeKey,theme)}catch{}
   };
   let savedVisualTheme="obsidian";
   try{savedVisualTheme=localStorage.getItem(themeKey)||savedVisualTheme}catch{}
   setVisualTheme(savedVisualTheme);
-  themeControl?.addEventListener("change",()=>setVisualTheme(themeControl.value));
+  themeControl?.addEventListener("change",()=>setVisualTheme(themeControl.value,{persist:true}));
   window.addEventListener("storage",event=>{if(event.key===themeKey)setVisualTheme(event.newValue)});
   let userId=null, conversationId=null, busy=false, voiceEnabled=false;
   let assistantMode="standard",verifiedPermissions=null,availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"}];
@@ -219,7 +213,7 @@
   try{input.value=sessionStorage.getItem(draftKey())||"";}catch(_){}
   function open(){closeMemo();loadChatTools();panel.hidden=false;panel.setAttribute("aria-hidden","false");launcher.setAttribute("aria-expanded","true");window.dispatchEvent(new CustomEvent("kf:floating-panel-open",{detail:{panel:"miss-chaos"}}));
     if(matchMedia("(pointer: fine)").matches)input.focus({preventScroll:true});
-    else $("#mc-close").focus({preventScroll:true});}
+    else $("#mc-close").focus({preventScroll:true});syncJump();}
   function close({restoreFocus=true}={}){saveModeDraft(); panel.hidden=true;panel.setAttribute("aria-hidden","true");launcher.setAttribute("aria-expanded","false");if(restoreFocus)launcher.focus({preventScroll:true});}
   window.addEventListener("kf:floating-panel-open",event=>{
     if(event.detail?.panel==="member-chat"){
@@ -227,7 +221,12 @@
       if(!memoPanel.hidden)closeMemo();
     }
   });
-  function add(role,text){const follow=messages.scrollHeight-messages.scrollTop-messages.clientHeight<120;const el=document.createElement("div");el.className="mc-bubble "+role;el.textContent=text;messages.append(el);if(role==="assistant")fieldKit?.decorate(el,text);if(follow||role==="user")messages.scrollTop=messages.scrollHeight;return el;}
+  const jump=$("#mc-jump-latest");
+  const nearBottom=()=>messages.scrollHeight-messages.scrollTop-messages.clientHeight<120;
+  const syncJump=()=>{jump.hidden=panel.hidden||nearBottom();};
+  jump.addEventListener("click",()=>{messages.scrollTop=messages.scrollHeight;input.focus({preventScroll:true});syncJump();});
+  messages.addEventListener("scroll",syncJump,{passive:true});
+  function add(role,text){const follow=nearBottom();const el=document.createElement("div");el.className="mc-bubble "+role;el.textContent=text;messages.append(el);if(role==="assistant")fieldKit?.decorate(el,text);if(follow||role==="user")messages.scrollTop=messages.scrollHeight;syncJump();return el;}
   async function request(path,options={}){const r=await fetch(API+path,{credentials:"include",cache:"no-store",...options,headers:{...(options.body==null||options.body instanceof FormData?{}:{"content-type":"application/json"}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok){const err=new Error(d.error||"Request failed ("+r.status+").");err.status=r.status;throw err;}return d;}
   // Consume the same persisted-response event protocol as the full chat.
   async function streamReply(payload,onDelta){
@@ -351,9 +350,9 @@
 
   $("#mc-form").addEventListener("submit",async e=>{e.preventDefault();const sendingPhoto=chatPhoto?.hasImage()===true;const message=input.value.trim()||(sendingPhoto?"Describe this image and explain what you can see.":"");if(!message||busy)return;error.textContent="";busy=true;send.disabled=true;modeSelect.disabled=true;privateToggle.disabled=true;chatPhoto?.setBusy(true);input.value="";try{sessionStorage.removeItem(draftKey());}catch(_){} input.style.height="auto";add("user",message+(sendingPhoto?"\n📷 Image attached (original not stored)":""));const typing=add("mc-typing","Miss Chaos is thinking…");typing.className="mc-typing";setExpression("thinking");
     let replyBubble=null,frame=0,latest="";
-    const paint=()=>{frame=0;const follow=messages.scrollHeight-messages.scrollTop-messages.clientHeight<120;
+    const paint=()=>{frame=0;const follow=nearBottom();
       if(!replyBubble){typing.remove();replyBubble=document.createElement("div");replyBubble.className="mc-bubble assistant";messages.append(replyBubble);}
-      replyBubble.textContent=latest;if(follow)messages.scrollTop=messages.scrollHeight;
+      replyBubble.textContent=latest;if(follow)messages.scrollTop=messages.scrollHeight;syncJump();
     };
     try{
       if(!(await ensureAccount())){typing.remove();input.value=message;try{sessionStorage.setItem(draftKey(),message);}catch(_){}return;}
@@ -371,7 +370,7 @@
       if(frame){cancelAnimationFrame(frame);frame=0;}
       typing.remove();chatPhoto?.clear();
       const reply=result.reply||"The AI returned an empty reply.";
-      if(replyBubble){replyBubble.textContent=reply;fieldKit?.decorate(replyBubble,reply);}else add("assistant",reply);
+      if(replyBubble){const follow=nearBottom();replyBubble.textContent=reply;fieldKit?.decorate(replyBubble,reply);if(follow)messages.scrollTop=messages.scrollHeight;syncJump();}else add("assistant",reply);
       setExpression(mood.value);speak(reply);
     }
     catch(err){if(frame){cancelAnimationFrame(frame);frame=0;}replyBubble?.remove();typing.remove();setExpression(mood.value);error.textContent=err.message||"I couldn't reach the backend. Check the conversation before retrying.";if(!input.value.trim()){input.value=message;try{sessionStorage.setItem(draftKey(),message);}catch(_){}} }

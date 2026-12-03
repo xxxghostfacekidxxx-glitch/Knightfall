@@ -16,7 +16,7 @@ test("live main arcade and regenerated catalog both preserve the hall of fame", 
   assert.equal(html.match(expected)[0], renderPage(false).match(expected)[0]);
   assert.doesNotMatch(renderPage(true), /id="arcade-leaderboards"/);
   assert.match(html, /\/arcade-leaderboards\.css\?v=[a-z0-9-]+/i, "current leaderboard stylesheet must be loaded with a cache key");
-  assert.match(html, /\/arcade-leaderboards\.js\?v=20261103-hall1/);
+  assert.match(html, /\/arcade-leaderboards\.js\?v=20261203-standings1/);
 });
 test("leaderboard API ranks within each game, filters inactive players and respects auth", () => {
   assert.match(server, /\/api\/arcade\/leaderboards/);
@@ -37,5 +37,6 @@ test("frontend compares real scores, handles guests, and never fabricates record
   assert.match(js, /signedIn = payload\.viewer_signed_in === true/);
   assert.match(js, /No community scores yet/);
   assert.match(js, /role="progressbar"/);
+  assert.match(js, /new IntersectionObserver/);
   assert.match(css, /prefers-reduced-motion/);
 });

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const src=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
@@ -46,7 +47,8 @@ test('Owned, adoption and wardrobe filters are usable and remain hidden on mobil
 });
 test('Companion room displays care feedback and never exposes private stats publicly',()=>{
  assert.match(room,/id="room-companion-summary"/);
- assert.match(room,/mascot-room\.js\?v=[a-z0-9-]+-qt6/);
+ const revision=createHash('sha256').update(roomJs).digest('hex').slice(0,16);
+ assert.ok(room.includes('/mascot-room.js?v='+revision));
  assert.match(roomJs,/function syncCareButtons\(\)/);
  assert.match(roomJs,/button\.disabled=visitor\|\|busy\|\|!selected\|\|delay>0/);
  assert.match(roomJs,/if\(!visitor\)\{/);

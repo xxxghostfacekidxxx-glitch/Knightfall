@@ -11,7 +11,7 @@ const deferred=()=>{
 const withTimeout=(promise,label)=>Promise.race([
  promise,new Promise((_,reject)=>setTimeout(()=>reject(Error(label+" timed out")),12000))
 ]);
-const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"],executablePath:process.env.KNIGHTFALL_CHROMIUM_PATH||undefined});
 const failures=[];
 const PUBLIC_DIR=resolve("public");
 async function setKeyboardViewport(page,height,offsetTop=0){
@@ -189,8 +189,18 @@ async function exercise(name,viewport,mode,{pendingSession=false,keyboardHeight=
    if(keyboardHeight){
     await field.fill("Keep the draft while typing");
     await setKeyboardViewport(page,keyboardHeight,24);
-    const controls=["#body","#attach-file","#cs-emoji-toggle","#composer button.primary"];
+    const controls=["#body","#attach-file","#cs-emoji-toggle","#cs-format-toggle","#composer button.primary"];
     await checkInboxTargets(page,controls);
+    const format=page.locator("#cs-format-toggle"),deck=page.locator("#cs-compose-deck");
+    assert.equal(await deck.isHidden(),true);
+    await format.click();
+    await deck.waitFor({state:"visible"});
+    assert.equal(await format.getAttribute("aria-expanded"),"true");
+    await checkInboxTargets(page,[...controls,"[data-cs-format=bold]"]);
+    await format.press("Escape");
+    assert.equal(await deck.isHidden(),true);
+    assert.equal(await format.getAttribute("aria-expanded"),"false");
+    assert.equal(await field.inputValue(),"Keep the draft while typing");
     const chooser=page.waitForEvent("filechooser");
     await page.locator("#attach-file").click();
     await chooser;

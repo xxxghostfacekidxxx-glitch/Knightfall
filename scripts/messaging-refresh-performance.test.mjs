@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {Script} from "node:vm";
+import {Script,runInNewContext} from "node:vm";
 const html=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(source=>source.includes("const conversationDrafts=new Map();")&&source.includes("async function startDirectMessage("));
 test("inbox script remains valid JavaScript",()=>assert.doesNotThrow(()=>new Script(inline)));
@@ -17,13 +17,36 @@ test("message read status can change without rerendering or resetting scroll",()
  assert.match(inline,/other_last_read_at/);
  assert.match(inline,/label\.textContent=seen\?"Seen":"Sent"/);
 });
-test("backgrounded inbox does not make fallback HTTP requests",()=>{
- assert.match(inline,/if\(pollInFlight\|\|document\.hidden\)return/);
- assert.match(inline,/pollHandle=setInterval\(\(\)=>\{liveRefresh\(\)\}/);
+const scheduler=inline.slice(inline.indexOf("const DISCONNECTED_REFRESH_MS"),inline.indexOf("function scheduleLiveInboxUpdate"));
+test("live connections make one heartbeat per minute instead of five, while fallback stays responsive",async()=>{
+ let now=100000,reads=0,history=0;
+ const document={hidden:false},live={connected:true};
+ const gate=runInNewContext(scheduler+"\n({refreshLiveInbox})",{
+  document,window:{KnightfallLive:live},Date:{now:()=>now},currentUser:{id:7},currentId:8,
+  loadConversations:async()=>{reads++},refreshCurrent:async()=>{history++},updatePresenceLabel:()=>{}
+ });
+ await gate.refreshLiveInbox({urgent:true});
+ for(let sec=12;sec<=60;sec+=12){now=100000+sec*1000;await gate.refreshLiveInbox();}
+ assert.deepEqual([reads,history],[2,2],"Only one idle request pair after the starting sync");
+ live.connected=false;now+=12000;await gate.refreshLiveInbox();
+ assert.deepEqual([reads,history],[3,3],"Disconnected clients keep their 12-second catch-up");
+ document.hidden=true;now+=12000;await gate.refreshLiveInbox({urgent:true});
+ assert.deepEqual([reads,history],[3,3],"Hidden pages do not send urgent or periodic refreshes");
+});
+test("events during a refresh get one trailing update and never overlap",async()=>{
+ let release,reads=0,history=0;
+ const gate=runInNewContext(scheduler+"\n({refreshLiveInbox})",{
+  document:{hidden:false},window:{KnightfallLive:{connected:true}},currentUser:{id:1},currentId:8,
+  loadConversations:()=>{reads++;return reads===1?new Promise(done=>{release=done}):Promise.resolve()},
+  refreshCurrent:async()=>{history++},updatePresenceLabel:()=>{}
+ });
+ const first=gate.refreshLiveInbox({urgent:true});
+ gate.refreshLiveInbox({urgent:true});gate.refreshLiveInbox({urgent:true});
+ assert.equal(reads,1);release();await first;await new Promise(done=>setImmediate(done));
+ assert.deepEqual([reads,history],[2,2]);
 });
 test("admin archive only refreshes on demand, not every fallback polling interval",()=>{
- const poll=inline.slice(inline.indexOf("const liveRefresh=async()=>"),inline.indexOf("pollHandle=setInterval"));
- assert.doesNotMatch(poll,/await archive\(\)/);
+ assert.doesNotMatch(scheduler,/await archive\(\)/);
  assert.match(inline,/function archive\(\)/);
 });
 test("history result stubs survive the 100-item inbox list limit",()=>{

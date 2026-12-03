@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Chaosphere brings private messages, group chats, and arcade invites to the Knightfall community.">
 <title>Chaosphere | Knightfall Messages</title>
-<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/messages.css?v=20261203-compose1"><link rel="stylesheet" href="/chaosphere-polish.css?v=20261120-realm2">
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/messages.css?v=20261203-compose2"><link rel="stylesheet" href="/chaosphere-polish.css?v=20261120-realm2">
 <link rel="stylesheet" href="/chaosphere-neon.css?v=20261125-neon2">
 <link rel="stylesheet" href="/chaosphere-next.css?v=20261121-next1">
 <link rel="stylesheet" href="/chaosphere-themes.css?v=20261121-themes1">
@@ -93,8 +93,8 @@
     <section class="chat-panel">
       <div id="chat-head" class="chat-head"><div class="chat-identity"><span class="avatar chat-avatar">✦</span><span><strong>Select a conversation</strong><small>Your private corner of Knightfall.</small></span></div><div class="chat-tools"><button id="cs-favorite" type="button" aria-pressed="false" aria-label="Favorite conversation" title="Favorite conversation" hidden>☆</button><button id="mobile-inbox-back" class="mobile-inbox-back" type="button" aria-label="Back to conversations">← Inbox</button><details id="chat-more" class="chat-more"><summary aria-label="More conversation options">⋯ <span>Options</span></summary><div class="chat-more-panel"><button id="manage-group" type="button" hidden>Members</button><a id="chaos-card-chat-invite" class="chaos-card-chat-invite" href="/arcade/hosted/cards-against-chaos/index.html" hidden title="Challenge this friend in Cards Against Chaos">🃏 Play Cards</a><a id="connect-four-chat-invite" class="chaos-card-chat-invite" href="/arcade/async-play.html" hidden title="Join this friend's Connect Four challenge">🎮 Join Connect Four</a><button id="cs-pin-chat" type="button">Pin conversation</button><button id="cs-archive-chat" type="button">Archive locally</button><button id="cs-bookmarks-open" type="button">☆ Saved messages</button><button id="cs-media-open" type="button" title="Browse shared images and files">▧ Shared media</button><button id="history-search-open" type="button" title="Search message history">⌕ Search</button><button id="enable-notifications" type="button" title="Configure real push notifications">Push settings</button><span id="message-live-state" class="message-live-state" role="status" aria-live="polite">Connecting…</span><span id="presence-label" class="presence-label">● Checking status</span><span class="secure-label">PRIVATE</span><label class="mute-duration-label" for="mute-duration">Mute</label><select id="mute-duration" aria-label="Mute duration"><option value="60">1 hour</option><option value="480">8 hours</option><option value="1440" selected>24 hours</option><option value="10080">7 days</option><option value="43200">30 days</option></select><button id="mute-chat" hidden>Mute</button></div></details></div></div>
       <div id="cs-delivery-strip" class="cs-delivery-strip" role="status" aria-live="polite" hidden></div><div id="typing-indicator" class="typing-indicator" role="status" aria-live="polite" hidden></div><button id="jump-latest" class="jump-latest" type="button" hidden>↓ Jump to latest</button><button id="load-older" class="load-older" hidden>Load older messages</button><div id="messages" class="messages-list"><div class="cs-welcome"><img src="/icons/chaosphere.svg" alt="" width="96" height="96"><h2>Your signal is waiting.</h2><p>Select a conversation, or start something new.</p><button type="button" class="primary" data-cs-start>Start a conversation</button></div></div><button id="cs-scroll-latest" class="cs-scroll-latest" type="button" hidden>↓ Latest messages</button><div id="conversation-restricted" class="conversation-restricted" role="status" hidden>Messaging is paused because one of these accounts has blocked the other. Existing messages remain available to read.</div>
-      <form id="composer" class="composer" hidden><div class="cs-compose-deck"><div class="cs-compose-format" role="group" aria-label="Message formatting"><button type="button" data-cs-format="bold" aria-label="Bold">B</button><button type="button" data-cs-format="italic" aria-label="Italic"><i>I</i></button><button type="button" data-cs-format="code" aria-label="Code">⌘</button><button type="button" data-cs-format="spoiler">Spoiler</button><button type="button" id="cs-preview-toggle" aria-expanded="false">Preview</button></div><div id="cs-compose-preview" class="cs-compose-preview" hidden></div></div>
-        <div class="composer-main"><textarea id="body" maxlength="4000" rows="1" placeholder="Write a message..." aria-label="Message text"></textarea><div id="cs-emoji-tray" class="cs-emoji-tray" aria-label="Choose emoji" hidden><button type="button" data-insert-emoji="🔥" aria-label="Fire emoji">🔥</button><button type="button" data-insert-emoji="🖤" aria-label="Black heart emoji">🖤</button><button type="button" data-insert-emoji="😈" aria-label="Smiling demon emoji">😈</button><button type="button" data-insert-emoji="💀" aria-label="Skull emoji">💀</button><button type="button" data-insert-emoji="😂" aria-label="Laughing emoji">😂</button><button type="button" data-insert-emoji="🥺" aria-label="Pleading emoji">🥺</button><button type="button" data-insert-emoji="🎮" aria-label="Game emoji">🎮</button><button type="button" data-insert-emoji="✨" aria-label="Sparkles emoji">✨</button></div><div id="pending-attachments" class="pending-attachments" aria-live="polite" hidden></div></div><input id="attachment-input" type="file" hidden multiple accept="image/*,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><div class="cs-compose-tools"><button id="attach-file" type="button" class="attach-file" aria-label="Attach photo or file" title="Attach photo or file">＋</button><button id="cs-emoji-toggle" type="button" aria-label="Insert emoji" aria-controls="cs-emoji-tray" aria-expanded="false" title="Choose emoji">☺</button></div>
+      <form id="composer" class="composer" hidden><div id="cs-compose-deck" class="cs-compose-deck" hidden><div class="cs-compose-format" role="group" aria-label="Message formatting"><button type="button" data-cs-format="bold" aria-label="Bold">B</button><button type="button" data-cs-format="italic" aria-label="Italic"><i>I</i></button><button type="button" data-cs-format="code" aria-label="Code">⌘</button><button type="button" data-cs-format="spoiler">Spoiler</button><button type="button" id="cs-preview-toggle" aria-expanded="false">Preview</button></div><div id="cs-compose-preview" class="cs-compose-preview" hidden></div></div>
+        <div class="composer-main"><textarea id="body" maxlength="4000" rows="1" placeholder="Write a message..." aria-label="Message text"></textarea><div id="cs-emoji-tray" class="cs-emoji-tray" aria-label="Choose emoji" hidden><button type="button" data-insert-emoji="🔥" aria-label="Fire emoji">🔥</button><button type="button" data-insert-emoji="🖤" aria-label="Black heart emoji">🖤</button><button type="button" data-insert-emoji="😈" aria-label="Smiling demon emoji">😈</button><button type="button" data-insert-emoji="💀" aria-label="Skull emoji">💀</button><button type="button" data-insert-emoji="😂" aria-label="Laughing emoji">😂</button><button type="button" data-insert-emoji="🥺" aria-label="Pleading emoji">🥺</button><button type="button" data-insert-emoji="🎮" aria-label="Game emoji">🎮</button><button type="button" data-insert-emoji="✨" aria-label="Sparkles emoji">✨</button></div><div id="pending-attachments" class="pending-attachments" aria-live="polite" hidden></div></div><input id="attachment-input" type="file" hidden multiple accept="image/*,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><div class="cs-compose-tools"><button id="cs-format-toggle" type="button" aria-label="Text formatting" aria-controls="cs-compose-deck" aria-expanded="false" title="Text formatting">Aa</button><button id="attach-file" type="button" class="attach-file" aria-label="Attach photo or file" title="Attach photo or file">＋</button><button id="cs-emoji-toggle" type="button" aria-label="Insert emoji" aria-controls="cs-emoji-tray" aria-expanded="false" title="Choose emoji">☺</button></div>
         <div><small id="composer-hint">Enter to send · Shift + Enter for a new line · Paste a picture to attach</small><span class="composer-actions"><small id="character-count">0 / 4,000</small><button class="primary"><span>Send</span> <span aria-hidden="true">↗</span></button></span></div>
       </form>
     </section>
@@ -441,11 +441,27 @@ $("#cs-archive-chat").addEventListener("click",()=>{if(!activeConversation()||!w
 window.addEventListener("storage",event=>{if(event.key==="kf-cs-organization-"+currentUser?.id)drawConversations();});
 $("#cs-favorite").addEventListener("click",()=>{const id=Number(currentId);if(!activeConversation())return;if(favoriteConversations.has(id))favoriteConversations.delete(id);else favoriteConversations.add(id);saveFavoriteConversations();drawConversations();});
 $("#messages").addEventListener("scroll",updateScrollLatest,{passive:true});
-window.addEventListener("online",()=>{status("Connection restored. Refreshing messages…",true);void loadConversations({openSelected:false}).then(refreshCurrent).catch(error=>status(error.message));});
+window.addEventListener("online",()=>{status("Connection restored. Refreshing messages…",true);void refreshLiveInbox({urgent:true});});
 window.addEventListener("offline",()=>status("Offline. Your current drafts remain on this device."));
 $("#cs-scroll-latest").addEventListener("click",()=>{$("#messages").scrollTop=$("#messages").scrollHeight;updateScrollLatest();});
 $("#messages").addEventListener("click",event=>{if(event.target.closest("[data-cs-start]"))$("#new-message").click();});
 $("#conversations").addEventListener("click",e=>{if(e.target.closest("[data-open-compose]")){$("#new-message").click();return;}const b=e.target.closest("[data-conversation]");if(b)openConversation(Number(b.dataset.conversation))});
+const formatToggle=$("#cs-format-toggle"),composeDeck=$("#cs-compose-deck");
+function setFormatDeck(open,{returnFocus=false}={}){
+ composeDeck.hidden=!open;formatToggle.setAttribute("aria-expanded",String(open));
+ if(returnFocus)formatToggle.focus({preventScroll:true});
+}
+formatToggle.addEventListener("click",()=>{
+ const open=composeDeck.hidden;
+ if(open&&!$("#cs-emoji-tray").hidden)$("#cs-emoji-toggle").click();
+ setFormatDeck(open);
+});
+$("#cs-emoji-toggle").addEventListener("click",()=>setFormatDeck(false));
+$("#composer").addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!composeDeck.hidden&&(event.target===formatToggle||composeDeck.contains(event.target))){
+  event.preventDefault();setFormatDeck(false,{returnFocus:true});
+ }
+});
 async function refreshCurrent(){if(!currentId||loading||loadingOlder)return;
  if(historyPinnedConversationId===Number(currentId))return;const requestedId=Number(currentId),token=conversationLoadToken,refreshToken=++currentRefreshToken;try{const box=$("#messages"),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100,visible=[...box.querySelectorAll("[data-message]")].find(el=>{const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();return r.bottom>b.top&&r.top<b.bottom}),anchorId=visible?.dataset.message,anchorOffset=visible?visible.getBoundingClientRect().top-box.getBoundingClientRect().top:0;const d=await api("/api/messages/conversations/"+requestedId+"?limit="+MESSAGE_PAGE_SIZE);if(Number(currentId)!==requestedId||token!==conversationLoadToken||refreshToken!==currentRefreshToken)return;if(!Array.isArray(d.messages))throw Error("Invalid message history response");const incoming=d.messages;
   if(latestRenderedConversation===requestedId&&latestRenderedFingerprint===messageFingerprint(incoming)){
@@ -842,13 +858,30 @@ historyResults.addEventListener("click",async e=>{
 
 /* Live WebSocket events trigger a lightweight D1 refresh only when something changes. */
 let liveInboxDelay=0;
+const DISCONNECTED_REFRESH_MS=12000,CONNECTED_REFRESH_MS=60000;
+let lastLiveRefresh=0,liveRefreshInFlight=null,liveRefreshAgain=false;
+function refreshLiveInbox({urgent=false}={}){
+ if(!currentUser||document.hidden)return Promise.resolve();
+ if(!urgent&&window.KnightfallLive?.connected&&Date.now()-lastLiveRefresh<CONNECTED_REFRESH_MS)return Promise.resolve();
+ if(liveRefreshInFlight){
+  if(urgent)liveRefreshAgain=true;
+  return liveRefreshInFlight;
+ }
+ liveRefreshInFlight=(async()=>{
+  try{
+   await loadConversations({openSelected:false});
+   if(currentId)await refreshCurrent();
+   updatePresenceLabel();lastLiveRefresh=Date.now();
+  }catch(error){console.warn("live_message_refresh_failed",String(error))}
+ })().finally(()=>{
+  liveRefreshInFlight=null;
+  if(liveRefreshAgain){liveRefreshAgain=false;void refreshLiveInbox({urgent:true})}
+ });
+ return liveRefreshInFlight;
+}
 function scheduleLiveInboxUpdate(){
  clearTimeout(liveInboxDelay);
- liveInboxDelay=setTimeout(async()=>{
-  if(document.hidden)return;
-  try{await loadConversations({openSelected:false});if(currentId)await refreshCurrent()}
-  catch(error){console.warn("live_message_refresh_failed",String(error))}
- },120);
+ liveInboxDelay=setTimeout(()=>void refreshLiveInbox({urgent:true}),120);
 }
 function startMessageLive(){
  const channel=window.KnightfallLive;
@@ -912,8 +945,9 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-admi
 $("#archive-conversation").onchange=archive;$("#refresh-archive").onclick=archive;$("#archive-search").oninput=()=>{clearTimeout(archiveSearchHandle);archiveSearchHandle=setTimeout(archive,300)};
 (async()=>{try{await Promise.race([window.KnightfallEmojiReady,new Promise(resolve=>setTimeout(resolve,1200))]);const me=(await window.KnightfallIdentity?.initial?.())??await api("/api/auth/me");if(!me.user)throw Error("Sign in to use private messages.");currentUser=me.user;$("#cs-emoji-tray").dataset.kfEmojiAccount=String(currentUser.id);$("#cs-emoji-tray").dispatchEvent(new Event("kf:emoji-account"));admin=me.user.role==="god";loadConversationDrafts();loadInboxAttachmentDrafts();loadFavoriteConversations();try{await loadConversations()}catch(error){status("Inbox unavailable: "+error.message);console.warn("Initial inbox load failed",error)}
  if(new URLSearchParams(location.search).has("message"))try{await followNotificationConversation()}catch(error){status("Could not open linked message: "+error.message)}
- try{startMessageLive()}catch(error){console.warn("Realtime unavailable; polling continues",error)}if(new URLSearchParams(location.search).has("reply"))focusNotificationReply();void Promise.resolve().then(loadAdmin).catch(error=>console.warn("Optional admin tools unavailable",error));let pollInFlight=false;const liveRefresh=async()=>{if(pollInFlight||document.hidden)return;pollInFlight=true;try{await loadConversations({openSelected:false});await refreshCurrent();updatePresenceLabel()}catch(e){console.warn("Live inbox refresh failed",e)}finally{pollInFlight=false}};pollHandle=setInterval(()=>{liveRefresh()},12000);
- typingPollHandle=setInterval(()=>{if(!window.KnightfallLive?.connected)refreshTyping()},5000);document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;try{await loadConversations({openSelected:false});if(currentId)await refreshCurrent();updatePresenceLabel()}catch(e){console.warn("Inbox resume refresh failed",e)}});updateNotificationButton()}catch(e){status(e.message)}})();
+ try{startMessageLive()}catch(error){console.warn("Realtime unavailable; polling continues",error)}if(new URLSearchParams(location.search).has("reply"))focusNotificationReply();void Promise.resolve().then(loadAdmin).catch(error=>console.warn("Optional admin tools unavailable",error));lastLiveRefresh=Date.now();pollHandle=setInterval(()=>{void refreshLiveInbox()},DISCONNECTED_REFRESH_MS);
+ typingPollHandle=setInterval(()=>{if(!window.KnightfallLive?.connected)refreshTyping()},5000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshLiveInbox({urgent:true});});updateNotificationButton()}catch(e){status(e.message)}})();
 function syncMessagesViewport(){
  const viewport=window.visualViewport,visibleHeight=viewport?.height||window.innerHeight;
  const offsetTop=viewport?.offsetTop||0,header=document.querySelector(".kf-header");

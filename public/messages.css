@@ -1003,11 +1003,57 @@
   grid-template-columns:minmax(0,1fr) auto auto;
   grid-template-areas:"entry tools actions";
  }
- [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer .cs-compose-deck{display:none}
  [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer #cs-emoji-tray:not([hidden]){
   max-height:min(185px,max(64px,calc(var(--messages-chat-height,200px) - 62px)));
  }
  [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer textarea{
   min-height:44px!important;height:44px!important;max-height:44px!important;
  }
+}
+
+/* Chaosphere conversation surfaces: compact editor, quiet chrome and one accent
+   shared with the existing member palette. Keep member-selected artwork,
+   but stop blurring behind the transcript chrome. */
+.messages-shell .chat-panel #chat-head{
+ -webkit-backdrop-filter:none;backdrop-filter:none;
+ border-block-end:1px solid color-mix(in srgb,var(--cs-glow,#ae90e9) 24%,transparent);
+ box-shadow:none;
+}
+.messages-shell .chat-panel .messages-list{
+ background:linear-gradient(165deg,color-mix(in srgb,var(--cs-faint,#251a36) 38%,#111018),#101017);
+ scrollbar-gutter:stable;
+}
+.messages-shell .chat-panel #composer{
+ border-radius:0 0 16px 16px;
+ background:#17151e;
+ border-block-start:1px solid color-mix(in srgb,var(--cs-glow,#ae90e9) 28%,transparent);
+ box-shadow:none;
+}
+.messages-shell .chat-panel #composer .composer-main textarea{
+ color:#f6f1fa;background:#211d2a;border:1px solid #746782;
+ border-radius:16px;padding:11px 13px;
+}
+.messages-shell .chat-panel #composer .composer-main textarea:focus{
+ outline:2px solid var(--cs-glow,#ae90e9);outline-offset:1px;
+}
+.messages-shell #cs-compose-deck[hidden]{display:none!important}
+.messages-shell #cs-format-toggle{
+ min-inline-size:44px;min-block-size:44px;border-radius:12px;font-weight:800;
+ color:#eee3f8;background:#251e32;border:1px solid #746782;
+}
+.messages-shell #cs-format-toggle[aria-expanded=true]{
+ border-color:var(--cs-glow,#ae90e9);background:var(--cs-faint,#352744);
+}
+.messages-shell #cs-format-toggle:focus-visible{outline:2px solid var(--cs-glow,#ae90e9);outline-offset:2px}
+@media(max-width:850px){
+ .messages-shell .message-layout.show-chat #composer{position:relative;z-index:11}
+ .messages-shell .message-layout.show-chat #cs-compose-deck:not([hidden]){
+  position:absolute;inset-inline:.55rem;bottom:calc(100% + .2rem);z-index:2;
+  box-sizing:border-box;width:auto;overflow:auto;max-height:min(154px,max(62px,calc(var(--messages-chat-height,230px) - 92px)));
+  padding:7px;border-radius:12px;border:1px solid #746782;background:#211d2a;
+  box-shadow:0 8px 20px #08061099;
+ }
+ .messages-shell .chat-panel #composer .composer-main textarea{font-size:16px}
+ .messages-shell .message-layout.show-chat #composer .cs-compose-tools{gap:6px;flex-direction:row!important;flex-wrap:nowrap!important}
+ .messages-shell .chat-panel #composer .composer-actions button{min-block-size:44px}
 }

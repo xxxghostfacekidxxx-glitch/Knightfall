@@ -10,9 +10,15 @@ for(const [species,id,x,y,side] of [
  ['trouble','scrap_crown',89,4,154],['trouble','witch_hat',85,0,168],
  ['skunk-riot','scrap_crown',17,15,132],['skunk-riot','cyber_visor',3,46,159]
 ]){
- const key=species+':1:'+accessories+id+'.svg';
- calibrations[key]=Object.freeze({x:x/256,y:y/256,w:side/256,h:side/256});
- fitted[key]=accessories+'fit-'+species+'-s1-'+id+'.svg';
+ // Trouble's earned masters inset the same original art within the 512px canvas.
+ // Apply their exact body transforms to the reviewed first-form gear geometry.
+ const forms=species==='trouble'?[[1,0,1],[2,25.6,.9],[3,43.52,.83]]:[[1,0,1]];
+ for(const [stage,inset,scale] of forms){
+  const key=species+':'+stage+':'+accessories+id+'.svg';
+  const edge=side*scale/256;
+  calibrations[key]=Object.freeze({x:(x*2*scale+inset)/512,y:(y*2*scale+inset)/512,w:edge,h:edge});
+  fitted[key]=accessories+'fit-'+species+'-s'+stage+'-'+id+'.svg';
+ }
 }
 for(const entry of window.KnightfallQTApprovedPlacements||[]){if(entry&&!Object.hasOwn(fitted,entry.species+':'+entry.stage+':'+entry.asset)&&/^[a-z0-9-]+$/.test(entry.species)&&Number.isInteger(entry.stage)&&entry.stage>=1&&entry.stage<=4&&gearPath(entry.asset)&&validAnchor(entry.anchor))calibrations[entry.species+':'+entry.stage+':'+entry.asset]=Object.freeze({...entry.anchor})}
 function validAnchor(a){return !!r.anchorRect({x:0,y:0,width:1,height:1},a)}

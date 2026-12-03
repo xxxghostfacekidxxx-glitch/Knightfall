@@ -179,7 +179,7 @@ test('all formerly shared forms have distinct poses and one working game atlas',
  }
 });
 
-test('official accessory fits are selected only for their reviewed species, gear and first form',()=>{
+test('official accessory fits are selected only for their reviewed species, gear and forms',()=>{
  const {r}=fixture(),prefix='/assets/devil-tools/neon-nuisances/accessories/';
  const node={src:'',dataset:{},style:{}},root=new URL('../public/',import.meta.url);
  const placements=[['trouble','scrap_crown',89,4,154],['trouble','witch_hat',85,0,168],['skunk-riot','scrap_crown',17,15,132],['skunk-riot','cyber_visor',3,46,159]];
@@ -192,8 +192,65 @@ test('official accessory fits are selected only for their reviewed species, gear
   const svg=readFileSync(new URL(path.slice(1),root),'utf8');
   assert.match(svg,/viewBox="0 0 512 512"/);
   assert.ok(svg.includes('translate('+x*2+' '+y*2+') scale('));
-  r.setGearImage(node,{species,growth:{stage:2}},asset,'legacy');assert.equal(node.src,asset+'?v=legacy');
+  r.setGearImage(node,{species,growth:{stage:2}},asset,'legacy');
+  assert.equal(node.src,species==='trouble'?prefix+'fit-trouble-s2-'+id+'.svg?v=qt-fit-1':asset+'?v=legacy');
   r.setGearImage(node,{species:'pumpkin-bandit'},asset,'legacy');assert.equal(node.src,asset+'?v=legacy');
  }
  assert.equal(r.setGearImage(node,{species:'trouble'},'//example.test/crown.svg'),false);
+});
+
+test('Trouble crown and hat use the same inset and scale as each earned body',()=>{
+ const {r}=fixture(),prefix='/assets/devil-tools/neon-nuisances/',root=new URL('../public/',import.meta.url);
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} must be near ${b}`);
+ for(const [stage,inset,k] of [[2,25.6,.9],[3,43.52,.83]]){
+  const body=readFileSync(new URL(`assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s${stage}-idle.svg`,root),'utf8');
+  assert.ok(body.includes(`translate(${inset.toFixed(2)} ${inset.toFixed(2)}) scale(${k})`));
+  for(const id of ['scrap_crown','witch_hat']){
+   const item=prefix+'accessories/'+id+'.svg';
+   const first=r.calibration('trouble',1,item),a=r.calibration('trouble',stage,item);
+   assert.ok(r.validAnchor(a));near(a.x,first.x*k+inset/512);near(a.y,first.y*k+inset/512);near(a.w,first.w*k);
+   const node={dataset:{},style:{}};
+   assert.equal(r.setGearImage(node,{species:'trouble',growth:{stage}},item,'legacy'),true);
+   const [path]=node.src.split('?');
+   const art=readFileSync(new URL(path.slice(1),root),'utf8'),m=art.match(/<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)"/);
+   assert.ok(m);near(+m[1],a.x*512);near(+m[2],a.y*512);near(+m[3],a.w);
+   assert.match(art,/viewBox="0 0 512 512"/);assert.doesNotMatch(art,/<script\b|<image\b|(?:xlink:)?href="https?:/);
+  }
+ }
+});
+
+test('Trouble room care changes costume fit immediately from the mutation without reloading pet data',async()=>{
+ class Node{
+  constructor(){this.events={};this.children=[];this.dataset={};this.style={};this.value='';this.rebuilds=0}
+  addEventListener(name,fn){this.events[name]=fn}
+  setAttribute(k,v){this[k]=v}
+  getAttribute(k){return this[k]||null}
+  removeAttribute(k){delete this[k]}
+  append(...nodes){this.children.push(...nodes)}
+  replaceChildren(){this.children=[];this.rebuilds++}
+  querySelector(){return null}
+ }
+ const nodes=new Map(),q=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id)};
+ const feed=new Node();feed.dataset.care='feed';
+ const document={getElementById:q,querySelectorAll:()=>[feed],createElement:()=>new Node(),dispatchEvent(){}};
+ const window={matchMedia:()=>({matches:false}),setTimeout(){}};
+ class Event{constructor(name,opts){this.type=name;this.detail=opts.detail}}
+ const prefix='/assets/devil-tools/neon-nuisances/',outfit=q('room-outfit');
+ const gear={asset:prefix+'accessories/scrap_crown.svg'},pet={id:19,species:'trouble',species_name:'Trouble',nickname:'Trouble',level:7,idle:prefix+'premium/trouble/idle-256.webp',growth:{stage:1},equipment:[gear]};
+ const replies={'/api/mascot-pets/me':{pets:[pet]},'/api/mascot-pets/adventures':{themes:[],decorations:[]},'/api/mascot-pets/19/care':{pet:{...pet,level:8,growth:{stage:2},idle:prefix+'evolutions/qt-trouble-s2-idle.svg'},reaction:{pose:'idle',emote:'✦'}}};
+ const fetched=[];
+ const context={window,document,location:{search:'?pet=19'},setInterval(){},clearTimeout(){},URLSearchParams,CustomEvent:Event,URL,fetch:async(url,opts)=>{
+  const path=new URL(url).pathname;fetched.push([path,opts.method||'GET']);assert.ok(Object.hasOwn(replies,path),path);
+  return {ok:true,json:async()=>replies[path]};
+ }};
+ for(const name of ['mascot-renderer.js','mascot-qt2d.js','mascot-care-clock.js','mascot-room.js'])runInNewContext(readFileSync(new URL('../public/'+name,import.meta.url),'utf8'),context);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(outfit.children[0].src,/fit-trouble-s1-scrap_crown/);
+ const count=outfit.rebuilds;
+ q('room-pose').events.change();assert.equal(outfit.rebuilds,count);
+ await feed.events.click();
+ assert.match(outfit.children[0].src,/fit-trouble-s2-scrap_crown/);
+ assert.match(q('room-pet-image').src,/qt-trouble-s2-idle/);
+ assert.equal(outfit.rebuilds,count+1);
+ assert.deepEqual(fetched.map(([,method])=>method),['GET','GET','POST']);
 });

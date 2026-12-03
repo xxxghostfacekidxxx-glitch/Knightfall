@@ -22,7 +22,7 @@ test("Bubblegum Havoc uses consistent selectable theme key and separate artwork"
  }
  assert.match(read("public/realm-theme-engine.css"),/data-mc-theme="bubblegum-havoc"/);
  assert.match(read("public/assets/knightfall/miss-chaos/bubblegum-realm.svg"),/<svg/);
- assert.match(read("public/miss-chaos-presence.js"),/miss-chaos-experience\.css/);
+ assert.doesNotMatch(read("public/miss-chaos-presence.js"),/miss-chaos-experience\.css|chaos-glitch\.css/);
  assert.match(read("public/miss-chaos.html"),/miss-chaos-experience\.css/);
  const css=read("public/miss-chaos-experience.css");assert.match(css,/prefers-reduced-motion/);assert.match(css,/min-height:0;height:0/);
 });
@@ -50,3 +50,13 @@ test("second-wave chat controls, expressions and safe formatted replies",()=>{
 });
 
 test("follow-up and study actions stage drafts without silent submission",()=>{const html=read("public/miss-chaos.html"),js=read("public/miss-chaos.js");for(const id of ["study","explore"])assert.ok(html.includes('data-mc-starter="'+id+'"'));assert.match(js,/function stageDraft/);assert.match(js,/Your newer draft is unchanged/);assert.match(js,/Copy attempted message/);assert.match(js,/mc-follow-up/);});
+
+test("canonical Miss Chaos portrait and six-point launcher remain independent of all theme recipes",()=>{
+ const source=read("public/miss-chaos-presence.js");
+ const mark=read("public/assets/knightfall/miss-chaos/hex-sigil.svg");
+ assert.match(source,/const AVATAR = "\/assets\/miss-chaos\/miss-chaos-avatar\.svg\?v=20261027c"/);
+ assert.match(mark,/M32 7 L11 46 L53 18 L32 57 L11 18 L53 46 Z/);
+ assert.equal((mark.match(/<path\b/g)||[]).length,1);
+ assert.doesNotMatch(mark,/<filter\b|<animate\b/);
+ assert.doesNotMatch(source,/themeArt\[theme\]/);
+});

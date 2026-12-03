@@ -34,6 +34,7 @@ on:
       - 'scripts/miss-chaos-photo-ui.test.mjs'
       - 'scripts/miss-chaos-photo-browser.mjs'
       - 'scripts/miss-chaos-image-browser.mjs'
+      - 'scripts/miss-chaos-portrait-browser.mjs'
       - 'scripts/chaos-forge-core.test.mjs'
       - 'scripts/chaos-forge-browser.mjs'
       - 'scripts/chaos-visual-lab-browser.mjs'
@@ -237,6 +238,8 @@ jobs:
       # Run the Playwright smoke suite for desktop and mobile regressions.
       - name: Exercise Miss Chaos private popup, image attachment and Android Photos library
         run: node scripts/miss-chaos-image-browser.mjs
+      - name: Verify immutable portrait, launcher and narrow chat UI
+        run: node scripts/miss-chaos-portrait-browser.mjs
       - name: Verify Miss Chaos craft-photo analysis on mobile and desktop
         run: node scripts/miss-chaos-photo-browser.mjs
       - name: Browse starter bots and chat on desktop and Android
