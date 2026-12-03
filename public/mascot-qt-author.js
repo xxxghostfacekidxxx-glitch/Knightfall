@@ -10,7 +10,8 @@ const item=()=>catalog.characters.find(c=>c.id===species.value),stage=()=>item()
 const key=()=>[species.value,form.value,gear.value].join(':');
 const anchor=()=>Object.fromEntries(fields.map(k=>[k,Number($('qt-'+k).value)/100]));
 function setAnchor(a){for(const k of fields)$('qt-'+k).value=Math.round(a[k]*10000)/100}
-function reset(){setAnchor(draft.get(key())?.anchor||{x:0,y:0,w:1,h:1})}
+function approvedAnchor(){return q.calibration(species.value,Number(form.value),selectedGear()?.asset)}
+function reset(){setAnchor(draft.get(key())?.anchor||approvedAnchor())}
 function options(el,items,value,label){el.replaceChildren();for(const obj of items){const opt=document.createElement('option');opt.value=String(value(obj));opt.textContent=label(obj);el.append(opt)}}
 function readImage(path){
  const url=r.spritePath(path)||q.gearPath(path);if(!url)return Promise.reject(Error('Invalid first-party artwork path.'));
@@ -50,7 +51,7 @@ async function pack(){
 tab.addEventListener('click',()=>{if(ready)return;ready=true;options(species,catalog.characters,c=>c.id,c=>c.name+(c.availability==='preview'?' · preview only':''));options(gear,[{id:'',asset:''},...catalog.gear],g=>g.id,g=>g.id||'None');changeSpecies()});
 species.addEventListener('change',changeSpecies);form.addEventListener('change',()=>{reset();void load()});gear.addEventListener('change',()=>{reset();void load()});
 for(const k of fields)$('qt-'+k).addEventListener('input',render);
-$('qt-save-anchor').addEventListener('click',save);$('qt-reset-anchor').addEventListener('click',()=>{setAnchor({x:0,y:0,w:1,h:1});render()});
+$('qt-save-anchor').addEventListener('click',save);$('qt-reset-anchor').addEventListener('click',()=>{setAnchor(approvedAnchor());render()});
 $('qt-export-anchor').addEventListener('click',()=>json({version:1,placements:[...draft.values()]},'qt-calibration-draft.json'));
 $('qt-pack').addEventListener('click',()=>void pack());$('qt-cell').addEventListener('change',clearAtlas);
 $('qt-json').addEventListener('click',()=>{if(packed)json(packed,packed.image.replace('.png','.json'))});

@@ -178,3 +178,22 @@ test('all formerly shared forms have distinct poses and one working game atlas',
   }
  }
 });
+
+test('official accessory fits are selected only for their reviewed species, gear and first form',()=>{
+ const {r}=fixture(),prefix='/assets/devil-tools/neon-nuisances/accessories/';
+ const node={src:'',dataset:{},style:{}},root=new URL('../public/',import.meta.url);
+ const placements=[['trouble','scrap_crown',89,4,154],['trouble','witch_hat',85,0,168],['skunk-riot','scrap_crown',17,15,132],['skunk-riot','cyber_visor',3,46,159]];
+ for(const [species,id,x,y,side] of placements){
+  const asset=prefix+id+'.svg';
+  const anchor=r.calibration(species,1,asset);assert.equal(anchor.x,x/256);assert.equal(anchor.y,y/256);assert.equal(anchor.w,side/256);
+  assert.equal(r.setGearImage(node,{species,growth:{stage:1}},asset,'legacy'),true);
+  const path=prefix+'fit-'+species+'-s1-'+id+'.svg';
+  assert.equal(node.src,path+'?v=qt-fit-1');assert.equal(node.dataset.qtCalibrated,undefined);
+  const svg=readFileSync(new URL(path.slice(1),root),'utf8');
+  assert.match(svg,/viewBox="0 0 512 512"/);
+  assert.ok(svg.includes('translate('+x*2+' '+y*2+') scale('));
+  r.setGearImage(node,{species,growth:{stage:2}},asset,'legacy');assert.equal(node.src,asset+'?v=legacy');
+  r.setGearImage(node,{species:'pumpkin-bandit'},asset,'legacy');assert.equal(node.src,asset+'?v=legacy');
+ }
+ assert.equal(r.setGearImage(node,{species:'trouble'},'//example.test/crown.svg'),false);
+});

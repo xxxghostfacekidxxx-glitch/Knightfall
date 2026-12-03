@@ -26,9 +26,9 @@
 .room-avatar:hover img{filter:drop-shadow(0 5px 18px #b25b6887)}
 .room-avatar span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff;font-weight:900;text-shadow:0 2px 6px #000;letter-spacing:.02em;font-size:clamp(.75rem,1.7vw,1rem);background:#0d101db5;border:1px solid #b25b6882;border-radius:10px;padding:3px 10px;pointer-events:none}
 .room-avatar:focus-visible{outline:3px solid #c7a77c;border-radius:12px}
-.room-avatar[data-pose="bounce"] img{animation:room-bounce 1.5s ease-in-out infinite}
-.room-avatar[data-pose="mischief"] img{animation:room-mischief 2.1s ease-in-out infinite}
-.room-avatar[data-pose="blink"] img{animation:room-bounce .48s ease-out 1}
+.room-avatar[data-pose="bounce"]>#room-pet-image{animation:room-bounce 1.5s ease-in-out infinite}
+.room-avatar[data-pose="mischief"]>#room-pet-image{animation:room-mischief 2.1s ease-in-out infinite}
+.room-avatar[data-pose="blink"]>#room-pet-image{animation:room-bounce .48s ease-out 1}
 .room-avatar[data-bond-stage="inseparable"] .room-reaction-bubble{box-shadow:0 0 18px #ff70c688}
 .room-reaction-bubble{position:absolute!important;z-index:5;right:-5%;top:3%;display:grid;place-items:center;min-width:34px;height:34px;padding:0 7px!important;border:1px solid #ff70c6!important;border-radius:999px!important;background:#28162feF!important;color:#ffe8fa!important;font-size:19px!important;font-weight:900!important;line-height:1;box-shadow:0 0 16px #b25b6855;animation:room-reaction-pop .24s cubic-bezier(.2,.9,.3,1.2) both}
 .room-reaction-bubble[hidden]{display:none}
@@ -52,18 +52,19 @@
 .room-controls #room-save{color:#101419;background:#c7a77c}
 .room-controls p{font-size:.78rem;line-height:1.6;color:#bfb5cd}
 @media(max-width:650px){.room-controls{grid-template-columns:1fr}.room-stage{aspect-ratio:1/1}.room-avatar{width:29%;height:34%}.room-furniture{width:32%}.room-toolbar h2{width:100%}.room-toolbar select{flex:1}}
-@media(prefers-reduced-motion:reduce){.room-avatar img,.room-avatar[data-pose="bounce"] img,.room-avatar[data-pose="mischief"] img,.room-avatar[data-pose="blink"] img,.room-reaction-bubble,.room-spark{animation:none!important;transition:none}}
+@media(prefers-reduced-motion:reduce){.room-avatar img,.room-avatar[data-pose="bounce"]>#room-pet-image,.room-avatar[data-pose="mischief"]>#room-pet-image,.room-avatar[data-pose="blink"]>#room-pet-image,.room-reaction-bubble,.room-spark{animation:none!important;transition:none}}
 
 /* Public rooms are read-only, with profile visibility controlled by the API. */
 .room-page [hidden]{display:none!important}
 .room-avatar{isolation:isolate}
-.room-avatar>#room-pet-image{position:relative;z-index:1}
-.room-avatar>#room-outfit{position:absolute;left:4%;top:3%;width:92%;height:90%;z-index:2;pointer-events:none;display:block}
+.room-avatar>#room-pet-image{position:absolute;left:4%;top:3%;width:92%;height:90%;z-index:1}
+.room-avatar>#room-outfit{position:absolute;left:4%;top:3%;width:92%;height:90%;z-index:2;pointer-events:none;display:block;padding:0;border:0;background:none;overflow:visible}
 .room-avatar>#room-outfit img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 5px #0008)}
 .room-avatar>#room-pet-label{position:relative;z-index:3}
 .room-avatar[data-pose="bounce"]>#room-outfit{animation:room-bounce 1.5s ease-in-out infinite}
 .room-avatar[data-pose="mischief"]>#room-outfit{animation:room-mischief 2.1s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){.room-avatar[data-pose="bounce"]>#room-outfit,.room-avatar[data-pose="mischief"]>#room-outfit{animation:none!important}}
+.room-avatar[data-pose="blink"]>#room-outfit{animation:room-bounce .48s ease-out 1}
+@media(prefers-reduced-motion:reduce){.room-avatar>#room-outfit{animation:none!important}}
 
 /* Privacy-checked public profile tours show room furnishings without editing controls. */
 .room-visitor-furniture{position:absolute;inset:0;z-index:3;pointer-events:none}

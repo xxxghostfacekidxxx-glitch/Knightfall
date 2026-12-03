@@ -5,7 +5,16 @@ const finite=Number.isFinite,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const gearPath=p=>typeof p==='string'&&/^\/assets\/devil-tools\/neon-nuisances\/accessories\/[a-z0-9_-]+\.svg$/.test(p)?p:'';
 const full=Object.freeze({x:0,y:0,w:1,h:1});
 const calibrations=Object.create(null); // Only reviewed, authored placements belong in this registry.
-for(const entry of window.KnightfallQTApprovedPlacements||[]){if(entry&&/^[a-z0-9-]+$/.test(entry.species)&&Number.isInteger(entry.stage)&&entry.stage>=1&&entry.stage<=4&&gearPath(entry.asset)&&validAnchor(entry.anchor))calibrations[entry.species+':'+entry.stage+':'+entry.asset]=Object.freeze({...entry.anchor})}
+const fitted=Object.create(null),accessories='/assets/devil-tools/neon-nuisances/accessories/';
+for(const [species,id,x,y,side] of [
+ ['trouble','scrap_crown',89,4,154],['trouble','witch_hat',85,0,168],
+ ['skunk-riot','scrap_crown',17,15,132],['skunk-riot','cyber_visor',3,46,159]
+]){
+ const key=species+':1:'+accessories+id+'.svg';
+ calibrations[key]=Object.freeze({x:x/256,y:y/256,w:side/256,h:side/256});
+ fitted[key]=accessories+'fit-'+species+'-s1-'+id+'.svg';
+}
+for(const entry of window.KnightfallQTApprovedPlacements||[]){if(entry&&!Object.hasOwn(fitted,entry.species+':'+entry.stage+':'+entry.asset)&&/^[a-z0-9-]+$/.test(entry.species)&&Number.isInteger(entry.stage)&&entry.stage>=1&&entry.stage<=4&&gearPath(entry.asset)&&validAnchor(entry.anchor))calibrations[entry.species+':'+entry.stage+':'+entry.asset]=Object.freeze({...entry.anchor})}
 function validAnchor(a){return !!r.anchorRect({x:0,y:0,width:1,height:1},a)}
 function calibration(species,stage,asset){
  const key=String(species)+':'+stage+':'+asset;
@@ -43,6 +52,15 @@ function applyGear(node,pet,asset){
  }
  for(const [key,value] of Object.entries({x:a.x,y:a.y,w:a.w,h:a.h}))node.style.setProperty('--qt-gear-'+key,String(value*100)+'%');
  node.dataset.qtCalibrated='true';return true;
+}
+// Precomposed square layers share the body's object-fit behavior on narrow cards.
+function setGearImage(node,pet,source,revision=''){
+ const asset=gearPath(source);
+ if(!node||!asset)return false;
+ const baked=fitted[(pet?.species||pet?.id)+':'+(pet?.growth?.stage||1)+':'+asset];
+ applyGear(node,pet,baked?'':asset);
+ node.src=baked?baked+'?v=qt-fit-1':asset+(revision?'?v='+encodeURIComponent(revision):'');
+ return true;
 }
 // A bounded decoded-image cache, shared only for static artwork, not member data.
 const images=new Map(),maxImages=24;
@@ -88,5 +106,5 @@ function atlasLayout(count,cell=256,padding=2){
  if(width>4096||height>4096||width*height>8000000)return null;
  return {width,height,frames:Array.from({length:count},(_,i)=>({x:i%cols*pitch+padding,y:Math.floor(i/cols)*pitch+padding,w:cell,h:cell}))};
 }
-window.KnightfallQT2D=Object.freeze({compileClip,sample,layout,drawLayers,validAnchor,calibration,applyGear,gearPath,loadSprite,actor,surface,atlasLayout});
+window.KnightfallQT2D=Object.freeze({compileClip,sample,layout,drawLayers,validAnchor,calibration,applyGear,setGearImage,gearPath,loadSprite,actor,surface,atlasLayout});
 })();

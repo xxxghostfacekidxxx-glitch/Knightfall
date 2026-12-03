@@ -46,8 +46,8 @@ function renderOutfit(){
  for(const item of selected?.equipment||[]){
   const source=safeAsset(item.asset);
   if(!source)continue;
-  const layer=document.createElement('img');layer.src=source+'?v=20261102-room2';layer.alt='';
-  layer.setAttribute('aria-hidden','true');layer.draggable=false;window.KnightfallQT2D?.applyGear(layer,selected,source);outfit.append(layer);
+  const layer=document.createElement('img');if(!window.KnightfallQT2D?.setGearImage?.(layer,selected,source,'20261102-room2')){layer.src=source+'?v=20261102-room2';window.KnightfallQT2D?.applyGear(layer,selected,source)}layer.alt='';
+  layer.setAttribute('aria-hidden','true');layer.draggable=false;outfit.append(layer);
  }
 }
 function draw(){
