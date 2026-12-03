@@ -41,14 +41,16 @@
         <p class="helper">Title: up to 160 characters. Post: up to 10,000 characters.</p>
         <div class="create-actions">
           <button id="submit-thread" type="submit">Publish thread</button>
-          <a href="/">Cancel</a>
+          <a id="cancel-thread" href="/community.html">Back to the Madhouse</a>
         </div>
         <p id="form-status" role="status" aria-live="polite"></p>
       </form>
     </section>
   </main>
   <script src="/nav.js" defer></script>
-  <script>
+  <script type="module">
+    import {directoryTopics,knownTopicRows,parseTopicRequest,resolveTopic,topicQuery} from "/madhouse-topics.mjs?v=20261203-welcome1";
+    const request = parseTopicRequest(new URLSearchParams(location.search));
     const API = "https://api.ash-fall.com";
     const form = document.querySelector("#thread-form");
     const categorySelect = document.querySelector("#thread-category");
@@ -63,7 +65,7 @@
         credentials: "include",
         cache: "no-store",
         ...options,
-        headers: { "content-type": "application/json", ...(options.headers || {}) }
+        headers: { ...(options.body == null ? {} : {"content-type":"application/json"}), ...(options.headers || {}) }
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw Object.assign(new Error(data.error || "Request failed (" + response.status + ")."), {status:response.status});
@@ -74,20 +76,29 @@
         const me = await api("/api/auth/me").catch(error => { if (error.status === 401) return {}; throw error; });
         if (!me.user) {
           showStatus("Sign in first to create a thread. Taking you to the account page…");
-          const category = new URLSearchParams(location.search).get("category_id");
-          const next = "/create-thread.html" + (/^\d+$/.test(category || "") ? "?category_id=" + category : "");
+          const next = "/create-thread.html" + topicQuery(request);
           location.replace("/auth.html?next=" + encodeURIComponent(next));
           return;
         }
         const data = await api("/api/categories");
-        const categories = data.categories || [];
-        const requestedCategoryId = new URLSearchParams(location.search).get("category_id");
-        categorySelect.innerHTML = '<option value="">Choose a category</option>' +
-          categories.map(c => '<option value="' + Number(c.id) + '">' +
-            String(c.name || "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])) +
-          '</option>').join("");
-        if (requestedCategoryId && categories.some(c => String(c.id) === String(requestedCategoryId))) {
-          categorySelect.value = requestedCategoryId;
+        const rows = Array.isArray(data.categories) ? data.categories : [];
+        const known = new Set(knownTopicRows(rows).map(topic=>topic.id));
+        const visible = directoryTopics(rows,{includeForce:true});
+        // The signed-in API owns availability (including gated spaces not in the
+        // public Madhouse). Preserve those existing composer destinations.
+        const other = rows.filter(row => /^[1-9][0-9]{0,14}$/.test(String(row?.id)) && !known.has(String(row.id)))
+          .map(row => ({id:String(row.id),label:row.name || "Forum category"}));
+        const categories = [...visible,...other];
+        const selected = resolveTopic(rows, request) || other.find(topic=>topic.id===request?.id);
+        if (selected && !categories.some(topic=>topic.id===selected.id)) categories.push(selected);
+        categorySelect.replaceChildren(new Option("Choose a category",""),...categories.map(topic=>new Option(topic.label,topic.id)));
+        if (selected) {
+          categorySelect.value = selected.id;
+          if (known.has(selected.id)) {
+            const cancel=document.getElementById("cancel-thread");
+            cancel.href="/community-topic.html"+topicQuery({id:selected.id});
+            cancel.textContent="Back to "+selected.label;
+          }
         }
         if (!categories.length) {
           categorySelect.innerHTML = '<option value="">No categories available</option>';

@@ -6,7 +6,7 @@
 @import url("/design-system.css?v=20261116-cascade4");
 @import url("/visual-refresh.css?v=20261116-cascade4");
 @import url("/knightfall-section-foundations.css?v=20261126-theme-owner2");
-@import url("/knightfall-gothic-chrome.css?v=20261126-theme-owner2");
+@import url("/knightfall-gothic-chrome.css?v=20261203-owner4");
 @import url("/knightfall-illustrated-realms.css?v=20261126-theme-owner2");
 @import url("/knightfall-unified-theme.css?v=20261126-theme-owner2");
 @import url("/theme-crew.css?v=20261126-theme-owner1");
@@ -41,7 +41,7 @@
 @media(prefers-reduced-motion:reduce){
   .kf-nav a{transition:none}
 }
-.kf-announcement,.kf-maintenance{position:relative;z-index:35;display:flex;gap:.7rem;align-items:center;justify-content:center;padding:.7rem 1rem;border-bottom:1px solid color-mix(in srgb,var(--kf-accent) 35%,transparent);background:#0d0d0d;color:#ddd;text-align:center;font-size:.78rem}.kf-announcement strong{color:var(--kf-accent-bright)}.kf-announcement span{color:#aaa}.kf-maintenance{background:color-mix(in srgb,var(--kf-accent) 12%,transparent);color:var(--kf-accent-bright)}@media(max-width:700px){.kf-announcement,.kf-maintenance{align-items:flex-start;flex-direction:column;gap:.2rem;text-align:left}}
+.kf-announcement,.kf-maintenance{position:relative;z-index:35;display:flex;gap:.7rem;align-items:center;justify-content:center;padding:.7rem 1rem;border-bottom:1px solid color-mix(in srgb,var(--kf-accent) 35%,transparent);background:var(--kf-crew-depth,var(--kf-panel,#0d0d0d));color:var(--kf-text,#ddd);text-align:center;font-size:.78rem}.kf-announcement strong{color:var(--kf-accent-bright)}.kf-announcement span{color:var(--kf-muted,#aaa)}.kf-maintenance{background:color-mix(in srgb,var(--kf-accent) 12%,transparent);color:var(--kf-accent-bright)}@media(max-width:700px){.kf-announcement,.kf-maintenance{align-items:flex-start;flex-direction:column;gap:.2rem;text-align:left}}
 
 
 /* Retired kf-nav-more dropdown styles removed; shared navigation now uses kf-nav-group. */
@@ -162,16 +162,16 @@ main:focus{outline:none}
 html{scroll-padding-top:calc(var(--kf-header-height,90px) + 12px)}
 body{padding-top:var(--kf-header-height,90px)!important}
 html body>.kf-header,.kf-header{position:fixed!important;inset:0 0 auto 0!important;width:100%!important;z-index:1000!important;box-sizing:border-box;flex-wrap:wrap}
-.kf-leadership-ticker{display:flex;flex-direction:column;gap:2px;order:99;flex:1 0 100%;min-width:0;overflow:hidden;border-top:1px solid #ffffff20;padding:3px 0 0;background:#100d15}
+.kf-leadership-ticker{display:flex;flex-direction:column;gap:2px;order:99;flex:1 0 100%;min-width:0;overflow:hidden;border-top:1px solid #ffffff20;padding:3px 0 0;background:var(--kf-crew-depth,var(--kf-panel,#100d15))}
 .kf-ticker-row{display:flex;align-items:center;min-height:25px;gap:10px;width:100%;overflow:hidden}
 .kf-ticker-row[hidden]{display:none!important}
-.kf-ticker-label{flex:0 0 112px;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.15em;color:#f3bb80;text-align:right}
-.kf-ticker-row[data-ticker-owner="isis"] .kf-ticker-label{color:#b5e7e1}
+.kf-ticker-label{flex:0 0 112px;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.15em;color:var(--kf-accent-bright,#f3bb80);text-align:right}
+.kf-ticker-row[data-ticker-owner="isis"] .kf-ticker-label{color:color-mix(in srgb,var(--kf-accent-bright) 55%,var(--kf-text))}
 .kf-ticker-viewport{min-width:0;flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .kf-ticker-track{display:inline-block;white-space:nowrap;padding-left:100%;animation:kf-ticker-scroll 24s linear infinite;will-change:transform}
 .kf-ticker-track span{font-size:.75rem;font-weight:650;color:#e7dce8}
 .kf-ticker-row:hover .kf-ticker-track,.kf-ticker-row:focus-within .kf-ticker-track{animation-play-state:paused}
-.kf-ticker-edit{align-self:flex-end;border:1px solid #c38b7859;border-radius:999px;background:#261b27;color:#f3d3c8;font-size:.67rem;padding:4px 11px;cursor:pointer}
+.kf-ticker-edit{align-self:flex-end;border:1px solid var(--kf-chrome-line,#c38b7859);border-radius:999px;background:var(--kf-crew-surface,var(--kf-panel-2,#261b27));color:var(--kf-accent-bright,#f3d3c8);font-size:.67rem;padding:4px 11px;cursor:pointer}
 @keyframes kf-ticker-scroll{to{transform:translateX(-100%)}}
 @media(max-width:650px){.kf-ticker-label{flex-basis:76px;font-size:.55rem}.kf-ticker-track{animation-duration:20s}.kf-leadership-ticker{gap:0}}
 @media(prefers-reduced-motion:reduce){.kf-ticker-track{animation:none;padding-left:0;white-space:normal}.kf-ticker-viewport{white-space:normal}}

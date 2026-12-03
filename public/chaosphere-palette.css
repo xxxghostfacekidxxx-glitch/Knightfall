@@ -1,0 +1,46 @@
+/* Shared by the inbox and floating messenger. Follow the published Chaosphere
+   realm by default; a member’s explicit appearance needs no new theme art. */
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp){--cs-key:#bb8793;--cs-depth:#141219;--cs-surface:#27202a;--cs-panel-art:none;--cs-list-art:none;
+ --cs-glow:var(--cs-key);--cs-back:var(--cs-depth);--cs-side:var(--cs-surface);
+ --cs-own-a:color-mix(in srgb,var(--cs-key) 42%,var(--cs-surface));
+ --cs-own-b:color-mix(in srgb,var(--cs-key) 19%,var(--cs-depth));
+ --cs-recv-a:var(--cs-surface);--cs-recv-b:var(--cs-depth);
+ --cs-display:"Trebuchet MS",system-ui,sans-serif;--cs-body:system-ui,sans-serif}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp):is([data-cs-theme="obsidian"]){
+ --cs-key:#ff8ed0;--cs-depth:#10121f;--cs-surface:#19172c;--cs-own-a:#a348a2;--cs-own-b:#51428d;--cs-recv-a:#29283e;--cs-recv-b:#202438;
+ --cs-panel-art:url("/assets/knightfall/chaosphere/obsidian-panel.svg");--cs-list-art:url("/assets/knightfall/chaosphere/obsidian-chat.svg");
+}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp):is([data-cs-theme="hellfire"]){
+ --cs-key:#ff6b22;--cs-depth:#180d12;--cs-surface:#24131a;--cs-own-a:#ec4a16;--cs-own-b:#8c1718;--cs-recv-a:#392126;--cs-recv-b:#211b24;
+ --cs-panel-art:url("/assets/knightfall/chaosphere/hellfire-panel.svg");--cs-list-art:url("/assets/knightfall/chaosphere/hellfire-chat.svg");
+ --cs-display:Impact,"Arial Narrow",sans-serif;
+}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp):is([data-cs-theme="egypt"],[data-cs-theme="inherit"][data-cs-preset="egyptian_eclipse"]){
+ --cs-key:#e6c176;--cs-depth:#101d25;--cs-surface:#162c32;--cs-own-a:#aa7b32;--cs-own-b:#58402d;--cs-recv-a:#24383b;--cs-recv-b:#16252d;
+ --cs-panel-art:url("/assets/knightfall/chaosphere/egypt-panel.svg");--cs-list-art:url("/assets/knightfall/chaosphere/egypt-chat.svg");
+ --cs-display:Georgia,"Palatino Linotype",serif;
+}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp):is([data-cs-theme="mustafar"],[data-cs-theme="inherit"][data-cs-preset="mustafar_forge"]){
+ --cs-key:#ff5634;--cs-depth:#100f15;--cs-surface:#20171c;--cs-own-a:#ba341b;--cs-own-b:#571c1a;--cs-recv-a:#302529;--cs-recv-b:#181a20;
+ --cs-panel-art:url("/assets/knightfall/chaosphere/mustafar-panel.svg");--cs-list-art:url("/assets/knightfall/chaosphere/mustafar-chat.svg");
+ --cs-display:Impact,"Arial Narrow",sans-serif;
+}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp):is([data-cs-theme="korriban"],[data-cs-theme="inherit"][data-cs-preset="korriban_necropolis"]){
+ --cs-key:#dd8790;--cs-depth:#14121d;--cs-surface:#231b28;--cs-own-a:#9d3c45;--cs-own-b:#502334;--cs-recv-a:#2e2834;--cs-recv-b:#1a1723;
+ --cs-panel-art:url("/assets/knightfall/chaosphere/korriban-panel.svg");--cs-list-art:url("/assets/knightfall/chaosphere/korriban-chat.svg");
+ --cs-display:"Arial Black",system-ui,sans-serif;
+}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp):is([data-cs-theme="vader"],[data-cs-theme="inherit"][data-cs-preset="dark_lord_ascendant"]){
+ --cs-key:#ff4354;--cs-depth:#0b0c10;--cs-surface:#17191f;--cs-own-a:#a52d3c;--cs-own-b:#461722;--cs-recv-a:#262b34;--cs-recv-b:#15171d;
+ --cs-panel-art:url("/assets/knightfall/chaosphere/vader-panel.svg");--cs-list-art:url("/assets/knightfall/chaosphere/vader-chat.svg");
+ --cs-display:"Arial Black",system-ui,sans-serif;
+}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="blood_moon"]{--cs-key:#e89aac;--cs-depth:#1b0e18;--cs-surface:#361625}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="verdant_crypt"]{--cs-key:#b8e1af;--cs-depth:#121e19;--cs-surface:#1d3227}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="iron_eclipse"]{--cs-key:#c0b6f8;--cs-depth:#131729;--cs-surface:#252343}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="royal_abyss"]{--cs-key:#f2d4a9;--cs-depth:#1a111b;--cs-surface:#302224}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="jedi_sanctuary"]{--cs-key:#54baff;--cs-depth:#10121e;--cs-surface:#142b40}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="neon_dystopia"]{--cs-key:#a9ff37;--cs-depth:#10121e;--cs-surface:#24212e}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="the_asylum"]{--cs-key:#b72b42;--cs-depth:#10121e;--cs-surface:#302027}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="arcade_anarchy"]{--cs-key:#38eaff;--cs-depth:#10121e;--cs-surface:#251742}
+:where(.messages-shell,#kf-chat-heads,.cs-roaming-imp)[data-cs-theme="inherit"][data-cs-preset="astral_dominion"]{--cs-key:#9a77ff;--cs-depth:#10121e;--cs-surface:#202044}

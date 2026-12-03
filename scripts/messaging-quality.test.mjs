@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 const inbox=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
 const bubbles=readFileSync(new URL("../public/chat-bubbles.js",import.meta.url),"utf8");
 const styles=readFileSync(new URL("../public/chat-bubbles.css",import.meta.url),"utf8");
+const palette=readFileSync(new URL("../public/chaosphere-palette.css",import.meta.url),"utf8");
 const ai=readFileSync(new URL("../public/miss-chaos-presence.js",import.meta.url),"utf8");
 const navigation=readFileSync(new URL("../public/nav.js",import.meta.url),"utf8");
 const inline=[...inbox.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(source=>source.includes("const conversationDrafts=new Map();")&&source.includes("async function startDirectMessage("));
@@ -108,6 +109,6 @@ test("Ascendant includes favorites, groups and draft filters with local account 
  vm.runInContext(inline.slice(start,end),ctx);vm.runInContext("favoriteConversations.add(42);saveFavoriteConversations()",ctx);assert.equal(ctx.inboxFilterMatches({id:42},"favorites"),true);ctx.currentUser={id:11};ctx.loadFavoriteConversations();assert.equal(ctx.inboxFilterMatches({id:42},"favorites"),false);
  assert.equal(ctx.inboxFilterMatches({id:42,kind:"group"},"groups"),true);assert.equal(ctx.inboxFilterMatches({id:42,kind:"direct"},"groups"),false);
 });
-test("Ascendant preserves theme choices and date grouping across messenger surfaces",()=>{assert.match(inbox,/chaosphere-ascendant\.css/);assert.match(inline,/function updateTranscriptDates/);assert.match(bubbles,/allowedThemes=new Set/);assert.match(bubbles,/kf-chat-day-marker/);assert.match(styles,/#kf-chat-heads\[data-cs-theme="egypt"\]/);});
+test("Ascendant preserves theme choices and date grouping across messenger surfaces",()=>{assert.match(inbox,/chaosphere-ascendant\.css/);assert.match(inline,/function updateTranscriptDates/);assert.match(bubbles,/allowedThemes=new Set/);assert.match(bubbles,/kf-chat-day-marker/);assert.match(styles,/@import url\("\/chaosphere-palette\.css\?v=/);assert.match(palette,/:where\(\.messages-shell,#kf-chat-heads,\.cs-roaming-imp\)/);assert.match(palette,/\[data-cs-theme="egypt"\]/);assert.match(palette,/\[data-cs-theme="inherit"\]\[data-cs-preset="egyptian_eclipse"\]/);});
 
 test("floating favorites use the same account-scoped key as the full inbox",()=>{assert.match(bubbles,/favoritesKey="kf-cs-favorites-"\+userId/);assert.match(bubbles,/data-kf-filter="favorites"/);assert.match(bubbles,/data-kf-filter="drafts"/);assert.match(bubbles,/data-kf-filter="groups"/);assert.match(bubbles,/favoriteIds\.has\(id\)/);assert.match(bubbles,/key===pendingRenderKey/);});

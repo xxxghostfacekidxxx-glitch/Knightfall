@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/homepage.css?v=20261115-gothic9">
   <script src="/nav.js" defer></script>
   <link rel="stylesheet" href="/realm-polish.css?v=20261026-mobile-layout">
+  <link rel="stylesheet" href="/madhouse-directory.css?v=20261203-welcome1">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
@@ -21,121 +22,34 @@
         <p class="eyebrow">KNIGHTFALL / THE MADHOUSE</p>
         <h1 style="font-size:clamp(3rem,8vw,6rem)">THE<br><span>MADHOUSE.</span></h1>
         <p class="hero-lede">Welcome to the Madhouse. Strange minds, loud opinions, dark art and conversations that refuse to behave. Find your people. Make some noise.</p>
-        <div class="hero-actions"><a class="button button-primary" href="/create-thread.html">Start a conversation</a><a class="button button-ghost" href="#threads-title">Read recent threads ↓</a></div>
+        <div class="hero-actions"><a class="button button-primary" href="/create-thread.html">Start a thread</a></div>
       </div>
     </section>
+    <aside class="madhouse-onramp" aria-labelledby="madhouse-welcome-title">
+      <strong id="madhouse-welcome-title">New to the Madhouse?</strong>
+      <p>Read without an account, find a topic you like, or say hello in Community. Sign in when you’re ready to post.</p>
+      <nav aria-label="First steps in the Madhouse">
+        <a href="/community-topic.html?category_slug=community">Introduce yourself</a>
+        <a href="#threads-title">Read recent threads</a>
+      </nav>
+    </aside>
     <section class="section" aria-labelledby="community-topics-title" style="padding-top:3rem">
       <div class="section-heading">
-        <div><p class="eyebrow">CHOOSE YOUR RABBIT HOLE</p><h2 id="community-topics-title">Pick Your Rabbit Hole</h2></div>
+        <div><p class="eyebrow">CHOOSE YOUR RABBIT HOLE</p><h2 id="community-topics-title">Browse forum topics</h2></div>
         <span id="api-status" class="status">Summoning the Madhouse…</span>
       </div>
-      <div id="categories" class="community-directory-grid" aria-live="polite"></div>
+      <div id="categories" aria-live="polite"></div>
       <div id="forum-message" class="forum-message" hidden></div>
       <div class="threads-panel">
         <div class="section-heading compact">
-          <div><p class="eyebrow" id="thread-context">THE MADHOUSE</p><h2 id="threads-title">Latest Madhouse Mayhem</h2></div>
-          <div class="thread-toolbar"><input id="thread-search" class="small-button thread-search" type="search" placeholder="Search threads…" aria-label="Search threads"><select id="thread-sort" class="small-button" aria-label="Sort threads"><option value="recent">Recently active</option><option value="replies">Most replies</option><option value="newest">Newest first</option></select><button id="all-threads" class="small-button" type="button" hidden>All Madhouse threads</button><button id="refresh-threads" class="small-button" type="button">Refresh</button></div>
+          <div><p class="eyebrow" id="thread-context">THE MADHOUSE</p><h2 id="threads-title">Recent Madhouse threads</h2></div>
+          <div class="thread-toolbar"><input id="thread-search" class="small-button thread-search" type="search" placeholder="Search threads…" aria-label="Search threads"><select id="thread-sort" class="small-button" aria-label="Sort threads"><option value="recent">Recently active</option><option value="replies">Most replies</option><option value="newest">Newest first</option></select><button id="refresh-threads" class="small-button" type="button">Refresh</button></div>
         </div>
         <div id="threads" class="threads" aria-live="polite"></div>
       </div>
     </section>
   </main>
   <footer><p>The world is a beautiful fucking disaster. © 2026 Ash-Fall</p></footer>
-  <script>
-    const API="https://api.ash-fall.com";
-    const categoriesEl=document.getElementById("categories"),threadsEl=document.getElementById("threads"),statusEl=document.getElementById("api-status"),messageEl=document.getElementById("forum-message");
-    const titleEl=document.getElementById("threads-title"),contextEl=document.getElementById("thread-context"),allThreadsButton=document.getElementById("all-threads");
-    const topicNames=new Set(["gaming","mindless scribbling","general discussion","general discussions","art & tattoos","music","philosophy","true crime","star wars","celestial astrology","celestial tarot and runes","celestial mythology","celestial hermetic studies"]);
-    let selectedCategoryId="",categories=[],currentThreads=[];
-    function escapeHtml(v){return String(v??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
-    function formatDate(v){if(!v)return"";const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleString()}
-    function normalizeCategory(name){return String(name||"").trim().toLowerCase().replace(/\s+/g," ")}
-    function renderCategories(){
-      const topics=categories.filter(cat=>topicNames.has(normalizeCategory(cat.name)));
-      const order=["gaming","mindless scribbling","general discussion","general discussions","art & tattoos","music","philosophy","true crime","star wars","celestial astrology","celestial tarot and runes","celestial mythology","celestial hermetic studies"];
-      topics.sort((a,b)=>order.indexOf(normalizeCategory(a.name))-order.indexOf(normalizeCategory(b.name)));
-      categoriesEl.innerHTML=topics.map((cat,i)=>{
-        const name=normalizeCategory(cat.name)==="general discussion"||normalizeCategory(cat.name)==="general discussions"?"General Discussions":cat.name;
-        return '<a class="category" href="/community-topic.html?category_id='+encodeURIComponent(cat.id)+'"><span class="category-mark">'+String(i+1).padStart(2,"0")+'</span><h3>'+escapeHtml(name)+'</h3><p>'+escapeHtml(cat.description||"A place for community discussion.")+'</p><span class="card-arrow" aria-hidden="true">↗</span></a>';
-      }).join("")||'<p class="empty-state">The topic list is empty. Suspiciously quiet. Try again shortly.</p>';
-      categoriesEl.querySelectorAll("[data-category-id]").forEach(button=>button.addEventListener("click",()=>{
-        selectedCategoryId=button.dataset.categoryId||"";
-        categoriesEl.querySelectorAll("[data-category-id]").forEach(card=>{
-          const active=card===button;
-          card.classList.toggle("is-selected",active);
-          card.setAttribute("aria-pressed",String(active));
-        });
-        const category=categories.find(cat=>String(cat.id)===String(selectedCategoryId));
-        const name=category?category.name:"The Madhouse";
-        titleEl.textContent=name+" Threads";contextEl.textContent="COMMUNITY / "+name.toUpperCase();
-        allThreadsButton.hidden=false;loadThreads(selectedCategoryId);
-        document.querySelector(".threads-panel").scrollIntoView({behavior:"smooth",block:"start"});
-      }));
-    }
-    function renderThreads(list){
-      currentThreads=list.slice();
-      const query=(document.getElementById("thread-search")?.value||"").trim().toLowerCase();
-      const sort=document.getElementById("thread-sort")?.value||"recent";
-      let visible=currentThreads.filter(t=>[t.title,t.category_name,t.display_name,t.username].some(v=>String(v||"").toLowerCase().includes(query)));
-      visible.sort((a,b)=>{
-        if(sort==="replies")return Number(b.reply_count||0)-Number(a.reply_count||0)||new Date(b.updated_at)-new Date(a.updated_at);
-        if(sort==="newest")return new Date(b.created_at||b.updated_at)-new Date(a.created_at||a.updated_at);
-        return Number(b.pinned||0)-Number(a.pinned||0)||new Date(b.updated_at)-new Date(a.updated_at);
-      });
-      threadsEl.innerHTML=visible.length?visible.map(t=>'<article class="thread-card"><div><a href="/thread.html?id='+encodeURIComponent(t.id)+'">'+escapeHtml(t.title)+'</a><p>'+escapeHtml(t.category_name)+' · '+escapeHtml(t.display_name||t.username||"Member")+(Number(t.automated)===1?' · AI Bot':'')+' · '+escapeHtml(formatDate(t.updated_at))+'</p></div><span>'+Number(t.reply_count||0)+' '+(Number(t.reply_count||0)===1?"reply":"replies")+'</span></article>').join(""):"<p class='empty-state'>"+(query?"No threads match that search. Try another phrase.":"No threads here yet. Be the first to make a little noise.")+"</p>";
-    }
-    async function loadCategories(){
-      const r=await fetch(API+"/api/categories",{credentials:"include",cache:"no-store"});
-      if(!r.ok)throw Error("Category service returned "+r.status);
-      const d=await r.json();categories=d.categories||[];renderCategories();
-    }
-    let threadRequest=0;
-    async function loadThreads(categoryId=""){
-      const request=++threadRequest;
-      currentThreads=[];
-      messageEl.hidden=true;threadsEl.innerHTML='<p class="empty-state">Loading threads…</p>';
-      try{
-        const communityIds=categories.filter(cat=>topicNames.has(normalizeCategory(cat.name))).map(cat=>String(cat.id));
-        let threads=[];
-        if(categoryId){
-          const r=await fetch(API+"/api/threads?category_id="+encodeURIComponent(categoryId),{credentials:"include",cache:"no-store"});
-          if(!r.ok)throw Error("Thread service returned "+r.status);
-          const d=await r.json();threads=d.threads||[];
-        }else{
-          const results=await Promise.allSettled(communityIds.map(async id=>{
-            const r=await fetch(API+"/api/threads?category_id="+encodeURIComponent(id),{credentials:"include",cache:"no-store"});
-            if(!r.ok)throw Error("Thread service returned "+r.status);
-            const d=await r.json();return d.threads||[];
-          }));
-          if(request!==threadRequest)return;
-          const available=results.filter(result=>result.status==="fulfilled");
-          if(results.length && !available.length)throw Error("No topics available");
-          if(available.length<results.length){
-            messageEl.textContent="Some topics could not load. Refresh to try them again.";
-            messageEl.hidden=false;
-          }
-          const unique=new Map();
-          available.flatMap(result=>result.value).forEach(thread=>unique.set(String(thread.id),thread));
-          threads=[...unique.values()].sort((a,b)=>Number(b.pinned)-Number(a.pinned)||new Date(b.updated_at)-new Date(a.updated_at)).slice(0,25);
-        }
-        if(request!==threadRequest)return;
-        renderThreads(threads);
-      }catch(e){if(request!==threadRequest)return;threadsEl.innerHTML="";messageEl.textContent="The community threads could not load. Please try Refresh in a moment.";messageEl.hidden=false}
-    }
-    function showAllThreads(){
-      selectedCategoryId="";
-      categoriesEl.querySelectorAll("[data-category-id]").forEach(card=>{card.classList.remove("is-selected");card.setAttribute("aria-pressed","false")});
-      titleEl.textContent="Latest Madhouse Mayhem";contextEl.textContent="THE MADHOUSE";allThreadsButton.hidden=true;loadThreads();
-    }
-    document.getElementById("thread-search").addEventListener("input",()=>renderThreads(currentThreads));
-    document.getElementById("thread-sort").addEventListener("change",()=>renderThreads(currentThreads));
-    allThreadsButton.addEventListener("click",showAllThreads);
-    document.getElementById("refresh-threads").addEventListener("click",()=>loadThreads(selectedCategoryId));
-    async function initialize(){
-      try{await loadCategories();await loadThreads();statusEl.textContent=messageEl.hidden?"The Madhouse is open":"Partially available";statusEl.classList.toggle("online",messageEl.hidden)}
-      catch(e){statusEl.textContent="Partially unavailable";messageEl.textContent="Some community features could not load. Try refreshing the page.";messageEl.hidden=false}
-    }
-    initialize();
-  </script>
+  <script type="module" src="/madhouse-directory.mjs?v=20261203-welcome1"></script>
 </body>
 </html>

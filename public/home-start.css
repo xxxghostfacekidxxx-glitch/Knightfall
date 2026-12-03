@@ -29,3 +29,19 @@
 .kf-chaos-categories a:hover{transform:translateY(-2px);border-color:#e8bc82;background:linear-gradient(130deg,#49303e,#23212e)}
 .kf-chaos-categories a:focus-visible{outline:3px solid #e8bc82;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.kf-chaos-categories a{transition:none}.kf-chaos-categories a:hover{transform:none}}
+
+/* Member first steps: theme-owned colors, no additional artwork or JavaScript. */
+.kf-welcome{max-width:68rem;margin-inline:auto;padding-block:clamp(1.3rem,4vw,3rem)}
+.kf-welcome-intro{max-width:46rem;margin-block-end:clamp(1.25rem,4vw,2.35rem)}
+.kf-welcome-intro h1{font-size:clamp(1.9rem,6vw,3.35rem);line-height:1.13;text-wrap:balance}
+.kf-welcome-intro p,.kf-welcome-grid p,.kf-welcome-support{line-height:1.55}
+.kf-welcome-account{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
+.kf-welcome-account a,.kf-welcome-grid a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-underline-offset:.18em}
+.kf-welcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}
+.kf-welcome-grid article{min-width:0;padding:1rem;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:.85rem;background:color-mix(in srgb,var(--kf-realm-panel,#17151c) 94%,transparent)}
+.kf-welcome-grid h3{margin:.12rem 0 .5rem;font-size:1.12rem}
+.kf-welcome-grid p{margin:0;color:inherit;opacity:.88}
+.kf-welcome a:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:.2rem}
+.kf-welcome-support{margin-block-start:1.5rem}
+
+.kf-welcome [hidden]{display:none!important}

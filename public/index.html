@@ -19,7 +19,7 @@
       location.replace("/auth.html" + location.search + location.hash);
     }
   </script>
-  <style>.kf-skip-link{position:absolute;left:1rem;top:-6rem;z-index:99999;background:#111827;color:#fff;padding:.85rem 1.2rem;border:2px solid #e6b66d;border-radius:.6rem}.kf-skip-link:focus{top:1rem}</style><link rel="stylesheet" href="/home-start.css?v=20261115-launch1"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/homepage.css?v=20261115-gothic9"><link rel="stylesheet" href="/home-activity.css?v=20261114-1"><link rel="stylesheet" href="/section-directory.css"><script src="/nav.js" defer></script>
+  <style>.kf-skip-link{position:absolute;left:1rem;top:-6rem;z-index:99999;background:#111827;color:#fff;padding:.85rem 1.2rem;border:2px solid #e6b66d;border-radius:.6rem}.kf-skip-link:focus{top:1rem}</style><link rel="stylesheet" href="/home-start.css?v=20261203-welcome1"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/homepage.css?v=20261115-gothic9"><link rel="stylesheet" href="/home-activity.css?v=20261114-1"><link rel="stylesheet" href="/section-directory.css"><script src="/nav.js" defer></script>
   <script src="/home-activity.js?v=20261114-1" defer></script>
   <script src="/knightfall-art-theme-showcase.js" defer></script>
   <link rel="stylesheet" href="/home-responsive.css?v=20261203-owner1" media="(max-width: 780px)" data-kf-layout-tail>
@@ -45,10 +45,38 @@
       <p>The world is a beautiful fucking disaster.</p>
       <p class="home-chaos-mantra">Through chaos I make my way.</p>
       <div class="home-intro-actions">
-        <a class="home-sign-in" data-home-sign-in href="/auth.html?mode=register&amp;next=%2Fprofile.html">Create a free account</a>
+        <a class="home-sign-in" data-home-sign-in href="/auth.html?mode=register&amp;next=%2Fwelcome.html">Create a free account</a>
         <a class="home-explore-link" href="#start-here">Explore for free</a>
       </div>
     </section>
+
+    <section id="start-here" class="kf-start-here kf-chaos-intro" tabindex="-1" aria-labelledby="start-here-title">
+      <div class="kf-start-heading">
+        <p class="kf-start-eyebrow">NEW TO KNIGHTFALL?</p>
+        <h2 id="start-here-title">Find your chaos.</h2>
+        <p>Play, meet people, or find a companion. <a href="/welcome.html">See all first steps</a>.</p>
+      </div>
+    </section>
+
+    <section class="kf-realm-atlas" aria-labelledby="realm-atlas-title">
+      <div class="kf-start-heading"><p class="kf-start-eyebrow">THE REALM ATLAS</p><h2 id="realm-atlas-title">Choose your next portal.</h2><p>Real destinations, no decorative dead ends.</p></div>
+      <div class="kf-atlas-grid kf-start-grid">
+        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-arcade.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>Chaos Cartridge</h3><p>Arcade worlds and challenges.</p><a href="/chaos-cartridge.html">Enter arcade</a></div></article>
+        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-madhouse.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>The Madhouse</h3><p>Find your people.</p><a href="/community.html">Enter forums</a></div></article>
+        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-pets.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>Creature Companions</h3><p>Meet the little monsters.</p><a href="/mascot-pets.html">Meet companions</a></div></article>
+        <article class="kf-atlas-card" data-kf-access="member" hidden><div class="kf-atlas-copy"><h3>Chaosphere</h3><p>Your private messages.</p><a href="/messages.html">Open inbox</a></div></article>
+        <article class="kf-atlas-card" data-kf-access="can_create" hidden><div class="kf-atlas-copy"><h3>Creator Foundry</h3><p>Make something unforgettable.</p><a href="/devil-tools.html">Open tools</a></div></article>
+        <article class="kf-atlas-card"><div class="kf-atlas-copy"><h3>Celestial Sanctum</h3><p>Moon cycles and reflection.</p><a href="/moonology.html">Explore moonology</a></div></article>
+        <article class="kf-atlas-card"><div class="kf-atlas-copy"><h3>Marketplace</h3><p>Discover the shops.</p><a href="/shops.html">Browse shops</a></div></article>
+      </div>
+    </section>
+
+      <div class="kf-chaos-categories" role="navigation" aria-label="More places to explore">
+        <a href="/chaosphere.html">Chaosphere · Messaging</a>
+        <a href="/profile.html">Profiles &amp; Avatars</a>
+        <a href="/miss-chaos-guide.html">Miss Chaos · AI</a><a href="/celestial-sanctum.html">Celestial Sanctum · Astrology &amp; Moonology</a><a href="/the-veil.html">The Veil · Mythology, Religion &amp; Occult</a><a href="/philosophy.html">Philosophy · Thinkers &amp; Ideas</a><a href="/languages.html">Languages · Scripts &amp; Sound Studio</a><a href="/music.html">Serrated Signal · Music &amp; Rhythm Lab</a>
+        <a href="/shadow-work.html">Journals &amp; Shadow Work</a><span aria-label="Community Marketplace coming soon">Community Marketplace (coming soon)</span><a href="/social.html">Groups &amp; Social</a><a href="/chatbots.html">Chatbots &amp; AI Hub</a>
+      </div>
 
     <section class="kf-egyptian-pavilion" aria-labelledby="egyptian-eclipse-art-title">
       <div class="kf-egyptian-pavilion-head">
@@ -79,33 +107,6 @@
     </section>
 
     <section id="kf-theme-art-showcase" class="kf-theme-art-showcase" hidden aria-labelledby="kf-theme-art-heading"><div class="kf-theme-art-intro"><h2 id="kf-theme-art-heading"></h2><p id="kf-theme-art-description"></p></div><div id="kf-theme-art-showcase-grid" class="kf-theme-art-grid"></div><div id="kf-theme-art-showcase-links" class="kf-theme-art-links"></div></section>
-    <section id="start-here" class="kf-start-here kf-chaos-intro" aria-labelledby="start-here-title">
-      <div class="kf-start-heading">
-        <p class="kf-start-eyebrow">NEW TO KNIGHTFALL?</p>
-        <h2 id="start-here-title">Find your chaos.</h2>
-        <p>A thousand ways to belong. One world to explore.</p>
-      </div>
-      <div class="kf-chaos-categories" aria-label="What you can explore">
-        <a href="/chaosphere.html">Chaosphere · Messaging</a>
-        <a href="/profile.html">Profiles &amp; Avatars</a>
-        <a href="/miss-chaos-guide.html">Miss Chaos · AI</a><a href="/celestial-sanctum.html">Celestial Sanctum · Astrology &amp; Moonology</a><a href="/the-veil.html">The Veil · Mythology, Religion &amp; Occult</a><a href="/philosophy.html">Philosophy · Thinkers &amp; Ideas</a><a href="/languages.html">Languages · Scripts &amp; Sound Studio</a><a href="/music.html">Serrated Signal · Music &amp; Rhythm Lab</a>
-        <a href="/shadow-work.html">Journals &amp; Shadow Work</a><span aria-label="Community Marketplace coming soon">Community Marketplace (coming soon)</span><a href="/social.html">Groups &amp; Social</a><a href="/chatbots.html">Chatbots &amp; AI Hub</a>
-      </div>
-    </section>
-
-    <section class="kf-realm-atlas" aria-labelledby="realm-atlas-title">
-      <div class="kf-start-heading"><p class="kf-start-eyebrow">THE REALM ATLAS</p><h2 id="realm-atlas-title">Choose your next portal.</h2><p>Real destinations, no decorative dead ends.</p></div>
-      <div class="kf-atlas-grid kf-start-grid">
-        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-arcade.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>Chaos Cartridge</h3><p>Arcade worlds and challenges.</p><a href="/chaos-cartridge.html">Enter arcade</a></div></article>
-        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-madhouse.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>The Madhouse</h3><p>Find your people.</p><a href="/community.html">Enter forums</a></div></article>
-        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-pets.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>Creature Companions</h3><p>Meet the little monsters.</p><a href="/mascot-pets.html">Meet companions</a></div></article>
-        <article class="kf-atlas-card" data-kf-access="member" hidden><div class="kf-atlas-copy"><h3>Chaosphere</h3><p>Your private messages.</p><a href="/messages.html">Open inbox</a></div></article>
-        <article class="kf-atlas-card" data-kf-access="can_create" hidden><div class="kf-atlas-copy"><h3>Creator Foundry</h3><p>Make something unforgettable.</p><a href="/devil-tools.html">Open tools</a></div></article>
-        <article class="kf-atlas-card"><div class="kf-atlas-copy"><h3>Celestial Sanctum</h3><p>Moon cycles and reflection.</p><a href="/moonology.html">Explore moonology</a></div></article>
-        <article class="kf-atlas-card"><div class="kf-atlas-copy"><h3>Marketplace</h3><p>Discover the shops.</p><a href="/shops.html">Browse shops</a></div></article>
-      </div>
-    </section>
-
     <section id="home-activity" class="home-activity" aria-labelledby="home-activity-title">
       <div class="activity-heading">
         <div><p class="activity-eyebrow">THE KNIGHTFALL WIRE</p>

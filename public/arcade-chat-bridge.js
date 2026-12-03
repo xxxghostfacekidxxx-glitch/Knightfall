@@ -68,17 +68,17 @@
   if(window.KnightfallChat){activate();return;}
   if(document.querySelector('script[data-kf-chat-bubbles]'))return;
   const script=document.createElement("script");
-  script.src="/chat-bubbles.js?v=20261125-apotheosis4";
+  script.src="/chat-bubbles.js?v=3c79d8e05a3f477c";
   script.dataset.kfChatBubbles="true";
   script.dataset.userId=String(userId);
   script.addEventListener("load",activate,{once:true});
   document.body.appendChild(script);
  }
  function connect(userId){
-  stylesheet("/chat-bubbles.css?v=20261125-apotheosis4");
+  stylesheet("/chat-bubbles.css?v=20261203-d49978173def1798");
   if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
     const mascot=document.createElement("script");
-    mascot.src="/chaosphere-imp.js?v=20261125-recovery1";
+    mascot.src="/chaosphere-imp.js?v=33f7a1cb026375ce";
     mascot.dataset.kfChaosphereImp="true";
     document.head.appendChild(mascot);
   }

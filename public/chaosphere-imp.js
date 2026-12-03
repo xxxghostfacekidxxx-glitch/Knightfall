@@ -4,7 +4,7 @@
 if(window.ChaosphereImp)return;
 // One first-party vector atlas. Named square views let the browser share a single
 // image response across all four poses; no extra pet runtime, canvas or frame loop.
-const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=c255af966bc95f82";
+const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=b60e1dff77a30610";
 const poseByMood=Object.freeze({wake:"grin",incoming:"alert",sending:"alert",sent:"grin",failed:"rest",invite:"grin"});
 function setPose(image,pose="idle"){
  if(!image?.getAttribute)return;
@@ -12,32 +12,77 @@ function setPose(image,pose="idle"){
  if(image.getAttribute("src")!==target)image.setAttribute("src",target);
 }
 const captions=Object.freeze({
- wake:["YOU SUMMONED ME!","I WAS EATING THE SETTINGS.","IS THIS THE TALKING MACHINE?"],
- incoming:["A MESSAGE! IT'S ALIVE!","THE INBOX HAS TEETH!","SOMEBODY'S TALKING AT US!"],
- sending:["FLINGING WORDS INTO THE VOID!","YEET THE LETTERS!","THIS IS PROBABLY FINE!"],
- sent:["IT WENT THROUGH! SOMEHOW!","I DELIVERED THE CHAOS!","WE DID A COMMUNICATION!"],
- failed:["THE WORDS FELL DOWN.","I BROKE THE PIGEON.","ERROR: DEMON PANICKING!"],
- invite:["SUMMON THE GREMLINS!","PARTY TIME! WHERE'S THE FIRE?","FRIENDS! MINIONS! ACQUAINTANCES!"]
+ // Each event has four independent voice packs. Themes and message contents
+ // are deliberately not inputs to captions.
+ wake:[
+  ["Trouble reporting for snack duty.","You rang? I was sorting my shiny things.","Hello! I brought one joke and zero plans.","Present! Is this a meeting or a snack break?","My ears are up. What are we getting into?"],
+  ["You summoned management. I'm management now.","I was busy stealing the good chair.","Back by popular demand. Mine.","You woke me for this? Excellent.","I've cleared my schedule of doing absolutely nothing."],
+  ["Well, shit. I'm awake now.","Who disturbed my damn snack break?","Hell yes. Trouble is back on the clock.","Give me a second. I had crumbs in my damn eyes.","I was napping. What the hell did I miss?"],
+  ["YOU WOKE THE FUCKING SNACK GOBLIN.","Oh, fuck yes. My shift starts with drama.","I'M BACK. WHO TOUCHED MY DAMN CHAIR?","WHAT THE FUCK? Oh, it's you. Hi.","I'VE HAD THREE CRACKERS. I'M UNSTOPPABLE AS FUCK."]
+ ],
+ incoming:[
+  ["Knock, knock. New message.","One fresh message, delivered without crumbs.","Something new in the inbox. I didn't peek.","The inbox bell rang!","There's a new note waiting for you."],
+  ["Fresh mail. I was not expecting productivity.","Ding. Your inbox has a social life.","A new note. I'll be over here, minding my business badly.","Something arrived. No, I did not shake the envelope.","You have mail. I have questions. I'm keeping them to myself."],
+  ["Well, shit, the inbox rang.","A new damn message. There goes the quiet.","Hell yes, the mail came through.","Someone brought fresh mail. About damn time.","Inbox check: there's a new note in that pile of shit."],
+  ["HOLY SHIT, THE MAIL SLOT JUST MOVED.","NEW MESSAGE! I DIDN'T FUCKING PEEK.","WHO RANG THE FUCKING INBOX BELL?","FRESH MAIL. DON'T LOOK AT ME, I DELIVERED NOTHING.","THE INBOX IS AWAKE AGAIN. GODDAMN BUSY LITTLE BOX."]
+ ],
+ sending:[
+  ["Packing those words for the trip.","Sending. Hold on a little longer.","The note is on its way out.","Tiny courier is tying its shoes.","Words in the chute. Waiting for the bell."],
+  ["The courier has the note. Try not to heckle.","I'm pretending the mail chute is a launchpad.","Sending. My clipboard says wait.","The note is in transit. The raccoon is pacing.","Outbound mail in progress. Please hold your applause."],
+  ["Sending this damn thing. One moment.","Well, shit, now we wait.","The mail chute can take it from here, damn it.","That note is getting the hell out of here.","I'm holding my breath. This is a terrible damn plan."],
+  ["THE NOTE'S IN THE FUCKING CHUTE. HOLD.","SENDING THIS SHIT. NO VICTORY LAP YET.","WORDS ARE IN TRANSIT. DON'T SHAKE THE DAMN MACHINE.","THIS IS THE WAITING PART. I FUCKING HATE THE WAITING PART.","MAIL GOES OUT. THE FUCKING RACCOON PACES."]
+ ],
+ sent:[
+  ["Sent! That's one for the tiny courier.","It made it out. High paw!","Your message got through.","Done! Time to put the stamp away.","Sent. The inbox is in good hands. Paws."],
+  ["Sent. Stamp my magnificent paperwork.","It went through. The courier wants a medal.","A successful delivery. I'll add it to my brag sheet.","Sent. Go ahead and admire the stamp.","Flawless delivery. I will accept snacks instead of applause."],
+  ["Hell yes, it sent.","Sent. A damn fine delivery.","Well, shit, it worked on the first stamp.","That message made it through the damn chute.","Sent. I did not screw up the paperwork this time."],
+  ["FUCK YES, IT SENT.","GODDAMN, THE COURIER EARNED A SNACK.","MESSAGE SENT. WHO GETS THE FUCKING STAMP? ME.","IT WENT THROUGH! THE DAMN CHUTE WORKS.","SENT. THERE'S MY FUCKING VICTORY LAP."]
+ ],
+ failed:[
+  ["That didn't send. Take a breath and check the chat.","The delivery bell didn't ring this time.","I didn't get a delivery confirmation. Check the conversation.","That didn't go as planned. Let's see where the note ended up.","No victory dance yet. Take a look before trying again."],
+  ["The courier came back with no receipt. Check the chat first.","Well, that was a crooked stamp.","Plot twist: no confirmation. Check before sending again.","An unglamorous delivery hiccup. Take a look at the thread.","The chute went quiet. No guesses; check the chat."],
+  ["Well, shit. No delivery confirmation. Check the thread first.","The damn courier lost its receipt.","Damn, that didn't go to plan. Have a look before retrying.","No confirmation. The damned chute is keeping secrets.","Oh, hell. Check the chat before trying again."],
+  ["NO FUCKING CONFIRMATION. CHECK THE THREAD FIRST.","WELL, SHIT. THE COURIER CAME BACK WITH NO RECEIPT.","THE DAMN CHUTE WENT QUIET. LOOK BEFORE YOU RETRY.","THAT GOT WEIRD AS FUCK. CHECK THE CONVERSATION.","GODDAMN IT, NO RECEIPT. NO GUESSING WHAT HAPPENED."]
+ ],
+ invite:[
+  ["An invitation! I'll set out snacks.","Game call. Bring your best paw.","An invite popped up. Save me a seat?","There's an invitation waiting. No hurry.","Something to join! I'll keep score with crackers."],
+  ["An invitation. Finally, a use for my fancy collar.","Game invite. I call the good chair.","The party needs a raccoon consultant.","I can supervise the snacks from the sidelines.","An invite! I'm bringing strategy and an unreasonable amount of cheese."],
+  ["Hell yes, an invite. Get the snacks.","Who ordered the damn party?","A new invite. I'm claiming the damn corner seat.","An invite? Hell, I might wear my fancy collar.","Damn, we may need more crackers for this."],
+  ["AN INVITE! SOMEBODY GET THE FUCKING SNACKS.","HELL YES, GAME TIME. I CALL THE DAMN CHAIR.","THE FUCKING GAME BELL RANG. NO PRESSURE.","PARTY CALL! EVEN THE DAMN SNACK BOWL IS READY.","WE HAVE AN INVITE. ORGANIZE THE FUCKING CRACKERS."]
+ ],
+ roaming:[
+  ["This corner has excellent crumbs.","I found a shiny button. It was attached to something.","Patrol report: still small, still nosy.","My tail is doing its best work today.","I'm counting footsteps, not messages."],
+  ["Official patrol. I invented the badge.","I don't snoop. I perform aggressive curiosity.","My route is secret because I forgot it.","I'm not wandering. This is a strategic zigzag.","I'm conducting a snack audit. The figures aren't good."],
+  ["Hell, I forgot what I came over here for.","The hell with laps. Where are the snacks?","Patrol report: the floor has one damn good crumb.","I'm small and complicated as shit.","My damn tail is doing all the work."],
+  ["I'M PATROLLING THE FUCKING CRUMB DISTRICT.","SHIT, I WALKED RIGHT PAST MY SNACK.","WHO LEFT A FUCKING RACCOON IN CHARGE?","THE DAMN FLOOR PLAN HAS TOO MANY CORNERS.","I'M UNSUPERVISED AND I FUCKING KNOW IT."]
+ ]
 });
 const spiceLevels=Object.freeze(["Sweet","Sassy","Spicy","Unhinged"]);
-const spicyCaptions=Object.freeze({
- wake:["Who woke me up? I was committing crimes against boredom.","Well, shit. The tiny demon is on duty.","THE CHAOS HAS CLOCKED IN, YOU BEAUTIFUL DISASTERS."],
- incoming:["A message! Somebody's got nerve.","Holy shit, the inbox is alive.","SOMEONE'S TALKING. LET'S FUCKING GO."],
- sending:["Sending that little menace.","Yeet that shit into the void.","FIRE THE FUCKING MESSAGE CANNON."],
- sent:["Delivered. Miracles do happen.","Hell yes, it landed.","FUCK YES. CHAOS DELIVERED."],
- failed:["Whoops. That didn't work.","Well, shit. Try again.","THE MACHINE ATE OUR FUCKING MESSAGE."],
- invite:["More minions? I'm listening.","Bring the weirdos. Hell yes.","SUMMON THE WHOLE DAMN CIRCUS."]
-});
 const spiceKey="kf:trouble-spice";
-const getSpice=()=>{try{return Math.max(0,Math.min(3,Number(localStorage.getItem(spiceKey))||0))}catch{return 0}};
-const setSpice=value=>{const n=Math.max(0,Math.min(3,Math.floor(Number(value)||0)));try{localStorage.setItem(spiceKey,String(n))}catch{}return n};
-const linesFor=(mood,level)=>{
- if(level===0)return captions[mood];
- const lines=spicyCaptions[mood]||captions[mood];
- if(level===1)return [lines[0]];
- if(level===2)return [lines[1]||lines[0]];
- return [lines[2]||lines[lines.length-1]];
+const voiceKey="knightfall-chaosphere-imp-voice";
+const normalizeSpice=value=>{
+ const n=String(value??"").trim();
+ return /^[0-3]$/.test(n)?Number(n):0;
 };
+const getSpice=()=>{try{return normalizeSpice(localStorage.getItem(spiceKey))}catch{return 0}};
+const setSpice=value=>{const n=normalizeSpice(value);try{localStorage.setItem(spiceKey,String(n))}catch{}return n};
+function voiceEnabled(){
+ const toggle=document.getElementById?.("cs-imp-voice-enabled");
+ if(toggle?.checked===false)return false;
+ try{return localStorage.getItem(voiceKey)!=="off"}catch{return true}
+}
+function createVoice(){
+ const positions=new Map();
+ return Object.freeze({
+  next(mood){
+   if(document.hidden||!voiceEnabled()||!Object.hasOwn(captions,mood))return null;
+   const level=getSpice(),lines=captions[mood][level],key=mood+":"+level;
+   const offset=positions.get(key)||0;
+   positions.set(key,(offset+1)%lines.length);
+   return lines[offset];
+  }
+ });
+}
 const id=row=>Number.isSafeInteger(Number(row?.id))&&Number(row.id)>0?Number(row.id):0;
 const unread=row=>Math.max(0,Math.floor(Number(row?.unread_count)||0));
 function newUnread(before,after){
@@ -52,14 +97,15 @@ function mount(root,userId){
  const portrait=root?.querySelector?.(".kf-chaosphere-demon");
  if(!button||!speech||!inline)return null;
  const key="kf-chaosphere-imp-reactions-"+Number(userId);
- let enabled=true,sequence=0,timeout=null;
+ let enabled=true,timeout=null;
+ const voice=createVoice();
  try{enabled=localStorage.getItem(key)!=="off";}catch{}
  function reset(restore=true){
   if(timeout!==null){clearTimeout(timeout);timeout=null;}
   delete root.dataset.kfImpMood;speech.hidden=true;inline.hidden=true;if(restore)setPose(portrait,enabled?"idle":"rest");
  }
  function syncVisibility(){
-  if(!enabled||!root.dataset.kfImpMood){speech.hidden=true;inline.hidden=true;return;}
+  if(!enabled||!voiceEnabled()||!root.dataset.kfImpMood){speech.hidden=true;inline.hidden=true;return;}
   const opened=root.classList.contains("kf-chat-open");
   speech.hidden=opened;inline.hidden=!opened;
  }
@@ -74,14 +120,15 @@ function mount(root,userId){
   if(remember)try{localStorage.setItem(key,enabled?"on":"off");}catch{}
  }
  function react(mood){
-  if(!enabled||document.hidden||!Object.prototype.hasOwnProperty.call(captions,mood))return false;
+  if(!enabled||!Object.hasOwn(poseByMood,mood))return false;
+  const line=voice.next(mood);if(!line)return false;
   reset(false);
-  const lines=linesFor(mood,getSpice()),line=lines[sequence++%lines.length];
   root.dataset.kfImpMood=mood;speech.textContent=line;inline.textContent=line;setPose(portrait,poseByMood[mood]);
   syncVisibility();timeout=setTimeout(reset,3100);return true;
  }
  setEnabled(enabled);
  button.addEventListener("click",()=>{setEnabled(!enabled,true);if(enabled)react("wake");});
+ document.getElementById?.("cs-imp-voice-enabled")?.addEventListener("change",()=>{if(!voiceEnabled())reset()});
  window.addEventListener("pagehide",reset,{once:true});
  return Object.freeze({react,syncVisibility,isEnabled:()=>enabled});
 }
@@ -91,18 +138,25 @@ function mountInbox(){
  if(!button||!line||button.dataset.ready==="1")return;
  button.dataset.ready="1";
  const portrait=button.querySelector?.("img");setPose(portrait);
- let index=0,timeout=null;
+ let timeout=null;
+ const voice=createVoice();
+ function hide(){
+  if(timeout!==null){clearTimeout(timeout);timeout=null;}
+  line.hidden=true;button.classList.remove("cs-imp-poked");setPose(portrait);
+ }
  button.addEventListener("click",()=>{
-  const lines=linesFor("wake",getSpice());line.textContent=lines[index++%lines.length];line.hidden=false;setPose(portrait,"grin");
+  const caption=voice.next("wake");if(!caption)return;
+  line.textContent=caption;line.hidden=false;setPose(portrait,"grin");
   button.classList.remove("cs-imp-poked");
   void button.offsetWidth;
   button.classList.add("cs-imp-poked");
   if(timeout!==null)clearTimeout(timeout);
-  timeout=setTimeout(()=>{line.hidden=true;button.classList.remove("cs-imp-poked");setPose(portrait);},3100);
+  timeout=setTimeout(hide,3100);
  });
- window.addEventListener("pagehide",()=>{if(timeout!==null)clearTimeout(timeout);},{once:true});
+ document.getElementById("cs-imp-voice-enabled")?.addEventListener("change",()=>{if(!voiceEnabled())hide()});
+ window.addEventListener("pagehide",hide,{once:true});
 }
-window.ChaosphereImp=Object.freeze({newUnread,mount,mountInbox,getSpice,setSpice,spiceLevels,setPose});
+window.ChaosphereImp=Object.freeze({newUnread,mount,mountInbox,getSpice,setSpice,spiceLevels,setPose,voiceEnabled,createVoice});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountInbox,{once:true});
 else mountInbox();
 window.dispatchEvent(new Event("kf:chaosphere-imp-ready"));

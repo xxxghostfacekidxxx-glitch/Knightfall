@@ -63,7 +63,9 @@
         <div class="field"><label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
         <div class="field"><label for="register-password">Password <span style="color:#888;font-weight:500">(12 characters minimum)</span></label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="Create a strong password"></div>
         <div id="register-turnstile"></div>
-        <button class="primary" type="submit">Create my account ↗</button>
+        <p class="status" id="register-security" role="status" aria-live="polite"></p>
+        <button id="register-security-retry" type="button" class="secondary" hidden>Retry security check</button>
+        <button class="primary" type="submit" disabled>Create my account ↗</button>
         <p class="status" id="register-status" role="status" aria-live="polite"></p>
         <p class="legal">By creating an account, you agree to the <a href="/user-agreement.html">terms and policies</a>.</p>
       </form>
@@ -87,54 +89,110 @@
         registerTab.setAttribute("aria-selected", String(registering));
         loginForm.hidden = registering;
         registerForm.hidden = !registering;
+        if (registering) void prepareRegistration();
         (registering ? document.getElementById("register-display") : document.getElementById("login-identifier")).focus({preventScroll:true});
       }
       loginTab.addEventListener("click", () => setMode("login"));
       registerTab.addEventListener("click", () => setMode("register"));
-      let turnstileEnabled = false;
-      fetch(API + "/auth/turnstile-config")
-        .then(r => r.json())
-        .then(data => {
-          if (!data.site_key) return;
-          turnstileEnabled = true;
+      const registerButton = registerForm.querySelector('button[type="submit"]');
+      const security = document.getElementById("register-security");
+      const securityRetry = document.getElementById("register-security-retry");
+      let configReady = false, signupBusy = false, configRequest = null;
+      let siteKey = "", widget = null, token = "";
+      function updateRegisterButton() {
+        registerButton.disabled = signupBusy || !configReady || Boolean(siteKey && !token);
+      }
+      function showSecurity(message, retry = false) {
+        security.textContent = message;
+        securityRetry.hidden = !retry;
+      }
+      function clearChallenge() {
+        if (widget === null) return;
+        token = "";
+        updateRegisterButton();
+        window.turnstile?.reset(widget);
+      }
+      function mountChallenge() {
+        if (widget !== null || registerForm.hidden || !siteKey || !window.turnstile) return;
+        const expire = () => {
+          token = "";
+          updateRegisterButton();
+          showSecurity("The security check expired. Retry it below.", true);
+        };
+        widget = window.turnstile.render("#register-turnstile", {
+          sitekey:siteKey,action:"register",
+          callback: value => {token=String(value||"");updateRegisterButton();showSecurity("");},
+          "expired-callback":expire,
+          "timeout-callback":expire,
+          "error-callback":() => {
+            token = "";
+            updateRegisterButton();
+            showSecurity("The security check couldn’t finish. Try again below.", true);
+            return true;
+          }
+        });
+      }
+      function loadChallengeScript() {
+        if (window.turnstile) return Promise.resolve();
+        return new Promise((resolve,reject) => {
           const script = document.createElement("script");
-          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-          script.onload = () => {
-            let rendered = false;
-            const render = () => {
-              if (rendered || registerForm.hidden || !window.turnstile) return;
-              rendered = true;
-              window.turnstile.render("#register-turnstile", {sitekey:data.site_key,action:"register"});
-            };
-            render();
-            registerTab.addEventListener("click", () => queueMicrotask(render));
-            // Registration can also open via ?mode=register before Turnstile loads.
-            // Observe the panel rather than relying solely on a tab click.
-            new MutationObserver(render).observe(registerForm, {attributes:true,attributeFilter:["hidden"]});
-          };
-          script.onerror = () => {
-            document.getElementById("register-status").textContent = "Security verification could not load. Check your connection and refresh.";
-          };
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.onload = () => window.turnstile ? resolve() : reject(Error("Security check unavailable."));
+          script.onerror = () => {script.remove();reject(Error("Security check unavailable."));};
           document.head.append(script);
-        }).catch(() => {});
+        });
+      }
+      function prepareRegistration() {
+        if (registerForm.hidden) return;
+        if (configReady) {mountChallenge();return;}
+        if (configRequest) return configRequest;
+        showSecurity("Loading the signup security check…");
+        configRequest = (async () => {
+          try {
+            const response = await fetch(API + "/auth/turnstile-config",{cache:"no-store"});
+            if (!response.ok) throw Error("Security check unavailable.");
+            const data = await response.json();
+            siteKey = typeof data?.site_key === "string" ? data.site_key.trim() : "";
+            if (siteKey) await loadChallengeScript();
+            mountChallenge();
+            configReady = true;
+            if (!token) showSecurity(siteKey ? "Complete the security check to create your account." : "");
+          } catch {
+            configReady = false;
+            showSecurity("Signup security check couldn’t load. Check your connection and try again.", true);
+          } finally {
+            configRequest = null;
+            updateRegisterButton();
+          }
+        })();
+        return configRequest;
+      }
+      securityRetry.addEventListener("click", () => {
+        if (!configReady) {void prepareRegistration();return;}
+        showSecurity("Restarting the security check…");
+        clearChallenge();
+      });
       async function submitForm(form, endpoint, statusId, payloadBuilder) {
         const status = document.getElementById(statusId);
         const submit = form.querySelector('button[type="submit"]');
+        const isRegister = form === registerForm;
+        if (isRegister && (!configReady || (siteKey && !token))) {updateRegisterButton();return;}
+        if (isRegister) signupBusy = true;
         status.textContent = "";
         submit.disabled = true;
         submit.textContent = "Working…";
         try {
           const response = await fetch(API + endpoint, {
             method: "POST", credentials: "include", headers: {"Content-Type":"application/json"},
-            body: JSON.stringify(Object.assign(payloadBuilder(new FormData(form)), endpoint.endsWith("/register") && turnstileEnabled ? {turnstile_token: form.querySelector('[name="cf-turnstile-response"]')?.value || ""} : {}))
+            body: JSON.stringify(Object.assign(payloadBuilder(new FormData(form)), isRegister && siteKey ? {turnstile_token: token} : {}))
           });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "We couldn't complete that request. Please try again.");
           status.style.color = "#a7e5ad";
           if (data.verification_required) {
             form.querySelector('[name="password"]').value = "";
-            if (window.turnstile) window.turnstile.reset();
-            status.textContent = "Check your email for a verification link. It expires in 30 minutes. To request another link, re-enter your password and submit again.";
+            if (isRegister) clearChallenge();
+            status.textContent = "Check your inbox or spam folder for the Knightfall verification link. It expires in 30 minutes. No link? Re-enter your password and submit again.";
             return;
           }
           status.textContent = "You're in. Opening Knightfall…";
@@ -142,9 +200,10 @@
         } catch (error) {
           status.style.color = "#c7a77c";
           status.textContent = error.message || "Network error. Check your connection and try again.";
-          if (endpoint.endsWith("/register") && turnstileEnabled && window.turnstile) window.turnstile.reset();
+          if (isRegister) clearChallenge();
         } finally {
-          submit.disabled = false;
+          if (isRegister) {signupBusy=false;updateRegisterButton();}
+          else submit.disabled = false;
           submit.textContent = endpoint.endsWith("/login") ? "Log in to Knightfall ↗" : "Create my account ↗";
         }
       }

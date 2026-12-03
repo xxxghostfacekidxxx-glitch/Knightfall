@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -25,11 +26,11 @@ function harness({muted=false,hidden=false}={}){
  const button=makeElement(),speech=makeElement(),inline=makeElement(),portrait=makeElement();
  const root={dataset:{},classList:button.classList,
    querySelector(s){return {"#kf-imp-quiet":button,"#kf-imp-speech":speech,"#kf-imp-inline":inline,".kf-chaosphere-demon":portrait}[s]||null;}};
- const heroButton=makeElement(),heroSpeech=makeElement();
+ const heroButton=makeElement(),heroSpeech=makeElement(),voiceToggle={...makeElement(),checked:true};
  const win={ChaosphereImp:null,events:[],addEventListener(k,fn){listeners.set(k,fn);},
    dispatchEvent(e){this.events.push(e.type);listeners.get(e.type)?.(e);}};
  const document={readyState:"loading",hidden,
-   getElementById(id){return id==="cs-hero-imp"?heroButton:id==="cs-hero-imp-speech"?heroSpeech:null;},
+   getElementById(id){return id==="cs-hero-imp"?heroButton:id==="cs-hero-imp-speech"?heroSpeech:id==="cs-imp-voice-enabled"?voiceToggle:null;},
    addEventListener(k,fn){listeners.set(k,fn);}};
  const context={window:win,document,localStorage:{
    getItem(k){return stored.get(k)||null;},
@@ -38,7 +39,7 @@ function harness({muted=false,hidden=false}={}){
  clearTimeout(id){timers.delete(id);},Event:class Event{constructor(type){this.type=type;}}};
  vm.runInNewContext(source,context,{timeout:1000});
  return {api:win.ChaosphereImp,win,root,button,speech,inline,portrait,stored,classes,
-    heroButton,heroSpeech,document,listeners,timers,
+    heroButton,heroSpeech,voiceToggle,document,listeners,timers,
     flush(){const scheduled=[...timers.values()];timers.clear();for(const entry of scheduled)entry.fn();}};
 }
 test("detects only increased unread counts after a baseline",()=>{
@@ -73,7 +74,7 @@ test("new-message and failed-send reactions are bounded, visual and text-only",(
  const h=harness(),imp=h.api.mount(h.root,7);
  assert.equal(imp.react("incoming"),true);
  assert.equal(h.root.dataset.kfImpMood,"incoming");
- assert.match(h.speech.textContent,/MESSAGE|INBOX|TALKING/);
+ assert.match(h.speech.textContent,/message|inbox/i);
  assert.equal(h.speech.hidden,false);
  assert.equal(h.inline.hidden,true);
  h.classes.add("kf-chat-open");imp.syncVisibility();
@@ -93,16 +94,67 @@ test("hidden page never generates a mascot reaction",()=>{
  assert.equal(imp.react("incoming"),false);
  assert.equal(h.timers.size,0);
 });
-test("tapping the inbox mascot gives a fixed phrase, no API or auto-send",()=>{
+test("tapping the inbox mascot cycles captions, no API or auto-send",()=>{
  const h=harness();
  h.listeners.get("DOMContentLoaded")();
  assert.equal(h.heroButton.dataset.ready,"1");
  h.heroButton.click();
- assert.match(h.heroSpeech.textContent,/YOU SUMMONED ME/);
+ assert.match(h.heroSpeech.textContent,/Trouble reporting/);
  assert.equal(h.heroSpeech.hidden,false);
+ const first=h.heroSpeech.textContent;h.heroButton.click();
+ assert.notEqual(h.heroSpeech.textContent,first);
+ assert.equal(h.timers.size,1);
+ assert.doesNotMatch(source,/\b(?:fetch|XMLHttpRequest|WebSocket|RTCPeerConnection|postMessage)\s*\(/);
+ assert.doesNotMatch(source,/\.innerHTML\s*=/);
  h.flush();assert.equal(h.heroSpeech.hidden,true);
 });
 
+const profanity=/\b(?:fuck(?:ing)?|shit|goddamn|damn(?:ed)?|hell)\b/i;
+test("all seven moods have four distinct, rotating packs; profanity requires explicit higher spice",()=>{
+ const h=harness(),voice=h.api.createVoice();
+ const moods=["wake","incoming","sending","sent","failed","invite","roaming"];
+ const all=new Set();
+ for(const mood of moods)for(const level of [0,1,2,3]){
+  assert.equal(h.api.setSpice(level),level);
+  const lines=Array.from({length:5},()=>voice.next(mood));
+  assert.equal(new Set(lines).size,5,mood+" / "+level);
+  assert.equal(voice.next(mood),lines[0],mood+" wraps only after the full pack");
+  if(level>=2)assert.ok(lines.filter(line=>profanity.test(line)).length>=3);
+  for(const line of lines){
+   assert.ok(line.trim().length>6);assert.ok(!all.has(line));all.add(line);
+   if(level<=1)assert.doesNotMatch(line,profanity);
+  }
+ }
+ assert.equal(all.size,140);
+ for(const bad of ["3cats","3.1","Infinity","-1","04",undefined]){
+  assert.equal(h.api.setSpice(bad),0);assert.doesNotMatch(voice.next("wake"),profanity);
+ }
+ h.stored.set("kf:trouble-spice","3.5");assert.equal(h.api.getSpice(),0);
+});
+test("roaming uses the same opt-in preference and does not steal another context's first caption",()=>{
+ const h=harness(),voice=h.api.createVoice(),control=h.api.createVoice();
+ const firstSend=control.next("sending");
+ for(let count=0;count<4;count++)assert.match(voice.next("roaming"),/crumb|button|paw|tail|patrol|steps|messages/i);
+ assert.equal(voice.next("sending"),firstSend);
+ assert.equal(voice.next("constructor"),null);
+ assert.equal(voice.next({kind:"incoming",message:"do not echo this"}),null);
+ h.stored.set("knightfall-chaosphere-imp-voice","off");
+ assert.equal(voice.next("roaming"),null);
+ h.stored.delete("knightfall-chaosphere-imp-voice");h.document.hidden=true;
+ assert.equal(voice.next("roaming"),null);
+});
+test("global commentary preference suppresses floating and hero reactions without altering their profile controls",()=>{
+ const h=harness(),imp=h.api.mount(h.root,7);
+ h.listeners.get("DOMContentLoaded")();
+ h.voiceToggle.checked=false;
+ h.voiceToggle.handlers.change?.();
+ assert.equal(imp.isEnabled(),true,"global silence is not a saved per-account toggle");
+ assert.equal(imp.react("incoming"),false);
+ h.heroButton.click();assert.equal(h.heroSpeech.hidden,true);assert.equal(h.timers.size,0);
+ h.voiceToggle.checked=true;
+ assert.equal(imp.react("failed"),true);
+ assert.match(h.speech.textContent,/didn't send|didn't ring|delivery/i);
+});
 test("Trouble carries one static vector atlas across launcher, inbox and roaming surfaces",()=>{
  const art="assets/knightfall/chaosphere/trouble-qt-atlas.svg";
  const svg=readFileSync(new URL("../public/"+art,import.meta.url),"utf8");
@@ -128,4 +180,19 @@ test("Trouble pose transitions preserve quiet preference and fall back to idle s
  h.button.click();assert.match(h.portrait.getAttribute("src"),/#rest$/);
  assert.equal(imp.react("incoming"),false);
  h.api.setPose(h.portrait,"invalid?url");assert.match(h.portrait.getAttribute("src"),/#idle$/);
+});
+
+test("all chat bootstraps use the current sprite controls, CSS and launcher release",()=>{
+ const publicFile=file=>readFileSync(new URL("../public/"+file,import.meta.url));
+ const digest=file=>createHash("sha256").update(publicFile(file)).digest("hex").slice(0,16);
+ const share=["chaosphere-imp.js","chat-bubbles.css","chat-bubbles.js"];
+ for(const [owner,files] of [
+  ["nav.js",share],["arcade-chat-bridge.js",share],
+  ["messages.html",["chaosphere-imp.js","chaosphere-themes.js","chaosphere-neon.css","chaosphere-themes.css","chaosphere-ascendant.css"]]
+ ]){
+  const html=publicFile(owner).toString("utf8");
+  for(const file of files)assert.ok(html.includes("/"+file+"?v="+(file==="chat-bubbles.css"?"20261203-":"")+digest(file)),owner+" has stale "+file);
+ }
+ const url="/assets/knightfall/chaosphere/trouble-qt-atlas.svg";
+ assert.ok(publicFile("chaosphere-imp.js").toString("utf8").includes(url+"?v="+digest(url.slice(1))));
 });

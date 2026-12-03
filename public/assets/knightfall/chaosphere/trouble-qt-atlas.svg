@@ -1,61 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="2 2 160 160" role="img" aria-labelledby="title desc">
   <!-- QT2D atlasLayout and layered composition; use the named views to render poses without a canvas runtime. -->
   <title id="title">Trouble, the Chaosphere chat imp</title>
-  <desc id="desc">A crimson messenger imp with a chipped ivory horn, a stitched black forelock, amber eyes and one gold fang.</desc>
+  <desc id="desc">A cartoony coral-pink chat imp with mismatched googly eyes, one chipped plum horn, a crooked grin and a tiny messenger envelope.</desc>
   <view id="idle" viewBox="2 2 160 160"/>
   <view id="alert" viewBox="166 2 160 160"/>
   <view id="grin" viewBox="2 166 160 160"/>
   <view id="rest" viewBox="166 166 160 160"/>
   <defs>
-    <linearGradient id="scarlet" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffb080"/><stop offset=".30" stop-color="#fb595b"/><stop offset=".68" stop-color="#cb294a"/><stop offset="1" stop-color="#771d43"/></linearGradient>
-    <linearGradient id="horn" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff8df"/><stop offset=".52" stop-color="#eed6aa"/><stop offset="1" stop-color="#a77178"/></linearGradient>
-    <linearGradient id="coal" x2=".65" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#574763"/><stop offset=".52" stop-color="#272035"/><stop offset="1" stop-color="#151423"/></linearGradient>
-    <linearGradient id="glint" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff8be"/><stop offset=".63" stop-color="#ffc75d"/><stop offset="1" stop-color="#ec7c38"/></linearGradient>
+    <linearGradient id="qt-plum" x1="0" y1="0" x2=".74" y2="1"><stop stop-color="#8b598b"/><stop offset=".57" stop-color="#553051"/><stop offset="1" stop-color="#332039"/></linearGradient>
+    <linearGradient id="qt-apricot" x1=".23" y1="0" x2=".68" y2="1"><stop stop-color="#ffb58d"/><stop offset=".5" stop-color="#f06f87"/><stop offset="1" stop-color="#c44074"/></linearGradient>
+    <linearGradient id="qt-cream" x2=".15" y2="1"><stop stop-color="#fff9e1"/><stop offset=".75" stop-color="#ffdfbf"/><stop offset="1" stop-color="#f4aaa1"/></linearGradient>
+    <linearGradient id="qt-mail" x2=".18" y2="1"><stop stop-color="#ffdf8b"/><stop offset="1" stop-color="#ed886a"/></linearGradient>
     <g id="body" stroke-linecap="round" stroke-linejoin="round">
-      <!-- wing collar, plus sharp ears and the clipped asymmetrical horn -->
-      <path d="M51 129c-17-3-33 3-42 15l19-1-5 9 26-5 31 9 30-9 27 6-5-10 19 1c-12-13-25-16-42-15Z" fill="#201828" stroke="#160e19" stroke-width="4"/>
-      <path d="m27 145 23-9 29 14 31-14 25 10" fill="none" stroke="#833c62" stroke-width="2"/>
-      <path d="M41 76C31 68 15 66 8 70c1 23 14 35 34 33m76-27c10-8 26-10 34-6-1 23-13 35-34 33" fill="#ef5b67" stroke="#231422" stroke-width="4"/>
-      <path d="M15 77c10 0 19 4 23 10l-1 9C23 93 18 88 15 77m130 0c-10 0-19 4-23 10l1 9c14-3 19-8 22-19" fill="#982847"/>
-      <path d="M49 64c-17-3-28-17-28-31 0-9 3-18 10-23-2 9 1 17 7 20l-5 7 9 1c4 3 8 6 17 10Zm62 1c17-4 28-18 28-32 0-12-7-23-15-28 1 13-3 23-10 30-4 5-8 9-15 14Z" fill="url(#horn)" stroke="#261724" stroke-width="4"/>
-      <path d="m30 44 10 3m-4 4 10 3m84-15-8 5m5 2-9 5" fill="none" stroke="#a16f74" stroke-width="2.2"/>
-      <path d="M80 41c30 0 49 19 49 47 0 14-6 24-14 33-11 11-23 19-35 19s-25-8-36-19c-8-9-13-20-13-34 0-26 21-46 49-46Z" fill="url(#scarlet)" stroke="#261322" stroke-width="4.5"/>
-      <path d="M38 91c1 19 11 29 21 35l-4-12 15 13 10 3 14-3 12-12-5 11c12-7 19-18 20-33-9 10-23 15-41 15s-34-6-42-17Z" fill="#9e2549" opacity=".74"/>
-      <path d="M34 79c1-17 10-32 24-39l-4-7 19 5 9-13 5 13 15-11-3 15c16 4 24 16 27 35l-8-3-10-16-12 6-1 12-14-10-13-3-10 8-10-7Z" fill="url(#coal)" stroke="#281723" stroke-width="3"/>
-      <path d="M43 68c7-14 22-19 32-21 14-3 30-2 42 12M77 46l11-6" fill="none" stroke="#9e708c" stroke-opacity=".62" stroke-width="2.4"/>
-      <path d="m73 75 14 14m0-16L73 87" stroke="#361429" stroke-width="5.2"/>
-      <path d="m73 74 13 13m0-15L73 85" stroke="#f2a177" stroke-width="1.5"/>
-      <path d="M75 106q5-6 10 0l-5 4Z" fill="#79203c"/>
-      <path d="m43 111 11 3m52 0 11-4" stroke="#fc8a7b" stroke-width="2.6" opacity=".8"/>
-      <path d="M15 88c2 6 5 10 11 10s8-5 7-9" fill="none" stroke="#ffd990" stroke-width="3.5"/>
-      <path d="m77 143 4-3 5 3-4 5Z" fill="#facb77"/>
+      <!-- Big rounded ears, chipped stub and bent horn; no realistic armor or facial hair. -->
+      <path d="M43 56Q24 44 26 29q0-6 4-12l7 7 7-3q4 13 17 21m41 1q14-7 18-24 3-12-2-13 19 1 20 20 0 21-22 32" fill="url(#qt-plum)" stroke="#291b32" stroke-width="5"/>
+      <path d="M29 28q6 13 17 17m79-31q6 14-6 27" fill="none" stroke="#e48aae" stroke-width="3.2"/>
+      <path d="M37 73Q16 58 8 68q-1 16 18 27l14 2m80-23q21-16 32-6-1 17-19 26l-15 4" fill="#d95680" stroke="#542741" stroke-width="4.5"/>
+      <path d="M15 73q12 1 19 13m111-13q-12 3-19 14" fill="none" stroke="#ffa48d" stroke-width="3.5"/>
+      <path d="M54 118q-24-1-32 19l15-3 5 8 17-11m49-12q23-4 35 14l-15-1-5 9-18-11" fill="url(#qt-plum)" stroke="#3b203b" stroke-width="4.2"/>
+      <path d="M79 35c8-2 15-2 20 1 26 5 37 25 37 53 0 30-24 48-55 49-34 0-58-16-59-47-1-30 15-51 44-55l-3-8q11-2 16 7Z" fill="url(#qt-apricot)" stroke="#542741" stroke-width="4.8"/>
+      <path d="M37 65q10-18 30-19m13-1q18-3 29 6" fill="none" stroke="#ffd2aa" stroke-width="4.3" opacity=".9"/>
+      <path d="M42 112q12 15 37 18 20 0 36-10" fill="none" stroke="#9d3265" stroke-width="4" opacity=".6"/>
+      <path d="m38 101 10-2m67 0 10-2" fill="none" stroke="#ffc2ae" stroke-width="4.3"/>
+      <path d="m71 53 11 10m-1-11-10 10" fill="none" stroke="#a04468" stroke-width="3"/>
+      <path d="M72 103q6-5 12 0" fill="none" stroke="#ad4269" stroke-width="3"/>
+      <g transform="rotate(-9 83 139)">
+        <rect x="64" y="130" width="38" height="21" rx="5" fill="url(#qt-mail)" stroke="#64334a" stroke-width="3.3"/>
+        <path d="m68 134 15 9 15-9" fill="none" stroke="#a95562" stroke-width="2.8"/>
+      </g>
     </g>
     <g id="look" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M44 90c9-6 22-5 30 3-4 11-16 13-27 8Zm72 0c-9-6-22-5-29 3 4 11 15 13 26 8Z" fill="url(#glint)" stroke="#261523" stroke-width="4"/>
-      <path d="m58 90 3 12m41-12-2 12" stroke="#461b33" stroke-width="4.5"/>
-      <path d="M46 83c8-2 13-1 20 1m27 1c7-4 13-5 20-3" fill="none" stroke="#542138" stroke-width="4"/>
-      <path d="M59 113c14 8 27 9 44-3-4 14-14 20-23 20s-16-6-21-17Z" fill="#2a1329" stroke="#651e39" stroke-width="2"/>
-      <path d="m70 119 8 3 3 4 4-4c5-1 9-3 13-6l-5 11c-12 3-17 0-23-8Z" fill="#fff0d9"/>
-      <path d="m95 117 4-3-3 9Z" fill="#ffcb6d"/>
+      <path d="M36 70q12-9 25-4m34 1q13-8 23 0" fill="none" stroke="#83365e" stroke-width="4.3"/>
+      <ellipse cx="57" cy="85" rx="21" ry="23" transform="rotate(-12 57 85)" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
+      <ellipse cx="106" cy="81" rx="15" ry="17" transform="rotate(8 106 81)" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
+      <ellipse cx="63" cy="89" rx="8.6" ry="11.9" transform="rotate(-10 63 89)" fill="#372439"/>
+      <ellipse cx="102.5" cy="79" rx="6.4" ry="9.5" fill="#372439"/>
+      <circle cx="66" cy="84" r="3.6" fill="#fff9ed"/><circle cx="104.5" cy="75" r="2.7" fill="#fff9ed"/>
+      <path d="M54 109q23 18 55-6-6 22-24 23-19 1-31-17Z" fill="#51243d" stroke="#803456" stroke-width="2.8"/>
+      <path d="m64 115 12 5-5 5Zm33-5 9-5-4 10Z" fill="#fff7da"/>
+      <path d="M81 125q7-8 16-5-5 6-16 5Z" fill="#f68581"/>
     </g>
-    <g id="surprise" stroke-linejoin="round">
-      <ellipse cx="58" cy="94" rx="11" ry="13" fill="url(#glint)" stroke="#261523" stroke-width="4"/>
-      <ellipse cx="102" cy="94" rx="11" ry="13" fill="url(#glint)" stroke="#261523" stroke-width="4"/>
-      <ellipse cx="60" cy="94" rx="3" ry="6" fill="#461b33"/><ellipse cx="101" cy="94" rx="3" ry="6" fill="#461b33"/>
-      <path d="M49 79q8-5 15 0m32 0q7-7 15-1" fill="none" stroke="#542138" stroke-width="3" stroke-linecap="round"/>
-      <ellipse cx="81" cy="120" rx="10" ry="8" fill="#291426" stroke="#5e1c37" stroke-width="2"/><path d="m76 115 9-1-4 5Z" fill="#fff0d9"/>
-      <path d="M146 24v15m-7-8h14M9 44v10m-5-5h10" stroke="#ffdc98" stroke-width="3.5" stroke-linecap="round"/>
+    <g id="surprise" stroke-linecap="round">
+      <path d="M37 61q9-9 21-7m39 3q9-6 20 1" fill="none" stroke="#83365e" stroke-width="4.3"/>
+      <ellipse cx="55" cy="82" rx="20" ry="23" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
+      <ellipse cx="106" cy="80" rx="17" ry="19" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
+      <circle cx="59" cy="82" r="7.6" fill="#372439"/><circle cx="102" cy="80" r="6" fill="#372439"/>
+      <circle cx="62" cy="79" r="2.9" fill="#fff9ed"/><circle cx="104" cy="77" r="2.4" fill="#fff9ed"/>
+      <ellipse cx="80" cy="115" rx="11" ry="9" fill="#51243d" stroke="#803456" stroke-width="2.5"/>
+      <path d="m78 110 8-1-3 5Z" fill="#fff7da"/>
+      <path d="M144 43v11m-5-6h10" fill="none" stroke="#ffe0a5" stroke-width="3"/>
     </g>
-    <g id="delight" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M46 98q10-16 24-2m22 0q11-14 23 1" fill="none" stroke="#36162b" stroke-width="5"/>
-      <path d="M58 112q24 11 46-5c-2 20-11 27-24 27-9 0-18-8-22-22Z" fill="#271126" stroke="#651e39" stroke-width="2"/>
-      <path d="M66 116q18 5 32-4l-6 11-9-4-6 5Z" fill="#fff0d9"/>
-      <path d="m92 116 7-5-3 10Z" fill="#ffc867"/>
-      <path d="M75 131q7-9 19-4l-7 5Z" fill="#f47783"/>
+    <g id="delight" stroke-linecap="round">
+      <path d="M38 90q13-20 32-4m25-2q10-17 23-4" fill="none" stroke="#692a4c" stroke-width="5.6"/>
+      <path d="M53 103q27 16 56-4-3 24-23 28-21 3-33-24Z" fill="#51243d" stroke="#803456" stroke-width="2.8"/>
+      <path d="m64 108 13 5-8 8Zm28 3 13-7-6 12Z" fill="#fff7da"/>
+      <path d="M77 124q8-10 20-4-6 8-20 4Z" fill="#f8868e"/>
     </g>
-    <g id="sleepy" fill="none" stroke="#4b1c34" stroke-width="4.5" stroke-linecap="round">
-      <path d="M47 95q11 9 22 1m23 0q11 8 22-1m-41 23q6 4 13 0"/>
-      <path d="M144 21q-5 7 1 13 4 4 9 2-4 7-12 6-8-2-8-9 0-8 10-12Z" fill="#ffe4a4" stroke="#2e1b2b" stroke-width="2.4"/>
+    <g id="sleepy" stroke-linecap="round">
+      <path d="M39 88q15 9 31 0m23-2q13 7 24-1m-44 25q9 9 16 1" fill="none" stroke="#692a4c" stroke-width="4.6"/>
+      <circle cx="93" cy="111" r="4.5" fill="#ffabac" stroke="#c95a82" stroke-width="1.7"/>
+      <path d="M143 40q-5 5-1 10 3 4 9 2-5 7-12 5-6-1-6-7 0-7 10-10Z" fill="#ffe0a5"/>
     </g>
   </defs>
   <g><use href="#body" x="2" y="2"/><use href="#look" x="2" y="2"/></g>

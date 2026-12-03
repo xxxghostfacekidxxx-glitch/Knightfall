@@ -7,11 +7,11 @@ const backend = readFileSync(new URL("../backend/src/turnstile.js", import.meta.
 const api = readFileSync(new URL("../backend/src/index.js", import.meta.url), "utf8");
 
 test("registration Turnstile action agrees across frontend and backend", () => {
-  assert.match(frontend, /sitekey:data\.site_key,action:"register"/);
+  assert.match(frontend, /sitekey:siteKey,action:"register"/);
   assert.match(backend, /result\.action === "register"/);
 });
 test("frontend submits the challenge response during registration", () => {
-  assert.match(frontend, /turnstile_token: form\.querySelector/);
+  assert.match(frontend, /turnstile_token: token/);
 });
 test("backend requires approved hostname as well as action", () => {
   assert.match(backend, /approved\.includes\(result\.hostname\)/);

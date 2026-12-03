@@ -43,9 +43,7 @@ color:#f1d5aa!important;background:rgba(178,91,104,.18)!important;border-color:#
 background:linear-gradient(145deg,#28222b,#12151a)!important;border:1px solid #78666a!important;box-shadow:0 19px 44px #000c!important
 }
 :where(body:not([data-kf-art])) .kf-header .kf-notify-badge{background:#bd9a6e!important;color:#191518!important}
-.kf-announcement,.kf-maintenance{
-background:#201a20!important;border-bottom-color:#77656a!important;color:#e4d6ca!important}
-.kf-announcement strong{color:#dec19a!important}
+/* Announcement and leadership ticker chrome use current theme tokens in theme.css. */
 body:not(.profile-custom-theme):not(:has(#profile[data-theme])) :where(
 .entry-card,.panel,.card,.post-card,.friend-card,.member-card,.admin-panel,.admin-shortcut,
 .tool-card,.dt-workspace-nav,.arcade-card,.cartridge-cabinet,.arcade-flat-card,

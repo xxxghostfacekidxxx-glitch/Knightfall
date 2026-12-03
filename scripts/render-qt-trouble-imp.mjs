@@ -26,7 +26,7 @@ const svg = [
   '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="2 2 160 160" role="img" aria-labelledby="title desc">',
   '  <!-- QT2D atlasLayout and layered composition; use the named views to render poses without a canvas runtime. -->',
   '  <title id="title">Trouble, the Chaosphere chat imp</title>',
-  '  <desc id="desc">A crimson messenger imp with a chipped ivory horn, a stitched black forelock, amber eyes and one gold fang.</desc>',
+  '  <desc id="desc">A cartoony coral-pink chat imp with mismatched googly eyes, one chipped plum horn, a crooked grin and a tiny messenger envelope.</desc>',
   ...views, defs, ...art, '</svg>', ''
 ].join("\n");
 const output = "public/assets/knightfall/chaosphere/trouble-qt-atlas.svg";

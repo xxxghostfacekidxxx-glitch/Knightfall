@@ -100,7 +100,7 @@
 .messages-shell .chat-head{box-shadow:0 4px 18px #0004;z-index:2}
 .messages-shell .message.mine{background-image:linear-gradient(128deg,#ffffff18,transparent 42%),linear-gradient(125deg,var(--cs-own-a,#a348a2),var(--cs-own-b,#51428d))!important}
 .messages-shell .message-meta{gap:8px;align-items:baseline}
-.messages-shell .kf-custom-emoji{background:radial-gradient(ellipse at 35% 20%,#413049,#15111f)!important;border-color:#755a835c!important;min-width:48px!important;min-height:48px!important}
+.messages-shell .kf-custom-emoji{background:radial-gradient(ellipse at 35% 20%,var(--cs-side,#262128),var(--cs-back,#15151f))!important;border-color:var(--cs-edge)!important;min-width:48px!important;min-height:48px!important}
 .messages-shell .kf-custom-emoji img{width:36px!important;height:36px!important;filter:drop-shadow(0 2px 2px #0007)}
 .messages-shell .kf-custom-emoji[data-sticker=true]{width:78px!important;height:78px!important}
 .messages-shell .kf-custom-emoji[data-sticker=true] img{width:70px!important;height:70px!important}

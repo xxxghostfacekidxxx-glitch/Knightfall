@@ -1,0 +1,20 @@
+/* Compact forum onboarding and grouped categories. Shared themes still own the shell. */
+.community-directory .madhouse-onramp{margin:1rem 0;padding:.9rem 1rem;border:1px solid var(--section-stroke,#735a53);border-radius:14px;background:var(--section-surface,#16131a)}
+.madhouse-onramp strong{color:var(--kf-realm-metal,#ead0ac)}
+.madhouse-onramp p{margin:.3rem 0 .45rem;max-width:64ch;line-height:1.55;color:var(--section-muted,#d8cacf)}
+.community-directory :is(.madhouse-onramp nav,.madhouse-topic-links){
+  display:flex;position:static;flex-wrap:wrap;gap:.2rem .8rem;
+  inset:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none
+}
+.madhouse-onramp nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--kf-realm-metal,#ead0ac);font-weight:700;padding:0}
+.community-directory .madhouse-topic-links{margin:.6rem 0}
+.community-directory .madhouse-topic-links a{display:inline-flex;align-items:center;min-height:44px;padding:.35rem .55rem;border:1px solid var(--section-stroke,#735a53);border-radius:8px;color:var(--kf-realm-metal,#ead0ac)}
+.community-directory #create-link[hidden]{display:none}
+.community-directory #categories{display:grid;gap:.9rem}
+.community-directory .madhouse-topic-group{margin:.15rem 0;min-width:0}
+.community-directory .madhouse-topic-group>h3{margin:.15rem 0 .55rem;font-size:1.05rem;color:var(--kf-realm-metal,#ead0ac)}
+.community-directory .madhouse-topic-group .category{min-height:102px;padding:.8rem .9rem;min-width:0}
+.community-directory .madhouse-topic-group .category h4{margin:0 0 .25rem;color:inherit;line-height:1.25;font-size:1rem}
+.community-directory .madhouse-topic-group .category p{font-size:.875rem;margin:0;line-height:1.45}
+.community-directory :is(#threads-title,#community-topics-title){scroll-margin-top:7rem}
+.community-directory #refresh-threads:disabled{cursor:wait;opacity:.65}

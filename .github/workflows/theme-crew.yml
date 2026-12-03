@@ -20,6 +20,7 @@ on:
       - 'scripts/theme-crew-browser-smoke.mjs'
       - 'scripts/theme-crew-sitewide-browser.mjs'
       - 'scripts/theme-realm-load-browser.mjs'
+      - 'scripts/chaosphere-appearance-browser.mjs'
       - 'scripts/theme-display-art-browser.mjs'
       - 'scripts/export-theme-display-art.py'
       - 'public/assets/knightfall/theme-collections/**'
@@ -92,6 +93,8 @@ jobs:
         run: node scripts/theme-crew-browser-smoke.mjs
       - name: Test isolated realm switches and page-only stylesheet requests
         run: node scripts/theme-realm-load-browser.mjs
+      - name: Check inherited and member-selectable Chaosphere appearance
+        run: node scripts/chaosphere-appearance-browser.mjs
       - name: Guard display artwork sizes and mobile asset selection
         run: node scripts/theme-display-art-browser.mjs
       - name: Test every top-level page at mobile and desktop viewport

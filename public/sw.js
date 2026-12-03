@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v122";
+const CACHE_NAME = "knightfall-shell-v123";
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -212,6 +212,8 @@ const APP_SHELL = [
   "/android-device-check.js",
   "/chaosphere-imp.js",
   "/chaosphere-polish.css",
+  "/chaosphere-palette.css",
+  "/assets/knightfall/chaosphere/trouble-qt-atlas.svg",
   "/chaosphere-extras.js",
   "/chat-bubbles.css",
   "/chat-bubbles.js",

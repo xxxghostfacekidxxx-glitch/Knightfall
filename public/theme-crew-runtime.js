@@ -71,7 +71,9 @@ const paint=()=>{
  const chosen=privatePreset||state.preset;
  const global=globalPreview()||safeGlobal(live.globalControls);
  const artPaint=ART_KITS.has(chosen)||chosen==="egyptian_eclipse";
- const fingerprint=JSON.stringify([activeScope,chosen,state.preset,state.revision,!!privatePreset,global]);
+ // The floating messenger follows its own published realm even on other routes.
+ const chat=publishedState("chaosphere");
+ const fingerprint=JSON.stringify([activeScope,chosen,state.preset,state.revision,!!privatePreset,global,chat.preset,chat.revision]);
  if(lastPaint===fingerprint&&document.body.dataset.kfTheme===chosen&&document.body.dataset.kfThemeScope===activeScope&&("kfArt" in document.body.dataset)===artPaint)return;
  lastPaint=fingerprint;
  document.body.dataset.kfGlobalDensity=global.density;
