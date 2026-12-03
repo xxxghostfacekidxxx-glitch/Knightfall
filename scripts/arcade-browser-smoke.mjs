@@ -30,7 +30,7 @@ browser.newPage = async options => {
   const page = await rawNewPage(options);
   // Cloud restore cases install a deterministic API stub before navigation.
   // Rewritten games load arcade-save.js themselves; keep that script from replacing the test stub.
-  await page.route("**/arcade-save.js",async route=>{
+  await page.route(url=>url.pathname==="/arcade-save.js",async route=>{
     const injected=await page.evaluate(()=>window.AshFallArcade?.user?.id==="browser-smoke-test");
     if(injected)await route.fulfill({contentType:"application/javascript",body:"/* deterministic account API supplied by this test */"});
     else await route.continue();
@@ -667,7 +667,7 @@ try {
     window.__bridgeTestScores = [];
     window.AshFallArcade = {
       ready: Promise.resolve(),
-      user: { id: "browser-smoke-test" },
+      user: { id: "browser-smoke-test" }, refreshUser: async () => {},
       loadProgress: async () => ({ bestScore: 5 }),
       recordScore: async (gameId, score, meta) => {
         window.__bridgeTestScores.push({ gameId, score, meta });
@@ -729,21 +729,39 @@ try {
 
   // Verify a cloud save restores actual game state, not just leaderboard metadata.
   const restorePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  await restorePage.addInitScript(() => {
-    window.AshFallArcade = {
-      ready: Promise.resolve(),
-      user: { id: "browser-smoke-test" },
-      loadProgress: async gameId => gameId === "cabinet-last-ember" ? ({
-        bestScore: 11,
-        serialized: {
-          wood: 27, scrap: 6, food: 4, warm: 82, people: 2, day: 4,
-          shelter: 1, alive: true, log: [{ msg: "Restored from cloud save", event: true }]
-        }
-      }) : null,
-      saveProgress: async () => ({ revision: 2 }),
-      recordScore: async () => ({ saved: true })
-    };
-  });
+  const lastEmberSaved={
+    bestScore:11,
+    serialized:{
+      wood:27,scrap:6,food:4,warm:82,people:2,day:4,
+      shelter:1,alive:true,log:[{msg:"Restored from cloud save",event:true}]
+    }
+  };
+  // Keep the real account helper and bridge in this test. Only the remote API
+  // is intercepted; no real account, leaderboard or cloud save is touched.
+  async function mockLastEmberAccount(page,{switchAccount=false}={}){
+    const calls=[];
+    let identityReads=0;
+    await page.route("https://api.ash-fall.com/**",async route=>{
+      const {pathname,searchParams}=new URL(route.request().url()),method=route.request().method();
+      const headers={"access-control-allow-origin":new URL(base).origin,"access-control-allow-credentials":"true",
+        "access-control-allow-methods":"GET, OPTIONS","access-control-allow-headers":"content-type"};
+      if(method==="OPTIONS")return route.fulfill({status:204,headers});
+      const fulfill=(json,status=200)=>route.fulfill({status,headers,json});
+      calls.push(method+" "+pathname);
+      if(method!=="GET")return fulfill({error:"This restore test does not write account data."},405);
+      if(pathname==="/api/auth/me"){
+        identityReads++;
+        const id=switchAccount&&identityReads>1?8:7;
+        return fulfill({user:{id,username:"arcade_fixture_"+id,status:"active",staff_access:{can_admin:false}},session_pending:false});
+      }
+      if(pathname==="/api/arcade/scores")return fulfill({mine:[]});
+      if(pathname==="/api/arcade/progress"&&searchParams.get("game")==="cabinet-last-ember")
+        return fulfill({saves:[{save_key:"autosave",save_data:lastEmberSaved,revision:4}]});
+      return fulfill({error:"Unexpected test API route."},404);
+    });
+    return calls;
+  }
+  const restoreCalls=await mockLastEmberAccount(restorePage);
   const restoreResponse = await restorePage.goto(base + "/arcade/hosted/last-ember/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
   if (!restoreResponse || restoreResponse.status() !== 200) {
     console.error("FAIL cloud save restore: could not open Last Ember");
@@ -759,15 +777,40 @@ try {
       if (!localCopy || localCopy.wood !== 27 || localCopy.day !== 4) {
         console.error("FAIL cloud save restore: restored state was not persisted locally");
         failed = true;
+      } else if(restoreCalls.filter(x=>x==="GET /api/auth/me").length!==2 ||
+          restoreCalls.indexOf("GET /api/arcade/progress")>=restoreCalls.lastIndexOf("GET /api/auth/me") ||
+          restoreCalls.some(x=>!x.startsWith("GET "))){
+        console.error("FAIL cloud save restore: expected identity revalidation after one read, without a write",restoreCalls);
+        failed=true;
       } else {
-        console.log("PASS cloud save restore: Last Ember restores remote resources/day/journal and updates local save");
+        console.log("PASS cloud save restore: Last Ember restores resources/day/journal under a revalidated account");
       }
-    } catch {
-      console.error("FAIL cloud save restore: remote game state did not appear in the UI");
+    } catch(error) {
+      console.error("FAIL cloud save restore: remote game state did not appear in the UI",error.message);
       failed = true;
     }
   }
   await restorePage.close();
+
+  const switchPage=await browser.newPage({viewport:{width:390,height:844}});
+  try{
+    const calls=await mockLastEmberAccount(switchPage,{switchAccount:true});
+    const identitySettled=switchPage.waitForResponse(r=>new URL(r.url()).pathname==="/api/arcade/scores" &&
+      calls.filter(x=>x==="GET /api/auth/me").length>=2);
+    const res=await switchPage.goto(base+"/arcade/hosted/last-ember/index.html",{waitUntil:"domcontentloaded"});
+    if(!res?.ok())throw Error("Last Ember did not open");
+    const settled=await identitySettled;
+    await settled.finished();
+    await switchPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const oldState=await switchPage.evaluate(()=>({
+      rendered:document.querySelector("#story")?.textContent.includes("Restored from cloud save"),
+      stored:localStorage.getItem("last-ember-save-v1")?.includes("Restored from cloud save")
+    }));
+    if(oldState.rendered||oldState.stored||!calls.includes("GET /api/arcade/progress")||calls.some(x=>!x.startsWith("GET ")))
+      throw Error("Old-account save was applied or a write was attempted");
+    console.log("PASS cloud save restore: changing accounts during restore keeps the old save out of UI and storage");
+  }catch(error){console.error("FAIL cloud save account change: "+error.message);failed=true}
+  finally{await switchPage.close()}
 
   // Verify cloud restore for the city builder and turn-based board game.
   const cabinetRestoreCases = [
@@ -802,7 +845,7 @@ try {
     await page.addInitScript(save => {
       window.AshFallArcade = {
         ready: Promise.resolve(),
-        user: { id: "browser-smoke-test" },
+        user: { id: "browser-smoke-test" }, refreshUser: async () => {},
         loadProgress: async gameId => gameId === save.gameId ? save.data : null,
         saveProgress: async () => ({ revision: 2 }),
         recordScore: async () => ({ saved: true })
@@ -826,7 +869,7 @@ try {
   await idlePuzzle.addInitScript(() => {
     window.__idleScores = [];
     window.AshFallArcade = {
-      ready: Promise.resolve(), user: { id: "browser-smoke-test" },
+      ready: Promise.resolve(), user: { id: "browser-smoke-test" }, refreshUser: async () => {},
       loadProgress: async () => null,
       saveProgress: async () => ({ revision: 1 }),
       recordScore: async (...args) => { window.__idleScores.push(args); return { saved: true }; }
@@ -851,7 +894,7 @@ try {
   ];
   for(const testCase of puzzleRestoreCases){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-    await page.addInitScript(save=>{if(save.gameId==="ash-sudoku"){const solution=Array.from({length:81},(_,i)=>(Math.floor(i/9)*3+Math.floor(Math.floor(i/9)/3)+i%9)%9+1);localStorage.setItem("ashfall:ash-sudoku:v1",JSON.stringify({solution,puzzle:solution,values:solution,selected:9,chosen:1,mistakes:0,seconds:487,solved:0,finished:false,level:"easy",hintCount:0}))}window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
+    await page.addInitScript(save=>{if(save.gameId==="ash-sudoku"){const solution=Array.from({length:81},(_,i)=>(Math.floor(i/9)*3+Math.floor(Math.floor(i/9)/3)+i%9)%9+1);localStorage.setItem("ashfall:ash-sudoku:v1",JSON.stringify({solution,puzzle:solution,values:solution,selected:9,chosen:1,mistakes:0,seconds:487,solved:0,finished:false,level:"easy",hintCount:0}))}window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
     const response=await page.goto(base+testCase.path,{waitUntil:"domcontentloaded",timeout:30000});
     try{if(!response||response.status()!==200)throw new Error("page did not return HTTP 200");if(testCase.importDirect)await page.evaluate(d=>window.importSaveState(d),testCase.data);await page.waitForFunction(testCase.check,null,{timeout:6000});console.log("PASS cloud save restore: "+testCase.name+" restores puzzle state")}
     catch(error){const diagnostic=await page.evaluate(()=>({bridgeStatus:document.querySelector(".af-account-bridge-status")?.textContent,scoreLabel:document.querySelector("#scoreLabel")?.textContent,stateLabel:document.querySelector("#stateLabel")?.textContent,active:typeof window.isGameActive==="function"?window.isGameActive():null,gameOver:typeof window.isGameOver==="function"?window.isGameOver():null,importType:typeof window.importSaveState}));console.error("FAIL cloud save restore: "+testCase.name+": "+(error?.message||String(error))+" | diagnostic="+JSON.stringify(diagnostic));failed=true}
@@ -865,7 +908,7 @@ try {
   ];
   for(const testCase of arcadeRestoreCases){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
+    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
     const response=await page.goto(base+testCase.path,{waitUntil:"domcontentloaded",timeout:30000});
     try{if(!response||response.status()!==200)throw new Error("page did not return HTTP 200");if(testCase.importDirect)await page.evaluate(d=>window.importSaveState(d),testCase.data);await page.waitForFunction(testCase.check,null,{timeout:6000});console.log("PASS cloud save restore: "+testCase.name+" restores active game state")}
     catch(error){console.error("FAIL cloud save restore: "+testCase.name+": "+(error?.message||String(error)));failed=true}
@@ -877,7 +920,7 @@ try {
   const nativeRestoreGames=["prism-panic","neon-vector","bubble-pop","candy-crush","balance-stack","stack-tower","doodle-jump","alien-battle","survivor","rusty-sky","slush-rush","car-race","two-cars"];
   for(const id of nativeRestoreGames){
     const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-    await page.addInitScript(()=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async()=>null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}});
+    await page.addInitScript(()=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async()=>null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}});
     try{
       const response=await page.goto(base+"/arcade/hosted/"+id+"/index.html",{waitUntil:"domcontentloaded",timeout:15000});
       if(!response?.ok())throw Error("HTTP "+response?.status());
@@ -900,7 +943,7 @@ try {
   ];
   for(const testCase of campaignRestoreCases){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
+    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
     const response=await page.goto(base+testCase.path,{waitUntil:"domcontentloaded",timeout:30000});
     try{if(!response||response.status()!==200)throw new Error("page did not return HTTP 200");if(testCase.importDirect)await page.evaluate(d=>window.importSaveState(d),testCase.data);await page.waitForFunction(testCase.check,null,{timeout:6000});console.log("PASS cloud save restore: "+testCase.name+" restores campaign/racing state")}
     catch(error){console.error("FAIL cloud save restore: "+testCase.name+": "+(error?.message||String(error)));failed=true}
@@ -913,7 +956,7 @@ try {
   ];
   for(const testCase of runnerRestoreCases){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
+    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
     const response=await page.goto(base+testCase.path,{waitUntil:"domcontentloaded",timeout:30000});
     try{if(!response||response.status()!==200)throw new Error("page did not return HTTP 200");if(testCase.importDirect)await page.evaluate(d=>window.importSaveState(d),testCase.data);await page.waitForFunction(testCase.check,null,{timeout:6000});console.log("PASS cloud save restore: "+testCase.name+" restores active game state")}
     catch(error){console.error("FAIL cloud save restore: "+testCase.name+": "+(error?.message||String(error)));failed=true}
@@ -926,7 +969,7 @@ try {
   ];
   for(const testCase of matchRestoreCases){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
+    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
     const response=await page.goto(base+testCase.path,{waitUntil:"domcontentloaded",timeout:30000});
     try{if(!response||response.status()!==200)throw new Error("page did not return HTTP 200");if(testCase.importDirect)await page.evaluate(d=>window.importSaveState(d),testCase.data);await page.waitForFunction(testCase.check,null,{timeout:6000});console.log("PASS cloud save restore: "+testCase.name+" restores match/racing state")}
     catch(error){console.error("FAIL cloud save restore: "+testCase.name+": "+(error?.message||String(error)));failed=true}
@@ -939,7 +982,7 @@ try {
   ];
   for(const testCase of windingRestoreCases){
     const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
+    await page.addInitScript(save=>{window.AshFallArcade={ready:Promise.resolve(),user:{id:"browser-smoke-test"},refreshUser:async()=>{},loadProgress:async gameId=>gameId===save.gameId?save.data:null,saveProgress:async()=>({revision:2}),recordScore:async()=>({saved:true})}}, {gameId:testCase.gameId,data:testCase.data});
     const response=await page.goto(base+testCase.path,{waitUntil:"domcontentloaded",timeout:30000});
     try{if(!response||response.status()!==200)throw new Error("page did not return HTTP 200");if(testCase.importDirect)await page.evaluate(d=>window.importSaveState(d),testCase.data);await page.waitForFunction(testCase.check,null,{timeout:6000});console.log("PASS cloud save restore: "+testCase.name+" restores winding-run state")}
     catch(error){const diagnostics=null;console.error("FAIL cloud save restore: "+testCase.name+": "+(error?.message||String(error))+(diagnostics?" | diagnostics="+JSON.stringify(diagnostics):""));failed=true}
