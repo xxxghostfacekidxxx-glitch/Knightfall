@@ -14,8 +14,31 @@ const withTimeout=(promise,label)=>Promise.race([
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const failures=[];
 const PUBLIC_DIR=resolve("public");
-async function exercise(name,viewport,mode,{pendingSession=false}={}){
- const context=await browser.newContext({viewport,serviceWorkers:"block"});
+async function setKeyboardViewport(page,height,offsetTop=0){
+ await page.evaluate(({height,offsetTop})=>{
+  const view=window.visualViewport;
+  if(!view)throw Error("Missing visual viewport in Chromium");
+  Object.defineProperties(view,{
+   height:{configurable:true,value:height},
+   offsetTop:{configurable:true,value:offsetTop}
+  });
+  view.dispatchEvent(new Event("resize"));
+  view.dispatchEvent(new Event("scroll"));
+ },{height,offsetTop});
+}
+async function checkInboxTargets(page,selectors){
+ const result=await page.evaluate(selectors=>selectors.map(selector=>{
+  const el=document.querySelector(selector),r=el?.getBoundingClientRect();
+  if(!r)return {selector,missing:true};
+  const top=visualViewport.offsetTop,bottom=top+visualViewport.height;
+  const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+  return {selector,top:r.top,bottom:r.bottom,visibleBottom:bottom,width:r.width,height:r.height,
+   ok:r.top>=top-1&&r.bottom<=bottom+1&&r.height>0&&el.contains(hit)};
+ }),selectors);
+ assert.ok(result.every(x=>x.ok),"Keyboard obscures tap targets: "+JSON.stringify(result));
+}
+async function exercise(name,viewport,mode,{pendingSession=false,keyboardHeight=0}={}){
+ const context=await browser.newContext({viewport,serviceWorkers:"block",...(keyboardHeight?{isMobile:true,hasTouch:true,deviceScaleFactor:1}:{})});
  const page=await context.newPage(),errors=[];
  page.on("pageerror",error=>errors.push(error.message));
  const firstStarted=deferred(),firstRelease=deferred(),secondStarted=deferred();
@@ -48,6 +71,7 @@ async function exercise(name,viewport,mode,{pendingSession=false}={}){
    if(pendingSession&&identityReads===1)return json({user:null,session_pending:true});
    return json({user:tester});
   }
+  if(path==="/api/chaos/modes")return json({modes:[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"}],permissions:{can_admin:false}});
   if(path==="/api/messages/conversations"&&method==="GET")
    return json({conversations:[{
     id:87,kind:"direct",other_user_id:9,other_username:"friend",other_display_name:"Chaos Friend",
@@ -89,10 +113,61 @@ async function exercise(name,viewport,mode,{pendingSession=false}={}){
    console.log("PASS",name,"account-only launcher stays off");
    return;
   }
+  if(mode==="dock"){
+   await page.goto("https://ash-fall.com/privacy.html",{waitUntil:"domcontentloaded"});
+   const dock=page.locator('#miss-chaos-presence[data-dock-ready="true"]');
+   await dock.waitFor({state:"visible"});
+   await page.locator("#miss-chaos-launcher").tap();
+   await page.locator("#mc-input").fill("A draft, never sent");
+   await setKeyboardViewport(page,keyboardHeight,24);
+   await page.waitForFunction(()=>parseFloat(document.querySelector("#miss-chaos-presence")
+    .style.getPropertyValue("--mc-visual-bottom-clearance"))>0);
+   await checkInboxTargets(page,["#mc-input","#mc-send","#mc-close"]);
+   await page.evaluate(()=>{
+    const dialog=document.createElement("dialog");dialog.id="fixture-page-modal";
+    dialog.innerHTML='<button type="button">Other page control</button>';document.body.append(dialog);dialog.showModal();
+   });
+   await page.locator("#miss-chaos-presence.mc-overlay-suspended").waitFor({state:"attached"});
+   await checkInboxTargets(page,["#fixture-page-modal button"]);
+   await page.locator("#fixture-page-modal").evaluate(dialog=>dialog.close());
+   await page.locator("#miss-chaos-presence:not(.mc-overlay-suspended)").waitFor({state:"attached"});
+   await setKeyboardViewport(page,viewport.height);
+   assert.equal(await page.locator("#mc-input").inputValue(),"A draft, never sent");
+   console.log("PASS",name,"keyboard-safe dock and draft recovery after page modal");
+   return;
+  }
   if(mode==="inbox"){
    await page.goto(BASE+"/messages.html?conversation=87",{waitUntil:"domcontentloaded"});
    await page.locator("#body").waitFor({state:"visible",timeout:15000});
    const field=page.locator("#body"),button=page.locator("#composer button.primary");
+   if(keyboardHeight){
+    await field.fill("Keep the draft while typing");
+    await setKeyboardViewport(page,keyboardHeight,24);
+    const controls=["#body","#attach-file","#cs-emoji-toggle","#composer button.primary"];
+    await checkInboxTargets(page,controls);
+    const chooser=page.waitForEvent("filechooser");
+    await page.locator("#attach-file").click();
+    await chooser;
+    await page.locator("#cs-emoji-toggle").click();
+    const emoji=page.locator("#cs-emoji-tray button[data-insert-emoji]").first();
+    await emoji.waitFor({state:"visible"});
+    // The full custom pack has filters and scrollable rows; scroll only the picker.
+    await emoji.evaluate(button=>{
+     const tray=button.closest("#cs-emoji-tray");
+     const bounds=tray.getBoundingClientRect(),target=button.getBoundingClientRect();
+     if(target.bottom>bounds.bottom||target.top<bounds.top)tray.scrollTop+=target.top-bounds.top-2;
+    });
+    await checkInboxTargets(page,[...controls,"#cs-emoji-tray button[data-insert-emoji]"]);
+    await emoji.click();
+    assert.ok((await field.inputValue()).startsWith("Keep the draft while typing"));
+    assert.notEqual(await field.inputValue(),"Keep the draft while typing");
+    assert.equal(await page.locator("#cs-emoji-tray").isHidden(),true);
+    await setKeyboardViewport(page,viewport.height);
+    await checkInboxTargets(page,controls);
+    assert.equal(posts.length,0,"Tapping composer controls must not send a message");
+    console.log("PASS",name,"composer, Send, attachment picker, emoji insert, and recovery");
+    return;
+   }
    await field.fill("first without leaving");
    await button.click();
    await withTimeout(firstStarted.promise,name+" first POST");
@@ -150,9 +225,12 @@ async function exercise(name,viewport,mode,{pendingSession=false}={}){
 }
 try{
  await exercise("inbox Android 390",{width:390,height:844},"inbox");
+ await exercise("keyboard portrait",{width:390,height:844},"inbox",{keyboardHeight:490});
+ await exercise("keyboard landscape",{width:780,height:390},"inbox",{keyboardHeight:204});
  await exercise("inbox desktop 1280",{width:1280,height:900},"inbox");
  await exercise("floating bubble Android 390",{width:390,height:844},"bubble",{pendingSession:true});
  await exercise("floating bubble desktop 1280",{width:1280,height:900},"bubble");
+ await exercise("Miss Chaos dock keyboard portrait",{width:390,height:844},"dock",{keyboardHeight:490});
  await exercise("guest Android 390",{width:390,height:844},"guest");
 }finally{await browser.close();}
 if(failures.length){console.error(failures.join("\n"));process.exitCode=1;}

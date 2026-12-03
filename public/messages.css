@@ -985,3 +985,29 @@
 .messages-hero .cs-hero-imp-speech[hidden]{display:none!important}
 @keyframes cs-imp-poke{0%,100%{transform:rotate(0)}30%{transform:rotate(10deg) translateY(-5px)}65%{transform:rotate(-9deg)}}
 @media(prefers-reduced-motion:reduce){.messages-hero .cs-hero-imp.cs-imp-poked img{animation:none!important}}
+
+/* Use the measured keyboard viewport, not landscape orientation alone. */
+@media(max-width:850px){
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer{position:relative;z-index:11}
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer .cs-compose-tools{
+  flex-direction:row!important;flex-wrap:nowrap!important;
+ }
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer #cs-emoji-tray:not([hidden]){
+  position:absolute;inset-inline:.55rem;bottom:calc(100% + .2rem);z-index:1;
+  max-height:min(190px,max(72px,calc(var(--messages-chat-height,200px) - 108px)));
+  overflow:auto;overscroll-behavior:contain;
+ }
+}
+@media(max-width:850px) and (min-width:560px) and (max-height:500px){
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer{
+  grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-areas:"entry tools actions";
+ }
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer .cs-compose-deck{display:none}
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer #cs-emoji-tray:not([hidden]){
+  max-height:min(185px,max(64px,calc(var(--messages-chat-height,200px) - 62px)));
+ }
+ [data-messages-keyboard] .messages-shell .message-layout.show-chat #composer textarea{
+  min-height:44px!important;height:44px!important;max-height:44px!important;
+ }
+}
