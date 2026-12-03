@@ -46,7 +46,7 @@ const jobs=[
  ["Crucible briefing engine syntax",["--check","public/chaos-crucible-core.mjs"]],
  ["Crucible milestone engine syntax",["--check","public/chaos-crucible-progress.mjs"]],
  ["Crucible device shelf syntax",["--check","public/chaos-crucible-shelf.mjs"]],
- ["Miss Chaos abilities guide, server mode gates and source index",["--test","scripts/miss-chaos-guide.test.mjs","scripts/miss-chaos-site-index.test.mjs"]],
+ ["Miss Chaos guide, local transcriber and site index",["--test","scripts/miss-chaos-guide.test.mjs","scripts/miss-chaos-site-index.test.mjs","scripts/chaos-transcriber.test.mjs"]],
  ["Miss Chaos guide runtime syntax",["--check","public/miss-chaos-guide.mjs"]],
  ["Miss Chaos supervised code review UI and security",["--test","scripts/chaos-dev-review-ui.test.mjs"]],
  ["Miss Chaos local test kits and credential-minimized manual candidate CI",["--test","scripts/chaos-review-test-kit.test.mjs","scripts/chaos-review-sandbox.test.mjs"]],

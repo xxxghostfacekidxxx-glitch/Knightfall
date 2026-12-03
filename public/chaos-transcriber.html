@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transcriber · Miss Chaos | Knightfall</title>
+<meta name="description" content="Turn audio files into editable text on your device in Miss Chaos’s realm.">
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/miss-chaos-experience.css?v=20261127-havoc2">
+<link rel="stylesheet" href="/chaos-transcriber.css?v=1"><script src="/nav.js" defer></script>
+<script type="module" src="/chaos-transcriber.mjs?v=1"></script></head>
+<body><header class="kf-header"></header>
+<main class="mc-realm-shell" id="main-content">
+ <section class="mc-realm-hero transcriber-hero">
+  <a class="mc-realm-back" href="/miss-chaos-realm.html">← Miss Chaos’s realm</a>
+  <p>MISS CHAOS / AUDIO TO TEXT</p><h1>Transcriber</h1>
+  <p>Turn a recording into text you can edit, copy or download. Your audio and transcript stay in this browser.</p>
+ </section>
+ <section class="transcriber-panel" aria-label="Audio transcription">
+  <form id="transcribe-form">
+   <label for="transcribe-file"><strong>Choose a recording</strong></label>
+   <input id="transcribe-file" type="file" accept="audio/*,.mp3,.m4a,.mp4,.wav,.ogg,.webm,.flac,.aac" required aria-describedby="transcribe-help">
+   <p id="transcribe-help">English speech, up to 5 minutes and 20 MB. The first run downloads the speech model and may take a while. Wi-Fi is best.</p>
+   <div class="transcribe-actions">
+    <button id="transcribe-start" type="submit">Transcribe audio</button>
+    <button id="transcribe-cancel" type="button" hidden>Cancel</button>
+   </div>
+   <p id="transcribe-status" role="status" aria-live="polite">Choose an audio file to start.</p>
+  </form>
+  <div id="transcribe-result" hidden>
+   <label for="transcribe-text"><strong>Transcript</strong></label>
+   <textarea id="transcribe-text" rows="9" spellcheck="true" aria-describedby="transcribe-note"></textarea>
+   <p id="transcribe-note">Check names and unclear speech before sharing. Nothing is saved to your account.</p>
+   <div class="transcribe-actions">
+    <button id="transcribe-copy" type="button">Copy text</button>
+    <button id="transcribe-download" type="button">Download .txt</button>
+   </div>
+  </div>
+  <noscript>Enable JavaScript to transcribe in your browser.</noscript>
+ </section>
+</main></body></html>
