@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync} from "node:fs";
 import vm from "node:vm";
-import {KNIGHTFALL_EMOJIS} from "../public/knightfall-emojis.mjs";
+import {KNIGHTFALL_EMOJIS,KNIGHTFALL_STICKERS} from "../public/knightfall-emojis.mjs";
+import {waveTwo,stickerScenes} from "./qt-emoji-art-wave2.mjs";
 
 const publicFile = path => new URL("../public/"+path,import.meta.url);
 const scope=vm.createContext({window:{},Number,Math});
@@ -112,22 +113,29 @@ const symbols={
  }
 };
 
-function render(name,parts){
- const [light,mid,dark,rim]=parts.palette;
- const defs=`<defs><linearGradient id="mask" x1="0" y1="0" x2=".64" y2="1"><stop stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="rim" x2=".35" y2="1"><stop stop-color="${rim}"/><stop offset=".59" stop-color="${light}"/><stop offset="1" stop-color="${mid}"/></linearGradient><linearGradient id="horn" x2=".5" y2="1"><stop stop-color="#f9ba91"/><stop offset=".68" stop-color="#8d4e69"/><stop offset="1" stop-color="#3d203e"/></linearGradient><linearGradient id="tear" x2=".55" y2="1"><stop stop-color="#e7fcff"/><stop offset="1" stop-color="#58b9df"/></linearGradient></defs>`;
- const layers=parts.shape?
+function drawLayers(parts){
+ const layers=parts.scene||(parts.shape?
   [{z:2,kind:"accent",body:parts.accents},{z:0,kind:"shape",body:parts.shape},{z:1,kind:"detail",body:parts.detail}]:
-  [{z:3,kind:"accent",body:parts.accents},{z:1,kind:"mask",body:face},{z:0,kind:"horns",body:horn},{z:2,kind:"expression",body:sigil+parts.features}];
+  [{z:3,kind:"accent",body:parts.accents},{z:1,kind:"mask",body:face},{z:0,kind:"horns",body:horn},{z:2,kind:"expression",body:sigil+parts.features}]);
  // Share the pet renderer's normalized placement and stacking, then bake a
  // normal image. Chat does not need an extra canvas, request, or render loop.
  const layout=renderer.layout({x:0,y:0,width:128,height:128},layers);
  if(layout.length!==layers.length)throw Error("QT2D dropped a reaction layer.");
- const art=layout.map(({kind,body,rect})=>`<g data-qt-layer="${kind}" transform="translate(${rect.x} ${rect.y}) scale(${rect.width/128} ${rect.height/128})">${body}</g>`).join("");
+ return layout.map(({kind,body,rect})=>`<g data-qt-layer="${kind}" transform="translate(${rect.x} ${rect.y}) scale(${rect.width/128} ${rect.height/128})">${body}</g>`).join("");
+}
+
+function render(name,parts){
+ const [light,mid,dark,rim]=parts.palette;
+ const defs=`<defs><linearGradient id="mask" x1="0" y1="0" x2=".64" y2="1"><stop stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="rim" x2=".35" y2="1"><stop stop-color="${rim}"/><stop offset=".59" stop-color="${light}"/><stop offset="1" stop-color="${mid}"/></linearGradient><linearGradient id="horn" x2=".5" y2="1"><stop stop-color="#f9ba91"/><stop offset=".68" stop-color="#8d4e69"/><stop offset="1" stop-color="#3d203e"/></linearGradient><linearGradient id="tear" x2=".55" y2="1"><stop stop-color="#e7fcff"/><stop offset="1" stop-color="#58b9df"/></linearGradient></defs>`;
+ const art=drawLayers(parts);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="${name}" data-renderer="qt2d">${defs}${art}</svg>\n`;
 }
 
-for(const [id,parts] of Object.entries({...expressions,...symbols})){
- const item=KNIGHTFALL_EMOJIS.find(item=>item.file===id+".svg");
+const tools={P,E,spark,stare,ink,pearl,sky,gold,pink,lime};
+const allArt={...expressions,...symbols,...waveTwo(tools)};
+const stickers=stickerScenes({...tools,art:allArt,drawLayers});
+for(const [id,parts] of Object.entries({...allArt,...stickers})){
+ const item=[...KNIGHTFALL_EMOJIS,...KNIGHTFALL_STICKERS].find(item=>item.file===id+".svg");
  if(!item)throw Error("Unknown reaction "+id);
  const output=render(item.name,parts),url=publicFile("icons/emojis/"+item.file);
  if(process.argv.includes("--check")){

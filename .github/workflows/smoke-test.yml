@@ -43,6 +43,7 @@ on:
       - 'scripts/messaging-consecutive-browser.mjs'
       - 'scripts/knightfall-emojis.test.mjs'
       - 'scripts/render-qt-emoji-reactions.mjs'
+      - 'scripts/qt-emoji-art-wave2.mjs'
       - 'scripts/miss-chaos-stream.test.mjs'
       - 'scripts/pwa-update-audit.test.mjs'
       - 'scripts/profile-navigation.test.mjs'

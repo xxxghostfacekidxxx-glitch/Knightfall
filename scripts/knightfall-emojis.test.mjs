@@ -47,7 +47,7 @@ test("the composer mounts every custom emoji exactly once with accessible labels
 });
 
 test("picker, sent-message rendering, server allowlist and database check share the catalog",()=>{
-  assert.match(messagesPage,/knightfall-emojis\.mjs\?v=20261203-qt1/);
+  assert.match(messagesPage,/knightfall-emojis\.mjs\?v=20261203-qt2/);
   assert.match(messagesPage,/window\.KnightfallEmojiReady/);
   assert.match(messagesPage,/customReactionButtons\(m\.id\)/);
   assert.match(messagesPage,/renderMessageText\(m\.deleted_at\?"\[Message deleted\]":m\.body\)/);
@@ -69,17 +69,20 @@ test("stickers are message-only and known emoji animation is bounded by CSS",()=
 
 
 test("QT2D redraws match their source layers and ship to both emoji surfaces",()=>{
- const redrawn=KNIGHTFALL_EMOJIS.filter(item=>item.revision==="20261203-qt1");
- assert.equal(redrawn.length,13);
+ const redrawn=[...KNIGHTFALL_EMOJIS,...KNIGHTFALL_STICKERS];
+ assert.equal(redrawn.length,35);
+ assert.equal(redrawn.filter(item=>item.revision==="20261203-qt1").length,13);
+ assert.equal(redrawn.filter(item=>item.revision==="20261203-qt2").length,22);
  execFileSync(process.execPath,[fileURLToPath(new URL("./render-qt-emoji-reactions.mjs",import.meta.url)),"--check"]);
  const floating=readFileSync(new URL("../public/chat-bubbles.js",import.meta.url),"utf8");
- assert.match(floating,/knightfall-emojis\.mjs\?v=20261203-qt1/);
+ assert.match(floating,/knightfall-emojis\.mjs\?v=20261203-qt2/);
  for (const item of redrawn){
   assert.ok(renderKnightfallEmojiText(item.code).includes(item.file+"?v="+item.revision));
   const svg=readFileSync(new URL("../public/icons/emojis/"+item.file,import.meta.url),"utf8");
   assert.match(svg,/data-renderer="qt2d"/);
   assert.doesNotMatch(svg,/<(?:script|foreignObject|image|filter)\b|\bhref=/i);
-  assert.ok(Buffer.byteLength(svg)<6000);
+  assert.ok(Buffer.byteLength(svg)<(item.sticker?10000:6000));
+  if(item.sticker)for(const layer of ["setting","character","gesture"])assert.ok(svg.includes('data-qt-layer="'+layer+'"'));
  }
- assert.match(renderKnightfallEmojiText(":kf-sticker-imp-party:"),/20261125-noir1/);
+ assert.match(renderKnightfallEmojiText(":kf-sticker-imp-party:"),/20261203-qt2/);
 });
