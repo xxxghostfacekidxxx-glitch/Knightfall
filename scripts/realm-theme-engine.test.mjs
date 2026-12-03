@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
+import {THEME_CREW_PRESETS} from "../backend/src/theme-crew.js";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const runtime=read("public/theme-crew-runtime.js");
@@ -57,6 +58,16 @@ test("each of five routes paints its own persisted theme, without cross-realm le
   assert.equal(b.body.dataset.kfThemeScope,scope,path+" must use correct domain");
   assert.equal(b.body.dataset.kfTheme,expected,path+" must not inherit other domain's published preset");
  }
+});
+test("every publishable sitewide recipe paints on the public homepage",async()=>{
+ for(const preset of Object.keys(THEME_CREW_PRESETS)){
+  const b=browser("/",{preset,revision:4,realms:{}});
+  await b.window.KnightfallThemeCrew.refresh();
+  assert.equal(b.body.dataset.kfThemeScope,"site");
+  assert.equal(b.body.dataset.kfTheme,preset,preset+" missing from the browser allowlist");
+ }
+ assert.match(deck,/Knightfall \/ Shared<\/strong> to set the sitewide look/);
+ assert.match(deck,/published realm overrides stay in place/);
 });
 test("Casino and Miss Chaos pages inherit their owning realm, not the global default",async()=>{
  const routes=[

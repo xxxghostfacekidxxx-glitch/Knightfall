@@ -3,11 +3,17 @@ import assert from "node:assert/strict";
 import {handleThemeCrew,normalizeThemeState,normalizeGlobalControls,themePlan,THEME_CREW_PRESETS,THEME_CREW_BOTS,THEME_GLOBAL_OPTIONS} from "./theme-crew.js";
 const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json"}});
 function fixture(user={id:1,role:"god"},delegated=false){
- const saved=new Map(),logged=[];
+ const saved=new Map(),logged=[],snapshots=[];
  const env={DB:{prepare(sql){
   return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:user.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
    async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:user.id,invited_by:1,status:"accepted"}:null;if(sql.startsWith("SELECT value"))return saved.has(params[0])?{value:saved.get(params[0])}:null;return null},
-   async all(){return {results:logged.map(e=>({created_at:e.created_at,actor_id:e.actor_id,details:JSON.stringify(e.details)}))}},
+   async all(){
+    if(sql.startsWith("SELECT key,value FROM site_settings WHERE key IN (")){
+     snapshots.push(params);
+     return {results:params.filter(key=>saved.has(key)).map(key=>({key,value:saved.get(key)})).reverse()};
+    }
+    return {results:logged.map(e=>({created_at:e.created_at,actor_id:e.actor_id,details:JSON.stringify(e.details)}))};
+   },
    async run(){
     if(sql.startsWith("INSERT OR IGNORE")){if(!saved.has(params[0]))saved.set(params[0],params[1]);return {meta:{changes:1}}}
     if(sql.startsWith("UPDATE site_settings")){
@@ -31,7 +37,7 @@ function fixture(user={id:1,role:"god"},delegated=false){
   const response=await handleThemeCrew(request,env,new URL(request.url),deps);
   return {status:response.status,body:await response.json()};
  }
- return {call,read:()=>saved.get("theme_crew_current")??null,readRealm:realm=>saved.get("theme_crew_realm_"+realm)??null,logs:logged};
+ return {call,saved,snapshots,read:()=>saved.get("theme_crew_current")??null,readRealm:realm=>saved.get("theme_crew_realm_"+realm)??null,logs:logged};
 }
 test("Theme Crew exposes fourteen presets and four real worker roles",()=>{
  assert.equal(Object.keys(THEME_CREW_PRESETS).length,14);
@@ -240,4 +246,29 @@ test("global publishing requires GOD or a verified accepted admin partner",async
  assert.equal((await allowed.call("/api/theme")).body.globalControls.typography,"extra_large");
  const outsider=fixture({id:9,role:"member"},true);
  assert.equal((await outsider.call("/api/god/theme/global","POST",{controls,expectedRevision:0})).status,403);
+});
+
+test("public theme snapshot reads only six fixed keys in one operation, without mixing realm state",async()=>{
+ const f=fixture(null);
+ f.saved.set("theme_crew_current",JSON.stringify({preset:"egyptian_eclipse",previous:"cathedral",revision:3}));
+ f.saved.set("theme_crew_realm_chaosphere",JSON.stringify({preset:"royal_abyss",revision:2}));
+ f.saved.set("theme_crew_realm_admin","invalid JSON");
+ f.saved.set("theme_crew_global_controls",JSON.stringify({density:"compact",typography:"large",revision:7}));
+ f.saved.set("unrelated_settings","never returned");
+ const {status,body}=await f.call("/api/theme");
+ assert.equal(status,200);
+ assert.deepEqual(f.snapshots,[["theme_crew_current","theme_crew_global_controls","theme_crew_realm_madhouse","theme_crew_realm_arcade","theme_crew_realm_chaosphere","theme_crew_realm_admin"]]);
+ assert.equal(body.preset,"egyptian_eclipse");
+ assert.equal(body.revision,3);
+ assert.equal(body.realms.madhouse.preset,"egyptian_eclipse");
+ assert.equal(body.realms.madhouse.revision,0);
+ assert.equal(body.realms.chaosphere.preset,"royal_abyss");
+ assert.equal(body.realms.chaosphere.revision,2);
+ assert.equal(body.realms.admin.preset,"cathedral");
+ assert.equal(body.globalControls.density,"compact");
+ assert.equal(body.globalControls.typography,"large");
+ assert.equal(body.globalControls.corners,"soft");
+ assert.equal(body.globalControls.revision,7);
+ assert.equal(body.previous,undefined);
+ assert.equal(body.unrelated_settings,undefined);
 });

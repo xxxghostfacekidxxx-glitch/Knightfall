@@ -86,11 +86,12 @@ export function normalizeThemeState(value){
   return {preset:state.preset,previous,revision,updated_at:typeof state.updated_at==="string"?state.updated_at:null};
  }catch{return {...DEFAULT}}
 }
+const inheritedTheme=base=>({preset:base.preset,previous:base.preset,revision:0,updated_at:null,inherited:true});
 async function readCurrent(env,realm="site",inherited=null){
  const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(storeKey(realm)).first();
  if(row?.value!=null)return {state:normalizeThemeState(row.value),raw:row.value};
  const base=inherited||DEFAULT;
- return {state:{preset:base.preset,previous:base.preset,revision:0,updated_at:null,inherited:realm!=="site"},raw:null};
+ return {state:{...inheritedTheme(base),inherited:realm!=="site"},raw:null};
 }
 async function prepareCurrent(env,realm="site"){
  // Realm first-edit snapshot comes from the live shared theme; later edits are isolated.
@@ -100,11 +101,22 @@ async function prepareCurrent(env,realm="site"){
   .bind(storeKey(realm),JSON.stringify(initial),ts()).run();
  return readCurrent(env,realm);
 }
-async function readAllCurrent(env){
- const site=(await readCurrent(env)).state;
- const entries=await Promise.all(Object.keys(THEME_CREW_REALMS).filter(key=>key!=="site")
-  .map(async realm=>[realm,(await readCurrent(env,realm,site)).state]));
- return {site,realms:Object.fromEntries(entries)};
+const realmKeys=Object.keys(THEME_CREW_REALMS).filter(key=>key!=="site");
+const snapshotKeys=[STORE_KEY,GLOBAL_KEY,...realmKeys.map(storeKey)];
+const snapshotQuery="SELECT key,value FROM site_settings WHERE key IN ("+snapshotKeys.map(()=>"?").join(",")+")";
+async function readThemeSnapshot(env){
+ // A single indexed statement gives the site theme, inherited realms and
+ // global controls the same read snapshot, without browser/cache changes.
+ const {results}=await env.DB.prepare(snapshotQuery).bind(...snapshotKeys).all();
+ const values=new Map((results||[]).map(({key,value})=>[key,value]));
+ const siteRaw=values.get(STORE_KEY);
+ const site=siteRaw==null?{...DEFAULT,inherited:false}:normalizeThemeState(siteRaw);
+ const realms=Object.fromEntries(realmKeys.map(realm=>{
+  const raw=values.get(storeKey(realm));
+  return [realm,raw==null?inheritedTheme(site):normalizeThemeState(raw)];
+ }));
+ const globalControls=normalizeGlobalState(values.get(GLOBAL_KEY));
+ return {site,realms,globalControls};
 }
 async function history(env){
  try{
@@ -153,7 +165,7 @@ export async function handleThemeCrew(request,env,url,{requireUser,json,origin,a
  const reply=(value,status=200)=>json(value,status,origin,{"cache-control":respondStatus,"x-robots-tag":"noindex,nofollow"});
  if(isPublic){
   if(request.method!=="GET")return reply({error:"Method not allowed"},405);
-  const [{site,realms},{state:globalControls}]=await Promise.all([readAllCurrent(env),readGlobal(env)]);
+  const {site,realms,globalControls}=await readThemeSnapshot(env);
   return reply({...publicTheme(site),globalControls:publicGlobal(globalControls),realms:Object.fromEntries(Object.entries(realms).map(([key,value])=>[key,publicTheme(value)]))});
  }
  const user=await requireUser(request,env);
@@ -165,7 +177,7 @@ export async function handleThemeCrew(request,env,url,{requireUser,json,origin,a
  if(!canPublish&&["/api/god/theme/activate","/api/god/theme/rollback","/api/god/theme/global","/api/god/theme/global/rollback"].includes(path))
    return reply({error:"Owner or delegated admin partner approval required."},403);
  if(path==="/api/god/theme/status"&&request.method==="GET"){
-  const [{site,realms},{state:globalControls}]=await Promise.all([readAllCurrent(env),readGlobal(env)]);
+  const {site,realms,globalControls}=await readThemeSnapshot(env);
   return reply({current:site,realms,globalControls,globalOptions:THEME_GLOBAL_OPTIONS,realmMeta:THEME_CREW_REALMS,presets:THEME_CREW_PRESETS,bots:THEME_CREW_BOTS,
     history:await history(env),workflow:"https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/theme-crew.yml",
     permissions:{can_view:true,can_plan:true,can_preview:true,can_publish:canPublish,can_rollback:canPublish},
