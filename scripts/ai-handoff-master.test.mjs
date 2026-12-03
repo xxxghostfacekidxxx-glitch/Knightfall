@@ -104,3 +104,33 @@ test('board and GPT snapshot fetch only open tasks and preserve exact-version co
   assert.doesNotMatch(code,/check Ready for Verification first/i);
  }
 });
+
+test('active work precedes setup and the dashboard parks rarely used controls',()=>{
+ const html=read('public/ai-handoff.html');
+ assert.ok(html.indexOf('id="task-heading"')<html.indexOf('id="bridge-heading"'));
+ assert.ok(html.indexOf('id="refresh-all"')<html.indexOf('id="task-list"'));
+ assert.equal([...html.matchAll(/id="refresh-all"/g)].length,1);
+ assert.match(html,/<details[^>]*><summary>Browse project directory<\/summary><div id="workstream-summary"/);
+ assert.match(html,/<details[^>]*id="new-task-panel"><summary>Add a task<\/summary>/);
+});
+
+test('automatic snapshots run at most once a minute, stop when hidden, and respect edits',()=>{
+ const js=read('public/ai-handoff.js');
+ const functions=js.slice(js.indexOf('function signedIn()'),js.indexOf('function refreshAfterWrite()'));
+ const config=js.match(/const REFRESH_MS=\d+, EDIT_RECHECK_MS=\d+;/)[0];
+ let timer,currentTime=10000,loading=0,editing=false;
+ const doc={hidden:false,activeElement:null,querySelector:()=>editing?{}:null};
+ const live={checkedAt:0};
+ const state={role:'owner'};
+ const schedule=new Function('live','state','document','Date','setTimeout','clearTimeout','load',
+  config+functions+';return scheduleRefresh;')(live,state,doc,{now:()=>currentTime},
+  (fn,delay)=>{timer={fn,delay};return timer;},()=>{timer=null;},()=>{loading++;});
+ schedule();assert.equal(timer.delay,50000);
+ doc.hidden=true;schedule();assert.equal(timer,null);
+ doc.hidden=false;currentTime=62000;schedule();assert.equal(timer.delay,0);
+ editing=true;timer.fn();assert.equal(loading,0);assert.equal(timer.delay,10000);
+ editing=false;timer.fn();assert.equal(loading,1);
+ state.role=null;schedule();assert.equal(timer,null);
+ assert.match(js,/if\(revision!==live\.writeRevision\)return/);
+ assert.match(js,/'Refresh delayed\. Your current list is still available\.'/);
+});

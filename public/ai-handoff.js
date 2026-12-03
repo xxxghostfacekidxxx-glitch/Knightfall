@@ -2,7 +2,8 @@
 const API='https://api.ash-fall.com/api/ai-handoff';
 const $=id=>document.getElementById(id);
 const state={role:null,partner:null,tasks:[],notes:[],activity:[],instructions:'',fingerprint:''};
-const live={loading:false,loadedKeys:false};
+const REFRESH_MS=60000, EDIT_RECHECK_MS=10000;
+const live={loading:false,loadedKeys:false,checkedAt:0,timer:null,queued:false,writeRevision:0};
 const SCHEMA='https://ash-fall.com/ai-bridge-openapi.json';
 const ROADMAP='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md';
 const START_HERE='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/SAMANTHA-KNIGHTFALL-START-HERE.md';
@@ -211,8 +212,8 @@ function renderTasks(){
   select.value=task.status;
   select.addEventListener('change',async()=>{
    select.disabled=true;
-   try{const selected=select.value;await api('/tasks/'+task.id,'PATCH',{status:selected,version:task.version});if(selected==='done'){state.tasks=state.tasks.filter(t=>t.id!==task.id);renderTasks();}await load(true);status(selected==='done'?'Task finished and removed from the active list.':'Task status updated for both collaborators.');}
-   catch(e){status(e.message);await load(true)}
+   try{const selected=select.value;await api('/tasks/'+task.id,'PATCH',{status:selected,version:task.version});if(selected==='done'){state.tasks=state.tasks.filter(t=>t.id!==task.id);renderTasks();}await refreshAfterWrite();status(selected==='done'?'Task finished and removed from the active list.':'Task status updated for both collaborators.');}
+   catch(e){status(e.message);await load(true,true)}
    finally{select.disabled=false}
   });
   controls.append(select);
@@ -252,14 +253,14 @@ function editTask(task,box){
   e.preventDefault();save.disabled=true;
   const data=Object.fromEntries(new FormData(form).entries());
   data.version=task.version;data.title=data.title.trim();data.area=data.area.trim();
-  try{await api('/tasks/'+task.id,'PATCH',data);status('Project task and next steps updated for both collaborators.');await load(true)}
+  try{await api('/tasks/'+task.id,'PATCH',data);status('Project task and next steps updated for both collaborators.');await refreshAfterWrite()}
   catch(err){status('Task could not be saved: '+err.message);save.disabled=false;}
  });
  box.append(form);titleInput.focus();
 }
 async function archiveTask(task){
  if(!confirm('Archive "'+task.title+'"? It will disappear from the active list.'))return;
- try{await api('/tasks/'+task.id,'DELETE');status('Task archived.');await load(true)}catch(e){status(e.message)}
+ try{await api('/tasks/'+task.id,'DELETE');status('Task archived.');await refreshAfterWrite()}catch(e){status(e.message)}
 }
 function renderNotes(){
  const list=$('note-list');list.replaceChildren();
@@ -288,11 +289,31 @@ function render(){
  $('handoff-instructions').textContent=state.instructions;
  renderTasks();renderNotes();renderActivity();renderAccess();
 }
-async function load(quiet=false){
- if(live.loading)return;
- live.loading=true;
+function signedIn(){return state.role==='owner'||state.role==='partner';}
+function editingBoard(){
+ return Boolean(document.querySelector('.task-editor')||document.activeElement?.closest?.('#task-list select,#task-form,#note-form,#invite-form,#bridge-key-form'));
+}
+function scheduleRefresh(delay=Math.max(0,REFRESH_MS-(Date.now()-live.checkedAt))){
+ clearTimeout(live.timer);
+ live.timer=null;
+ if(document.hidden||!signedIn())return;
+ live.timer=setTimeout(()=>{
+  if(document.hidden||!signedIn())return;
+  if(live.loading||editingBoard()){scheduleRefresh(EDIT_RECHECK_MS);return;}
+  void load(true);
+ },delay);
+}
+function refreshAfterWrite(){
+ live.writeRevision++;
+ return load(true,true);
+}
+async function load(quiet=false,priority=false){
+ if(live.loading){if(priority)live.queued=true;return;}
+ live.loading=true;live.checkedAt=Date.now();
+ const revision=live.writeRevision;
  try{
   const data=await api();
+  if(revision!==live.writeRevision)return;
   if(data.role==='invited'){gate("You've been invited","Ronnie has invited you to share his Knightfall to-do list and AI handoff notes. Accept to join.",'accept');status('Invitation awaiting your acceptance.');return}
   const next=JSON.stringify([data.role,data.partner,data.instructions,data.tasks,data.notes,data.activity]);
   const changed=!!state.fingerprint&&next!==state.fingerprint;
@@ -300,16 +321,26 @@ async function load(quiet=false){
   const needsRender=!state.fingerprint||changed||!quiet||$("handoff-app").hidden;
   state.fingerprint=next;
   if(needsRender)render();
-  $('live-sync-status').textContent='Automatic refresh enabled · checked '+stamp()+' · every 20 seconds while this tab is open';
+  $('live-sync-status').textContent='Checked '+stamp()+' · refreshes once a minute while visible';
   if(changed&&quiet)status('The shared workspace has new updates. Both accounts now see the latest records.');
   else if(!quiet)status('Connected. Your shared list is up to date.');
   if(!live.loadedKeys){live.loadedKeys=true;loadBridgeKeys().catch(error=>status(error.message));}
  }catch(e){
+  if(revision!==live.writeRevision)return;
+  if(quiet&&signedIn()&&e.code!==401&&e.code!==403){
+   $('live-sync-status').textContent='Refresh delayed. Your current list is still available.';
+   return;
+  }
   const sign=e.code===401;
+  state.role=null;
   gate(sign?'Sign in required':'Private access',e.message,sign?'signin':'denied');
   $('live-sync-status').textContent='Automatic refresh unavailable until signed in.';
   status(sign?'Sign in to access the handoff.':e.message);
- }finally{live.loading=false}
+ }finally{
+  live.loading=false;
+  if(live.queued){live.queued=false;void load(true);}
+  else scheduleRefresh();
+ }
 }
 async function loadBridgeKeys(){
  const data=await api('/bridge/keys');
@@ -363,12 +394,6 @@ $('copy-bridge-guide').addEventListener('click',async()=>{
  try{await writeClipboard(GUIDE);status('Assistant instructions copied. Paste these into the assistant instructions, without adding your secret key.')}
  catch(e){status(e.message)}
 });
-window.setInterval(()=>{
- if(document.hidden||state.role!=='owner'&&state.role!=='partner'||live.loading)return;
- // Avoid interrupting active task status/edit controls while refreshing.
- if(document.activeElement?.closest?.('#task-list')||document.querySelector('.task-editor'))return;
- load(true);
-},20000);
 $('copy-mentor-guide').addEventListener('click',async()=>{
  try{await writeClipboard([GUIDE,state.instructions].filter(Boolean).join('\n\n'));status('Samantha GPT tool briefing copied, including Creator Foundry and Open Source Arsenal instructions.')}
  catch(e){status('Could not copy mentor guide: '+e.message)}
@@ -391,24 +416,24 @@ $('copy-packet').addEventListener('click',async()=>{
   status('Current AI handoff copied. Paste it into Samantha’s ChatGPT (or Ronnie’s) to share the latest snapshot.');
  }catch(e){status('Could not copy packet: '+e.message)}
 });
-$('refresh-all').addEventListener('click',()=>load());
+$('refresh-all').addEventListener('click',()=>load(true,true));
 $('invite-form').addEventListener('submit',async event=>{
  event.preventDefault();
  const username=$('invite-username').value.trim();
- try{const r=await api('/invite','POST',{username});status('Invitation created for @'+r.username+'. Have her sign in and open this page.');await load(true)}catch(e){status(e.message)}
+ try{const r=await api('/invite','POST',{username});status('Invitation created for @'+r.username+'. Have her sign in and open this page.');await refreshAfterWrite()}catch(e){status(e.message)}
 });
 $('revoke-partner').addEventListener('click',async()=>{
  if(!confirm('Revoke your partner’s access to this shared to-do list?'))return;
- try{await api('/invite','DELETE');status('Partner access revoked.');await load(true)}catch(e){status(e.message)}
+ try{await api('/invite','DELETE');status('Partner access revoked.');await refreshAfterWrite()}catch(e){status(e.message)}
 });
 $('task-form').addEventListener('submit',async event=>{
  event.preventDefault();const title=$('task-title').value.trim(),details=$('task-details').value.trim(),priority=$('task-priority').value;
- try{await api('/tasks','POST',{title,details,priority,area:$('task-area').value});$('task-form').reset();status('New task added to the shared list.');await load(true)}catch(e){status(e.message)}
+ try{await api('/tasks','POST',{title,details,priority,area:$('task-area').value});$('task-form').reset();$('new-task-panel').open=false;status('New task added to the shared list.');await refreshAfterWrite()}catch(e){status(e.message)}
 });
 $('note-form').addEventListener('submit',async event=>{
  event.preventDefault();const body=$('note-body').value.trim(),category=$('note-type').value;
- try{await api('/notes','POST',{body,category});$('note-form').reset();status('Handoff note saved for both accounts.');await load(true)}catch(e){status(e.message)}
+ try{await api('/notes','POST',{body,category});$('note-form').reset();status('Handoff note saved for both accounts.');await refreshAfterWrite()}catch(e){status(e.message)}
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.role&&state.role!=='invited')load(true)});
+document.addEventListener('visibilitychange',()=>scheduleRefresh());
 load();
 })();

@@ -7,7 +7,7 @@
 <title>Between the Flames | Knightfall AI Handoff</title>
 <meta name="description" content="Private Knightfall handoff and shared to-do list.">
 <link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/ai-handoff.css?v=20261203-active1">
-<script src="/nav.js" defer></script><script src="/ai-handoff.js?v=20261203-active1" defer></script>
+<script src="/nav.js" defer></script><script src="/ai-handoff.js?v=20261203-workfirst1" defer></script>
 </head>
 <body class="handoff-page">
 <header class="kf-header"></header>
@@ -29,20 +29,47 @@
     <button id="gate-accept" class="handoff-button" type="button" hidden>Accept Ronnie's invitation</button>
   </section>
   <div id="handoff-app" hidden>
+    <section class="handoff-card" aria-labelledby="task-heading">
+      <div class="section-title"><div><p class="eyebrow">ONE SOURCE OF TRUTH</p><h2 id="task-heading">Knightfall master task tracker <span id="task-count"></span></h2></div><button type="button" id="refresh-all" class="handoff-button ghost">Refresh updates</button></div>
+      <p class="subtle" id="live-sync-status" role="status">Checking automatic refresh…</p>
+      <p class="subtle">Tasks are organized into projects and workstreams. Open the phase roadmap and collaborator manual from the project directory; use permanent task IDs to continue existing work. Only unfinished work appears here. Check your work as part of finishing it, then mark it Done.</p>
+      <section id="task-focus" class="task-content" aria-label="Current task assignments"></section>
+      <div id="task-metrics" class="task-metrics" aria-label="Task summary"></div>
+      <div class="task-filterbar" aria-label="Filter project tasks">
+        <label>Search tasks<input id="filter-query" type="search" placeholder="Game, feature, issue or next step…" autocomplete="off"></label>
+        <label>Workstream<select id="filter-area"><option value="all">All workstreams</option></select></label>
+        <label>Progress<select id="filter-status"><option value="actionable" selected>Actionable (default)</option><option value="open">All open</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="blocked">Flagged blockers</option></select></label>
+        <label>Priority<select id="filter-priority"><option value="all">All priorities</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select></label>
+        <button type="button" id="reset-task-filters" class="handoff-button ghost">Reset filters</button>
+      </div>
+      <p id="task-filter-count" class="subtle" role="status"></p>
+      <details class="instructions"><summary>Browse project directory</summary><div id="workstream-summary" class="workstream-summary" aria-label="Filter tasks by workstream"></div></details>
+      <details class="instructions" id="new-task-panel"><summary>Add a task</summary>
+      <form id="task-form" class="task-form">
+        <div><label for="task-title">New task</label><input id="task-title" placeholder="What needs doing?" maxlength="180" required></div>
+        <div><label for="task-priority">Priority</label><select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div>
+        <div><label for="task-area">Workstream</label><select id="task-area"><option value="General">General</option></select></div>
+        <button type="submit" class="handoff-button">Add task +</button>
+        <div class="task-wide"><label for="task-details">Details (optional)</label><textarea id="task-details" rows="2" maxlength="3000" placeholder="Context, outcome, blockers, next steps"></textarea></div>
+      </form>
+      </details>
+      <div id="task-list" class="task-list" aria-live="polite"></div>
+      <button type="button" id="more-tasks" class="handoff-button ghost" hidden>Show more tasks</button>
+
+    </section>
     <section class="handoff-card message-card">
       <span class="eyebrow">FOR SAMANTHA ♡</span>
       <h2>Ronnie says he loves you.</h2>
       <p>And yes, it's in the note for your ChatGPT too. Some messages are worth making absolutely sure don't get lost in the machine.</p>
     </section>
-    
+
     <div class="handoff-top-grid">
       <section class="handoff-card">
         <div class="section-title"><div><p class="eyebrow">THE BRIDGE</p><h2>AI-to-AI handoff</h2></div><span class="status-dot">● LIVE LIST</span></div>
         <p>Shared tasks and notes now refresh automatically while this page is open. A compatible ChatGPT assistant can also read or update this same board directly after its owner explicitly configures a private AI connection. Until then, the copyable packet still works.</p>
-        <p class="subtle" id="live-sync-status" role="status">Checking automatic refresh…</p>
         <div class="handoff-actions">
           <button type="button" id="copy-packet" class="handoff-button">Copy latest AI handoff note</button>
-          <button type="button" id="refresh-all" class="handoff-button ghost">Refresh updates</button>
+
         </div>
         <details class="instructions"><summary>Read the instructions sent to Samantha's ChatGPT</summary><pre id="handoff-instructions"></pre></details>
       </section>
@@ -125,31 +152,6 @@
         </ol>
         <p class="subtle">Neither assistant can inspect the other's private conversation without a supported, explicitly connected integration. The shared list and notes are the coordination record.</p>
       </details>
-    </section>
-    <section class="handoff-card" aria-labelledby="task-heading">
-      <div class="section-title"><div><p class="eyebrow">ONE SOURCE OF TRUTH</p><h2 id="task-heading">Knightfall master task tracker <span id="task-count"></span></h2></div></div>
-      <p class="subtle">Tasks are organized into projects and workstreams. Open the phase roadmap and collaborator manual from the project directory; use permanent task IDs to continue existing work. Only unfinished work appears here. Check your work as part of finishing it, then mark it Done.</p>
-      <section id="task-focus" class="task-content" aria-label="Current task assignments"></section>
-      <div id="task-metrics" class="task-metrics" aria-label="Task summary"></div>
-      <div id="workstream-summary" class="workstream-summary" aria-label="Filter tasks by workstream"></div>
-      <div class="task-filterbar" aria-label="Filter project tasks">
-        <label>Search tasks<input id="filter-query" type="search" placeholder="Game, feature, issue or next step…" autocomplete="off"></label>
-        <label>Workstream<select id="filter-area"><option value="all">All workstreams</option></select></label>
-        <label>Progress<select id="filter-status"><option value="actionable" selected>Actionable (default)</option><option value="open">All open</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="blocked">Flagged blockers</option></select></label>
-        <label>Priority<select id="filter-priority"><option value="all">All priorities</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select></label>
-        <button type="button" id="reset-task-filters" class="handoff-button ghost">Reset filters</button>
-      </div>
-      <p id="task-filter-count" class="subtle" role="status"></p>
-      <form id="task-form" class="task-form">
-        <div><label for="task-title">New task</label><input id="task-title" placeholder="What needs doing?" maxlength="180" required></div>
-        <div><label for="task-priority">Priority</label><select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div>
-        <div><label for="task-area">Workstream</label><select id="task-area"><option value="General">General</option></select></div>
-        <button type="submit" class="handoff-button">Add task +</button>
-        <div class="task-wide"><label for="task-details">Details (optional)</label><textarea id="task-details" rows="2" maxlength="3000" placeholder="Context, outcome, blockers, next steps"></textarea></div>
-      </form>
-      <div id="task-list" class="task-list" aria-live="polite"></div>
-      <button type="button" id="more-tasks" class="handoff-button ghost" hidden>Show more tasks</button>
-      
     </section>
     <div class="handoff-top-grid">
       <section class="handoff-card">
