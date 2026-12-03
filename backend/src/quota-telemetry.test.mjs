@@ -26,7 +26,7 @@ test("configured analytics uses server token, account scope, and UTC day", async
 test("account D1 quota is measured without D1 calls, shared within the UTC day, and guarded at 75 percent",async()=>{
  const env={CLOUDFLARE_ANALYTICS_TOKEN:"private",CLOUDFLARE_ACCOUNT_ID:"d1-test"};
  let calls=0;const now=Date.UTC(2026,11,1,23,59);
- const fetcher=async(url,options)=>{calls++;assert.equal(new URL(url).searchParams.get("since").slice(0,10),new Date(now+(calls===2?60000:0)).toISOString().slice(0,10));return {ok:true,json:async()=>({success:true,result:[{rows_read:3750000,rows_written:2}]})}};
+ const fetcher=async(url,options)=>{calls++;assert.match(url,/\/graphql$/);const body=JSON.parse(options.body);assert.equal(body.variables.day,new Date(now+(calls===2?60000:0)).toISOString().slice(0,10));assert.equal(body.variables.accountTag,"d1-test");assert.doesNotMatch(body.query,/databaseId/);return {ok:true,json:async()=>({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:3750000,rowsWritten:2}}]}]}}})}};
  const first=await Promise.all([readD1Traffic(env,now,fetcher),readD1Traffic(env,now,fetcher)]);
  assert.equal(calls,1);assert.equal(first[0].rows_read,3750000);assert.equal(d1BackgroundPolicy(first[0]).allow,false);
  await readD1Traffic(env,now+60000,fetcher);assert.equal(calls,2);
@@ -48,5 +48,18 @@ test("reports only bounded D1 access diagnostics and still fails closed", async(
   assert.equal(r.code,code);
   assert.equal(d1BackgroundPolicy(r,true).allow,false);
   assert.doesNotMatch(JSON.stringify(r),/test-token|test-/);
+ }
+});
+
+test("partial, empty, or malformed account analytics never release background work",async()=>{
+ const good={sum:{rowsRead:2000,rowsWritten:4}};
+ const samples=[{errors:[{message:"temporary failure"}],data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[good]}]}}},
+  {data:{viewer:{accounts:[]}}},{data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[]}]}}},
+  {data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:1}}]}]}}}];
+ for(let i=0;i<samples.length;i++){
+  const env={CLOUDFLARE_ANALYTICS_TOKEN:"private",CLOUDFLARE_ACCOUNT_ID:"invalid-"+i};
+  const r=await readD1Traffic(env,Date.UTC(2026,11,3),async()=>({ok:true,json:async()=>samples[i]}));
+  assert.equal(r.code,"invalid-response");
+  assert.equal(d1BackgroundPolicy(r,true).allow,false);
  }
 });
