@@ -46,3 +46,13 @@ comparison is used; supply appropriate values for floating-point arithmetic.
 This is intended for small pure numeric functions, not full JavaScript/Python
 programs. No projects are written or deployed to run these checks. Usual signed-in
 chat history still applies, so only paste source you're comfortable saving there.
+
+### Have Miss Chaos draft and check in one step
+
+In signed-in Osiris chat, send `script lab: stock-reorder-js` (or another
+ID from `script drills`). The economy model gets one call with just the public
+drill prompt, not your chat history, saved memories or verification cases.
+The checker returns the unedited draft only when every case passes. A failed
+draft is withheld with its score; there is no retry, native execution,
+installation or deployment. This is an authored numeric development suite,
+not evidence of general programming competence.
