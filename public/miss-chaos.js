@@ -489,7 +489,7 @@
   async function init() {
     try {
       statusEl.textContent = "Checking connection…";
-      const me = await request("/api/auth/me");
+      const me = (await window.KnightfallIdentity?.initial?.()) ?? await request("/api/auth/me");
       if (!me.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
        if(ownerCompanion){
          const scope=await request("/api/chaos/companion");

@@ -2596,7 +2596,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     }
     return json({error:"Method not allowed"},405,origin);
   }
-  if(url.pathname==="/api/auth/me"&&request.method==="GET")return json({user:await getUser(request,env)},200,origin);
+  if(url.pathname==="/api/auth/me"&&request.method==="GET"){const user=await getUser(request,env);return json({user,session_pending:!user&&Boolean(getCookie(request,SESSION_COOKIE))},200,origin);}
   if(url.pathname==="/api/auth/logout"&&request.method==="POST"){const token=getCookie(request,SESSION_COOKIE);if(token)await env.SESSIONS.delete(`session:${token}`);return json({ok:true},200,origin,{"set-cookie":sessionCookie("",0)});}
   if(url.pathname==="/api/account/deletion-request"&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to request account deletion."},401,origin);

@@ -169,7 +169,7 @@ function beginDelivery(conversationId){const key=++deliverySequence;deliveryQueu
 function finishDelivery(key){deliveryQueue.delete(key);updateDeliveryStrip();}
 let historyPinnedConversationId=null;
  let latestRenderedFingerprint=null,latestRenderedConversation=null;
-let pendingAttachments=[],attachmentUploads=0,loadingOlder=false;let conversations=[],currentId=null,currentUser=null,admin=false,loading=false,conversationLoadToken=0,currentRefreshToken=0,inboxLoadToken=0,archiveLoadToken=0,memberSearchToken=0,oldestId=null,pollHandle=null,memberSearchHandle=null,archiveSearchHandle=null,inboxFilter="all",typingHandle=null,lastTypingSentAt=0,typingPollHandle=null,presenceHandle=null,knownUnreadByConversation=new Map(),unreadBaselineReady=false,lastActivityPing=0;
+let pendingAttachments=[],attachmentUploads=0,loadingOlder=false;let conversations=[],currentId=null,currentUser=null,admin=false,loading=false,conversationLoadToken=0,currentRefreshToken=0,inboxLoadToken=0,archiveLoadToken=0,memberSearchToken=0,oldestId=null,pollHandle=null,memberSearchHandle=null,archiveSearchHandle=null,inboxFilter="all",typingHandle=null,lastTypingSentAt=0,typingPollHandle=null,knownUnreadByConversation=new Map(),unreadBaselineReady=false;
 async function api(path,opts={}){
  const controller=new AbortController(),external=opts.signal;
  const abort=()=>controller.abort();
@@ -905,10 +905,10 @@ async function archive(){
 }
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-admin-message]");if(!b)return;if(b.dataset.action!=="delete")return;try{await api("/api/admin/messages/"+b.dataset.adminMessage,{method:"PATCH",body:JSON.stringify({action:b.dataset.action})});await archive();status("Admin message action completed.",true)}catch(x){status(x.message)}});
 $("#archive-conversation").onchange=archive;$("#refresh-archive").onclick=archive;$("#archive-search").oninput=()=>{clearTimeout(archiveSearchHandle);archiveSearchHandle=setTimeout(archive,300)};
-(async()=>{try{await Promise.race([window.KnightfallEmojiReady,new Promise(resolve=>setTimeout(resolve,1200))]);const me=await api("/api/auth/me");if(!me.user)throw Error("Sign in to use private messages.");currentUser=me.user;$("#cs-emoji-tray").dataset.kfEmojiAccount=String(currentUser.id);$("#cs-emoji-tray").dispatchEvent(new Event("kf:emoji-account"));admin=me.user.role==="god";loadConversationDrafts();loadInboxAttachmentDrafts();loadFavoriteConversations();void sendActivityPing();try{await loadConversations()}catch(error){status("Inbox unavailable: "+error.message);console.warn("Initial inbox load failed",error)}
+(async()=>{try{await Promise.race([window.KnightfallEmojiReady,new Promise(resolve=>setTimeout(resolve,1200))]);const me=(await window.KnightfallIdentity?.initial?.())??await api("/api/auth/me");if(!me.user)throw Error("Sign in to use private messages.");currentUser=me.user;$("#cs-emoji-tray").dataset.kfEmojiAccount=String(currentUser.id);$("#cs-emoji-tray").dispatchEvent(new Event("kf:emoji-account"));admin=me.user.role==="god";loadConversationDrafts();loadInboxAttachmentDrafts();loadFavoriteConversations();try{await loadConversations()}catch(error){status("Inbox unavailable: "+error.message);console.warn("Initial inbox load failed",error)}
  if(new URLSearchParams(location.search).has("message"))try{await followNotificationConversation()}catch(error){status("Could not open linked message: "+error.message)}
  try{startMessageLive()}catch(error){console.warn("Realtime unavailable; polling continues",error)}if(new URLSearchParams(location.search).has("reply"))focusNotificationReply();void Promise.resolve().then(loadAdmin).catch(error=>console.warn("Optional admin tools unavailable",error));let pollInFlight=false;const liveRefresh=async()=>{if(pollInFlight||document.hidden)return;pollInFlight=true;try{await loadConversations({openSelected:false});await refreshCurrent();updatePresenceLabel()}catch(e){console.warn("Live inbox refresh failed",e)}finally{pollInFlight=false}};pollHandle=setInterval(()=>{liveRefresh()},12000);
- typingPollHandle=setInterval(()=>{if(!window.KnightfallLive?.connected)refreshTyping()},5000);presenceHandle=setInterval(sendActivityPing,60000);document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;try{await sendActivityPing();await loadConversations({openSelected:false});if(currentId)await refreshCurrent();updatePresenceLabel()}catch(e){console.warn("Inbox resume refresh failed",e)}});updateNotificationButton()}catch(e){status(e.message)}})();
+ typingPollHandle=setInterval(()=>{if(!window.KnightfallLive?.connected)refreshTyping()},5000);document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;try{await loadConversations({openSelected:false});if(currentId)await refreshCurrent();updatePresenceLabel()}catch(e){console.warn("Inbox resume refresh failed",e)}});updateNotificationButton()}catch(e){status(e.message)}})();
 function syncMessagesViewport(){
  const viewport=window.visualViewport,visibleHeight=viewport?.height||window.innerHeight;
  const offsetTop=viewport?.offsetTop||0,header=document.querySelector(".kf-header");
@@ -929,10 +929,9 @@ window.addEventListener("scroll",syncMessagesViewport,{passive:true});
 window.visualViewport?.addEventListener("resize",syncMessagesViewport,{passive:true});
 window.visualViewport?.addEventListener("scroll",syncMessagesViewport,{passive:true});
 if(typeof ResizeObserver==="function"){const header=document.querySelector(".kf-header");if(header)new ResizeObserver(syncMessagesViewport).observe(header);}
-async function sendActivityPing(){if(document.hidden||Date.now()-lastActivityPing<45000)return;lastActivityPing=Date.now();try{await api("/api/activity/ping",{method:"POST",body:"{}"})}catch(error){console.warn("Presence heartbeat failed",error)}}
 $("#enable-notifications").addEventListener("click",()=>{location.href="/notifications.html"});
 $("#phone-push-help").addEventListener("click",()=>{location.href="/notifications.html"});
-window.addEventListener("beforeunload",()=>{if(pollHandle)clearInterval(pollHandle);if(typingPollHandle)clearInterval(typingPollHandle);if(presenceHandle)clearInterval(presenceHandle);if(memberSearchHandle)clearTimeout(memberSearchHandle);if(archiveSearchHandle)clearTimeout(archiveSearchHandle)});
+window.addEventListener("beforeunload",()=>{if(pollHandle)clearInterval(pollHandle);if(typingPollHandle)clearInterval(typingPollHandle);if(memberSearchHandle)clearTimeout(memberSearchHandle);if(archiveSearchHandle)clearTimeout(archiveSearchHandle)});
 </script>
 <script src="/chaosphere-extras.js?v=20261125-apotheosis2" defer></script>
 <script>

@@ -2,6 +2,30 @@
   // Offline/local previews must not fetch a real member session, production
   // site settings, or notification counts. Live Ash-Fall retains all API behavior.
   const cloudAccountAvailable = ["ash-fall.com", "www.ash-fall.com"].includes(String(location.hostname || "").toLowerCase());
+  // An intermittent API failure or a newly issued KV session must not strand
+  // the header in guest mode. Retry only the read-only identity request.
+  async function loadNavigationIdentity() {
+    if (!cloudAccountAvailable) return null;
+    const delays=[0,600,1800];
+    for (const delay of delays) {
+      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+      try {
+        const response=await fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"});
+        if(response.status===401||response.status===403)return null;
+        if(!response.ok)continue;
+        const data=await response.json();
+        if(data?.user?.status==="active"&&data.user.staff_access&&typeof data.user.staff_access.can_admin==="boolean")return data;
+        if(data?.user===null){
+          if(data.session_pending===false)return data;
+          continue; // A cookie may exist before a new KV session is visible.
+        }
+      } catch {}
+    }
+    return null;
+  }
+  const initialIdentity=loadNavigationIdentity();
+  // Per-document bootstrap only; never persist or reuse this snapshot for writes.
+  window.KnightfallIdentity=Object.freeze({initial:()=>initialIdentity});
   // Avoid running decorative ticker animations while the document is hidden.
   const syncPageVisibility=()=>{document.documentElement.dataset.kfPageHidden=String(document.hidden);};
   document.addEventListener("visibilitychange",syncPageVisibility);
@@ -617,27 +641,6 @@
       }
     }).catch(() => {});
 
-  // An intermittent API failure or a newly issued KV session must not strand
-  // the header in guest mode. Retry only the read-only identity request.
-  async function loadNavigationIdentity() {
-    if (!cloudAccountAvailable) return null;
-    const delays=[0,600,1800];
-    for (const delay of delays) {
-      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-      try {
-        const response=await fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"});
-        if(response.status===401||response.status===403)return null;
-        if(!response.ok)continue;
-        const data=await response.json();
-        if(data?.user?.status==="active"&&data.user.staff_access&&typeof data.user.staff_access.can_admin==="boolean")return data;
-        if(data?.user===null)continue;
-      } catch {}
-    }
-    return null;
-  }
-  const initialIdentity=loadNavigationIdentity();
-  // Per-document bootstrap only; never persist or reuse this snapshot for writes.
-  window.KnightfallIdentity=Object.freeze({initial:()=>initialIdentity});
   initialIdentity
     .then(d => {
       const user = d?.user;

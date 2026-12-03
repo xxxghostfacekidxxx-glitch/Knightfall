@@ -516,16 +516,18 @@ function refreshProfileJump(){
 function applyProfileLayout(layout){if(!Array.isArray(layout)){refreshProfileJump();return;}const selectors={favorites:".profile-favorites",activity:".activity-grid",updates:".profile-social-panel",photos:"#profile-photo-gallery"};for(const item of layout){if(!item||typeof item.id!=="string"||typeof item.visible!=="boolean"||!Object.hasOwn(selectors,item.id))continue;const section=root.querySelector(selectors[item.id]);if(!section)continue;section.hidden=item.visible===false;root.append(section);}refreshProfileJump();}
 
 async function load(){
+ let identity;
+ const initialIdentity=()=>identity??=(async()=>(await window.KnightfallIdentity?.initial?.())??api("/api/auth/me"))();
  try{
    if(adminUserId){
-     const me=await api("/api/auth/me"); if(!["admin","god"].includes(me.user?.role)) throw Error("Administrator access required.");
+     const me=await initialIdentity(); if(!["admin","god"].includes(me.user?.role)) throw Error("Administrator access required.");
      const d=await api("/api/admin/users/"+encodeURIComponent(adminUserId)+"/detail");
      d.user.is_online=d.user.last_seen_at?Date.now()-new Date(d.user.last_seen_at).getTime()<5*60*1000:false;
      render(d,true);refreshProfileJump(); return;
    }
    let targetUsername=username;
    if(!targetUsername){
-     const session=await api("/api/auth/me").catch(()=>({user:null}));
+     const session=await initialIdentity().catch(()=>({user:null}));
      if(!session.user?.username){root.innerHTML='<h1>Sign in to view your profile</h1><p>Open a member profile from the directory, or sign in to view your own.</p><p><a class="action primary" href="/auth.html">Sign in</a> <a class="action" href="/members.html">Browse members</a></p>';return;}
      targetUsername=session.user.username;
      const url=new URL(location.href);url.searchParams.set("username",targetUsername);history.replaceState(null,"",url);
@@ -541,7 +543,7 @@ async function load(){
      const member=directory?.users?.find(u=>String(u.username||"").toLowerCase()===targetUsername.toLowerCase());
      if(!member)throw primaryError;
      const safeName=esc(member.display_name||member.username);
-     const fallbackSession=await api("/api/auth/me").catch(()=>({user:null}));
+     const fallbackSession=await initialIdentity().catch(()=>({user:null}));
      const fallbackOwn=String(fallbackSession.user?.username||"").toLowerCase()===String(member.username).toLowerCase();
      root.innerHTML='<div class="profile-top"><div class="avatar">'+esc(String(member.display_name||member.username).slice(0,1).toUpperCase())+'</div><div class="profile-heading"><h1>'+safeName+'</h1><p class="handle">@'+esc(member.username)+'</p></div></div><p class="bio">'+esc(member.bio||"This member has not added a public bio.")+'</p><p class="muted">Detailed profile information is temporarily unavailable.</p><div class="profile-actions">'+(fallbackOwn?'<a class="action primary" href="/profile-edit.html">Edit profile</a>':!fallbackSession.user?'<a class="action primary" href="/auth.html?next=%2Fprofile.html">Sign in to connect</a>':'<button class="action primary" type="button" data-fallback-friend="'+esc(member.username)+'">Add friend</button><button class="action" type="button" data-message-user="'+esc(member.username)+'">Message</button>')+'<a class="action" href="/members.html">Member directory</a><a class="action" href="/profile.html?username='+encodeURIComponent(member.username)+'">Retry full profile</a></div>';
      return;
@@ -555,7 +557,7 @@ async function load(){
      root.innerHTML='<article class="profile-top"><div class="profile-identity">'+(avatar?'<img class="avatar-img" alt="" src="'+esc(avatar)+'" referrerpolicy="no-referrer">':'<div class="avatar" aria-hidden="true">'+esc((u.display_name||u.username).slice(0,1).toUpperCase())+'</div>')+'<div><p class="eyebrow">AI Bot · Automated account</p><h1>'+esc(u.display_name||u.username)+'</h1><p>@'+esc(u.username)+'</p></div></div><p>'+esc(u.bio||"Automated Knightfall service account.")+'</p><p class="notice">This is a non-login service identity, not a human member.</p><a class="action" href="/community.html">Return to The Madhouse</a></article>';
      return;
    }
-   const me=await api("/api/auth/me").catch(()=>({user:null}));
+   const me=await initialIdentity().catch(()=>({user:null}));
    const ownProfile=!!me.user&&String(me.user.id)===String(d.user.id);render(d,false,ownProfile,!!me.user);try{await window.KnightfallMisfitAvatars.ready;const personal=await api("/api/avatars/profile/"+encodeURIComponent(d.user.username));if(personal.avatar){const avatarNode=root.querySelector('.profile-top .avatar-img,.profile-top .avatar');if(avatarNode){const frame=document.createElement('div');frame.className='personal-avatar-frame';frame.setAttribute('aria-label',(personal.name||'Personal misfit avatar')+' is the personal representation for '+(d.user.display_name||d.user.username));const misfit=document.createElement('div');misfit.className='personal-avatar';misfit.setAttribute('aria-hidden','true');misfit.innerHTML=window.KnightfallMisfitAvatars.render(personal.avatar);const label=document.createElement('span');label.className='personal-avatar-label';label.textContent=personal.name||'Personal misfit';frame.append(misfit,label);avatarNode.replaceWith(frame);}}}catch(error){console.warn("Personal avatar unavailable",error)}refreshProfileJump();applyProfileLayout(d.profile_layout);
    // Optional modules must not make an otherwise valid public profile disappear.
    try{await loadMemberActivity(d.user,ownProfile,!!me.user)}catch(error){console.warn("Profile activity unavailable",error)}
