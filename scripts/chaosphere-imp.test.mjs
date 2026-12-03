@@ -15,13 +15,14 @@ function harness({muted=false,hidden=false}={}){
      toggle(value,on){if(on)classes.add(value);else classes.delete(value);},
      contains(value){return classes.has(value);}},
    setAttribute(k,v){this.attrs[k]=v;},
+   getAttribute(k){return this.attrs[k]||null;},
    addEventListener(k,fn){this.handlers[k]=fn;},
    click(){this.handlers.click?.();},
    get offsetWidth(){return 16;}
  });
- const button=makeElement(),speech=makeElement(),inline=makeElement();
+ const button=makeElement(),speech=makeElement(),inline=makeElement(),portrait=makeElement();
  const root={dataset:{},classList:button.classList,
-   querySelector(s){return {"#kf-imp-quiet":button,"#kf-imp-speech":speech,"#kf-imp-inline":inline}[s]||null;}};
+   querySelector(s){return {"#kf-imp-quiet":button,"#kf-imp-speech":speech,"#kf-imp-inline":inline,".kf-chaosphere-demon":portrait}[s]||null;}};
  const heroButton=makeElement(),heroSpeech=makeElement();
  const win={ChaosphereImp:null,events:[],addEventListener(k,fn){listeners.set(k,fn);},
    dispatchEvent(e){this.events.push(e.type);listeners.get(e.type)?.(e);}};
@@ -34,7 +35,7 @@ function harness({muted=false,hidden=false}={}){
  },setTimeout(fn,ms){const id=++clock;timers.set(id,{fn,ms});return id;},
  clearTimeout(id){timers.delete(id);},Event:class Event{constructor(type){this.type=type;}}};
  vm.runInNewContext(source,context,{timeout:1000});
- return {api:win.ChaosphereImp,win,root,button,speech,inline,stored,classes,
+ return {api:win.ChaosphereImp,win,root,button,speech,inline,portrait,stored,classes,
     heroButton,heroSpeech,document,listeners,timers,
     flush(){const scheduled=[...timers.values()];timers.clear();for(const entry of scheduled)entry.fn();}};
 }
@@ -98,4 +99,30 @@ test("tapping the inbox mascot gives a fixed phrase, no API or auto-send",()=>{
  assert.match(h.heroSpeech.textContent,/YOU SUMMONED ME/);
  assert.equal(h.heroSpeech.hidden,false);
  h.flush();assert.equal(h.heroSpeech.hidden,true);
+});
+
+test("Trouble carries one static vector atlas across launcher, inbox and roaming surfaces",()=>{
+ const art="assets/knightfall/chaosphere/trouble-qt-atlas.svg";
+ const svg=readFileSync(new URL("../public/"+art,import.meta.url),"utf8");
+ const views=[...svg.matchAll(/<view id="([a-z]+)" viewBox="(\d+) 0 160 160"\s*\/>/g)].map(([,id,x])=>[id,+x]);
+ assert.deepEqual(views,[["idle",0],["alert",160],["grin",320],["rest",480]]);
+ assert.equal((svg.match(/<use href="#body"/g)||[]).length,4);
+ assert.ok(Buffer.byteLength(svg)<=7000);
+ assert.doesNotMatch(svg,/<(?:script|animate|image|foreignObject)\b|href="(?:https?:|\/\/)/i);
+ const expected=source.match(/const atlas="([^"]+)"/)[1]+"#idle";
+ for(const file of ["messages.html","chat-bubbles.js","chaosphere-themes.js"]){
+  const data=readFileSync(new URL("../public/"+file,import.meta.url),"utf8");
+  assert.ok(data.includes(expected),file);
+ }
+});
+
+test("Trouble pose transitions preserve quiet preference and fall back to idle safely",()=>{
+ const h=harness(),imp=h.api.mount(h.root,7);
+ assert.match(h.portrait.getAttribute("src"),/#idle$/);
+ imp.react("incoming");assert.match(h.portrait.getAttribute("src"),/#alert$/);
+ imp.react("sent");assert.match(h.portrait.getAttribute("src"),/#grin$/);
+ h.flush();assert.match(h.portrait.getAttribute("src"),/#idle$/);
+ h.button.click();assert.match(h.portrait.getAttribute("src"),/#rest$/);
+ assert.equal(imp.react("incoming"),false);
+ h.api.setPose(h.portrait,"invalid?url");assert.match(h.portrait.getAttribute("src"),/#idle$/);
 });

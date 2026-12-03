@@ -60,7 +60,9 @@ test("background tabs close their WebSocket; visible tabs reconnect",()=>{
 test("full inbox uses WebSocket on change with a periodic HTTP fallback",()=>{
  assert.match(inbox,/message-live\.js\?v=/);
  assert.match(inbox,/window\.KnightfallLive/);
- assert.match(inbox,/pollHandle=setInterval\(\(\)=>\{liveRefresh\(\)\}/);
+ assert.match(inbox,/pollHandle=setInterval\(\(\)=>\{void refreshLiveInbox\(\)\},DISCONNECTED_REFRESH_MS\)/);
+ assert.match(inbox,/DISCONNECTED_REFRESH_MS=12000,CONNECTED_REFRESH_MS=60000/);
+ assert.match(inbox,/connected&&Date.now\(\)-lastLiveRefresh<CONNECTED_REFRESH_MS/);
  assert.match(inbox,/if\(!window\.KnightfallLive\?\.connected\)refreshTyping/);
  assert.match(inbox,/message-live-state/);
 });

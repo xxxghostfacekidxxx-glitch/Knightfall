@@ -18,58 +18,82 @@ const browser = await chromium.launch({
   ...(process.env.ARCADE_CHROMIUM_PATH ? { executablePath: process.env.ARCADE_CHROMIUM_PATH, args: ["--no-sandbox"] } : {})
 });
 try {
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
-    const page = await browser.newPage({ viewport });
+  const headings = "#arcade-leaderboards :is(h1,h2,h3,h4,select)";
+  const cursed = '[data-game-id="cursed-circuit"]';
+  const afterburn = '[data-game-id="afterburn-breakout"]';
+  const fetchUrl = "https://api.ash-fall.com/api/arcade/leaderboards";
+  const reply = (route, entries = scores, signedIn = true) => route.fulfill({
+    status: 200, headers: apiHeaders, body: JSON.stringify({ viewer_signed_in: signedIn, entries })
+  });
+  const noExternal = page => page.route(/^https?:\/\//, req =>
+    new URL(req.request().url()).origin === new URL(base).origin ? req.fallback() : req.abort());
+  for (const viewport of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const page = await browser.newPage({ viewport, isMobile: viewport.width < 800, hasTouch: viewport.width < 800,
+      serviceWorkers: "block" });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.route("https://api.ash-fall.com/api/arcade/leaderboards", route =>
-      route.fulfill({ status: 200, headers: apiHeaders, body: JSON.stringify({ viewer_signed_in: true, entries: scores }) }));
-    const res = await page.goto(base + "/chaos-cartridge.html", { waitUntil: "domcontentloaded" });
+    await noExternal(page);
+    let calls = 0;
+    await page.route(fetchUrl, route => { calls++; return reply(route); });
+    const res = await page.goto(base + "/chaos-cartridge.html?collection=all", { waitUntil: "load" });
     assert.equal(res?.status(), 200);
     await page.locator("#arcade-leaderboards").scrollIntoViewIfNeeded();
     await page.locator("#arcade-leaderboards.arcade-lb-loaded").waitFor({ timeout: 15000 });
-    assert.match(await page.locator("#arcade-lb-status").innerText(), /standings loaded/i);
-    assert.match(await page.locator("#arcade-lb-records").innerText(), /14/);
-    assert.match(await page.locator("#arcade-lb-yours").innerText(), /2 ranked/);
-    assert.match(await page.locator("#arcade-lb-podium").innerText(), /Arcade Queen/);
-    assert.match(await page.locator("#arcade-lb-duel").innerText(), /Rank #7 of 8/);
-    assert.equal(await page.locator("#arcade-leaderboards img").count(), 0, "Names must never create HTML images");
-    await page.locator("#arcade-lb-game").selectOption("cabinet-afterburn-breakout");
-    assert.match(await page.locator("#arcade-lb-board-title").innerText(), /Shatterpocalypse/i);
-    assert.match(await page.locator("#arcade-lb-duel").innerText(), /Rank #2 of 6/);
-    assert.match(await page.locator("#arcade-lb-duel").innerText(), /130 points behind/i);
+    assert.match(await page.locator("#arcade-lb-summary").innerText(), /Most #1s: 2 tied with 1/);
+    assert.equal(await page.locator(headings).count(), 0, "No dedicated leaderboard headers or picker");
+    assert.equal(await page.locator(".arcade-card-scores").count(), 2, "Only cards with actual records get scores");
+    assert.match(await page.locator(cursed + " .arcade-card-scores > summary").innerText(), /Arcade Queen · 95/);
+    assert.match(await page.locator(cursed + " .arcade-card-scores > summary").innerText(), /You #7 of 8 · 22/);
+    assert.match(await page.locator(afterburn + " .arcade-card-scores > summary").innerText(), /You #2 of 6 · 850/);
+    assert.equal(await page.locator(".arcade-card-scores img").count(), 0, "Names must never create HTML images");
     const layout = await page.locator("#arcade-leaderboards").evaluate(el => ({
-      width: el.getBoundingClientRect().width, right: el.getBoundingClientRect().right, viewport: document.documentElement.clientWidth
+      height: el.getBoundingClientRect().height, right: el.getBoundingClientRect().right,
+      viewport: document.documentElement.clientWidth, next: el.nextElementSibling?.id
     }));
-    assert.ok(layout.right <= layout.viewport + 2, "Leaderboard overflows viewport: " + JSON.stringify(layout));
+    assert.equal(layout.next, "game-shelf", "The game shelf follows the single strip");
+    assert.ok(layout.height <= 77, "Standings strip exceeds 77 pixels: " + JSON.stringify(layout));
+    assert.ok(layout.right <= layout.viewport + 2, "Standings strip overflows: " + JSON.stringify(layout));
+    console.log("Standings strip", viewport.width + "px:", layout.height + "px high");
+    await page.locator(cursed + " .arcade-card-scores > summary").click();
+    assert.equal(await page.locator(cursed + " details.arcade-card-scores").getAttribute("open"), "");
+    const ranking = page.locator(cursed + " .arcade-card-ranking li");
+    assert.equal(await ranking.count(), 4, "Three leaders and out-of-top-three viewer rank");
+    assert.match(await ranking.last().innerText(), /#7[\s\S]*22/);
+    assert.equal(new URL(page.url()).searchParams.get("board"), "cursed-circuit");
+    await page.locator(afterburn + " .arcade-card-scores > summary").click();
+    assert.equal(new URL(page.url()).searchParams.get("board"), "cabinet-afterburn-breakout");
+    assert.match(await page.locator(afterburn+" .arcade-card-ranking li").first().innerText(), /<img src=x/);
+    assert.equal(calls, 1, "Opening cards must not fan out more requests");
     assert.deepEqual(errors, [], "Browser JavaScript errors: " + errors.join(", "));
     await page.close();
   }
-  for (const [kind, payload, check] of [
-    ["guest", { viewer_signed_in: false, entries: scores.map(row => ({ ...row, is_mine: 0 })) }, /Sign in to save your scores/i],
-    ["no records", { viewer_signed_in: true, entries: [] }, /No community scores yet/i],
-    ["error", null, /Leaderboards are unavailable right now/i]
+  for (const [kind, entries, check] of [
+    ["guest", scores, /8 ranked players/i],
+    ["no records", [], /No community scores yet/i],
+    ["error", null, /Standings unavailable right now/i]
   ]) {
-    const page = await browser.newPage();
-    await page.route("https://api.ash-fall.com/api/arcade/leaderboards", route =>
-      route.fulfill(payload
-        ? { status: 200, headers: apiHeaders, body: JSON.stringify(payload) }
-        : { status: 503, headers: apiHeaders, body: '{"error":"Offline"}' }));
-    await page.goto(base + "/chaos-cartridge.html", { waitUntil: "domcontentloaded" });
+    const page = await browser.newPage({ serviceWorkers: "block" });
+    await noExternal(page);
+    await page.route(fetchUrl, route => entries ? reply(route, entries, false)
+      : route.fulfill({ status: 503, headers: apiHeaders, body: '{"error":"Offline"}' }));
+    await page.goto(base + "/chaos-cartridge.html", { waitUntil: "load" });
     await page.locator("#arcade-leaderboards").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => {
-      const label = document.querySelector("#arcade-lb-status")?.textContent || "";
-      return /standings loaded|No community scores yet|Leaderboards are unavailable/.test(label);
-    }, null, { timeout: 15000 });
-    const text = kind === "guest"
-      ? await page.locator("#arcade-lb-duel").innerText()
-      : await page.locator("#arcade-lb-status").innerText();
-    assert.match(text, check, kind + " state");
-    if (kind !== "guest") assert.equal(await page.locator("#arcade-lb-podium li").count(), 0);
+    if (kind === "guest") {
+      await page.locator("#arcade-leaderboards.arcade-lb-loaded").waitFor();
+      assert.match(await page.locator(cursed + " .arcade-card-scores > summary").textContent(), check);
+      assert.doesNotMatch(await page.locator("#arcade-lb-summary").textContent(), /You:/);
+      assert.equal(await page.locator(cursed + " .arcade-card-ranking li").count(), 3);
+      assert.equal(await page.locator(".arcade-card-ranking .is-you").count(), 0);
+    } else {
+      await page.locator("#arcade-lb-status").waitFor();
+      assert.match(await page.locator("#arcade-lb-status").innerText(), check);
+      assert.equal(await page.locator(".arcade-card-scores").count(), 0);
+    }
     await page.close();
   }
   for (const linked of [false, true]) {
-    const page = await browser.newPage({ viewport: { width: 390, height: 650 }, serviceWorkers: "block" });
+    const page = await browser.newPage({ viewport: { width: 390, height: 650 }, isMobile:true, hasTouch:true, serviceWorkers: "block" });
+    await noExternal(page);
     let calls = 0;
     await page.route("**/chaos-cartridge.html*", async route => {
       const response = await route.fetch();
@@ -77,23 +101,24 @@ try {
         '<div style="height:2200px" aria-hidden="true"></div><section id="arcade-leaderboards"');
       return route.fulfill({ response, body: html });
     });
-    await page.route("https://api.ash-fall.com/api/arcade/leaderboards", route => {
-      calls++;
-      return route.fulfill({ status: 200, headers: apiHeaders, body: JSON.stringify({ viewer_signed_in: true, entries: scores }) });
-    });
-    await page.goto(base + "/chaos-cartridge.html" + (linked ? "?board=cabinet-afterburn-breakout" : ""), { waitUntil: "load" });
-    const board = page.locator("#arcade-leaderboards");
+    await page.route(fetchUrl, route => { calls++; return reply(route); });
+    await page.goto(base + "/chaos-cartridge.html" + (linked ? "?board=cabinet-afterburn-breakout&q=not-a-game" : ""), { waitUntil: "load" });
+    const strip = page.locator("#arcade-leaderboards");
     if (!linked) {
-      assert.ok(await board.evaluate(el => el.getBoundingClientRect().top > innerHeight));
+      assert.ok(await strip.evaluate(el => el.getBoundingClientRect().top > innerHeight));
       assert.equal(calls, 0, "Below-fold standings should not hit the scores API");
-      await board.scrollIntoViewIfNeeded();
+      await strip.scrollIntoViewIfNeeded();
     }
     await page.locator("#arcade-leaderboards.arcade-lb-loaded").waitFor();
     assert.equal(calls, 1, "Exactly one load from viewport entry or direct link");
-    if (linked) assert.equal(await page.locator("#arcade-lb-game").inputValue(), "cabinet-afterburn-breakout");
+    if (linked) {
+      await page.locator(afterburn + " details.arcade-card-scores[open]").waitFor({state:"visible"});
+      assert.equal(new URL(page.url()).searchParams.get("board"), "cabinet-afterburn-breakout");
+    }
     await page.locator("#arcade-lb-refresh").click();
     await page.waitForFunction(() => !document.querySelector("#arcade-lb-refresh").disabled);
     assert.equal(calls, 2, "Manual refresh still works");
+    if (linked) await page.locator(afterburn + " details.arcade-card-scores[open]").waitFor({state:"visible"});
     await page.close();
   }
   for (const width of [390, 1280]) {

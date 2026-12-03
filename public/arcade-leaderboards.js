@@ -1,235 +1,246 @@
-/* Community standings for Chaos Cartridge. All scores come from the authenticated/public arcade API. */
+/* One authenticated/public request supplies all cards and the arcade overview. */
 (() => {
   "use strict";
   const root = document.getElementById("arcade-leaderboards");
-  if (!root) return;
-
-  const byId = id => document.getElementById(id);
-  const select = byId("arcade-lb-game");
-  const refresh = byId("arcade-lb-refresh");
-  const status = byId("arcade-lb-status");
-  const podium = byId("arcade-lb-podium");
-  const duel = byId("arcade-lb-duel");
-  const champions = byId("arcade-lb-champions");
-  const summary = byId("arcade-lb-summary");
+  const shelf = document.getElementById("game-shelf");
+  if (!root || !shelf) return;
+  const refresh = document.getElementById("arcade-lb-refresh");
+  const status = document.getElementById("arcade-lb-status");
+  const summary = document.getElementById("arcade-lb-summary");
   const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 });
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const formatScore = value => number.format(Math.max(0, Number(value) || 0));
   const validKey = key => typeof key === "string" && /^[a-z0-9-]{1,90}$/.test(key);
-  const catalog = new Map();
-  document.querySelectorAll("#game-shelf [data-game-id]").forEach(card => {
-    const id = card.getAttribute("data-game-id");
-    if (!validKey(id)) return;
-    const href = card.querySelector(".flat-actions a[href]")?.getAttribute("href") || "";
-    const data = {
-      title: card.querySelector("h2,h3")?.textContent?.trim() || id,
-      href: href.startsWith("/") && !href.startsWith("//") ? href : ""
-    };
-    catalog.set(id, data);
-    if (!id.startsWith("cabinet-")) catalog.set("cabinet-" + id, data);
-  });
-
-  let boards = [];
-  let signedIn = false;
+  const currentKey = () => new URLSearchParams(location.search).get("board");
+  const deepLinked = () => validKey(currentKey()) || location.hash === "#arcade-leaderboards";
+  const cards = new Map();
+  for (const card of shelf.querySelectorAll(".cartridge-cabinet[data-game-id]")) {
+    const id = card.dataset.gameId;
+    if (validKey(id)) cards.set(id, card);
+  }
+  const cardBoards = new Map();
+  const boardViews = new Map();
   let lastLoaded = 0;
   let loading = false;
   let started = false;
   let visible = false;
-  const deepLinked = () => validKey(new URLSearchParams(location.search).get("board")) ||
-    location.hash === "#arcade-leaderboards";
+  let handledLink = null;
+  let linkEpoch = 0;
 
-  function info(key) {
-    return catalog.get(key) ||
-      { title: key.replace(/^cabinet-/, "").split("-").map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(" "), href: "" };
+  function node(tag, className, content) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (content !== undefined) element.textContent = content;
+    return element;
   }
-  function name(row) {
-    return row?.display_name?.trim() || row?.username?.trim() || "Arcade player";
+  function rowName(row) {
+    return row.displayName || row.username || "Arcade player";
   }
-  function dateLabel(value) {
-    const date = new Date(value);
-    return Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Record held";
-  }
-  function gameLink(board, label) {
-    const target = info(board.key);
-    return target.href
-      ? '<a class="arcade-lb-play" href="' + escapeHtml(target.href) + '">' + escapeHtml(label || "Challenge this score") + " ↗</a>"
-      : '<a class="arcade-lb-play" href="/chaos-cartridge.html#game-shelf">Find a game ↗</a>';
-  }
-  function buildBoards(entries) {
-    const map = new Map();
+  function buildBoards(entries, signedIn) {
+    const boards = new Map();
     for (const raw of entries) {
-      if (!raw || !validKey(raw.game_key)) continue;
-      const position = Number(raw.place);
+      if (!raw || !validKey(raw.game_key) || raw.place == null || raw.best_score == null || raw.player_count == null) continue;
+      const place = Number(raw.place);
       const score = Number(raw.best_score);
       const players = Number(raw.player_count);
-      if (!Number.isSafeInteger(position) || position < 1 ||
+      if (!Number.isSafeInteger(place) || place < 1 ||
           !Number.isSafeInteger(score) || score < 0 ||
-          !Number.isSafeInteger(players) || players < position) continue;
-      let board = map.get(raw.game_key);
+          !Number.isSafeInteger(players) || players < place) continue;
+      let board = boards.get(raw.game_key);
       if (!board) {
-        board = { key: raw.game_key, players, top: [], mine: null, updated: String(raw.last_played_at || "") };
-        map.set(raw.game_key, board);
+        board = { key: raw.game_key, players, top: new Map(), mine: null };
+        boards.set(raw.game_key, board);
       }
-      const row = {
-        place: position, score, players,
-        username: String(raw.username || ""), display_name: String(raw.display_name || ""),
-        achieved_at: String(raw.achieved_at || ""), isMine: Boolean(Number(raw.is_mine))
-      };
-      if (position <= 3 && !board.top.some(x => x.place === position)) board.top.push(row);
-      if (row.isMine) board.mine = row;
+      const row = { place, score, displayName: String(raw.display_name || "").trim(),
+        username: String(raw.username || "").trim(), mine: signedIn && Number(raw.is_mine) === 1 };
+      if (place <= 3 && !board.top.has(place)) board.top.set(place, row);
+      if (row.mine) board.mine = row;
       board.players = Math.max(board.players, players);
     }
-    return [...map.values()].map(board => {
-      board.top.sort((a, b) => a.place - b.place);
-      return board;
-    }).filter(board => board.top.some(row => row.place === 1))
-      .sort((a, b) => b.players - a.players || b.updated.localeCompare(a.updated) ||
-        info(a.key).title.localeCompare(info(b.key).title));
+    return new Map([...boards].filter(([, board]) => board.top.has(1)));
   }
-  function boardRow(row, className) {
-    return '<li class="arcade-lb-entry ' + (className || "") + (row.isMine ? " is-you" : "") + '">' +
-      '<span class="arcade-lb-position" aria-label="Rank ' + row.place + '">' +
-      (row.place === 1 ? "🏆" : row.place === 2 ? "🥈" : row.place === 3 ? "🥉" : "#" + row.place) + "</span>" +
-      '<span class="arcade-lb-person"><strong>' + escapeHtml(name(row)) +
-      (row.isMine ? ' <span class="arcade-lb-you">YOU</span>' : "") + "</strong>" +
-      '<small>#' + row.place + " of " + row.players + " · " + formatScore(row.score) + " points</small></span>" +
-      '<strong class="arcade-lb-score">' + formatScore(row.score) + "</strong></li>";
+
+  function makeView(card, gameId) {
+    const panel = node("details", "arcade-card-scores");
+    const toggle = node("summary");
+    const leaderText = node("span", "arcade-card-score-leader");
+    const personalText = node("span", "arcade-card-score-personal");
+    const list = node("ol", "arcade-card-ranking");
+    toggle.append(leaderText, personalText);
+    panel.append(toggle, list);
+    const actions = card.querySelector(".flat-actions");
+    if (actions) actions.before(panel);
+    else card.append(panel);
+    // Only direct user interaction changes the shareable query; opening a
+    // panel from a shared URL must not replace that URL with a legacy alias.
+    toggle.addEventListener("click", () => {
+      const game = cardBoards.get(gameId);
+      if (!game) return;
+      const url = new URL(location.href);
+      if (!panel.open) url.searchParams.set("board", game.key);
+      else if (findCardId(currentKey()) === gameId) url.searchParams.delete("board");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+      handledLink = currentKey();
+    });
+    return { panel, leaderText, personalText, list };
   }
-  function renderBoard(key) {
-    const board = boards.find(b => b.key === key) || boards[0];
-    if (!board) return;
-    const leader = board.top[0];
-    const mine = board.mine;
-    const title = info(board.key).title;
-    byId("arcade-lb-board-title").textContent = title;
-    byId("arcade-lb-board-desc").textContent = board.players + (board.players === 1 ? " ranked player" : " ranked players") +
-      " · Highest submitted score wins this board.";
-    podium.innerHTML = '<ol class="arcade-lb-entries">' +
-      board.top.map(row => boardRow(row, row.place === 1 ? "is-champion" : "")).join("") +
-      (mine && mine.place > 3 ? boardRow(mine, "is-pinned") : "") + "</ol>";
-    if (!signedIn) {
-      duel.innerHTML = '<p class="arcade-lb-eyebrow">YOUR CHALLENGE</p><h4>Got what it takes?</h4>' +
-        '<p>Community record: <strong>' + formatScore(leader.score) + "</strong>. Sign in to save your scores and see your rank.</p>" +
-        '<a class="arcade-lb-play" href="/auth.html?next=%2Fchaos-cartridge.html">Sign in to compete ↗</a>';
-    } else if (!mine) {
-      duel.innerHTML = '<p class="arcade-lb-eyebrow">YOUR CHALLENGE</p><h4>Your turn to make history.</h4>' +
-        '<p>You have no submitted score for this game yet. The community record is <strong>' +
-        formatScore(leader.score) + "</strong>.</p>" + gameLink(board, "Play for a rank");
-    } else {
-      const gap = Math.max(0, leader.score - mine.score);
-      const percentage = leader.score > 0 ? Math.max(0, Math.min(100, mine.score / leader.score * 100)) : 100;
-      const crowned = mine.place === 1;
-      duel.innerHTML = '<p class="arcade-lb-eyebrow">YOU VS THE COMMUNITY</p>' +
-        '<h4>' + (crowned ? "👑 You hold the crown!" : "Rank #" + mine.place + " of " + board.players) + "</h4>" +
-        '<div class="arcade-lb-duel-values"><div><span>Your personal best</span><strong>' +
-        formatScore(mine.score) + '</strong></div><div><span>Community record</span><strong>' +
-        formatScore(leader.score) + "</strong></div></div>" +
-        '<div class="arcade-lb-meter" role="progressbar" aria-label="Your best score compared with the community record" ' +
-        'aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(percentage) +
-        '"><span style="width:' + percentage.toFixed(1) + '%"></span></div>' +
-        '<p>' + (crowned
-          ? "Nobody has beaten your top score on this board. Defend it!"
-          : gap === 0
-            ? "You tied the top score. An earlier record holds the tiebreak."
-            : formatScore(gap) + " points behind the record. Go take a shot.") + "</p>" +
-        gameLink(board, crowned ? "Defend your record" : "Challenge the record");
+
+  function findCardId(key) {
+    if (!validKey(key)) return null;
+    if (cards.has(key)) return key;
+    const alias = key.replace(/^cabinet-/, "");
+    return cards.has(alias) ? alias : null;
+  }
+
+  function renderCard(card, id, board, signedIn) {
+    let view = boardViews.get(id);
+    if (!view) {
+      view = makeView(card, id);
+      boardViews.set(id, view);
     }
-  }
-  function renderChampions() {
-    const winners = boards.filter(board => board.top[0]).map(board => ({
-      board, row: board.top[0]
-    })).sort((a, b) =>
-      (Date.parse(b.row.achieved_at) || 0) - (Date.parse(a.row.achieved_at) || 0)
-    ).slice(0, 4);
-    champions.innerHTML = winners.map(({ board, row }) => {
-      const isRecent = Date.now() - Date.parse(row.achieved_at) < 7 * 86400000 &&
-        Date.now() >= Date.parse(row.achieved_at);
-      return '<li class="arcade-lb-celebration"><span class="arcade-lb-celebrate-icon" aria-hidden="true">' +
-        (isRecent ? "✨" : "👑") + '</span><span><strong>' + escapeHtml(name(row)) +
-        "</strong> owns the <b>" + escapeHtml(info(board.key).title) +
-        '</b> record <small>' + formatScore(row.score) + " points · " + dateLabel(row.achieved_at) +
-        (isRecent ? " · NEW CROWN" : "") + "</small></span></li>";
-    }).join("") || '<li class="arcade-lb-empty">Nobody has claimed a record yet.</li>';
-  }
-  function render() {
-    const current = select.value;
-    const mine = boards.filter(board => Boolean(board.mine));
-    const firsts = mine.filter(board => board.mine.place === 1).length;
-    const standings = boards.reduce((total, board) => total + board.players, 0);
-    byId("arcade-lb-records").textContent = number.format(standings);
-    byId("arcade-lb-games").textContent = number.format(boards.length);
-    byId("arcade-lb-yours").textContent = signedIn ? mine.length + " ranked · " + firsts + " crowns" : "Sign in";
-    select.replaceChildren(...boards.map(board => {
-      const option = document.createElement("option");
-      option.value = board.key;
-      option.textContent = info(board.key).title + (board.mine ? " · your #" + board.mine.place : "");
-      return option;
+    const champion = board.top.get(1);
+    view.leaderText.textContent = "#1 " + rowName(champion) + " · " + number.format(champion.score);
+    view.personalText.textContent = board.mine
+      ? "You #" + board.mine.place + " of " + board.players + " · " + number.format(board.mine.score)
+      : (signedIn ? "No score yet" : board.players + (board.players === 1 ? " ranked player" : " ranked players"));
+    const rows = [...board.top.values()].sort((a, b) => a.place - b.place);
+    if (board.mine?.place > 3) rows.push(board.mine);
+    view.list.replaceChildren(...rows.map(row => {
+      const item = node("li", row.mine ? "is-you" : undefined);
+      item.append(node("span", "arcade-card-rank", "#" + row.place),
+        node("span", "arcade-card-player", rowName(row) + (row.mine ? " (you)" : "")),
+        node("strong", "arcade-card-points", number.format(row.score)));
+      return item;
     }));
-    const desired = new URLSearchParams(location.search).get("board");
-    select.value = boards.some(board => board.key === current) ? current :
-      boards.some(board => board.key === desired) ? desired : boards[0].key;
-    renderBoard(select.value);
-    renderChampions();
-    root.classList.add("arcade-lb-loaded");
-    status.textContent = "Community standings loaded. " + boards.length + " games with submitted records.";
   }
+
+  function revealLinkedBoard() {
+    const key = currentKey();
+    if (!validKey(key) || key === handledLink) return;
+    const id = findCardId(key);
+    const view = boardViews.get(id);
+    if (!view) return;
+    handledLink = key;
+    view.panel.open = true;
+    const card = cards.get(id);
+    if (card.hidden) {
+      // Restore the requested game if it belongs to a different collection
+      // or an old saved filter would otherwise hide its shared link.
+      document.getElementById("arcade-clear")?.click();
+      if (card.hidden) shelf.querySelector('[data-collection-filter="all"]')?.click();
+    }
+    const epoch = ++linkEpoch;
+    requestAnimationFrame(() => {
+      if (epoch === linkEpoch && currentKey() === key && !card.hidden)
+        card.scrollIntoView({ block: "center", behavior: "instant" });
+    });
+  }
+
+  function render(boards, signedIn) {
+    const requested = currentKey();
+    cardBoards.clear();
+    for (const [key, board] of boards) {
+      const id = findCardId(key);
+      // The API ranks each key independently. Don't merge histories for the
+      // plain ID and its cabinet alias. An explicit link wins; otherwise
+      // prefer its hosted cabinet board when both keys exist.
+      const chosen = cardBoards.get(id);
+      if (id && (!chosen || key === requested || (chosen.key !== requested && key === "cabinet-" + id)))
+        cardBoards.set(id, board);
+    }
+    for (const [id, view] of boardViews) {
+      if (!cardBoards.has(id)) {
+        view.panel.remove();
+        boardViews.delete(id);
+      }
+    }
+    for (const [id, board] of cardBoards) renderCard(cards.get(id), id, board, signedIn);
+
+    // A linked legacy alias may open its own board, but must not change
+    // the overall standings. Every title counts at most once.
+    const overview = new Map();
+    for (const [key, board] of boards) {
+      const id = findCardId(key);
+      if (id && (!overview.has(id) || key === "cabinet-" + id)) overview.set(id, board);
+    }
+    const entries = [...overview.values()];
+    const records = entries.reduce((total, board) => total + board.players, 0);
+    const crowns = new Map();
+    for (const board of entries) {
+      const row = board.top.get(1);
+      if (!row.username) continue;
+      const user = row.username.toLowerCase();
+      const entry = crowns.get(user) || { name: rowName(row), wins: 0 };
+      entry.wins++;
+      crowns.set(user, entry);
+    }
+    const ordered = [...crowns.values()].sort((a,b) => b.wins - a.wins || a.name.localeCompare(b.name));
+    const champion = ordered[0];
+    const ties = champion ? ordered.filter(row => row.wins === champion.wins) : [];
+    const title = ties.length > 1 ? ties.length + " tied with " + champion.wins : champion ? champion.name + " · " + champion.wins : "";
+    const myWins = signedIn ? entries.filter(board => board.mine?.place === 1).length : 0;
+    summary.textContent = champion
+      ? "Most #1s: " + title + (myWins ? " · You: " + myWins : "")
+      : records ? number.format(records) + " ranked scores" : "";
+    summary.title = champion
+      ? ordered.slice(0,3).map(row => row.name + ": " + row.wins + (row.wins === 1 ? " first place" : " first places")).join(" · ")
+      : "";
+    summary.hidden = false;
+    status.textContent = entries.length ? "" : "No community scores yet.";
+    root.classList.toggle("arcade-lb-loaded", entries.length > 0);
+    revealLinkedBoard();
+  }
+
   async function load() {
     if (loading) return;
     started = true;
     loading = true;
     refresh.disabled = true;
-    status.textContent = "Refreshing community records…";
+    root.setAttribute("aria-busy", "true");
+    status.textContent = "";
     try {
       const response = await fetch("https://api.ash-fall.com/api/arcade/leaderboards", {
-        credentials: "include", cache: "no-store", headers: { "accept": "application/json" }
+        credentials: "include", cache: "no-store", headers: { accept: "application/json" }
       });
+      if (!response.ok) throw new Error("Score service unavailable.");
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Score service unavailable.");
       if (!Array.isArray(payload.entries)) throw new Error("Invalid leaderboard response.");
-      signedIn = payload.viewer_signed_in === true;
-      boards = buildBoards(payload.entries);
-      if (!boards.length) {
-        root.classList.remove("arcade-lb-loaded");
-        status.textContent = "No community scores yet. The first record is still waiting to be claimed.";
-        summary.hidden = false;
-        byId("arcade-lb-records").textContent = "0";
-        byId("arcade-lb-games").textContent = "0";
-        byId("arcade-lb-yours").textContent = signedIn ? "0 ranked" : "Sign in";
-        champions.innerHTML = '<li class="arcade-lb-empty">The hall of fame is yours to open.</li>';
-      } else {
-        summary.hidden = false;
-        render();
-      }
+      const signedIn = payload.viewer_signed_in === true;
+      render(buildBoards(payload.entries, signedIn), signedIn);
       lastLoaded = Date.now();
-    } catch (error) {
-      status.textContent = "Leaderboards are unavailable right now. Games remain playable. " + error.message;
+    } catch {
+      status.textContent = "Standings unavailable right now.";
     } finally {
       loading = false;
       refresh.disabled = false;
+      root.setAttribute("aria-busy", "false");
     }
   }
-  select.addEventListener("change", () => {
-    renderBoard(select.value);
-    const url = new URL(location.href);
-    url.searchParams.set("board", select.value);
-    history.replaceState(null, "", url.pathname + url.search + url.hash);
-  });
-  refresh.addEventListener("click", load);
   const loadIfDue = () => {
-    if (document.hidden) return;
-    if (!started || (lastLoaded && Date.now() - lastLoaded > 120000)) void load();
+    if (!document.hidden && (!started || (lastLoaded && Date.now() - lastLoaded > 120000))) void load();
   };
+  refresh.addEventListener("click", load);
   root.addEventListener("focusin", loadIfDue);
+  shelf.addEventListener("focusin", loadIfDue);
   window.addEventListener("hashchange", () => { if (deepLinked()) loadIfDue(); });
+  window.addEventListener("popstate", () => {
+    handledLink = null;
+    if (deepLinked()) {
+      revealLinkedBoard();
+      loadIfDue();
+    }
+  });
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    // Watch the overview and the beginning of the catalog. Visitors who jump
+    // straight to Browse still get scores, without one request per card.
+    const lead = shelf.querySelector(".cartridge-toolbar") || shelf;
+    const intersections = new Map();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) intersections.set(entry.target, entry.isIntersecting);
+      visible = [...intersections.values()].some(Boolean);
       if (visible) loadIfDue();
     });
     observer.observe(root);
+    observer.observe(lead);
   } else {
-    // Older engines must still get standings without requiring a UI action.
     visible = true;
   }
   document.addEventListener("visibilitychange", () => {

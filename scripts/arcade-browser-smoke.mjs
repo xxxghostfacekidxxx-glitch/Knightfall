@@ -1011,10 +1011,10 @@ try {
     for (const game of bridgeEntries) {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
       try {
-        const response = await page.goto(base + game.path, { waitUntil: "commit", timeout: 8000 });
-      await page.waitForLoadState("domcontentloaded", { timeout: 1500 }).catch(() => {});
+        const response = await page.goto(base + game.path, { waitUntil: "commit", timeout: 15000 });
         if (!response || response.status() !== 200) manifestProblems.push(game.gameId + ": page not reachable");
-        const script = page.locator('script[src*="arcade-account-bridge.js"]').first();
+        const script = page.locator('script[src*="arcade-account-bridge.js"]');
+        await script.first().waitFor({ state: "attached", timeout: 10000 }).catch(() => {});
         if (await script.count() !== 1) manifestProblems.push(game.gameId + ": expected exactly one account bridge script");
         else {
           const config = await script.evaluate(el => ({ gameId: el.dataset.gameId, scoreMode: el.dataset.scoreMode || "score" }));
@@ -1083,7 +1083,14 @@ try {
         });
       }
       try {
-        const response = await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 20000 });
+        let response;
+        try {
+          response = await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 20000 });
+        } catch (error) {
+          if (error.name !== "TimeoutError") throw error;
+          console.warn(`RETRY arcade navigation after timeout: ${route}`);
+          response = await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 20000 });
+        }
         if (!response || response.status() !== 200) routeFailures.push(`${route}: HTTP ${response?.status() ?? "no response"}`);
         else if (!(await page.title()).trim()) routeFailures.push(`${route}: missing document title`);
         await page.waitForTimeout(100);

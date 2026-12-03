@@ -37,9 +37,9 @@ test('task schema is additive and the backend supports progress evidence and blo
  assert.match(api,/Creator Foundry/i);
  assert.match(bridge,/tool_guide/);
 });
-test('mobile board can search by area, progress, evidence and priority',()=>{
+test('mobile board can search by area, progress and priority',()=>{
  const html=read('public/ai-handoff.html'),js=read('public/ai-handoff.js');
- for(const id of ['task-metrics','workstream-summary','filter-area','filter-query','filter-status','filter-priority','filter-verification','more-tasks','task-area','copy-mentor-guide'])
+ for(const id of ['task-metrics','task-list','workstream-summary','filter-area','filter-query','filter-status','filter-priority','more-tasks','task-area','copy-mentor-guide'])
   assert.match(html,new RegExp('id="'+id+'"'));
  for(const link of ['devil-tools.html#open-source-reference','devil-tools.html','chaos-forge.html'])
   assert.match(html,new RegExp(link));
@@ -69,4 +69,38 @@ test('handoff timestamps use permanent IDs, UTC and Central time across midnight
 });
 
 
-test('completion-focused board keeps blocked and completed tasks discoverable without cluttering the actionable queue',()=>{const html=read('public/ai-handoff.html'),js=read('public/ai-handoff.js');assert.match(html,/id="task-focus"/);assert.match(html,/value="actionable" selected/);assert.match(html,/value="blocked"/);assert.match(html,/value="done"/);assert.match(js,/status:'actionable'/);assert.match(js,/t\.blocker&&!isReadyToVerify\(t\)/);assert.match(js,/task-evidence/);assert.match(js,/BETWEEN-THE-FLAMES-EXECUTION\.md/);assert.match(js,/Celestial #217/);assert.match(js,/Core 010 #269/);});
+test('finished cards cannot reappear under any board filter, including an exact ID',()=>{
+ const html=read('public/ai-handoff.html'),js=read('public/ai-handoff.js');
+ assert.match(html,/id="task-focus"/);
+ assert.match(html,/value="actionable" selected/);
+ assert.match(html,/value="blocked"/);
+ assert.doesNotMatch(html,/value="(?:done|ready)"|task-ready-section|filter-verification/);
+ assert.match(js,/task-evidence/);
+ assert.match(js,/BETWEEN-THE-FLAMES-EXECUTION\.md/);
+ assert.match(js,/Celestial #217/);
+ assert.match(js,/Core 010 #269/);
+ const funcs=js.slice(js.indexOf('function matchesFilters('),js.indexOf('function renderTasks('));
+ const filter=new Function('filters',funcs+';return matchesFilters;');
+ const task={id:314,title:'Test task',status:'in_progress',priority:'normal',next_step:'Ready for Verification: tested'};
+ for(const status of ['actionable','open','todo','in_progress','blocked']){
+  assert.equal(filter({area:'all',priority:'all',query:'#314',status})({...task,status:'done',blocker:'old'}),false);
+ }
+ const settings={area:'all',priority:'all',query:'#314',status:'in_progress'};
+ assert.equal(filter(settings)(task),true);
+ assert.equal(filter({...settings,status:'actionable'})({...task,blocker:'Still needed'}),false);
+ assert.equal(filter({...settings,status:'blocked'})({...task,blocker:'Still needed'}),true);
+ const legacyText=js.match(/const currentNextStep=.*;/)[0];
+ const next=new Function(legacyText+';return currentNextStep;')();
+ assert.equal(next(task),'tested');
+ assert.equal(next({...task,next_step:'Ready for Verification (browser): confirmed'}),'confirmed');
+});
+
+test('board and GPT snapshot fetch only open tasks and preserve exact-version completion',()=>{
+ for(const path of ['backend/src/ai-handoff.js','backend/src/ai-handoff-bridge.js']){
+  const code=read(path);
+  assert.match(code,/WHERE t\.deleted_at IS NULL AND t\.status IN \('todo','in_progress'\)/);
+  assert.match(code,/COUNT\(\*\) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN \('todo','in_progress'\)/);
+  assert.match(code,/UPDATE ai_handoff_tasks SET .*version=version\+1.*WHERE id=\? AND version=\? AND deleted_at IS NULL/);
+  assert.doesNotMatch(code,/check Ready for Verification first/i);
+ }
+});

@@ -3,7 +3,7 @@ Canonical live board: https://ash-fall.com/ai-handoff.html. This outline is a wo
 
 ## Work rules
 - Both assistants: read the current snapshot and exact main before coding. Pick at most three actionable IDs per session; coordinate overlaps. Finish or explicitly unblock each before opening another. Do not reopen done work without a regression. Do not count a parent and its child as two completed deliverables.
-- Put one concise next action and concrete completion condition on each card. Put detailed experiments in project evidence files, not the task description. Ready for Verification means awaiting a specific acceptance check. Done means the actual task's acceptance condition was met; signed-in/device checks only where applicable. Record evidence and exact version, not a chronological log. Preserve completed tasks and history.
+- Put one concise next action and concrete completion condition on each card. Put detailed experiments in project evidence files, not the task description. Verification is part of the work, not a queue. Mark a finished card Done and it disappears from the active board. Record concise evidence with the exact revision when relevant. Preserve the audit trail and create a new task if a regression is reported.
 - Main only; verify tests and deployment where relevant. Never invent credentials, commit success, deployed behavior, collaboration or device tests. No automatic production model promotion or paid resource activation. Knowledge intake is automatic after archive checks; executable integrations remain approval-gated.
 
 ## Osiris / main development queue

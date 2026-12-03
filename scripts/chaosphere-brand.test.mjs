@@ -28,7 +28,7 @@ test("Original mascot ships as accessible SVG without remote assets",()=>{
  assert.match(icon,/<desc /);
  assert.match(icon,/<\/svg>/);
  assert.doesNotMatch(icon,/<image\b|(?:href|src)=["']https?:\/\//);
- assert.match(read("messages.html"),/alt="Chaosphere's little demon mascot"/);
+ assert.match(read("messages.html"),/id="cs-hero-imp" aria-label="Poke the Chaosphere demon mascot"[^>]*><img [^>]+alt=""/);
  assert.match(read("chaosphere.html"),/icons\/chaosphere\.svg/);
 });
 test("Legacy installed messenger identities remain stable, with no new message database",()=>{
@@ -64,13 +64,13 @@ test("Existing games still target canonical conversation fallback and branded ov
  }
 });
 
-test("Trouble uses the detailed static messenger icon and matching Android palette",()=>{
+test("Trouble launcher art stays separate from the static app icon and Android palette",()=>{
  const icon=read("icons/chaosphere.svg");
  assert.ok(icon.includes("Trouble, Knightfall's infernal messenger"));
  assert.ok(icon.includes('id="eyes"')&&icon.includes('id="badge"'));
  assert.ok(!icon.includes("<style>")&&!icon.includes("<animate"));
  assert.ok(read("sw.js").includes("knightfall-shell-v"));
- assert.ok(read("chat-bubbles.js").includes('src="/icons/chaosphere.svg"'));
+ assert.match(read("chat-bubbles.js"),/src="\/assets\/knightfall\/chaosphere\/trouble-qt-atlas\.svg\?v=[0-9a-f]{16}#idle"/);
  const native=readFileSync(new URL("../android/ruinwire/src/main/res/drawable/ruinwire_icon.xml",import.meta.url),"utf8");
  assert.ok(native.includes('viewportWidth="320"')&&native.includes("#ffcf4c"));
 });

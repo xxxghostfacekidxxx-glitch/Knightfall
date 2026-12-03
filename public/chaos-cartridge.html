@@ -1,34 +1,15 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1013"><meta name="description" content="Chaos Cartridge: browser games, quick mini games and the Ash-Fall workshop. Browse by genre and controls."><title>Chaos Cartridge | Ash-Fall Arcade</title><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/homepage.css?v=20261115-gothic9"><link rel="stylesheet" href="/section-directory.css"><link rel="stylesheet" href="/arcade-catalog.css?v=20261115-gothic9"><script src="/nav.js" defer></script><script src="/arcade-catalog.js?v=20261119-filters" defer></script><script src="/arcade-repair.js?v=20261117-arcade1" defer></script><link rel="stylesheet" href="/arcade-leaderboards.css?v=20261115-gothic9"><script src="/arcade-leaderboards.js?v=20261203-standings1" defer></script><link rel="stylesheet" href="/knightfall-arcade-covers.css?v=20261114-1"><script type="module" src="/knightfall-arcade-covers.js?v=20261203-baked1"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1013"><meta name="description" content="Chaos Cartridge: browser games, quick mini games and the Ash-Fall workshop. Browse by genre and controls."><title>Chaos Cartridge | Ash-Fall Arcade</title><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/homepage.css?v=20261115-gothic9"><link rel="stylesheet" href="/section-directory.css"><link rel="stylesheet" href="/arcade-catalog.css?v=20261115-gothic9"><script src="/nav.js" defer></script><script src="/arcade-catalog.js?v=20261119-filters" defer></script><script src="/arcade-repair.js?v=20261117-arcade1" defer></script><link rel="stylesheet" href="/arcade-leaderboards.css?v=20261203-cardrank2"><script src="/arcade-leaderboards.js?v=20261203-cardrank2" defer></script><link rel="stylesheet" href="/knightfall-arcade-covers.css?v=20261114-1"><script type="module" src="/knightfall-arcade-covers.js?v=20261203-baked1"></script></head>
 <body><header class="kf-header"></header><main id="main-content" class="container arcade-directory"><section class="cartridge-hero"><p class="arcade-kicker">KNIGHTFALL / INSERT CHAOS</p><h1>CHAOS <span>CARTRIDGE</span></h1><p>Find a game. Lose a few hours. Come back for more.</p><p class="arcade-overview">60 full games · 59 quick mini games · 23 family / party games</p><div class="actions"><a class="button button-primary" href="#game-shelf">Browse games</a><a class="button button-ghost" href="#arcade-leaderboards">Leaderboards</a><button type="button" class="button button-ghost" id="arcade-repair" aria-controls="arcade-repair-status">↻ Fix black-screen games</button></div><p id="arcade-repair-status" class="arcade-repair-status" role="status" aria-live="polite" hidden></p>
 </section>
-<section id="arcade-leaderboards" aria-labelledby="arcade-lb-heading">
-  <div class="arcade-lb-top">
-    <div><span class="arcade-lb-kicker">THE HALL OF FAME / LIVE COMMUNITY SCORES</span><h2 id="arcade-lb-heading">CLAIM THE <span>CROWN.</span> 👑</h2><p>Your personal best against the community. Celebrate the champions, chase the next record, or become the name everyone wants to beat.</p></div>
-    <button id="arcade-lb-refresh" class="arcade-lb-refresh" type="button">↻ Refresh standings</button>
-  </div>
-  <p id="arcade-lb-status" role="status" aria-live="polite">Community standings load when you reach this section.</p>
-  <div id="arcade-lb-summary" class="arcade-lb-summary" hidden>
-    <div class="arcade-lb-stat"><span>Leaderboard entries</span><strong id="arcade-lb-records">0</strong></div>
-    <div class="arcade-lb-stat"><span>Games with records shown</span><strong id="arcade-lb-games">0</strong></div>
-    <div class="arcade-lb-stat"><span>Your arcade standing</span><strong id="arcade-lb-yours">Sign in</strong></div>
-  </div>
-  <div class="arcade-lb-content">
-    <div class="arcade-lb-board">
-      <div class="arcade-lb-boardhead">
-        <div><span class="arcade-lb-eyebrow">CHAMPION'S PODIUM</span><h3 id="arcade-lb-board-title">Community high scores</h3><p id="arcade-lb-board-desc">Top-ranked players for each game.</p></div>
-        <label class="arcade-lb-select" for="arcade-lb-game">Compare a game<select id="arcade-lb-game" aria-label="Choose a game leaderboard"><option>Loading games…</option></select></label>
-      </div>
-      <div id="arcade-lb-podium"></div>
-      <div id="arcade-lb-duel" class="arcade-lb-duel" aria-live="polite"></div>
-    </div>
-    <aside class="arcade-lb-hall" aria-label="Celebrating arcade high scores">
-      <span class="arcade-lb-eyebrow">RECORD HOLDERS</span><h3>🏆 Community champions</h3>
-      <p>Celebrating the players holding the highest recorded score in their game.</p>
-      <ul id="arcade-lb-champions" class="arcade-lb-celebrations"></ul>
-    </aside>
-  </div>
-  <p class="arcade-lb-footer">Rankings are per game, based on submitted account scores. Some arcade titles do not yet report cloud scores. <a href="/arcade-progress.html">See your saved scores and progress ↗</a></p>
+<section id="arcade-leaderboards" aria-label="Overall arcade standings">
+  <span class="arcade-lb-label">Standings</span>
+  <span id="arcade-lb-summary" aria-live="polite" hidden></span>
+  <span class="arcade-lb-links">
+    <a href="/arcade-progress.html" class="arcade-lb-progress" aria-label="Your saved scores and progress" title="Your saved scores and progress">↗</a>
+    <button id="arcade-lb-refresh" class="arcade-lb-refresh" type="button" aria-label="Refresh standings" title="Refresh standings">↻</button>
+  </span>
+  <p id="arcade-lb-status" role="status" aria-live="polite"></p>
 </section>
 <section id="game-shelf" aria-labelledby="arcade-heading"><div class="cartridge-toolbar"><h2 id="arcade-heading">Pick your next game</h2><span id="arcade-total-count">156 catalog entries</span></div>
 <form class="arcade-catalog-toolbar" role="search"><label>Find a game<input id="arcade-game-search" type="search" placeholder="Search titles or descriptions…" autocomplete="off"></label><label>Genre<select id="arcade-genre"><option value="">All genres</option><option>Action</option><option>Adventure</option><option>Arcade</option><option>Board</option><option>Card</option><option>Casual</option><option>Fighting</option><option>Idle</option><option>Platformer</option><option>Puzzle</option><option>RPG</option><option>Racing</option><option>Shooter</option><option>Simulation</option><option>Sports</option><option>Strategy</option><option>Word</option></select></label><label>Controls<select id="arcade-device"><option value="">Any controls</option><option value="touch">Touch controls</option><option value="desktop">Keyboard / mouse</option></select></label><label>Sort<select id="arcade-sort"><option value="featured">Featured first</option><option value="title">Title A–Z</option><option value="genre">Genre</option></select></label></form>

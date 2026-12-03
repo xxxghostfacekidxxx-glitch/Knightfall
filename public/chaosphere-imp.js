@@ -2,6 +2,15 @@
 (()=>{
 "use strict";
 if(window.ChaosphereImp)return;
+// One first-party vector atlas. Named square views let the browser share a single
+// image response across all four poses; no extra pet runtime, canvas or frame loop.
+const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=1e636373ab8b8cd0";
+const poseByMood=Object.freeze({wake:"grin",incoming:"alert",sending:"alert",sent:"grin",failed:"rest",invite:"grin"});
+function setPose(image,pose="idle"){
+ if(!image?.getAttribute)return;
+ const target=atlas+"#"+(["idle","alert","grin","rest"].includes(pose)?pose:"idle");
+ if(image.getAttribute("src")!==target)image.setAttribute("src",target);
+}
 const captions=Object.freeze({
  wake:["YOU SUMMONED ME!","I WAS EATING THE SETTINGS.","IS THIS THE TALKING MACHINE?"],
  incoming:["A MESSAGE! IT'S ALIVE!","THE INBOX HAS TEETH!","SOMEBODY'S TALKING AT US!"],
@@ -40,13 +49,14 @@ function mount(root,userId){
  const button=root?.querySelector?.("#kf-imp-quiet");
  const speech=root?.querySelector?.("#kf-imp-speech");
  const inline=root?.querySelector?.("#kf-imp-inline");
+ const portrait=root?.querySelector?.(".kf-chaosphere-demon");
  if(!button||!speech||!inline)return null;
  const key="kf-chaosphere-imp-reactions-"+Number(userId);
  let enabled=true,sequence=0,timeout=null;
  try{enabled=localStorage.getItem(key)!=="off";}catch{}
- function reset(){
+ function reset(restore=true){
   if(timeout!==null){clearTimeout(timeout);timeout=null;}
-  delete root.dataset.kfImpMood;speech.hidden=true;inline.hidden=true;
+  delete root.dataset.kfImpMood;speech.hidden=true;inline.hidden=true;if(restore)setPose(portrait,enabled?"idle":"rest");
  }
  function syncVisibility(){
   if(!enabled||!root.dataset.kfImpMood){speech.hidden=true;inline.hidden=true;return;}
@@ -60,14 +70,14 @@ function mount(root,userId){
   button.setAttribute("aria-label",enabled?"Turn off Chaosphere mascot reactions":"Turn on Chaosphere mascot reactions");
   button.title=enabled?"Silence the tiny demon":"Wake the tiny demon";
   button.textContent=enabled?"😈":"😴";
-  if(!enabled)reset();
+  if(!enabled)reset();else setPose(portrait);
   if(remember)try{localStorage.setItem(key,enabled?"on":"off");}catch{}
  }
  function react(mood){
   if(!enabled||document.hidden||!Object.prototype.hasOwnProperty.call(captions,mood))return false;
-  reset();
+  reset(false);
   const lines=linesFor(mood,getSpice()),line=lines[sequence++%lines.length];
-  root.dataset.kfImpMood=mood;speech.textContent=line;inline.textContent=line;
+  root.dataset.kfImpMood=mood;speech.textContent=line;inline.textContent=line;setPose(portrait,poseByMood[mood]);
   syncVisibility();timeout=setTimeout(reset,3100);return true;
  }
  setEnabled(enabled);
@@ -80,18 +90,19 @@ function mountInbox(){
  const line=document.getElementById("cs-hero-imp-speech");
  if(!button||!line||button.dataset.ready==="1")return;
  button.dataset.ready="1";
+ const portrait=button.querySelector?.("img");setPose(portrait);
  let index=0,timeout=null;
  button.addEventListener("click",()=>{
-  const lines=linesFor("wake",getSpice());line.textContent=lines[index++%lines.length];line.hidden=false;
+  const lines=linesFor("wake",getSpice());line.textContent=lines[index++%lines.length];line.hidden=false;setPose(portrait,"grin");
   button.classList.remove("cs-imp-poked");
   void button.offsetWidth;
   button.classList.add("cs-imp-poked");
   if(timeout!==null)clearTimeout(timeout);
-  timeout=setTimeout(()=>{line.hidden=true;button.classList.remove("cs-imp-poked");},3100);
+  timeout=setTimeout(()=>{line.hidden=true;button.classList.remove("cs-imp-poked");setPose(portrait);},3100);
  });
  window.addEventListener("pagehide",()=>{if(timeout!==null)clearTimeout(timeout);},{once:true});
 }
-window.ChaosphereImp=Object.freeze({newUnread,mount,mountInbox,getSpice,setSpice,spiceLevels});
+window.ChaosphereImp=Object.freeze({newUnread,mount,mountInbox,getSpice,setSpice,spiceLevels,setPose});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mountInbox,{once:true});
 else mountInbox();
 window.dispatchEvent(new Event("kf:chaosphere-imp-ready"));

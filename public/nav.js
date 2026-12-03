@@ -664,13 +664,13 @@
           }
           if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
             const mascot=document.createElement("script");
-            mascot.src="/chaosphere-imp.js?v=20261124-original-emojis2";
+            mascot.src="/chaosphere-imp.js?v=4e3ccb93745a3078";
             mascot.dataset.kfChaosphereImp="true";
             document.body.append(mascot);
           }
           if (!document.querySelector('script[data-kf-chat-bubbles]')) {
             const bubbles=document.createElement("script");
-            bubbles.src="/chat-bubbles.js?v=20261203-qt2";
+            bubbles.src="/chat-bubbles.js?v=4e23a9dcdf9059c1";
             bubbles.dataset.kfChatBubbles="true";
             bubbles.dataset.userId=String(user.id);
             bubbles.onerror=()=>{bubbles.remove();chatLoadFailures++;if(chatLoadFailures<3)setTimeout(startChatHeads,3000*chatLoadFailures);};

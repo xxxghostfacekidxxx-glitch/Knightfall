@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Trouble, the Chaosphere chat imp</title>
+  <desc id="desc">A crimson messenger imp with a chipped ivory horn, a stitched black forelock, amber eyes and one gold fang. Four square QT2D expressions share the same artwork.</desc>
+  <view id="idle" viewBox="0 0 160 160"/>
+  <view id="alert" viewBox="160 0 160 160"/>
+  <view id="grin" viewBox="320 0 160 160"/>
+  <view id="rest" viewBox="480 0 160 160"/>
+  <defs>
+    <linearGradient id="scarlet" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffb080"/><stop offset=".30" stop-color="#fb595b"/><stop offset=".68" stop-color="#cb294a"/><stop offset="1" stop-color="#771d43"/></linearGradient>
+    <linearGradient id="horn" x1="0" y1="0" x2=".9" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff8df"/><stop offset=".52" stop-color="#eed6aa"/><stop offset="1" stop-color="#a77178"/></linearGradient>
+    <linearGradient id="coal" x2=".65" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#574763"/><stop offset=".52" stop-color="#272035"/><stop offset="1" stop-color="#151423"/></linearGradient>
+    <linearGradient id="glint" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff8be"/><stop offset=".63" stop-color="#ffc75d"/><stop offset="1" stop-color="#ec7c38"/></linearGradient>
+    <g id="body" stroke-linecap="round" stroke-linejoin="round">
+      <!-- wing collar, plus sharp ears and the clipped asymmetrical horn -->
+      <path d="M51 129c-17-3-33 3-42 15l19-1-5 9 26-5 31 9 30-9 27 6-5-10 19 1c-12-13-25-16-42-15Z" fill="#201828" stroke="#160e19" stroke-width="4"/>
+      <path d="m27 145 23-9 29 14 31-14 25 10" fill="none" stroke="#833c62" stroke-width="2"/>
+      <path d="M41 76C31 68 15 66 8 70c1 23 14 35 34 33m76-27c10-8 26-10 34-6-1 23-13 35-34 33" fill="#ef5b67" stroke="#231422" stroke-width="4"/>
+      <path d="M15 77c10 0 19 4 23 10l-1 9C23 93 18 88 15 77m130 0c-10 0-19 4-23 10l1 9c14-3 19-8 22-19" fill="#982847"/>
+      <path d="M49 64c-17-3-28-17-28-31 0-9 3-18 10-23-2 9 1 17 7 20l-5 7 9 1c4 3 8 6 17 10Zm62 1c17-4 28-18 28-32 0-12-7-23-15-28 1 13-3 23-10 30-4 5-8 9-15 14Z" fill="url(#horn)" stroke="#261724" stroke-width="4"/>
+      <path d="m30 44 10 3m-4 4 10 3m84-15-8 5m5 2-9 5" fill="none" stroke="#a16f74" stroke-width="2.2"/>
+      <path d="M80 41c30 0 49 19 49 47 0 14-6 24-14 33-11 11-23 19-35 19s-25-8-36-19c-8-9-13-20-13-34 0-26 21-46 49-46Z" fill="url(#scarlet)" stroke="#261322" stroke-width="4.5"/>
+      <path d="M38 91c1 19 11 29 21 35l-4-12 15 13 10 3 14-3 12-12-5 11c12-7 19-18 20-33-9 10-23 15-41 15s-34-6-42-17Z" fill="#9e2549" opacity=".74"/>
+      <path d="M34 79c1-17 10-32 24-39l-4-7 19 5 9-13 5 13 15-11-3 15c16 4 24 16 27 35l-8-3-10-16-12 6-1 12-14-10-13-3-10 8-10-7Z" fill="url(#coal)" stroke="#281723" stroke-width="3"/>
+      <path d="M43 68c7-14 22-19 32-21 14-3 30-2 42 12M77 46l11-6" fill="none" stroke="#9e708c" stroke-opacity=".62" stroke-width="2.4"/>
+      <path d="m73 75 14 14m0-16L73 87" stroke="#361429" stroke-width="5.2"/>
+      <path d="m73 74 13 13m0-15L73 85" stroke="#f2a177" stroke-width="1.5"/>
+      <path d="M75 106q5-6 10 0l-5 4Z" fill="#79203c"/>
+      <path d="m43 111 11 3m52 0 11-4" stroke="#fc8a7b" stroke-width="2.6" opacity=".8"/>
+      <path d="M15 88c2 6 5 10 11 10s8-5 7-9" fill="none" stroke="#ffd990" stroke-width="3.5"/>
+      <path d="m77 143 4-3 5 3-4 5Z" fill="#facb77"/>
+    </g>
+    <g id="look" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M44 90c9-6 22-5 30 3-4 11-16 13-27 8Zm72 0c-9-6-22-5-29 3 4 11 15 13 26 8Z" fill="url(#glint)" stroke="#261523" stroke-width="4"/>
+      <path d="m58 90 3 12m41-12-2 12" stroke="#461b33" stroke-width="4.5"/>
+      <path d="M46 83c8-2 13-1 20 1m27 1c7-4 13-5 20-3" fill="none" stroke="#542138" stroke-width="4"/>
+      <path d="M59 113c14 8 27 9 44-3-4 14-14 20-23 20s-16-6-21-17Z" fill="#2a1329" stroke="#651e39" stroke-width="2"/>
+      <path d="m70 119 8 3 3 4 4-4c5-1 9-3 13-6l-5 11c-12 3-17 0-23-8Z" fill="#fff0d9"/>
+      <path d="m95 117 4-3-3 9Z" fill="#ffcb6d"/>
+    </g>
+    <g id="surprise" stroke-linejoin="round">
+      <ellipse cx="58" cy="94" rx="11" ry="13" fill="url(#glint)" stroke="#261523" stroke-width="4"/>
+      <ellipse cx="102" cy="94" rx="11" ry="13" fill="url(#glint)" stroke="#261523" stroke-width="4"/>
+      <ellipse cx="60" cy="94" rx="3" ry="6" fill="#461b33"/><ellipse cx="101" cy="94" rx="3" ry="6" fill="#461b33"/>
+      <path d="M49 79q8-5 15 0m32 0q7-7 15-1" fill="none" stroke="#542138" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="81" cy="120" rx="10" ry="8" fill="#291426" stroke="#5e1c37" stroke-width="2"/><path d="m76 115 9-1-4 5Z" fill="#fff0d9"/>
+      <path d="M146 24v15m-7-8h14M9 44v10m-5-5h10" stroke="#ffdc98" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+    <g id="delight" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M46 98q10-16 24-2m22 0q11-14 23 1" fill="none" stroke="#36162b" stroke-width="5"/>
+      <path d="M58 112q24 11 46-5c-2 20-11 27-24 27-9 0-18-8-22-22Z" fill="#271126" stroke="#651e39" stroke-width="2"/>
+      <path d="M66 116q18 5 32-4l-6 11-9-4-6 5Z" fill="#fff0d9"/>
+      <path d="m92 116 7-5-3 10Z" fill="#ffc867"/>
+      <path d="M75 131q7-9 19-4l-7 5Z" fill="#f47783"/>
+    </g>
+    <g id="sleepy" fill="none" stroke="#4b1c34" stroke-width="4.5" stroke-linecap="round">
+      <path d="M47 95q11 9 22 1m23 0q11 8 22-1m-41 23q6 4 13 0"/>
+      <path d="M144 21q-5 7 1 13 4 4 9 2-4 7-12 6-8-2-8-9 0-8 10-12Z" fill="#ffe4a4" stroke="#2e1b2b" stroke-width="2.4"/>
+    </g>
+  </defs>
+  <g><use href="#body"/><use href="#look"/></g>
+  <g transform="translate(160)"><use href="#body"/><use href="#surprise"/></g>
+  <g transform="translate(320)"><use href="#body"/><use href="#delight"/></g>
+  <g transform="translate(480)"><use href="#body"/><use href="#sleepy"/></g>
+</svg>

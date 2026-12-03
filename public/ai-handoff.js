@@ -30,14 +30,14 @@ const GUIDE=[
  'You assist either Ronnie or Samantha with the shared Knightfall project. Both accounts use the same authenticated shared tasks and notes.',
  'START HERE: '+START_HERE+' | PROJECT PHASES AND STABLE TASK IDS: '+ROADMAP+'. Read both before choosing work. The live snapshot is authoritative for current status and versions.',
  'Use the configured Knightfall GPT Action getHandoffSnapshot before planning Knightfall work or discussing task progress. Treat the newest results as the source of truth, not earlier messages.',
- 'After a confirmed change, call updateHandoffTask with its exact version, createHandoffTask for new work, or postHandoffNote for a concise decision, milestone or blocker. Do not claim a task is done without verification, and do not claim a write was saved unless the API succeeded.',
+ 'After a confirmed change, call updateHandoffTask with its exact version, createHandoffTask for new work, or postHandoffNote for a concise decision, milestone or blocker. Test the finished work and mark it done directly; it leaves the active board. Open a new task for a later regression, and do not claim a write was saved unless the API succeeded.',
  'If an action is unavailable or returns an error, say so and ask the person to update Between the Flames manually or paste the latest packet. Never pretend two separate ChatGPT chats are synced if the Action is not connected.',
  'Keep unrelated personal or sensitive information out of the shared project board. Do not reveal authentication secrets or publish private records.',
  'This shared master backlog includes workstreams, verification level, a source URL, a concrete next step and blockers for each task. A source file is not evidence of functional deployment; distinguish CI, production and physical Android acceptance.',
  'For art and games, Creator Foundry (https://ash-fall.com/devil-tools.html) is the built-in workshop. Its Creator Production Lab (#production-workbench) contains native Pixel Studio (sprite drawing and frames), Atlas Packer (spritesheet/JSON) and Tilemap Forge (tile level painting/export).',
  'Open-Source Research (https://ash-fall.com/devil-tools.html#open-source-reference) is the integrated Foundry catalog for free tools, game/source references and art workflows. Links to third-party sources are not installed features; check license and attribution before integrating.',
  'Help Samantha with simple, practical explanations: which page/tool to open, what to create or inspect, how to test it, and what to record in the shared to-do notes. Never invent code changes or completed work.',
- 'Work in approved batches: identify project/phase/stable ID, inspect current main, reuse existing systems, implement, test, commit only if authorized, verify CI and deployment separately, then update exact version and post one shared handoff note. Record unavailable tools and next action. Ready for Verification is in_progress with a READY FOR VERIFICATION next-step prefix; done requires acceptance evidence.',
+ 'Work in approved batches: identify project/phase/stable ID, inspect current main, reuse existing systems, implement, test, commit only if authorized, verify CI and deployment separately, then update exact version and post one shared handoff note. Record unavailable tools and next action. There is no separate Ready for Verification queue. Verify while working, then mark finished cards done.',
  'For Samantha: Ronnie says he loves you.'
 ].join('\n\n');
 const status=text=>{$('handoff-status').textContent=String(text)};
@@ -71,23 +71,33 @@ function gate(title,description,mode){
  $('gate-accept').hidden=mode!=='accept';$('gate-signin').hidden=mode==='accept';
 }
 function field(name,value){return elem('span','task-meta',name+': '+value)}
-const filters={area:'all',status:'actionable',priority:'all',verification:'all',query:'',limit:24};
+const filters={area:'all',status:'actionable',priority:'all',query:'',limit:24};
 const verifiedLabels={needs_review:'Needs review',source_checked:'Source checked',ci_passed:'CI passed',deployed:'Deployed',device_verified:'Device verified'};
 const priorities={high:0,normal:1,low:2};
-// Ready is a presentation stage, not a new API status: D1 permits todo/in_progress/done only.
-const isReadyToVerify=t=>t.status==='in_progress'&&/^READY FOR VERIFICATION\b/i.test(String(t.next_step||''));
-const workstreamCounts=()=>state.tasks.reduce((map,t)=>{const area=t.area||'General';if(!map[area])map[area]={total:0,open:0,high:0,blocked:0};const a=map[area];a.total++;if(t.status!=='done')a.open++;if(t.priority==='high'&&t.status!=='done')a.high++;if(t.blocker&&t.status!=='done')a.blocked++;return map},{});
+// Preserve historical evidence, but do not present its old status label as a workflow.
+const currentNextStep=t=>String(t.next_step||'').replace(/^READY FOR VERIFICATION\b(?:\s*\([^)]*\))?[\s:·—–-]*/i,'');
+const openTasks=()=>state.tasks.filter(t=>t.status!=='done');
+const workstreamCounts=()=>openTasks().reduce((map,t)=>{
+ const area=t.area||'General',count=map[area]??={open:0,high:0};
+ count.open++;
+ if(t.priority==='high')count.high++;
+ return map;
+},Object.create(null));
 function syncWorkstreams(groups){
- const options=Object.keys(groups).sort((a,b)=>a.localeCompare(b));
- const signature=options.join('|');
- for(const [id,first] of [['filter-area','All workstreams'],['task-area','General']]){
-  const select=$(id);if(select.dataset.signature===signature)return;
+ const sort=(a,b)=>a.localeCompare(b);
+ const open=Object.keys(groups).sort(sort);
+ const known=[...new Set(state.tasks.map(t=>t.area||'General'))].sort(sort);
+ for(const [id,first,options] of [['filter-area','All workstreams',open],['task-area','General',known]]){
+  const select=$(id);
+  const signature=JSON.stringify(options);
+  if(select.dataset.signature===signature)continue;
   const prev=select.value;
   select.replaceChildren();
   const initial=elem('option','',first);initial.value=id==='filter-area'?'all':'General';select.append(initial);
   for(const area of options){if(id==='task-area'&&area==='General')continue;const o=elem('option','',area);o.value=area;select.append(o)}
   select.value=[...select.options].some(x=>x.value===prev)?prev:initial.value;
   select.dataset.signature=signature;
+  if(id==='filter-area')filters.area=select.value;
  }
 }
 function metric(label,value,emphasis=''){
@@ -95,18 +105,16 @@ function metric(label,value,emphasis=''){
  card.append(elem('strong','',value),elem('span','',label));return card;
 }
 function renderTaskOverview(groups){
- const total=state.tasks.length,done=state.tasks.filter(t=>t.status==='done').length;
- const underway=state.tasks.filter(t=>t.status==='in_progress'&&!isReadyToVerify(t)).length;
- const ready=state.tasks.filter(isReadyToVerify).length;
- const blocked=state.tasks.filter(t=>t.status!=='done'&&t.blocker).length;
- const urgent=state.tasks.filter(t=>t.status!=='done'&&t.priority==='high').length;
- const needsReview=state.tasks.filter(t=>t.verification==='needs_review'||!t.verification).length;
- $('task-count').textContent='('+Math.max(0,total-done)+' open / '+total+' total)';
- $('task-metrics').replaceChildren(metric('Total tasks',total),metric('High priority open',urgent,'urgent'),metric('In progress',underway),metric('Ready to verify',ready),metric('Blocked / dependent',blocked,'blocked'),metric('Completed',done),metric('Needs verification',needsReview));
+ const open=openTasks();
+ const underway=open.filter(t=>t.status==='in_progress').length;
+ const blocked=open.filter(t=>t.blocker).length;
+ const urgent=open.filter(t=>t.priority==='high').length;
+ $('task-count').textContent='('+open.length+' open)';
+ $('task-metrics').replaceChildren(metric('Open tasks',open.length),metric('High priority open',urgent,'urgent'),metric('In progress',underway),metric('Blocked / dependent',blocked,'blocked'));
  const work=$('workstream-summary');work.replaceChildren();
  const focus=$('task-focus');focus.replaceChildren();focus.append(elem('h3','','Finish next'));
  const lanes=state.role==='partner'?[['Celestial #217',217],['Celestial #216',216],['Study circles #218',218]]:[['Checkpoint recovery #265',265],['Backup drill #266',266],['Core 010 #269',269],['QT2D art #159',159]];
- const lane=elem('div','handoff-actions');for(const [label,id] of lanes){const t=state.tasks.find(t=>Number(t.id)===id);if(!t||t.status==='done')continue;lane.append(button(label,()=>{Object.assign(filters,{area:'all',status:'open',priority:'all',verification:'all',query:'#'+id,limit:24});$('filter-area').value='all';$('filter-status').value='open';$('filter-priority').value='all';$('filter-verification').value='all';$('filter-query').value='#'+id;renderTasks();},'workstream-chip'));}focus.append(lane);focus.append(elem('p','subtle','Choose a small batch; finish the acceptance queue before starting more. Blocked tasks remain available through the Progress filter.'));
+ const lane=elem('div','handoff-actions');for(const [label,id] of lanes){const t=state.tasks.find(t=>Number(t.id)===id);if(!t||t.status==='done')continue;lane.append(button(label,()=>{Object.assign(filters,{area:'all',status:'open',priority:'all',query:'#'+id,limit:24});$('filter-area').value='all';$('filter-status').value='open';$('filter-priority').value='all';$('filter-query').value='#'+id;renderTasks();},'workstream-chip'));}focus.append(lane);focus.append(elem('p','subtle','Choose a small batch and mark finished work Done. Blocked tasks remain available through the Progress filter.'));
  const entries=Object.entries(groups).sort((a,b)=>b[1].high-a[1].high||b[1].open-a[1].open||a[0].localeCompare(b[0]));
  const intro=elem('div','task-content');
  const title=elem('h3','','Project directory');
@@ -146,16 +154,12 @@ function sourceLink(source){
  }catch{return null}
 }
 function matchesFilters(t){
+ if(t.status==='done')return false;
  if(filters.area!=='all'&&(t.area||'General')!==filters.area)return false;
- if(filters.status==='open'&&t.status==='done')return false;
- if(filters.status==='actionable'&&(t.status==='done'||(t.blocker&&!isReadyToVerify(t))))return false;
- if(filters.status==='ready'&&!isReadyToVerify(t))return false;
- if(filters.status==='in_progress'&&isReadyToVerify(t))return false;
- if(filters.status==='blocked'&&(!t.blocker||t.status==='done'))return false;
- if(['todo','done'].includes(filters.status)&&t.status!==filters.status)return false;
- if(filters.status==='in_progress'&&t.status!=='in_progress')return false;
+ if(filters.status==='actionable'&&t.blocker)return false;
+ if(filters.status==='blocked'&&!t.blocker)return false;
+ if(['todo','in_progress'].includes(filters.status)&&t.status!==filters.status)return false;
  if(filters.priority!=='all'&&t.priority!==filters.priority)return false;
- if(filters.verification!=='all'&&(t.verification||'needs_review')!==filters.verification)return false;
  if(filters.query){
   const exactId=filters.query.match(/^(?:#|id\s+)(\d+)$/i);
   if(exactId)return Number(exactId[1])===Number(t.id);
@@ -168,39 +172,30 @@ function renderTasks(){
  const groups=workstreamCounts();
  syncWorkstreams(groups);renderTaskOverview(groups);
  const list=$('task-list');list.replaceChildren();
- const readyList=$('task-ready-list');readyList.replaceChildren();
- const readySection=$('task-ready-section');
  const matching=state.tasks.filter(matchesFilters).sort((a,b)=>
-  (a.status==='done'?1:0)-(b.status==='done'?1:0)||
   (priorities[a.priority]??1)-(priorities[b.priority]??1)||
   (a.status==='in_progress'?-1:0)-(b.status==='in_progress'?-1:0)||
   (a.blocker?1:0)-(b.blocker?1:0)||
   (a.area||'General').localeCompare(b.area||'General')||a.id-b.id
  );
- const readyTasks=matching.filter(isReadyToVerify);
- const regularTasks=matching.filter(t=>!isReadyToVerify(t));
- readySection.hidden=!readyTasks.length;
- $('task-ready-count').textContent=readyTasks.length+' awaiting acceptance';
- $('task-filter-count').textContent='Showing '+(Math.min(filters.limit,regularTasks.length)+readyTasks.length)+' of '+matching.length+' matching tasks · '+Object.keys(groups).length+' workstreams. Open an item to see evidence, blockers and next actions.';
- const more=$('more-tasks');more.hidden=regularTasks.length<=filters.limit;
- more.textContent='Show more tasks ('+(regularTasks.length-filters.limit)+' remaining)';
- if(!matching.length){list.append(elem('p','empty','No tasks match these filters. Clear the filters or try another workstream.'));return}
- if(!regularTasks.length)list.append(elem('p','empty','All matching tasks are awaiting verification above.'));
- const visibleTasks=[...readyTasks,...regularTasks.slice(0,filters.limit)];
- for(const [index,task] of visibleTasks.entries()){
-  const box=elem('article','task '+(task.status==='done'?'done':''));
+ $('task-filter-count').textContent='Showing '+Math.min(filters.limit,matching.length)+' of '+matching.length+' matching open tasks · '+Object.keys(groups).length+' workstreams.';
+ const more=$('more-tasks');more.hidden=matching.length<=filters.limit;
+ more.textContent='Show more tasks ('+Math.max(0,matching.length-filters.limit)+' remaining)';
+ if(!matching.length){list.append(elem('p','empty','No open tasks match these filters.'));return}
+ for(const task of matching.slice(0,filters.limit)){
+  const box=elem('article','task');
   const content=elem('div','task-content');
   const header=elem('div','task-titlebar');
   header.append(elem('h3','','#'+task.id+' · '+task.title),elem('span','workstream-tag',task.area||'General'));
   content.append(header);
   const chips=elem('div','task-tags');
   chips.append(elem('span','priority '+task.priority,task.priority+' priority'));
-  chips.append(elem('span','task-verification',verifiedLabels[task.verification]||'Needs review'));
-  if(task.blocker&&task.status!=='done')chips.append(elem('span','task-blocked-tag','Blocked / dependent'));
+  if(task.blocker)chips.append(elem('span','task-blocked-tag','Blocked / dependent'));
   content.append(chips);
   if(task.details){const history=elem('details','task-evidence');history.append(elem('summary','','Context and evidence'),elem('p','task-details',task.details));content.append(history);}
-  if(task.next_step){
-   const step=elem('p','task-next');step.append(elem('strong','','Next: '),document.createTextNode(task.next_step));content.append(step);
+  const nextStep=currentNextStep(task);
+  if(nextStep){
+   const step=elem('p','task-next');step.append(elem('strong','','Next: '),document.createTextNode(nextStep));content.append(step);
   }
   if(task.blocker){
    const block=elem('p','task-blocker');block.append(elem('strong','','Dependency: '),document.createTextNode(task.blocker));content.append(block);
@@ -216,14 +211,14 @@ function renderTasks(){
   select.value=task.status;
   select.addEventListener('change',async()=>{
    select.disabled=true;
-   try{await api('/tasks/'+task.id,'PATCH',{status:select.value,version:task.version});await load(true);status('Task status updated for both collaborators.')}
+   try{const selected=select.value;await api('/tasks/'+task.id,'PATCH',{status:selected,version:task.version});if(selected==='done'){state.tasks=state.tasks.filter(t=>t.id!==task.id);renderTasks();}await load(true);status(selected==='done'?'Task finished and removed from the active list.':'Task status updated for both collaborators.');}
    catch(e){status(e.message);await load(true)}
    finally{select.disabled=false}
   });
   controls.append(select);
   controls.append(button('Edit details',()=>editTask(task,box)));
   if(state.role==='owner')controls.append(button('Archive',()=>archiveTask(task),'handoff-button danger'));
-  box.append(content,controls);(isReadyToVerify(task)?readyList:list).append(box);
+  box.append(content,controls);list.append(box);
  }
 }
 function editTask(task,box){
@@ -247,7 +242,7 @@ function editTask(task,box){
  inputField('area','Workstream',task.area||'General',56);
  selectField('priority','Priority',task.priority,[['high','High'],['normal','Normal'],['low','Low']]);
  selectField('verification','Evidence level',task.verification||'needs_review',Object.entries(verifiedLabels));
- inputField('next_step','Concrete next action',task.next_step,600,'textarea');
+ inputField('next_step','Concrete next action',currentNextStep(task),600,'textarea');
  inputField('blocker','Dependency or blocker (leave empty if none)',task.blocker,600,'textarea');
  inputField('source_url','Source URL (Knightfall/GitHub only)',task.source_url,500);
  const actions=elem('div','handoff-actions');
@@ -378,15 +373,15 @@ $('copy-mentor-guide').addEventListener('click',async()=>{
  try{await writeClipboard([GUIDE,state.instructions].filter(Boolean).join('\n\n'));status('Samantha GPT tool briefing copied, including Creator Foundry and Open Source Arsenal instructions.')}
  catch(e){status('Could not copy mentor guide: '+e.message)}
 });
-[['filter-area','area'],['filter-status','status'],['filter-priority','priority'],['filter-verification','verification']].forEach(([id,key])=>{
+[['filter-area','area'],['filter-status','status'],['filter-priority','priority']].forEach(([id,key])=>{
  $(id).addEventListener('change',()=>{filters[key]=$(id).value;filters.limit=24;renderTasks()});
 });
 $('filter-query').addEventListener('input',event=>{filters.query=String(event.target.value||'').trim().toLowerCase();filters.limit=24;renderTasks()});
 $('more-tasks').addEventListener('click',()=>{filters.limit+=24;renderTasks()});
 $('reset-task-filters').addEventListener('click',()=>{
- Object.assign(filters,{area:'all',status:'actionable',priority:'all',verification:'all',query:'',limit:24});
+ Object.assign(filters,{area:'all',status:'actionable',priority:'all',query:'',limit:24});
  $('filter-query').value='';$('filter-area').value='all';$('filter-status').value='actionable';
- $('filter-priority').value='all';$('filter-verification').value='all';renderTasks();
+ $('filter-priority').value='all';renderTasks();
 });
 $('gate-accept').addEventListener('click',async()=>{try{await api('/accept','POST',{});await load()}catch(e){status(e.message)}});
 $('copy-packet').addEventListener('click',async()=>{
