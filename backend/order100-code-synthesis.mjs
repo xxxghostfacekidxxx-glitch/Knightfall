@@ -37,6 +37,29 @@ export function runProgram(program,input){
  const names=validateProgram(program);if(!inputOK(input))throw Error("Expected up to 64 safe integers between -10000 and 10000.");
  let result=input.slice();for(const name of names){result=op(name).f(result);if(!resultOK(result))throw Error("Arithmetic overflow.");}return result;
 }
+// Compare many trusted grammar candidates on a single row without repeating
+// first- and second-stage transforms. Cache is limited to 14 + 196 prefixes.
+export function createExampleProbe(input){
+ if(!inputOK(input))throw Error("Expected up to 64 safe integers between -10000 and 10000.");
+ const head=input.slice(),first=new Map(),second=new Map();
+ const apply=(value,name)=>{
+  if(!Array.isArray(value)||!op(name))return undefined;
+  const next=op(name).f(value);
+  return resultOK(next)?next:undefined;
+ };
+ return (program,expected)=>{
+  const [a,b,c]=program;
+  if(!op(a)||program.length>3||b&&!op(b)||c&&!op(c))return false;
+  if(!first.has(a))first.set(a,apply(head,a));
+  let actual=first.get(a);
+  if(b&&c){
+   const key=a+"|"+b;
+   if(!second.has(key))second.set(key,apply(actual,b));
+   actual=apply(second.get(key),c);
+  }else if(b)actual=apply(actual,b);
+  return equal(actual,expected);
+ };
+}
 export function emitProgram(program){
  const names=validateProgram(program);
  const lines=["export function solve(input) {","  if (!Array.isArray(input) || input.length > 64 || !input.every(x => Number.isSafeInteger(x) && Math.abs(x) <= 10000)) throw new Error('Invalid input');","  let a = input.slice();"];

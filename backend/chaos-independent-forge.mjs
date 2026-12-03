@@ -1,3 +1,4 @@
+import {exampleCoderReply} from "./chaos-example-coder.mjs";
 import {prepareVerifiedScript} from "./chaos-verified-scripts.mjs";
 import {repairNumericSource} from "./chaos-core-source-repair-adapter.mjs";
 import {translateNumericSource} from "./chaos-core-cross-translate-adapter.mjs";
@@ -56,6 +57,15 @@ export async function listForgeArtifacts(env,owner){const rows=(await env.DB.pre
 export async function deleteForgeArtifact(env,owner,id){if(!ID.test(id))return false;const r=await env.DB.prepare("DELETE FROM chaos_forge_artifacts WHERE id=? AND owner_id=?").bind(id,ownerId(owner)).run();return r.meta?.changes===1;}
 export async function forgeCommand(env,owner,question){
  if(typeof question!=="string"||question.length>65536)throw Error("Invalid forge command.");
+ const generated=question.match(/^build script from examples\s*:\s*([\s\S]*)$/i);
+ if(generated){
+  const {source,...reply}=exampleCoderReply("script from examples: "+generated[1]);
+  if(!source)return reply;
+  const artifact=await saveForgeArtifact(env,owner,{filename:"miss-chaos-example-script.mjs",content:source});
+  return {...reply,artifact,answer:reply.answer+"\nPrivate download (expires in seven days): "+artifact.downloadUrl};
+ }
+ const preview=exampleCoderReply(question);
+ if(preview){const {source,...reply}=preview;return reply;}
  const verified=question.match(/^build verified script\s*:\s*([\s\S]*)$/i);
  if(verified){
   const script=prepareVerifiedScript("verified script: "+verified[1]);
