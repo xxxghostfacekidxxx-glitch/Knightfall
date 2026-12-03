@@ -90,3 +90,108 @@
   .moon-overview { grid-template-columns: 1fr; }
   .moon-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* V21 visual foundation — deliberately scoped to Moonology, not shared Ash-Fall chrome. */
+@font-face {
+  font-family: "Zodiac Font Sans";
+  src: url("https://cdn.jsdelivr.net/npm/zodiacfonts@1.1.1/fonts/ZodiacFontFREE.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+E000,U+E001,U+E002,U+E004,U+E005,U+E006,U+E007,U+E008,U+E009,U+E00A,U+E00B,U+E00C,U+E100,U+E101,U+E102,U+E103,U+E104,U+E105,U+E106,U+E107,U+E108,U+E10A,U+E10B,U+E600,U+E601,U+E602,U+E603,U+E604;
+}
+
+.moonology-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: #080910;
+  color: #f4eff8;
+}
+.moonology-page::before,
+.moonology-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.moonology-page::before {
+  z-index: -1;
+  background:
+    radial-gradient(circle at 78% 9%, rgba(244,237,224,.96) 0 8%, rgba(213,207,198,.93) 8.3%, rgba(155,151,151,.9) 12%, rgba(81,79,89,.42) 19%, transparent 34%),
+    radial-gradient(circle at 72% 8%, rgba(196,189,190,.34) 0 1.1%, transparent 1.3%),
+    radial-gradient(circle at 84% 12%, rgba(54,51,59,.28) 0 1.5%, transparent 1.7%),
+    radial-gradient(circle at 75% 16%, rgba(65,61,70,.26) 0 2%, transparent 2.2%),
+    radial-gradient(circle at 88% 6%, rgba(46,44,53,.23) 0 1.2%, transparent 1.4%),
+    linear-gradient(180deg, rgba(8,9,16,.14) 0%, rgba(8,9,16,.52) 38%, rgba(8,9,16,.9) 76%, #080910 100%),
+    radial-gradient(ellipse at 20% 0, #261a35 0, transparent 40%),
+    #080910;
+}
+.moonology-page::after {
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 76% 12%, rgba(169,126,205,.12), transparent 36%),
+    linear-gradient(90deg, rgba(8,8,16,.28), transparent 55%, rgba(8,8,16,.2));
+}
+.moon-shell {
+  position: relative;
+  z-index: 1;
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+.moon-shell :is(h1,h2,h3,h4,p,a,li,label,button,input,textarea,select,time,strong,small) {
+  font-family: inherit;
+}
+.moon-shell h1 { font-weight: 400; letter-spacing: -.035em; }
+.moon-shell h2, .moon-shell h3 { font-weight: 600; }
+.moon-shell .moon-muted { font-size: 1rem; }
+.moon-shell .moon-phase-name { font-weight: 600; }
+.moon-shell .moon-panel {
+  background: rgba(15,14,25,.37);
+  border-color: rgba(211,190,232,.22);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.34);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.moon-shell .moon-intro {
+  border-color: rgba(211,190,232,.3);
+  background: linear-gradient(135deg, rgba(27,22,39,.48), rgba(12,12,21,.38));
+  box-shadow: 0 20px 60px rgba(0,0,0,.32);
+}
+.moon-shell .moon-current { background: rgba(8,8,15,.28); }
+.moon-shell .moon-phase-card {
+  background: rgba(7,7,13,.24);
+  border-color: rgba(215,182,240,.2);
+  border-radius: 12px;
+}
+.moon-shell #journal textarea {
+  background: rgba(7,7,13,.26);
+  border-color: rgba(215,182,240,.24);
+  line-height: 1.55;
+}
+.moon-shell .zf,
+.moon-shell .zf::before,
+.moon-shell .astro-glyph,
+.moon-shell .aspect-mark {
+  font-family: "Zodiac Font Sans", sans-serif !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+  font-variant: normal !important;
+  text-transform: none !important;
+}
+.moon-shell .zf::before { font-family: "Zodiac Font Sans" !important; }
+
+@media (max-width: 680px) {
+  .moonology-page::before { background-position: center top; }
+  .moon-shell { font-size: 1.04rem; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .moon-shell .moon-panel {
+    background: rgba(15,14,25,.88);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
