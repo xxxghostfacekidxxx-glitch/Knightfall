@@ -10,13 +10,11 @@
 .cs-theme-control select{min-height:39px;border-radius:999px;padding:.35rem .8rem;background:#161726;color:#fff;border:1px solid #a6a0c366;max-width:170px}
 .cs-theme-control select:focus-visible{outline:2px solid var(--cs-glow,#bb8793);outline-offset:2px}
 .cs-roaming-imp{position:fixed;z-index:55;bottom:clamp(85px,13vh,135px);left:0;transform:translateX(var(--imp-x,25px)) scaleX(var(--imp-face,1));width:92px;height:100px;pointer-events:none;filter:drop-shadow(0 12px 12px #0009)}
-.cs-roaming-imp button{display:block;width:100%;height:100%;padding:0;background:transparent;border:0;cursor:pointer;pointer-events:auto;animation:cs-imp-bob 1.1s ease-in-out infinite alternate}
+.cs-roaming-imp button{display:block;width:100%;height:100%;padding:0;background:transparent;border:0;cursor:pointer;pointer-events:auto}
 .cs-roaming-imp img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--cs-glow) 52%,transparent))}
 .cs-roaming-imp .cs-imp-voice{position:absolute;bottom:100%;left:15px;min-width:150px;max-width:min(250px,70vw);padding:.7rem .85rem;border-radius:17px 17px 17px 4px;background:var(--cs-side,#211729);color:#fff4e8;border:1px solid var(--cs-glow,#f36b5f);font-size:.75rem;font-weight:750;box-shadow:0 12px 30px #0009;transform:scaleX(var(--imp-face,1));pointer-events:none}
 .cs-roaming-imp .cs-imp-voice[hidden]{display:none}
-@keyframes cs-imp-bob{to{translate:0 -7px;rotate:3deg}}
 @media(max-width:700px){.cs-roaming-imp{width:65px;height:75px;bottom:90px}.cs-roaming-imp .cs-imp-voice{min-width:120px}}
-@media(prefers-reduced-motion:reduce){.cs-roaming-imp button{animation:none}}
 
 
 /* Single swappable styling layer: settings, ornamental panels, buttons and cards. */
@@ -41,10 +39,7 @@
 @media(max-width:700px){.messages-shell .cs-settings-content{align-items:stretch;flex-direction:column}.messages-shell .cs-settings-content>div:first-child{flex:auto}}
 
 .messages-shell[data-cs-theme] .chat-head,.messages-shell[data-cs-theme] .panel-title,.messages-shell[data-cs-theme] .cs-settings>summary{background-image:var(--cs-panel-art),linear-gradient(125deg,var(--cs-side),var(--cs-back))!important;background-position:top center!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
-.cs-roaming-imp[data-mood="cackling"] img{animation:cs-imp-cackle .34s ease-in-out 3}
 .cs-roaming-imp[data-mood="turning"] img{filter:drop-shadow(0 0 16px #ff9e44)}
-@keyframes cs-imp-cackle{25%{transform:rotate(-12deg) scale(1.06)}75%{transform:rotate(12deg) scale(.98)}}
-@media(prefers-reduced-motion:reduce){.cs-roaming-imp[data-mood] img{animation:none}}
 
 .messages-shell[data-cs-theme]{font-family:var(--cs-body,system-ui,sans-serif)}
 .messages-shell[data-cs-theme] :is(.messages-hero h1,.panel-title strong,.chat-identity strong){font-family:var(--cs-display,system-ui,sans-serif);letter-spacing:-.03em}

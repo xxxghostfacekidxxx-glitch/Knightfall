@@ -155,16 +155,22 @@ test("global commentary preference suppresses floating and hero reactions withou
  assert.equal(imp.react("failed"),true);
  assert.match(h.speech.textContent,/didn't send|didn't ring|delivery/i);
 });
-test("Trouble carries one static vector atlas across launcher, inbox and roaming surfaces",()=>{
+test("Trouble carries one QT2D animated vector atlas across launcher, inbox and roaming surfaces",()=>{
  const art="assets/knightfall/chaosphere/trouble-qt-atlas.svg";
  const svg=readFileSync(new URL("../public/"+art,import.meta.url),"utf8");
  execFileSync(process.execPath,[fileURLToPath(new URL("./render-qt-trouble-imp.mjs",import.meta.url)),"--check"]);
  const views=[...svg.matchAll(/<view id="([a-z]+)" viewBox="(\d+) (\d+) 160 160"\s*\/>/g)].map(([,id,x,y])=>[id,+x,+y]);
  assert.deepEqual(views,[["idle",2,2],["alert",166,2],["grin",2,166],["rest",166,166]]);
- assert.equal((svg.match(/<use href="#body"/g)||[]).length,4);
- assert.ok(Buffer.byteLength(svg)<=7000);
+ assert.equal((svg.match(/<use href="#body"/g)||[]).length,8);
+ for(const [id,x,y] of views)assert.ok(svg.includes('<view id="still-'+id+'" viewBox="'+x+' '+(y+328)+' 160 160"'));
+ assert.ok(Buffer.byteLength(svg)<=12000);
+ assert.match(svg,/compileClip and sample/);
+ assert.match(svg,/@keyframes qt-idle-blink/);
+ assert.match(svg,/@keyframes qt-grin/);
+ assert.match(svg,/@media\(prefers-reduced-motion:reduce\)\{\.qt-body,\.qt-face\{animation:none!important/);
+ assert.doesNotMatch(svg,/infinite/);
  assert.doesNotMatch(svg,/<(?:script|animate|image|foreignObject)\b|href="(?:https?:|\/\/)/i);
- const expected=source.match(/const atlas="([^"]+)"/)[1]+"#idle";
+ const expected=source.match(/const atlas="([^"]+)"/)[1]+"#still-idle";
  for(const file of ["messages.html","chat-bubbles.js","chaosphere-themes.js"]){
   const data=readFileSync(new URL("../public/"+file,import.meta.url),"utf8");
   assert.ok(data.includes(expected),file);

@@ -659,18 +659,18 @@
           if(chatLoadFailures>=3)return;
           if (!document.querySelector('link[data-kf-chat-bubbles]')) {
             const sheet=document.createElement("link");
-            sheet.rel="stylesheet";sheet.href="/chat-bubbles.css?v=20261203-d49978173def1798";
+            sheet.rel="stylesheet";sheet.href="/chat-bubbles.css?v=20261203-db54afa2b541f49e";
             sheet.dataset.kfChatBubbles="true";document.head.append(sheet);
           }
           if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
             const mascot=document.createElement("script");
-            mascot.src="/chaosphere-imp.js?v=33f7a1cb026375ce";
+            mascot.src="/chaosphere-imp.js?v=dbe0df32a07b9059";
             mascot.dataset.kfChaosphereImp="true";
             document.body.append(mascot);
           }
           if (!document.querySelector('script[data-kf-chat-bubbles]')) {
             const bubbles=document.createElement("script");
-            bubbles.src="/chat-bubbles.js?v=3c79d8e05a3f477c";
+            bubbles.src="/chat-bubbles.js?v=90b15863f4e7355d";
             bubbles.dataset.kfChatBubbles="true";
             bubbles.dataset.userId=String(user.id);
             bubbles.onerror=()=>{bubbles.remove();chatLoadFailures++;if(chatLoadFailures<3)setTimeout(startChatHeads,3000*chatLoadFailures);};

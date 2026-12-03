@@ -3,14 +3,21 @@
 "use strict";
 if(window.ChaosphereImp)return;
 // One first-party vector atlas. Named square views let the browser share a single
-// image response across all four poses; no extra pet runtime, canvas or frame loop.
-const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=b60e1dff77a30610";
+// image response across all four poses. QT2D playback is baked into the vector.
+const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=54f8b8f238dd1f77";
 const poseByMood=Object.freeze({wake:"grin",incoming:"alert",sending:"alert",sent:"grin",failed:"rest",invite:"grin"});
+const motionPreference=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const staticPosePrefix=()=>motionPreference?.matches?"still-":"";
 function setPose(image,pose="idle"){
  if(!image?.getAttribute)return;
- const target=atlas+"#"+(["idle","alert","grin","rest"].includes(pose)?pose:"idle");
+ pose=["idle","alert","grin","rest"].includes(pose)?pose:"idle";
+ image.setAttribute("data-kf-imp-pose",pose);
+ const target=atlas+"#"+staticPosePrefix()+pose;
  if(image.getAttribute("src")!==target)image.setAttribute("src",target);
 }
+motionPreference?.addEventListener?.("change",()=>{
+ for(const image of document.querySelectorAll("[data-kf-imp-pose]"))setPose(image,image.getAttribute("data-kf-imp-pose"));
+});
 const captions=Object.freeze({
  // Each event has four independent voice packs. Themes and message contents
  // are deliberately not inputs to captions.
@@ -28,9 +35,9 @@ const captions=Object.freeze({
  ],
  sending:[
   ["Packing those words for the trip.","Sending. Hold on a little longer.","The note is on its way out.","Tiny courier is tying its shoes.","Words in the chute. Waiting for the bell."],
-  ["The courier has the note. Try not to heckle.","I'm pretending the mail chute is a launchpad.","Sending. My clipboard says wait.","The note is in transit. The raccoon is pacing.","Outbound mail in progress. Please hold your applause."],
+  ["The courier has the note. Try not to heckle.","I'm pretending the mail chute is a launchpad.","Sending. My clipboard says wait.","The note is in transit. The goblin is pacing.","Outbound mail in progress. Please hold your applause."],
   ["Sending this damn thing. One moment.","Well, shit, now we wait.","The mail chute can take it from here, damn it.","That note is getting the hell out of here.","I'm holding my breath. This is a terrible damn plan."],
-  ["THE NOTE'S IN THE FUCKING CHUTE. HOLD.","SENDING THIS SHIT. NO VICTORY LAP YET.","WORDS ARE IN TRANSIT. DON'T SHAKE THE DAMN MACHINE.","THIS IS THE WAITING PART. I FUCKING HATE THE WAITING PART.","MAIL GOES OUT. THE FUCKING RACCOON PACES."]
+  ["THE NOTE'S IN THE FUCKING CHUTE. HOLD.","SENDING THIS SHIT. NO VICTORY LAP YET.","WORDS ARE IN TRANSIT. DON'T SHAKE THE DAMN MACHINE.","THIS IS THE WAITING PART. I FUCKING HATE THE WAITING PART.","MAIL GOES OUT. THE FUCKING GOBLIN PACES."]
  ],
  sent:[
   ["Sent! That's one for the tiny courier.","It made it out. High paw!","Your message got through.","Done! Time to put the stamp away.","Sent. The inbox is in good hands. Paws."],
@@ -46,7 +53,7 @@ const captions=Object.freeze({
  ],
  invite:[
   ["An invitation! I'll set out snacks.","Game call. Bring your best paw.","An invite popped up. Save me a seat?","There's an invitation waiting. No hurry.","Something to join! I'll keep score with crackers."],
-  ["An invitation. Finally, a use for my fancy collar.","Game invite. I call the good chair.","The party needs a raccoon consultant.","I can supervise the snacks from the sidelines.","An invite! I'm bringing strategy and an unreasonable amount of cheese."],
+  ["An invitation. Finally, a use for my fancy collar.","Game invite. I call the good chair.","The party needs a tiny goblin consultant.","I can supervise the snacks from the sidelines.","An invite! I'm bringing strategy and an unreasonable amount of cheese."],
   ["Hell yes, an invite. Get the snacks.","Who ordered the damn party?","A new invite. I'm claiming the damn corner seat.","An invite? Hell, I might wear my fancy collar.","Damn, we may need more crackers for this."],
   ["AN INVITE! SOMEBODY GET THE FUCKING SNACKS.","HELL YES, GAME TIME. I CALL THE DAMN CHAIR.","THE FUCKING GAME BELL RANG. NO PRESSURE.","PARTY CALL! EVEN THE DAMN SNACK BOWL IS READY.","WE HAVE AN INVITE. ORGANIZE THE FUCKING CRACKERS."]
  ],
@@ -54,7 +61,7 @@ const captions=Object.freeze({
   ["This corner has excellent crumbs.","I found a shiny button. It was attached to something.","Patrol report: still small, still nosy.","My tail is doing its best work today.","I'm counting footsteps, not messages."],
   ["Official patrol. I invented the badge.","I don't snoop. I perform aggressive curiosity.","My route is secret because I forgot it.","I'm not wandering. This is a strategic zigzag.","I'm conducting a snack audit. The figures aren't good."],
   ["Hell, I forgot what I came over here for.","The hell with laps. Where are the snacks?","Patrol report: the floor has one damn good crumb.","I'm small and complicated as shit.","My damn tail is doing all the work."],
-  ["I'M PATROLLING THE FUCKING CRUMB DISTRICT.","SHIT, I WALKED RIGHT PAST MY SNACK.","WHO LEFT A FUCKING RACCOON IN CHARGE?","THE DAMN FLOOR PLAN HAS TOO MANY CORNERS.","I'M UNSUPERVISED AND I FUCKING KNOW IT."]
+  ["I'M PATROLLING THE FUCKING CRUMB DISTRICT.","SHIT, I WALKED RIGHT PAST MY SNACK.","WHO LEFT A FUCKING GOBLIN IN CHARGE?","THE DAMN FLOOR PLAN HAS TOO MANY CORNERS.","I'M UNSUPERVISED AND I FUCKING KNOW IT."]
  ]
 });
 const spiceLevels=Object.freeze(["Sweet","Sassy","Spicy","Unhinged"]);

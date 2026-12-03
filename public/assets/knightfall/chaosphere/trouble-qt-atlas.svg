@@ -1,69 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="2 2 160 160" role="img" aria-labelledby="title desc">
-  <!-- QT2D atlasLayout and layered composition; use the named views to render poses without a canvas runtime. -->
-  <title id="title">Trouble, the Chaosphere chat imp</title>
-  <desc id="desc">A cartoony coral-pink chat imp with mismatched googly eyes, one chipped plum horn, a crooked grin and a tiny messenger envelope.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="2 330 160 160" role="img" aria-labelledby="title desc">
+  <!-- QT2D atlasLayout, layout, compileClip and sample; frame timing is exported, no runtime or remote assets. -->
+  <title id="title">Trouble, the Chaosphere chat goblin</title>
+  <desc id="desc">A little peach-pink goblin with big shiny eyes, floppy ears and a heart-sealed envelope. He peeks, blinks and hops.</desc>
   <view id="idle" viewBox="2 2 160 160"/>
   <view id="alert" viewBox="166 2 160 160"/>
   <view id="grin" viewBox="2 166 160 160"/>
   <view id="rest" viewBox="166 166 160 160"/>
+  <view id="still-idle" viewBox="2 330 160 160"/>
+  <view id="still-alert" viewBox="166 330 160 160"/>
+  <view id="still-grin" viewBox="2 494 160 160"/>
+  <view id="still-rest" viewBox="166 494 160 160"/>
+  <style>
+    .qt-body{transform-origin:80px 128px;transform-box:view-box}
+    .qt-face{opacity:0}.qt-face.qt-base{opacity:1}
+    .qt-idle-look{animation:qt-idle-look 4466ms steps(1,end) 2 forwards}
+    @keyframes qt-idle-look{0%{opacity:1}36.9458%{opacity:0}40.7524%{opacity:0}59.785%{opacity:0}61.9346%{opacity:1}65.2933%{opacity:1}100%{opacity:1}}
+    .qt-idle-peek{animation:qt-idle-peek 4466ms steps(1,end) 2 forwards}
+    @keyframes qt-idle-peek{0%{opacity:0}36.9458%{opacity:1}40.7524%{opacity:1}59.785%{opacity:0}61.9346%{opacity:0}65.2933%{opacity:0}100%{opacity:0}}
+    .qt-idle-blink{animation:qt-idle-blink 4466ms steps(1,end) 2 forwards}
+    @keyframes qt-idle-blink{0%{opacity:0}36.9458%{opacity:0}40.7524%{opacity:0}59.785%{opacity:1}61.9346%{opacity:0}65.2933%{opacity:0}100%{opacity:0}}
+    .qt-idle{animation:qt-idle 4466ms ease-in-out 2 forwards}
+    @keyframes qt-idle{0%{transform:translateY(0px) rotate(0deg) scaleY(1)}36.9458%{transform:translateY(-2px) rotate(2deg) scaleY(1)}40.7524%{transform:translateY(-2px) rotate(2deg) scaleY(1)}59.785%{transform:translateY(0px) rotate(0deg) scaleY(0.97)}61.9346%{transform:translateY(-2px) rotate(-2deg) scaleY(1)}65.2933%{transform:translateY(0px) rotate(0deg) scaleY(1)}100%{transform:translateY(0px) rotate(0deg) scaleY(1)}}
+    .qt-alert-surprise{animation:qt-alert-surprise 1240ms steps(1,end) 1 forwards}
+    @keyframes qt-alert-surprise{0%{opacity:1}11.2903%{opacity:1}37.0968%{opacity:0}54.8387%{opacity:0}63.7097%{opacity:0}87.0968%{opacity:1}100%{opacity:1}}
+    .qt-alert-peek{animation:qt-alert-peek 1240ms steps(1,end) 1 forwards}
+    @keyframes qt-alert-peek{0%{opacity:0}11.2903%{opacity:0}37.0968%{opacity:1}54.8387%{opacity:0}63.7097%{opacity:0}87.0968%{opacity:0}100%{opacity:0}}
+    .qt-alert-blink{animation:qt-alert-blink 1240ms steps(1,end) 1 forwards}
+    @keyframes qt-alert-blink{0%{opacity:0}11.2903%{opacity:0}37.0968%{opacity:0}54.8387%{opacity:1}63.7097%{opacity:0}87.0968%{opacity:0}100%{opacity:0}}
+    .qt-alert-look{animation:qt-alert-look 1240ms steps(1,end) 1 forwards}
+    @keyframes qt-alert-look{0%{opacity:0}11.2903%{opacity:0}37.0968%{opacity:0}54.8387%{opacity:0}63.7097%{opacity:1}87.0968%{opacity:0}100%{opacity:0}}
+    .qt-alert{animation:qt-alert 1240ms ease-in-out 1 forwards}
+    @keyframes qt-alert{0%{transform:translateY(0px) rotate(0deg) scaleY(0.94)}11.2903%{transform:translateY(-8px) rotate(-4deg) scaleY(1.025)}37.0968%{transform:translateY(-3px) rotate(3deg) scaleY(1)}54.8387%{transform:translateY(0px) rotate(0deg) scaleY(0.98)}63.7097%{transform:translateY(0px) rotate(0deg) scaleY(1)}87.0968%{transform:translateY(0px) rotate(0deg) scaleY(1)}100%{transform:translateY(0px) rotate(0deg) scaleY(1)}}
+    .qt-grin-delight{animation:qt-grin-delight 1278ms steps(1,end) 1 forwards}
+    @keyframes qt-grin-delight{0%{opacity:1}9.2332%{opacity:1}27.0736%{opacity:1}39.9061%{opacity:0}53.2081%{opacity:1}70.266%{opacity:1}100%{opacity:1}}
+    .qt-grin-peek{animation:qt-grin-peek 1278ms steps(1,end) 1 forwards}
+    @keyframes qt-grin-peek{0%{opacity:0}9.2332%{opacity:0}27.0736%{opacity:0}39.9061%{opacity:1}53.2081%{opacity:0}70.266%{opacity:0}100%{opacity:0}}
+    .qt-grin{animation:qt-grin 1278ms ease-in-out 1 forwards}
+    @keyframes qt-grin{0%{transform:translateY(0px) rotate(0deg) scaleY(0.94)}9.2332%{transform:translateY(-8px) rotate(-5deg) scaleY(1.025)}27.0736%{transform:translateY(-3px) rotate(4deg) scaleY(1)}39.9061%{transform:translateY(0px) rotate(2deg) scaleY(1)}53.2081%{transform:translateY(-3px) rotate(-2deg) scaleY(1)}70.266%{transform:translateY(0px) rotate(0deg) scaleY(1)}100%{transform:translateY(0px) rotate(0deg) scaleY(1)}}
+    .qt-rest{animation:qt-rest 1336ms ease-in-out 1 forwards}
+    @keyframes qt-rest{0%{transform:translateY(0px) rotate(0deg) scaleY(1)}32.0359%{transform:translateY(1px) rotate(2deg) scaleY(0.97)}63.4731%{transform:translateY(0px) rotate(0deg) scaleY(1)}100%{transform:translateY(0px) rotate(0deg) scaleY(1)}}
+    @media(prefers-reduced-motion:reduce){.qt-body,.qt-face{animation:none!important}}
+  </style>
   <defs>
-    <linearGradient id="qt-plum" x1="0" y1="0" x2=".74" y2="1"><stop stop-color="#8b598b"/><stop offset=".57" stop-color="#553051"/><stop offset="1" stop-color="#332039"/></linearGradient>
-    <linearGradient id="qt-apricot" x1=".23" y1="0" x2=".68" y2="1"><stop stop-color="#ffb58d"/><stop offset=".5" stop-color="#f06f87"/><stop offset="1" stop-color="#c44074"/></linearGradient>
-    <linearGradient id="qt-cream" x2=".15" y2="1"><stop stop-color="#fff9e1"/><stop offset=".75" stop-color="#ffdfbf"/><stop offset="1" stop-color="#f4aaa1"/></linearGradient>
-    <linearGradient id="qt-mail" x2=".18" y2="1"><stop stop-color="#ffdf8b"/><stop offset="1" stop-color="#ed886a"/></linearGradient>
-    <g id="body" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Big rounded ears, chipped stub and bent horn; no realistic armor or facial hair. -->
-      <path d="M43 56Q24 44 26 29q0-6 4-12l7 7 7-3q4 13 17 21m41 1q14-7 18-24 3-12-2-13 19 1 20 20 0 21-22 32" fill="url(#qt-plum)" stroke="#291b32" stroke-width="5"/>
-      <path d="M29 28q6 13 17 17m79-31q6 14-6 27" fill="none" stroke="#e48aae" stroke-width="3.2"/>
-      <path d="M37 73Q16 58 8 68q-1 16 18 27l14 2m80-23q21-16 32-6-1 17-19 26l-15 4" fill="#d95680" stroke="#542741" stroke-width="4.5"/>
-      <path d="M15 73q12 1 19 13m111-13q-12 3-19 14" fill="none" stroke="#ffa48d" stroke-width="3.5"/>
-      <path d="M54 118q-24-1-32 19l15-3 5 8 17-11m49-12q23-4 35 14l-15-1-5 9-18-11" fill="url(#qt-plum)" stroke="#3b203b" stroke-width="4.2"/>
-      <path d="M79 35c8-2 15-2 20 1 26 5 37 25 37 53 0 30-24 48-55 49-34 0-58-16-59-47-1-30 15-51 44-55l-3-8q11-2 16 7Z" fill="url(#qt-apricot)" stroke="#542741" stroke-width="4.8"/>
-      <path d="M37 65q10-18 30-19m13-1q18-3 29 6" fill="none" stroke="#ffd2aa" stroke-width="4.3" opacity=".9"/>
-      <path d="M42 112q12 15 37 18 20 0 36-10" fill="none" stroke="#9d3265" stroke-width="4" opacity=".6"/>
-      <path d="m38 101 10-2m67 0 10-2" fill="none" stroke="#ffc2ae" stroke-width="4.3"/>
-      <path d="m71 53 11 10m-1-11-10 10" fill="none" stroke="#a04468" stroke-width="3"/>
-      <path d="M72 103q6-5 12 0" fill="none" stroke="#ad4269" stroke-width="3"/>
-      <g transform="rotate(-9 83 139)">
-        <rect x="64" y="130" width="38" height="21" rx="5" fill="url(#qt-mail)" stroke="#64334a" stroke-width="3.3"/>
-        <path d="m68 134 15 9 15-9" fill="none" stroke="#a95562" stroke-width="2.8"/>
+    <linearGradient id="plush" x2=".3" y2="1"><stop stop-color="#ffb594"/><stop offset=".53" stop-color="#f8879c"/><stop offset="1" stop-color="#cd5a88"/></linearGradient>
+    <linearGradient id="plum" x2=".4" y2="1"><stop stop-color="#a770a8"/><stop offset="1" stop-color="#503053"/></linearGradient>
+    <linearGradient id="cream" x2="0" y2="1"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#ffdfca"/></linearGradient>
+    <g id="body" stroke="#492745" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M108 128q14 11 22 4 7-6 10-2 0 17-20 19-9 0-17-7" fill="#a25088"/>
+      <path d="M55 113c-12 8-19 23-16 30 5 8 20 6 25 1m33-29c14 4 22 19 19 27-3 7-19 9-24 2" fill="url(#plum)"/>
+      <path d="M45 54Q26 41 29 22q2-11 7-13l5 10 7-2q1 13 14 25m37 0q19-6 19-27 0-4 4-4 13 7 13 22 0 14-15 23" fill="url(#plum)"/>
+      <path d="M34 28q3 10 12 18m83-21q2 11-9 20" fill="none" stroke="#e194b5" stroke-width="3.4"/>
+      <path d="M38 68C28 59 12 55 8 62q-4 11 8 25 8 9 22 8m80-28c11-9 27-13 33-6q4 12-10 26-9 9-22 9" fill="#ec7696"/>
+      <path d="M17 68q12 2 20 13m106-13q-12 2-20 13" fill="none" stroke="#ffbaad" stroke-width="5"/>
+      <path d="M78 31q9 4 19 4c25 2 42 21 43 50 1 30-23 49-59 50-35 1-61-17-61-47 0-29 17-48 43-53l-1-9q12 0 16 5Z" fill="url(#plush)"/>
+      <path d="M39 63q8-13 27-18m31 1q15 1 23 9" fill="none" stroke="#ffdab7" stroke-width="4"/>
+      <path d="m74 48 10 9m0-10-10 11" fill="none" stroke="#a54770" stroke-width="3.5"/>
+      <path d="M45 114q14 10 35 10 22 0 36-10" fill="none" stroke="#d56b8c" stroke-width="4"/>
+      <ellipse cx="44" cy="100" rx="11" ry="6.6" fill="#df5b88" stroke="none"/><ellipse cx="117" cy="100" rx="11" ry="6.6" fill="#df5b88" stroke="none"/>
+      <path d="m40 98 2 4m5-5 1 4m65-4 2 4m5-5 1 4" fill="none" stroke="#ffb5a8" stroke-width="2.2"/>
+      <g transform="rotate(-8 80 137)">
+        <rect x="60" y="125" width="40" height="25" rx="6" fill="#ffda8f" stroke-width="3.7"/>
+        <path d="m67 130 13 10 13-10" fill="none" stroke="#b46573" stroke-width="3.2"/>
+        <path d="M80 138c-4-5-10-1 0 6 10-8 3-11 0-6Z" fill="#ed7b8f" stroke="none"/>
       </g>
+      <path d="M56 135q5-5 10 0m29 1q4-5 10-2" fill="none" stroke="#7f4674" stroke-width="3.1"/>
     </g>
-    <g id="look" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M36 70q12-9 25-4m34 1q13-8 23 0" fill="none" stroke="#83365e" stroke-width="4.3"/>
-      <ellipse cx="57" cy="85" rx="21" ry="23" transform="rotate(-12 57 85)" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
-      <ellipse cx="106" cy="81" rx="15" ry="17" transform="rotate(8 106 81)" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
-      <ellipse cx="63" cy="89" rx="8.6" ry="11.9" transform="rotate(-10 63 89)" fill="#372439"/>
-      <ellipse cx="102.5" cy="79" rx="6.4" ry="9.5" fill="#372439"/>
-      <circle cx="66" cy="84" r="3.6" fill="#fff9ed"/><circle cx="104.5" cy="75" r="2.7" fill="#fff9ed"/>
-      <path d="M54 109q23 18 55-6-6 22-24 23-19 1-31-17Z" fill="#51243d" stroke="#803456" stroke-width="2.8"/>
-      <path d="m64 115 12 5-5 5Zm33-5 9-5-4 10Z" fill="#fff7da"/>
-      <path d="M81 125q7-8 16-5-5 6-16 5Z" fill="#f68581"/>
+    <g id="eyes" fill="url(#cream)" stroke="#613353" stroke-width="4.1">
+      <ellipse cx="58" cy="80" rx="19.7" ry="22" transform="rotate(-9 58 80)"/>
+      <ellipse cx="104" cy="80" rx="16.4" ry="19.7" transform="rotate(8 104 80)"/>
     </g>
-    <g id="surprise" stroke-linecap="round">
-      <path d="M37 61q9-9 21-7m39 3q9-6 20 1" fill="none" stroke="#83365e" stroke-width="4.3"/>
-      <ellipse cx="55" cy="82" rx="20" ry="23" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
-      <ellipse cx="106" cy="80" rx="17" ry="19" fill="url(#qt-cream)" stroke="#6b2d50" stroke-width="4"/>
-      <circle cx="59" cy="82" r="7.6" fill="#372439"/><circle cx="102" cy="80" r="6" fill="#372439"/>
-      <circle cx="62" cy="79" r="2.9" fill="#fff9ed"/><circle cx="104" cy="77" r="2.4" fill="#fff9ed"/>
-      <ellipse cx="80" cy="115" rx="11" ry="9" fill="#51243d" stroke="#803456" stroke-width="2.5"/>
-      <path d="m78 110 8-1-3 5Z" fill="#fff7da"/>
-      <path d="M144 43v11m-5-6h10" fill="none" stroke="#ffe0a5" stroke-width="3"/>
+    <g id="pupils" fill="#422643">
+      <ellipse cx="60" cy="82" rx="10.7" ry="14.5"/>
+      <ellipse cx="103" cy="81" rx="8.6" ry="12.3"/>
+      <path d="M55 78c0-6 9-8 10-2 1 5-9 8-10 2Zm44 0c-1-6 7-8 9-3 1 4-7 7-9 3Z" fill="#fffdf1"/>
+      <circle cx="64" cy="89" r="2.3" fill="#e6a6bc"/><circle cx="106" cy="88" r="2" fill="#e6a6bc"/>
+    </g>
+    <g id="smile" stroke-linecap="round">
+      <path d="M67 105q12 9 27-2-3 13-13 13-9 0-14-11Z" fill="#653050" stroke="#703451" stroke-width="2.6"/>
+      <path d="m87 108 5-3-2 6Z" fill="#fff4d9"/>
+    </g>
+    <g id="look"><use href="#eyes"/><use href="#pupils"/><use href="#smile"/></g>
+    <g id="peek"><use href="#eyes"/><use href="#pupils" transform="translate(4 -1)"/><use href="#smile"/></g>
+    <g id="blink" fill="none" stroke="#673450" stroke-width="5" stroke-linecap="round">
+      <path d="M41 84q18 11 34 0m15-1q14 8 28-1"/><use href="#smile" stroke="none"/>
+    </g>
+    <g id="surprise">
+      <use href="#eyes"/><use href="#pupils" transform="translate(0 -4)"/>
+      <ellipse cx="80" cy="109" rx="8" ry="9" fill="#6d3554"/>
+      <path d="M141 41v12m-6-6h12" fill="none" stroke="#ffe193" stroke-width="3.4" stroke-linecap="round"/>
     </g>
     <g id="delight" stroke-linecap="round">
-      <path d="M38 90q13-20 32-4m25-2q10-17 23-4" fill="none" stroke="#692a4c" stroke-width="5.6"/>
-      <path d="M53 103q27 16 56-4-3 24-23 28-21 3-33-24Z" fill="#51243d" stroke="#803456" stroke-width="2.8"/>
-      <path d="m64 108 13 5-8 8Zm28 3 13-7-6 12Z" fill="#fff7da"/>
-      <path d="M77 124q8-10 20-4-6 8-20 4Z" fill="#f8868e"/>
+      <path d="M41 84q16-16 32 0m17-1q13-14 27-1" fill="none" stroke="#64324f" stroke-width="5.5"/>
+      <path d="M59 103q21 11 43-1-6 20-23 20-13-2-20-19Z" fill="#68314f" stroke="#723451" stroke-width="2.6"/>
+      <path d="m89 107 10-3-5 8Z" fill="#fff5df"/><path d="M72 119q7-7 16-2-8 5-16 2Z" fill="#fa99a3"/>
+      <path d="M141 41q-6-7-9-1-3 6 9 12 12-8 8-13-4-4-8 2Z" fill="#ffda96"/>
     </g>
-    <g id="sleepy" stroke-linecap="round">
-      <path d="M39 88q15 9 31 0m23-2q13 7 24-1m-44 25q9 9 16 1" fill="none" stroke="#692a4c" stroke-width="4.6"/>
-      <circle cx="93" cy="111" r="4.5" fill="#ffabac" stroke="#c95a82" stroke-width="1.7"/>
-      <path d="M143 40q-5 5-1 10 3 4 9 2-5 7-12 5-6-1-6-7 0-7 10-10Z" fill="#ffe0a5"/>
+    <g id="sleepy" stroke="#673450" stroke-width="4.4" stroke-linecap="round" fill="none">
+      <path d="M42 84q16 10 31 0m18-2q13 9 25 0m-44 24q7 6 15 0"/>
+      <path d="M143 39q-5 6 1 11 4 2 8 0-4 10-13 6-6-3-5-10 2-6 9-7Z" fill="#ffe193" stroke="none"/>
     </g>
   </defs>
-  <g><use href="#body" x="2" y="2"/><use href="#look" x="2" y="2"/></g>
-  <g><use href="#body" x="166" y="2"/><use href="#surprise" x="166" y="2"/></g>
-  <g><use href="#body" x="2" y="166"/><use href="#delight" x="2" y="166"/></g>
-  <g><use href="#body" x="166" y="166"/><use href="#sleepy" x="166" y="166"/></g>
+  <g transform="translate(2 2)"><g class="qt-body qt-idle"><use href="#body" x="0" y="0"/><use href="#look" class="qt-face qt-base qt-idle-look" x="0" y="0"/><use href="#peek" class="qt-face qt-idle-peek" x="0" y="0"/><use href="#blink" class="qt-face qt-idle-blink" x="0" y="0"/></g></g>
+  <g transform="translate(166 2)"><g class="qt-body qt-alert"><use href="#body" x="0" y="0"/><use href="#surprise" class="qt-face qt-base qt-alert-surprise" x="0" y="0"/><use href="#peek" class="qt-face qt-alert-peek" x="0" y="0"/><use href="#blink" class="qt-face qt-alert-blink" x="0" y="0"/><use href="#look" class="qt-face qt-alert-look" x="0" y="0"/></g></g>
+  <g transform="translate(2 166)"><g class="qt-body qt-grin"><use href="#body" x="0" y="0"/><use href="#delight" class="qt-face qt-base qt-grin-delight" x="0" y="0"/><use href="#peek" class="qt-face qt-grin-peek" x="0" y="0"/></g></g>
+  <g transform="translate(166 166)"><g class="qt-body qt-rest"><use href="#body" x="0" y="0"/><use href="#sleepy" class="qt-face qt-base qt-rest-sleepy" x="0" y="0"/></g></g>
+  <g><use href="#body" x="2" y="330"/><use href="#look" x="2" y="330"/></g>
+  <g><use href="#body" x="166" y="330"/><use href="#surprise" x="166" y="330"/></g>
+  <g><use href="#body" x="2" y="494"/><use href="#delight" x="2" y="494"/></g>
+  <g><use href="#body" x="166" y="494"/><use href="#sleepy" x="166" y="494"/></g>
 </svg>

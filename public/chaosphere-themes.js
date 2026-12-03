@@ -29,13 +29,15 @@ function init(){
  const impToggle=document.getElementById("cs-imp-enabled"), voiceToggle=document.getElementById("cs-imp-voice-enabled");
  const getPref=(name)=>{try{return localStorage.getItem("knightfall-"+name)!=="off"}catch{return true}};
  const setPref=(name,value)=>{try{localStorage.setItem("knightfall-"+name,value?"on":"off")}catch{}};
- imp=document.createElement("div");imp.className="cs-roaming-imp";imp.setAttribute("aria-label","Mayhem the Menace, Chaosphere roaming imp");
- const button=document.createElement("button");button.type="button";button.setAttribute("aria-label","Talk to Mayhem the Menace, the Chaosphere imp");button.title="Mayhem the Menace: tap for trouble";
- const img=document.createElement("img");img.src="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=b60e1dff77a30610#idle";img.decoding="async";img.alt="";img.setAttribute("aria-hidden","true");button.append(img);
+ imp=document.createElement("div");imp.className="cs-roaming-imp";imp.setAttribute("aria-label","Trouble, the roaming Chaosphere chat goblin");
+ const button=document.createElement("button");button.type="button";button.setAttribute("aria-label","Talk to Trouble, the Chaosphere chat goblin");button.title="Trouble: tap for a quip";
+ const img=document.createElement("img");img.src="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=54f8b8f238dd1f77#still-idle";img.decoding="async";img.alt="";img.setAttribute("aria-hidden","true");button.append(img);
  const voice=document.createElement("div");voice.className="cs-imp-voice";voice.setAttribute("role","status");voice.hidden=true;
  imp.append(button,voice);document.body.append(imp);syncTheme();
+ if(window.ChaosphereImp)window.ChaosphereImp.setPose(img);
+ else window.addEventListener("kf:chaosphere-imp-ready",()=>window.ChaosphereImp?.setPose(img),{once:true});
  let x=24,dir=1,last=0,hideTimer=0,frame=0,lines=null;
- const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const motion=matchMedia("(prefers-reduced-motion: reduce)");
  const clearSpeech=()=>{clearTimeout(hideTimer);voice.hidden=true;delete imp.dataset.mood;window.ChaosphereImp?.setPose(img)};
  const speak=()=>{
   if(document.hidden||imp.hidden||(voiceToggle&&!voiceToggle.checked))return;
@@ -48,10 +50,10 @@ function init(){
  const updateMotion=()=>{
   if(frame)cancelAnimationFrame(frame);
   frame=0;last=0;
-  if(!document.hidden&&!imp.hidden&&!reduced)frame=requestAnimationFrame(move);
+  if(!document.hidden&&!imp.hidden&&!motion.matches)frame=requestAnimationFrame(move);
  };
  const move=time=>{
-  frame=0;if(document.hidden||imp.hidden||reduced){last=0;return;}
+  frame=0;if(document.hidden||imp.hidden||motion.matches){last=0;return;}
   const max=Math.max(8,innerWidth-imp.offsetWidth-8);
   if(last){
    x=Math.max(8,Math.min(max,x+Math.min((time-last)/1000,.1)*dir*29));
@@ -68,7 +70,9 @@ function init(){
   voiceToggle.checked=getPref("chaosphere-imp-voice");
   voiceToggle.addEventListener("change",()=>{setPref("chaosphere-imp-voice",voiceToggle.checked);if(!voiceToggle.checked)clearSpeech()});
  }
- if(reduced)imp.style.setProperty("--imp-x","12px");
+ const syncMotionPreference=()=>{if(motion.matches)imp.style.setProperty("--imp-x","12px");updateMotion()};
+ motion.addEventListener?.("change",syncMotionPreference);
+ if(motion.matches)imp.style.setProperty("--imp-x","12px");
  updateMotion();
  document.addEventListener("visibilitychange",()=>{if(document.hidden)clearSpeech();updateMotion()});
  window.addEventListener("pagehide",()=>{clearSpeech();if(frame)cancelAnimationFrame(frame);frame=0});
