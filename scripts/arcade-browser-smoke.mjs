@@ -668,18 +668,21 @@ try {
     window.AshFallArcade = {
       ready: Promise.resolve(),
       user: { id: "browser-smoke-test" }, refreshUser: async () => {},
+      // Metadata-only legacy saves cannot be applied; require a score-only call.
       loadProgress: async () => ({ bestScore: 5 }),
-      recordScore: async (gameId, score, meta) => {
-        window.__bridgeTestScores.push({ gameId, score, meta });
-        return { saved: true };
+      recordScore: async (gameId, score) => {
+        window.__bridgeTestScores.push({ gameId, score, progressWrite: true });
+        return { saved: true, progressSaved: true };
+      },
+      recordScoreOnly: async (gameId, score) => {
+        window.__bridgeTestScores.push({ gameId, score, progressWrite: false });
+        return { saved: true, progressSaved: false };
       }
     };
   });
-  const bridgeResponse = await bridgePage.goto(base + "/arcade/hosted/hexa-havoc/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
-  if (!bridgeResponse || bridgeResponse.status() !== 200) {
-    console.error("FAIL account bridge: could not open the bridge test game");
-    failed = true;
-  } else {
+  try {
+    const bridgeResponse = await bridgePage.goto(base + "/arcade/hosted/hexa-havoc/index.html", { waitUntil: "domcontentloaded", timeout: 30000 });
+    if (!bridgeResponse?.ok()) throw new Error("could not open the bridge test game");
     await bridgePage.waitForSelector(".af-report", { timeout: 4000 });
     const reportHref = await bridgePage.locator(".af-report").getAttribute("href");
     const reportUrl = new URL(reportHref);
@@ -696,6 +699,8 @@ try {
     } else {
       console.log("PASS account bridge: issue report includes game, page, reproduction prompts, and browser context");
     }
+    await bridgePage.getByText("Cloud autosave paused: existing save could not be restored.", {exact:false})
+      .waitFor({timeout:5000});
     await bridgePage.locator("canvas").first().click({ position: { x: 20, y: 20 } });
     await bridgePage.evaluate(() => {
       const score = document.querySelector("#score");
@@ -710,11 +715,11 @@ try {
     });
     await bridgePage.waitForFunction(() => window.__bridgeTestScores.length === 1, null, { timeout: 4000 });
     const bridgeRecord = await bridgePage.evaluate(() => window.__bridgeTestScores[0]);
-    if (bridgeRecord.gameId !== "cabinet-hexa-havoc" || bridgeRecord.score !== 42) {
-      console.error("FAIL account bridge: submitted score did not match the ended run");
+    if (bridgeRecord.gameId !== "cabinet-hexa-havoc" || bridgeRecord.score !== 42 || bridgeRecord.progressWrite) {
+      console.error("FAIL account bridge: expected the ended run to submit score 42 without overwriting the existing save");
       failed = true;
     } else {
-      console.log("PASS account bridge: detects game over and submits the correct score to the account API");
+      console.log("PASS account bridge: detects game over and submits the correct score without replacing an unrestorable save");
       await bridgePage.waitForTimeout(900);
       const repeatedScores = await bridgePage.evaluate(() => window.__bridgeTestScores.length);
       if (repeatedScores !== 1) {
@@ -724,8 +729,12 @@ try {
         console.log("PASS account bridge: persistent game-over state does not duplicate score submissions");
       }
     }
+  } catch (error) {
+    console.error("FAIL account bridge: " + error.message);
+    failed = true;
+  } finally {
+    await bridgePage.close();
   }
-  await bridgePage.close();
 
   // Verify a cloud save restores actual game state, not just leaderboard metadata.
   const restorePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });

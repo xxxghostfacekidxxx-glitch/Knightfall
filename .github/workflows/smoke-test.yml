@@ -254,8 +254,23 @@ jobs:
         run: node scripts/arcade-leaderboard-browser-smoke.mjs
       - name: Exercise hosted arcade cabinets in mobile Chromium
         run: node scripts/arcade-browser-smoke.mjs
+
+  deployed-arcade-browser-smoke:
+    if: github.event_name != 'workflow_run' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Verify deployed arcade in mobile Chromium
-        if: github.event_name != 'pull_request'
         env:
           ARCADE_TEST_BASE: https://ash-fall.com
         run: node scripts/arcade-browser-smoke.mjs
