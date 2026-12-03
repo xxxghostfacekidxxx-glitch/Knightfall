@@ -7,7 +7,7 @@ import forceRegister from "../../public/assets/force-research-register.json";
 import forceProfiles from "../../public/assets/force-master-profiles.json";
 import { handleQuotaGuardian } from "./quota-guardian.js";
 import { databaseRateLimit } from "./database-rate-limit.js";
-import { beginEmailSignup, canSendVerification, expiredEmailSignups, finishEmailSignup, verificationDigest } from "./email-signup.js";
+import { beginEmailSignup, expiredEmailSignups, finishEmailSignup, verificationDigest } from "./email-signup.js";
 import { deliverPasswordResetEmail, resetEmailConfigured } from "./password-reset-email.js";
 import { authDestination } from "../../public/auth-destination.mjs";
 import { arcadePicks, moonBrief, shadowBrief, radarContext } from "./chaos-radar.js";
@@ -37,6 +37,7 @@ import { shouldDeliverStoredNotification } from "./notification-delivery-policy.
 import { hasBlockedGroupPair } from "../message-group-policy.mjs";
 import {keyedSendAvailable,validSendKey,payloadHash,findKeyedSend,createKeyedSend} from "./message-idempotency.js";
 import { checkTurnstile } from "./turnstile.js";
+import { allowsEmailOnlyRequest, registrationMode, reserveEmailOnlyCapacity } from "./registration-policy.js";
 import { handleBotSlotShop } from "./member-shop-checkout.js";
 import { handleStripeBilling } from "./stripe-billing.js";
 import { handleStripeInvoiceDraft } from "./stripe-invoicing.js";
@@ -2357,18 +2358,47 @@ For complex questions, organize the answer clearly and provide actionable detail
     }
     return json({error:"Method not allowed."},405,origin,{"allow":"GET"});
   }
-  if(url.pathname==="/api/auth/turnstile-config"&&request.method==="GET")return json({site_key:env.TURNSTILE_SECRET_KEY&&env.TURNSTILE_SITE_KEY?env.TURNSTILE_SITE_KEY:null},200,origin,{"cache-control":"no-store"});
-  if(url.pathname==="/api/auth/register"&&request.method==="POST"){if(!(await rateLimit(env,request,"register",5,900)))return json({error:"Too many registration attempts. Try again later."},429,origin);if((await getSetting(env,"registration_enabled"))==="false")return json({error:"Registration is currently closed."},403,origin);let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}if(!body||typeof body!=="object"||Array.isArray(body))return json({error:"Invalid registration."},400,origin);if(!(await checkTurnstile(env,request,body?.turnstile_token)))return json({error:"Security verification failed. Please retry."},403,origin);const username=String(body.username||"").trim().toLowerCase(),email=String(body.email||"").trim().toLowerCase(),displayName=String(body.display_name||"").trim(),password=typeof body.password==="string"?body.password:"";if(!/^[a-z0-9_]{3,24}$/.test(username))return json({error:"Username must be 3-24 characters using letters, numbers, or underscores."},400,origin);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return json({error:"Enter a valid email address."},400,origin);if(!validText(displayName,80))return json({error:"Display name is required."},400,origin);if(password.length<12||password.length>128)return json({error:"Password must be 12-128 characters."},400,origin);const duplicate=await env.DB.prepare("SELECT id FROM users WHERE username=? OR email=?").bind(username,email).first();if(duplicate)return json({error:"Username or email is already registered."},409,origin);const passwordHash=await hashPassword(password);
-    if (canSendVerification(env)) {
-      const emailKey = await verificationDigest(email);
-      if (!await rateLimit(env, request, "email-signup-recipient", 3, 3600, emailKey)) {
-        return json({error:"Too many verification emails. Try again later."},429,origin);
-      }
-      const sent = await beginEmailSignup(env, {username,email,displayName,passwordHash,returnTo:body.next});
-      if (!sent) return json({error:"We couldn’t send a verification email. Please try again shortly."},503,origin);
-      return json({verification_required:true},202,origin,{"cache-control":"no-store"});
+  if (url.pathname === "/api/auth/turnstile-config" && request.method === "GET") {
+    const mode = registrationMode(env, request);
+    return json({site_key: mode === "turnstile" ? env.TURNSTILE_SITE_KEY : null, mode}, 200, origin, {"cache-control":"no-store"});
+  }
+  if (url.pathname === "/api/auth/register" && request.method === "POST") {
+    if (!(await rateLimit(env, request, "register", 5, 900))) {
+      return json({error:"Too many registration attempts. Try again later."},429,origin);
     }
-    const now=new Date().toISOString(),result=await env.DB.prepare("INSERT INTO users (username,email,password_hash,display_name,role,created_at,updated_at) VALUES (?,?,?,?,?,?,?) RETURNING id").bind(username,email,passwordHash,displayName,"member",now,now).first(),token=await createSession(result.id,env),user=await readAuthenticatedAccount(env,result.id);return json({user},201,origin,{"set-cookie":sessionCookie(token)});}
+    if ((await getSetting(env,"registration_enabled")) === "false") {
+      return json({error:"Registration is currently closed."},403,origin);
+    }
+    const mode = registrationMode(env, request);
+    if (mode === "unavailable") return json({error:"Signup is temporarily unavailable. Please try again shortly."},503,origin);
+    if (mode === "email_only" && !allowsEmailOnlyRequest(request)) {
+      return json({error:"Open the Knightfall website to create an account."},403,origin);
+    }
+    let body;
+    try { body = await request.json(); } catch { return json({error:"Invalid JSON."},400,origin); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({error:"Invalid registration."},400,origin);
+    if (mode === "turnstile" && !(await checkTurnstile(env, request, body.turnstile_token))) {
+      return json({error:"Security verification failed. Please retry."},403,origin);
+    }
+    const username=String(body.username||"").trim().toLowerCase(),email=String(body.email||"").trim().toLowerCase(),displayName=String(body.display_name||"").trim(),password=typeof body.password==="string"?body.password:"";
+    if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({error:"Username must be 3-24 characters using letters, numbers, or underscores."},400,origin);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return json({error:"Enter a valid email address."},400,origin);
+    if (!validText(displayName,80)) return json({error:"Display name is required."},400,origin);
+    if (password.length<12 || password.length>128) return json({error:"Password must be 12-128 characters."},400,origin);
+    const duplicate=await env.DB.prepare("SELECT id FROM users WHERE username=? OR email=?").bind(username,email).first();
+    if (duplicate) return json({error:"Username or email is already registered."},409,origin);
+    const emailKey = await verificationDigest(email);
+    if (!await rateLimit(env, request, "email-signup-recipient", mode === "email_only" ? 2 : 3, 3600, emailKey)) {
+      return json({error:"Too many verification emails. Try again later."},429,origin);
+    }
+    if (mode === "email_only" && !await reserveEmailOnlyCapacity(env.DB, request.headers.get("CF-Connecting-IP"))) {
+      return json({error:"Signup is busy. Please try again later."},429,origin);
+    }
+    const passwordHash = await hashPassword(password);
+    const sent = await beginEmailSignup(env, {username,email,displayName,passwordHash,returnTo:body.next});
+    if (!sent) return json({error:"We couldn’t send a verification email. Please try again shortly."},503,origin);
+    return json({verification_required:true},202,origin,{"cache-control":"no-store"});
+  }
   if (url.pathname === "/api/auth/verify-email" && request.method === "POST") {
     if (!await rateLimit(env, request, "verify-email", 12, 900)) {
       return json({error:"Too many verification attempts. Try again later."},429,origin);

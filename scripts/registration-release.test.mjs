@@ -18,5 +18,5 @@ test("backend requires approved hostname as well as action", () => {
 });
 
 test("Turnstile configuration is not cached across deployments", () => {
-  assert.match(api, /turnstile-config"&&request\.method==="GET"\)return json\([^\n]+\{"cache-control":"no-store"\}\)/);
+  assert.match(api, /turnstile-config"[\s\S]{0,300}"cache-control":"no-store"/);
 });

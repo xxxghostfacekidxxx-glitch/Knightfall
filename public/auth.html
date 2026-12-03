@@ -153,10 +153,15 @@
             if (!response.ok) throw Error("Security check unavailable.");
             const data = await response.json();
             siteKey = typeof data?.site_key === "string" ? data.site_key.trim() : "";
+            if (data?.mode === "unavailable") {
+              configReady = false;
+              showSecurity("Signup is temporarily unavailable. Try again shortly.", true);
+              return;
+            }
             if (siteKey) await loadChallengeScript();
             mountChallenge();
             configReady = true;
-            if (!token) showSecurity(siteKey ? "Complete the security check to create your account." : "");
+            if (!token) showSecurity(siteKey ? "Complete the security check to create your account." : data?.mode === "email_only" ? "You’ll verify your email before your account is created." : "");
           } catch {
             configReady = false;
             showSecurity("Signup security check couldn’t load. Check your connection and try again.", true);
