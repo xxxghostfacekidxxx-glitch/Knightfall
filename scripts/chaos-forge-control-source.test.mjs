@@ -14,7 +14,21 @@ test("Python and JS compile counted loops and independently match triangular ora
  for(const [verify,spec] of [[verifyPython,python],[verifyControlJavaScript,js]]){
   const r=verify(spec),m=await import("data:text/javascript;base64,"+Buffer.from(r.module).toString("base64"));
   for(let i=0;i<100;i++){assert.equal(runLogic(r.program,[i]),(i===0?0:i*(i-1)/2));assert.equal(m.solve(i),(i===0?0:i*(i-1)/2));}
-  for(const n of [-1,1.5,1001])assert.throws(()=>m.solve(n));
+  assert.equal(runLogic(r.program,[1000]),499500);
+  assert.equal(m.solve(1000),499500);
+  assert.throws(()=>runLogic(r.program,[1001]),/Loop count must be 0–1000/);
+  assert.throws(()=>m.solve(1001),/Loop count must be 0–1000/);
+  // The Python subset accepts only nonnegative integer bounds. JavaScript's
+  // i < n condition instead skips negatives and rounds fractional counts up.
+  for(const [n,expected] of [[-1,0],[1.5,1]]){
+   if(verify===verifyPython){
+    assert.throws(()=>runLogic(r.program,[n]),/Loop count must be 0–1000/);
+    assert.throws(()=>m.solve(n),/Loop count must be 0–1000/);
+   }else{
+    assert.equal(runLogic(r.program,[n]),expected);
+    assert.equal(m.solve(n),expected);
+   }
+  }
  }
 });
 test("numeric conditional branches and precedence are compiled correctly",()=>{
