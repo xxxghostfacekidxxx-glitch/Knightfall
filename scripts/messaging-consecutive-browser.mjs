@@ -14,12 +14,15 @@ const withTimeout=(promise,label)=>Promise.race([
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const failures=[];
 const PUBLIC_DIR=resolve("public");
-async function exercise(name,viewport,mode){
+async function exercise(name,viewport,mode,{pendingSession=false}={}){
  const context=await browser.newContext({viewport,serviceWorkers:"block"});
  const page=await context.newPage(),errors=[];
  page.on("pageerror",error=>errors.push(error.message));
  const firstStarted=deferred(),firstRelease=deferred(),secondStarted=deferred();
  const posts=[],messages=[];
+ let identityReads=0;
+ // Match auth/me: role alone never establishes a verified active member.
+ const tester={id:7,username:"tester",display_name:"Tester",role:"member",status:"active",staff_access:{can_admin:false}};
  // Account-only chat heads are intentionally disabled on localhost. Serve
  // the same local assets through the production origin for a truthful UI test.
  await page.route("https://ash-fall.com/**",async route=>{
@@ -39,7 +42,12 @@ async function exercise(name,viewport,mode){
   };
   const json=(body,status=200)=>route.fulfill({status,headers,body:JSON.stringify(body)});
   if(method==="OPTIONS")return route.fulfill({status:204,headers});
-  if(path==="/api/auth/me")return json({user:{id:7,username:"tester",role:"member",display_name:"Tester"}});
+  if(path==="/api/auth/me"){
+   identityReads++;
+   if(mode==="guest")return json({user:null,session_pending:false});
+   if(pendingSession&&identityReads===1)return json({user:null,session_pending:true});
+   return json({user:tester});
+  }
   if(path==="/api/messages/conversations"&&method==="GET")
    return json({conversations:[{
     id:87,kind:"direct",other_user_id:9,other_username:"friend",other_display_name:"Chaos Friend",
@@ -69,6 +77,18 @@ async function exercise(name,viewport,mode){
   return json({ok:true,matches:[],friends:[],users:[],notifications:[],unread_count:0});
  });
  try{
+  if(mode==="guest"){
+   await page.goto("https://ash-fall.com/privacy.html",{waitUntil:"domcontentloaded"});
+   const snapshot=await page.evaluate(()=>window.KnightfallIdentity.initial());
+   assert.equal(snapshot.user,null);
+   assert.equal(snapshot.session_pending,false);
+   assert.equal(await page.locator("#kf-chat-launcher").count(),0,"Do not mount account-only chat for guests");
+   assert.equal(await page.locator("script[data-kf-chat-bubbles]").count(),0);
+   assert.equal(identityReads,1,"A confirmed guest does not need identity retries");
+   assert.deepEqual(errors,[]);
+   console.log("PASS",name,"account-only launcher stays off");
+   return;
+  }
   if(mode==="inbox"){
    await page.goto(BASE+"/messages.html?conversation=87",{waitUntil:"domcontentloaded"});
    await page.locator("#body").waitFor({state:"visible",timeout:15000});
@@ -92,6 +112,7 @@ async function exercise(name,viewport,mode){
   }else{
    await page.goto("https://ash-fall.com/privacy.html",{waitUntil:"domcontentloaded"});
    await page.locator("#kf-chat-launcher").waitFor({state:"visible",timeout:15000});
+   if(pendingSession)assert.ok(identityReads>=2,"Wait for verified identity after a pending session");
    await page.locator("#kf-chat-launcher").click();
    await page.locator("#kf-chat-list .kf-chat-recent-item").first().waitFor({timeout:10000});
    await page.locator("#kf-chat-list .kf-chat-recent-item").first().click();
@@ -130,7 +151,8 @@ async function exercise(name,viewport,mode){
 try{
  await exercise("inbox Android 390",{width:390,height:844},"inbox");
  await exercise("inbox desktop 1280",{width:1280,height:900},"inbox");
- await exercise("floating bubble Android 390",{width:390,height:844},"bubble");
+ await exercise("floating bubble Android 390",{width:390,height:844},"bubble",{pendingSession:true});
  await exercise("floating bubble desktop 1280",{width:1280,height:900},"bubble");
+ await exercise("guest Android 390",{width:390,height:844},"guest");
 }finally{await browser.close();}
 if(failures.length){console.error(failures.join("\n"));process.exitCode=1;}
