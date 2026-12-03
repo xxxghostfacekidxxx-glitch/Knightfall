@@ -85,8 +85,15 @@ function solve(examples,{maxSteps=3,budget=512,prior=emptyPrior()}={},getSpace=c
 }
 export function synthesize(examples,options){return solve(examples,options);}
 // Request-local immutable prior and rankings: reuse sorting across tasks, never across unrelated requests.
-export function createSynthesisSession(prior=emptyPrior()){
+export function createSynthesisSession(prior=emptyPrior(),{rank=null}={}){
  const snapshot=JSON.parse(JSON.stringify(prior)),cache=new Map();
- return (examples,{maxSteps=3,budget=512}={})=>solve(examples,{maxSteps,budget,prior:snapshot},(steps,kind,p)=>{const key=steps+":"+kind;if(!cache.has(key))cache.set(key,candidates(steps,kind,p));return cache.get(key);});
+ return (examples,{maxSteps=3,budget=512}={})=>solve(examples,{maxSteps,budget,prior:snapshot},(steps,kind,p)=>{
+  const key=steps+":"+kind;
+  if(!cache.has(key)){
+   const space=candidates(steps,kind,p);
+   cache.set(key,rank?rank(space,kind):space);
+  }
+  return cache.get(key);
+ });
 }
 export function verifyProgram(program,examples){const rows=validateExamples(examples);return rows.map(e=>{try{const actual=runProgram(program,e.input);return {expected:e.output,actual,passed:equal(actual,e.output)};}catch{return {expected:e.output,actual:null,passed:false};}});}

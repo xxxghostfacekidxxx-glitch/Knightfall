@@ -55,8 +55,8 @@ export function peerRound(round=0){
  const prior=learnPrograms([...lessons.filter(l=>l.verified).map(l=>l.program),...accepted.map(r=>r.program)],emptyPrior());
  return {course:COURSE_VERSION,round,lessons,receipts,prior,accepted:accepted.length,externalInference:false,method:"local program synthesis with independently authored oracle checks; not general neural model training"};
 }
-export function codingBenchmark(prior,{budget=512}={}){
- const solve=createSynthesisSession(prior);
+export function codingBenchmark(prior,{budget=512,rank=null}={}){
+ const solve=createSynthesisSession(prior,{rank});
  const rows=HOLDOUT.map((f,i)=>{
   const training=examples(f,600+i),validation=examples(f,900+i,true);
   const found=solve(training,{maxSteps:3,budget});
