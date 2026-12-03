@@ -100,7 +100,7 @@ def sheet(art, name):
     master=""
     for i, (pose, svg) in enumerate(art.items()):
         frame=FRAMES[pose]
-        data=re.sub(r'\b(id="|url\(#)([\w-]+)', rf'\g<1>q{i}-\2', body(svg))
+        data=re.sub(r'\b(id="|url\(#|href="#)([\w-]+)', rf'\g<1>q{i}-\2', body(svg))
         image = re.search(r'<image id="q\d+-qt-premium-master"[^>]*/>', data)
         if image:
             if not master:
@@ -173,7 +173,7 @@ def sync():
     splice("public/mascot-renderer.js","poseCatalog",
            f"Object.fromEntries({keys}.map(k=>['{evolved}'+k+'-idle.svg',Object.fromEntries({dump(POSES)}.map(p=>[p,'{evolved}'+k+'-'+p+'.svg']))]))")
     splice("public/mascot-qt2d.js","gameAtlases",
-           f"Object.fromEntries({keys}.map(k=>['{evolved}'+k+'-idle.svg',{{path:'{atlases}'+k+'.svg',frames:{dump(FRAMES)}}}]))")
+           f"Object.fromEntries({keys}.map(k=>['{evolved}'+k+'-idle.svg',{{path:'{atlases}'+k+'.svg',revision:'20261203-earned2',frames:{dump(FRAMES)}}}]))")
     for f in ("mascot-renderer.js","mascot-qt2d.js","mascot-qt-catalog.js"):
         revision=sha256(Path("public",f).read_bytes()).hexdigest()[:16]
         for p in Path("public").glob("*.html"):

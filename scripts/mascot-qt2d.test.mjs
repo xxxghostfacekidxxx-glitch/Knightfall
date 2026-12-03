@@ -165,6 +165,7 @@ test('all formerly shared forms have distinct poses and one working game atlas',
    const svg=readFileSync(new URL(location+'.svg',root),'utf8');
    assert.equal((svg.match(/<svg\b/g)||[]).length,5);
    if(['trouble','skunk-riot'].includes(id))assert.equal((svg.match(/data:image\/png/g)||[]).length,1);
+   if(["trouble","skunk-riot"].includes(id))assert.equal((svg.match(/href="#atlas-master"/g)||[]).length,4);
    const before=requests(),actor=r.actor(v.idle,128),calls=[];
    for(const pose of ['idle','blink','bounce','mischief']){
     const f=meta.frames[pose];
