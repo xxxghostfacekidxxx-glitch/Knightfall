@@ -12,7 +12,7 @@ const globalCss=read("public/global-design-controls.css");
 const deck=read("public/theme-crew.html");
 const ui=read("public/theme-crew-ui.js");
 
-function browser(pathname,payload,sharedSession=new Map(),search=""){
+function browser(pathname,payload,sharedSession=new Map(),search="",fetcher=null){
  const local=new Map(),events=[];
  const body={dataset:{}};
  const document={
@@ -30,7 +30,7 @@ function browser(pathname,payload,sharedSession=new Map(),search=""){
   document,window,URLSearchParams,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}},
   localStorage:storage(local),sessionStorage:storage(sharedSession),
   AbortController,setTimeout,clearTimeout,
-  fetch:async()=>({ok:true,json:async()=>payload}),
+  fetch:fetcher|| (async()=>({ok:true,json:async()=>payload})),
  };
  vm.runInNewContext(runtime,ctx,{filename:"theme-crew-runtime.js"});
  return {window,document,body,events,session:sharedSession};
@@ -207,3 +207,20 @@ test("shared chrome controls preserve gameplay, profile themes, and zero importa
  const before=b.events.length;api.preview("royal_abyss","site");assert.equal(b.events.length,before);
  assert.equal(api.preview(null,"site"),true);assert.equal(b.body.dataset.kfTheme,"blood_moon");
  });
+
+test("publication refresh bypasses browser cache even with an older request in flight",async()=>{
+ const calls=[];
+ let finishFirst;
+ const oldResponse=new Promise(resolve=>{finishFirst=resolve});
+ const b=browser("/",published,new Map(),"",(_url,options)=>{
+  calls.push({cache:options.cache,credentials:options.credentials});
+  return calls.length===1?oldResponse:Promise.resolve({ok:true,json:async()=>({...published,preset:"mustafar_forge",revision:10})});
+ });
+ const first=b.window.KnightfallThemeCrew.refresh();
+ const also=b.window.KnightfallThemeCrew.refresh();
+ assert.deepEqual(calls,[{cache:"default",credentials:"omit"}]);
+ finishFirst({ok:true,json:async()=>published});
+ await Promise.all([first,also]);
+ assert.deepEqual(calls,[{cache:"default",credentials:"omit"},{cache:"reload",credentials:"omit"}]);
+ assert.equal(b.body.dataset.kfTheme,"mustafar_forge");
+});

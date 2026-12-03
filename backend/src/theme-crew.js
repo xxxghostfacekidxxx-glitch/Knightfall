@@ -166,7 +166,10 @@ export async function handleThemeCrew(request,env,url,{requireUser,json,origin,a
  if(isPublic){
   if(request.method!=="GET")return reply({error:"Method not allowed"},405);
   const {site,realms,globalControls}=await readThemeSnapshot(env);
-  return reply({...publicTheme(site),globalControls:publicGlobal(globalControls),realms:Object.fromEntries(Object.entries(realms).map(([key,value])=>[key,publicTheme(value)]))});
+  // This response contains only public, allowlisted visual state. A short
+  // browser-only cache reduces navigation polling without caching staff data.
+  return json({...publicTheme(site),globalControls:publicGlobal(globalControls),realms:Object.fromEntries(Object.entries(realms).map(([key,value])=>[key,publicTheme(value)]))},
+   200,origin,{"cache-control":"private, max-age=15","x-robots-tag":"noindex,nofollow"});
  }
  const user=await requireUser(request,env);
  if(!user)return reply({error:"Sign in as Knightfall staff."},401);

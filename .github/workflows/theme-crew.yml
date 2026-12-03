@@ -19,6 +19,7 @@ on:
       - 'public/music-rhythm-lab.js'
       - 'scripts/theme-crew-browser-smoke.mjs'
       - 'scripts/theme-crew-sitewide-browser.mjs'
+      - 'scripts/theme-realm-load-browser.mjs'
       - 'scripts/theme-browser-smoke.mjs'
       - 'public/*.html'
       - 'scripts/cathedral-overhaul.test.mjs'
@@ -86,6 +87,8 @@ jobs:
           exit 1
       - name: Test real mobile/desktop styles and all five preset previews
         run: node scripts/theme-crew-browser-smoke.mjs
+      - name: Test isolated realm switches and page-only stylesheet requests
+        run: node scripts/theme-realm-load-browser.mjs
       - name: Test every top-level page at mobile and desktop viewport
         run: node scripts/theme-crew-sitewide-browser.mjs
       - name: Attach visually inspectable screenshots

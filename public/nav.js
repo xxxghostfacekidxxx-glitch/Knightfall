@@ -67,17 +67,22 @@
     // in that order. Appending only this link prevents double application.
     const orderedStyles = document.head.querySelectorAll('style,link[rel="stylesheet"]');
     const lastStyle = orderedStyles[orderedStyles.length-1];
-    if (lastStyle !== link || !link.isConnected) document.head.appendChild(link);
+    // Home geometry deliberately follows the shared paint, without sending
+    // its stylesheet to other pages.
+    const layoutTail = document.head.querySelector('link[data-kf-layout-tail]');
+    if (layoutTail) {
+      if (!link.isConnected || link.nextElementSibling !== layoutTail) document.head.insertBefore(link, layoutTail);
+    } else if (lastStyle !== link || !link.isConnected) document.head.appendChild(link);
     for (const duplicate of themes) duplicate.remove();
     // The root is the sole owner of these layers. Retire old manually linked
     // copies as well as historical injector tags, but never page-local styles.
     const canonicalLayers = new Set([
       "/design-system.css","/visual-refresh.css","/knightfall-section-foundations.css",
       "/knightfall-gothic-chrome.css","/knightfall-illustrated-realms.css",
-      "/knightfall-unified-theme.css","/theme-crew.css","/theme-crew-dashboard.css",
+      "/knightfall-unified-theme.css","/theme-crew.css",
       "/knightfall-requiem.css","/realm-theme-engine.css","/global-design-controls.css",
       "/egyptian-eclipse-theme.css","/knightfall-art-theme-variables.css",
-      "/knightfall-art-theme-template.css","/home-responsive.css"
+      "/knightfall-art-theme-template.css"
     ]);
     const retireDuplicateLayers=()=>{
       for(const old of document.querySelectorAll('link[rel="stylesheet"]')){

@@ -1,6 +1,6 @@
 /* KNIGHTFALL / THEME FORGE DASHBOARD ONLY.
  * Staff editor components live here, never in the realm preset recipe sheet.
- * Imported directly after theme-crew.css so the original cascade order is retained.
+ * Loaded only by Theme Forge; shared palettes remain in theme.css.
  */
 /* GOD command interface, styled independently of current live recipe. */
 body.theme-crew-page{background:#0b0d0c;color:#f4e5d0}

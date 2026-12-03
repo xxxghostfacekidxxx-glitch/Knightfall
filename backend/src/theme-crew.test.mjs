@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {handleThemeCrew,normalizeThemeState,normalizeGlobalControls,themePlan,THEME_CREW_PRESETS,THEME_CREW_BOTS,THEME_GLOBAL_OPTIONS} from "./theme-crew.js";
-const json=(obj,status=200)=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json"}});
+const json=(obj,status=200,_origin,headers={})=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json",...headers}});
 function fixture(user={id:1,role:"god"},delegated=false){
  const saved=new Map(),logged=[],snapshots=[];
  const env={DB:{prepare(sql){
@@ -35,7 +35,7 @@ function fixture(user={id:1,role:"god"},delegated=false){
  async function call(path,method="GET",data,origin){
   const request=req(path,method,data,origin);
   const response=await handleThemeCrew(request,env,new URL(request.url),deps);
-  return {status:response.status,body:await response.json()};
+  return {status:response.status,body:await response.json(),cache:response.headers.get("cache-control")};
  }
  return {call,saved,snapshots,read:()=>saved.get("theme_crew_current")??null,readRealm:realm=>saved.get("theme_crew_realm_"+realm)??null,logs:logged};
 }
@@ -271,4 +271,11 @@ test("public theme snapshot reads only six fixed keys in one operation, without 
  assert.equal(body.globalControls.revision,7);
  assert.equal(body.previous,undefined);
  assert.equal(body.unrelated_settings,undefined);
+});
+
+test("theme readers can reuse public state briefly without caching staff controls",async()=>{
+ const f=fixture();
+ assert.equal((await f.call("/api/theme")).cache,"private, max-age=15");
+ assert.equal((await f.call("/api/god/theme/status")).cache,"private, no-store");
+ assert.equal((await f.call("/api/theme","POST",{})).cache,"private, no-store");
 });

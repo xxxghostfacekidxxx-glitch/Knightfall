@@ -53,7 +53,7 @@ const cached=fromStorage();
 let live={preset:cached?.preset||"cathedral",revision:cached?.revision??-1,
  realms:cached?.realms&&typeof cached.realms==="object"?cached.realms:{},
  globalControls:validGlobal(cached?.globalControls)?cached.globalControls:GLOBAL_DEFAULT};
-let pendingRefresh=null,lastRefreshStart=0,lastPaint=null;
+let pendingRefresh=null,pendingForce=false,queuedForce=null,lastRefreshStart=0,lastPaint=null;
 const publishedState=scope=>{
  const site={preset:live.preset,revision:live.revision};
  const scoped=scope!=="site"?live.realms[scope]:null;
@@ -91,15 +91,20 @@ const paint=()=>{
 };
 const refresh=(force=false)=>{
  if(!isLive||document.visibilityState==="hidden"||(typeof navigator!=="undefined"&&navigator.onLine===false))return Promise.resolve();
- if(pendingRefresh)return pendingRefresh;
+ if(pendingRefresh){
+  if(!force||pendingForce)return pendingRefresh;
+  // A publish signal must not be swallowed by a previously started cached fetch.
+  if(!queuedForce)queuedForce=pendingRefresh.then(()=>refresh(true)).finally(()=>{queuedForce=null});
+  return queuedForce;
+ }
  if(!force&&Date.now()-lastRefreshStart<2000)return Promise.resolve();
- lastRefreshStart=Date.now();
+ lastRefreshStart=Date.now();pendingForce=force;
  pendingRefresh=(async()=>{
   try{
    const controller=new AbortController();
    const timeout=setTimeout(()=>controller.abort(),12000);
    try{
-   const response=await fetch(API,{credentials:"include",cache:"no-store",headers:{accept:"application/json"},signal:controller.signal});
+   const response=await fetch(API,{credentials:"omit",cache:force?"reload":"default",headers:{accept:"application/json"},signal:controller.signal});
    if(!response.ok)return;
    const result=await response.json();
    if(!validState(result))return;
@@ -117,7 +122,7 @@ const refresh=(force=false)=>{
    try{if(localStorage.getItem(LIVE_CACHE)!==serialized)localStorage.setItem(LIVE_CACHE,serialized)}catch{}
    }finally{clearTimeout(timeout)}
   }catch{/* Offline fallback: last known vetted theme, no blank screens. */}
- })().finally(()=>{pendingRefresh=null});
+ })().finally(()=>{pendingRefresh=null;pendingForce=false});
  return pendingRefresh;
 };
 const addFallbackRealm=()=>{

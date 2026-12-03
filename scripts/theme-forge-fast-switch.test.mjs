@@ -53,7 +53,9 @@ test("Theme Forge has accessible one-click preview and stable staff controls",()
 test("fast switching reuses the vetted API with rollback and revision protection",()=>{
  assert.match(runtime,/BroadcastChannel\("kf:theme-published"\)/);
  assert.match(runtime,/LIVE_CACHE/);
- assert.match(runtime,/if\(pendingRefresh\)return pendingRefresh/);
+ assert.match(runtime,/if\(!force\|\|pendingForce\)return pendingRefresh/);
+ assert.match(runtime,/pendingRefresh\.then\(\(\)=>refresh\(true\)\)/);
+ assert.match(runtime,/cache:force\?"reload":"default"/);
  assert.match(runtime,/channel\?\.addEventListener\("message"/);
  assert.match(runtime,/window\.setInterval\(\(\)=>refresh\(\),activeScope==="admin"\?20000:60000\)/);
  assert.match(runtime,/Number\.isSafeInteger\(revision\)/);

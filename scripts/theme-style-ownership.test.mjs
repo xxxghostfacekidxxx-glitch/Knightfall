@@ -14,14 +14,12 @@ const ordered=[
  "knightfall-illustrated-realms.css",
  "knightfall-unified-theme.css",
  "theme-crew.css",
- "theme-crew-dashboard.css",
  "knightfall-requiem.css",
  "realm-theme-engine.css",
  "global-design-controls.css",
  "egyptian-eclipse-theme.css",
  "knightfall-art-theme-variables.css",
- "knightfall-art-theme-template.css",
- "home-responsive.css"
+ "knightfall-art-theme-template.css"
 ];
 const important=css=>(css.match(/!important\b/g)||[]).length;
 
@@ -102,7 +100,7 @@ test("Chaosphere owns its switched composer palette, without old global color ov
 
 test("installed PWA and edge cache recognize each CSS owner",()=>{
  const shell=read("sw.js"),headers=read("_headers");
- for(const file of ordered){
+ for(const file of [...ordered,"home-responsive.css","theme-crew-dashboard.css"]){
   assert.ok(shell.includes('"/'+file+'"'),"Missing offline cache entry: "+file);
   // Cloudflare Pages has a strict 100-header-rule limit. Newly authored Egyptian
   // layer is cache-versioned at its single canonical import, while PWA shell
@@ -110,7 +108,20 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
   const named=headers.includes("/"+file+"\n  Cache-Control: no-cache");
   const group=file.startsWith("knightfall-")&&headers.includes("/knightfall-*\n  Cache-Control: no-cache");
   const versioned=(file==="egyptian-eclipse-theme.css"&&read("theme.css").includes('/egyptian-eclipse-theme.css?v=20261126-theme-owner2'))||
-   (file==="home-responsive.css"&&read("theme.css").includes('/home-responsive.css?v=20261121-mobile1'));
+   (file==="home-responsive.css"&&read("index.html").includes('/home-responsive.css?v=20261203-owner1'));
   assert.ok(named||group||versioned,"Missing cache revalidation or pinned import version: "+file);
  }
+});
+
+
+test("homepage and Theme Forge own their local structural styles once",()=>{
+ const local=new Map([["home-responsive.css","index.html"],["theme-crew-dashboard.css","theme-crew.html"]]);
+ for(const [css,owner] of local){
+  assert.ok(!read("theme.css").includes("/"+css));
+  const owners=readdirSync(publicDir).filter(file=>file.endsWith(".html")&&read(file).includes("/"+css));
+  assert.deepEqual(owners,[owner]);
+  assert.equal(read(owner).split("/"+css).length-1,1);
+ }
+ assert.match(read("index.html"),/home-responsive\.css[^>]+media="\(max-width: 780px\)" data-kf-layout-tail/);
+ assert.match(read("nav.js"),/insertBefore\(link, layoutTail\)/);
 });

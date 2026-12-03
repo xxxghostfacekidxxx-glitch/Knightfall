@@ -1,6 +1,6 @@
 /* Single ordered Knightfall cascade, used by every first-party page.
    Keep all shared look imports here. nav.js reorders THIS link only. */
-/* Ordered owners: foundation, legacy chrome, realm presets, staff editor,
+/* Ordered owners: foundation, legacy chrome, realm presets,
    Egyptian finish, isolated realms, and global shared design controls.
    The old shared chrome remains guarded while component CSS is migrated. */
 @import url("/design-system.css?v=20261116-cascade4");
@@ -10,14 +10,12 @@
 @import url("/knightfall-illustrated-realms.css?v=20261126-theme-owner2");
 @import url("/knightfall-unified-theme.css?v=20261126-theme-owner2");
 @import url("/theme-crew.css?v=20261126-theme-owner1");
-@import url("/theme-crew-dashboard.css?v=20261120-dashboard1");
 @import url("/knightfall-requiem.css?v=20261120-black-sun6");
 @import url("/realm-theme-engine.css?v=20261121-duo-themes1");
 @import url("/global-design-controls.css?v=20261120-global-design2");
 @import url("/egyptian-eclipse-theme.css?v=20261126-theme-owner2");
 @import url("/knightfall-art-theme-variables.css?v=20261121-kit1");
 @import url("/knightfall-art-theme-template.css?v=20261126-theme-owner2");
-@import url("/home-responsive.css?v=20261121-mobile1");
 :root{color-scheme:dark}
 
 :focus-visible{outline:2px solid var(--kf-accent-bright);outline-offset:3px}
