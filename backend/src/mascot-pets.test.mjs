@@ -238,3 +238,16 @@ test('four more QT2D lineages select earned growth art in both views',()=>{
  const manifest=JSON.parse(readFileSync(new URL('../../public/assets/devil-tools/neon-nuisances/manifest.json',import.meta.url),'utf8'));
  for(const id of ['butters','crush','moxie','bloop']){const c=manifest.characters.find(c=>c.id===id);for(const [experience,bond,stage] of [[0,0,1],[360,99,1],[360,100,2],[2560,499,2],[2560,500,3]])for(const publicView of [false,true]){const p=serializePet({...sample,species:id,experience,bond_experience:bond},Date.now(),publicView);assert.equal(p.growth.stage,stage);for(const field of ['image','portrait','idle'])assert.equal(p[field],stage===1?c.svg:c.growthVariants[stage].idle);}}
 });
+
+test('previously shared growth art changes only at earned stage boundaries',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../../public/assets/devil-tools/neon-nuisances/manifest.json',import.meta.url),'utf8'));
+ const ids=['pippa','nib','glim','zuzu','kiki','emberbun','gravebyte','statichex','rattlepop','thornriot','volt-imp','crypt-koi','casket-pup','void-sprout','gutterkit','sootsnoot','rumblefluff','glittergob','craggle','prismare','trouble','skunk-riot'];
+ for(const species of ids){
+  const c=manifest.characters.find(c=>c.id===species);
+  for(const publicView of [false,true])for(const [experience,bond_experience,stage] of [[360,99,1],[360,100,2],[2560,499,2],[2560,500,3]]){
+   const pet=serializePet({...sample,species,experience,bond_experience},Date.UTC(2026,11,3),publicView);
+   assert.equal(pet.growth.stage,stage,species);
+   assert.equal(pet.image,stage===1?c.svg:c.growthVariants[stage].idle,species);
+  }
+ }
+});

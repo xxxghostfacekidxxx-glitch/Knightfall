@@ -147,3 +147,33 @@ test('four QT2D lineages have distinct intermediate and final growth atlases',()
  const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
  for(const id of ["butters","crush","moxie","bloop"]){const c=manifest.characters.find(c=>c.id===id);assert.notEqual(c.growthVariants[2].idle,c.growthVariants[3].idle);for(const stage of [2,3]){const v=c.growthVariants[stage];assert.notEqual(v.idle,c.svg);const atlas=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/qt-atlases/qt-'+id+'-s'+stage+'.json',root),'utf8'));assert.equal(atlas.source,v.idle);for(const p of Object.values(v))assert.match(readFileSync(new URL(p.slice(1),root),'utf8'),/qt-growth-s[23]/);const before=requests(),a=r.actor(v.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...args){calls.push(args)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0].length,9);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);}}
 });
+
+test('all formerly shared forms have distinct poses and one working game atlas',()=>{
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8'));
+ const window={};runInNewContext(readFileSync(new URL('mascot-qt-catalog.js',root),'utf8'),{window});
+ assert.equal(window.KnightfallQTArtCatalog.characters.flatMap(c=>Array.from(c.forms)).filter(f=>f.sharedArt).length,0);
+ const forms=manifest.characters.filter(c=>Object.hasOwn(c.growthVariants||{},3));
+ const {r,requests}=fixture();
+ for(const id of ['pippa','nib','glim','zuzu','kiki','emberbun','gravebyte','statichex','rattlepop','thornriot','volt-imp','crypt-koi','casket-pup','void-sprout','gutterkit','sootsnoot','rumblefluff','glittergob','craggle','prismare','trouble','skunk-riot']){
+  const c=forms.find(c=>c.id===id);
+  assert.ok(c,id);
+  assert.notEqual(c.growthVariants[2].idle,c.growthVariants[3].idle);
+  for(const stage of [2,3]){
+   const v=c.growthVariants[stage],location=`assets/devil-tools/neon-nuisances/qt-atlases/qt-${id}-s${stage}`;
+   const meta=JSON.parse(readFileSync(new URL(location+'.json',root),'utf8'));
+   assert.equal(meta.source,v.idle);assert.notEqual(meta.source,c.svg);
+   const svg=readFileSync(new URL(location+'.svg',root),'utf8');
+   assert.equal((svg.match(/<svg\b/g)||[]).length,5);
+   if(['trouble','skunk-riot'].includes(id))assert.equal((svg.match(/data:image\/png/g)||[]).length,1);
+   const before=requests(),actor=r.actor(v.idle,128),calls=[];
+   for(const pose of ['idle','blink','bounce','mischief']){
+    const f=meta.frames[pose];
+    assert.match(readFileSync(new URL(v[pose].slice(1),root),'utf8'),new RegExp(`qt-growth-s${stage}`));
+    actor.setPose(pose,0);
+    assert.equal(actor.draw({drawImage(...a){calls.push(a)}},0,0,128,128,1),true);
+    assert.deepEqual(calls.at(-1).slice(1,5),[f.x,f.y,f.w,f.h]);
+   }
+   assert.equal(requests(),before+1);
+  }
+ }
+});

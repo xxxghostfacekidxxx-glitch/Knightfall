@@ -117,7 +117,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-pippa-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "nib",
@@ -147,7 +161,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-nib-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "glim",
@@ -177,7 +205,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-glim-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "zuzu",
@@ -206,7 +248,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-zuzu-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "kiki",
@@ -235,7 +291,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-kiki-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "emberbun",
@@ -264,7 +334,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-emberbun-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "gravebyte",
@@ -294,7 +378,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-gravebyte-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "statichex",
@@ -324,7 +422,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-statichex-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "rattlepop",
@@ -354,7 +466,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-rattlepop-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "thornriot",
@@ -384,7 +510,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-thornriot-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "volt-imp",
@@ -414,7 +554,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-volt-imp-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "crypt-koi",
@@ -444,7 +598,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-crypt-koi-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "casket-pup",
@@ -474,7 +642,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-casket-pup-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "void-sprout",
@@ -504,7 +686,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-void-sprout-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "minion-mouse",
@@ -708,7 +904,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-gutterkit-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "chunky-monkey",
@@ -867,7 +1077,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-sootsnoot-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "rumblefluff",
@@ -893,7 +1117,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-rumblefluff-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "glittergob",
@@ -919,7 +1157,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-glittergob-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "craggle",
@@ -945,7 +1197,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-craggle-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "prismare",
@@ -971,7 +1237,21 @@
         }
       },
       "artDirection": "QT transparent original vector · interim",
-      "assetSource": "Original authored vector, 2026-12-01"
+      "assetSource": "Original authored vector, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-prismare-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "butters",
@@ -1044,7 +1324,21 @@
         "description": "Trouble · chibi Egyptian-infernal imp with engraved horns, an X tattoo on his forehead, gold jewelry, scorched wings and a wicked grin."
       },
       "artDirection": "QT premium chibi",
-      "assetSource": "generated original character art, 2026-12-01"
+      "assetSource": "generated original character art, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-trouble-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "skunk-riot",
@@ -1071,7 +1365,21 @@
         }
       },
       "artDirection": "QT premium chibi",
-      "assetSource": "generated original character art, 2026-12-01"
+      "assetSource": "generated original character art, 2026-12-01",
+      "growthVariants": {
+        "2": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s2-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s2-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s2-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s2-mischief.svg"
+        },
+        "3": {
+          "idle": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s3-idle.svg",
+          "blink": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s3-blink.svg",
+          "bounce": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s3-bounce.svg",
+          "mischief": "/assets/devil-tools/neon-nuisances/evolutions/qt-skunk-riot-s3-mischief.svg"
+        }
+      }
     },
     {
       "id": "crush",
