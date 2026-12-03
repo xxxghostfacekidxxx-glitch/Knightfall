@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import {KNIGHTFALL_EMOJIS,KNIGHTFALL_STICKERS,searchKnightfallEmojis,readEmojiPreferences,updateEmojiPreferences,renderKnightfallEmojiText,mountKnightfallEmojiPicker} from "../public/knightfall-emojis.mjs";
 import {MESSAGE_REACTION_EMOJIS} from "../backend/src/message-emojis.js";
 const messagesPage=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
@@ -45,7 +47,7 @@ test("the composer mounts every custom emoji exactly once with accessible labels
 });
 
 test("picker, sent-message rendering, server allowlist and database check share the catalog",()=>{
-  assert.match(messagesPage,/knightfall-emojis\.mjs\?v=20261125-noir1/);
+  assert.match(messagesPage,/knightfall-emojis\.mjs\?v=20261203-qt1/);
   assert.match(messagesPage,/window\.KnightfallEmojiReady/);
   assert.match(messagesPage,/customReactionButtons\(m\.id\)/);
   assert.match(messagesPage,/renderMessageText\(m\.deleted_at\?"\[Message deleted\]":m\.body\)/);
@@ -64,3 +66,20 @@ test("original emoji search filters names, codes and packs",()=>{assert.equal(se
 test("emoji favorites and recent history are account scoped, allowlisted and bounded",()=>{const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};updateEmojiPreferences(storage,1,"favorite",":kf-cackle:");assert.deepEqual(readEmojiPreferences(storage,1).favorites,[":kf-cackle:"]);assert.deepEqual(readEmojiPreferences(storage,2).favorites,[]);updateEmojiPreferences(storage,1,"favorite",":kf-cackle:");assert.deepEqual(readEmojiPreferences(storage,1).favorites,[]);for(const item of KNIGHTFALL_EMOJIS)updateEmojiPreferences(storage,1,"recent",item.code);assert.equal(readEmojiPreferences(storage,1).recent.length,12);assert.equal(readEmojiPreferences(storage,1).recent[0],KNIGHTFALL_EMOJIS.at(-1).code);updateEmojiPreferences(storage,1,"recent",":kf-fake:");assert.ok(!readEmojiPreferences(storage,1).recent.includes(":kf-fake:"));});
 
 test("stickers are message-only and known emoji animation is bounded by CSS",()=>{assert.equal(KNIGHTFALL_STICKERS.length,6);for(const item of KNIGHTFALL_STICKERS){assert.ok(!MESSAGE_REACTION_EMOJIS.includes(item.code));assert.match(renderKnightfallEmojiText(item.code),/data-kf-sticker="true"/);assert.ok(readFileSync(new URL("../public/icons/emojis/"+item.file,import.meta.url),"utf8").includes(item.name));}assert.match(renderKnightfallEmojiText(":kf-cackle:"),/data-kf-jumbo="true"/);assert.match(renderKnightfallEmojiText(":kf-cackle:"),/data-kf-motion="bounce"/);});
+
+
+test("QT2D redraws match their source layers and ship to both emoji surfaces",()=>{
+ const redrawn=KNIGHTFALL_EMOJIS.filter(item=>item.revision==="20261203-qt1");
+ assert.equal(redrawn.length,13);
+ execFileSync(process.execPath,[fileURLToPath(new URL("./render-qt-emoji-reactions.mjs",import.meta.url)),"--check"]);
+ const floating=readFileSync(new URL("../public/chat-bubbles.js",import.meta.url),"utf8");
+ assert.match(floating,/knightfall-emojis\.mjs\?v=20261203-qt1/);
+ for (const item of redrawn){
+  assert.ok(renderKnightfallEmojiText(item.code).includes(item.file+"?v="+item.revision));
+  const svg=readFileSync(new URL("../public/icons/emojis/"+item.file,import.meta.url),"utf8");
+  assert.match(svg,/data-renderer="qt2d"/);
+  assert.doesNotMatch(svg,/<(?:script|foreignObject|image|filter)\b|\bhref=/i);
+  assert.ok(Buffer.byteLength(svg)<6000);
+ }
+ assert.match(renderKnightfallEmojiText(":kf-sticker-imp-party:"),/20261125-noir1/);
+});

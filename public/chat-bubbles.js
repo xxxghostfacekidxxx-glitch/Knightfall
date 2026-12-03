@@ -15,7 +15,7 @@
     const jobs=[];
     if(!window.ChaosphereOrganization)jobs.push(import("/chaosphere-organization.js?v=20261125-apotheosis3"));
     if(!window.ChaosphereFormat)jobs.push(import("/chaosphere-format.js?v=20261125-apotheosis1"));
-    if(!customEmoji)jobs.push(import("/knightfall-emojis.mjs?v=20261125-noir1").then(module=>{
+    if(!customEmoji)jobs.push(import("/knightfall-emojis.mjs?v=20261203-qt1").then(module=>{
       customEmoji=window.KnightfallEmojis||{render:module.renderKnightfallEmojiText,mount:module.mountKnightfallEmojiPicker};
       customEmoji.mount?.(dock);
     }));

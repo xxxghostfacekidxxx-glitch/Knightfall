@@ -1,16 +1,16 @@
 // Knightfall's first original emoji family. These shortcodes are plain message
 // text; the renderer only replaces entries present in this fixed catalogue.
 export const KNIGHTFALL_EMOJIS = Object.freeze([
-  {code:":kf-imp:",name:"Chaos Imp",file:"chaos-imp.svg"},
-  {code:":kf-ashes:",name:"Reborn in Ash",file:"reborn-ashes.svg"},
-  {code:":kf-eye:",name:"Eye of Chaos",file:"eye-of-chaos.svg"},
-  {code:":kf-heartbreak:",name:"Cracked Heart",file:"cracked-heart.svg"},
-  {code:":kf-voidstar:",name:"Void Star",file:"void-star.svg"},
+  {code:":kf-imp:",name:"Chaos Imp",file:"chaos-imp.svg",revision:"20261203-qt1"},
+  {code:":kf-ashes:",name:"Reborn in Ash",file:"reborn-ashes.svg",revision:"20261203-qt1"},
+  {code:":kf-eye:",name:"Eye of Chaos",file:"eye-of-chaos.svg",revision:"20261203-qt1"},
+  {code:":kf-heartbreak:",name:"Cracked Heart",file:"cracked-heart.svg",revision:"20261203-qt1"},
+  {code:":kf-voidstar:",name:"Void Star",file:"void-star.svg",revision:"20261203-qt1"},
   {code:":kf-glitch:",name:"Glitch Gremlin",file:"glitch-gremlin.svg"},
   {code:":kf-bat:",name:"Midnight Bat",file:"midnight-bat.svg"},
-  {code:":kf-skull:",name:"Grinning Skull",file:"grinning-skull.svg"},
+  {code:":kf-skull:",name:"Grinning Skull",file:"grinning-skull.svg",revision:"20261203-qt1"},
   {code:":kf-dice:",name:"Loaded with Chaos",file:"chaos-dice.svg"},
-  {code:":kf-paw:",name:"Trouble Paw",file:"trouble-paw.svg"},
+  {code:":kf-paw:",name:"Trouble Paw",file:"trouble-paw.svg",revision:"20261203-qt1"},
   {code:":kf-crown:",name:"Cinder Crown",file:"cinder-crown.svg"},
   {code:":kf-venomrose:",name:"Venom Rose",file:"venom-rose.svg"},
   {code:":kf-screambean:",name:"Scream Bean",file:"scream-bean.svg"},
@@ -18,12 +18,12 @@ export const KNIGHTFALL_EMOJIS = Object.freeze([
   {code:":kf-brokenhalo:",name:"Broken Halo",file:"broken-halo.svg"},
   {code:":kf-nightbite:",name:"Night Bite",file:"night-bite.svg"},
   {code:":kf-littlemenace:",name:"Little Menace",file:"little-menace.svg"},
-  {code:":kf-cackle:",name:"Cackling Imp",file:"cackle.svg",category:"faces"},
-  {code:":kf-rage:",name:"Rage Imp",file:"rage.svg",category:"faces"},
-  {code:":kf-sob:",name:"Sobbing Gremlin",file:"sob.svg",category:"faces"},
-  {code:":kf-blush:",name:"Bashful Demon",file:"blush.svg",category:"faces"},
-  {code:":kf-deadpan:",name:"Deadpan Imp",file:"deadpan.svg",category:"faces"},
-  {code:":kf-shocked:",name:"System Shock",file:"shocked.svg",category:"faces"},
+  {code:":kf-cackle:",name:"Cackling Imp",file:"cackle.svg",revision:"20261203-qt1",category:"faces"},
+  {code:":kf-rage:",name:"Rage Imp",file:"rage.svg",revision:"20261203-qt1",category:"faces"},
+  {code:":kf-sob:",name:"Sobbing Gremlin",file:"sob.svg",revision:"20261203-qt1",category:"faces"},
+  {code:":kf-blush:",name:"Bashful Demon",file:"blush.svg",revision:"20261203-qt1",category:"faces"},
+  {code:":kf-deadpan:",name:"Deadpan Imp",file:"deadpan.svg",revision:"20261203-qt1",category:"faces"},
+  {code:":kf-shocked:",name:"System Shock",file:"shocked.svg",revision:"20261203-qt1",category:"faces"},
   {code:":kf-lovebite:",name:"Lovebite",file:"lovebite.svg",category:"symbols"},
   {code:":kf-ghost:",name:"Glitch Ghost",file:"ghost.svg",category:"symbols"},
   {code:":kf-sparkbomb:",name:"Spark Bomb",file:"sparkbomb.svg",category:"chaos"},
@@ -64,6 +64,7 @@ export function updateEmojiPreferences(storage,account,action,code){
   try{storage?.setItem("kf-emoji-prefs-"+Number(account),JSON.stringify(prefs));}catch{}
   return prefs;
 }
+const emojiSource = item => "/icons/emojis/"+item.file+"?v="+(item.revision||"20261125-noir1");
 const shortcodePattern = /(:kf-[a-z0-9-]+:)/g;
 const fallbackEscape = value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 
@@ -74,7 +75,7 @@ export function renderKnightfallEmojiText(value,escapeHTML=fallbackEscape,{lineB
     const item=byCode.get(part);
     if(!item)return lineBreaks?escape(part).replace(/\n/g,"<br>"):escape(part);
     const size=item.sticker?112:jumbo?44:28,motion=expressiveMotion.get(item.code);
-    return '<img class="kf-emoji" src="/icons/emojis/'+item.file+'?v=20261125-noir1" alt="['+escape(item.name)+']" title="'+escape(item.name)+'" data-kf-code="'+item.code+'"'+(item.sticker?' data-kf-sticker="true"':jumbo?' data-kf-jumbo="true"':'')+(motion?' data-kf-motion="'+motion+'"':'')+' width="'+size+'" height="'+size+'" loading="lazy" decoding="async">';
+    return '<img class="kf-emoji" src="'+emojiSource(item)+'" alt="['+escape(item.name)+']" title="'+escape(item.name)+'" data-kf-code="'+item.code+'"'+(item.sticker?' data-kf-sticker="true"':jumbo?' data-kf-jumbo="true"':'')+(motion?' data-kf-motion="'+motion+'"':'')+' width="'+size+'" height="'+size+'" loading="lazy" decoding="async">';
   }).join("");
 }
 
@@ -90,7 +91,7 @@ export function mountKnightfallEmojiPicker(root=typeof document!=="undefined"?do
     button.type="button";button.className="kf-custom-emoji";
     button.dataset.insertEmoji=item.code;button.setAttribute("aria-label","Insert "+item.name);
     button.title=item.name;if(item.sticker)button.dataset.sticker="true";
-    const image=doc.createElement("img");image.src="/icons/emojis/"+item.file+"?v=20261125-noir1";
+    const image=doc.createElement("img");image.src=emojiSource(item);
     image.alt="";image.width=28;image.height=28;image.setAttribute("aria-hidden","true");
     button.append(image);return button;
     });
