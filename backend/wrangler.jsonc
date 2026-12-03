@@ -12,7 +12,6 @@
   "vars": {
     "CLOUDFLARE_ACCOUNT_ID": "450fd1881c2dc4d660af851490191bc3",
     "CHAOS_LOCAL_RECOVERY": "enabled",
-    // Bounded email-verification continuity while the production widget is disconnected.
     "EMAIL_REGISTRATION_FALLBACK_UNTIL": "2026-12-10T16:00:00Z",
     "PASSWORD_RESET_FROM": "Knightfall <accounts@ash-fall.com>"
   },
