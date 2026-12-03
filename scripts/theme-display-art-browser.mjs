@@ -12,8 +12,17 @@ const cases=[
  ["/chaos-cartridge.html","arcade","dark_lord_ascendant","dark-lord-ascendant","dark-lord-ascendant-command-chamber"],
  ["/","site","egyptian_eclipse","egyptian-eclipse","egyptian-eclipse-throne-hall"]
 ];
-const scene=/^\/assets\/knightfall\/theme-collections\/(?:mustafar|egyptian-eclipse|korriban|dark-lord-ascendant)\/[^/]+\.(?:png|webp)$/;
+const recovered=[
+ ["jedi_sanctuary","jedi-sanctuary"],["neon_dystopia","neon-dystopia"],["the_asylum","the-asylum"],
+ ["arcade_anarchy","arcade-anarchy"],["astral_dominion","astral-dominion"]
+];
+const classic=["cathedral","blood_moon","verdant_crypt","iron_eclipse","royal_abyss"];
+const scene=/^\/assets\/knightfall\/theme-collections\/(?:mustafar|egyptian-eclipse|korriban|dark-lord-ascendant|jedi-sanctuary|neon-dystopia|the-asylum|arcade-anarchy|astral-dominion)\/[^/]+\.(?:png|webp)$/;
 const baseline=process.env.THEME_ART_BASELINE==="1";
+if(!baseline){
+ for(const [preset,folder] of recovered)cases.push(["/","site",preset,folder,"environment-preview"]);
+ for(const preset of classic)cases.push(["/","site",preset,null,null]);
+}
 const browser=await chromium.launch({headless:true,...(process.env.THEME_CHROMIUM_PATH?{executablePath:process.env.THEME_CHROMIUM_PATH,args:["--no-sandbox"]}:{})});
 try{
  for(const width of [390,1366])for(const [route,scope,preset,collection,backdrop] of cases){
@@ -38,7 +47,7 @@ try{
    });
    await page.route(/^https?:\/\/(?!ash-fall\.com\/|api\.ash-fall\.com\/)/,req=>req.abort());
    const slug="/assets/knightfall/theme-collections/"+collection+"/"+backdrop;
-   const expected=slug+(baseline?".png":".ui-"+(width<781?"768":"1280")+".webp");
+   const expected=collection?slug+(baseline?".png":backdrop==="environment-preview"?".ui.webp":".ui-"+(width<781?"768":"1280")+".webp"):null;
    const res=await page.goto("https://ash-fall.com"+route,{waitUntil:"load"});
    assert.equal(res.status(),200);
    await page.waitForFunction(({scope,preset})=>document.body.dataset.kfThemeScope===scope&&document.body.dataset.kfTheme===preset,{scope,preset});
@@ -46,9 +55,14 @@ try{
     const style=getComputedStyle(el);
     return {image:style.backgroundImage,repeat:style.backgroundRepeat,size:style.backgroundSize};
    });
+   if(!expected){
+    assert.equal(assets.size,0,route+" palette-only preset requested a painted-theme scene");
+    console.log(width,scope,preset,"classic; no painted-theme scene");
+    continue;
+   }
    assert.ok(paint.image.includes(expected),JSON.stringify(paint));
    if(!assets.has(expected)) await page.waitForResponse(resp=>new URL(resp.url()).pathname===expected,{timeout:5000}).catch(error=>{if(!assets.has(expected))throw error});
-   if(route==="/"){
+   if(route==="/"&&["mustafar_forge","egyptian_eclipse"].includes(preset)){
     const gallery=page.locator(preset==="egyptian_eclipse"?".kf-egyptian-pavilion":".kf-theme-art-showcase");
     await gallery.scrollIntoViewIfNeeded();
     for(const img of await gallery.locator("img").all()){
@@ -63,6 +77,10 @@ try{
    if(!baseline){
     assert.ok(![...assets.keys()].some(key=>key.endsWith(".png")),JSON.stringify([...assets.keys()]));
     assert.ok(assets.has(expected),expected);
+    if(backdrop==="environment-preview"){
+     assert.ok(assets.get(expected)<=52*1024);
+     assert.ok(![...assets.keys()].some(key=>key.endsWith("/environment-preview.webp")));
+    }
     assert.ok(paint.repeat.split(", ").every(value=>value==="no-repeat"));
     assert.match(paint.size,/100% .*100% auto/);
     if(width<781)assert.ok(![...assets.keys()].some(key=>key.includes(".ui-1280.webp")));

@@ -12,10 +12,10 @@
 @import url("/theme-crew.css?v=20261126-theme-owner1");
 @import url("/knightfall-requiem.css?v=20261120-black-sun6");
 @import url("/realm-theme-engine.css?v=20261121-duo-themes1");
-@import url("/global-design-controls.css?v=20261120-global-design2");
-@import url("/egyptian-eclipse-theme.css?v=20261126-theme-owner2");
-@import url("/knightfall-art-theme-variables.css?v=20261121-kit1");
-@import url("/knightfall-art-theme-template.css?v=20261126-theme-owner2");
+@import url("/global-design-controls.css?v=20261203-theme-owner3");
+@import url("/egyptian-eclipse-theme.css?v=20261203-art1");
+@import url("/knightfall-art-theme-variables.css?v=20261203-art2");
+@import url("/knightfall-art-theme-template.css?v=20261203-art1");
 :root{color-scheme:dark}
 
 :focus-visible{outline:2px solid var(--kf-accent-bright);outline-offset:3px}

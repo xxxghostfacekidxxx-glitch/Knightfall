@@ -141,15 +141,15 @@ try {
           if(route === "/"){
             // Exercise the actual computed cascade, not merely dataset values.
             const artPresets={
-              egyptian_eclipse:["egyptian-eclipse-throne-hall.png","egyptian-eclipse/svg/header.svg"],
-              dark_lord_ascendant:["dark-lord-ascendant-command-chamber.png","dark-lord-ascendant/svg/header.svg"],
-              korriban_necropolis:["korriban-red-necropolis.png","korriban/svg/header.svg"],
-              mustafar_forge:["mustafar-obsidian-lava-citadel.png","mustafar/svg/header.svg"],
-              jedi_sanctuary:["jedi-sanctuary/environment-preview.webp","jedi-sanctuary/header-ornament.svg"],
-              neon_dystopia:["neon-dystopia/environment-preview.webp","neon-dystopia/header-ornament.svg"],
-              the_asylum:["the-asylum/environment-preview.webp","the-asylum/header-ornament.svg"],
-              arcade_anarchy:["arcade-anarchy/environment-preview.webp","arcade-anarchy/header-ornament.svg"],
-              astral_dominion:["astral-dominion/environment-preview.webp","astral-dominion/header-ornament.svg"]
+              egyptian_eclipse:["egyptian-eclipse-throne-hall.ui-","egyptian-eclipse/svg/header.svg"],
+              dark_lord_ascendant:["dark-lord-ascendant-command-chamber.ui-","dark-lord-ascendant/svg/header.svg"],
+              korriban_necropolis:["korriban-red-necropolis.ui-","korriban/svg/header.svg"],
+              mustafar_forge:["mustafar-obsidian-lava-citadel.ui-","mustafar/svg/header.svg"],
+              jedi_sanctuary:["jedi-sanctuary/environment-preview.ui.webp","jedi-sanctuary/header-ornament.svg"],
+              neon_dystopia:["neon-dystopia/environment-preview.ui.webp","neon-dystopia/header-ornament.svg"],
+              the_asylum:["the-asylum/environment-preview.ui.webp","the-asylum/header-ornament.svg"],
+              arcade_anarchy:["arcade-anarchy/environment-preview.ui.webp","arcade-anarchy/header-ornament.svg"],
+              astral_dominion:["astral-dominion/environment-preview.ui.webp","astral-dominion/header-ornament.svg"]
             };
             for(const [preset,[backdrop,headerArt]] of Object.entries(artPresets)){
               assert.equal(await page.evaluate(key=>window.KnightfallThemeCrew.preview(key,"site"),preset),true);

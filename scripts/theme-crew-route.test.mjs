@@ -16,7 +16,7 @@ test("Theme Crew and final Cathedral Requiem use one canonical ordered cascade",
   assert.ok(sw.includes('"/'+asset+'"'),asset+" not in offline shell");
 });
 test("Navigationless legal, account-recovery and staff views get the live switch",()=>{
- for(const file of ["admin-bot-archive.html","eula.html","moderation-accounts.html","reset-password.html","terms.html","verify-email.html"]){
+ for(const file of ["admin-bot-archive.html","eula.html","moderation-accounts.html","reset-password.html","terms.html","verify-email.html","force-order-charter.html","force-order-charters.html","force-training.html","legendary-families.html"]){
   const html=read("public/"+file);
   assert.match(html,/\/theme-crew-runtime\.js(?:"|\?)/,file+" missing fallback runtime");
   assert.ok(html.includes("/theme.css"),file+" must preserve shared styling");

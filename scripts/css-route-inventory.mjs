@@ -1,7 +1,7 @@
 // Audit site-wide CSS and legacy arcade paths before removing public assets.
 // Source files that import a CSS file dynamically still count as active users.
 import { readdir, readFile, stat } from "node:fs/promises";
-import { join, relative, dirname, extname, basename } from "node:path";
+import { join, relative, dirname, extname, basename, posix } from "node:path";
 
 const publicDir = new URL("../public/", import.meta.url).pathname;
 const sources = [];
@@ -51,13 +51,27 @@ const intentionallyRetainedCss = new Set();
 const retainedCss = cssReferences.filter(entry => entry.references === 0 && intentionallyRetainedCss.has(entry.css)).map(entry=>entry.css);
 const orphanCandidates = cssReferences.filter(entry => entry.references === 0 && !intentionallyRetainedCss.has(entry.css)).map(entry => entry.css);
 
-// Include CSS deep inside hosted games. Files named "style.css" can be referenced
-// by relative paths, so use source filenames as a conservative safety signal.
+// Resolve literal references relative to their owner instead of matching any
+// basename. Otherwise one game's style.css masks unrelated orphan files.
 const nestedCss = [...publicPaths].filter(path => path.includes("/") && path.endsWith(".css")).sort();
-const nestedUnused = nestedCss.filter(path => {
-  const filename = basename(path);
-  return !sources.some(source => source.path !== path && source.body.includes(filename));
-});
+const nestedOwners=new Set();
+for(const {path,body} of sources){
+ for(const [token] of body.matchAll(/(?<![\w./-])(?:\.{1,2}\/|\/)?(?:[\w.-]+\/)*[\w.-]+\.css(?![\w.-])/g)){
+  const target=posix.normalize(token.startsWith("/")?token.slice(1):posix.join(posix.dirname(path),token));
+  if(target!==path)nestedOwners.add(target);
+ }
+}
+// The cabinet writes lang/<locale>/main.css dynamically at boot. Count only
+// translated CSS backed by a real strings file and the actual loader.
+const darkRoom="arcade/hosted/a-dark-room/";
+const darkRoomIndex=sources.find(source=>source.path===darkRoom+"index.html")?.body||"";
+const darkRoomLocales=darkRoomIndex.includes("'/main.css")&&darkRoomIndex.includes("lang/'+lang");
+const isLocale=path=>darkRoomLocales&&/^arcade\/hosted\/a-dark-room\/lang\/[A-Za-z_]+\/main\.css$/.test(path)&&
+ publicPaths.has(path.replace(/main\.css$/,"strings.js"));
+// This script injects a link relative to the game document, not to script/.
+const darkRoomEngine=sources.find(source=>source.path===darkRoom+"script/engine.js")?.body||"";
+if(darkRoomEngine.includes('href="css/dark.css"'))nestedOwners.add(darkRoom+"css/dark.css");
+const nestedUnused=nestedCss.filter(path=>!nestedOwners.has(path)&&!isLocale(path));
 console.log("NESTED CSS FILES: " + nestedCss.length);
 console.log("NESTED CSS ZERO-REFERENCE CANDIDATES (MANUAL REVIEW): " + JSON.stringify(nestedUnused));
 
@@ -111,7 +125,7 @@ for (const {path,body} of sources.filter(x=>/^[^/]+\.html$/.test(x.path))) {
 console.log("TOP-LEVEL REPEATED LOCAL LINKS (REVIEW): " + JSON.stringify(topLevelDuplicates));
 console.log("TOP-LEVEL MISSING LOCAL TARGETS (REVIEW): " + JSON.stringify(invalidTopLevelLinks));
 
-if (orphanCandidates.length || pageLinks.length || invalidTopLevelLinks.length || topLevelDuplicates.length) {
+if (orphanCandidates.length || nestedUnused.length || pageLinks.length || invalidTopLevelLinks.length || topLevelDuplicates.length) {
   console.error("Navigation/CSS release guard failed: unused stylesheets, invalid destinations, duplicate visible links, or retired arcade links remain.");
   process.exitCode = 1;
 }

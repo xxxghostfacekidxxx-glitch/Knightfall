@@ -116,8 +116,8 @@ html body[data-kf-theme="jedi_sanctuary"]:not(.profile-custom-theme):not(.kf-gam
  --kf-kit-ink:#090b13;
  --kf-kit-depth:#10121e;
  --kf-kit-surface:#142b40;
- --kf-kit-scene:url("/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.webp");
- --kf-kit-backdrop:url("/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.webp");
+ --kf-kit-scene:url("/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.ui.webp");
+ --kf-kit-backdrop:url("/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.ui.webp");
  --kf-kit-header:url("/assets/knightfall/theme-collections/jedi-sanctuary/header-ornament.svg");
  --kf-kit-panel:url("/assets/knightfall/theme-collections/jedi-sanctuary/modular-card-border.svg");
  --kf-kit-frame:url("/assets/knightfall/theme-collections/jedi-sanctuary/modular-panel-frame.svg");
@@ -137,8 +137,8 @@ html body[data-kf-theme="neon_dystopia"]:not(.profile-custom-theme):not(.kf-game
  --kf-kit-ink:#090b13;
  --kf-kit-depth:#10121e;
  --kf-kit-surface:#24212e;
- --kf-kit-scene:url("/assets/knightfall/theme-collections/neon-dystopia/environment-preview.webp");
- --kf-kit-backdrop:url("/assets/knightfall/theme-collections/neon-dystopia/environment-preview.webp");
+ --kf-kit-scene:url("/assets/knightfall/theme-collections/neon-dystopia/environment-preview.ui.webp");
+ --kf-kit-backdrop:url("/assets/knightfall/theme-collections/neon-dystopia/environment-preview.ui.webp");
  --kf-kit-header:url("/assets/knightfall/theme-collections/neon-dystopia/header-ornament.svg");
  --kf-kit-panel:url("/assets/knightfall/theme-collections/neon-dystopia/modular-card-border.svg");
  --kf-kit-frame:url("/assets/knightfall/theme-collections/neon-dystopia/modular-panel-frame.svg");
@@ -158,8 +158,8 @@ html body[data-kf-theme="the_asylum"]:not(.profile-custom-theme):not(.kf-gamepla
  --kf-kit-ink:#090b13;
  --kf-kit-depth:#10121e;
  --kf-kit-surface:#302027;
- --kf-kit-scene:url("/assets/knightfall/theme-collections/the-asylum/environment-preview.webp");
- --kf-kit-backdrop:url("/assets/knightfall/theme-collections/the-asylum/environment-preview.webp");
+ --kf-kit-scene:url("/assets/knightfall/theme-collections/the-asylum/environment-preview.ui.webp");
+ --kf-kit-backdrop:url("/assets/knightfall/theme-collections/the-asylum/environment-preview.ui.webp");
  --kf-kit-header:url("/assets/knightfall/theme-collections/the-asylum/header-ornament.svg");
  --kf-kit-panel:url("/assets/knightfall/theme-collections/the-asylum/modular-card-border.svg");
  --kf-kit-frame:url("/assets/knightfall/theme-collections/the-asylum/modular-panel-frame.svg");
@@ -179,8 +179,8 @@ html body[data-kf-theme="arcade_anarchy"]:not(.profile-custom-theme):not(.kf-gam
  --kf-kit-ink:#090b13;
  --kf-kit-depth:#10121e;
  --kf-kit-surface:#251742;
- --kf-kit-scene:url("/assets/knightfall/theme-collections/arcade-anarchy/environment-preview.webp");
- --kf-kit-backdrop:url("/assets/knightfall/theme-collections/arcade-anarchy/environment-preview.webp");
+ --kf-kit-scene:url("/assets/knightfall/theme-collections/arcade-anarchy/environment-preview.ui.webp");
+ --kf-kit-backdrop:url("/assets/knightfall/theme-collections/arcade-anarchy/environment-preview.ui.webp");
  --kf-kit-header:url("/assets/knightfall/theme-collections/arcade-anarchy/header-ornament.svg");
  --kf-kit-panel:url("/assets/knightfall/theme-collections/arcade-anarchy/modular-card-border.svg");
  --kf-kit-frame:url("/assets/knightfall/theme-collections/arcade-anarchy/modular-panel-frame.svg");
@@ -200,8 +200,8 @@ html body[data-kf-theme="astral_dominion"]:not(.profile-custom-theme):not(.kf-ga
  --kf-kit-ink:#090b13;
  --kf-kit-depth:#10121e;
  --kf-kit-surface:#202044;
- --kf-kit-scene:url("/assets/knightfall/theme-collections/astral-dominion/environment-preview.webp");
- --kf-kit-backdrop:url("/assets/knightfall/theme-collections/astral-dominion/environment-preview.webp");
+ --kf-kit-scene:url("/assets/knightfall/theme-collections/astral-dominion/environment-preview.ui.webp");
+ --kf-kit-backdrop:url("/assets/knightfall/theme-collections/astral-dominion/environment-preview.ui.webp");
  --kf-kit-header:url("/assets/knightfall/theme-collections/astral-dominion/header-ornament.svg");
  --kf-kit-panel:url("/assets/knightfall/theme-collections/astral-dominion/modular-card-border.svg");
  --kf-kit-frame:url("/assets/knightfall/theme-collections/astral-dominion/modular-panel-frame.svg");

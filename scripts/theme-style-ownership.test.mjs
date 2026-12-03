@@ -32,6 +32,9 @@ test("one canonical, ordered CSS owner for shared chrome, realm recipes and staf
  assert.doesNotMatch(read("theme-crew.css"),/\.theme-crew-(?:panel|header|choice|workspace|presets)\s*\{/,
   "Preset recipes cannot own staff dashboard layouts");
  const staff=read("theme-crew-dashboard.css");
+ const global=read("global-design-controls.css");
+ assert.doesNotMatch(global,/\.theme-crew-/, "Shared controls cannot style the staff editor");
+ assert.match(staff,/\.theme-crew-global-controls\{/);
  for(const token of [".theme-crew-header",".theme-crew-panel",".theme-crew-choice",".theme-crew-workspace"])
   assert.ok(staff.includes(token),"Staff CSS needs "+token);
  assert.doesNotMatch(staff,/data-kf-theme="(?:cathedral|blood_moon|verdant_crypt|iron_eclipse|royal_abyss)"/,
@@ -107,7 +110,7 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
   // revalidates theme.css. Do not add a 100th duplicate rule just for this asset.
   const named=headers.includes("/"+file+"\n  Cache-Control: no-cache");
   const group=file.startsWith("knightfall-")&&headers.includes("/knightfall-*\n  Cache-Control: no-cache");
-  const versioned=(file==="egyptian-eclipse-theme.css"&&read("theme.css").includes('/egyptian-eclipse-theme.css?v=20261126-theme-owner2'))||
+  const versioned=(file==="egyptian-eclipse-theme.css"&&read("theme.css").includes('/egyptian-eclipse-theme.css?v=20261203-art1'))||
    (file==="home-responsive.css"&&read("index.html").includes('/home-responsive.css?v=20261203-owner1'));
   assert.ok(named||group||versioned,"Missing cache revalidation or pinned import version: "+file);
  }

@@ -47,12 +47,13 @@ function renderVariables(catalog,development){
  lines.push("","@media(min-width:781px){",...large,"}");
  for(const t of development.collections){
   const base="/assets/knightfall/theme-collections/"+t.slug+"/";
+  const environment=t.artwork.environmentPreview.replace(/\.webp$/,".ui.webp");
   const palette={
    "--kf-kit-metal":t.kit.metal,"--kf-kit-glow":t.kit.glow,"--kf-kit-accent":t.kit.accent,
    "--kf-kit-highlight":t.kit.highlight,"--kf-kit-ink":t.kit.ink,"--kf-kit-depth":t.kit.depth,
    "--kf-kit-surface":t.kit.surface,
-   "--kf-kit-scene":`url(\"${base+t.artwork.environmentPreview}\")`,
-   "--kf-kit-backdrop":`url(\"${base+t.artwork.environmentPreview}\")`,
+   "--kf-kit-scene":`url(\"${base+environment}\")`,
+   "--kf-kit-backdrop":`url(\"${base+environment}\")`,
    "--kf-kit-header":`url(\"${base+t.artwork.headerOrnament}\")`,
    "--kf-kit-panel":`url(\"${base+t.artwork.panelBorder}\")`,
    "--kf-kit-frame":`url(\"${base+t.artwork.panelFrame}\")`,
@@ -90,6 +91,9 @@ for(const kit of development.collections){
  developmentSlugs.add(kit.slug);
  for(const key of ["metal","glow","accent","highlight","ink","depth","surface"])
   if(typeof kit.kit[key]!=="string"||!/^#[0-9a-fA-F]{6}$/.test(kit.kit[key]))throw Error("Invalid development theme color: "+kit.slug);
+ const baked=readFileSync(path("public/assets/knightfall/theme-collections/"+kit.slug+"/"+kit.artwork.environmentPreview.replace(/\.webp$/,".ui.webp")));
+ if(baked.toString("ascii",0,4)!=="RIFF"||baked.toString("ascii",8,12)!=="WEBP"||baked.length>52*1024)
+  throw Error("Recovered display environment exceeds its budget: "+kit.slug);
  for(const file of Object.values(kit.artwork)){
   if(typeof file!=="string"||!/^[a-z0-9-]+\.(?:webp|svg)$/.test(file))throw Error("Unsafe development artwork path");
   const assetPath="/assets/knightfall/theme-collections/"+kit.slug+"/"+file;

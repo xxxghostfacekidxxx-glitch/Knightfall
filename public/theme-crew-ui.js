@@ -28,11 +28,11 @@ const paintGlobal=()=>{
   (globalCurrent.updated_at?" · "+new Date(globalCurrent.updated_at).toLocaleString():"");
 };
 const PREVIEW_ART=Object.freeze({
- jedi_sanctuary:"/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.webp",
- neon_dystopia:"/assets/knightfall/theme-collections/neon-dystopia/environment-preview.webp",
- the_asylum:"/assets/knightfall/theme-collections/the-asylum/environment-preview.webp",
- arcade_anarchy:"/assets/knightfall/theme-collections/arcade-anarchy/environment-preview.webp",
- astral_dominion:"/assets/knightfall/theme-collections/astral-dominion/environment-preview.webp",
+ jedi_sanctuary:"/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.ui.webp",
+ neon_dystopia:"/assets/knightfall/theme-collections/neon-dystopia/environment-preview.ui.webp",
+ the_asylum:"/assets/knightfall/theme-collections/the-asylum/environment-preview.ui.webp",
+ arcade_anarchy:"/assets/knightfall/theme-collections/arcade-anarchy/environment-preview.ui.webp",
+ astral_dominion:"/assets/knightfall/theme-collections/astral-dominion/environment-preview.ui.webp",
  egyptian_eclipse:"/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-temple-gateway.ui-768.webp",
  dark_lord_ascendant:"/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-crimson-eclipse-hall.ui-768.webp",
  korriban_necropolis:"/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.ui-768.webp",
@@ -108,7 +108,11 @@ function drawPresets(){
   b.dataset.current=String(current?.preset===key);
   const chip=document.createElement("span");chip.className="theme-crew-chip";chip.setAttribute("aria-hidden","true");
   const scene=document.createElement("span");scene.className="theme-crew-scene";scene.setAttribute("aria-hidden","true");
-  if(PREVIEW_ART[key])scene.style.setProperty("--kf-choice-art",'url("'+PREVIEW_ART[key]+'")');
+  if(PREVIEW_ART[key]){
+   const shot=document.createElement("img");
+   shot.alt="";shot.loading="lazy";shot.decoding="async";
+   shot.src=PREVIEW_ART[key];scene.append(shot);
+  }
   b.append(scene,chip,textNode("strong",preset.name),
     textNode("small",current?.preset===key?"● LIVE NOW":"Available preset","theme-crew-live-label"),
     textNode("small",preset.tag),textNode("small",preset.mood));

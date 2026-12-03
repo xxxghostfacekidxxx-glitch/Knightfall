@@ -20,3 +20,13 @@ for kit in catalog["themes"]:
                 target = source.with_name(f"{source.stem}.ui-{width}.webp")
                 image.save(target, "WEBP", quality=76, method=6)
                 print(f"{target.name} {image.width}x{image.height} {target.stat().st_size:,} bytes")
+
+# The recovered collections already have small, reviewable WebP masters.
+# Keep their original pixel dimensions (some are tiny) and bake lighter copies.
+recovered = json.loads((root / "development-collections.json").read_text())
+for kit in recovered["collections"]:
+    source = root / kit["slug"] / kit["artwork"]["environmentPreview"]
+    with Image.open(source) as master:
+        target = source.with_name(f"{source.stem}.ui.webp")
+        master.convert("RGB").save(target, "WEBP", quality=78, method=6)
+        print(f"{target.name} {master.width}x{master.height} {source.stat().st_size:,} -> {target.stat().st_size:,} bytes")

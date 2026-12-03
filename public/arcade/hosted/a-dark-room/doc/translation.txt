@@ -40,7 +40,7 @@ Steps:
         - open application interface > File > New... > [select language for translation] > Save as... > lang/{new_language_code}/strings.po
         - [update from POT file] > select lang/adarkroom.pot
 
-4) Copy lang/main.css to lang/{new_language}
+4) Copy docs/arcade-assets/a-dark-room-translation-template.css from the Knightfall source repository to lang/{new_language}/main.css
 5) Open lang/{new_language}/strings.po with a software poedit
 6) Translate ...
 7) Keep translating ...
