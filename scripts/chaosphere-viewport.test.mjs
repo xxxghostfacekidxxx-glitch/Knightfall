@@ -10,15 +10,29 @@ const start=inline.indexOf("function syncMessagesViewport(){");
 const end=inline.indexOf("\nsyncMessagesViewport();",start);
 assert.ok(start>=0&&end>start,"Message viewport function exists");
 const fn=inline.slice(start,end);
-function viewport(headerBottom,visibleHeight,offsetTop=0){
- const vars={};
- const root={style:{setProperty(key,value){vars[key]=value}}};
+function viewportFixture(headerBottom,{innerHeight}){
+ const vars={},attrs=new Set();
+ const root={
+  style:{setProperty(key,value){vars[key]=value}},
+  toggleAttribute(name,force){
+   if(force)attrs.add(name);
+   else attrs.delete(name);
+   return attrs.has(name);
+  }
+ };
  const ctx=vm.createContext({
-  window:{visualViewport:{height:visibleHeight,offsetTop},innerHeight:visibleHeight},
+  window:{innerHeight},
   document:{querySelector:()=>({getBoundingClientRect:()=>({bottom:headerBottom})}),documentElement:root}
  });
- vm.runInContext(fn+"\nsyncMessagesViewport();",ctx);
- return vars;
+ const run=new vm.Script(fn+"\nsyncMessagesViewport();");
+ return ({height,offsetTop=0,scale=1}={})=>{
+  ctx.window.visualViewport=height===undefined?undefined:{height,offsetTop,scale};
+  run.runInContext(ctx);
+  return {...vars,keyboard:attrs.has("data-messages-keyboard")};
+ };
+}
+function viewport(headerBottom,visibleHeight,offsetTop=0){
+ return viewportFixture(headerBottom,{innerHeight:visibleHeight})({height:visibleHeight,offsetTop});
 }
 test("mobile chat starts below Knightfall's full tall sticky header",()=>{
  const result=viewport(159,844);
@@ -26,9 +40,10 @@ test("mobile chat starts below Knightfall's full tall sticky header",()=>{
  assert.equal(result["--messages-chat-height"],"685px");
 });
 test("keyboard viewports cap header allowance so the composer remains visible",()=>{
- const result=viewport(159,400);
+ const result=viewportFixture(159,{innerHeight:844})({height:400});
  assert.equal(result["--messages-chat-top"],"128px");
  assert.equal(result["--messages-chat-height"],"272px");
+ assert.equal(result.keyboard,true);
 });
 test("scrolled-away header does not leave a phantom conversation offset",()=>{
  const result=viewport(-10,740);
@@ -39,4 +54,24 @@ test("visualViewport offsets are handled without overlapping top safe area",()=>
  const result=viewport(110,600,35);
  assert.equal(result["--messages-chat-top"],"110px");
  assert.equal(result["--messages-chat-height"],"525px");
+});
+
+
+test("dismissing the keyboard restores the noncompact composer",()=>{
+ const measure=viewportFixture(159,{innerHeight:844});
+ assert.equal(measure({height:204,offsetTop:24}).keyboard,true);
+ assert.equal(measure({height:844}).keyboard,false);
+ assert.equal(measure().keyboard,false);
+});
+
+test("a pinch-zoomed viewport is not mistaken for a keyboard",()=>{
+ const measure=viewportFixture(62,{innerHeight:844});
+ assert.equal(measure({height:390,offsetTop:35,scale:2}).keyboard,false);
+});
+
+test("a short panned visual viewport never stretches the chat behind its bottom edge",()=>{
+ const result=viewportFixture(159,{innerHeight:390})({height:170,offsetTop:22});
+ const top=parseFloat(result["--messages-chat-top"]),height=parseFloat(result["--messages-chat-height"]);
+ assert.equal(top+height,192);
+ assert.equal(result.keyboard,true);
 });

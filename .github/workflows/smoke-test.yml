@@ -41,6 +41,8 @@ on:
       - 'backend/src/member-memo-mail.test.mjs'
       - 'scripts/miss-chaos-memo-browser.mjs'
       - 'scripts/messaging-consecutive-browser.mjs'
+      - 'scripts/chaosphere-viewport.test.mjs'
+      - 'scripts/messages-mobile-composer.test.mjs'
       - 'scripts/knightfall-emojis.test.mjs'
       - 'scripts/render-qt-emoji-reactions.mjs'
       - 'scripts/qt-emoji-art-wave2.mjs'
@@ -191,6 +193,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_account_deletion_migration.py' -v
       - name: Verify arcade cloud-save and account-switch protections
         run: node --test scripts/arcade-save-safety.test.mjs scripts/arcade-revision-migration.test.mjs
+      - name: Exercise Chaosphere visual viewport and keyboard layout
+        run: node --test scripts/chaosphere-viewport.test.mjs scripts/messages-mobile-composer.test.mjs
       - name: Verify reproducible Knightfall emoji artwork and existing reaction codes
         run: node --test scripts/knightfall-emojis.test.mjs backend/src/message-emojis.test.mjs
       - name: Audit JavaScript, configs, and local HTML assets
