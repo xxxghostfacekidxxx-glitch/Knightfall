@@ -6,14 +6,28 @@
 import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
+const display=(file,width=768)=>file.replace(/\.png$/,".ui-"+width+".webp");
+const artUrl=(base,file,width)=>"url('"+base+display(file,width)+"')";
 function renderVariables(catalog,development){
  const lines=[
   "/* GENERATED from theme-recipes.json by scripts/build-knightfall-theme-kits.mjs.",
   " * Color schemes and all eight original SVG ornaments are defined per theme.",
   " * Put new presentation rules in knightfall-art-theme-template.css, not here. */"
  ];
- for(const t of catalog.themes.filter(t=>!t.legacyStandalone)){
+ const large=[];
+ for(const t of catalog.themes){
   const base="/assets/knightfall/theme-collections/"+t.collection+"/";
+  const selector=`html body[data-kf-realm][data-kf-theme="${t.preset}"]:not(.profile-custom-theme):not(.kf-gameplay-page)`;
+  const sceneKeys=t.legacyStandalone?["--kf-egypt-hero","--kf-egypt-backdrop"]:["--kf-kit-scene","--kf-kit-backdrop"];
+  const art={
+   [sceneKeys[0]]:artUrl(base,t.hero,768),
+   [sceneKeys[1]]:artUrl(base,t.background,768)
+  };
+  large.push(" "+selector+"{"+sceneKeys[0]+":"+artUrl(base,t.hero,1280)+";"+sceneKeys[1]+":"+artUrl(base,t.background,1280)+";}");
+  if(t.legacyStandalone){
+   lines.push("",selector+"{",...Object.entries(art).map(([key,value])=>" "+key+":"+value+";"),"}");
+   continue;
+  }
   const palette={
    "--kf-realm-metal":t.metal,"--kf-realm-glow":t.glow,"--kf-realm-tint":t.surface,
    "--kf-crew-ink":t.ink,"--kf-crew-surface":t.surface,"--kf-crew-depth":t.depth,
@@ -21,16 +35,16 @@ function renderVariables(catalog,development){
    "--kf-accent":t.accent,"--kf-accent-bright":t.highlight,
    "--kf-kit-accent":t.accent,"--kf-kit-metal":t.metal,"--kf-kit-glow":t.glow,
    "--kf-kit-ink":t.ink,"--kf-kit-surface":t.surface,"--kf-kit-depth":t.depth,
-   "--kf-kit-scene":`url('${base+t.hero}')`,
-   "--kf-kit-backdrop":`url('${base+t.background}')`
+   ...art
   };
   for(const role of ["header","frame","divider","corner","emblem","panel","button","side-rail"])
    palette["--kf-kit-"+role]=`url('${base+"svg/"+role+".svg"}')`;
   lines.push("",`/* ${t.name}: preserved original art and complete scalable ornament kit. */`,
-   `html body[data-kf-realm][data-kf-theme="${t.preset}"]:not(.profile-custom-theme):not(.kf-gameplay-page){`);
+   selector+"{");
   for(const [key,value]of Object.entries(palette))lines.push(" "+key+":"+value+";");
   lines.push("}");
  }
+ lines.push("","@media(min-width:781px){",...large,"}");
  for(const t of development.collections){
   const base="/assets/knightfall/theme-collections/"+t.slug+"/";
   const palette={
@@ -94,6 +108,12 @@ for(const kit of catalog.themes){
   if(typeof file!=="string"||!/^[a-z0-9-]+\.png$/.test(file))throw Error("Unsafe picture path");
   const p="/assets/knightfall/theme-collections/"+kit.collection+"/"+file;
   if(!paintings.assets.some(x=>x.path===p)||!existsSync(path("public"+p)))throw Error("Unpreserved original PNG: "+p);
+  for(const width of file===kit.hero||file===kit.background?[768,1280]:[768]){
+   const asset=readFileSync(path("public"+p.replace(file,display(file,width))));
+   const ceiling=width===768?120*1024:180*1024;
+   if(asset.toString("ascii",0,4)!=="RIFF"||asset.toString("ascii",8,12)!=="WEBP"||
+     asset.length>ceiling)throw Error("Invalid or over-budget display WebP: "+p+" "+width);
+  }
  }
  for(const role of ["header","frame","divider","corner","emblem","panel","button","side-rail"]){
   const p="/assets/knightfall/theme-collections/"+kit.collection+"/svg/"+role+".svg";

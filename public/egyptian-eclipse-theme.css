@@ -15,11 +15,11 @@ html body[data-kf-realm][data-kf-theme="egyptian_eclipse"]:not(.profile-custom-t
  --kf-chrome-line:#c7a3608c;--kf-line:var(--kf-chrome-line);--kf-accent-soft:#33e4d91f;
  --kf-egypt-gold:#e7b65c;--kf-egypt-ivory:#fff0d3;--kf-egypt-turquoise:#43d8d2;
  --kf-egypt-metal:url('/assets/knightfall/theme-collections/egyptian-eclipse/svg/header.svg');
- --kf-egypt-hero:url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-hero.png');
  background-color:#080e14;color:#f3e7d6;
- background-image:linear-gradient(180deg,#061015e8,#101920d4 52%,#071013f5),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-throne-hall.png');
+ background-image:linear-gradient(180deg,#061015e8,#101920d4 52%,#080e14),var(--kf-egypt-backdrop);
  background-position:center top,center top;
- background-size:cover,cover;background-attachment:scroll;
+ background-size:100% clamp(280px,56.3vw,1050px),100% auto;
+ background-repeat:no-repeat;background-attachment:scroll;
 }
 html body[data-kf-realm][data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)>.kf-header{
  isolation:isolate;
@@ -80,7 +80,7 @@ html body[data-kf-realm][data-kf-theme="egyptian_eclipse"]:not(.profile-custom-t
 .kf-egyptian-feature,.kf-egyptian-pavilion{display:none}
 html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)[data-kf-realm] .home-intro{
  position:relative;isolation:isolate;overflow:hidden;
- background:linear-gradient(170deg,#0a141be9,#0c1b20f2),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-throne-hall.png') center/cover;
+ background:linear-gradient(170deg,#0a141be9,#0c1b20f2),var(--kf-egypt-backdrop) center/cover;
  border:2px solid #dab66f;border-radius:clamp(17px,3vw,31px);
  box-shadow:0 30px 80px #000c,0 0 38px #33d9d324;
 }
@@ -105,7 +105,7 @@ html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme)
  display:block;position:relative;isolation:isolate;padding:clamp(1.2rem,3vw,2.6rem);
  margin:1.5rem auto 2.5rem;max-width:1320px;
  border:2px solid #e1b86e;border-radius:24px;
- background:linear-gradient(160deg,#0a1215e8,#112832ee 55%,#080f15f3),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-throne-hall.png') center/cover;
+ background:linear-gradient(160deg,#0a1215e8,#112832ee 55%,#080f15f3),var(--kf-egypt-backdrop) center/cover;
  box-shadow:0 32px 70px #000b,0 0 42px #1fc7d326;
 }
 html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)[data-kf-realm] .kf-egyptian-pavilion::before{
@@ -183,14 +183,14 @@ html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme)
 
 /* Published Egyptian collection: original gateway, concept painting and emblem. */
 html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)[data-kf-realm] .kf-egyptian-pavilion{
- background-image:linear-gradient(135deg,#06131ce8,#10282be8),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-temple-gateway.png');
+ background-image:linear-gradient(135deg,#06131ce8,#10282be8),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-temple-gateway.ui-768.webp');
  background-position:center,center;background-size:cover;
 }
 html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)[data-kf-realm] .kf-egyptian-pavilion-head{
  background-image:url('/assets/knightfall/theme-collections/egyptian-eclipse/svg/emblem.svg');background-repeat:no-repeat;background-position:right center;background-size:72px 72px;padding-right:80px;
 }
 html body.home-page[data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)[data-kf-realm] .kf-egyptian-feature{
- background-image:linear-gradient(90deg,#06131cdd,#06131c88),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-theme-preview.png');background-position:center;background-size:cover;
+ background-image:linear-gradient(90deg,#06131cdd,#06131c88),url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-theme-preview.ui-768.webp');background-position:center;background-size:cover;
 }
 
 /* Egyptian palette owns paint, the canonical navigation owns layout. */

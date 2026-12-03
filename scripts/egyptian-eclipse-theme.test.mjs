@@ -21,7 +21,7 @@ test("Egyptian Eclipse exists as approved switchable, published and reversible r
  assert.ok(known.includes('"egyptian_eclipse"'));
  assert.match(known,/kf_theme_preview/);
  const ui=read("public/theme-crew-ui.js");
- assert.match(ui,/egyptian_eclipse:"\/assets\/knightfall\/theme-collections\/egyptian-eclipse\/egyptian-eclipse-temple-gateway.png"/);
+ assert.match(ui,/egyptian_eclipse:"\/assets\/knightfall\/theme-collections\/egyptian-eclipse\/egyptian-eclipse-temple-gateway.ui-768.webp"/);
  assert.match(read("backend/src/theme-crew.js"),/expectedRevision!==state.revision/);
  assert.match(read("backend/src/theme-crew.js"),/acceptedAdminPartner\(env,user\)/);
 });
@@ -47,7 +47,7 @@ test("canonical cascade has exactly one Egyptian module last, isolated from obso
  assert.doesNotMatch(read("public/sw.js"),/\/theme-collections\/egyptian-eclipse\/.*\.png/);
 });
 
-test("all four original PNGs are used by the selected site theme without changing historical originals",()=>{
+test("all four art scenes have lean display copies and unchanged archive originals",()=>{
  assert.equal(pngs.length,4);
  const roles=new Set(pngs.map(a=>a.role));
  assert.ok(roles.has("hero")&&roles.has("concept"));
@@ -56,7 +56,9 @@ test("all four original PNGs are used by the selected site theme without changin
   assert.ok(existsSync(resolve(root,path)),path);
   assert.equal(bytes.length,entry.bytes);
   assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sha256);
-  assert.ok(sheet.includes(entry.path)||home.includes(entry.path),"Painting not connected to selected site: "+entry.path);
+  const display=entry.path.replace(/\.png$/,".ui-768.webp");
+  assert.ok(sheet.includes(display)||home.includes(display),"Display version not connected to selected site: "+display);
+  assert.ok(existsSync(resolve(root,"public"+display)));
  }
  assert.match(home,/class="kf-egyptian-feature"/);
  assert.match(home,/class="kf-egyptian-pavilion"/);

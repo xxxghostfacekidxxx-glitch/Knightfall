@@ -48,8 +48,8 @@ function draw(kit){
  for(const [index,file] of kit.showcase.entries()){
   const item=document.createElement("article");item.className="kf-theme-art-card";
   const picture=document.createElement("img");
-  picture.src=asset(kit,file);picture.alt=kit.name+" original concept scene: "+label(file);
   picture.loading="lazy";picture.decoding="async";
+  picture.src=asset(kit,file.replace(/\.png$/,".ui-768.webp"));picture.alt=kit.name+" original concept scene: "+label(file);
   picture.width=1672;picture.height=941;
   const heading=document.createElement("strong");heading.textContent=label(file);
   const description=document.createElement("p");

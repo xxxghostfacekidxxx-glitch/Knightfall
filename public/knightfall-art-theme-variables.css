@@ -2,6 +2,11 @@
  * Color schemes and all eight original SVG ornaments are defined per theme.
  * Put new presentation rules in knightfall-art-theme-template.css, not here. */
 
+html body[data-kf-realm][data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(.kf-gameplay-page){
+ --kf-egypt-hero:url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-hero.ui-768.webp');
+ --kf-egypt-backdrop:url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-throne-hall.ui-768.webp');
+}
+
 /* Dark Lord Ascendant: preserved original art and complete scalable ornament kit. */
 html body[data-kf-realm][data-kf-theme="dark_lord_ascendant"]:not(.profile-custom-theme):not(.kf-gameplay-page){
  --kf-realm-metal:#afb9c9;
@@ -21,8 +26,8 @@ html body[data-kf-realm][data-kf-theme="dark_lord_ascendant"]:not(.profile-custo
  --kf-kit-ink:#090811;
  --kf-kit-surface:#211925;
  --kf-kit-depth:#100c16;
- --kf-kit-scene:url('/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-ascendant-throne-room.png');
- --kf-kit-backdrop:url('/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-ascendant-command-chamber.png');
+ --kf-kit-scene:url('/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-ascendant-throne-room.ui-768.webp');
+ --kf-kit-backdrop:url('/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-ascendant-command-chamber.ui-768.webp');
  --kf-kit-header:url('/assets/knightfall/theme-collections/dark-lord-ascendant/svg/header.svg');
  --kf-kit-frame:url('/assets/knightfall/theme-collections/dark-lord-ascendant/svg/frame.svg');
  --kf-kit-divider:url('/assets/knightfall/theme-collections/dark-lord-ascendant/svg/divider.svg');
@@ -52,8 +57,8 @@ html body[data-kf-realm][data-kf-theme="korriban_necropolis"]:not(.profile-custo
  --kf-kit-ink:#170d11;
  --kf-kit-surface:#392124;
  --kf-kit-depth:#1b1118;
- --kf-kit-scene:url('/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.png');
- --kf-kit-backdrop:url('/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.png');
+ --kf-kit-scene:url('/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.ui-768.webp');
+ --kf-kit-backdrop:url('/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.ui-768.webp');
  --kf-kit-header:url('/assets/knightfall/theme-collections/korriban/svg/header.svg');
  --kf-kit-frame:url('/assets/knightfall/theme-collections/korriban/svg/frame.svg');
  --kf-kit-divider:url('/assets/knightfall/theme-collections/korriban/svg/divider.svg');
@@ -83,8 +88,8 @@ html body[data-kf-realm][data-kf-theme="mustafar_forge"]:not(.profile-custom-the
  --kf-kit-ink:#100b0b;
  --kf-kit-surface:#352017;
  --kf-kit-depth:#1a100f;
- --kf-kit-scene:url('/assets/knightfall/theme-collections/mustafar/mustafar-obsidian-lava-citadel.png');
- --kf-kit-backdrop:url('/assets/knightfall/theme-collections/mustafar/mustafar-obsidian-lava-citadel.png');
+ --kf-kit-scene:url('/assets/knightfall/theme-collections/mustafar/mustafar-obsidian-lava-citadel.ui-768.webp');
+ --kf-kit-backdrop:url('/assets/knightfall/theme-collections/mustafar/mustafar-obsidian-lava-citadel.ui-768.webp');
  --kf-kit-header:url('/assets/knightfall/theme-collections/mustafar/svg/header.svg');
  --kf-kit-frame:url('/assets/knightfall/theme-collections/mustafar/svg/frame.svg');
  --kf-kit-divider:url('/assets/knightfall/theme-collections/mustafar/svg/divider.svg');
@@ -93,6 +98,13 @@ html body[data-kf-realm][data-kf-theme="mustafar_forge"]:not(.profile-custom-the
  --kf-kit-panel:url('/assets/knightfall/theme-collections/mustafar/svg/panel.svg');
  --kf-kit-button:url('/assets/knightfall/theme-collections/mustafar/svg/button.svg');
  --kf-kit-side-rail:url('/assets/knightfall/theme-collections/mustafar/svg/side-rail.svg');
+}
+
+@media(min-width:781px){
+ html body[data-kf-realm][data-kf-theme="egyptian_eclipse"]:not(.profile-custom-theme):not(.kf-gameplay-page){--kf-egypt-hero:url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-hero.ui-1280.webp');--kf-egypt-backdrop:url('/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-throne-hall.ui-1280.webp');}
+ html body[data-kf-realm][data-kf-theme="dark_lord_ascendant"]:not(.profile-custom-theme):not(.kf-gameplay-page){--kf-kit-scene:url('/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-ascendant-throne-room.ui-1280.webp');--kf-kit-backdrop:url('/assets/knightfall/theme-collections/dark-lord-ascendant/dark-lord-ascendant-command-chamber.ui-1280.webp');}
+ html body[data-kf-realm][data-kf-theme="korriban_necropolis"]:not(.profile-custom-theme):not(.kf-gameplay-page){--kf-kit-scene:url('/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.ui-1280.webp');--kf-kit-backdrop:url('/assets/knightfall/theme-collections/korriban/korriban-red-necropolis.ui-1280.webp');}
+ html body[data-kf-realm][data-kf-theme="mustafar_forge"]:not(.profile-custom-theme):not(.kf-gameplay-page){--kf-kit-scene:url('/assets/knightfall/theme-collections/mustafar/mustafar-obsidian-lava-citadel.ui-1280.webp');--kf-kit-backdrop:url('/assets/knightfall/theme-collections/mustafar/mustafar-obsidian-lava-citadel.ui-1280.webp');}
 }
 
 /* Jedi Sanctuary: recovered artwork, integrated as a swappable development theme. */
