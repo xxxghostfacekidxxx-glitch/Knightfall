@@ -664,13 +664,13 @@
           }
           if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
             const mascot=document.createElement("script");
-            mascot.src="/chaosphere-imp.js?v=4e3ccb93745a3078";
+            mascot.src="/chaosphere-imp.js?v=a2de36821bb89b8d";
             mascot.dataset.kfChaosphereImp="true";
             document.body.append(mascot);
           }
           if (!document.querySelector('script[data-kf-chat-bubbles]')) {
             const bubbles=document.createElement("script");
-            bubbles.src="/chat-bubbles.js?v=4e23a9dcdf9059c1";
+            bubbles.src="/chat-bubbles.js?v=9b1e6b782be1324d";
             bubbles.dataset.kfChatBubbles="true";
             bubbles.dataset.userId=String(user.id);
             bubbles.onerror=()=>{bubbles.remove();chatLoadFailures++;if(chatLoadFailures<3)setTimeout(startChatHeads,3000*chatLoadFailures);};

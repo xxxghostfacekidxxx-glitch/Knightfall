@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
@@ -104,8 +106,9 @@ test("tapping the inbox mascot gives a fixed phrase, no API or auto-send",()=>{
 test("Trouble carries one static vector atlas across launcher, inbox and roaming surfaces",()=>{
  const art="assets/knightfall/chaosphere/trouble-qt-atlas.svg";
  const svg=readFileSync(new URL("../public/"+art,import.meta.url),"utf8");
- const views=[...svg.matchAll(/<view id="([a-z]+)" viewBox="(\d+) 0 160 160"\s*\/>/g)].map(([,id,x])=>[id,+x]);
- assert.deepEqual(views,[["idle",0],["alert",160],["grin",320],["rest",480]]);
+ execFileSync(process.execPath,[fileURLToPath(new URL("./render-qt-trouble-imp.mjs",import.meta.url)),"--check"]);
+ const views=[...svg.matchAll(/<view id="([a-z]+)" viewBox="(\d+) (\d+) 160 160"\s*\/>/g)].map(([,id,x,y])=>[id,+x,+y]);
+ assert.deepEqual(views,[["idle",2,2],["alert",166,2],["grin",2,166],["rest",166,166]]);
  assert.equal((svg.match(/<use href="#body"/g)||[]).length,4);
  assert.ok(Buffer.byteLength(svg)<=7000);
  assert.doesNotMatch(svg,/<(?:script|animate|image|foreignObject)\b|href="(?:https?:|\/\/)/i);

@@ -4,7 +4,7 @@
 if(window.ChaosphereImp)return;
 // One first-party vector atlas. Named square views let the browser share a single
 // image response across all four poses; no extra pet runtime, canvas or frame loop.
-const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=1e636373ab8b8cd0";
+const atlas="/assets/knightfall/chaosphere/trouble-qt-atlas.svg?v=c255af966bc95f82";
 const poseByMood=Object.freeze({wake:"grin",incoming:"alert",sending:"alert",sent:"grin",failed:"rest",invite:"grin"});
 function setPose(image,pose="idle"){
  if(!image?.getAttribute)return;
