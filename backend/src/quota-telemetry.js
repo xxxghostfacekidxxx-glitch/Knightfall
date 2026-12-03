@@ -45,22 +45,26 @@ export async function readWorkerTraffic(env, now = Date.now(), fetcher = fetch) 
 
 let d1Cache=null,d1Pending=null;
 export async function readD1Traffic(env,now=Date.now(),fetcher=fetch){
- if(!env.CLOUDFLARE_ANALYTICS_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID)return {available:false,reason:"Cloudflare analytics credentials not configured."};
+ if(!env.CLOUDFLARE_ANALYTICS_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID)return {available:false,code:"not-configured",reason:"Cloudflare analytics credentials not configured."};
  const day=new Date(now).toISOString().slice(0,10),key=env.CLOUDFLARE_ACCOUNT_ID+":"+day;
  if(d1Cache?.key===key&&now<d1Cache.until)return d1Cache.value;
  if(d1Pending?.key===key)return d1Pending.promise;
  const promise=(async()=>{
-  let value;
+  let value,code="request-failed";
   try{
    const u=new URL("https://api.cloudflare.com/client/v4/accounts/"+encodeURIComponent(env.CLOUDFLARE_ACCOUNT_ID)+"/d1/insights/databases");
    u.search=new URLSearchParams({since:day+"T00:00:00.000Z",until:new Date(now).toISOString(),limit:"1000",order_by:"rows_read"}).toString();
    const r=await fetcher(u.href,{headers:{Authorization:"Bearer "+env.CLOUDFLARE_ANALYTICS_TOKEN},signal:AbortSignal.timeout(8000)});
-   if(!r.ok)throw Error("Analytics HTTP "+r.status);
+   if(!r.ok){
+    code=[401,403,429].includes(r.status)?"http-"+r.status:"http-error";
+    throw Error("Analytics request rejected");
+   }
+   code="invalid-response";
    const p=await r.json(),rows=p.result;
    if(p.success!==true||!Array.isArray(rows)||rows.length>=1000)throw Error("D1 analytics unavailable");
    const total=field=>rows.reduce((sum,row)=>{const v=row[field];if(typeof v!=="number"||!Number.isFinite(v)||v<0)throw Error("Missing analytics metric");return sum+v},0);
    value={available:true,scope:"account-wide D1",day,observed_at:new Date(now).toISOString(),rows_read:total("rows_read"),rows_written:total("rows_written")};
-  }catch{value={available:false,reason:"D1 analytics temporarily unavailable."}}
+  }catch{value={available:false,code,reason:"D1 analytics temporarily unavailable."}}
   d1Cache={key,until:now+60000,value};return value;
  })();
  d1Pending={key,promise};

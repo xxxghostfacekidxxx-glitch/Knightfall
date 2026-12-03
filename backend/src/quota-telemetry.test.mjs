@@ -41,3 +41,12 @@ test("absent or rejected D1 analytics is not interpreted as zero usage",async()=
  const r=await readD1Traffic(env,Date.UTC(2026,11,1),async()=>({ok:true,json:async()=>({success:false,result:[]})}));
  assert.equal(r.available,false);assert.equal(r.rows_read,undefined);
 });
+test("reports only bounded D1 access diagnostics and still fails closed", async()=>{
+ for(const [i,code] of [[401,"http-401"],[403,"http-403"],[429,"http-429"],[500,"http-error"]]){
+  const env={CLOUDFLARE_ANALYTICS_TOKEN:"test-token",CLOUDFLARE_ACCOUNT_ID:"test-"+i};
+  const r=await readD1Traffic(env,Date.UTC(2026,11,2),async()=>({ok:false,status:i}));
+  assert.equal(r.code,code);
+  assert.equal(d1BackgroundPolicy(r,true).allow,false);
+  assert.doesNotMatch(JSON.stringify(r),/test-token|test-/);
+ }
+});

@@ -1468,8 +1468,14 @@ export async function collectAssignment(a,fetcher=runtimeFetch,{allowToolFallbac
  source="npm";try{return {source,records:await discoverTools(source,a.query,fetcher),primaryFailure};}catch(error){return {source,records:[],primaryFailure,error:failureCode(error)};}
 }
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment,archiveOutcome=null,militaryOutcome=null}={}){
- const budget=d1BackgroundPolicy(await readD1Traffic(env),Boolean(env.CLOUDFLARE_ACCOUNT_ID));
- if(!budget.allow)return {reason:"d1_budget_reserve",completed:0,quota:budget.mode};
+ const usage=await readD1Traffic(env);
+ const budget=d1BackgroundPolicy(usage,Boolean(env.CLOUDFLARE_ACCOUNT_ID));
+ if(!budget.allow){
+  // Log a fixed reason code, never the account, analytics response, or authorization headers.
+  const why=budget.mode==="reserve"?"reserve":usage.code||"unknown";
+  console.warn("chaos_research_quota_gate:"+why);
+  return {reason:"d1_budget_reserve",completed:0,quota:budget.mode};
+ }
  if(!await enabled(env))return {reason:"paused",completed:0};
  const batch=assignments(time),slot=Math.floor(time/RESEARCH_SLOT_MS);
  let localComposition=null;
