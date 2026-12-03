@@ -4,7 +4,7 @@ const base=process.env.MEMO_TEST_BASE||'http://127.0.0.1:8765';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const failures=[];
 async function run(name,width,height){
- const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage(),errors=[],sent=[],notes=[],letters=[],chats=[],journals=[],tasks=[],handoff=[],aiRequests=[],toolProbes=[];
+ const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage(),errors=[],sent=[],notes=[],letters=[],chats=[],journals=[],tasks=[],handoff=[],aiRequests=[],chatHistory=[],toolProbes=[];
  page.on('pageerror',err=>errors.push(err.message));
  await page.route('https://api.ash-fall.com/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname,method=req.method();
@@ -24,9 +24,25 @@ async function run(name,width,height){
    return respond(400,{error:'Unrecognized safe demo.'});
   }
   if(path==='/api/chaos/conversations'&&method==='POST')return respond(201,{conversation:{id:'testchat1'}});
+  if(path==='/api/chaos/conversations/testchat1/messages'&&method==='GET')return respond(200,{messages:chatHistory});
   if(path==='/api/chaos/chat'&&method==='POST'){
-   aiRequests.push(JSON.parse(req.postData()||'{}'));
-   return respond(200,{reply:'Check the root cause, reproduce the issue, inspect the active code, and verify the actual fix.'});
+   const body=JSON.parse(req.postData()||'{}');
+   aiRequests.push(body);
+   const interrupted=body.message==='Simulate a lost connection';
+   const fallback=body.message==='Simulate a pre-stream failure';
+   if(body.stream===true&&fallback)return respond(502,{error:'Streaming is temporarily unavailable. Try sending again.'});
+   const persist=reply=>chatHistory.push({role:'user',content:body.message},{role:'assistant',content:reply});
+   if(body.stream!==true){
+    const reply='Confirmed fallback reply.';persist(reply);
+    return respond(200,{reply,conversation_id:body.conversation_id});
+   }
+   const parts=interrupted?['Unconfirmed partial reply.']:['Check the root cause, ','reproduce the issue, inspect the active code, and verify the actual fix.'];
+   if(!interrupted)persist(parts.join(''));
+   const event=(name,data)=>'event: '+name+'\r\ndata: '+JSON.stringify(data)+'\r\n\r\n';
+   await route.fulfill({status:200,headers:{...headers,'content-type':'text/event-stream; charset=utf-8'},
+    body:parts.map(text=>event('delta',{text})).join('')+
+      (interrupted?'':event('done',{conversation_id:body.conversation_id,mood:'default'}))});
+   return;
   }
   if(path==='/api/die-ary/entries'&&method==='POST'){journals.push(JSON.parse(req.postData()||'{}'));return respond(201,{entry:{id:journals.length}});}
   if(path==='/api/ai-handoff/tasks'&&method==='POST'){tasks.push(JSON.parse(req.postData()||'{}'));return respond(201,{task:{id:tasks.length}});}
@@ -141,7 +157,8 @@ async function run(name,width,height){
   await page.locator('#mc-send').click();
   await page.locator('#mc-reply-actions,.mc-reply-actions').first().waitFor();
   assert.equal(aiRequests.length,1);
-  assert.match(await page.locator('.mc-bubble.assistant').last().innerText(),/Check the root cause/);
+  assert.equal(aiRequests[0].stream,true,'Floating chat must request a persisted stream');
+  assert.match(await page.locator('.mc-bubble.assistant').last().innerText(),/Check the root cause, reproduce the issue/);
   await page.locator('.mc-reply-actions button').filter({hasText:'Save memo'}).last().click();
   await page.waitForFunction(()=>document.querySelector('#mc-field-kit-status')?.textContent.includes('Saved privately to Memo Pad'));
   assert.equal(notes.length,2,'Saving a reply must create a private memo');
@@ -150,6 +167,30 @@ async function run(name,width,height){
   await page.locator('.mc-reply-actions button').filter({hasText:'Open pad'}).last().click();
   assert.equal(await page.locator('#mc-memo-panel').isVisible(),true);
   await page.locator('#mc-memo-close').click();
+  // An interrupted stream must never present save controls or silently resend a possibly saved turn.
+  const historyLoaded=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/chaos/conversations/testchat1/messages'&&r.ok());
+  await page.locator('#miss-chaos-launcher').click();
+  await historyLoaded;
+  await page.locator('.mc-assistant-message').filter({hasText:'Check the root cause'}).locator('.mc-reply-actions').waitFor();
+  assert.equal(await page.locator('.mc-reply-actions').count(),1);
+  await page.locator('#mc-input').fill('Simulate a lost connection');
+  await page.locator('#mc-send').click();
+  await page.waitForFunction(()=>document.querySelector('#mc-input')?.value==='Simulate a lost connection'&&!document.querySelector('#mc-send')?.disabled);
+  assert.match(await page.locator('#mc-error').textContent(),/saved reply was confirmed/);
+  assert.equal(await page.locator('.mc-reply-actions').count(),1);
+  assert.equal(await page.getByText('Unconfirmed partial reply.',{exact:true}).count(),0);
+  assert.equal(aiRequests.length,2,'Do not retry when the stream ends before a saved reply is confirmed');
+  assert.equal(notes.length,2);
+  // The explicit pre-stream 502 is different: fall back once to the ordinary JSON path.
+  await page.locator('#mc-input').fill('Simulate a pre-stream failure');
+  await page.locator('#mc-send').click();
+  await page.locator('.mc-assistant-message').filter({hasText:'Confirmed fallback reply.'}).locator('.mc-reply-actions').waitFor();
+  assert.equal(aiRequests.length,4);
+  assert.deepEqual(aiRequests.slice(-2).map(x=>[x.message,x.conversation_id,x.stream??false]),[
+   ['Simulate a pre-stream failure',aiRequests[0].conversation_id,true],
+   ['Simulate a pre-stream failure',aiRequests[0].conversation_id,false]
+  ]);
+  assert.equal(notes.length,2,'Replies must not be saved as memos automatically');
   await page.locator('#mc-move').click();
   assert.ok(['bl','br','tl','tr'].includes(await page.locator('#miss-chaos-presence').getAttribute('data-dock')));
   await page.locator('#mc-minimize').click();
@@ -186,6 +227,10 @@ async function run(name,width,height){
   await page.waitForFunction(()=>document.querySelector('#miss-chaos-window')&&!document.querySelector('#miss-chaos-window').hidden);
   assert.match(await page.locator('#mc-input').inputValue(),/Help me advance this Crucible project/);
   assert.equal(aiRequests.length,beforeHandoff,'Crucible must never auto-send the draft to the AI');
+  // Return to the workbench before using controls behind the intentionally opened chat.
+  await page.locator('#mc-close').click();
+  await page.locator('#miss-chaos-window').waitFor({state:'hidden'});
+  assert.match(await page.locator('#mc-input').inputValue(),/Help me advance this Crucible project/);
   const imported={
     schema:'knightfall.miss-chaos.crucible.v1',
     project:{kind:'tattoo',title:'Imported stencil',goal:'Create an original measured blackwork piece',
