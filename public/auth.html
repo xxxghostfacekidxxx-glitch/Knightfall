@@ -192,7 +192,7 @@
           if (data.verification_required) {
             form.querySelector('[name="password"]').value = "";
             if (isRegister) clearChallenge();
-            status.textContent = "Check your inbox or spam folder for the Knightfall verification link. It expires in 30 minutes. No link? Re-enter your password and submit again.";
+            status.textContent = "Check your email for a verification link. Check your inbox or spam folder. It expires in 30 minutes. No link? Re-enter your password and submit again.";
             return;
           }
           status.textContent = "You're in. Opening Knightfall…";
