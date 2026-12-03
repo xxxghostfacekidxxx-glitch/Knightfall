@@ -26,3 +26,23 @@ scripts are rejected at the correct edges. The compiler regression fixes
 `for (let i=0; i<n; i++)` when a finite numeric parameter is negative or
 fractional; the existing 1,000-iteration limit still applies. Python range
 semantics and the online model have not been changed by this patch.
+
+## Use in Osiris chat
+
+Type `script drills` to list the drills, then `script drill: stock-reorder-js`
+to get a prompt. Ask for a solution in a fresh normal chat. Paste the original
+reply after `grade script: stock-reorder-js` on a new line. The grader accepts
+one code fence and returns a score without executing native code or calling a model.
+
+For your own numeric function, submit three to twelve distinct examples:
+
+```
+check numeric script: {"language":"javascript","source":"function square(x){return x*x;}","fields":["x"],"examples":[{"values":[-2],"expected":4},{"values":[0],"expected":0},{"values":[3],"expected":9}]}
+```
+
+This is a check of your examples, not a proof of correctness. It scores all
+cases and identifies the first mismatch or runtime limit. Exact numeric
+comparison is used; supply appropriate values for floating-point arithmetic.
+This is intended for small pure numeric functions, not full JavaScript/Python
+programs. No projects are written or deployed to run these checks. Usual signed-in
+chat history still applies, so only paste source you're comfortable saving there.
