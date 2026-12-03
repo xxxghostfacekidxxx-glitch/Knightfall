@@ -43,6 +43,13 @@ async function exercise(name,viewport,mode,{pendingSession=false,keyboardHeight=
  page.on("pageerror",error=>errors.push(error.message));
  const firstStarted=deferred(),firstRelease=deferred(),secondStarted=deferred();
  const posts=[],messages=[];
+ const historyReads=[];
+ const historyPage=(conversation,first,last)=>Array.from({length:last-first+1},(_,i)=>({
+  id:first+i,conversation_id:conversation,sender_id:9,username:"friend",
+  display_name:"Chaos Friend",created_at:new Date(2026,10,10,0,i).toISOString(),
+  body:(conversation===87?"Original thread ":"New thread ")+(first+i)
+ }));
+
  let identityReads=0;
  // Match auth/me: role alone never establishes a verified active member.
  const tester={id:7,username:"tester",display_name:"Tester",role:"member",status:"active",staff_access:{can_admin:false}};
@@ -72,6 +79,21 @@ async function exercise(name,viewport,mode,{pendingSession=false,keyboardHeight=
    return json({user:tester});
   }
   if(path==="/api/chaos/modes")return json({modes:[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"}],permissions:{can_admin:false}});
+  if(mode==="history"&&method==="GET"){
+   if(path==="/api/messages/conversations")return json({conversations:[87,88].map(id=>({
+    id,kind:"direct",other_user_id:id+10,other_username:"friend"+id,
+    other_display_name:"Thread "+id,unread_count:0,messaging_blocked:0
+   }))});
+   if(/^\/api\/messages\/conversations\/(87|88)$/.test(path)){
+    const id=Number(path.split("/").at(-1)), before=Number(new URL(request.url()).searchParams.get("before")||0);
+    if(!before)return json({messages:id===87?historyPage(87,301,330):historyPage(88,401,430),has_more:true});
+    historyReads.push([id,before]);
+    if(id===87){firstStarted.resolve();await firstRelease.promise;return json({messages:historyPage(87,281,300),has_more:false});}
+    secondStarted.resolve();
+    const older=historyPage(88,381,400).reverse();
+    return json({messages:[...older,older[0],historyPage(88,401,401)[0]],has_more:false});
+   }
+  }
   if(path==="/api/messages/conversations"&&method==="GET")
    return json({conversations:[{
     id:87,kind:"direct",other_user_id:9,other_username:"friend",other_display_name:"Chaos Friend",
@@ -111,6 +133,30 @@ async function exercise(name,viewport,mode,{pendingSession=false,keyboardHeight=
    assert.equal(identityReads,1,"A confirmed guest does not need identity retries");
    assert.deepEqual(errors,[]);
    console.log("PASS",name,"account-only launcher stays off");
+   return;
+  }
+  if(mode==="history"){
+   await page.goto(BASE+"/messages.html?conversation=87",{waitUntil:"domcontentloaded"});
+   const older=page.locator("#load-older");
+   await page.locator('#messages [data-message="301"]').waitFor({state:"attached"});
+   await older.tap();
+   await withTimeout(firstStarted.promise,"original history request");
+   assert.equal(await older.getAttribute("aria-busy"),"true");
+   await page.locator("#mobile-inbox-back").tap();
+   await page.locator('#conversations [data-conversation="88"]').tap();
+   await page.locator('#messages [data-message="401"]').waitFor({state:"attached"});
+   assert.equal(await older.isEnabled(),true,"a new thread must not inherit the old thread's disabled Load older button");
+   assert.equal(await older.getAttribute("aria-busy"),null);
+   assert.equal((await older.textContent()).trim(),"Load older messages");
+   firstRelease.resolve();
+   await older.tap();
+   await withTimeout(secondStarted.promise,"new thread history request");
+   await page.locator('#messages [data-message="381"]').waitFor({state:"attached"});
+   await older.waitFor({state:"hidden"});
+   const ids=await page.locator("#messages [data-message]").evaluateAll(rows=>rows.map(row=>Number(row.dataset.message)));
+   assert.deepEqual(ids,Array.from({length:50},(_,i)=>381+i),"prepend in chronological order without duplicates or another thread's rows");
+   assert.deepEqual(historyReads,[[87,301],[88,401]]);
+   console.log("PASS",name,"new thread can still paginate while old response is discarded");
    return;
   }
   if(mode==="dock"){
@@ -231,6 +277,7 @@ try{
  await exercise("floating bubble Android 390",{width:390,height:844},"bubble",{pendingSession:true});
  await exercise("floating bubble desktop 1280",{width:1280,height:900},"bubble");
  await exercise("Miss Chaos dock keyboard portrait",{width:390,height:844},"dock",{keyboardHeight:490});
+ await exercise("Android history switch",{width:390,height:844},"history",{keyboardHeight:490});
  await exercise("guest Android 390",{width:390,height:844},"guest");
 }finally{await browser.close();}
 if(failures.length){console.error(failures.join("\n"));process.exitCode=1;}
