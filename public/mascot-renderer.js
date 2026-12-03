@@ -81,7 +81,7 @@ function cartoonStamp(type){
 const premiumPattern=/^\/assets\/devil-tools\/neon-nuisances\/(?:hollow-harvest\/|premium\/[a-z0-9-]+\/)[a-z0-9-]+-(128|256|512|1024)\.webp$/;
 const vectorPattern=/^\/assets\/devil-tools\/neon-nuisances\/(?:portraits\/|evolutions\/|animations\/)?[a-z0-9_-]+\.svg$/;
 const premiumPath=src=>typeof src==='string'&&premiumPattern.test(src)?src:'';
-const qtVectorPath=src=>typeof src==='string'&&/^\/assets\/devil-tools\/neon-nuisances\/(?:evolutions\/)?qt-(?:butters|crush|moxie|bloop|nib|glim|zuzu|kiki|emberbun|pippa|gravebyte|statichex|rattlepop|thornriot|volt-imp|crypt-koi|casket-pup|void-sprout|gutterkit|sootsnoot|rumblefluff|glittergob|craggle|prismare|minion-mouse|mini-villain|mini-eddie|chunky-monkey|boo-thang|lydibug|boogie|havoc|rascal|foxfire|rosie-gills|mayhem|riot)(?:-s[23])?-(?:idle|blink|bounce|mischief)\.svg$/.test(src)?src:'';
+const qtVectorPath=src=>typeof src==='string'&&/^\/assets\/devil-tools\/neon-nuisances\/(?:evolutions\/)?qt-(?:butters|crush|moxie|bloop|nib|glim|zuzu|kiki|emberbun|pippa|gravebyte|statichex|rattlepop|thornriot|volt-imp|crypt-koi|casket-pup|void-sprout|gutterkit|sootsnoot|rumblefluff|glittergob|craggle|prismare|minion-mouse|mini-villain|mini-eddie|chunky-monkey|boo-thang|lydibug|boogie|havoc|rascal|foxfire|rosie-gills|mayhem|riot|trouble|skunk-riot)(?:-s[23])?-(?:idle|blink|bounce|mischief)\.svg$/.test(src)?src:'';
 const artKind=src=>premiumPath(src)?'raster':qtVectorPath(src)?'qt-vector':'vector';
 const spritePath=src=>premiumPath(src)||(typeof src==='string'&&vectorPattern.test(src)?src:'');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),finite=(x,d)=>Number.isFinite(x)?x:d;

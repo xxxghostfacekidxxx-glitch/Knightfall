@@ -118,3 +118,13 @@ test('QT transparent vectors preserve authored poses without raster srcsets or l
  const visual=make();visual.querySelector=()=>({getAttribute:()=>base});visual.closest=()=>null;
  r.decorate(visual,{species:'butters',growth:{stage:1}});assert.equal(visual.dataset.artKind,'qt-vector');assert.equal(visual.children.length,1);
 });
+
+test('premium-body evolution composites receive QT styling rather than legacy textures',()=>{
+ const window={};runInNewContext(source,{window,document:{}});
+ const pet=window.KnightfallPetRenderer;
+ for(const id of ['trouble','skunk-riot']){
+  const art=`/assets/devil-tools/neon-nuisances/evolutions/qt-${id}-s3-idle.svg`;
+  assert.equal(pet.artKind(art),'qt-vector');
+  assert.equal(pet.premiumPath(art),'');
+ }
+});
