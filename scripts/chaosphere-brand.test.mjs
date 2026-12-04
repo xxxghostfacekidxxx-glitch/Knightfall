@@ -70,7 +70,7 @@ test("Trouble launcher art stays separate from the static app icon and Android p
  assert.ok(icon.includes('id="eyes"')&&icon.includes('id="badge"'));
  assert.ok(!icon.includes("<style>")&&!icon.includes("<animate"));
  assert.ok(read("sw.js").includes("knightfall-shell-v"));
- assert.match(read("chat-bubbles.js"),/src="\/assets\/knightfall\/chaosphere\/trouble-qt-atlas\.svg\?v=[0-9a-f]{16}#idle"/);
+ assert.match(read("chat-bubbles.js"),/src="\/assets\/knightfall\/chaosphere\/trouble-qt-atlas\.svg\?v=[0-9a-f]{16}#still-idle"/);
  const native=readFileSync(new URL("../android/ruinwire/src/main/res/drawable/ruinwire_icon.xml",import.meta.url),"utf8");
  assert.ok(native.includes('viewportWidth="320"')&&native.includes("#ffcf4c"));
 });
