@@ -263,3 +263,12 @@ On November 3, 2026 UTC, the production D1 database was audited and all 36 expec
 - `0213_knightfall_emoji_reactions.sql` preserves existing reaction rows while rebuilding the reaction table with a strict allowlist for eight standard reactions and twelve `:kf-...:` reactions. Unknown values remain rejected by both the API and database.
 - The original artwork lives in `public/icons/emojis/`; `public/knightfall-emojis.mjs` is the shared catalog used by the composer, message renderer, server allowlist, and migration consistency tests.
 - The source migration passed a local SQLite migration/read-back check. Production D1 has not been changed by this source update; apply it through the guarded production migration workflow and verify preserved rows and indexes before enabling the new Worker release.
+
+
+## Threaded Chaosphere replies and protected sends · 0218–0219 (December 4, 2026)
+
+- `0218_message_idempotency.sql` adds nullable client send identifiers and payload hashes plus a unique conversation/sender/send-key index. Existing message rows retain NULL identifiers.
+- `0219_message_threaded_replies.sql` adds nullable `messages.reply_to_message_id` with `ON DELETE SET NULL`. The Worker validates that the target belongs to the same conversation, is visible after the sender's membership boundary, and is not deleted.
+- Production `knightfall-forum` was checked before mutation; a current D1 Time Travel bookmark was captured. Both reviewed additive SQL migrations were applied through the authorized D1 query API on December 4, 2026. Read-back verified all three columns, the unique send index, the reply foreign key and the migration ledger entries (IDs 95 and 96).
+- The message-history query only joins reply previews visible after the requesting member's own history boundary. Keyed-send payload hashes include the reply target so retries cannot silently attach a different parent.
+- Pages preflight passed and production Pages/Worker deployments were read-verified. The authenticated realtime/history regression workflow is not yet green; two-account/device acceptance remains required before marking the feature complete.
