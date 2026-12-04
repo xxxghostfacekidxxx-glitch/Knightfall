@@ -100,6 +100,7 @@ jobs:
           node --test scripts/cinderwild-online-ui.test.mjs
           node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js
           node scripts/account-deletion-audit.mjs
+          node scripts/account-deletion-inventory.mjs
           node --test scripts/password-reset-security.test.mjs backend/src/staff-access.test.mjs backend/src/staff-capabilities.test.mjs scripts/message-membership-write-guard.test.mjs
           node --test scripts/between-flames-20261126.test.mjs
           node --test scripts/message-native-limit.test.mjs
