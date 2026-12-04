@@ -95,7 +95,7 @@ Tasks #142–144, #186–187, #203.
 
 ### 13. Email, mobile, operations and collaboration
 Tasks #134–140, #147–152, #181, #198, #201, #231.
-- Recovery #136 is already in Ready for Verification; test controlled receipt, expiration, one-time use and session revocation. #181 owner-only mailbox, newsletters and unsubscribe remain separate; verified sending does not establish receiving.
+- Recovery sender #136 implementation is complete and archived from the active board. Ronnie may independently spot-check controlled receipt, expiration, one-time use and session revocation. #181 owner-only mailbox, newsletters and unsubscribe remain separate; verified sending does not establish receiving.
 - Mobile OAuth, PWA, Google Play policy/account deletion, queue, backup and free-tier monitoring: inspect evidence and real release before closing.
 - Collaboration: separate accounts, accepted invitation, private Action keys only if supported, snapshot before each batch, version-aware write, read-back and note. No shared ChatGPT memory assumption.
 
