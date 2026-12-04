@@ -13,7 +13,7 @@ const edit=source.slice(editStart,deleteStart);
 const remove=source.slice(deleteStart,reportStart);
 
 test("message creation rechecks membership in the database write",()=>{
-  assert.match(send,/INSERT INTO messages[\s\S]*?SELECT \?,\?,\?,\?,\? WHERE EXISTS \(SELECT 1 FROM conversation_members WHERE conversation_id=\? AND user_id=\?\) RETURNING id/);
+  assert.match(send,/INSERT INTO messages[\\s\\S]*?SELECT \\?,\\?,\\?,\\?,\\? WHERE EXISTS \\(SELECT 1 FROM conversation_members WHERE conversation_id=\\? AND user_id=\\?\\)[\\s\\S]*?RETURNING id/);
   assert.match(send,/if\(!row\)return json\(\{error:"Conversation not found\."\},404,origin\)/);
   assert.ok(send.indexOf("if(!row)")<send.indexOf("currentRecipients"),"a removed sender cannot trigger recipient fanout");
   assert.match(send,/const currentRecipients=await env\.DB\.prepare\("SELECT cm\.user_id,cm\.muted_until,u\.username FROM conversation_members[\s\S]*?cm\.joined_after_message_id<\?/);
