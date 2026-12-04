@@ -180,7 +180,7 @@ export async function handleAiHandoffBridge(request,env,url,{getUser,json,origin
   const task=await env.DB.prepare("UPDATE ai_handoff_tasks SET title=?,details=?,status=?,priority=?,area=?,verification=?,source_url=?,next_step=?,blocker=?,deleted_at=CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE deleted_at END,version=version+1,updated_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND deleted_at IS NULL RETURNING id,title,details,status,priority,version,area,verification,source_url,next_step,blocker,updated_at")
    .bind(title,details,status,priority,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(extra.next_step))?1:0,user.id,id,version).first();
   if(!task)return respond({error:'This task changed. Fetch a fresh snapshot and retry using its version.',code:'VERSION_CONFLICT'},409);
-  await activity(env,user,'ai_bridge_updated',id,'status: '+current.status+' → '+status+' | '+title);
+  await activity(env,user,(status==='done'||/^READY FOR (?:ACCEPTANCE )?VERIFICATION\\b/i.test(extra.next_step))?'ai_bridge_archived':'ai_bridge_updated',id,(status==='done'||/^READY FOR (?:ACCEPTANCE )?VERIFICATION\\b/i.test(extra.next_step))?'Completed and removed from active board: '+title:'status: '+current.status+' → '+status+' | '+title);
   return respond({ok:true,task});
  }
  return respond({error:'Unknown AI bridge action.'},404);
