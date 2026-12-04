@@ -261,9 +261,9 @@ test('idle actors blink on a deterministic low-frequency schedule without starti
  let seed=0;for(let i=0;i<source.length;i++)seed=(Math.imul(seed,31)+source.charCodeAt(i))>>>0;
  const period=5200+(seed%2600),phase=(seed>>>8)%period,start=(period-phase)%period;
  const before=requests();
- assert.equal(actor.draw(ctx,0,0,80,80,start+20),true);
+ assert.equal(actor.draw(ctx,0,0,80,80,start+period+20),true);
  assert.equal(calls.at(-1)[1],262);assert.equal(calls.at(-1)[2],2);
- assert.equal(actor.draw(ctx,0,0,80,80,start+200),true);
+ assert.equal(actor.draw(ctx,0,0,80,80,start+period+200),true);
  assert.equal(calls.at(-1)[1],2);assert.equal(calls.at(-1)[2],2);
  assert.equal(requests(),before);
 });
