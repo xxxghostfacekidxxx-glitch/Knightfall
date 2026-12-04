@@ -34,6 +34,7 @@ import { handleChaosForgeVision } from "./chaos-forge-vision.js";
 import { inspectChaosChatImage } from "./chaos-chat-image.js";
 import { isTransientPushStatus, shouldRetryPushDelivery } from "./push-retry-policy.js";
 import { revokeSessionsForUser } from "./session-revocation.js";
+import { revokeAccountAccess, restoreAccountAccess } from "./account-access-revocation.js";
 import { shouldDeliverStoredNotification } from "./notification-delivery-policy.js";
 import { hasBlockedGroupPair } from "../message-group-policy.mjs";
 import {keyedSendAvailable,validSendKey,payloadHash,findKeyedSend,createKeyedSend} from "./message-idempotency.js";
@@ -3499,11 +3500,26 @@ For complex questions, organize the answer clearly and provide actionable detail
     // Omitted notes preserve prior staff evidence; explicit replacement is deliberate.
     const note=typeof body.operator_note==="string"?body.operator_note.trim().slice(0,1000):String(row.operator_note||"");
     if(status==="rejected"&&!(typeof body.operator_note==="string"&&body.operator_note.trim()))return json({error:"Enter a new documented reason before rejecting a deletion request."},400,origin);
+    // Rejected processing restores only accounts this workflow itself locked.
+    // Do this before the status CAS so a failed restore leaves the request retryable.
+    if(status==="rejected"&&row.status==="in_progress"){
+      try{await restoreAccountAccess(env.DB,row.user_id);}
+      catch(error){console.error("account_deletion_access_restore_failed",String(error));return json({error:"The account could not be safely reactivated. The request remains in progress; retry after the storage issue is resolved."},503,origin);}
+    }
     // Compare-and-swap both status and note: concurrent staff edits must not overwrite new evidence.
     const updated=await env.DB.prepare("UPDATE account_deletion_requests SET status=?,processed_by=?,operator_note=? WHERE id=? AND status=? AND operator_note=?").bind(status,user.id,note,id,row.status,String(row.operator_note||"")).run();
     if(Number(updated.meta?.changes||0)!==1)return json({error:"The request status changed during this update. Refresh and try again."},409,origin);
-    await audit(env,user,"account.deletion.request.update","account_deletion_request",id,{from:row.status,to:status,has_note:!!note});
-    return json({ok:true,status},200,origin);
+    let accessRevocation=null;
+    if(status==="in_progress"){
+      try{accessRevocation=await revokeAccountAccess(env.DB,env.SESSIONS,row.user_id);}
+      catch(error){
+        console.error("account_deletion_access_revocation_incomplete",String(error));
+        await audit(env,user,"account.deletion.access_revoke_failed","account_deletion_request",id,{});
+        return json({error:"The request is in progress, but access revocation is incomplete. The account is locked; retry processing to finish session, push and AI-connection revocation. No data-erasure completion is claimed."},503,origin);
+      }
+    }
+    await audit(env,user,"account.deletion.request.update","account_deletion_request",id,{from:row.status,to:status,has_note:!!note,access_revocation:accessRevocation});
+    return json({ok:true,status,access_revocation:accessRevocation},200,origin);
   }
 
   if(url.pathname.startsWith("/api/admin/safety-reports/")&&request.method==="PATCH"){
