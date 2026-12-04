@@ -6,6 +6,8 @@
 
 The authenticated account settings page allows a password-confirmed deletion **request**. A public `/account-deletion.html` page allows users without access to their account to request *assistance*; this is not identity verification. Staff can review pending requests, but a request status is **not proof** of erasing account data. A fully verified cross-store data erasure flow is still an Android/Google Play release blocker. Do not flip any "completed" UI status merely because a request was received.
 
+A fresh read-only DDL scan on December 4 found **108 candidate tables** with common user/owner/sender/recipient/actor/creator fields. The candidate list and table-level FK indicators are recorded in `docs/ACCOUNT-DELETION-PRODUCTION-INVENTORY-2026-12-04.md`; it is intentionally labeled heuristic and is not safe to drive deletion by itself.
+
 The production database query found **115 non-internal tables**. A conservative DDL text search identified **73 tables containing user/owner/sender/recipient ID field names**, of which **7 lacked a literal `ON DELETE CASCADE` clause**. This is a heuristic audit, not a complete foreign-key graph. Other non-user-named or indirectly linked tables may still hold personal content, and a CASCADE clause alone does not guarantee that all relevant records disappear.
 
 **Deletion request queue at review:** 0 records. This does not include separate public privacy-assistance requests held in KV.
