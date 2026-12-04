@@ -20,7 +20,7 @@ function inbox(){
  };
  const requests=[],sent=[],drafts=new Map();
  const context={
-  $,currentId:7,conversationDrafts:drafts,messageSendQueues:new Map(),
+  $,currentId:7,conversationDrafts:drafts,messageSendQueues:new Map(),replyToMessageId:null,
   pendingAttachments:[],attachmentUploads:0,historyPinnedConversationId:null,
   sendingConversation:null,sendingAttachmentIds:new Set(),typingHandle:null,
   currentUser:{id:3},window:{},document:{hidden:false},Event,Number,JSON,Set,
