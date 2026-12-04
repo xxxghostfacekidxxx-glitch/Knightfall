@@ -1,6 +1,6 @@
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
-import {fileURLToPath,pathToFileURL} from "node:url";
+import {pathToFileURL} from "node:url";
 import path from "node:path";
 
 const inventory=JSON.parse(readFileSync(new URL("./account-deletion-candidates.json",import.meta.url),"utf8"));
