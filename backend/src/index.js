@@ -1120,11 +1120,17 @@ export default { async queue(batch, env) {
   // Scheduled Eye of Chaos research creates unpublished draft findings only.
   try { await runKnowledgeResearch(env,controller.scheduledTime); } catch { console.warn("chaos_knowledge_backup_unavailable"); } try { await runEyeChaosScheduledResearch(env); } catch(error) { console.error("eye_chaos_research_failed",String(error)); } }, async fetch(request, env, ctx) {
  const origin=getOrigin(request),url=new URL(request.url);
+ // Handle CORS preflight before route-specific handlers, and reject untrusted origins
+ // instead of returning a misleading successful preflight with the fallback site origin.
+ if(request.method==="OPTIONS"){
+   const requestOrigin=request.headers.get("Origin");
+   if(requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return new Response(null,{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
+   return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,PUT,PATCH,DELETE,OPTIONS","access-control-allow-headers":"content-type","access-control-allow-credentials":"true","access-control-max-age":"86400","vary":"Origin"}});
+ }
  if(url.pathname.startsWith('/api/admin/game-downloads/')) {
    try { return await serveAdminGameArchive(request, env, getUser); }
    catch(e) { return new Response('Download service unavailable', {status:503,headers:{'cache-control':'no-store'}}); }
  }
- if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,PUT,PATCH,DELETE,OPTIONS","access-control-allow-headers":"content-type","access-control-allow-credentials":"true","access-control-max-age":"86400"}});
  try {
   const requestOrigin=request.headers.get("Origin");
   if(!["GET","HEAD","OPTIONS"].includes(request.method)&&requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return json({error:"Origin not allowed."},403,origin);
