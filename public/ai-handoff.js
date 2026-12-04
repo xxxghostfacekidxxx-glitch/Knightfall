@@ -73,7 +73,7 @@ function gate(title,description,mode){
 }
 function field(name,value){return elem('span','task-meta',name+': '+value)}
 const filters={area:'all',status:'actionable',priority:'all',query:'',limit:24};
-const verifiedLabels={needs_review:'Needs review',source_checked:'Source checked',ci_passed:'CI passed',deployed:'Deployed',device_verified:'Device verified'};
+const verifiedLabels={needs_review:'No evidence yet',source_checked:'Source checked',ci_passed:'CI passed',deployed:'Deployed',device_verified:'Device verified'};
 const priorities={high:0,normal:1,low:2};
 // Preserve historical evidence, but do not present its old status label as a workflow.
 const currentNextStep=t=>String(t.next_step||'').replace(/^READY FOR VERIFICATION\b(?:\s*\([^)]*\))?[\s:·—–-]*/i,'');
