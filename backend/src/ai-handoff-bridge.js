@@ -154,7 +154,7 @@ export async function handleAiHandoffBridge(request,env,url,{getUser,json,origin
   if(!title||details.length>3000||!checkStatus(status)||!checkPriority(priority)||!extra)return respond({error:'Invalid task fields; check area, source and verification.'},400);
   const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN ('todo','in_progress') AND upper(next_step) NOT LIKE 'READY FOR%VERIFICATION%'").first();
   if(Number(count?.n||0)>=500)return respond({error:'The shared board has reached its 500-open-task capacity.'},409);
-  const task=await env.DB.prepare("INSERT INTO ai_handoff_tasks(title,details,status,priority,created_by,updated_by,area,verification,source_url,next_step,blocker,deleted_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id,title,details,status,priority,version,area,verification,source_url,next_step,blocker,created_at,updated_at").bind(title,details,status,priority,user.id,user.id,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR VERIFICATION\b/i.test(extra.next_step))?new Date().toISOString():null).first();
+  const task=await env.DB.prepare("INSERT INTO ai_handoff_tasks(title,details,status,priority,created_by,updated_by,area,verification,source_url,next_step,blocker,deleted_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id,title,details,status,priority,version,area,verification,source_url,next_step,blocker,created_at,updated_at").bind(title,details,status,priority,user.id,user.id,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(extra.next_step))?new Date().toISOString():null).first();
   await activity(env,user,'ai_bridge_created',task.id,title);
   return respond({ok:true,task},201);
  }
@@ -178,7 +178,7 @@ export async function handleAiHandoffBridge(request,env,url,{getUser,json,origin
   const extra=readExtra(payload,current);
   if(!title||details===null||details.length>3000||!checkStatus(status)||!checkPriority(priority)||!extra)return respond({error:'Invalid task change.'},400);
   const task=await env.DB.prepare("UPDATE ai_handoff_tasks SET title=?,details=?,status=?,priority=?,area=?,verification=?,source_url=?,next_step=?,blocker=?,deleted_at=CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE deleted_at END,version=version+1,updated_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND deleted_at IS NULL RETURNING id,title,details,status,priority,version,area,verification,source_url,next_step,blocker,updated_at")
-   .bind(title,details,status,priority,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR VERIFICATION\b/i.test(extra.next_step))?1:0,user.id,id,version).first();
+   .bind(title,details,status,priority,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(extra.next_step))?1:0,user.id,id,version).first();
   if(!task)return respond({error:'This task changed. Fetch a fresh snapshot and retry using its version.',code:'VERSION_CONFLICT'},409);
   await activity(env,user,'ai_bridge_updated',id,'status: '+current.status+' → '+status+' | '+title);
   return respond({ok:true,task});
