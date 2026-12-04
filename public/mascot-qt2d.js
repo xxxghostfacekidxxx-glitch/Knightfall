@@ -97,7 +97,8 @@ function actor(source,pixels=128,dpr=1){
   const asset=r.resolvePose(source,next);posed=atlas||asset===source||reduced()?null:loadSprite(asset,pixels,dpr);
  },draw(ctx,x,y,w,h,now=0){
   const reactionActive=pose!=='idle'&&now>=since&&now<until;
-  const blink=!reduced()&&!reactionActive&&pose==='idle'&&idleBlink(source,now);
+  // A completed reaction returns to autonomous idle behavior; the stored last pose must not suppress blinking forever.
+  const blink=!reduced()&&!reactionActive&&idleBlink(source,now);
   const frame=reactionActive?pose:blink?'blink':'idle';
   const animated=frame!=='idle';
   const offset=animated&&frame==='bounce'?Math.sin(Math.PI*clamp((now-since)/(until-since),0,1))*Math.min(4,h*.05):0;
