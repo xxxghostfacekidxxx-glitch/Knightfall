@@ -88,7 +88,7 @@ function actor(source,pixels=128,dpr=1){
  return {setPose(next,now,duration=450){
   if(!['idle','blink','bounce','mischief'].includes(next)||!finite(now))return;
   pose=next;since=now;until=now+clamp(finite(duration)?duration:450,16,5000);
-  const asset=r.resolvePose(source,next);posed=atlas||asset===source||reduced()?null:loadSprite(asset,pixels,dpr);
+  const asset=r.resolvePose(source,next);posed=asset===source||reduced()?null:loadSprite(asset,pixels,dpr);
  },draw(ctx,x,y,w,h,now=0){
   const animated=!reduced()&&now>=since&&now<until&&pose!=='idle';
   const offset=animated&&pose==='bounce'?Math.sin(Math.PI*clamp((now-since)/(until-since),0,1))*Math.min(4,h*.05):0;
