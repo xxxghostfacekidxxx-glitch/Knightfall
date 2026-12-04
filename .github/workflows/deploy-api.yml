@@ -53,6 +53,8 @@ jobs:
       - name: Validate KV-free rate-limit regression tests before deployment
         run: |
           node --check backend/src/index.js
+          node --check backend/src/session-revocation.js
+          node --test backend/src/session-revocation.test.js
           node --test backend/src/database-rate-limit.test.mjs
           node --test backend/src/quota-guardian.test.mjs
           node --test backend/src/quota-telemetry.test.mjs
