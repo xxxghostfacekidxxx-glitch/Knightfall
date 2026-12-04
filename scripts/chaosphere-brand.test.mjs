@@ -10,7 +10,7 @@ test("Chaosphere is canonical across pages, navigation, chat and home",()=>{
   assert.match(read(page),/Chaosphere|CHAOSPHERE/,"not branded: "+page);
  assert.match(read("chaosphere.html"),/Enter the chaos\. Find your kind/);
  assert.match(read("chat-bubbles.js"),/kf-chaosphere-demon/);
- assert.match(read("chat-bubbles.css"),/kf-imp-panic/);
+ assert.match(read("chat-bubbles.css"),/kf-imp-quiet-button/);
  assert.match(read("chat-bubbles.js"),/ChaosphereImp\.mount/);
  assert.match(read("chat-bubbles.js"),/unreadBaselineReady/);
  assert.match(read("chat-bubbles.js"),/serverUnreadBaseline=fetched\.map/);
@@ -28,7 +28,7 @@ test("Original mascot ships as accessible SVG without remote assets",()=>{
  assert.match(icon,/<desc /);
  assert.match(icon,/<\/svg>/);
  assert.doesNotMatch(icon,/<image\b|(?:href|src)=["']https?:\/\//);
- assert.match(read("messages.html"),/id="cs-hero-imp" aria-label="Poke the Chaosphere demon mascot"[^>]*><img [^>]+alt=""/);
+ assert.match(read("messages.html"),/id="cs-hero-imp" aria-label="Poke Trouble, the Chaosphere chat goblin"[^>]*><img [^>]+alt=""/);
  assert.match(read("chaosphere.html"),/icons\/chaosphere\.svg/);
 });
 test("Legacy installed messenger identities remain stable, with no new message database",()=>{
