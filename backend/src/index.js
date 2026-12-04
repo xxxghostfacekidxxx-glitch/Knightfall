@@ -3084,7 +3084,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!env.MESSAGE_ATTACHMENTS)return json({error:"Private attachment storage is not configured."},503,origin);
     const id=Number(attachmentDeleteMatch[1]);
-    const row=await env.DB.prepare("SELECT a.id,a.object_key FROM message_attachments a JOIN conversation_members cm ON cm.conversation_id=a.conversation_id AND cm.user_id=a.uploader_id WHERE a.id=? AND a.uploader_id=? AND a.message_id IS NULL").bind(id,user.id).first();
+    const row=await env.DB.prepare("SELECT a.id,a.object_key FROM message_attachments a JOIN conversation_members cm ON cm.conversation_id=a.conversation_id AND cm.user_id=a.uploader_id WHERE a.id=? AND a.uploader_id=? AND a.message_id IS NULL AND a.cleanup_started_at IS NULL").bind(id,user.id).first();
     if(!row)return json({error:"Pending attachment not found."},404,origin);
     await env.MESSAGE_ATTACHMENTS.delete(row.object_key);
     await env.DB.prepare("DELETE FROM message_attachments WHERE id=? AND uploader_id=? AND message_id IS NULL").bind(id,user.id).run();
@@ -3292,7 +3292,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       "SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?) RETURNING id"
     ).bind(conversationId,user.id,message,now,replyToMessageId,conversationId,user.id).first();
     if(!row)return json({error:"Conversation not found."},404,origin);
-    if(attachmentIds.length&&!key)await env.DB.batch(attachmentIds.map(id=>env.DB.prepare("UPDATE message_attachments SET message_id=? WHERE id=? AND conversation_id=? AND uploader_id=? AND message_id IS NULL").bind(row.id,id,conversationId,user.id)));
+    if(attachmentIds.length&&!key)await env.DB.batch(attachmentIds.map(id=>env.DB.prepare("UPDATE message_attachments SET message_id=? WHERE id=? AND conversation_id=? AND uploader_id=? AND message_id IS NULL AND cleanup_started_at IS NULL").bind(row.id,id,conversationId,user.id)));
     await env.DB.prepare("UPDATE conversations SET updated_at=? WHERE id=?").bind(now,conversationId).run();
     // Refresh recipients after the write so a member removed during the
     // request cannot receive a stale notification or realtime event.
