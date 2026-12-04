@@ -114,3 +114,26 @@ test("Resend recovery handles network outages without exposing reset contents", 
   },{to:"member@example.test",subject:"Recovery",text:"Sensitive reset URL",html:"<p>Sensitive reset URL</p>"});
   assert.deepEqual(result,{ok:false,status:502});
 });
+
+
+test("login throttling is enforced per source IP and per normalized account identifier",()=>{
+  const start=backend.indexOf('if(url.pathname==="/api/auth/login"');
+  const end=backend.indexOf('if(url.pathname==="/api/god/bot-publish"',start);
+  assert.ok(start>=0&&end>start);
+  const login=backend.slice(start,end);
+  assert.match(login,/rateLimit\(env,request,"login",12,900\)/);
+  assert.match(login,/verificationDigest\(identifier\)/);
+  assert.match(login,/rateLimit\(env,request,"login-identifier",8,900,identifierKey\)/);
+  assert.match(login,/Too many login attempts/);
+});
+
+test("password-reset delivery has a per-recipient hourly cap without account enumeration",()=>{
+  const start=backend.indexOf('if(url.pathname==="/api/auth/password-reset/request"');
+  const end=backend.indexOf('if(url.pathname==="/api/auth/password-reset/complete"',start);
+  assert.ok(start>=0&&end>start);
+  const reset=backend.slice(start,end);
+  assert.match(reset,/rateLimit\(env,request,"password-reset",5,900\)/);
+  assert.match(reset,/verificationDigest\(email\)/);
+  assert.match(reset,/rateLimit\(env,request,"password-reset-recipient",3,3600,emailKey\)/);
+  assert.match(reset,/If an account matches that email, password-reset instructions will be sent/);
+});
