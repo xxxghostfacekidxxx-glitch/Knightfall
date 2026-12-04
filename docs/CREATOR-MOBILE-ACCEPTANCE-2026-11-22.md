@@ -15,4 +15,4 @@ Status: NOT VERIFIED on a signed-in real device. Do not mark task #102 done from
 ## Existing source regression coverage
 - `scripts/creator-production-lab.test.mjs` and `scripts/creator-production-core.test.mjs` cover parts of the editor logic.
 - A passing static test is not a substitute for signed-in browser interaction or permission-denial checks.
-- Never mark READY FOR VERIFICATION until a device/browser session has actually executed the above flows.
+- There is no READY FOR VERIFICATION queue. Keep the task in progress while required creator browser/device acceptance is still outstanding; once that acceptance is complete, mark it done and remove it from the active board. Ronnie handles any optional later spot-check independently.
