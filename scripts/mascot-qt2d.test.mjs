@@ -267,6 +267,20 @@ test('idle actors blink on a deterministic low-frequency schedule without starti
  assert.equal(calls.at(-1)[1],2);assert.equal(calls.at(-1)[2],2);
  assert.equal(requests(),before);
 });
+test('expired reactions return to deterministic idle blinking without losing reaction priority',()=>{
+ const calls=[],{r,requests}=fixture(),source='/assets/devil-tools/neon-nuisances/pippa-idle.svg',actor=r.actor(source);
+ const ctx={drawImage(...args){calls.push(args)}};
+ let seed=0;for(let i=0;i<source.length;i++)seed=(Math.imul(seed,31)+source.charCodeAt(i))>>>0;
+ const period=5200+(seed%2600),phase=(seed>>>8)%period,start=(period-phase)%period,blinkAt=start+period+20;
+ const before=requests();
+ actor.setPose('bounce',blinkAt,120);
+ assert.equal(actor.draw(ctx,0,0,80,80,blinkAt),true);
+ assert.equal(calls.at(-1)[1],2);assert.equal(calls.at(-1)[2],262);
+ assert.equal(actor.draw(ctx,0,0,80,80,blinkAt+period),true);
+ assert.equal(calls.at(-1)[1],262);assert.equal(calls.at(-1)[2],2);
+ assert.equal(requests(),before);
+});
+
 test('atlas failure preserves bespoke reaction pose while retaining idle fallback during load',()=>{
  const root=new URL('../public/',import.meta.url),calls=[];
  class Image{
