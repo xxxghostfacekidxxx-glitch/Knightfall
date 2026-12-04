@@ -10,10 +10,10 @@ export async function findKeyedSend(db,conversationId,userId,key){
 export async function createKeyedSend(db,{conversationId,userId,message,now,key,hash,attachmentIds,replyToMessageId=null}){
  const params=[conversationId,userId,message,now,key,hash,replyToMessageId,conversationId,userId];
  let guard="";
- if(attachmentIds.length){guard=" AND (SELECT COUNT(*) FROM message_attachments WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL AND id IN ("+attachmentIds.map(()=>"?").join(",")+"))=?";params.push(conversationId,userId,...attachmentIds,attachmentIds.length);}
+ if(attachmentIds.length){guard=" AND (SELECT COUNT(*) FROM message_attachments WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL AND cleanup_started_at IS NULL AND id IN ("+attachmentIds.map(()=>"?").join(",")+"))=?";params.push(conversationId,userId,...attachmentIds,attachmentIds.length);}
  const insert=db.prepare("INSERT INTO messages (conversation_id,sender_id,body,created_at,client_message_id,client_payload_hash,reply_to_message_id) SELECT ?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?)"+guard+" ON CONFLICT(conversation_id,sender_id,client_message_id) DO NOTHING").bind(...params);
  const statements=[insert];
- if(attachmentIds.length)statements.push(db.prepare("UPDATE message_attachments SET message_id=(SELECT m.id FROM messages m WHERE m.conversation_id=? AND m.sender_id=? AND m.client_message_id=? AND m.client_payload_hash=?) WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL AND id IN ("+attachmentIds.map(()=>"?").join(",")+") AND changes()=1").bind(conversationId,userId,key,hash,conversationId,userId,...attachmentIds));
+ if(attachmentIds.length)statements.push(db.prepare("UPDATE message_attachments SET message_id=(SELECT m.id FROM messages m WHERE m.conversation_id=? AND m.sender_id=? AND m.client_message_id=? AND m.client_payload_hash=?) WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL AND cleanup_started_at IS NULL AND id IN ("+attachmentIds.map(()=>"?").join(",")+") AND changes()=1").bind(conversationId,userId,key,hash,conversationId,userId,...attachmentIds));
  // D1 batch is transactional; attachment binding cannot commit separately.
  const result=await db.batch(statements);
  const row=await findKeyedSend(db,conversationId,userId,key);
