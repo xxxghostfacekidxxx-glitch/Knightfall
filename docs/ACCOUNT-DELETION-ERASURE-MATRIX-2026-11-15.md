@@ -16,6 +16,25 @@ The account-deletion request's staff transition to `in_progress` now locks the t
 
 This is **access revocation only**, not data erasure. The current production schema inventory has no dedicated OAuth account-link table; the AI bridge keys are separate credentials and are now revoked. OAuth provider linkage must still be confirmed against the actual sign-in implementation. D1 content deletion/anonymization, R2/KV content inventory, legal retention, resumable erasure checkpoints, staging isolation tests and Android acceptance remain open. The release status remains **NOT COMPLETE**.
 
+## Current production Worker storage bindings · December 4, 2026
+
+Verified against `backend/wrangler.jsonc` and the deployed Worker source:
+
+| Binding | Current use | Erasure implication |
+|---|---|---|
+| D1 `DB` | Knightfall relational data | Inventory all direct and indirect user-linked rows; preserve legally required transaction/moderation records only under an approved retention policy |
+| KV `SESSIONS` | `session:` records | Fully paginated session revocation is now implemented during deletion processing |
+| R2 `PROFILE_MEDIA` | Member profile/gallery photo objects | Resolve keys from `profile_photos.object_key`; delete original and any generated variants after retention review |
+| R2 `MESSAGE_ATTACHMENTS` | Private conversation attachments | Resolve keys from `message_attachments.object_key`; apply the message/content retention policy and conversation membership implications |
+| R2 `PUBLIC_ASSETS` | Public game/art assets | `public_asset_releases` records uploader and object key; do not blindly delete shared licensed/public game assets without ownership and continuity review |
+| R2 `CREATOR_MEDIA` | Private creator-media bucket | Upload/download/publishing are currently disabled; confirm no legacy objects before treating it as empty |
+| R2 `VAULT` | Osiris-only private admin vault | Owner-only data, not member-owned media; do not erase as part of a member request |
+| Durable Object `MESSAGE_LIVE` | Live message sockets/presence | Ephemeral connection state; ensure deleted users cannot reconnect after status lock and allow stale room membership to expire |
+| Durable Object `IMP_INFERNO_ROOMS` | Live game rooms | Inspect participant IDs and room retention; clear or expire deleted accounts from active rooms |
+| Workers AI `AI` | Model inference binding | Not a member-data store by itself; inspect prompt/diagnostic persistence separately |
+
+The current API Worker config binds only `SESSIONS` as KV; no `MEMORY` KV namespace is bound in this Worker. Miss Chaos memory is represented in D1 tables such as `chaos_memories` and `personal_bot_memory`. Other Workers and connected providers must be inventoried separately before a global erasure claim.
+
 ## Explicit table review before writing a deletion executor
 
 | Table | Reason for focused review | Proposed handling, pending policy/legal review |
