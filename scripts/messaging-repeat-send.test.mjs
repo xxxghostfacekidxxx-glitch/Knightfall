@@ -7,7 +7,7 @@ const html=read("public/messages.html");
 const bubbles=read("public/chat-bubbles.js");
 const backend=read("backend/src/index.js");
 const deferred=()=>{let resolve,reject;const promise=new Promise((ok,no)=>{resolve=ok;reject=no});return {promise,resolve,reject};};
-const flush=async()=>{for(let i=0;i<10;i++)await Promise.resolve();};
+const flush=async()=>{for(let i=0;i<50;i++)await Promise.resolve();};
 
 function inbox(){
  const nodes=new Map();
