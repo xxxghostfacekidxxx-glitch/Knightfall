@@ -10,3 +10,10 @@ export function shouldRetryPushDelivery(delivery) {
   const transient = Number(delivery.transient) || 0;
   return accepted === 0 && transient > 0;
 }
+
+// A partial success normally fans out retries only to failed endpoints. If
+// enqueueing one of those endpoint jobs fails, retry the original queue item
+// as a last-resort recovery path rather than silently losing that device.
+export function shouldRetryPushQueueMessage(delivery,retryEnqueueFailed=false) {
+  return Boolean(retryEnqueueFailed) || shouldRetryPushDelivery(delivery);
+}
