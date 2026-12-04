@@ -196,6 +196,8 @@ jobs:
         run: node --test scripts/arcade-save-safety.test.mjs scripts/arcade-revision-migration.test.mjs
       - name: Exercise Chaosphere visual viewport and keyboard layout
         run: node --test scripts/chaosphere-viewport.test.mjs scripts/messages-mobile-composer.test.mjs
+      - name: Verify abandoned attachment cleanup leases and atomic message linking
+        run: node --check backend/src/message-attachment-cleanup.js && node --test backend/src/message-attachment-cleanup.test.js
       - name: Verify reproducible Knightfall emoji artwork and existing reaction codes
         run: node --test scripts/knightfall-emojis.test.mjs backend/src/message-emojis.test.mjs
       - name: Audit JavaScript, configs, and local HTML assets
