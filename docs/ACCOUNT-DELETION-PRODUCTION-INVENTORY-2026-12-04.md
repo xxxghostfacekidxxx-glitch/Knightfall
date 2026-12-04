@@ -158,6 +158,17 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 
 Composite mentorship keys in `force_academy_mentorship` are mapped directly to `force_academy_enrollments(user_id,path)` with `ON DELETE CASCADE`; deleting the relevant enrollment rows should remove both learner and mentor links.
 
+## Read-only row-count preview
+
+A preview CLI now uses the checked-in candidate allowlist and emits only row counts by table/field. It excludes TEXT reviewer labels until their semantics are confirmed.
+
+```bash
+node scripts/account-deletion-preview.mjs --user-id 123 --database knightfall-forum
+node scripts/account-deletion-preview.mjs --user-id 123 --database knightfall-forum --remote
+```
+
+The second command requires `CLOUDFLARE_API_TOKEN` and explicitly runs against remote D1. Use a synthetic staging account for acceptance. The command builds only `SELECT COUNT(*)` statements; it never reads row content or performs deletion. It is a dry-run aid, not a complete erasure preview, because non-numeric reviewer labels, indirect links, R2/KV/DO and external providers remain separately reviewed.
+
 ## Interpretation and safety
 
 - A direct FK is not proof that the relationship is safe to cascade; public posts, creator assets, financial records, moderation evidence and shared game assets may require anonymization or retention.
