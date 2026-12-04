@@ -22,7 +22,10 @@ test("Chaosphere's polished surface is scoped, accessible and retains existing s
  assert.doesNotMatch(extras,/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/);
  assert.match(html,/messageSendQueues\.set\(conversationId,queued\)/);
  assert.match(html,/pendingAttachments/);
- assert.match(html,/aria-label="Copy link to message"/);\n assert.match(html,/reply_to_message_id:sendReplyTo/);\n assert.match(html,/cs-message-reply-context/);\n assert.match(extras,/KnightfallSetReply\\(article\\.dataset\\.message,sender,original\\)/);
+ assert.match(html,/aria-label="Copy link to message"/);
+ assert.match(html,/reply_to_message_id:sendReplyTo/);
+ assert.match(html,/cs-message-reply-context/);
+ assert.match(extras,/KnightfallSetReply\(article\.dataset\.message,sender,original\)/);
  new vm.Script(extras);
  new vm.Script(inline);
 });
