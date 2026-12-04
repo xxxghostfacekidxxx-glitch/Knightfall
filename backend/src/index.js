@@ -32,7 +32,7 @@ import { estimateFabric } from "../chaos-fabric-estimate.mjs";
 import { searchChaosResources } from "../chaos-resources.mjs";
 import { handleChaosForgeVision } from "./chaos-forge-vision.js";
 import { inspectChaosChatImage } from "./chaos-chat-image.js";
-import { isTransientPushStatus, shouldRetryPushDelivery } from "./push-retry-policy.js";
+import { isTransientPushStatus, shouldRetryPushQueueMessage } from "./push-retry-policy.js";
 import { revokeSessionsForUser } from "./session-revocation.js";
 import { revokeAccountAccess, restoreAccountAccess } from "./account-access-revocation.js";
 import { cleanupPendingMessageAttachments } from "./message-attachment-cleanup.js";
@@ -1106,13 +1106,14 @@ export default { async queue(batch, env) {
       // If one device accepted the notification, retry only failed destinations.
       // Replaying the whole batch would duplicate desktop alerts while still
       // leaving an intermittently failing mobile device unserved.
+      let retryEnqueueFailed=false;
       if(!endpoint&&result.accepted>0&&result.transient_endpoints?.length){
         for(const failedEndpoint of result.transient_endpoints){
           try{await env.NOTIFICATION_QUEUE.send({type:"push-notification",userId:job.userId,notification:job.notification,endpoint:failedEndpoint});}
-          catch(error){console.warn("push_retry_enqueue_failed",String(error));}
+          catch(error){retryEnqueueFailed=true;console.warn("push_retry_enqueue_failed",String(error));}
         }
       }
-      if (shouldRetryPushDelivery(result)) message.retry();
+      if (shouldRetryPushQueueMessage(result,retryEnqueueFailed)) message.retry();
       else message.ack();
     } catch (error) {
       console.error("queue_delivery_failed",String(error));
