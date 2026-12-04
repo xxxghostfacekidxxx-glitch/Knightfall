@@ -26,7 +26,7 @@ test("preview rejects identifiers that do not come from the schema allowlist",()
 
 test("production snapshot builds one count query per numeric candidate field",()=>{
  const sql=buildPreviewSql(42);
- assert.equal(sql.split(" UNION ALL ").length,125);
+ assert.equal(sql.split(" UNION ALL ").length,126);
  assert.match(sql,/ORDER BY table_name,column_name$/);
 });
 
