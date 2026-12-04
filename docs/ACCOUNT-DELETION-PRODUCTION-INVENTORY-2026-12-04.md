@@ -12,6 +12,7 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 
 | Table | Candidate field | Declared FK target | ON DELETE behavior |
 |---|---|---|---|
+| `users` | `id` | Root account primary key | Not applicable |
 | `account_deletion_requests` | `processed_by` | `users` | SET NULL |
 | `account_deletion_requests` | `user_id` | `users` | SET NULL |
 | `adult_access_verifications` | `user_id` | `users` | CASCADE |
