@@ -3298,15 +3298,30 @@ For complex questions, organize the answer clearly and provide actionable detail
     // removed after the early check, D1 inserts no row and no notification is sent.
     let row;
     if(key){const result=await createKeyedSend(env.DB,{conversationId,userId:user.id,message,now,key,hash,attachmentIds,replyToMessageId});if(result.status===200)return json({id:result.id,deduplicated:true},200,origin);if(result.status!==201)return json({error:result.error},result.status,origin);row={id:result.id};}
+    else if(attachmentIds.length){
+      // Insert the message and bind every attachment in one D1 transaction.
+      // Cleanup claims cannot slip between validation and attachment linking.
+      const cleanupClaim=await env.DB.prepare("SELECT 1 AS ok FROM pragma_table_info('message_attachments') WHERE name='cleanup_started_at'").first().catch(()=>null);
+      const cleanupGuard=cleanupClaim?" AND cleanup_started_at IS NULL":"";
+      const ids=attachmentIds.map(()=>"?").join(",");
+      const insert=env.DB.prepare(
+        "INSERT INTO messages (conversation_id,sender_id,body,created_at,reply_to_message_id) "+
+        "SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?) "+
+        "AND (SELECT COUNT(*) FROM message_attachments WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+ids+"))=? RETURNING id"
+      ).bind(conversationId,user.id,message,now,replyToMessageId,conversationId,user.id,conversationId,user.id,...attachmentIds,attachmentIds.length);
+      const attach=env.DB.prepare(
+        "UPDATE message_attachments SET message_id=last_insert_rowid() WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+ids+") AND changes()=1"
+      ).bind(conversationId,user.id,...attachmentIds);
+      const [insertResult]=await env.DB.batch([insert,attach]);
+      row=insertResult?.results?.[0]||null;
+    }
     else row=await env.DB.prepare(
       "INSERT INTO messages (conversation_id,sender_id,body,created_at,reply_to_message_id) "+
       "SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?) RETURNING id"
     ).bind(conversationId,user.id,message,now,replyToMessageId,conversationId,user.id).first();
-    if(!row)return json({error:"Conversation not found."},404,origin);
-    if(attachmentIds.length&&!key){
-      const cleanupClaim=await env.DB.prepare("SELECT 1 AS ok FROM pragma_table_info('message_attachments') WHERE name='cleanup_started_at'").first().catch(()=>null);
-      const cleanupGuard=cleanupClaim?" AND cleanup_started_at IS NULL":"";
-      await env.DB.batch(attachmentIds.map(id=>env.DB.prepare("UPDATE message_attachments SET message_id=? WHERE id=? AND conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard).bind(row.id,id,conversationId,user.id)));
+    if(!row){
+      const stillMember=await env.DB.prepare("SELECT 1 AS ok FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(conversationId,user.id).first();
+      return stillMember?json({error:"One or more attachments are invalid or already sent."},400,origin):json({error:"Conversation not found."},404,origin);
     }
     await env.DB.prepare("UPDATE conversations SET updated_at=? WHERE id=?").bind(now,conversationId).run();
     // Refresh recipients after the write so a member removed during the
