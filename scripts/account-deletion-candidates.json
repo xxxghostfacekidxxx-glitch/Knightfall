@@ -4,6 +4,13 @@
   "total_tables": 159,
   "candidate_columns": [
     {
+      "table": "users",
+      "column": "id",
+      "type": "INTEGER",
+      "foreignKeys": [],
+      "note": "root account row; primary key, not a child FK"
+    },
+    {
       "table": "account_deletion_requests",
       "column": "user_id",
       "type": "INTEGER",
