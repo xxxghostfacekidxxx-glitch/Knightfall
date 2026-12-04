@@ -127,3 +127,16 @@ test("private archive UI is GOD-only and does not infer authority from admin sta
   assert.match(page,/\/api\/admin\/messages/);
   assert.match(page,/\/api\/admin\/conversations/);
 });
+
+
+test("CORS preflight rejects untrusted origins before protected download handlers",()=>{
+  const fetchStart=source.indexOf("async fetch(request, env, ctx)");
+  const preflight=source.indexOf('if(request.method==="OPTIONS")',fetchStart);
+  const archive=source.indexOf("if(url.pathname.startsWith('/api/admin/game-downloads/'))",fetchStart);
+  assert.ok(fetchStart>=0&&preflight>fetchStart&&archive>preflight);
+  const block=source.slice(preflight,archive);
+  assert.match(block,/requestOrigin&&!ALLOWED_ORIGINS\.has\(requestOrigin\)/);
+  assert.match(block,/status:403/);
+  assert.match(block,/status:204/);
+  assert.match(block,/"vary":"Origin"/);
+});
