@@ -254,3 +254,19 @@ test('Trouble room care changes costume fit immediately from the mutation withou
  assert.equal(outfit.rebuilds,count+1);
  assert.deepEqual(fetched.map(([,method])=>method),['GET','GET','POST']);
 });
+
+test('atlas failure preserves bespoke reaction pose while retaining idle fallback during load',()=>{
+ const root=new URL('../public/',import.meta.url),calls=[];
+ class Image{
+  constructor(){this.complete=true;this.naturalWidth=this.naturalHeight=256}
+  addEventListener(){}
+  set src(value){this.url=value;if(value.includes('/qt-atlases/')){this.complete=false;this.naturalWidth=this.naturalHeight=0}}
+ }
+ const window={},context={window,Image,document:{}};
+ runInNewContext(src,context);runInNewContext(core,context);
+ const actor=window.KnightfallQT2D.actor('/assets/devil-tools/neon-nuisances/pippa-idle.svg');
+ const ctx={drawImage(image){calls.push(image.url)}};
+ actor.setPose('bounce',0);
+ assert.equal(actor.draw(ctx,0,0,80,80,1),true);
+ assert.equal(calls.at(-1),'/assets/devil-tools/neon-nuisances/pippa-bounce.svg');
+});
