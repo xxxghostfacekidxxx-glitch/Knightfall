@@ -48,6 +48,8 @@ jobs:
           node --check backend/src/index.js
           node --check backend/src/session-revocation.js
           node --check backend/src/account-access-revocation.js
+          node --check backend/src/message-attachment-cleanup.js
+          node --check backend/src/message-attachment-cleanup.test.js
           node --check backend/src/account-access-revocation.test.js
           node --check backend/src/session-revocation.test.js
           node --check public/arcade/hosted/hex-and-whisk/engine.mjs
@@ -98,7 +100,7 @@ jobs:
           node --test scripts/cinderwild-world-rules.test.mjs
           node --test backend/src/cinderwild-online-world.test.mjs
           node --test scripts/cinderwild-online-ui.test.mjs
-          node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js
+          node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js backend/src/message-attachment-cleanup.test.js
           node scripts/account-deletion-audit.mjs
           node scripts/account-deletion-inventory.mjs
           node --test scripts/password-reset-security.test.mjs backend/src/staff-access.test.mjs backend/src/staff-capabilities.test.mjs scripts/message-membership-write-guard.test.mjs
