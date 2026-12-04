@@ -113,3 +113,12 @@ export function notifyConversationLive(ctx,env,conversationId,kind,messageId=0,a
   if(typeof ctx?.waitUntil==="function")ctx.waitUntil(task);
   else return task;
 }
+
+
+/** Decide whether a conversation read cursor advanced, preferring stable IDs
+ * when the additive cursor column is available and retaining timestamp fallback. */
+export function readCursorAdvanced({hasReadCursor,readMessageId,previousReadId=0,previousReadAt=null,readThrough}) {
+  return hasReadCursor
+    ? Number(readMessageId)>Number(previousReadId||0)
+    : !previousReadAt||String(previousReadAt)<String(readThrough);
+}
