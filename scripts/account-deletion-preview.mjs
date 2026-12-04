@@ -1,9 +1,10 @@
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
-import {pathToFileURL} from "node:url";
+import {fileURLToPath,pathToFileURL} from "node:url";
 import path from "node:path";
 
 const inventory=JSON.parse(readFileSync(new URL("./account-deletion-candidates.json",import.meta.url),"utf8"));
+const backendDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../backend");
 
 export function parseUserId(value){
  const text=String(value??"");
@@ -60,7 +61,7 @@ export function runAccountDeletionPreview(argv=process.argv.slice(2),env=process
  if(remote&&!env.CLOUDFLARE_API_TOKEN)throw new Error("CLOUDFLARE_API_TOKEN is required for --remote.");
  const sql=buildPreviewSql(userId);
  const args=["wrangler","d1","execute",database,"--command",sql,"--json",remote?"--remote":"--local"];
- const output=execFileSync("npx",args,{encoding:"utf8",stdio:["ignore","pipe","pipe"],env});
+ const output=execFileSync("npx",args,{cwd:backendDir,encoding:"utf8",stdio:["ignore","pipe","pipe"],env});
  const rows=parseWranglerResults(output);
  const matches=rows.filter(row=>row.matching_rows>0);
  const report={
