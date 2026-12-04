@@ -89,7 +89,7 @@ test('finished cards cannot reappear under any board filter, including an exact 
  assert.equal(filter(settings)(task),false);
  assert.equal(filter(settings)({...task,next_step:'Continue implementation'}),true);
  assert.equal(filter({...settings,status:'actionable'})({...task,blocker:'Still needed'}),false);
- assert.equal(filter({...settings,status:'blocked'})({...task,blocker:'Still needed'}),true);
+ assert.equal(filter({...settings,status:'blocked'})({...task,next_step:'Continue implementation',blocker:'Still needed'}),true);
  const legacyText=js.match(/const currentNextStep=.*;/)[0];
  const next=new Function(legacyText+';return currentNextStep;')();
  assert.equal(next(task),'tested');
