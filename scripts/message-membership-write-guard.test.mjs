@@ -123,7 +123,7 @@ test("owner mailbox requires the active literal GOD role, not a display title",(
 test("private archive UI is GOD-only and does not infer authority from admin status",()=>{
   const page=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
   assert.match(page,/admin=me\.user\.role===["']god["']/);
-  assert.match(page,/if\(admin\)/);
+  assert.match(page,/if\(!admin\)return/);
   assert.match(page,/\/api\/admin\/messages/);
   assert.match(page,/\/api\/admin\/conversations/);
 });
