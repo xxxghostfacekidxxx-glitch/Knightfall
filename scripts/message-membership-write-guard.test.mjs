@@ -13,7 +13,8 @@ const edit=source.slice(editStart,deleteStart);
 const remove=source.slice(deleteStart,reportStart);
 
 test("message creation rechecks membership in the database write",()=>{
-  assert.match(send,/INSERT INTO messages[\\s\\S]*?SELECT \\?,\\?,\\?,\\?,\\? WHERE EXISTS \\(SELECT 1 FROM conversation_members WHERE conversation_id=\\? AND user_id=\\?\\)[\\s\\S]*?RETURNING id/);
+  assert.ok(send.includes('INSERT INTO messages(conversation_id,sender_id,body,reply_to_message_id,client_message_id,client_payload_hash) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?)'));
+  assert.ok(send.includes('RETURNING id'));
   assert.ok(send.includes("if(!row){"));
   assert.ok(send.includes('return stillMember?json({error:"One or more attachments are invalid or already sent."},400,origin):json({error:"Conversation not found."},404,origin);'));
   assert.ok(send.indexOf("if(!row)")<send.indexOf("currentRecipients"),"a removed sender cannot trigger recipient fanout");
