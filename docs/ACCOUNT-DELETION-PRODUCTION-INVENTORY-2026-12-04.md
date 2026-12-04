@@ -146,8 +146,12 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 |---|---|---|
 | `chaos_artwork_archive.owner_id` | Private originals live in R2 `CREATOR_MEDIA` at `miss-chaos-originals/{owner_id}/{id}`; D1 metadata stores recipe, hash and filename. | Delete the owner's R2 originals and D1 metadata after policy approval; handle rows already in `deleting` idempotently. |
 | `chaos_dev_review_events.actor_id` | Append-only approval/rejection audit events reference `chaos_dev_reviews`, not `users`. | Decide minimum audit retention and actor anonymization; preserve decision integrity under an approved policy. |
+| `chaos_dev_reviews.author_id` | Private code proposal author; stores original/candidate source and review metadata, without a user FK. | Decide whether to delete proposal content or retain a minimal anonymized audit record. |
+| `chaos_dev_reviews.reviewer_id` | Approving/rejecting reviewer user ID; no user FK. | Retain only the minimum review audit required, or anonymize reviewer identity under approved policy. |
 | `chaos_forge_artifacts.owner_id` | Temporary compiled artifacts are stored as bounded base64 in D1 with `expires_at`; per-owner cleanup removes expired rows. | Delete all remaining artifacts for the owner during erasure, regardless of expiry. |
 | `chaos_image_usage.owner_id` | Per-day hosted image inference attempt counters; not image content. | Delete usage counters with account data; retain only aggregate metrics if truly anonymized. |
+| `chaos_knowledge_candidates.reviewed_by` | TEXT reviewer label, not a numeric user FK; actual value semantics must be confirmed from write paths. | Do not treat as a user ID until source/data semantics are proven; retain or anonymize as audit metadata. |
+| `chaos_knowledge_tools.reviewed_by` | TEXT reviewer label, not a numeric user FK; actual value semantics must be confirmed from write paths. | Do not treat as a user ID until source/data semantics are proven; retain or anonymize as audit metadata. |
 | `personal_bot_chat_messages.user_id` | Private user/assistant chat content, with bot ID and soft-delete timestamp; no user FK. | Delete user-owned chat content and confirm associated bot history is also cleared. |
 | `personal_bot_memory.owner_id` | Private notes keyed by bot ID and owner; no user FK. | Delete owner memory and associated personal bot configuration/content. |
 | `profile_layouts.user_id` | Profile layout JSON; no user FK. | Delete the profile layout row with the rest of the user's profile data. |
