@@ -14,7 +14,7 @@ The production database query found **115 non-internal tables**. A conservative 
 
 The account-deletion request's staff transition to `in_progress` now locks the target account by changing only an active account to `deletion_pending`, revokes all KV sessions across paginated listings, removes push subscriptions, and revokes per-account AI handoff bridge keys. The operation is idempotent and retryable: if a storage step fails, the request remains in progress and the account remains locked; staff can retry. Rejecting an in-progress request restores only an account still marked `deletion_pending`, never an independently suspended account. Regression tests cover successful revocation, partial D1 failure, retry safety, and conditional restoration.
 
-This is **access revocation only**, not data erasure. The current production schema inventory has no dedicated OAuth account-link table; the AI bridge keys are separate credentials and are now revoked. OAuth provider linkage must still be confirmed against the actual sign-in implementation. D1 content deletion/anonymization, R2/KV content inventory, legal retention, resumable erasure checkpoints, staging isolation tests and Android acceptance remain open. The release status remains **NOT COMPLETE**.
+This is **access revocation only**, not data erasure. The current production schema inventory has no dedicated OAuth account-link table; the AI bridge keys are separate credentials and are now revoked. The current Worker source has no OAuth sign-in/link callback, and production D1 has no OAuth account-link table. If provider linking is introduced later, add provider-token revocation to this flow before release. D1 content deletion/anonymization, R2/KV content inventory, legal retention, resumable erasure checkpoints, staging isolation tests and Android acceptance remain open. The release status remains **NOT COMPLETE**.
 
 ## Current production Worker storage bindings · December 4, 2026
 
@@ -60,7 +60,7 @@ The current API Worker config binds only `SESSIONS` as KV; no `MEMORY` KV namesp
 
 1. **Build a production-schema inventory and legal retention classification.** Map all foreign keys, non-FK user IDs, indirect parent relationships, KV/R2 object-key patterns and external data processors. Document what is deleted, anonymized, or retained and for how long.
 2. **Prove ownership and protect special identities.** Use a recent authenticated password challenge or verified alternative for OAuth-only accounts. Never accept a client-supplied victim user ID. Do not permit a GOD/system or another member's account to be deleted through an ordinary member endpoint.
-3. **Create a durable, resumable erasure state machine.** Mark an account pending, stop new user activity, revoke sessions and push endpoints, and maintain idempotent checkpoints for D1, KV, R2 and external processors. Handle retries and partial provider failures without falsely claiming success.
+3. **Complete the durable, resumable erasure state machine.** The first access-revocation checkpoint is implemented: deletion processing locks the account, revokes sessions, removes push endpoints and revokes AI bridge keys. Add idempotent checkpoints for D1 content deletion/anonymization, remaining KV/R2 objects and external processors. Handle retries and partial provider failures without falsely claiming success.
 4. **Test deletion and preservation rules in staging.** Create isolated accounts and content across every supported module. Test private data erasure, public-content policy, intact unrelated accounts, financial retention, role boundaries, concurrent updates, pending-request cancellation, and resuming failed jobs.
 5. **Expose truthful progress and completion proof.** Staff may mark a request completed only after evidence confirms all required stores have been processed. Show honest pending/error states. Record minimal operational audit data without copying deleted content into logs.
 6. **Publish accurate policy and verify.** Update privacy/account-deletion disclosures and Play Data safety forms, test the public external request page, real Android flow, help-queue operations and backup retention rules. Only then consider the Play release blocker cleared.
@@ -69,7 +69,7 @@ The current API Worker config binds only `SESSIONS` as KV; no `MEMORY` KV namesp
 
 - [ ] Complete table-by-table D1 erasure/retention map, including unowned orphan content
 - [ ] KV/R2 object scans and delete/anonymize handlers, plus backup policy
-- [ ] Sessions/OAuth/push invalidation
+- [x] Current Worker session and push invalidation; AI bridge keys revoked. No OAuth provider-link table or callback exists in the current implementation; re-evaluate if provider linking is introduced.
 - [ ] Legal retention decisions for commerce, moderation and payment disputes
 - [ ] Idempotent, resumable deletion executor with error-safe evidence
 - [ ] Staging tests proving cross-account isolation and end-to-end erasure
