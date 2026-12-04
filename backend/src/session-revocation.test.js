@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {revokeSessionsForUser} from "../backend/src/session-revocation.js";
+import {revokeSessionsForUser} from "./session-revocation.js";
 
 test("password reset revokes matching sessions across every KV page",async()=>{
   const records=new Map([
