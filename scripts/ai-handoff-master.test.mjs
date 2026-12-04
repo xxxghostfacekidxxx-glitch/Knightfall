@@ -86,7 +86,8 @@ test('finished cards cannot reappear under any board filter, including an exact 
   assert.equal(filter({area:'all',priority:'all',query:'#314',status})({...task,status:'done',blocker:'old'}),false);
  }
  const settings={area:'all',priority:'all',query:'#314',status:'in_progress'};
- assert.equal(filter(settings)(task),true);
+ assert.equal(filter(settings)(task),false);
+ assert.equal(filter(settings)({...task,next_step:'Continue implementation'}),true);
  assert.equal(filter({...settings,status:'actionable'})({...task,blocker:'Still needed'}),false);
  assert.equal(filter({...settings,status:'blocked'})({...task,blocker:'Still needed'}),true);
  const legacyText=js.match(/const currentNextStep=.*;/)[0];
@@ -98,9 +99,10 @@ test('finished cards cannot reappear under any board filter, including an exact 
 test('board and GPT snapshot fetch only open tasks and preserve exact-version completion',()=>{
  for(const path of ['backend/src/ai-handoff.js','backend/src/ai-handoff-bridge.js']){
   const code=read(path);
-  assert.match(code,/WHERE t\.deleted_at IS NULL AND t\.status IN \('todo','in_progress'\)/);
-  assert.match(code,/COUNT\(\*\) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN \('todo','in_progress'\)/);
-  assert.match(code,/UPDATE ai_handoff_tasks SET .*version=version\+1.*WHERE id=\? AND version=\? AND deleted_at IS NULL/);
+  assert.match(code,/WHERE t\.deleted_at IS NULL AND t\.status IN \('todo','in_progress'\) AND upper\(t\.next_step\) NOT LIKE 'READY FOR VERIFICATION%'/);
+  assert.match(code,/COUNT\(\*\) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN \('todo','in_progress'\) AND upper\(next_step\) NOT LIKE 'READY FOR VERIFICATION%'/);
+  assert.match(code,/UPDATE ai_handoff_tasks SET .*deleted_at=CASE WHEN \? THEN CURRENT_TIMESTAMP ELSE deleted_at END,version=version\+1.*WHERE id=\? AND version=\? AND deleted_at IS NULL/);
+  assert.match(code,/READY FOR VERIFICATION\\b/);
   assert.doesNotMatch(code,/check Ready for Verification first/i);
  }
 });
