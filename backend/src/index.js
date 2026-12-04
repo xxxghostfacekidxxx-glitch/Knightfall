@@ -3226,10 +3226,10 @@ For complex questions, organize the answer clearly and provide actionable detail
     const limit=boundedInt(url.searchParams.get("limit"),100,1,250),beforeRaw=url.searchParams.get("before"),before=beforeRaw===null||beforeRaw===""?0:Number(beforeRaw);
     if(!Number.isSafeInteger(before)||before<0)return json({error:"Invalid message cursor."},400,origin);
     const selectBody="CASE WHEN m.deleted_at IS NOT NULL THEN '[Message deleted]' ELSE m.body END";
-    const query="SELECT m.id,m.conversation_id,m.sender_id,"+selectBody+" AS body,m.created_at,m.edited_at,m.deleted_at,m.reply_to_message_id,u.username,u.display_name,u.avatar_url,CASE WHEN reply.deleted_at IS NOT NULL THEN '[Message deleted]' ELSE reply.body END AS reply_to_body,COALESCE(reply_user.display_name,reply_user.username,'Member') AS reply_to_sender_name FROM messages m JOIN users u ON u.id=m.sender_id LEFT JOIN messages reply ON reply.id=m.reply_to_message_id AND reply.conversation_id=m.conversation_id LEFT JOIN users reply_user ON reply_user.id=reply.sender_id WHERE m.conversation_id=? AND m.id>? ";
+    const query="SELECT m.id,m.conversation_id,m.sender_id,"+selectBody+" AS body,m.created_at,m.edited_at,m.deleted_at,m.reply_to_message_id,u.username,u.display_name,u.avatar_url,CASE WHEN reply.deleted_at IS NOT NULL THEN '[Message deleted]' ELSE reply.body END AS reply_to_body,COALESCE(reply_user.display_name,reply_user.username,'Member') AS reply_to_sender_name FROM messages m JOIN users u ON u.id=m.sender_id LEFT JOIN messages reply ON reply.id=m.reply_to_message_id AND reply.conversation_id=m.conversation_id AND reply.id>? LEFT JOIN users reply_user ON reply_user.id=reply.sender_id WHERE m.conversation_id=? AND m.id>? ";
     const q=before
-      ?await env.DB.prepare(query+"AND m.id<? ORDER BY m.id DESC LIMIT ?").bind(conversationId,membership.joined_after_message_id,before,limit+1).all()
-      :await env.DB.prepare(query+"ORDER BY m.id DESC LIMIT ?").bind(conversationId,membership.joined_after_message_id,limit+1).all();
+      ?await env.DB.prepare(query+"AND m.id<? ORDER BY m.id DESC LIMIT ?").bind(membership.joined_after_message_id,conversationId,membership.joined_after_message_id,before,limit+1).all()
+      :await env.DB.prepare(query+"ORDER BY m.id DESC LIMIT ?").bind(membership.joined_after_message_id,conversationId,membership.joined_after_message_id,limit+1).all();
     const pageRows=q.results||[],hasMore=pageRows.length>limit,results=pageRows.slice(0,limit).reverse();
     if(!before&&results.length){
       const newest=results[results.length-1],readThrough=newest.created_at,readMessageId=Number(newest.id);
