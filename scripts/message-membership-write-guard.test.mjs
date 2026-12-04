@@ -13,7 +13,8 @@ const edit=source.slice(editStart,deleteStart);
 const remove=source.slice(deleteStart,reportStart);
 
 test("message creation rechecks membership in the database write",()=>{
-  assert.ok(send.includes('INSERT INTO messages(conversation_id,sender_id,body,reply_to_message_id,client_message_id,client_payload_hash) SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?)'));
+  assert.ok(send.includes('SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?) '));
+  assert.ok(send.includes('AND (SELECT COUNT(*) FROM message_attachments WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+ids+"))=? RETURNING id'));
   assert.ok(send.includes('RETURNING id'));
   assert.ok(send.includes("if(!row){"));
   assert.ok(send.includes('return stillMember?json({error:"One or more attachments are invalid or already sent."},400,origin):json({error:"Conversation not found."},404,origin);'));
