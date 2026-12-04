@@ -80,7 +80,7 @@ import { handleMessageSummary } from "./message-conversation-summary.js";
 import { isAllowedMessageReaction } from "./message-emojis.js";
 import { handleCreatorIdeas } from "./creator-ideas.js";
 import { handleCreatorArtSubmissions } from "./creator-art-submissions.js";
-import { handleMessageLive, publishMessageLive, notifyConversationLive } from "./messaging-live.js";
+import { handleMessageLive, publishMessageLive, notifyConversationLive, readCursorAdvanced } from "./messaging-live.js";
 import { connectImpInferno } from "./imp-inferno-room.js";
 export { ImpInfernoRoom } from "./imp-inferno-room.js";
 export { MessageLiveRoom } from "./messaging-live.js";
@@ -3239,7 +3239,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       if(hasReadCursor)await env.DB.prepare("UPDATE conversation_members SET last_read_at=CASE WHEN last_read_at IS NULL OR last_read_at<? THEN ? ELSE last_read_at END,last_read_message_id=CASE WHEN last_read_message_id IS NULL OR last_read_message_id<? THEN ? ELSE last_read_message_id END WHERE conversation_id=? AND user_id=?").bind(readThrough,readThrough,readMessageId,readMessageId,conversationId,user.id).run();
       else await env.DB.prepare("UPDATE conversation_members SET last_read_at=CASE WHEN last_read_at IS NULL OR last_read_at<? THEN ? ELSE last_read_at END WHERE conversation_id=? AND user_id=?").bind(readThrough,readThrough,conversationId,user.id).run();
       await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND target_type='conversation' AND target_id=? AND kind IN ('message','mention') AND read_at IS NULL AND created_at<=?").bind(openedAt,user.id,conversationId,openedAt).run();
-      const previousReadId=Number(membership.last_read_message_id||0),previousReadAt=membership.last_read_at||null;const cursorAdvanced=hasReadCursor?readMessageId>previousReadId:!previousReadAt||String(previousReadAt)<String(readThrough);if(cursorAdvanced)notifyConversationLive(ctx,env,conversationId,"read",readMessageId,"changed");
+      const cursorAdvanced=readCursorAdvanced({hasReadCursor,readMessageId,previousReadId:membership.last_read_message_id,previousReadAt:membership.last_read_at,readThrough});if(cursorAdvanced)notifyConversationLive(ctx,env,conversationId,"read",readMessageId,"changed");
     }
     return json({messages:results,has_more:hasMore,next_before:hasMore&&results.length?Number(results[0].id):null,admin_view:false},200,origin);
   }
