@@ -8,7 +8,7 @@ The authenticated account settings page allows a password-confirmed deletion **r
 
 A fresh read-only DDL scan on December 4 found **108 candidate tables** with common user/owner/sender/recipient/actor/creator fields. The candidate list and table-level FK indicators are recorded in `docs/ACCOUNT-DELETION-PRODUCTION-INVENTORY-2026-12-04.md`; it is intentionally labeled heuristic and is not safe to drive deletion by itself.
 
-The production database query found **115 non-internal tables**. A broader DDL scan identified **108 candidate tables** containing common user/owner/sender/recipient/actor/creator/reviewer/moderator fields, spanning **116 candidate columns**. The per-column report maps **108 declared foreign-key relationships** and flags **8 columns without a direct FK declaration**. This remains a heuristic inventory, not a complete relationship graph: indirect links, JSON-embedded identifiers, application-level ownership, Durable Objects, R2/KV and external processors still require review.
+The production database query found **159 non-internal tables**. A column-declaration-aware DDL scan identified **115 candidate tables** containing common user/owner/sender/recipient/actor/creator/reviewer/moderator/learner/mentor/uploader fields, spanning **127 candidate columns**. The per-column report maps **116 declared foreign-key relationships** and flags **11 columns without a direct FK declaration**. This remains a heuristic inventory, not a complete relationship graph: indirect links, JSON-embedded identifiers, application-level ownership, Durable Objects, R2/KV and external processors still require review.
 
 **Deletion request queue at review:** 0 records. This does not include separate public privacy-assistance requests held in KV.
 
