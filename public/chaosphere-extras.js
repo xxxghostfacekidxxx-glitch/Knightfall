@@ -77,13 +77,8 @@
   const sender=(article.querySelector(".message-meta strong")?.textContent||"Member").replace(/\s+/g," ").trim().slice(0,64);
   const original=(article.dataset.rawBody??article.querySelector("p")?.textContent??"").replace(/\s+/g," ").trim();
   if(!original)return;
-  const snippet=Array.from(original).slice(0,165).join("")+(Array.from(original).length>165?"…":"");
-  // A visible plain-text quote; the existing send queue, draft saving,
-  // message permissions, and attachment workflow remain the only owners.
-  const prefix="↳ "+sender+": “"+snippet+"”\n";
-  if(insertAtCursor(prefix+(body.value.trim()?"":"\n"))){
-   closeTray();announce("Quote inserted into your draft. Edit it or press Send.");
-  }
+  if(typeof window.KnightfallSetReply==="function"){window.KnightfallSetReply(article.dataset.message,sender,original);closeTray();announce("Reply linked to the original message.");}
+
  });
  body.addEventListener("paste",event=>{
   if(composer.hidden||body.disabled)return;
