@@ -3265,8 +3265,12 @@ For complex questions, organize the answer clearly and provide actionable detail
       const target=await env.DB.prepare("SELECT m.id FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=? WHERE m.id=? AND m.conversation_id=? AND m.id>cm.joined_after_message_id AND m.deleted_at IS NULL").bind(user.id,replyToMessageId,conversationId).first();
       if(!target)return json({error:"Reply target is unavailable in this conversation."},404,origin);
     }
-    const key=body.client_message_id;
+    let key=body.client_message_id;
     let hash=null;
+    const attachmentCleanupClaim=attachmentIds.length?await env.DB.prepare("SELECT 1 AS ok FROM pragma_table_info('message_attachments') WHERE name='cleanup_started_at'").first().catch(()=>null):null;
+    // Once leased cleanup is available, attachment sends use the atomic keyed
+    // path even for older clients that do not yet send an idempotency key.
+    if(attachmentIds.length&&key===undefined&&attachmentCleanupClaim)key=crypto.randomUUID();
     if(key!==undefined){
       if(!validSendKey(key))return json({error:"Invalid send identifier."},400,origin);
       if(!await keyedSendAvailable(env.DB))return json({error:"Protected sending is not available yet."},503,origin);
