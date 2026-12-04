@@ -70,3 +70,60 @@ test("shared audit log excludes archive details and new search audits omit text"
   assert.ok(route.includes("a.action != 'admin.private_messages.review'"));
   assert.ok(source.includes('"message.archive.search","messages",conversationId||null,{query_present:!!q,limit}'));
 });
+
+
+import {staffCapabilities,canAccessOwnerMailbox} from "../backend/src/staff-capabilities.js";
+
+const roleMatrix=[
+  ["member",{role:"member"}],
+  ["digital creator",{role:"member",public_title:"Digital Creator"}],
+  ["moderator",{role:"moderator"}],
+  ["admin",{role:"admin"}],
+  ["Isis",{role:"admin",is_isis:1}],
+  ["Osiris",{role:"god"}],
+  ["pending partner",{role:"member",handoff_invited:1}],
+  ["suspended God",{role:"god",status:"suspended"}]
+];
+
+test("server permission matrix preserves role separation and owner-only powers",()=>{
+  const rights=Object.fromEntries(roleMatrix.map(([name,user])=>[name,staffCapabilities({status:"active",...user})]));
+  assert.equal(rights.member.can_moderate,false);
+  assert.equal(rights.member.can_create,false);
+  assert.equal(rights["digital creator"].can_create,true);
+  assert.equal(rights["digital creator"].can_moderate,false);
+  assert.equal(rights.moderator.can_moderate,true);
+  assert.equal(rights.moderator.can_create,false);
+  assert.equal(rights.admin.can_admin,true);
+  assert.equal(rights.admin.can_eye_of_chaos,true);
+  assert.equal(rights.admin.can_eye_of_horus,false);
+  assert.equal(rights.admin.can_private_vault,false);
+  assert.equal(rights.admin.can_owner_mailbox,false);
+  assert.equal(rights.Isis.can_read_handoff,true);
+  assert.equal(rights.Isis.can_delegate_approval,true);
+  assert.equal(rights.Isis.can_eye_of_horus,false);
+  assert.equal(rights["pending partner"].can_handoff,true);
+  assert.equal(rights["pending partner"].can_read_handoff,false);
+  assert.equal(rights.Osiris.can_eye_of_horus,true);
+  assert.equal(rights.Osiris.can_private_vault,true);
+  assert.equal(rights.Osiris.can_owner_mailbox,true);
+  assert.equal(rights["suspended God"].can_eye_of_horus,false);
+});
+
+test("owner mailbox requires the active literal GOD role, not a display title",()=>{
+  assert.equal(canAccessOwnerMailbox({role:"god",status:"active"}),true);
+  for(const user of [
+    {role:"admin",status:"active"},
+    {role:"moderator",status:"active"},
+    {role:"member",status:"active",public_title:"Osiris"},
+    {role:"god",status:"suspended"},
+    {role:"god",status:"deleted"}
+  ]) assert.equal(canAccessOwnerMailbox(user),false,JSON.stringify(user));
+});
+
+test("private archive UI is GOD-only and does not infer authority from admin status",()=>{
+  const page=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
+  assert.match(page,/admin=me\.user\.role===["']god["']/);
+  assert.match(page,/if\(admin\)/);
+  assert.match(page,/\/api\/admin\/messages/);
+  assert.match(page,/\/api\/admin\/conversations/);
+});
