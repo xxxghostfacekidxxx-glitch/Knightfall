@@ -10,6 +10,12 @@ The production database query found **115 non-internal tables**. A conservative 
 
 **Deletion request queue at review:** 0 records. This does not include separate public privacy-assistance requests held in KV.
 
+## Implementation progress · December 4, 2026
+
+The account-deletion request's staff transition to `in_progress` now locks the target account by changing only an active account to `deletion_pending`, revokes all KV sessions across paginated listings, removes push subscriptions, and revokes per-account AI handoff bridge keys. The operation is idempotent and retryable: if a storage step fails, the request remains in progress and the account remains locked; staff can retry. Rejecting an in-progress request restores only an account still marked `deletion_pending`, never an independently suspended account. Regression tests cover successful revocation, partial D1 failure, retry safety, and conditional restoration.
+
+This is **access revocation only**, not data erasure. The current production schema inventory has no dedicated OAuth account-link table; the AI bridge keys are separate credentials and are now revoked. OAuth provider linkage must still be confirmed against the actual sign-in implementation. D1 content deletion/anonymization, R2/KV content inventory, legal retention, resumable erasure checkpoints, staging isolation tests and Android acceptance remain open. The release status remains **NOT COMPLETE**.
+
 ## Explicit table review before writing a deletion executor
 
 | Table | Reason for focused review | Proposed handling, pending policy/legal review |
