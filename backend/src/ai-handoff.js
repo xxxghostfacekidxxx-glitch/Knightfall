@@ -55,7 +55,7 @@ async function ready(env){
  return Number(row?.n)===4;
 }
 async function partner(env){return env.DB.prepare("SELECT p.user_id,p.status,p.invited_at,p.accepted_at,u.username,u.display_name FROM ai_handoff_partner p JOIN users u ON u.id=p.user_id WHERE p.slot=1").first();}
-async function tasks(env){return (await env.DB.prepare("SELECT t.id,t.title,t.details,t.status,t.priority,t.version,t.area,t.verification,t.source_url,t.next_step,t.blocker,t.created_at,t.updated_at,u.username AS updated_by FROM ai_handoff_tasks t LEFT JOIN users u ON u.id=t.updated_by WHERE t.deleted_at IS NULL AND t.status IN ('todo','in_progress') ORDER BY CASE t.status WHEN 'todo' THEN 0 ELSE 1 END, CASE t.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,t.updated_at DESC,t.id DESC LIMIT 500").all()).results||[];}
+async function tasks(env){return (await env.DB.prepare("SELECT t.id,t.title,t.details,t.status,t.priority,t.version,t.area,t.verification,t.source_url,t.next_step,t.blocker,t.created_at,t.updated_at,u.username AS updated_by FROM ai_handoff_tasks t LEFT JOIN users u ON u.id=t.updated_by WHERE t.deleted_at IS NULL AND t.status IN ('todo','in_progress') AND upper(t.next_step) NOT LIKE 'READY FOR VERIFICATION%' ORDER BY CASE t.status WHEN 'todo' THEN 0 ELSE 1 END, CASE t.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,t.updated_at DESC,t.id DESC LIMIT 500").all()).results||[];}
 async function notes(env){return (await env.DB.prepare("SELECT n.id,n.body,n.category,n.created_at,u.username AS author FROM ai_handoff_notes n JOIN users u ON u.id=n.author_id ORDER BY n.id DESC LIMIT 60").all()).results||[];}
 async function activity(env){return (await env.DB.prepare("SELECT e.id,e.action,e.task_id,e.snapshot,e.created_at,u.username AS actor FROM ai_handoff_events e JOIN users u ON u.id=e.actor_id ORDER BY e.id DESC LIMIT 35").all()).results||[];}
 function packet(board){
@@ -132,9 +132,9 @@ export async function handleAiHandoff(request,env,url,{getUser,json,origin,rateL
    const title=goodText(body.title,180),details=typeof body.details==='string'?body.details.trim():'';
    const status=body.status||'todo',priority=body.priority||'normal',extra=taskExtra(body);
    if(!title||details.length>3000||!validStatus(status)||!validPriority(priority)||!extra)return respond({error:'Check task title, details, status, priority, area, verification and source.'},400);
-   const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN ('todo','in_progress')").first();
+   const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN ('todo','in_progress') AND upper(next_step) NOT LIKE 'READY FOR VERIFICATION%'").first();
    if(Number(count?.n)>=500)return respond({error:'This board has 500 open tasks. Finish or archive an open task before adding another.'},409);
-   const task=await env.DB.prepare("INSERT INTO ai_handoff_tasks(title,details,status,priority,created_by,updated_by,area,verification,source_url,next_step,blocker) VALUES(?,?,?,?,?,?,?,?,?,?,?) RETURNING *").bind(title,details,status,priority,user.id,user.id,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker).first();
+   const task=await env.DB.prepare("INSERT INTO ai_handoff_tasks(title,details,status,priority,created_by,updated_by,area,verification,source_url,next_step,blocker,deleted_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) RETURNING *").bind(title,details,status,priority,user.id,user.id,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR VERIFICATION\b/i.test(extra.next_step))?new Date().toISOString():null).first();
    await event(env,user,'created',task.id,task.title);
    return respond({task},201);
  }
@@ -166,9 +166,9 @@ export async function handleAiHandoff(request,env,url,{getUser,json,origin,rateL
      const priority=body.priority===undefined?current.priority:body.priority;
      const extra=taskExtra(body,current);
      if(!title||details===null||details.length>3000||!validStatus(status)||!validPriority(priority)||!extra)return respond({error:'Invalid task changes.'},400);
-     const updated=await env.DB.prepare("UPDATE ai_handoff_tasks SET title=?,details=?,status=?,priority=?,area=?,verification=?,source_url=?,next_step=?,blocker=?,version=version+1,updated_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND deleted_at IS NULL RETURNING *").bind(title,details,status,priority,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,user.id,id,version).first();
+     const updated=await env.DB.prepare("UPDATE ai_handoff_tasks SET title=?,details=?,status=?,priority=?,area=?,verification=?,source_url=?,next_step=?,blocker=?,deleted_at=CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE deleted_at END,version=version+1,updated_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND version=? AND deleted_at IS NULL RETURNING *").bind(title,details,status,priority,extra.area,extra.verification,extra.source_url,extra.next_step,extra.blocker,(status==='done'||/^READY FOR VERIFICATION\b/i.test(extra.next_step))?1:0,user.id,id,version).first();
      if(!updated)return respond({error:'This task was updated elsewhere. Refresh.',code:'VERSION_CONFLICT'},409);
-     await event(env,user,'updated',id,'status: '+current.status+' → '+status+' | '+title);
+     await event(env,user,(status==='done'||/^READY FOR VERIFICATION\b/i.test(extra.next_step))?'archived':'updated',id,(status==='done'?'Completed and removed from active board: ':'Ready for owner review; removed from active board: ')+title);
      return respond({task:updated});
    }
  }
