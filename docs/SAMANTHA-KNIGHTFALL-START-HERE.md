@@ -67,8 +67,8 @@ Read the [project roadmap and phase register](BETWEEN-THE-FLAMES-PROJECT-ROADMAP
 
 - To do: work has not been verified as implemented.
 - In progress: implementation or review is underway; record the next concrete action.
-- Ready for Verification: existing status remains in_progress; next_step starts with READY FOR VERIFICATION only after actual implementation and suitable tests are documented.
-- Done: required acceptance evidence is recorded. A GitHub commit is not CI, successful CI is not deployment, and deployment is not signed-in Android/iOS acceptance.
+- Done: implementation and required automated/deployment checks are complete; the card is archived and disappears from the active board. Ronnie handles optional live/device spot-checks independently.
+- There is no Ready for Verification queue or status. Never leave completed work active with a READY FOR VERIFICATION next_step prefix. Keep genuinely unfinished work and required checks in progress; record the next concrete action or blocker.
 - Evidence ladder: needs_review → source_checked → ci_passed → deployed → device_verified. Do not promote on assumptions. A blocker is recorded separately; don't hide or clear an unresolved blocker.
 
 ### End every work batch with this record
