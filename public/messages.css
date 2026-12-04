@@ -1057,3 +1057,11 @@
  .messages-shell .message-layout.show-chat #composer .cs-compose-tools{gap:6px;flex-direction:row!important;flex-wrap:nowrap!important}
  .messages-shell .chat-panel #composer .composer-actions button{min-block-size:44px}
 }
+
+/* Threaded reply context in the Chaosphere transcript and composer. */
+.messages-shell .cs-message-reply-context{margin:8px 0 10px;padding:8px 11px;border-left:3px solid var(--cs-gold,#c9a66b);border-radius:0 9px 9px 0;background:#ffffff0a;color:inherit;max-width:min(100%,560px)}
+.messages-shell .cs-message-reply-context>span{display:block;font-size:.76rem;font-weight:750;opacity:.78;margin-bottom:4px}
+.messages-shell .cs-message-reply-context>div{font-size:.88rem;opacity:.9;max-height:4.2em;overflow:hidden;overflow-wrap:anywhere}
+.messages-shell .cs-replying-to{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-left:3px solid var(--cs-gold,#c9a66b);background:#ffffff0b;border-radius:8px 8px 0 0;font-size:.82rem}
+.messages-shell .cs-replying-to[hidden]{display:none}
+.messages-shell #cs-reply-cancel{flex:0 0 30px;min-width:30px;min-height:30px;border:0;border-radius:50%;background:#ffffff12;color:inherit;font-size:1.1rem}
