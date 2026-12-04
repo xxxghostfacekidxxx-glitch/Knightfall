@@ -84,10 +84,13 @@ test("D1 metadata failure leaves an expiring claim for safe retry",async()=>{
  assert.equal(db.remaining.get(1).cleanup_started_at,now);
 });
 
-test("message send paths cannot attach a cleanup-claimed upload",()=>{
+test("message send paths cannot attach a cleanup-claimed upload or race cleanup",()=>{
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
  const keyed=readFileSync(new URL("./message-idempotency.js",import.meta.url),"utf8");
- assert.match(worker,/UPDATE message_attachments SET message_id=\? WHERE id=\? AND conversation_id=\? AND uploader_id=\? AND message_id IS NULL AND cleanup_started_at IS NULL/);
+ assert.match(worker,/cleanup_started_at IS NULL/);
+ assert.match(worker,/await env\\.DB\\.batch\\(\\[insert,attach\\]\\)/);
+ assert.match(worker,/SET message_id=last_insert_rowid\\(\\).*changes\\(\\)=1/);
+ assert.match(worker,/SELECT COUNT\\(\\*\\) FROM message_attachments[\\s\\S]*?cleanupGuard/);
  assert.match(keyed,/message_id IS NULL AND cleanup_started_at IS NULL/);
  assert.match(readFileSync(new URL("../migrations/0220_message_attachment_cleanup_claim.sql",import.meta.url),"utf8"),/cleanup_started_at TEXT/);
 });
