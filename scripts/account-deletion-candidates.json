@@ -1,0 +1,1353 @@
+{
+  "snapshot": "2026-12-04",
+  "database": "knightfall-forum",
+  "total_tables": 159,
+  "candidate_columns": [
+    {
+      "table": "account_deletion_requests",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "account_deletion_requests",
+      "column": "processed_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "adult_access_verifications",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_bridge_keys",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_events",
+      "column": "actor_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_notes",
+      "column": "author_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_partner",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_partner",
+      "column": "invited_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_tasks",
+      "column": "created_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "ai_handoff_tasks",
+      "column": "updated_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "arcade_chaos_card_matches",
+      "column": "created_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_deck_cinder_purchases",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_deck_entitlements",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_deck_events",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_deck_paid_entitlements",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_deck_profiles",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_high_scores",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_saves",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "arcade_turn_matches",
+      "column": "created_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "audit_logs",
+      "column": "actor_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "avatar_relaunch_compensation",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "chaos_artwork_archive",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_conversations",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "chaos_dev_review_events",
+      "column": "actor_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_dev_reviews",
+      "column": "author_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_dev_reviews",
+      "column": "reviewer_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_forge_artifacts",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_image_usage",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_knowledge_candidates",
+      "column": "reviewed_by",
+      "type": "TEXT",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_knowledge_tools",
+      "column": "reviewed_by",
+      "type": "TEXT",
+      "foreignKeys": []
+    },
+    {
+      "table": "chaos_memories",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "chaos_messages",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "cinderwild_world_players",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "cinderwild_world_quests",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "conversation_members",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "conversations",
+      "column": "created_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "creator_posts",
+      "column": "creator_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "creator_profiles",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "creator_subscriptions",
+      "column": "creator_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "creator_subscriptions",
+      "column": "subscriber_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "dating_likes",
+      "column": "from_user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "dating_likes",
+      "column": "to_user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "dating_profiles",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "die_ary_entries",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "eye_chaos_controls",
+      "column": "updated_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "eye_chaos_drafts",
+      "column": "approved_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "eye_chaos_events",
+      "column": "actor_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "table": "eye_chaos_missions",
+      "column": "created_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "RESTRICT"
+        }
+      ]
+    },
+    {
+      "table": "follows",
+      "column": "follower_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "follows",
+      "column": "following_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_enrollments",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_exams",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "force_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_exams",
+      "column": "reviewer_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_journal",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "force_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_mentorship",
+      "column": "learner_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "force_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_mentorship",
+      "column": "mentor_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "force_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_academy_progress",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "force_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "force_mentor_directory",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "force_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "friend_requests",
+      "column": "requester_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "god_bot_accounts",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "mascot_acquisitions",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_equipment",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_habitats",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_item_purchases",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_passport_claims",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_pets",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_profile_honors",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_quest_claims",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_quest_runs",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_rescue_eggs",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_room_furniture_inventory",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_room_furniture_placements",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_room_furniture_purchases",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_room_layouts",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_shell_fragments",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "mascot_wardrobe",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "media_albums",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "media_photo_favorites",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_bot_creator_privileges",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_memo_mail",
+      "column": "sender_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_memo_mail",
+      "column": "recipient_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_memos",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_premium_memberships",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_profile_links",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_shop_entitlements",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "member_shop_fulfillments",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "member_shop_orders",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "message_attachments",
+      "column": "uploader_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "message_reactions",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "message_reports",
+      "column": "reporter_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "messages",
+      "column": "sender_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "moon_journal",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "notification_preferences",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "notifications",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "notifications",
+      "column": "actor_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "SET NULL"
+        }
+      ]
+    },
+    {
+      "table": "personal_avatar_entitlements",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "personal_avatar_slot_purchases",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "personal_avatars",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "personal_bot_chat_messages",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "personal_bot_memory",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "personal_bots",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "posts",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "profile_birth_charts",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "profile_featured_creations",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "profile_layouts",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": []
+    },
+    {
+      "table": "profile_photos",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "profile_wall_comments",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "profile_wall_reactions",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "push_subscriptions",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "reports",
+      "column": "reporter_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "reports",
+      "column": "moderator_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "safety_reports",
+      "column": "reporter_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "shadow_journal",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "shops",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "site_activity_posts",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "site_settings",
+      "column": "updated_by",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "social_activity",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "social_bookmarks",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "social_group_members",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "social_groups",
+      "column": "owner_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "spiritual_academy_enrollments",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "spiritual_academy_journals",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "spiritual_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "spiritual_academy_progress",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "spiritual_academy_enrollments",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "stripe_member_customers",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "threads",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "NO ACTION"
+        }
+      ]
+    },
+    {
+      "table": "user_wallets",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    },
+    {
+      "table": "wallet_ledger",
+      "column": "user_id",
+      "type": "INTEGER",
+      "foreignKeys": [
+        {
+          "target": "users",
+          "action": "CASCADE"
+        }
+      ]
+    }
+  ],
+  "notes": {
+    "numeric_preview": "Only integer/real/numeric columns are included in the read-only preview by default.",
+    "text_review": "TEXT actor labels such as reviewed_by require semantic review and are excluded from numeric user-id matching."
+  }
+}
