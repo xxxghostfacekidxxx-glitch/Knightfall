@@ -101,10 +101,10 @@ test('finished cards cannot reappear under any board filter, including an exact 
 test('board and GPT snapshot fetch only open tasks and preserve exact-version completion',()=>{
  for(const path of ['backend/src/ai-handoff.js','backend/src/ai-handoff-bridge.js']){
   const code=read(path);
-  assert.match(code,/WHERE t\.deleted_at IS NULL AND t\.status IN \('todo','in_progress'\) AND upper\(t\.next_step\) NOT LIKE 'READY FOR%VERIFICATION%'/);
-  assert.match(code,/COUNT\(\*\) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN \('todo','in_progress'\) AND upper\(next_step\) NOT LIKE 'READY FOR%VERIFICATION%'/);
+  assert.match(code,/WHERE t\.deleted_at IS NULL AND t\.status IN \('todo','in_progress'\) AND upper\(t\.next_step\) NOT LIKE '%READY FOR%VERIFICATION%'/);
+  assert.match(code,/COUNT\(\*\) AS n FROM ai_handoff_tasks WHERE deleted_at IS NULL AND status IN \('todo','in_progress'\) AND upper\(next_step\) NOT LIKE '%READY FOR%VERIFICATION%'/);
   assert.match(code,/UPDATE ai_handoff_tasks SET .*deleted_at=CASE WHEN \? THEN CURRENT_TIMESTAMP ELSE deleted_at END,version=version\+1.*WHERE id=\? AND version=\? AND deleted_at IS NULL/);
-  assert.ok(code.includes('/^READY FOR (?:ACCEPTANCE )?VERIFICATION'), 'both ready-for-verification variants are auto-archived');
+  assert.ok(code.includes('/READY FOR (?:ACCEPTANCE )?VERIFICATION'), 'both ready-for-verification variants are auto-archived');
   assert.doesNotMatch(code,/check Ready for Verification first/i);
  }
 });
