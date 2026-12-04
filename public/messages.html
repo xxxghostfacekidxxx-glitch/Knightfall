@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Chaosphere brings private messages, group chats, and arcade invites to the Knightfall community.">
 <title>Chaosphere | Knightfall Messages</title>
-<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/messages.css?v=20261203-compose2"><link rel="stylesheet" href="/chaosphere-polish.css?v=20261120-realm2">
+<link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/messages.css?v=20261204-threaded1"><link rel="stylesheet" href="/chaosphere-polish.css?v=20261120-realm2">
 <link rel="stylesheet" href="/chaosphere-neon.css?v=ce4786a4ab54ae9c">
 <link rel="stylesheet" href="/chaosphere-next.css?v=20261121-next1">
 <link rel="stylesheet" href="/chaosphere-themes.css?v=7579efc25dbee275">
@@ -978,7 +978,7 @@ $("#enable-notifications").addEventListener("click",()=>{location.href="/notific
 $("#phone-push-help").addEventListener("click",()=>{location.href="/notifications.html"});
 window.addEventListener("beforeunload",()=>{if(pollHandle)clearInterval(pollHandle);if(typingPollHandle)clearInterval(typingPollHandle);if(memberSearchHandle)clearTimeout(memberSearchHandle);if(archiveSearchHandle)clearTimeout(archiveSearchHandle)});
 </script>
-<script src="/chaosphere-extras.js?v=20261125-apotheosis2" defer></script>
+<script src="/chaosphere-extras.js?v=20261204-threaded1" defer></script>
 <script>
 (()=>{const input=document.getElementById("kf-trouble-spice");const output=document.getElementById("kf-trouble-spice-label");const labels=["Sweet","Sassy","Spicy","Unhinged"];const key="kf:trouble-spice";let saved=0;try{saved=Number(localStorage.getItem(key))||0}catch{}input.value=Math.max(0,Math.min(3,saved));output.textContent=labels[Number(input.value)];input.addEventListener("input",()=>{const n=Number(input.value);output.textContent=labels[n];try{localStorage.setItem(key,String(n))}catch{}})})();
 </script></body></html>
