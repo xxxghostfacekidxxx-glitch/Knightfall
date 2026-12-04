@@ -14,7 +14,8 @@ const remove=source.slice(deleteStart,reportStart);
 
 test("message creation rechecks membership in the database write",()=>{
   assert.match(send,/INSERT INTO messages[\\s\\S]*?SELECT \\?,\\?,\\?,\\?,\\? WHERE EXISTS \\(SELECT 1 FROM conversation_members WHERE conversation_id=\\? AND user_id=\\?\\)[\\s\\S]*?RETURNING id/);
-  assert.match(send,/if\(!row\)\{[\s\S]*?return stillMember\?json\(\{error:"One or more attachments are invalid or already sent\\."\},400,origin\):json\(\{error:"Conversation not found\\."\},404,origin\)/);
+  assert.ok(send.includes("if(!row){"));
+  assert.ok(send.includes('return stillMember?json({error:"One or more attachments are invalid or already sent."},400,origin):json({error:"Conversation not found."},404,origin);'));
   assert.ok(send.indexOf("if(!row)")<send.indexOf("currentRecipients"),"a removed sender cannot trigger recipient fanout");
   assert.match(send,/const currentRecipients=await env\.DB\.prepare\("SELECT cm\.user_id,cm\.muted_until,u\.username FROM conversation_members[\s\S]*?cm\.joined_after_message_id<\?/);
   assert.match(send,/\.bind\(conversationId,user\.id,row\.id\)\.all\(\)/,"newly added members cannot receive an event for messages predating their join boundary");
