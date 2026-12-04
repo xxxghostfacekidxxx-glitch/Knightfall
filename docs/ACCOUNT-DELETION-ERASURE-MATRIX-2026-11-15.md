@@ -29,7 +29,7 @@ Verified against `backend/wrangler.jsonc` and the deployed Worker source:
 | R2 `PROFILE_MEDIA` | Member profile/gallery photo objects | Resolve keys from `profile_photos.object_key`; delete original and any generated variants after retention review |
 | R2 `MESSAGE_ATTACHMENTS` | Private conversation attachments | Resolve keys from `message_attachments.object_key`; abandoned pending uploads are now leased and cleaned after 7 days (migration 0220); attached message records still follow the message/content retention policy and conversation membership implications |
 | R2 `PUBLIC_ASSETS` | Public game/art assets | `public_asset_releases` records uploader and object key; do not blindly delete shared licensed/public game assets without ownership and continuity review |
-| R2 `CREATOR_MEDIA` | Private creator-media bucket | Upload/download/publishing are currently disabled; confirm no legacy objects before treating it as empty |
+| R2 `CREATOR_MEDIA` | Private Miss Chaos artwork originals | `chaos_artwork_archive` stores owner and object metadata; originals use `miss-chaos-originals/{owner_id}/{id}`. This is not a public creator-publishing pipeline. Account erasure must resolve and delete the owner's objects and D1 metadata under the approved retention policy |
 | R2 `VAULT` | Osiris-only private admin vault | Owner-only data, not member-owned media; do not erase as part of a member request |
 | Durable Object `MESSAGE_LIVE` | Live message sockets/presence | Ephemeral connection state; ensure deleted users cannot reconnect after status lock and allow stale room membership to expire |
 | Durable Object `IMP_INFERNO_ROOMS` | Live game rooms | Inspect participant IDs and room retention; clear or expire deleted accounts from active rooms |
