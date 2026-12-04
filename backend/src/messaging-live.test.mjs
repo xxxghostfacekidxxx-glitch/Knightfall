@@ -109,8 +109,8 @@ test("Worker config contains a SQLite-backed hibernating Durable Object class",(
 
 test("read receipts publish when the monotonic message ID cursor advances",()=>{
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
- assert.match(worker,/const membershipReadCursor=hasReadCursor\\?\",last_read_message_id\":\"\"/);
- assert.match(worker,/SELECT conversation_id,last_read_at\"\\+membershipReadCursor\\+\",joined_after_message_id/);
+ assert.ok(worker.includes('const membershipReadCursor=hasReadCursor?",last_read_message_id":""'));
+ assert.ok(worker.includes('"SELECT conversation_id,last_read_at"+membershipReadCursor+",joined_after_message_id FROM conversation_members WHERE conversation_id=? AND user_id=?"'));
  assert.match(worker,/readCursorAdvanced\(\{hasReadCursor,readMessageId,previousReadId:membership\.last_read_message_id,previousReadAt:membership\.last_read_at,readThrough\}\)/);
  assert.match(worker,/if\(cursorAdvanced\)notifyConversationLive\(ctx,env,conversationId,"read",readMessageId,"changed"\)/);
  assert.equal(readCursorAdvanced({hasReadCursor:true,readMessageId:12,previousReadId:11,previousReadAt:"2026-12-04T12:00:00.000Z",readThrough:"2026-12-04T12:00:00.000Z"}),true,"same timestamp must not hide an advancing message ID");
