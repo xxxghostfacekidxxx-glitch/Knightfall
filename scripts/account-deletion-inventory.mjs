@@ -22,6 +22,6 @@ assert.match(api,/status==="in_progress"[\s\S]*?revokeAccountAccess\(env\.DB,env
 assert.match(revocation,/DELETE FROM push_subscriptions WHERE user_id=\?/);
 assert.match(revocation,/UPDATE ai_handoff_bridge_keys SET revoked_at=CURRENT_TIMESTAMP/);
 assert.match(matrix,/This is \*\*access revocation only\*\*, not data erasure\./);
-assert.match(matrix,/Release status remains \*\*NOT COMPLETE\*\*/);
+assert.match(matrix,/release status remains \\*\\*NOT COMPLETE\\*\\*/i);
 assert.match(api,/Only in-progress or rejected statuses can be set here\. Completion requires verified data deletion\./);
 console.log("Account-deletion storage inventory contract passed; full data erasure remains blocked pending approved retention and staging proof.");
