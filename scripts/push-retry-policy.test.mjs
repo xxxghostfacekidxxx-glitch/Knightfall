@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isTransientPushStatus, shouldRetryPushDelivery } from "../backend/src/push-retry-policy.js";
+import { isTransientPushStatus, shouldRetryPushDelivery, shouldRetryPushQueueMessage } from "../backend/src/push-retry-policy.js";
 
 test("retry transient failures when no device accepted the push", () => {
   assert.equal(shouldRetryPushDelivery({attempted:2,accepted:0,failed:2,transient:2}),true);
@@ -25,4 +25,14 @@ test("retryable HTTP statuses are rate limits, timeouts, and server errors", () 
 
 test("retry transient subscription lookup failure before any push attempts", () => {
   assert.equal(shouldRetryPushDelivery({attempted:0,accepted:0,failed:1,transient:1}),true);
+});
+
+test("retry original queue item if a failed-endpoint retry could not be enqueued", () => {
+  const partial={attempted:2,accepted:1,failed:1,transient:1};
+  assert.equal(shouldRetryPushQueueMessage(partial,false),false);
+  assert.equal(shouldRetryPushQueueMessage(partial,true),true);
+});
+test("preserve normal retry policy when endpoint retry enqueue succeeds", () => {
+  assert.equal(shouldRetryPushQueueMessage({attempted:2,accepted:0,failed:2,transient:2},false),true);
+  assert.equal(shouldRetryPushQueueMessage({attempted:2,accepted:1,failed:1,transient:1},false),false);
 });
