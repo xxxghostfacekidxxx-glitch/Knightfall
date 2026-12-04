@@ -25,7 +25,7 @@ Verified against `backend/wrangler.jsonc` and the deployed Worker source:
 | D1 `DB` | Knightfall relational data | Inventory all direct and indirect user-linked rows; preserve legally required transaction/moderation records only under an approved retention policy |
 | KV `SESSIONS` | `session:` records | Fully paginated session revocation is now implemented during deletion processing |
 | R2 `PROFILE_MEDIA` | Member profile/gallery photo objects | Resolve keys from `profile_photos.object_key`; delete original and any generated variants after retention review |
-| R2 `MESSAGE_ATTACHMENTS` | Private conversation attachments | Resolve keys from `message_attachments.object_key`; apply the message/content retention policy and conversation membership implications |
+| R2 `MESSAGE_ATTACHMENTS` | Private conversation attachments | Resolve keys from `message_attachments.object_key`; abandoned pending uploads are now leased and cleaned after 7 days (migration 0220); attached message records still follow the message/content retention policy and conversation membership implications |
 | R2 `PUBLIC_ASSETS` | Public game/art assets | `public_asset_releases` records uploader and object key; do not blindly delete shared licensed/public game assets without ownership and continuity review |
 | R2 `CREATOR_MEDIA` | Private creator-media bucket | Upload/download/publishing are currently disabled; confirm no legacy objects before treating it as empty |
 | R2 `VAULT` | Osiris-only private admin vault | Owner-only data, not member-owned media; do not erase as part of a member request |
