@@ -3085,7 +3085,9 @@ For complex questions, organize the answer clearly and provide actionable detail
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!env.MESSAGE_ATTACHMENTS)return json({error:"Private attachment storage is not configured."},503,origin);
     const id=Number(attachmentDeleteMatch[1]);
-    const row=await env.DB.prepare("SELECT a.id,a.object_key FROM message_attachments a JOIN conversation_members cm ON cm.conversation_id=a.conversation_id AND cm.user_id=a.uploader_id WHERE a.id=? AND a.uploader_id=? AND a.message_id IS NULL AND a.cleanup_started_at IS NULL").bind(id,user.id).first();
+    const cleanupClaim=await env.DB.prepare("SELECT 1 AS ok FROM pragma_table_info('message_attachments') WHERE name='cleanup_started_at'").first().catch(()=>null);
+    const cleanupGuard=cleanupClaim?" AND a.cleanup_started_at IS NULL":"";
+    const row=await env.DB.prepare("SELECT a.id,a.object_key FROM message_attachments a JOIN conversation_members cm ON cm.conversation_id=a.conversation_id AND cm.user_id=a.uploader_id WHERE a.id=? AND a.uploader_id=? AND a.message_id IS NULL"+cleanupGuard).bind(id,user.id).first();
     if(!row)return json({error:"Pending attachment not found."},404,origin);
     await env.MESSAGE_ATTACHMENTS.delete(row.object_key);
     await env.DB.prepare("DELETE FROM message_attachments WHERE id=? AND uploader_id=? AND message_id IS NULL").bind(id,user.id).run();
@@ -3097,10 +3099,12 @@ For complex questions, organize the answer clearly and provide actionable detail
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!env.MESSAGE_ATTACHMENTS)return json({error:"Private attachment storage is not configured."},503,origin);
     const id=Number(attachmentDownloadMatch[1]);
-    const attachment=await env.DB.prepare("SELECT a.id,a.conversation_id,a.message_id,a.uploader_id,a.object_key,a.original_filename,a.content_type,a.byte_size,m.deleted_at FROM message_attachments a LEFT JOIN messages m ON m.id=a.message_id WHERE a.id=?").bind(id).first();
+    const cleanupClaim=await env.DB.prepare("SELECT 1 AS ok FROM pragma_table_info('message_attachments') WHERE name='cleanup_started_at'").first().catch(()=>null);
+    const cleanupField=cleanupClaim?",a.cleanup_started_at":"";
+    const attachment=await env.DB.prepare("SELECT a.id,a.conversation_id,a.message_id,a.uploader_id,a.object_key,a.original_filename,a.content_type,a.byte_size,m.deleted_at"+cleanupField+" FROM message_attachments a LEFT JOIN messages m ON m.id=a.message_id WHERE a.id=?").bind(id).first();
     if(!attachment)return json({error:"Attachment not found."},404,origin);
     const member=await env.DB.prepare("SELECT joined_after_message_id FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(attachment.conversation_id,user.id).first();
-    if(!member||(!attachment.message_id&&Number(attachment.uploader_id)!==Number(user.id))||(attachment.message_id&&(attachment.deleted_at||Number(attachment.message_id)<=Number(member.joined_after_message_id))))return json({error:"Attachment not found."},404,origin);
+    if(!member||(!attachment.message_id&&(Number(attachment.uploader_id)!==Number(user.id)||!!attachment.cleanup_started_at))||(attachment.message_id&&(attachment.deleted_at||Number(attachment.message_id)<=Number(member.joined_after_message_id))))return json({error:"Attachment not found."},404,origin);
     const object=await env.MESSAGE_ATTACHMENTS.get(attachment.object_key);
     if(!object)return json({error:"Attachment file is missing."},404,origin);
     const filename=String(attachment.original_filename||"attachment").replace(/[\r\n"\\]/g,"_");
