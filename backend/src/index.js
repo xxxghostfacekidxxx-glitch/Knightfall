@@ -33,6 +33,7 @@ import { searchChaosResources } from "../chaos-resources.mjs";
 import { handleChaosForgeVision } from "./chaos-forge-vision.js";
 import { inspectChaosChatImage } from "./chaos-chat-image.js";
 import { isTransientPushStatus, shouldRetryPushDelivery } from "./push-retry-policy.js";
+import { revokeSessionsForUser } from "./session-revocation.js";
 import { shouldDeliverStoredNotification } from "./notification-delivery-policy.js";
 import { hasBlockedGroupPair } from "../message-group-policy.mjs";
 import {keyedSendAvailable,validSendKey,payloadHash,findKeyedSend,createKeyedSend} from "./message-idempotency.js";
@@ -2252,9 +2253,9 @@ For complex questions, organize the answer clearly and provide actionable detail
     const passwordHash=await hashPassword(password),now=new Date().toISOString();
     const changed=await env.DB.prepare("UPDATE users SET password_hash=?,updated_at=? WHERE id=? AND status='active' AND NOT EXISTS(SELECT 1 FROM god_bot_accounts WHERE user_id=users.id)").bind(passwordHash,now,reset.user_id).run();
     if(Number(changed.meta?.changes)!==1)return json({error:"This reset link is invalid or has expired. Request a new one."},400,origin);
-    const sessions=await env.SESSIONS.list({prefix:"session:"});for(const item of sessions.keys||[]){const session=await env.SESSIONS.get(item.name,"json");if(session?.user_id===reset.user_id)await env.SESSIONS.delete(item.name);}
+    const revokedSessions=await revokeSessionsForUser(env.SESSIONS,reset.user_id);
     const target=await env.DB.prepare("SELECT id,username FROM users WHERE id=?").bind(reset.user_id).first();
-    if(target)await audit(env,{id:reset.user_id,username:target.username},"password.reset.self","user",reset.user_id,{method:"email_token"});
+    if(target)await audit(env,{id:reset.user_id,username:target.username},"password.reset.self","user",reset.user_id,{method:"email_token",revoked_sessions:revokedSessions});
     return json({ok:true,message:"Password updated. Sign in with your new password."},200,origin,{"set-cookie":sessionCookie("",0)});
   }
   const moderatorResetMatch=url.pathname.match(/^\/api\/moderation\/users\/(\d+)\/password-reset$/);
