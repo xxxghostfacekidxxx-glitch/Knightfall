@@ -22,7 +22,7 @@ test("Chaosphere's polished surface is scoped, accessible and retains existing s
  assert.doesNotMatch(extras,/fetch\s*\(|XMLHttpRequest|localStorage|sessionStorage/);
  assert.match(html,/messageSendQueues\.set\(conversationId,queued\)/);
  assert.match(html,/pendingAttachments/);
- assert.match(html,/aria-label="Copy link to message"/);
+ assert.match(html,/aria-label="Copy link to message"/);\n assert.match(html,/reply_to_message_id:sendReplyTo/);\n assert.match(html,/cs-message-reply-context/);\n assert.match(extras,/KnightfallSetReply\\(article\\.dataset\\.message,sender,original\\)/);
  new vm.Script(extras);
  new vm.Script(inline);
 });
@@ -89,20 +89,15 @@ test("Quote and emoji actions update the existing draft without sending or stori
  assert.equal(body.value,"🔥");assert.equal(inputCount,1);assert.equal(tray.hidden,true);
  const paragraph={textContent:"Private thoughts are mine to quote, not upload"};
  const sender={textContent:"Velvet Venom"};
- const article={dataset:{},classList:{contains:()=>false},querySelector(sel){return sel==="p"?paragraph:sender}};
+ const article={dataset:{message:"42",rawBody:"Private thoughts are mine to quote, not upload"},classList:{contains:()=>false},querySelector(sel){return sel==="p"?paragraph:sender}};
  const button={closest:()=>article};
  const target={closest:sel=>sel==="[data-quote-message]"?button:null};
+ let selected=null;
+ ctx.window={KnightfallSetReply:(...args)=>{selected=args}};
  transcript.listeners.click({target});
- assert.match(body.value,/↳ Velvet Venom: “Private thoughts are mine to quote, not upload”/);
- assert.equal(inputCount,2);assert.equal(body.focused,true);
- assert.match(status.textContent,/Quote inserted/);
- body.disabled=true;const previous=body.value;
- transcript.listeners.click({target});
- assert.equal(body.value,previous,"Disabled composer refuses injection");
- body.disabled=false;body.value="x".repeat(3999);body.selectionStart=3999;body.selectionEnd=3999;
- transcript.listeners.click({target});
- assert.equal(body.value.length,3999,"Long quotes never exceed server body limit");
- assert.match(status.textContent,/4,000-character limit/);
+ assert.deepEqual(selected,["42","Velvet Venom","Private thoughts are mine to quote, not upload"]);
+ assert.match(status.textContent,/Reply linked to the original message/);
+
 });
 
 
