@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const backend = read("../backend/src/index.js");
+const accessRevocation = read("../backend/src/account-access-revocation.js");
 const migration = read("../backend/migrations/0033_account_deletion_requests.sql");
 const uniqueMigration = read("../backend/migrations/0128_account_deletion_requests_unique.sql");
 const account = read("../public/account.html");
@@ -58,6 +59,14 @@ assert.match(adminTransition, /from:row\.status,to:status/, "audit must retain t
 
 assert.match(adminTransition, /SELECT id,status,user_id,operator_note FROM account_deletion_requests/, "staff updates must load the previous note");
 assert.match(adminTransition, /typeof body\.operator_note==="string"\?body\.operator_note\.trim\(\)\.slice\(0,1000\):String\(row\.operator_note\|\|""\)/, "status-only updates must preserve prior staff notes");
+assert.match(adminTransition,/revokeAccountAccess\(env\.DB,env\.SESSIONS,row\.user_id\)/,"processing deletion must revoke all account access");
+assert.match(adminTransition,/restoreAccountAccess\(env\.DB,row\.user_id\)/,"rejected processing restores only workflow-locked accounts");
+assert.match(adminTransition,/No data-erasure completion is claimed/,"partial access revocation must not claim account erasure");
+assert.match(accessRevocation,/status='deletion_pending'/);
+assert.match(accessRevocation,/revokeSessionsForUser\(sessions,id\)/);
+assert.match(accessRevocation,/DELETE FROM push_subscriptions WHERE user_id=\?/);
+assert.match(accessRevocation,/UPDATE ai_handoff_bridge_keys SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=\?/);
+assert.match(accessRevocation,/status='active'.*status='deletion_pending'/);
 
 
 assert.match(homepage, /rel="manifest" href="\/manifest\.webmanifest"/);
