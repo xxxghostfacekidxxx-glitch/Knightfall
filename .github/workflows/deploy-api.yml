@@ -18,6 +18,10 @@ on:
       - 'scripts/ai-handoff-master.test.mjs'
       - 'scripts/account-deletion-audit.mjs'
       - 'scripts/account-deletion-inventory.mjs'
+      - 'scripts/account-deletion-preview.mjs'
+      - 'scripts/account-deletion-preview.test.mjs'
+      - 'scripts/account-deletion-candidates.json'
+      - 'docs/ACCOUNT-DELETION-PRODUCTION-INVENTORY-2026-12-04.md'
       - 'docs/ACCOUNT-DELETION-ERASURE-MATRIX-2026-11-15.md'
       - 'scripts/miss-chaos-memo.test.mjs'
       - 'scripts/message-realtime-client.test.mjs'
@@ -63,6 +67,9 @@ jobs:
           node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js backend/src/message-attachment-cleanup.test.js
           node scripts/account-deletion-audit.mjs
           node scripts/account-deletion-inventory.mjs
+          node --check scripts/account-deletion-preview.mjs
+          node --check scripts/account-deletion-preview.test.mjs
+          node --test scripts/account-deletion-preview.test.mjs
           node --test backend/src/database-rate-limit.test.mjs
           node --test backend/src/quota-guardian.test.mjs
           node --test backend/src/quota-telemetry.test.mjs
