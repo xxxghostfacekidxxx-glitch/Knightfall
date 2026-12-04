@@ -181,11 +181,11 @@ git commit -m "Describe specific verified change"
 git push origin main
 git log -1 --oneline
 ```
-Only after reviewing the exact diff, confirming authorization and appropriate test results. Stage explicit files, not git add .; never include secrets or unrelated edits. If remote changes during work, stop and reconcile; never force push. Connector-based file writes must use current blob SHA, exact main and read-back. Multi-file changes should be coherent; avoid a half-deployed API/UI contract. If unable to execute tests, explicitly report not run and do not label Ready for Verification. The owner can review the proposal before merging or release.
+Only after reviewing the exact diff, confirming authorization and appropriate test results. Stage explicit files, not git add .; never include secrets or unrelated edits. If remote changes during work, stop and reconcile; never force push. Connector-based file writes must use current blob SHA, exact main and read-back. Multi-file changes should be coherent; avoid a half-deployed API/UI contract. If tests cannot run, explicitly report not run and keep the task in progress with a concrete blocker. There is no Ready for Verification stage; Ronnie handles optional live/device spot-checks independently after completed work is archived.
 
 ## 9. Handoff record, evidence and conflict prevention
 Before batch: post or update agreed task with short intended scope and current version; coordinate if another collaborator is working on the same files. Do not claim an exclusive lock exists. Fetch current main, identify shared dependencies, and preserve unrelated changes.
-After batch: update the existing permanent ID and use the exact latest version. If conflict (409), refresh and merge intentionally. No duplicate task for the same feature. Use Ready for Verification only after implementation and relevant tests; the in_progress status and next_step prefix encode this stage. Done requires documented acceptance. Keep the evidence ladder honest.
+After batch: update the existing permanent ID and use the exact latest version. If conflict (409), refresh and merge intentionally. No duplicate task for the same feature. When implementation and required automated/deployment checks pass, mark the task done so it is removed from the active board. Never use a Ready for Verification stage or next_step prefix. Keep genuinely unfinished work and required checks in progress; Ronnie handles optional live/device spot-checks independently. Keep the evidence ladder honest.
 
 Copyable status record:
 - Project / phase / task ID / version:
