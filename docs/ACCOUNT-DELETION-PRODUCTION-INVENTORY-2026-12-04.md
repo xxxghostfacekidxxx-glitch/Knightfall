@@ -128,6 +128,21 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 | `user_wallets` | `user_id` | `users` | CASCADE |
 | `wallet_ledger` | `user_id` | `users` | CASCADE |
 
+## Focused review of the eight no-direct-FK columns
+
+| Table.field | Source/schema finding | Erasure classification to resolve |
+|---|---|---|
+| `chaos_artwork_archive.owner_id` | Private originals live in R2 `CREATOR_MEDIA` at `miss-chaos-originals/{owner_id}/{id}`; D1 metadata stores recipe, hash and filename. | Delete the owner's R2 originals and D1 metadata after policy approval; handle rows already in `deleting` idempotently. |
+| `chaos_dev_review_events.actor_id` | Append-only approval/rejection audit events reference `chaos_dev_reviews`, not `users`. | Decide minimum audit retention and actor anonymization; do not erase decision integrity without an approved policy. |
+| `chaos_forge_artifacts.owner_id` | Temporary compiled artifacts are stored as bounded base64 in D1 with `expires_at`; per-owner cleanup removes expired rows. | Delete all remaining artifacts for the owner during erasure, regardless of expiry. |
+| `chaos_image_usage.owner_id` | Per-day hosted image inference attempt counters; not image content. | Delete usage counters with account data; retain only aggregate metrics if truly anonymized. |
+| `force_academy_mentorship.learner_id`, `mentor_id` | Composite FKs point to `force_academy_enrollments(user_id,path)` with `ON DELETE CASCADE`. | Delete the affected enrollment row(s) to cascade mentorship links; verify both learner and mentor sides. |
+| `personal_bot_chat_messages.user_id` | Private user/assistant chat content, with bot ID and soft-delete timestamp; no user FK. | Delete user-owned chat content and confirm associated bot history is also cleared. |
+| `personal_bot_memory.owner_id` | Private notes keyed by bot ID and owner; no user FK. | Delete owner memory and associated personal bot configuration/content. |
+| `profile_layouts.user_id` | Profile layout JSON; no user FK. | Delete the profile layout row with the rest of the user's profile data. |
+
+These classifications are preliminary source/schema findings, not legal retention decisions or executable deletion instructions.
+
 ## Interpretation and safety
 
 - A direct FK is not proof that the relationship is safe to cascade; public posts, creator assets, financial records, moderation evidence and shared game assets may require anonymization or retention.
