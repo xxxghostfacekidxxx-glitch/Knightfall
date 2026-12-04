@@ -16,6 +16,7 @@ on:
       - 'backend/src/profile-wall.test.mjs'
       - 'scripts/profile-wall-ui.test.mjs'
       - 'scripts/ai-handoff-master.test.mjs'
+      - 'scripts/account-deletion-audit.mjs'
       - 'scripts/miss-chaos-memo.test.mjs'
       - 'scripts/message-realtime-client.test.mjs'
       - 'scripts/messaging-history-deeplink.test.mjs'
@@ -54,7 +55,9 @@ jobs:
         run: |
           node --check backend/src/index.js
           node --check backend/src/session-revocation.js
-          node --test backend/src/session-revocation.test.js
+          node --check backend/src/account-access-revocation.js
+          node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js
+          node scripts/account-deletion-audit.mjs
           node --test backend/src/database-rate-limit.test.mjs
           node --test backend/src/quota-guardian.test.mjs
           node --test backend/src/quota-telemetry.test.mjs
