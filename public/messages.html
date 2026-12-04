@@ -351,7 +351,7 @@ function resetOlderHistoryButton(button=$("#load-older")){
  button.textContent="Load older messages";
 }
 async function openConversation(id,{scroll=true,beforeMessageId=null,highlightMessageId=null}={}){
- const previousId=Number(currentId);const token=++conversationLoadToken;if(previousId!==Number(id)||beforeMessageId)unreadMarker=null;
+ const previousId=Number(currentId);const token=++conversationLoadToken;if(previousId!==Number(id)){window.KnightfallClearReply?.();unreadMarker=null;}else if(beforeMessageId)unreadMarker=null;
  // Reset the scroll position immediately when switching threads, including while the request is pending.
  const threadViewport=$("#messages");if(threadViewport)threadViewport.scrollTop=0;oldestId=null;loadingOlder=false;resetOlderHistoryButton();latestRenderedFingerprint=null;latestRenderedConversation=null;
  historyPinnedConversationId=beforeMessageId?Number(id):null;
@@ -504,7 +504,7 @@ $("#composer").onsubmit=async e=>{
    if(window.ChaosphereSend)await window.ChaosphereSend.send(api,"/api/messages/conversations/"+conversationId,{body,attachment_ids,reply_to_message_id:sendReplyTo});else await api("/api/messages/conversations/"+conversationId,{
     method:"POST",body:JSON.stringify({body,attachment_ids,reply_to_message_id:sendReplyTo})
    });
-   if(Number(currentId)===conversationId){if(sendReplyTo!==null)window.KnightfallClearReply?.();status("Message sent.",true);}
+   if(Number(currentId)===conversationId){if(sendReplyTo!==null&&Number(replyToMessageId)===sendReplyTo)window.KnightfallClearReply?.();status("Message sent.",true);}
    // Refresh in the background. Never lock the composer or the next POST.
    void (async()=>{
     try{
