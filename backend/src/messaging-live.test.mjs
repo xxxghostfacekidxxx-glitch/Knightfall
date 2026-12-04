@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
- MessageLiveRoom,handleMessageLive,publishMessageLive,notifyConversationLive
+ MessageLiveRoom,handleMessageLive,publishMessageLive,notifyConversationLive,readCursorAdvanced
 } from "./messaging-live.js";
 
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status});
@@ -109,9 +109,11 @@ test("Worker config contains a SQLite-backed hibernating Durable Object class",(
 
 test("read receipts publish when the monotonic message ID cursor advances",()=>{
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
- assert.match(worker,/const membershipReadCursor=hasReadCursor\?",last_read_message_id":""/);
- assert.match(worker,/SELECT conversation_id,last_read_at"\+membershipReadCursor\+",joined_after_message_id FROM conversation_members/);
- assert.match(worker,/const previousReadId=Number\(membership\.last_read_message_id\|\|0\),previousReadAt=membership\.last_read_at\|\|null/);
- assert.match(worker,/const cursorAdvanced=hasReadCursor\?readMessageId>previousReadId:!previousReadAt\|\|String\(previousReadAt\)<String\(readThrough\)/);
+ assert.match(worker,/SELECT conversation_id,last_read_at,last_read_message_id,joined_after_message_id/);
+ assert.match(worker,/readCursorAdvanced\(\{hasReadCursor,readMessageId,previousReadId:membership\.last_read_message_id,previousReadAt:membership\.last_read_at,readThrough\}\)/);
  assert.match(worker,/if\(cursorAdvanced\)notifyConversationLive\(ctx,env,conversationId,"read",readMessageId,"changed"\)/);
+ assert.equal(readCursorAdvanced({hasReadCursor:true,readMessageId:12,previousReadId:11,previousReadAt:"2026-12-04T12:00:00.000Z",readThrough:"2026-12-04T12:00:00.000Z"}),true,"same timestamp must not hide an advancing message ID");
+ assert.equal(readCursorAdvanced({hasReadCursor:true,readMessageId:11,previousReadId:11,previousReadAt:null,readThrough:"2026-12-04T12:01:00.000Z"}),false,"same message ID must not republish");
+ assert.equal(readCursorAdvanced({hasReadCursor:false,readMessageId:12,previousReadAt:"2026-12-04T12:00:00.000Z",readThrough:"2026-12-04T12:01:00.000Z"}),true,"legacy schema falls back to timestamp");
+ assert.equal(readCursorAdvanced({hasReadCursor:false,readMessageId:12,previousReadAt:"2026-12-04T12:01:00.000Z",readThrough:"2026-12-04T12:00:00.000Z"}),false,"legacy cursor never moves backwards");
 });
