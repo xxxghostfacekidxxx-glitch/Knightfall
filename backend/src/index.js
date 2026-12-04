@@ -3226,7 +3226,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const limit=boundedInt(url.searchParams.get("limit"),100,1,250),beforeRaw=url.searchParams.get("before"),before=beforeRaw===null||beforeRaw===""?0:Number(beforeRaw);
     if(!Number.isSafeInteger(before)||before<0)return json({error:"Invalid message cursor."},400,origin);
     const selectBody="CASE WHEN m.deleted_at IS NOT NULL THEN '[Message deleted]' ELSE m.body END";
-    const query="SELECT m.id,m.conversation_id,m.sender_id,"+selectBody+" AS body,m.created_at,m.edited_at,m.deleted_at,u.username,u.display_name,u.avatar_url FROM messages m JOIN users u ON u.id=m.sender_id WHERE m.conversation_id=? AND m.id>? ";
+    const query="SELECT m.id,m.conversation_id,m.sender_id,"+selectBody+" AS body,m.created_at,m.edited_at,m.deleted_at,m.reply_to_message_id,u.username,u.display_name,u.avatar_url,CASE WHEN reply.deleted_at IS NOT NULL THEN '[Message deleted]' ELSE reply.body END AS reply_to_body,COALESCE(reply_user.display_name,reply_user.username,'Member') AS reply_to_sender_name FROM messages m JOIN users u ON u.id=m.sender_id LEFT JOIN messages reply ON reply.id=m.reply_to_message_id AND reply.conversation_id=m.conversation_id LEFT JOIN users reply_user ON reply_user.id=reply.sender_id WHERE m.conversation_id=? AND m.id>? ";
     const q=before
       ?await env.DB.prepare(query+"AND m.id<? ORDER BY m.id DESC LIMIT ?").bind(conversationId,membership.joined_after_message_id,before,limit+1).all()
       :await env.DB.prepare(query+"ORDER BY m.id DESC LIMIT ?").bind(conversationId,membership.joined_after_message_id,limit+1).all();
@@ -3255,12 +3255,19 @@ For complex questions, organize the answer clearly and provide actionable detail
     if(attachmentIds.length>10)return json({error:"Attach no more than 10 files to one message."},400,origin);
     if(!message&&attachmentIds.length===0)return json({error:"Write a message or attach a file."},400,origin);
     if(message&&!validText(message,4000))return json({error:"Message must be 1-4000 characters."},400,origin);
+    let replyToMessageId=null;
+    if(body.reply_to_message_id!==undefined&&body.reply_to_message_id!==null&&body.reply_to_message_id!==""){
+      replyToMessageId=Number(body.reply_to_message_id);
+      if(!Number.isSafeInteger(replyToMessageId)||replyToMessageId<1)return json({error:"Invalid reply target."},400,origin);
+      const target=await env.DB.prepare("SELECT m.id FROM messages m JOIN conversation_members cm ON cm.conversation_id=m.conversation_id AND cm.user_id=? WHERE m.id=? AND m.conversation_id=? AND m.id>cm.joined_after_message_id AND m.deleted_at IS NULL").bind(user.id,replyToMessageId,conversationId).first();
+      if(!target)return json({error:"Reply target is unavailable in this conversation."},404,origin);
+    }
     const key=body.client_message_id;
     let hash=null;
     if(key!==undefined){
       if(!validSendKey(key))return json({error:"Invalid send identifier."},400,origin);
       if(!await keyedSendAvailable(env.DB))return json({error:"Protected sending is not available yet."},503,origin);
-      hash=await payloadHash(message,attachmentIds);
+      hash=await payloadHash(message,attachmentIds,replyToMessageId);
       const existing=await findKeyedSend(env.DB,conversationId,user.id,key);
       if(existing)return existing.client_payload_hash===hash?json({id:Number(existing.id),deduplicated:true},200,origin):json({error:"This send identifier was already used for another message."},409,origin);
     }
@@ -3277,11 +3284,11 @@ For complex questions, organize the answer clearly and provide actionable detail
     // Membership is checked again in the INSERT itself. If the sender was
     // removed after the early check, D1 inserts no row and no notification is sent.
     let row;
-    if(key){const result=await createKeyedSend(env.DB,{conversationId,userId:user.id,message,now,key,hash,attachmentIds});if(result.status===200)return json({id:result.id,deduplicated:true},200,origin);if(result.status!==201)return json({error:result.error},result.status,origin);row={id:result.id};}
+    if(key){const result=await createKeyedSend(env.DB,{conversationId,userId:user.id,message,now,key,hash,attachmentIds,replyToMessageId});if(result.status===200)return json({id:result.id,deduplicated:true},200,origin);if(result.status!==201)return json({error:result.error},result.status,origin);row={id:result.id};}
     else row=await env.DB.prepare(
-      "INSERT INTO messages (conversation_id,sender_id,body,created_at) "+
-      "SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?) RETURNING id"
-    ).bind(conversationId,user.id,message,now,conversationId,user.id).first();
+      "INSERT INTO messages (conversation_id,sender_id,body,created_at,reply_to_message_id) "+
+      "SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM conversation_members WHERE conversation_id=? AND user_id=?) RETURNING id"
+    ).bind(conversationId,user.id,message,now,replyToMessageId,conversationId,user.id).first();
     if(!row)return json({error:"Conversation not found."},404,origin);
     if(attachmentIds.length&&!key)await env.DB.batch(attachmentIds.map(id=>env.DB.prepare("UPDATE message_attachments SET message_id=? WHERE id=? AND conversation_id=? AND uploader_id=? AND message_id IS NULL").bind(row.id,id,conversationId,user.id)));
     await env.DB.prepare("UPDATE conversations SET updated_at=? WHERE id=?").bind(now,conversationId).run();
