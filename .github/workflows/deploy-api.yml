@@ -58,7 +58,9 @@ jobs:
           node --check backend/src/index.js
           node --check backend/src/session-revocation.js
           node --check backend/src/account-access-revocation.js
-          node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js
+          node --check backend/src/message-attachment-cleanup.js
+          node --check backend/src/message-attachment-cleanup.test.js
+          node --test backend/src/session-revocation.test.js backend/src/account-access-revocation.test.js backend/src/message-attachment-cleanup.test.js
           node scripts/account-deletion-audit.mjs
           node scripts/account-deletion-inventory.mjs
           node --test backend/src/database-rate-limit.test.mjs
