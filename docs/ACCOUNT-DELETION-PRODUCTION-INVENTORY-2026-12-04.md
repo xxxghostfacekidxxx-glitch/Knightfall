@@ -2,20 +2,23 @@
 
 **Snapshot:** 2026-12-04  
 **Database:** `knightfall-forum` (production D1)  
-**Candidate tables:** 108  
-**Candidate columns:** 116  
-**Candidate columns with a declared foreign key:** 108  
-**Candidate columns without a direct declared foreign key:** 8
+**Total non-internal tables scanned:** 159  
+**Candidate tables:** 115  
+**Candidate columns:** 127  
+**Candidate columns with a declared foreign key:** 116  
+**Candidate columns without a direct declared foreign key:** 11
 
-Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, messages, or content were queried. The candidate scan includes common user, owner, sender, recipient, actor, creator, reviewer and moderator fields.
+Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, messages, or content were queried. Candidate columns are derived from actual column declarations and table-level foreign-key clauses, not from referenced target column names.
 
 | Table | Candidate field | Declared FK target | ON DELETE behavior |
 |---|---|---|---|
-| `account_deletion_requests` | `user_id` | `users` | SET NULL |
 | `account_deletion_requests` | `processed_by` | `users` | SET NULL |
+| `account_deletion_requests` | `user_id` | `users` | SET NULL |
 | `adult_access_verifications` | `user_id` | `users` | CASCADE |
 | `ai_handoff_bridge_keys` | `user_id` | `users` | CASCADE |
 | `ai_handoff_events` | `actor_id` | `users` | RESTRICT |
+| `ai_handoff_notes` | `author_id` | `users` | RESTRICT |
+| `ai_handoff_partner` | `invited_by` | `users` | RESTRICT |
 | `ai_handoff_partner` | `user_id` | `users` | CASCADE |
 | `ai_handoff_tasks` | `created_by` | `users` | SET NULL |
 | `ai_handoff_tasks` | `updated_by` | `users` | SET NULL |
@@ -33,8 +36,12 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 | `chaos_artwork_archive` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
 | `chaos_conversations` | `user_id` | `users` | CASCADE |
 | `chaos_dev_review_events` | `actor_id` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_dev_reviews` | `author_id` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_dev_reviews` | `reviewer_id` | No direct FK declared | Review indirect/orphan relationship |
 | `chaos_forge_artifacts` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
 | `chaos_image_usage` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_knowledge_candidates` | `reviewed_by` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_knowledge_tools` | `reviewed_by` | No direct FK declared | Review indirect/orphan relationship |
 | `chaos_memories` | `user_id` | `users` | CASCADE |
 | `chaos_messages` | `user_id` | `users` | CASCADE |
 | `cinderwild_world_players` | `user_id` | `users` | CASCADE |
@@ -44,22 +51,26 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 | `creator_posts` | `creator_id` | `users` | CASCADE |
 | `creator_profiles` | `user_id` | `users` | CASCADE |
 | `creator_subscriptions` | `creator_id` | `users` | CASCADE |
+| `creator_subscriptions` | `subscriber_id` | `users` | CASCADE |
 | `dating_likes` | `from_user_id` | `users` | CASCADE |
 | `dating_likes` | `to_user_id` | `users` | CASCADE |
 | `dating_profiles` | `user_id` | `users` | CASCADE |
 | `die_ary_entries` | `user_id` | `users` | CASCADE |
 | `eye_chaos_controls` | `updated_by` | `users` | SET NULL |
+| `eye_chaos_drafts` | `approved_by` | `users` | SET NULL |
 | `eye_chaos_events` | `actor_id` | `users` | RESTRICT |
 | `eye_chaos_missions` | `created_by` | `users` | RESTRICT |
 | `follows` | `follower_id` | `users` | CASCADE |
 | `follows` | `following_id` | `users` | CASCADE |
 | `force_academy_enrollments` | `user_id` | `users` | CASCADE |
-| `force_academy_exams` | `user_id` | `force_academy_enrollments` | CASCADE |
 | `force_academy_exams` | `reviewer_id` | `users` | SET NULL |
+| `force_academy_exams` | `user_id` | `force_academy_enrollments` | CASCADE |
 | `force_academy_journal` | `user_id` | `force_academy_enrollments` | CASCADE |
-| `force_academy_mentorship` | `user_id` | No direct FK declared | Review indirect/orphan relationship |
+| `force_academy_mentorship` | `learner_id` | `force_academy_enrollments` | CASCADE |
+| `force_academy_mentorship` | `mentor_id` | `force_academy_enrollments` | CASCADE |
 | `force_academy_progress` | `user_id` | `force_academy_enrollments` | CASCADE |
 | `force_mentor_directory` | `user_id` | `force_academy_enrollments` | CASCADE |
+| `friend_requests` | `requester_id` | `users` | CASCADE |
 | `god_bot_accounts` | `user_id` | `users` | NO ACTION |
 | `mascot_acquisitions` | `user_id` | `users` | CASCADE |
 | `mascot_equipment` | `user_id` | `users` | CASCADE |
@@ -80,21 +91,22 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 | `media_albums` | `owner_id` | `users` | CASCADE |
 | `media_photo_favorites` | `user_id` | `users` | CASCADE |
 | `member_bot_creator_privileges` | `user_id` | `users` | CASCADE |
-| `member_memo_mail` | `sender_id` | `users` | CASCADE |
 | `member_memo_mail` | `recipient_id` | `users` | CASCADE |
+| `member_memo_mail` | `sender_id` | `users` | CASCADE |
 | `member_memos` | `user_id` | `users` | CASCADE |
 | `member_premium_memberships` | `user_id` | `users` | CASCADE |
 | `member_profile_links` | `user_id` | `users` | CASCADE |
 | `member_shop_entitlements` | `user_id` | `users` | CASCADE |
 | `member_shop_fulfillments` | `user_id` | `users` | NO ACTION |
 | `member_shop_orders` | `user_id` | `users` | CASCADE |
+| `message_attachments` | `uploader_id` | `users` | CASCADE |
 | `message_reactions` | `user_id` | `users` | CASCADE |
 | `message_reports` | `reporter_id` | `users` | CASCADE |
 | `messages` | `sender_id` | `users` | NO ACTION |
 | `moon_journal` | `user_id` | `users` | CASCADE |
 | `notification_preferences` | `user_id` | `users` | CASCADE |
-| `notifications` | `user_id` | `users` | CASCADE |
 | `notifications` | `actor_id` | `users` | SET NULL |
+| `notifications` | `user_id` | `users` | CASCADE |
 | `personal_avatar_entitlements` | `user_id` | `users` | CASCADE |
 | `personal_avatar_slot_purchases` | `user_id` | `users` | CASCADE |
 | `personal_avatars` | `user_id` | `users` | CASCADE |
@@ -109,8 +121,8 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 | `profile_wall_comments` | `user_id` | `users` | CASCADE |
 | `profile_wall_reactions` | `user_id` | `users` | CASCADE |
 | `push_subscriptions` | `user_id` | `users` | CASCADE |
-| `reports` | `reporter_id` | `users` | NO ACTION |
 | `reports` | `moderator_id` | `users` | NO ACTION |
+| `reports` | `reporter_id` | `users` | NO ACTION |
 | `safety_reports` | `reporter_id` | `users` | CASCADE |
 | `shadow_journal` | `user_id` | `users` | CASCADE |
 | `shops` | `owner_id` | `users` | CASCADE |
@@ -128,25 +140,23 @@ Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, mess
 | `user_wallets` | `user_id` | `users` | CASCADE |
 | `wallet_ledger` | `user_id` | `users` | CASCADE |
 
-## Focused review of the eight no-direct-FK columns
+## Focused review of no-direct-FK columns
 
 | Table.field | Source/schema finding | Erasure classification to resolve |
 |---|---|---|
 | `chaos_artwork_archive.owner_id` | Private originals live in R2 `CREATOR_MEDIA` at `miss-chaos-originals/{owner_id}/{id}`; D1 metadata stores recipe, hash and filename. | Delete the owner's R2 originals and D1 metadata after policy approval; handle rows already in `deleting` idempotently. |
-| `chaos_dev_review_events.actor_id` | Append-only approval/rejection audit events reference `chaos_dev_reviews`, not `users`. | Decide minimum audit retention and actor anonymization; do not erase decision integrity without an approved policy. |
+| `chaos_dev_review_events.actor_id` | Append-only approval/rejection audit events reference `chaos_dev_reviews`, not `users`. | Decide minimum audit retention and actor anonymization; preserve decision integrity under an approved policy. |
 | `chaos_forge_artifacts.owner_id` | Temporary compiled artifacts are stored as bounded base64 in D1 with `expires_at`; per-owner cleanup removes expired rows. | Delete all remaining artifacts for the owner during erasure, regardless of expiry. |
 | `chaos_image_usage.owner_id` | Per-day hosted image inference attempt counters; not image content. | Delete usage counters with account data; retain only aggregate metrics if truly anonymized. |
-| `force_academy_mentorship.learner_id`, `mentor_id` | Composite FKs point to `force_academy_enrollments(user_id,path)` with `ON DELETE CASCADE`. | Delete the affected enrollment row(s) to cascade mentorship links; verify both learner and mentor sides. |
 | `personal_bot_chat_messages.user_id` | Private user/assistant chat content, with bot ID and soft-delete timestamp; no user FK. | Delete user-owned chat content and confirm associated bot history is also cleared. |
 | `personal_bot_memory.owner_id` | Private notes keyed by bot ID and owner; no user FK. | Delete owner memory and associated personal bot configuration/content. |
 | `profile_layouts.user_id` | Profile layout JSON; no user FK. | Delete the profile layout row with the rest of the user's profile data. |
 
-These classifications are preliminary source/schema findings, not legal retention decisions or executable deletion instructions.
+Composite mentorship keys in `force_academy_mentorship` are mapped directly to `force_academy_enrollments(user_id,path)` with `ON DELETE CASCADE`; deleting the relevant enrollment rows should remove both learner and mentor links.
 
 ## Interpretation and safety
 
 - A direct FK is not proof that the relationship is safe to cascade; public posts, creator assets, financial records, moderation evidence and shared game assets may require anonymization or retention.
 - A field without a direct FK may still be linked indirectly, or be intentionally retained as audit metadata. Trace every read/write path before changing it.
-- Table-level `ON DELETE CASCADE` is not a substitute for per-column review.
 - This inventory does not include non-obvious identifiers, JSON-embedded IDs, R2 object keys, KV records, Durable Object state, third-party processors or backups.
 - Do not use this report alone to delete data. The erasure executor remains blocked on retention policy and isolated staging proof.
