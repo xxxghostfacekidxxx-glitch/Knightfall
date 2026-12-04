@@ -10,137 +10,136 @@
 
 Read-only extraction from `sqlite_master.sql`; no member rows, IDs, emails, messages, or content were queried. Candidate columns are derived from actual column declarations and table-level foreign-key clauses, not from referenced target column names.
 
-| Table | Candidate field | Declared FK target | ON DELETE behavior |
-|---|---|---|---|
-| `users` | `id` | Root account primary key | Not applicable |
-| `account_deletion_requests` | `processed_by` | `users` | SET NULL |
-| `account_deletion_requests` | `user_id` | `users` | SET NULL |
-| `adult_access_verifications` | `user_id` | `users` | CASCADE |
-| `ai_handoff_bridge_keys` | `user_id` | `users` | CASCADE |
-| `ai_handoff_events` | `actor_id` | `users` | RESTRICT |
-| `ai_handoff_notes` | `author_id` | `users` | RESTRICT |
-| `ai_handoff_partner` | `invited_by` | `users` | RESTRICT |
-| `ai_handoff_partner` | `user_id` | `users` | CASCADE |
-| `ai_handoff_tasks` | `created_by` | `users` | SET NULL |
-| `ai_handoff_tasks` | `updated_by` | `users` | SET NULL |
-| `arcade_chaos_card_matches` | `created_by` | `users` | CASCADE |
-| `arcade_deck_cinder_purchases` | `user_id` | `users` | CASCADE |
-| `arcade_deck_entitlements` | `user_id` | `users` | CASCADE |
-| `arcade_deck_events` | `user_id` | `users` | CASCADE |
-| `arcade_deck_paid_entitlements` | `user_id` | `users` | CASCADE |
-| `arcade_deck_profiles` | `user_id` | `users` | CASCADE |
-| `arcade_high_scores` | `user_id` | `users` | CASCADE |
-| `arcade_saves` | `user_id` | `users` | CASCADE |
-| `arcade_turn_matches` | `created_by` | `users` | CASCADE |
-| `audit_logs` | `actor_id` | `users` | NO ACTION |
-| `avatar_relaunch_compensation` | `user_id` | `users` | CASCADE |
-| `chaos_artwork_archive` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_conversations` | `user_id` | `users` | CASCADE |
-| `chaos_dev_review_events` | `actor_id` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_dev_reviews` | `author_id` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_dev_reviews` | `reviewer_id` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_forge_artifacts` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_image_usage` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_knowledge_candidates` | `reviewed_by` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_knowledge_tools` | `reviewed_by` | No direct FK declared | Review indirect/orphan relationship |
-| `chaos_memories` | `user_id` | `users` | CASCADE |
-| `chaos_messages` | `user_id` | `users` | CASCADE |
-| `cinderwild_world_players` | `user_id` | `users` | CASCADE |
-| `cinderwild_world_quests` | `user_id` | `users` | CASCADE |
-| `conversation_members` | `user_id` | `users` | CASCADE |
-| `conversations` | `created_by` | `users` | SET NULL |
-| `creator_posts` | `creator_id` | `users` | CASCADE |
-| `creator_profiles` | `user_id` | `users` | CASCADE |
-| `creator_subscriptions` | `creator_id` | `users` | CASCADE |
-| `creator_subscriptions` | `subscriber_id` | `users` | CASCADE |
-| `dating_likes` | `from_user_id` | `users` | CASCADE |
-| `dating_likes` | `to_user_id` | `users` | CASCADE |
-| `dating_profiles` | `user_id` | `users` | CASCADE |
-| `die_ary_entries` | `user_id` | `users` | CASCADE |
-| `eye_chaos_controls` | `updated_by` | `users` | SET NULL |
-| `eye_chaos_drafts` | `approved_by` | `users` | SET NULL |
-| `eye_chaos_events` | `actor_id` | `users` | RESTRICT |
-| `eye_chaos_missions` | `created_by` | `users` | RESTRICT |
-| `follows` | `follower_id` | `users` | CASCADE |
-| `follows` | `following_id` | `users` | CASCADE |
-| `force_academy_enrollments` | `user_id` | `users` | CASCADE |
-| `force_academy_exams` | `reviewer_id` | `users` | SET NULL |
-| `force_academy_exams` | `user_id` | `force_academy_enrollments` | CASCADE |
-| `force_academy_journal` | `user_id` | `force_academy_enrollments` | CASCADE |
-| `force_academy_mentorship` | `learner_id` | `force_academy_enrollments` | CASCADE |
-| `force_academy_mentorship` | `mentor_id` | `force_academy_enrollments` | CASCADE |
-| `force_academy_progress` | `user_id` | `force_academy_enrollments` | CASCADE |
-| `force_mentor_directory` | `user_id` | `force_academy_enrollments` | CASCADE |
-| `friend_requests` | `requester_id` | `users` | CASCADE |
-| `god_bot_accounts` | `user_id` | `users` | NO ACTION |
-| `mascot_acquisitions` | `user_id` | `users` | CASCADE |
-| `mascot_equipment` | `user_id` | `users` | CASCADE |
-| `mascot_habitats` | `user_id` | `users` | CASCADE |
-| `mascot_item_purchases` | `user_id` | `users` | CASCADE |
-| `mascot_passport_claims` | `user_id` | `users` | CASCADE |
-| `mascot_pets` | `user_id` | `users` | CASCADE |
-| `mascot_profile_honors` | `user_id` | `users` | CASCADE |
-| `mascot_quest_claims` | `user_id` | `users` | CASCADE |
-| `mascot_quest_runs` | `user_id` | `users` | CASCADE |
-| `mascot_rescue_eggs` | `user_id` | `users` | CASCADE |
-| `mascot_room_furniture_inventory` | `user_id` | `users` | CASCADE |
-| `mascot_room_furniture_placements` | `user_id` | `users` | CASCADE |
-| `mascot_room_furniture_purchases` | `user_id` | `users` | CASCADE |
-| `mascot_room_layouts` | `user_id` | `users` | CASCADE |
-| `mascot_shell_fragments` | `user_id` | `users` | CASCADE |
-| `mascot_wardrobe` | `user_id` | `users` | CASCADE |
-| `media_albums` | `owner_id` | `users` | CASCADE |
-| `media_photo_favorites` | `user_id` | `users` | CASCADE |
-| `member_bot_creator_privileges` | `user_id` | `users` | CASCADE |
-| `member_memo_mail` | `recipient_id` | `users` | CASCADE |
-| `member_memo_mail` | `sender_id` | `users` | CASCADE |
-| `member_memos` | `user_id` | `users` | CASCADE |
-| `member_premium_memberships` | `user_id` | `users` | CASCADE |
-| `member_profile_links` | `user_id` | `users` | CASCADE |
-| `member_shop_entitlements` | `user_id` | `users` | CASCADE |
-| `member_shop_fulfillments` | `user_id` | `users` | NO ACTION |
-| `member_shop_orders` | `user_id` | `users` | CASCADE |
-| `message_attachments` | `uploader_id` | `users` | CASCADE |
-| `message_reactions` | `user_id` | `users` | CASCADE |
-| `message_reports` | `reporter_id` | `users` | CASCADE |
-| `messages` | `sender_id` | `users` | NO ACTION |
-| `moon_journal` | `user_id` | `users` | CASCADE |
-| `notification_preferences` | `user_id` | `users` | CASCADE |
-| `notifications` | `actor_id` | `users` | SET NULL |
-| `notifications` | `user_id` | `users` | CASCADE |
-| `personal_avatar_entitlements` | `user_id` | `users` | CASCADE |
-| `personal_avatar_slot_purchases` | `user_id` | `users` | CASCADE |
-| `personal_avatars` | `user_id` | `users` | CASCADE |
-| `personal_bot_chat_messages` | `user_id` | No direct FK declared | Review indirect/orphan relationship |
-| `personal_bot_memory` | `owner_id` | No direct FK declared | Review indirect/orphan relationship |
-| `personal_bots` | `owner_id` | `users` | CASCADE |
-| `posts` | `user_id` | `users` | NO ACTION |
-| `profile_birth_charts` | `user_id` | `users` | CASCADE |
-| `profile_featured_creations` | `user_id` | `users` | CASCADE |
-| `profile_layouts` | `user_id` | No direct FK declared | Review indirect/orphan relationship |
-| `profile_photos` | `user_id` | `users` | CASCADE |
-| `profile_wall_comments` | `user_id` | `users` | CASCADE |
-| `profile_wall_reactions` | `user_id` | `users` | CASCADE |
-| `push_subscriptions` | `user_id` | `users` | CASCADE |
-| `reports` | `moderator_id` | `users` | NO ACTION |
-| `reports` | `reporter_id` | `users` | NO ACTION |
-| `safety_reports` | `reporter_id` | `users` | CASCADE |
-| `shadow_journal` | `user_id` | `users` | CASCADE |
-| `shops` | `owner_id` | `users` | CASCADE |
-| `site_activity_posts` | `user_id` | `users` | CASCADE |
-| `site_settings` | `updated_by` | `users` | NO ACTION |
-| `social_activity` | `user_id` | `users` | CASCADE |
-| `social_bookmarks` | `user_id` | `users` | CASCADE |
-| `social_group_members` | `user_id` | `users` | CASCADE |
-| `social_groups` | `owner_id` | `users` | CASCADE |
-| `spiritual_academy_enrollments` | `user_id` | `users` | CASCADE |
-| `spiritual_academy_journals` | `user_id` | `spiritual_academy_enrollments` | CASCADE |
-| `spiritual_academy_progress` | `user_id` | `spiritual_academy_enrollments` | CASCADE |
-| `stripe_member_customers` | `user_id` | `users` | CASCADE |
-| `threads` | `user_id` | `users` | NO ACTION |
-| `user_wallets` | `user_id` | `users` | CASCADE |
-| `wallet_ledger` | `user_id` | `users` | CASCADE |
-
+| Table | Candidate field | Declared type | Declared FK target | ON DELETE behavior |
+|---|---|---|---|---|
+| `users` | `id` | `INTEGER` | Root account primary key | Not applicable |
+| `account_deletion_requests` | `processed_by` | `INTEGER` | `users` | SET NULL |
+| `account_deletion_requests` | `user_id` | `INTEGER` | `users` | SET NULL |
+| `adult_access_verifications` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `ai_handoff_bridge_keys` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `ai_handoff_events` | `actor_id` | `INTEGER` | `users` | RESTRICT |
+| `ai_handoff_notes` | `author_id` | `INTEGER` | `users` | RESTRICT |
+| `ai_handoff_partner` | `invited_by` | `INTEGER` | `users` | RESTRICT |
+| `ai_handoff_partner` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `ai_handoff_tasks` | `created_by` | `INTEGER` | `users` | SET NULL |
+| `ai_handoff_tasks` | `updated_by` | `INTEGER` | `users` | SET NULL |
+| `arcade_chaos_card_matches` | `created_by` | `INTEGER` | `users` | CASCADE |
+| `arcade_deck_cinder_purchases` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_deck_entitlements` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_deck_events` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_deck_paid_entitlements` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_deck_profiles` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_high_scores` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_saves` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `arcade_turn_matches` | `created_by` | `INTEGER` | `users` | CASCADE |
+| `audit_logs` | `actor_id` | `INTEGER` | `users` | NO ACTION |
+| `avatar_relaunch_compensation` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `chaos_artwork_archive` | `owner_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_conversations` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `chaos_dev_review_events` | `actor_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_dev_reviews` | `author_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_dev_reviews` | `reviewer_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_forge_artifacts` | `owner_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_image_usage` | `owner_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_knowledge_candidates` | `reviewed_by` | `TEXT` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_knowledge_tools` | `reviewed_by` | `TEXT` | No direct FK declared | Review indirect/orphan relationship |
+| `chaos_memories` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `chaos_messages` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `cinderwild_world_players` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `cinderwild_world_quests` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `conversation_members` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `conversations` | `created_by` | `INTEGER` | `users` | SET NULL |
+| `creator_posts` | `creator_id` | `INTEGER` | `users` | CASCADE |
+| `creator_profiles` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `creator_subscriptions` | `creator_id` | `INTEGER` | `users` | CASCADE |
+| `creator_subscriptions` | `subscriber_id` | `INTEGER` | `users` | CASCADE |
+| `dating_likes` | `from_user_id` | `INTEGER` | `users` | CASCADE |
+| `dating_likes` | `to_user_id` | `INTEGER` | `users` | CASCADE |
+| `dating_profiles` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `die_ary_entries` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `eye_chaos_controls` | `updated_by` | `INTEGER` | `users` | SET NULL |
+| `eye_chaos_drafts` | `approved_by` | `INTEGER` | `users` | SET NULL |
+| `eye_chaos_events` | `actor_id` | `INTEGER` | `users` | RESTRICT |
+| `eye_chaos_missions` | `created_by` | `INTEGER` | `users` | RESTRICT |
+| `follows` | `follower_id` | `INTEGER` | `users` | CASCADE |
+| `follows` | `following_id` | `INTEGER` | `users` | CASCADE |
+| `force_academy_enrollments` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `force_academy_exams` | `reviewer_id` | `INTEGER` | `users` | SET NULL |
+| `force_academy_exams` | `user_id` | `INTEGER` | `force_academy_enrollments` | CASCADE |
+| `force_academy_journal` | `user_id` | `INTEGER` | `force_academy_enrollments` | CASCADE |
+| `force_academy_mentorship` | `learner_id` | `INTEGER` | `force_academy_enrollments` | CASCADE |
+| `force_academy_mentorship` | `mentor_id` | `INTEGER` | `force_academy_enrollments` | CASCADE |
+| `force_academy_progress` | `user_id` | `INTEGER` | `force_academy_enrollments` | CASCADE |
+| `force_mentor_directory` | `user_id` | `INTEGER` | `force_academy_enrollments` | CASCADE |
+| `friend_requests` | `requester_id` | `INTEGER` | `users` | CASCADE |
+| `god_bot_accounts` | `user_id` | `INTEGER` | `users` | NO ACTION |
+| `mascot_acquisitions` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_equipment` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_habitats` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_item_purchases` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_passport_claims` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_pets` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_profile_honors` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_quest_claims` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_quest_runs` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_rescue_eggs` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_room_furniture_inventory` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_room_furniture_placements` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_room_furniture_purchases` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_room_layouts` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_shell_fragments` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `mascot_wardrobe` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `media_albums` | `owner_id` | `INTEGER` | `users` | CASCADE |
+| `media_photo_favorites` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `member_bot_creator_privileges` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `member_memo_mail` | `recipient_id` | `INTEGER` | `users` | CASCADE |
+| `member_memo_mail` | `sender_id` | `INTEGER` | `users` | CASCADE |
+| `member_memos` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `member_premium_memberships` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `member_profile_links` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `member_shop_entitlements` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `member_shop_fulfillments` | `user_id` | `INTEGER` | `users` | NO ACTION |
+| `member_shop_orders` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `message_attachments` | `uploader_id` | `INTEGER` | `users` | CASCADE |
+| `message_reactions` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `message_reports` | `reporter_id` | `INTEGER` | `users` | CASCADE |
+| `messages` | `sender_id` | `INTEGER` | `users` | NO ACTION |
+| `moon_journal` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `notification_preferences` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `notifications` | `actor_id` | `INTEGER` | `users` | SET NULL |
+| `notifications` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `personal_avatar_entitlements` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `personal_avatar_slot_purchases` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `personal_avatars` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `personal_bot_chat_messages` | `user_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `personal_bot_memory` | `owner_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `personal_bots` | `owner_id` | `INTEGER` | `users` | CASCADE |
+| `posts` | `user_id` | `INTEGER` | `users` | NO ACTION |
+| `profile_birth_charts` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `profile_featured_creations` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `profile_layouts` | `user_id` | `INTEGER` | No direct FK declared | Review indirect/orphan relationship |
+| `profile_photos` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `profile_wall_comments` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `profile_wall_reactions` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `push_subscriptions` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `reports` | `moderator_id` | `INTEGER` | `users` | NO ACTION |
+| `reports` | `reporter_id` | `INTEGER` | `users` | NO ACTION |
+| `safety_reports` | `reporter_id` | `INTEGER` | `users` | CASCADE |
+| `shadow_journal` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `shops` | `owner_id` | `INTEGER` | `users` | CASCADE |
+| `site_activity_posts` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `site_settings` | `updated_by` | `INTEGER` | `users` | NO ACTION |
+| `social_activity` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `social_bookmarks` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `social_group_members` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `social_groups` | `owner_id` | `INTEGER` | `users` | CASCADE |
+| `spiritual_academy_enrollments` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `spiritual_academy_journals` | `user_id` | `INTEGER` | `spiritual_academy_enrollments` | CASCADE |
+| `spiritual_academy_progress` | `user_id` | `INTEGER` | `spiritual_academy_enrollments` | CASCADE |
+| `stripe_member_customers` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `threads` | `user_id` | `INTEGER` | `users` | NO ACTION |
+| `user_wallets` | `user_id` | `INTEGER` | `users` | CASCADE |
+| `wallet_ledger` | `user_id` | `INTEGER` | `users` | CASCADE |
 ## Focused review of no-direct-FK columns
 
 | Table.field | Source/schema finding | Erasure classification to resolve |
