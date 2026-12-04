@@ -96,6 +96,7 @@ test('finished cards cannot reappear under any board filter, including an exact 
  assert.equal(next({...task,next_step:'Ready for Verification (browser): confirmed'}),'confirmed');
  assert.equal(next({...task,next_step:'READY FOR ACCEPTANCE VERIFICATION: tested'}),'tested');
  assert.equal(filter(settings)({...task,next_step:'READY FOR ACCEPTANCE VERIFICATION: tested'}),false);
+ assert.equal(filter(settings)({...task,next_step:'Partial code READY FOR VERIFICATION: tested'}),false);
 });
 
 test('board and GPT snapshot fetch only open tasks and preserve exact-version completion',()=>{
