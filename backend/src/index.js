@@ -3221,7 +3221,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const user=await requireUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     const conversationId=Number(conversationMatch[1]);
-    const membership=await env.DB.prepare("SELECT conversation_id,last_read_at,joined_after_message_id FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(conversationId,user.id).first();
+    const membership=await env.DB.prepare("SELECT conversation_id,last_read_at,last_read_message_id,joined_after_message_id FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(conversationId,user.id).first();
     if(!membership)return json({error:"Conversation not found."},404,origin);
     const openedAt=new Date().toISOString();
     const limit=boundedInt(url.searchParams.get("limit"),100,1,250),beforeRaw=url.searchParams.get("before"),before=beforeRaw===null||beforeRaw===""?0:Number(beforeRaw);
@@ -3238,7 +3238,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       if(hasReadCursor)await env.DB.prepare("UPDATE conversation_members SET last_read_at=CASE WHEN last_read_at IS NULL OR last_read_at<? THEN ? ELSE last_read_at END,last_read_message_id=CASE WHEN last_read_message_id IS NULL OR last_read_message_id<? THEN ? ELSE last_read_message_id END WHERE conversation_id=? AND user_id=?").bind(readThrough,readThrough,readMessageId,readMessageId,conversationId,user.id).run();
       else await env.DB.prepare("UPDATE conversation_members SET last_read_at=CASE WHEN last_read_at IS NULL OR last_read_at<? THEN ? ELSE last_read_at END WHERE conversation_id=? AND user_id=?").bind(readThrough,readThrough,conversationId,user.id).run();
       await env.DB.prepare("UPDATE notifications SET read_at=? WHERE user_id=? AND target_type='conversation' AND target_id=? AND kind IN ('message','mention') AND read_at IS NULL AND created_at<=?").bind(openedAt,user.id,conversationId,openedAt).run();
-      if(!membership.last_read_at||String(membership.last_read_at)<String(readThrough))notifyConversationLive(ctx,env,conversationId,"read",readMessageId,"changed");
+      const previousReadId=Number(membership.last_read_message_id||0),previousReadAt=membership.last_read_at||null;const cursorAdvanced=hasReadCursor?readMessageId>previousReadId:!previousReadAt||String(previousReadAt)<String(readThrough);if(cursorAdvanced)notifyConversationLive(ctx,env,conversationId,"read",readMessageId,"changed");
     }
     return json({messages:results,has_more:hasMore,next_before:hasMore&&results.length?Number(results[0].id):null,admin_view:false},200,origin);
   }
