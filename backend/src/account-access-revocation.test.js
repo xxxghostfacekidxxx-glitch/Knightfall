@@ -33,12 +33,12 @@ test("starting deletion processing locks the account and revokes every access ch
  assert.deepEqual(sessions.deleted,["session:a","session:b"]);
 });
 
-test("failed D1 revocation leaves account locked so an admin can safely retry",async()=>{
+test("failed D1 revocation leaves account locked and still attempts independent token revocation",async()=>{
  const db=fakeDb({failPush:true}),sessions=fakeSessions(["session:a"]);
  await assert.rejects(()=>revokeAccountAccess(db,sessions,9),/D1 unavailable/);
  assert.match(db.calls[0].sql,/status='deletion_pending'/);
  assert.deepEqual(sessions.deleted,["session:a"]);
- assert.equal(db.calls.some(x=>x.sql.startsWith("UPDATE ai_handoff_bridge_keys")),false);
+ assert.equal(db.calls.some(x=>x.sql.startsWith("UPDATE ai_handoff_bridge_keys")),true);
 });
 
 test("rejection restores only accounts locked by this deletion workflow",async()=>{
