@@ -77,7 +77,7 @@ const verifiedLabels={needs_review:'No evidence yet',source_checked:'Source chec
 const priorities={high:0,normal:1,low:2};
 // Preserve historical evidence, but do not present its old status label as a workflow.
 const currentNextStep=t=>String(t.next_step||'').replace(/^READY FOR (?:ACCEPTANCE )?VERIFICATION\b(?:\s*\([^)]*\))?[\s:·—–-]*/i,'');
-const openTasks=()=>state.tasks.filter(t=>t.status!=='done'&&!/^READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(String(t.next_step||'')));
+const openTasks=()=>state.tasks.filter(t=>t.status!=='done'&&!/READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(String(t.next_step||'')));
 const workstreamCounts=()=>openTasks().reduce((map,t)=>{
  const area=t.area||'General',count=map[area]??={open:0,high:0};
  count.open++;
@@ -155,7 +155,7 @@ function sourceLink(source){
  }catch{return null}
 }
 function matchesFilters(t){
- if(t.status==='done'||/^READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(String(t.next_step||'')))return false;
+ if(t.status==='done'||/READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(String(t.next_step||'')))return false;
  if(filters.area!=='all'&&(t.area||'General')!==filters.area)return false;
  if(filters.status==='actionable'&&t.blocker)return false;
  if(filters.status==='blocked'&&!t.blocker)return false;
