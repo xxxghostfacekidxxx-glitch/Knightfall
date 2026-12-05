@@ -146,7 +146,7 @@ const addFallbackRealm=()=>{
  else document.body.dataset.kfRealm="general";
 };
 const start=()=>{
- addFallbackRealm();if(!isLive){firstLiveResolution=true;paint();}refresh();
+ addFallbackRealm();if(!isLive){firstLiveResolution=true;paint();}refresh(isLive);
  window.addEventListener("storage",event=>{
   if(event.key?.startsWith(PREVIEW)||event.key===GLOBAL_PREVIEW)paint();
   if(event.key===PUBLISH_SIGNAL)refresh(true);
