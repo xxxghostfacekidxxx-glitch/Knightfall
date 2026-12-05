@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {staffCapabilities} from "../backend/src/staff-capabilities.js";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-const nav=read("public/nav.js"),admin=read("public/admin.html");
+const nav=read("public/nav.js"),admin=read("public/admin.html"),companion=read("backend/src/chaos-companion.mjs");
 const allowed=new Function("user","key",nav.slice(nav.indexOf("  const accessAllowed="),nav.indexOf("  const applyAccess="))+";return accessAllowed(user,key)");
 const matrix=[
  ["member",{role:"member"},[]],
@@ -22,6 +22,11 @@ for(const [name,attrs,permissions] of matrix)test(name+" visibility agrees with 
  const user={status:"active",...attrs};user.staff_access=staffCapabilities(user);
  for(const key of keys)assert.equal(allowed(user,key),permissions.includes(key),key);
  assert.equal(allowed(user,"member"),true);
+});
+test("private companion explicitly receives the verified Isis development-lead capability",()=>{
+ assert.match(companion,/can_development_lead:base\.can_development_lead/);
+ assert.match(companion,/can_manage_handoff:base\.can_manage_handoff/);
+ assert.match(companion,/scope\.accepted===true&&scope\.role===\"partner\"/);
 });
 test("unknown or expired sessions and role-only payloads cannot reveal privileged links",()=>{
  for(const key of keys){assert.equal(allowed(null,key),false);assert.equal(allowed({status:"active",role:"god"},key),false);assert.equal(allowed({status:"suspended",staff_access:{[key]:true}},key),false);}
