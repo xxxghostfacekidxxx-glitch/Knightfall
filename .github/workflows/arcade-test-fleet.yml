@@ -39,6 +39,8 @@ on:
       - "scripts/arcade-original-action.test.mjs"
       - "scripts/arcade-original-runtime-smoke.test.mjs"
       - "scripts/arcade-canvas-fx.test.mjs"
+      - "public/arcade/qt-runtime.js"
+      - "scripts/arcade-qt-runtime.test.mjs"
       - "scripts/arcade-cinder-lander.test.mjs"
       - "scripts/arcade-conversion-integrity.test.mjs"
       - "scripts/arcade-original-runner.test.mjs"
