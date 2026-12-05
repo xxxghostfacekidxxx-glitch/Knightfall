@@ -668,6 +668,7 @@ public/
   chaosphere-next.css
   chaosphere-organization.js
   chaosphere-polish.css
+  chaosphere-realm.css
   chaosphere-send.js
   chaosphere-themes.css
   chaosphere-themes.js
