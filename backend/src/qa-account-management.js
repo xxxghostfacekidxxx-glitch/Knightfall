@@ -13,8 +13,10 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
   const actor=await getUser(request,env);
   if(!actor)return json({error:"Sign in required."},401,origin);
   if(!staffCapabilities(actor).can_manage_qa_accounts)return json({error:"Only active Osiris or verified Isis may manage QA accounts."},403,origin);
-  if(!env.QA_DB)return json({error:"Isolated QA database is not connected."},503,origin);
-  const db=env.QA_DB;
+  // Production uses the dedicated QA_DB binding. The isolated QA Worker binds
+  // that same QA database as DB, and may use it only with an explicit QA_ENVIRONMENT flag.
+  const db=env.QA_DB||(env.QA_ENVIRONMENT==="true"?env.DB:null);
+  if(!db)return json({error:"Isolated QA database is not connected."},503,origin);
   if(url.pathname==="/api/admin/qa-accounts/console"&&request.method==="GET"){
     const page=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knightfall QA Accounts</title><style>
     :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#111018;color:#eee4d5}body{max-width:900px;margin:0 auto;padding:24px}h1{color:#e7b878}.panel{border:1px solid #57465e;border-radius:12px;padding:18px;margin:18px 0;background:#1b1722}button{border:1px solid #a77b48;background:#332536;color:#fff;padding:10px 14px;border-radius:8px;margin:4px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #44384a}small{display:block;color:#c3b4c5}textarea{width:100%;min-height:150px;background:#100e15;color:#fff;border:1px solid #66546b;padding:12px;box-sizing:border-box}#status{padding:10px 0;color:#d9c6a9}.muted{color:#b9aebe}
