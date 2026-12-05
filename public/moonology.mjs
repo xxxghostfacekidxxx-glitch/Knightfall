@@ -94,7 +94,9 @@ const journal = mountDateJournal({
     const time = localNoon(day);
     const index = entry?.phase_index ?? (astronomy && dateKey(time) === day ? lunarSnapshot(astronomy, time).index : null);
     const phase = phases[index];
-    byId('moon-journal-prompt').textContent = eventPrompt || (phase ? phase.name + ' · ' + phase.prompt : '');
+    const prompt = eventPrompt;
+    eventPrompt = '';
+    byId('moon-journal-prompt').textContent = prompt || (phase ? phase.name + ' · ' + phase.prompt : '');
   },
   historyLabel: item => phases[item.phase_index]?.name,
   writeFields(entry, day) {
@@ -123,7 +125,8 @@ function updateRisingLens() {
   lensControls.hidden = !lensToggle.checked;
   const rising = zodiacSigns.indexOf(lensSign.value);
   if (rising < 0) { lensResult.textContent = 'Choose a rising sign to preview the Whole Sign house sequence.'; return; }
-  lensResult.textContent = 'In this illustrative Whole Sign sequence, Sagittarius is the ' + (((8 - rising + 12) % 12) + 1) + 'th house from ' + lensSign.value + ' rising, and Cancer is the ' + (((3 - rising + 12) % 12) + 1) + 'th house.';
+  const ordinal = number => number + (number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[number % 10] || 'th'));
+  lensResult.textContent = 'In this illustrative Whole Sign sequence, Sagittarius is the ' + ordinal(((8 - rising + 12) % 12) + 1) + ' house from ' + lensSign.value + ' rising, and Cancer is the ' + ordinal(((3 - rising + 12) % 12) + 1) + ' house.';
 }
 lensToggle.addEventListener('change', updateRisingLens);
 lensSign.addEventListener('change', updateRisingLens);
