@@ -804,7 +804,7 @@ try {
   const switchPage=await browser.newPage({viewport:{width:390,height:844}});
   try{
     const calls=await mockLastEmberAccount(switchPage,{switchAccount:true});
-    const identitySettled=switchPage.waitForResponse(r=>new URL(r.url()).pathname==="/api/arcade/scores" &&
+    const identitySettled=switchPage.waitForResponse(r=>new URL(r.url()).pathname==="/api/auth/me" &&
       calls.filter(x=>x==="GET /api/auth/me").length>=2);
     const res=await switchPage.goto(base+"/arcade/hosted/last-ember/index.html",{waitUntil:"domcontentloaded"});
     if(!res?.ok())throw Error("Last Ember did not open");
