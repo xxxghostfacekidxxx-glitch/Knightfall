@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {handleQaAccountManagement,QA_FIXTURES} from "./qa-account-management.js";
+import {botAccessPolicy} from "./bot-creator-access.js";
 
 const origin="https://ash-fall.com";
 const json=(body,status=200)=>({body,status});
@@ -51,4 +52,15 @@ test("bulk provisioning writes only to the isolated QA binding and returns crede
 test("management routes never silently fall back to the production DB",async()=>{
  const result=await handleQaAccountManagement(request("POST"),{DB:{prepare(){throw new Error("production DB must not be used");}}},{pathname:"/api/admin/qa-accounts/provision"},{getUser:async()=>actor("god"),json,origin});
  assert.equal(result.status,503);
+});
+
+
+test("QA fixture entitlements enforce the actual five and ten bot-slot limits",()=>{
+ assert.equal(botAccessPolicy({role:"member",status:"active"},0,null,false).limit,5);
+ assert.equal(botAccessPolicy({role:"member",status:"active"},0,null,true).limit,10);
+ const creator=botAccessPolicy({role:"member",status:"active"},0,{title:"Digital Creator",unlimited_slots:1,advanced_builder:1},false);
+ assert.equal(creator.limit,null);
+ assert.equal(creator.advanced_builder,true);
+ assert.equal(botAccessPolicy({role:"moderator",status:"active"}).limit,null);
+ assert.equal(botAccessPolicy({role:"admin",status:"active"}).limit,null);
 });
