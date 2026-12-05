@@ -56,6 +56,8 @@
   Cache-Control: private, no-store
 /messages.css
   Cache-Control: no-cache, max-age=0, must-revalidate
+/chaosphere-*.css
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /chaosphere-polish.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaosphere-extras.js
