@@ -238,5 +238,8 @@ test("publication refresh forces cache revalidation and deduplicates concurrent 
  finishFirst({ok:true,json:async()=>published});
  await Promise.all([first,also]);
  assert.deepEqual(calls,[{cache:"reload",credentials:"omit"}]);
+ assert.equal(b.body.dataset.kfTheme,"blood_moon");
+ await b.window.KnightfallThemeCrew.refresh();
+ assert.deepEqual(calls,[{cache:"reload",credentials:"omit"},{cache:"reload",credentials:"omit"}]);
  assert.equal(b.body.dataset.kfTheme,"mustafar_forge");
 });
