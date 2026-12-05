@@ -157,6 +157,7 @@ test("page bootstraps reuse the shared navigation identity instead of repeating 
  const memoPage=readFileSync("public/memo-pad.html","utf8");
  const memoComms=readFileSync("public/memo-communications.js","utf8");
  assert.ok(memoPage.indexOf('src="/nav.js"')<memoPage.indexOf('src="/memo-communications.js'),"nav.js must initialize before deferred Memo Communications");
+ assert.ok(memoPage.includes("/memo-communications.js?v=20261205-auth-reuse1"),"Changed deferred module must receive a fresh cache key");
  assert.ok(memoComms.includes("const identity=window.KnightfallIdentity?.initial?.();"));
  assert.ok(memoComms.includes("const result=identity?await identity:await request('/api/auth/me');"));
  for(const page of ["account.html","profile-edit.html","admin-privacy-assistance.html","chaos-lab.html","admin.html","devil-tools.html"]){
