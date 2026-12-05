@@ -58,7 +58,7 @@ test("Android keeps its upgrade package and launches Chaosphere",()=>{
 });
 test("Existing games still target canonical conversation fallback and branded overlay",()=>{
  for(const p of ["arcade/hosted/hex-and-whisk/index.html","arcade/hosted/imp-inferno/index.html","city-of-cinders.html"]){
-  assert.match(read(p),/arcade-chat-bridge\.js\?v=20261117-chaosphere1/);
+  assert.match(read(p),/arcade-chat-bridge\.js\?v=20261205-sharedidentity1/);
   assert.match(read(p),/Chaosphere/);
   assert.match(read(p),/\/messages\.html/);
  }
