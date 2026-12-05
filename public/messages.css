@@ -675,7 +675,7 @@
 
 /* Realtime + history search. Search results are member-scoped and text-only. */
 .messages-shell .inbox-toolbar{display:flex;align-items:center;gap:6px}
-.messages-shell .inbox-toolbar button{min-width:38px;min-height:38px;border:1px solid #82617c;border-radius:10px;background:#242128;color:#e9f9bd;cursor:pointer}
+.messages-shell .inbox-toolbar button{min-width:38px;min-height:38px;border:1px solid #82617c;border-radius:10px;cursor:pointer}
 .messages-shell .inbox-toolbar button:hover,.messages-shell .inbox-toolbar button:focus-visible{border-color:#c7a77c}
 .messages-shell .message-live-state{display:inline-flex;align-items:center;color:#e4b2da;font-size:.73rem;font-weight:800;white-space:nowrap}
 .messages-shell .message-live-state[data-connected="true"]{color:#c7a77c}
@@ -748,7 +748,7 @@
 .messages-shell .message-attachment.image-preview:hover{border-color:#c7a77c}
 .messages-shell .message-attachment.image-preview:focus-visible{outline:2px solid #c7a77c;outline-offset:3px}
 .messages-shell .message{overflow-wrap:anywhere}
-.messages-shell .message p{white-space:normal}
+.messages-shell .message p{}
 @media(max-width:480px){
  .messages-shell .message-actions [data-copy-message],
  .messages-shell .message-actions [data-link-message]{min-height:36px;min-width:48px}
@@ -834,7 +834,7 @@
 }
 .messages-shell .chat-head{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;
-  min-width:0;gap:.65rem;padding:.6rem .8rem;z-index:10;
+  min-width:0;gap:.65rem;
 }
 .messages-shell .chat-identity{flex:1 1 auto;min-width:0;overflow:hidden}
 .messages-shell .chat-identity>span:last-child{min-width:0;overflow:hidden}
@@ -845,7 +845,7 @@
   display:flex;align-items:center;justify-content:center;gap:.4rem;
   min-height:40px;min-width:87px;padding:.4rem .65rem;
   border:1px solid #82617c;border-radius:10px;
-  color:#f2d8f5;background:#242128;font-size:.8rem;font-weight:850;
+  font-size:.8rem;font-weight:850;
   cursor:pointer;list-style:none;user-select:none;
 }
 .messages-shell .chat-more>summary::-webkit-details-marker{display:none}
@@ -857,8 +857,8 @@
   display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;
   gap:.5rem;padding:.85rem;width:min(400px,calc(100vw - 28px));
   max-height:min(50dvh,390px);overflow-y:auto;
-  border:1px solid #82617c;border-radius:14px;
-  background:#201d24;box-shadow:0 14px 40px #000c;
+  border-radius:14px;
+  
 }
 .messages-shell .chat-more:not([open]) .chat-more-panel{display:none}
 .messages-shell .chat-more-panel :is(button,a,select){max-width:100%;min-height:38px}
@@ -879,8 +879,8 @@
   .messages-shell .message-layout.show-chat{
     display:block!important;position:fixed!important;
     top:var(--messages-chat-top,62px)!important;left:0!important;right:0!important;
-    height:var(--messages-chat-height,calc(100dvh - 62px))!important;
-    width:100%!important;min-height:0!important;max-height:none!important;
+    
+    width:100%!important;min-height:0!important;
   }
   .messages-shell .message-layout.show-chat>.chat-panel{
     display:grid!important;height:100%!important;min-height:0!important;

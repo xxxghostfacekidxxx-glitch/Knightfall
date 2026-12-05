@@ -96,7 +96,7 @@
 .messages-shell .cs-delivery-strip[hidden]{display:none!important}
 .messages-shell .conversation-panel{box-shadow:inset -1px 0 0 var(--cs-edge)}
 .messages-shell .conversation{transition:background .18s ease,border-color .18s ease}
-.messages-shell .conversation:hover{background:var(--cs-faint)}
+.messages-shell .conversation:hover{}
 .messages-shell .chat-head{box-shadow:0 4px 18px #0004;z-index:2}
 .messages-shell .message.mine{background-image:linear-gradient(128deg,#ffffff18,transparent 42%),linear-gradient(125deg,var(--cs-own-a,#a348a2),var(--cs-own-b,#51428d))!important}
 .messages-shell .message-meta{gap:8px;align-items:baseline}

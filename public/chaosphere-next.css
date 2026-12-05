@@ -1,12 +1,12 @@
 /* Chaosphere 2026: modern conversation surface. Overrides only, no behavioral changes. */
 .messages-shell{--glass:rgba(19,21,37,.85);--line:rgba(216,191,255,.16);--ink:#f7f5ff;--muted:#b6b0ca;font-family:Inter,"Segoe UI Variable",ui-sans-serif,system-ui,sans-serif}
 .messages-shell .messages-hero{padding:clamp(1rem,2vw,1.5rem)!important;border-radius:28px!important}
-.messages-shell .messages-hero h1{font-family:Inter,"Segoe UI Variable",ui-sans-serif,system-ui,sans-serif!important;font-weight:900!important;letter-spacing:-.065em}
-.messages-shell .message-layout{border-radius:30px!important;border:1px solid var(--line)!important;box-shadow:0 28px 90px #03030a99,0 0 0 1px #ffffff09!important;overflow:hidden;isolation:isolate}
+.messages-shell .messages-hero h1{font-family:Inter,"Segoe UI Variable",ui-sans-serif,system-ui,sans-serif!important;font-weight:900!important;}
+.messages-shell .message-layout{border-radius:30px!important;border:1px solid var(--line)!important;overflow:hidden;isolation:isolate}
 .messages-shell .conversation-panel{background:linear-gradient(165deg,#19172c,#111522)!important}
 .messages-shell .panel-title strong{font-size:1.3rem;font-weight:850;letter-spacing:-.035em}
-.messages-shell .conversation{border-radius:20px!important;padding:.8rem!important;gap:.8rem!important;min-height:68px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
-.messages-shell .conversation.active{background:linear-gradient(110deg,#e567b32a,#9275ff18)!important;border:1px solid #d59bff6b!important;box-shadow:inset 3px 0 #ff84c4,0 8px 22px #0003!important}
+.messages-shell .conversation{border-radius:20px!important;padding:.8rem!important;gap:.8rem!important;min-height:68px;}
+.messages-shell .conversation.active{border:1px solid #d59bff6b!important;box-shadow:inset 3px 0 #ff84c4,0 8px 22px #0003!important}
 .messages-shell .conversation-copy strong{font-size:.91rem;letter-spacing:-.01em}
 .messages-shell .conversation-copy em{font-size:.78rem}
 .messages-shell .avatar{border-radius:50%!important;box-shadow:0 3px 16px #0006!important}
@@ -14,7 +14,7 @@
 .messages-shell .chat-identity strong{font-size:1rem;letter-spacing:-.025em}
 .messages-shell .messages-list{background:radial-gradient(ellipse at 10% 0%,#9862d211,transparent 55%),radial-gradient(ellipse at 85% 100%,#ff6ea90c,transparent 48%),#10121f!important;padding-block:1.4rem!important;scrollbar-width:thin}
 .messages-shell .message{box-sizing:border-box;max-width:min(78%,680px);padding:.85rem 1.05rem!important;margin:.8rem 0!important;border-radius:25px 25px 25px 9px!important;background:linear-gradient(150deg,#29283e,#202438)!important;border:1px solid #ffffff1c!important;box-shadow:0 10px 26px #03030a55,inset 0 1px #ffffff12!important;transition:box-shadow .2s ease,transform .2s ease}
-.messages-shell .message.mine{margin-left:auto!important;border-radius:25px 25px 9px 25px!important;background:linear-gradient(125deg,#a348a2,#6c4aa5 62%,#51428d)!important;border-color:#ffc0e75e!important;box-shadow:0 12px 28px #260e425c,inset 0 1px #ffffff37!important}
+.messages-shell .message.mine{margin-left:auto!important;border-radius:25px 25px 9px 25px!important;background:linear-gradient(125deg,#a348a2,#6c4aa5 62%,#51428d)!important;border-color:#ffc0e75e!important;}
 .messages-shell .message.theirs+.message.theirs,.messages-shell .message.mine+.message.mine{margin-top:.35rem!important}
 .messages-shell .message p{margin:.45rem 0 0!important;font-size:.94rem!important;line-height:1.62!important;letter-spacing:.005em;color:var(--ink)!important}
 .messages-shell .message-meta strong{color:#f2d4ff!important;font-weight:800}

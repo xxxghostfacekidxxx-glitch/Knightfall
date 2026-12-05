@@ -12,6 +12,7 @@ on:
       - 'public/sw.js'
       - 'backend/src/theme-crew*'
       - 'scripts/theme-crew-audit.mjs'
+      - 'scripts/chaosphere-cascade-ownership.mjs'
       - 'scripts/theme-style-ownership.test.mjs'
       - 'scripts/pages-release-guard.mjs'
       - 'scripts/theme-crew-route.test.mjs'
@@ -43,6 +44,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Audit all CSS files, shared imports, assets and leak guards
         run: node scripts/theme-crew-audit.mjs
+      - name: Enforce one winning Chaosphere declaration per shared selector
+        run: node scripts/chaosphere-cascade-ownership.mjs --check
       - name: Simulate the exact Cloudflare Pages prepublish release gate
         run: node scripts/pages-release-guard.mjs
       - name: Upload inspectable CSS report even when the guard fails
