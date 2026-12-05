@@ -159,7 +159,7 @@ async function loadMessageVolumes(){
    const items=grouped.get(String(conversation.id))||[];
    const button=element("button","eye-message-book");
    button.type="button";button.setAttribute("aria-pressed",String(String(conversation.id)===cid));
-   button.append(element("strong","", "Volume "+conversation.id),element("span","",conversation.participants||"Private conversation"),element("small","",items.length+" matching message(s)"));
+   button.append(element("strong","", "Volume "+conversation.id),element("span","",conversation.participants||"Private conversation"),element("small","",String(conversation.message_count||items.length)+" total · "+items.length+" matching"));
    button.addEventListener("click",()=>{$("eye-message-conversation").value=String(conversation.id);void loadMessageVolumes();});
    shelves.append(button);
   }
