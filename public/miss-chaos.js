@@ -490,7 +490,7 @@
     try {
       statusEl.textContent = "Checking connection…";
       const me = window.KnightfallIdentity?.initial ? await window.KnightfallIdentity.initial() : await request("/api/auth/me");
-      if (!me.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
+      if (!me?.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
        if(ownerCompanion){
          const scope=await request("/api/chaos/companion");
          if(scope.role!=="owner"){location.replace("/miss-chaos.html");return;}
