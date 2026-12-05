@@ -55,7 +55,7 @@ try{
          pos:style.position,overflow:style.overflow}));
       const heading=document.querySelector('main h1,main h2,h1');
       return {viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,
-       theme:body.dataset.kfTheme||null,realm:body.dataset.kfRealm||null,
+       theme:body.dataset.kfTheme||null,realm:body.dataset.kfRealm||body.dataset.kfThemeScope||null,
        sharedLast:shared.at(-1)||null,crewImported,overflowing,stylesheetCount:styles.length,
        header:!!document.querySelector(".kf-header"),heading:heading?.textContent.trim().slice(0,100)||null};
      });

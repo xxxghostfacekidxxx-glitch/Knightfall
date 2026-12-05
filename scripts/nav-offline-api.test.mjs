@@ -40,6 +40,14 @@ test("pages with shared navigation reuse its per-document identity request",()=>
  }
 });
 
+test("Miss Chaos presence does not repeat a shared guest identity lookup",()=>{
+ const presence=readFileSync("public/miss-chaos-presence.js","utf8");
+ assert.match(presence,/const hasSharedIdentity=initialIdentityUnused[\\s\\S]*?typeof window\\.KnightfallIdentity\\?\\.initial==="function"/);
+ assert.match(presence,/d=hasSharedIdentity\\?await shared:await request\\("\/api\/auth\/me"\\)/);
+ assert.match(presence,/if\\(!d&&!hasSharedIdentity\\)d=await request\\("\/api\/auth\/me"\\)/);
+ assert.doesNotMatch(presence,/if\\(!d\\)d=await request\\("\/api\/auth\/me"\\)/);
+});
+
 test("navigation keeps intentional shortcuts and grouped links while starting signed out",()=>{
  const markup = source.split("header.innerHTML = `")[1].split("`")[0];
  const nav = markup.split('<nav id="kf-primary-nav"')[1].split("</nav>")[0];

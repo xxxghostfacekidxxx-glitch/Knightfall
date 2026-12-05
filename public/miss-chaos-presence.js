@@ -270,11 +270,13 @@
   async function discoverAccount(){
     let d;
     try{
-      const shared=initialIdentityUnused&&["ash-fall.com","www.ash-fall.com"].includes(location.hostname)?window.KnightfallIdentity?.initial?.():null;
+      const hasSharedIdentity=initialIdentityUnused&&["ash-fall.com","www.ash-fall.com"].includes(location.hostname)&&typeof window.KnightfallIdentity?.initial==="function";
+      const shared=hasSharedIdentity?window.KnightfallIdentity.initial():null;
       initialIdentityUnused=false;
-      d=shared?await shared:await request("/api/auth/me");
-      // A temporary failure is not a verified signed-out identity.
-      if(!d)d=await request("/api/auth/me");
+      d=hasSharedIdentity?await shared:await request("/api/auth/me");
+      // Navigation already retries transient failures. A null shared result is
+      // authoritative for this bootstrap and must not trigger a duplicate read.
+      if(!d&&!hasSharedIdentity)d=await request("/api/auth/me");
     }
     catch(e){if(e.status!==401&&!/unauth|sign in|401/i.test(e.message))throw e;d={user:null};}
     if(!d.user){

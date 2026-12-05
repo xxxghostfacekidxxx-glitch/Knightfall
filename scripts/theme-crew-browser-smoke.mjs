@@ -33,7 +33,7 @@ try{
      const state=await page.evaluate(()=>{
       const links=[...document.querySelectorAll('link[rel=stylesheet]')].map(n=>n.href);
       const shared=links.filter(x=>new URL(x).pathname==="/theme.css");
-      return {preset:document.body.dataset.kfTheme,realm:document.body.dataset.kfRealm,
+      return {preset:document.body.dataset.kfTheme,realm:document.body.dataset.kfRealm||document.body.dataset.kfThemeScope,
        final:shared.at(-1)||"",crew:shared.length,
        overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
      });
