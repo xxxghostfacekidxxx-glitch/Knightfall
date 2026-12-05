@@ -135,3 +135,15 @@ test("memo communications poll only the active foreground pane",()=>{
  assert.doesNotMatch(memo,/chatTimer=setInterval/);
  assert.doesNotMatch(memo,/mailTimer=setInterval/);
 });
+
+test("memo and async arcade refresh loops are foreground-only one-shot timers",()=>{
+ const memo=read("public/memo-communications.js"),arcade=read("public/arcade/async-play.js");
+ assert.match(memo,/function scheduleChatPoll\(\)/);
+ assert.match(memo,/function scheduleMailPoll\(\)/);
+ assert.match(memo,/window\.addEventListener\('pagehide',stopPollers\)/);
+ assert.doesNotMatch(memo,/chatTimer=setInterval|mailTimer=setInterval/);
+ assert.match(arcade,/function scheduleMatchRefresh\(\)/);
+ assert.match(arcade,/if\(document\.hidden\)stopMatchRefresh\(\)/);
+ assert.match(arcade,/window\.addEventListener\('pagehide',stopMatchRefresh\)/);
+ assert.doesNotMatch(arcade,/setInterval\(\(\)=>\{if\(!document\.hidden\)refreshMatches/);
+});
