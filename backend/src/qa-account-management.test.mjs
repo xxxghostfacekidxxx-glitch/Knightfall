@@ -43,7 +43,7 @@ test("bulk provisioning writes only to the isolated QA binding and returns crede
  assert.equal(result.body.one_time_credentials,true);
  assert.equal(result.body.accounts[0].password,passwords[0]);
  assert.equal(statements.length,12);
- assert.ok(statements.every(x=>typeof x.sql==="string"));
+ assert.equal(calls.filter(x=>x.sql.includes("INSERT INTO qa_test_accounts")).length,5);
  assert.equal(calls.filter(x=>x.sql.includes("INSERT INTO users")).length,5);
  assert.equal(audited,true);
 });
