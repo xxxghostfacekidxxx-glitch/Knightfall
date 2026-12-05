@@ -19,6 +19,7 @@ import {codingKnowledge} from "./src/order100-coding-practice.mjs";
 import {localModelReply,chaosModelCatalog,CHAOS_MODEL_CANDIDATE} from "./miss-chaos-local-model.mjs";
 // Shared original curriculum and evidence-based specialist assessment. No model API or privileged actions.
 import {curriculum} from "../training/miss-chaos-context-corpus.mjs";
+import {sharedScienceReferences} from "./src/mind-of-madness.mjs";
 import {RESEARCH_FLEET,assignments,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE} from "./src/chaos-knowledge-fleet.mjs";
 import {originalTutor} from "./miss-chaos-original-tutor.mjs";
 import {traceExpression,decodeData} from "../public/order66-code-lab.mjs";
@@ -32,9 +33,14 @@ const missionWords=new Map(roster.map(a=>[a.key,words(a.mission)]));
 const lessons=curriculum.flatMap((group,d)=>group.map((text,i)=>({id:"curriculum-"+(d+1)+"-"+(i+1),topic:topics[d],text,teacher:roster[(d*20+i)%roster.length].key})));
 export function peerCurriculum(key){
  const index=roster.findIndex(a=>a.key===key);if(index<0)throw Error("Unknown specialist");
- // Six assigned cross-topic references, plus all lessons accessible via shared tutor.
+ // Six assigned cross-topic references plus three source-backed AI research studies.
  const received=curriculum.map((group,d)=>{let pos=(index*7+d*3)%group.length;let row=lessons[d*20+pos];if(row.teacher===key)row=lessons[d*20+(pos+1)%group.length];return row;});
- return {agent:key,mission:roster[index].mission,teaches:lessons.filter(x=>x.teacher===key),receives:received,sharedLessonCount:lessons.length,foundation:foundationFor(key),kind:"authored-curriculum-routing",externalInference:false};
+ const aiStudies=sharedScienceReferences.filter(r=>r.category==="Artificial Intelligence Research");
+ const research=Array.from({length:Math.min(3,aiStudies.length)},(_,offset)=>{
+  const item=aiStudies[(index*3+offset)%aiStudies.length];
+  return {id:item.id,title:item.title,source:item.source,url:item.url,type:item.type,summary:item.description,tags:item.tags,role:"reference-only"};
+ });
+ return {agent:key,mission:roster[index].mission,teaches:lessons.filter(x=>x.teacher===key),receives:received,sharedLessonCount:lessons.length,foundation:foundationFor(key),research,researchCount:research.length,researchMethod:"curated source-backed references; retrieval context only, not neural weight updates",kind:"authored-curriculum-routing",externalInference:false};
 }
 const permitted=new Set(["MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD","MPL-2.0","CC0-1.0","Unlicense"]);
 export function assessTool(tool,goal){
