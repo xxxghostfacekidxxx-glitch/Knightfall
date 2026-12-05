@@ -1,4 +1,5 @@
 import test from "node:test";
+import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {handleEyeOfHorus,eyeBrowseQuery,EYE_DATASETS} from "./eye-of-horus.js";
 
@@ -65,3 +66,21 @@ test("founder roundtable is owner-only fictional editorial without database acce
 test('research dispatch rejects non-GOD before reading aggregates',async()=>{for(const role of ['guest','member','admin','moderator']){const f=setup(role);assert.equal((await f.call('/api/god/eye/roundtable/progress')).status,role==='guest'?401:403);assert.equal(f.reads.length,0);}});
 
 test("Mind of Madness denies unauthenticated and non-owner sessions before returning research",async()=>{for(const role of ["guest","member","admin","moderator","god"]){const f=setup(role);const r=await f.call("/api/god/eye/tools/mind-of-madness?q=double%20slit");assert.equal(r.status,role==="guest"?401:403);}});
+
+test("Osiris message archive is presented inside the GOD-only console and public library stays separate",()=>{
+ const eyeHtml=readFileSync(new URL("../../public/eye-of-horus.html",import.meta.url),"utf8");
+ const eyeJs=readFileSync(new URL("../../public/eye-of-horus.js",import.meta.url),"utf8");
+ const publicHtml=readFileSync(new URL("../../public/library.html",import.meta.url),"utf8");
+ const publicJs=readFileSync(new URL("../../public/library.js",import.meta.url),"utf8");
+ assert.match(eyeHtml,/data-eye-view="messages">Message Archive/);
+ assert.match(eyeHtml,/id="eye-message-library"/);
+ assert.match(eyeJs,/if\(!data\.god\)throw Error\("GOD access required\."\)/);
+ assert.match(eyeJs,/\/api\/admin\/conversations/);
+ assert.match(eyeJs,/\/api\/admin\/messages/);
+ assert.match(eyeJs,/eye-message-search/);
+ assert.match(eyeJs,/eye-record-search/);
+ assert.match(publicHtml,/<title>The Knightfall Library<\/title>/);
+ assert.match(publicJs,/egyptian-civilization\.json/);
+ assert.match(publicJs,/egyptian-mythology-archive\.json/);
+ assert.doesNotMatch(publicJs,/\/api\/admin\/(?:messages|conversations)/);
+});
