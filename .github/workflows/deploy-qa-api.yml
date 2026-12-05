@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'backend/src/**'
+      - 'scripts/role-visibility.test.mjs'
       - 'backend/migrations/**'
       - 'backend/wrangler.qa.jsonc'
       - '.github/workflows/deploy-qa-api.yml'
