@@ -121,7 +121,18 @@ function syncCareButtons(){
   if(button.textContent!==label)button.textContent=label;
  }
 }
-setInterval(()=>{if(!document.hidden&&selected&&!visitor)syncCareButtons()},1000);
+let careTimer=0;
+function stopCareRefresh(){if(careTimer)clearTimeout(careTimer);careTimer=0;}
+function scheduleCareRefresh(){
+ stopCareRefresh();
+ if(document.hidden||!selected||visitor)return;
+ careTimer=setTimeout(()=>{careTimer=0;if(!document.hidden&&selected&&!visitor){syncCareButtons();scheduleCareRefresh()}},1000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopCareRefresh();
+ else{syncCareButtons();scheduleCareRefresh();}
+});
+window.addEventListener('pagehide',stopCareRefresh);
 function activate(id){
  if(reactionTimer)clearTimeout(reactionTimer);reactionTimer=0;currentReaction=null;
  selected=pets.find(p=>String(p.id)===String(id))||pets[0]||null;
@@ -133,7 +144,7 @@ function activate(id){
  choices(decor,decorations,selected.habitat?.decoration||'none',rank);
  pose.value=['idle','bounce','mischief'].includes(selected.room?.pose)?selected.room.pose:'idle';
  picker.value=String(selected.id);
- dirty=false;renderVisitorFurniture();draw();roomSummary();syncCareButtons();
+ dirty=false;renderVisitorFurniture();draw();roomSummary();syncCareButtons();scheduleCareRefresh();
  say(visitor?('Visiting '+selected.nickname+'’s public room. Room changes are only available to its owner.'):
   ('Visiting '+selected.nickname+'. Tap the floor or drag your companion to explore the room.'));
  document.dispatchEvent(new CustomEvent('sanctuary-room-selected',{detail:{petId:selected.id,visitor,pet:selected}}));
