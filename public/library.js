@@ -25,7 +25,6 @@ let researchRecords=[],researchReady=false,collectionNames={},researchSources={}
 const names={kemet:"Kemet & Ancient Egypt",mythology:"Mythology & Religion",history:"History & Reference",force:"Jedi, Sith & Force Studies",guides:"Guides & Handbooks"};
 function openRecord(record){
  const dialog=$("library-reader"),content=$("library-reader-content");content.replaceChildren();
- const close=$("library-reader-close");content.append(close);
  const heading=document.createElement("h2");heading.id="library-reader-title";heading.textContent=record.title||"Untitled reference";content.append(heading);
  const sourceType=record._sourceType==="civilization"?"Ancient Egyptian Civilization":"Egyptian Mythology Archive";
  const meta=document.createElement("p");meta.className="kf-reader-meta";meta.textContent=[sourceType,record._categoryLabel||record.category||"",record.period||record.context||""].filter(Boolean).join(" · ");content.append(meta);
