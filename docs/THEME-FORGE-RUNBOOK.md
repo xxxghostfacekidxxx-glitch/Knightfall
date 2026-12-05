@@ -59,6 +59,13 @@ This adds a bounded new global design layer, not a license to keep adding forced
 6. Add applicable local art to the service worker cache and increment `CACHE_NAME`. Public pages reference stable `/theme.css`, `/nav.js`, and `/theme-crew-runtime.js` URLs, which revalidate at the edge and use network-first PWA caching. Only centralized CSS `@import` versions should change when a child stylesheet changes. Do not restore per-page query-string versions.
 7. Update the backend preset, browser `KNOWN` allowlist, preview thumbnail map, and scoped CSS together. The regression test checks that they remain synchronized. Add an accessibility test for the new artwork. Run `node scripts/pages-release-guard.mjs` and browser smoke tests at 390px, 900px and 1366px before calling it production-ready. Verify the actual Cloudflare Pages deployment.
 
+## Celestial Sanctum as an independent realm
+Celestial Sanctum is an intentional exception to inherited site styling: it owns an independently selected realm preset and must not be forced to match the shared site theme. When implementing the realm, add a stable `sanctum` key mapped to `/celestial-sanctum.html` across `THEME_CREW_REALMS`, `validRealm`, the browser runtime's `REALMS` and route resolver, API snapshot/persistence, Theme Crew selector, and the relevant tests. Confirm that first-edit inheritance, preview, publish, rollback, revision checks, cache behavior and offline shell handling work for this sixth realm. Do not rely on a CSS-only exception that leaves the page outside the theme engine.
+
+Before redesigning the page, capture its current **Cosmic Black Hole** appearance as a separately selectable allowlisted preset. Inspect its actual local styles and artwork; then register the preset in the backend, browser `KNOWN` set, preview-art map, scoped preset CSS and tests. Preserve the existing page-specific structural CSS under `.kf-celestial-page`.
+
+After the Sanctum's new visual identity is complete, create a second, separate site-wide preset inspired by it. Adapt colors, artwork and decorative language to shared chrome and common components; do not load the Sanctum's page CSS across the site. The Sanctum realm preset and site preset must remain independent so either can be changed or rolled back without changing the other. Use Theme Crew preview and the existing authorized publication workflow. Update the service-worker cache and release checks for any new local artwork.
+
 ## Limits and safe defaults
 
 - Only GOD and the accepted delegated admin partner can publish; other admins may inspect and preview.
