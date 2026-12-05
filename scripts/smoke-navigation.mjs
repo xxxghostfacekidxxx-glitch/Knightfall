@@ -154,7 +154,10 @@ try {
             assert.equal(new URL(page.url()).searchParams.get("tool"), "message-reports");
           }
         } else {
-          await nav.getByRole("link", { name: "Settings & Tools" }).click();
+          await account.click();
+          const settings = nav.getByRole("link", { name: "Settings & Tools" });
+          await settings.waitFor({ state: "visible" });
+          await settings.click();
           await page.locator("#account-tools").waitFor();
           assert.equal(await page.locator('#account-tools a[href="/memo-pad.html"]').count(), 1);
         }
