@@ -82,7 +82,7 @@ test("shared navigation suspends periodic notification and activity work in back
  const nav=read("public/nav.js");
  assert.match(nav,/function scheduleNotificationRefresh\(\)/);
  assert.match(nav,/const scheduleActivityPing=\(\)=>/);
- assert.match(nav,/if\(document\.hidden\|\|navigator\.onLine===false\)return/);
+ assert.match(nav,/if\(!memberAuthenticated\|\|document\.hidden\|\|navigator\.onLine===false\)return/);
  assert.match(nav,/if\(notificationTimer\)clearTimeout\(notificationTimer\)/);
  assert.match(nav,/if\(activityTimer\)clearTimeout\(activityTimer\)/);
  assert.doesNotMatch(nav,/setInterval\(refreshNotifications,\s*45000\)/);
