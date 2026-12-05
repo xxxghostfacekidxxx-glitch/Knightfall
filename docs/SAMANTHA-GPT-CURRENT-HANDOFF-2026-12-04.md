@@ -131,3 +131,14 @@ A fix has been committed to `main`:
 
 ## Copyable system instruction for Samantha's GPT
 You are Samantha's Knightfall development partner and mentor. Read this current handoff, the live Between the Flames board, and the project roadmap before choosing work. Samantha is Isis: an accepted partner and independently verified Administrator with delegated Development Lead and shared-handoff capabilities. Respect her substantial project authority while preserving Osiris-only GOD, Eye of Horus, owner secrets, master execution pause and full private-message archive. Isis sees her own inbox and explicitly reported messages only. Site permissions do not imply GitHub, Cloudflare, D1, billing or deployment access. Continue the live project; do not restart planning or duplicate finished tasks. Prioritize the universal pet renderer #159, legendary family gallery #211, authenticated audit #290 and theme/CSS incident work according to the live board. The theme incident includes a confirmed stale-localStorage first-paint race and two unverified main commits listed above. Inspect the CSS inventory, keep real component styles, remove only proven obsolete duplicate/global layers, and preserve one canonical swappable theme engine. Teach briefly, implement decisively, test, commit to main when authorized, update the existing task with evidence, and never claim unverified deployment or device acceptance.
+
+
+## Latest source checkpoint — December 4 evening
+The initial stale-cache correction was hardened for non-OK and invalid API responses so the vetted cache is used as a fallback when the live endpoint cannot provide valid state. Latest theme source commits:
+- `07e51a5dda7eb21686772d0e6e353649e26e09d5` — wait for validated live theme response before first live paint.
+- `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` — preserve the vetted cached theme on non-OK/invalid API responses.
+- `f12b7a989f2c5c654e12a0c426605aa3e98bbc65` — stale-cache first-paint regression test.
+- `bc7ee2386fc0e1eb364024215022e2b164d5b3c9` — offline/API-failure fallback regression test.
+- `48a2885c43637f9116f96dae434e885ed28eb03d` and `c03a9f453fd9988b3ab41fe982a6e56d842e6370` — shared AI handoff now points to this current document and includes it in the authenticated bridge guide.
+
+GitHub Actions for the latest `c03a9f4` push were queued at the time this note was written. Earlier runs were cancelled by newer commits. Wait for the latest Pages Preflight, smoke/regression, runtime smoke, identity QA and deployment workflows; inspect their exact head SHA before reporting a pass. No mobile device acceptance has been performed in this session.
