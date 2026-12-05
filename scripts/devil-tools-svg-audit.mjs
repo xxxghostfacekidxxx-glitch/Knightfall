@@ -107,7 +107,7 @@ if (flags.has('--write-report')) {
   const dir=path.join(ROOT, 'reports');
   fs.mkdirSync(dir,{recursive:true});
   fs.writeFileSync(path.join(dir,'devil-tools-svg-audit.json'),JSON.stringify(result,null,2)+'\n');
-  const lines=['# Devil Tools SVG Audit','',...Object.entries(summary).filter(([k])=>k!=='scanRoots'&&k!=='byCategory').map(([k,v])=>'- **'+k+'**: '+v),'',
+  const lines=['# Creator Foundry SVG Audit','',...Object.entries(summary).filter(([k])=>k!=='scanRoots'&&k!=='byCategory').map(([k,v])=>'- **'+k+'**: '+v),'',
   '## Asset categories', ...Object.entries(summary.byCategory).map(([k,v])=>'- '+k+': '+v),
   '','## Missing manifest files',...(references.length?references.map(r=>'- '+r.path):['None']),
   '','## Outdated sprite mirrors',...(mirrors.filter(r=>r.state==='OUTDATED-COPY').map(r=>'- '+r.game+' => '+r.canonical)),
