@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T11:01:00.676Z",
+  "generatedAt": "2026-12-05T12:14:41.128Z",
   "reportsFound": 20,
   "catalogRoutes": 129,
   "targets": {
@@ -29,5 +29,5 @@
     }
   },
   "passed": true,
-  "sourceRunId": 47511415531
+  "sourceRunId": 47517728256
 }
