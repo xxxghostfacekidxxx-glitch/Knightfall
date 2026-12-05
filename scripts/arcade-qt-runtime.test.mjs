@@ -22,13 +22,13 @@ test('QT adapter delegates surfaces and character composition to the shared rend
  assert.equal(ctx.scale,320);
  assert.equal(f.api.actor('/assets/devil-tools/neon-nuisances/qt-mayhem-idle.svg').source,'/assets/devil-tools/neon-nuisances/qt-mayhem-idle.svg');
  assert.equal(f.api.drawLayers({}, {}, []),3);
- assert.deepEqual(f.api.compileClip({frames:[]}),{compiled:{frames:[]}});
+ assert.equal(JSON.stringify(f.api.compileClip({frames:[]})),JSON.stringify({compiled:{frames:[]}}));
  assert.equal(f.api.sample({},0,false),'frame');
 });
 test('logical pointer coordinates scale CSS pixels to game coordinates and clamp edges',()=>{
  const f=fixture(),canvas={getBoundingClientRect(){return {left:10,top:20,width:200,height:100}}};
- assert.deepEqual(f.api.point(canvas,{clientX:110,clientY:70},800,400),{x:400,y:200});
- assert.deepEqual(f.api.point(canvas,{clientX:-50,clientY:900},800,400),{x:0,y:400});
+ assert.equal(JSON.stringify(f.api.point(canvas,{clientX:110,clientY:70},800,400)),JSON.stringify({x:400,y:200}));
+ assert.equal(JSON.stringify(f.api.point(canvas,{clientX:-50,clientY:900},800,400)),JSON.stringify({x:0,y:400}));
  assert.equal(f.api.point(canvas,{clientX:1,clientY:1},0,400),null);
 });
 test('animation loop clamps delta and stops scheduling while hidden',()=>{
