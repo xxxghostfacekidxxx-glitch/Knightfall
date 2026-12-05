@@ -224,7 +224,7 @@ test("shared chrome controls preserve gameplay, profile themes, and zero importa
  assert.equal(api.preview(null,"site"),true);assert.equal(b.body.dataset.kfTheme,"blood_moon");
  });
 
-test("publication refresh bypasses browser cache even with an older request in flight",async()=>{
+test("publication refresh forces cache revalidation and deduplicates concurrent requests",async()=>{
  const calls=[];
  let finishFirst;
  const oldResponse=new Promise(resolve=>{finishFirst=resolve});
@@ -234,9 +234,9 @@ test("publication refresh bypasses browser cache even with an older request in f
  });
  const first=b.window.KnightfallThemeCrew.refresh();
  const also=b.window.KnightfallThemeCrew.refresh();
- assert.deepEqual(calls,[{cache:"default",credentials:"omit"}]);
+ assert.deepEqual(calls,[{cache:"reload",credentials:"omit"}]);
  finishFirst({ok:true,json:async()=>published});
  await Promise.all([first,also]);
- assert.deepEqual(calls,[{cache:"default",credentials:"omit"},{cache:"reload",credentials:"omit"}]);
+ assert.deepEqual(calls,[{cache:"reload",credentials:"omit"}]);
  assert.equal(b.body.dataset.kfTheme,"mustafar_forge");
 });
