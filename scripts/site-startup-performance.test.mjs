@@ -147,3 +147,11 @@ test("memo and async arcade refresh loops are foreground-only one-shot timers",(
  assert.match(arcade,/window\.addEventListener\('pagehide',stopMatchRefresh\)/);
  assert.doesNotMatch(arcade,/setInterval\(\(\)=>\{if\(!document\.hidden\)refreshMatches/);
 });
+
+test("pet and sanctuary UI avoid rebuilding or rewriting unchanged controls",()=>{
+ const pets=read("public/mascot-pets.js"),room=read("public/mascot-room.js"),deck=read("public/mascot-sanctuary-deck.js");
+ assert.match(deck,/overviewFingerprint/);
+ assert.match(deck,/if\(signature===overviewFingerprint\)return/);
+ assert.match(pets,/if\(b\.disabled!==disabled\)b\.disabled=disabled/);
+ assert.match(room,/if\(button\.disabled!==disabled\)button\.disabled=disabled/);
+});
