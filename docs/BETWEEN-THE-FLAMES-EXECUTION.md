@@ -84,3 +84,12 @@ Treat this as a whole-platform engineering pass, not another isolated round of c
 | Branding and community: beautifully unhinged gothic/alt world, “We control chaos,” “The world is a beautiful disaster,” memorials and original artwork | #141–146, #187, #203 |
 
 Recovered ideas are not a claim that every historical conversation is accessible. Preserve all original proposals in the recovered backlog and project registers; add only genuinely missing tasks after matching existing IDs. In particular, do not reintroduce rejected duplicate games or merge Eye of Chaos with Eye of Horus.
+
+
+## Chaos Cartridge — shared technical modernization (December 5)
+
+Keep this work under the existing Arcade Reliability / Arcade Originals / Cards & Turn Games records. Do not create duplicate cleanup or renderer tasks. The shared QT2D renderer is the character-composition standard; the arcade bridge at `public/arcade/qt-runtime.js` lazy-loads it only for games that need QT2D actors, and supplies consistent logical pointer mapping plus visibility-aware animation scheduling. Do not load the full pet renderer on every cabinet by default: that would trade inconsistent rendering for avoidable startup cost.
+
+**Technical sequence:** (1) shared QT2D adapter and frame-loop lifecycle; (2) per-game migration of character/sprite composition and canvas surfaces; (3) common pointer/touch coordinate and fullscreen/safe-area behavior; (4) background-tab pause/resume, bounded frame deltas and cleanup; (5) deterministic simulation/render separation and save/online-state integrity; (6) asset/cache budgets, reduced-motion cosmetic behavior and offline dependency audit; (7) full catalog route, browser-fleet and Android/iOS/desktop acceptance.
+
+**Acceptance:** every migrated title uses the same QT2D actor/layer/surface contracts where its art is compatible, while retaining its own gameplay rules and original art. No duplicate RAF loops, hidden-tab animation churn, oversized backing buffers, input-coordinate drift, score/save/economy changes, lost multiplayer state, or forced 3D. Keep per-title migration evidence and use the existing ten-shard Arcade Test Bot Fleet. A successful source test is not live/device certification.
