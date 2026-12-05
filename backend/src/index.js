@@ -2202,7 +2202,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       const game=String(url.searchParams.get("game")||"");
       const slot=url.searchParams.get("save_key");
       if(game&&!arcadeGames.has(game))return json({error:"Unknown arcade game."},400,origin);
-      if(slot!==null&&!/^[a-z0-9_-]{1,40}$/.test(slot))return json({error:"Invalid save slot."},400,origin);
+      if(slot!==null&&(!game||!/^[a-z0-9_-]{1,40}$/.test(slot)))return json({error:"Invalid game or save slot."},400,origin);
       const columns="SELECT game_key,save_key,schema_version,save_data,created_at,updated_at,revision FROM arcade_saves";
       const rows=slot!==null
         ? await env.DB.prepare(columns+" WHERE user_id=? AND game_key=? AND save_key=?").bind(user.id,game,slot).all()
