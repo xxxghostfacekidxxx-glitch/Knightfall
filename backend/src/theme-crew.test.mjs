@@ -254,7 +254,7 @@ test("global publishing requires GOD or a verified accepted admin partner",async
  assert.equal((await outsider.call("/api/god/theme/global","POST",{controls,expectedRevision:0})).status,403);
 });
 
-test("public theme snapshot reads only six fixed keys in one operation, without mixing realm state",async()=>{
+test("public theme snapshot reads only seven fixed keys in one operation, without mixing realm state",async()=>{
  const f=fixture(null);
  f.saved.set("theme_crew_current",JSON.stringify({preset:"egyptian_eclipse",previous:"cathedral",revision:3}));
  f.saved.set("theme_crew_realm_chaosphere",JSON.stringify({preset:"royal_abyss",revision:2}));
@@ -263,7 +263,7 @@ test("public theme snapshot reads only six fixed keys in one operation, without 
  f.saved.set("unrelated_settings","never returned");
  const {status,body}=await f.call("/api/theme");
  assert.equal(status,200);
- assert.deepEqual(f.snapshots,[["theme_crew_current","theme_crew_global_controls","theme_crew_realm_madhouse","theme_crew_realm_arcade","theme_crew_realm_chaosphere","theme_crew_realm_admin"]]);
+ assert.deepEqual(f.snapshots,[["theme_crew_current","theme_crew_global_controls","theme_crew_realm_madhouse","theme_crew_realm_arcade","theme_crew_realm_chaosphere","theme_crew_realm_admin","theme_crew_realm_sanctum"]]);
  assert.equal(body.preset,"egyptian_eclipse");
  assert.equal(body.revision,3);
  assert.equal(body.realms.madhouse.preset,"egyptian_eclipse");
