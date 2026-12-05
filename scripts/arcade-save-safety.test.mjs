@@ -5,17 +5,22 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../public/arcade-save.js',import.meta.url),'utf8');
 const deferred=()=>{let resume;const done=new Promise(resolve=>{resume=resolve});return {done,resume};};
 async function fixture(){
- let user={id:1}, fail=false, conflict=false, writes=0, row=null, waitOnProgress=null, waitOnScore=null;
+ let user={id:1}, fail=false, conflict=false, writes=0, authCalls=0, row=null, waitOnProgress=null, waitOnScore=null;
  const context={document:{getElementById:()=>null,readyState:'complete'},location:{pathname:'/game'},window:{},fetch:async(url,opts)=>{
- if(url.endsWith('/api/auth/me')){if(fail)throw Error('offline');return Response.json({user});}
+ if(url.endsWith('/api/auth/me')){authCalls++;if(fail)throw Error('offline');return Response.json({user});}
  if(url.includes('/api/arcade/scores')){if(opts.method==='POST'&&waitOnScore)await waitOnScore.done;return Response.json({mine:[],score:{best_score:10}});}
  if(opts.method==='PUT'){writes++;return conflict?Response.json({error:'conflict'},{status:409}):Response.json({revision:2});}
  const snapshot=row;if(waitOnProgress)await waitOnProgress.done;return Response.json({saves:snapshot?[snapshot]:[]});
  }};
  vm.runInNewContext(source,context);
  const api=context.window.AshFallArcade;await api.ready;
- return {api,setUser:v=>user=v,setFail:v=>fail=v,setConflict:v=>conflict=v,setRow:v=>row=v,writes:()=>writes,holdProgress:()=>waitOnProgress=deferred(),holdScore:()=>waitOnScore=deferred()};
+ return {api,setUser:v=>user=v,setFail:v=>fail=v,setConflict:v=>conflict=v,setRow:v=>row=v,writes:()=>writes,authCalls:()=>authCalls,holdProgress:()=>waitOnProgress=deferred(),holdScore:()=>waitOnScore=deferred()};
 }
+test('initial arcade session reuses the shared per-document identity promise',async()=>{
+ const f=await fixture();assert.equal(f.authCalls(),1);
+ await f.api.refreshUser(false);assert.equal(f.authCalls(),1);
+ assert.match(source,/api\\/arcade\\/scores\\?mine_only=1/);
+});
 test('failed authentication refresh clears account and blocks uploads',async()=>{
  const f=await fixture();f.setFail(true);await f.api.refreshUser();
  assert.equal(f.api.user,null);await assert.rejects(f.api.saveProgress('game',{}));assert.equal(f.writes(),0);
