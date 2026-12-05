@@ -13,7 +13,7 @@
 | Identity | Real authorization | Can do / cannot do |
 | --- | --- | --- |
 | **Osiris / Ronnie** | Server-verified GOD account | Top platform ownership, God diagnostics, Eye of Horus data oversight, Eye of Chaos master execution pause, retained owner-only security controls. Explicit review still required for code and risky changes. |
-| **Isis / Samantha** | Her accepted Between the Flames partnership **plus** her independent server-verified admin status | Admin Dashboard, Eye of Chaos mission/draft management, delegated versioned draft approvals, Theme Crew reviewed preset publishing/rollback, creator/moderation functions and explicit curated-bot actions as enabled. Not Eye of Horus, owner secrets, root-role transfers, or master lock. |
+| **Isis / Samantha** | Her accepted Between the Flames partnership **plus** her independent server-verified admin status | Explicit Development Lead capability; full shared-board task/note access; Admin Dashboard, Eye of Chaos mission/draft management, delegated versioned draft approvals, Theme Crew reviewed preset publishing/rollback, Creator Foundry, moderation and approved project tools. Not Eye of Horus, owner secrets, root-role transfers, or master lock. |
 | **Other administrators** | Verified site admin role | Normal administrator and staff read-only source/CI tools; not automatically granted the Isis-specific delegated approvals. |
 | **Digital Creator / Moderator** | Separate Level 1 tracks | Creator Foundry/advanced design tools versus moderation. Neither title grants GOD, site admin, GitHub or Cloudflare rights. |
 | **Member** | Signed-in verified member | Own Miss Chaos conversations/memories, profile, inbox previews and approved personal tools; no cross-user private records. |
