@@ -220,9 +220,35 @@ function mount(host){
    }catch(e){if(token===chatSearchToken)status(chatStatus,e.message,true)}
   },280);
  });
- // Live means near-real-time polling, not a false claim of WebSockets.
- chatTimer=setInterval(()=>{if(alive()&&!chatBusy)void loadConversations()},5000);
- mailTimer=setInterval(()=>{if(active==='inbox'&&!document.hidden&&!host.closest('[hidden]')&&!mailBusy)void loadMail()},20000);
+ // Poll only while the corresponding pane is active and the document is foregrounded.
+// One-shot timers avoid waking every mounted memo app forever.
+ function stopChatPoll(){if(chatTimer)clearTimeout(chatTimer);chatTimer=0;}
+ function stopMailPoll(){if(mailTimer)clearTimeout(mailTimer);mailTimer=0;}
+ function scheduleChatPoll(){
+  stopChatPoll();
+  if(!alive())return;
+  chatTimer=setTimeout(()=>{
+   chatTimer=0;
+   if(alive()&&!chatBusy)void loadConversations();
+   scheduleChatPoll();
+  },5000);
+ }
+ function scheduleMailPoll(){
+  stopMailPoll();
+  if(active!=='inbox'||document.hidden||!host.isConnected||host.closest('[hidden]'))return;
+  mailTimer=setTimeout(()=>{
+   mailTimer=0;
+   if(active==='inbox'&&!document.hidden&&!host.closest('[hidden]')&&!mailBusy)void loadMail();
+   scheduleMailPoll();
+  },20000);
+ }
+ const syncPollers=()=>{
+  if(document.hidden||!host.isConnected||host.closest('[hidden]')){stopChatPoll();stopMailPoll();return;}
+  if(active==='chat')scheduleChatPoll();
+  if(active==='inbox')scheduleMailPoll();
+ };
+ document.addEventListener('visibilitychange',syncPollers);
+ window.addEventListener('pagehide',syncPollers);
  document.addEventListener('kf:memo-sent',e=>{
   if(e.detail?.host!==host)return;inboxType='sent';activeMail=null;
   sentButton.classList.add('primary');inboxButton.classList.remove('primary');
@@ -231,7 +257,11 @@ function mount(host){
  const initial=new URLSearchParams(location.search).get('tab');
  if(initial==='inbox'||initial==='chat')activate(initial);
  else activate('notes');
- host.__memoCommsDispose=()=>{clearInterval(chatTimer);clearInterval(mailTimer)};
+ host.__memoCommsDispose=()=>{
+  stopChatPoll();stopMailPoll();
+  document.removeEventListener('visibilitychange',syncPollers);
+  window.removeEventListener('pagehide',syncPollers);
+ };
 }
 window.KnightfallMemoCommunications={mount};
 document.querySelectorAll('.kf-memo-app').forEach(mount);
