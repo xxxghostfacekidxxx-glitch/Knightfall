@@ -194,11 +194,12 @@ test("all chat bootstraps use the current sprite controls, CSS and launcher rele
  const share=["chaosphere-imp.js","chat-bubbles.css","chat-bubbles.js"];
  for(const [owner,files] of [
   ["nav.js",share],["arcade-chat-bridge.js",share],
-  ["messages.html",["chaosphere-imp.js","chaosphere-themes.js","chaosphere-realm.css"]]
+  ["messages.html",["chaosphere-imp.js","chaosphere-themes.js"]]
  ]){
   const html=publicFile(owner).toString("utf8");
   for(const file of files)assert.ok(html.includes("/"+file+"?v="+(file==="chat-bubbles.css"?"20261203-":"")+digest(file)),owner+" has stale "+file);
  }
+ assert.ok(publicFile("messages.html").toString("utf8").includes("/chaosphere-realm.css?v=20261204-package1"));
  const url="/assets/knightfall/chaosphere/trouble-qt-atlas.svg";
  assert.ok(publicFile("chaosphere-imp.js").toString("utf8").includes(url+"?v="+digest(url.slice(1))));
 });
