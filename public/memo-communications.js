@@ -62,7 +62,8 @@ function mount(host){
  const alive=()=>active==='chat'&&!document.hidden&&!host.closest('[hidden]');
  async function auth(){
   if(accountId)return true;
-  const result=await request('/api/auth/me');
+  const identity=window.KnightfallIdentity?.initial?.();
+  const result=identity?await identity:await request('/api/auth/me');
   if(!result.user){status(chatStatus,'Sign in to open live chat.',true);status(mailStatus,'Sign in to use Memo Mail.',true);return false}
   accountId=result.user.id||result.user.user_id;accountName=String(result.user.username||'').toLowerCase();return !!accountId;
  }

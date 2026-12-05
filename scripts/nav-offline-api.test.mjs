@@ -151,3 +151,18 @@ test("thread composer reuses the navigation identity request before loading cate
  assert.ok(page.indexOf('<script src="/nav.js" defer></script>')<page.indexOf('<script type="module">'),
   "Navigation bootstrap must be ordered before the deferred composer module");
 });
+
+
+test("page bootstraps reuse the shared navigation identity instead of repeating auth reads",()=>{
+ const memoPage=readFileSync("public/memo-pad.html","utf8");
+ const memoComms=readFileSync("public/memo-communications.js","utf8");
+ assert.ok(memoPage.indexOf('src="/nav.js"')<memoPage.indexOf('src="/memo-communications.js'),"nav.js must initialize before deferred Memo Communications");
+ assert.match(memoComms,/const identity=window\\.KnightfallIdentity\\?\\.initial\\?\\.\\(\\)/);
+ assert.match(memoComms,/identity\\?await identity:await request\\('\\/api\\/auth\\/me'\\)/);
+ for(const page of ["account.html","profile-edit.html","admin-privacy-assistance.html","chaos-lab.html","admin.html","devil-tools.html"]){
+  const html=readFileSync("public/"+page,"utf8");
+  assert.ok(html.includes('src="/nav.js"'),page+" must load shared navigation");
+  assert.match(html,/document\\.readyState==="loading"[\\s\\S]*?DOMContentLoaded/,page+" must wait until deferred nav.js has initialized");
+  assert.match(html,/window\\.KnightfallIdentity\\?\\.initial\\?\\.\\(\\)/,page+" must reuse shared identity");
+ }
+});

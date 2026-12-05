@@ -90,7 +90,10 @@ q("#chat-form").onsubmit=async e=>{e.preventDefault();const input=q("#chat-messa
 q("#approve-proposal").onclick=()=>applyProposal().catch(e=>status(e.message));q("#reject-proposal").onclick=()=>{showProposal(null);status("Proposal discarded. No public settings changed.",true)};
 (async () => {
   try {
-    const {user} = await api("/api/auth/me");
+    if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+    const identity=window.KnightfallIdentity?.initial?.();
+    const session=identity?await identity:await api("/api/auth/me");
+    const user=session?.user;
     if (!["admin", "god"].includes(user?.role)) throw Error("Administrator access required.");
     const owner = user.role === "god" || user.username === "knightfall";
     await Promise.all([loadPersonality(), loadBehavior()]);

@@ -165,6 +165,9 @@
     }
 
     async function getMe() {
+      if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
+      const identity=window.KnightfallIdentity?.initial?.();
+      if(identity)return (await identity)?.user||null;
       const response = await fetch(`${API}/api/auth/me`, {credentials:"include", cache:"no-store"});
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to check your session.");
