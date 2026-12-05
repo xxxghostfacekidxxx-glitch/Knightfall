@@ -119,7 +119,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## Devil's Toolkit Developer Arsenal"
+            echo "## Creator Foundry developer diagnostics"
             echo ""
             echo "- Offline regression and mobile browser fixtures run in the diagnostics job."
             echo "- Biome findings are advisory. Semgrep must complete and produce valid JSON; its findings still require review."
