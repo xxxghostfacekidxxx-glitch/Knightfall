@@ -86,3 +86,24 @@ test("restricted console is served only after server-side Osiris or verified Isi
  assert.match(allowed.headers.get("cache-control"),/private, no-store/);
  assert.match(html,/cache:"no-store"/);
 });
+
+test("Osiris and verified Isis can mint short-lived scoped QA agent sessions",async()=>{
+ const store=new Map(),calls=[];
+ const sessions={async put(k,v,opts){store.set(k,{value:JSON.parse(v),opts});},async get(k){return store.get(k)?.value||null;},async list({prefix}){return {keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name}))};},async delete(k){store.delete(k);}};
+ const req=new Request("https://api.ash-fall.com/api/admin/qa-sessions",{method:"POST",headers:{Cookie:"knightfall_session=browser-session","content-type":"application/json"},body:JSON.stringify({label:"Isis QA GPT",expires_in_seconds:7200})});
+ const tokens=["a".repeat(24),"b".repeat(64)];let n=0;
+ const result=await handleQaAccountManagement(req,{SESSIONS:sessions},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("admin",{is_isis:1,username:"isis"}),json,origin,randomToken:()=>tokens[n++],audit:async(...args)=>calls.push(args)});
+ assert.equal(result.status,201);
+ assert.equal(result.body.session.actor,"isis");
+ assert.equal(result.body.session.scope,"qa:accounts");
+ assert.equal(result.body.session.expires_in_seconds,7200);
+ assert.equal(result.body.access_token,"b".repeat(64));
+ assert.equal(store.get("qa-agent-session:"+"b".repeat(64)).value.user_id,7);
+ assert.equal(calls.length,1);
+});
+
+test("QA agent sessions cannot be minted without a browser-authenticated owner session",async()=>{
+ const req=new Request("https://api.ash-fall.com/api/admin/qa-sessions",{method:"POST"});
+ const result=await handleQaAccountManagement(req,{SESSIONS:{}},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("god"),json,origin});
+ assert.equal(result.status,401);
+});
