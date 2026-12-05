@@ -142,7 +142,21 @@
   $('challenge-form').addEventListener('submit',challenge);
   $('refresh-matches').addEventListener('click',()=>refreshMatches(true));
   $('close-match').addEventListener('click',()=>{matchDetailRequest++;selectedId='';selectedMatch=null;$('match-panel').hidden=true;history.replaceState(null,'',location.pathname);renderMatches();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshMatches(true);});
-  setInterval(()=>{if(!document.hidden)refreshMatches(true);},45000);
-  boot();
+  let matchRefreshTimer=0;
+  function stopMatchRefresh(){if(matchRefreshTimer)clearTimeout(matchRefreshTimer);matchRefreshTimer=0;}
+  function scheduleMatchRefresh(){
+    stopMatchRefresh();
+    if(document.hidden||!me)return;
+    matchRefreshTimer=setTimeout(()=>{
+      matchRefreshTimer=0;
+      if(!document.hidden&&me)void refreshMatches(true).finally(scheduleMatchRefresh);
+    },45000);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopMatchRefresh();
+    else if(me)void refreshMatches(true).finally(scheduleMatchRefresh);
+  });
+  window.addEventListener('pagehide',stopMatchRefresh);
+  window.addEventListener('pageshow',scheduleMatchRefresh);
+  boot().finally(scheduleMatchRefresh);
 })();
