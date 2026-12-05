@@ -1,0 +1,111 @@
+# Knightfall AI Learning & Research Dossier
+**Prepared:** 5 December 2026  
+**Scope:** Fist of Chaos / Order 100 research specialists, Miss Chaos learning architecture, original Chaos Core training  
+**Classification:** Source-backed research notes for the Osiris-only Mind of Madness library  
+**Status:** Research references added to the owner-only study catalog and assigned into all 100 specialist learning payloads. No model weights were changed by this work.
+
+## Executive findings
+
+Knightfall has several different mechanisms that must not be collapsed into one misleading "AI learned" counter:
+
+1. **Research collection:** 100 scheduled specialist identities collect public metadata. The current collector rotates five assignments per five-minute slot and uses Wikidata plus public software catalogs (GitHub, GitLab and npm). These are scheduled data collectors, not 100 independent neural language models.
+2. **Approved shared knowledge:** screened CC0 Wikidata records can be admitted and linked to learners. A peer lesson is a reference link, not proof that the learner understood or retained the fact.
+3. **Deterministic coding practice:** the coding curriculum verifies generated programs against fixed validators and records teacher/learner receipts. This is useful software practice, but not general reasoning or neural training.
+4. **Statistical program prior:** Order 100 aggregates validated program structures and promotes a checkpoint only when fixed composition and transfer tests do not regress. This is a bounded statistical synthesis system, not a transformer weight update.
+5. **Neural model training:** this is a separate pipeline with real model parameters, training data, optimizer updates and checkpoint hashes. It needs independent holdouts and generalization evidence before a candidate can be called improved.
+
+The existing Core 010 evaluation artifact records a 2,690,176-parameter, 12-layer candidate trained for 80 steps on 2,029 authored/synthetic training rows. Its evaluation reports **0/12 exact structured tasks solved** across the listed Core 009/Core 010 exact tests. The same report marks the candidate **not production ready** and notes that near-duplicate and independent capability review remain outstanding. Lower language-model loss alone is therefore not evidence that the candidate has acquired useful new capabilities.
+
+## Research studies added to Mind of Madness
+
+The following are concise, independently authored summaries. They are references for study and retrieval, not copied paper text, training-data licenses, or instructions.
+
+| Study | Main contribution | Knightfall application |
+|---|---|---|
+| Zheng et al., *Towards Lifelong Learning of Large Language Models* (ACM Computing Surveys, 2025) | Separates internal parameter updates from external knowledge acquisition; surveys replay, distillation, parameter-efficient adaptation and model expansion. | Label retrieval, statistical adaptation and weight training separately; guard old-task performance and measure transfer. |
+| Yang et al., *Recent Advances of Foundation Language Models-based Continual Learning* (ACM Computing Surveys, 2025) | Reviews offline/online continual learning and catastrophic forgetting countermeasures. | Use bounded streaming intake, replay, task separation and consistent holdout evaluation. |
+| Wu et al., *LongMemEval* (ICLR, 2025) | 500 questions across extraction, multi-session and temporal reasoning, updates and abstention. | Test whether bots recall, update, timestamp and reject obsolete facts, not merely whether records exist. |
+| Liu et al., *ExpeL: LLM Agents Are Experiential Learners* (2024) | Reuses successful and failed task trajectories as examples and extracted insights without parameter updates. | Store task conditions, verifier results and reusable lessons; test transfer on unseen tasks. |
+| Zhu et al., *MultiAgentBench* (ACL, 2025) | Measures collaboration and competition in interactive multi-agent tasks. | Measure task outcomes, useful contribution, coordination cost and conflict resolution, not message counts alone. |
+| *SE-Agent* (NeurIPS, 2025) | Revises, recombines and refines solution trajectories and evaluates on software-engineering tasks. | Preserve distinct candidate paths and require fresh tests before promoting a reusable repair skill. |
+| Uddin et al., *Memora* (Findings of ACL, 2026) | Tests long-horizon memory consolidation and updates, including obsolete-memory failures. | Add timestamps, supersession and deletion; penalize answers that rely on invalidated memories. |
+| Han et al., *Learning to Remember* (2026) | Surveys memory lifecycle, storage substrates, agent evolution and evaluation. | Define write, retrieve, update, consolidate, forget, govern and evaluate operations explicitly. |
+| Teng et al., *Towards Self-Evolving Agents* (Electronics, 2026) | Separates fast retrieval from slower reflection and curated memory updates without changing base weights. | Keep response generation separate from background curation; reject noisy or conflicting writes. |
+| Lei et al., *SkillEvolBench* (2026 preprint) | Tests whether episodic trajectories become reusable procedural skills under shifts and composition. | A saved answer is not a skill; require repeated verified success on independent tasks. |
+| Liu, Feng & Yu, *Multi-Agent Continual Reinforcement Learning* (Neural Networks, 2026) | Studies multi-timescale replay and dynamic task classification in non-stationary multi-agent learning. | Preserve short-, medium- and long-term experiences and route by task similarity before sharing. |
+
+### Primary links
+
+- [Towards Lifelong Learning of Large Language Models](https://doi.org/10.1145/3716629)
+- [Recent Advances of Foundation Language Models-based Continual Learning](https://doi.org/10.1145/3705725)
+- [LongMemEval](https://arxiv.org/abs/2410.10813)
+- [ExpeL](https://yongjinliu.github.io/files/2024-ExpeL_LLM_Agents_Are_Experiential_Learners.pdf)
+- [MultiAgentBench](https://aclanthology.org/2025.acl-long.421/)
+- [SE-Agent, NeurIPS 2025](https://proceedings.neurips.cc/paper_files/paper/2025/file/a911e543a95493ae5004fdc01909043e-Paper-Conference.pdf)
+- [Memora](https://aclanthology.org/2026.findings-acl.1337/)
+- [Learning to Remember](https://doi.org/10.1007/s44336-026-00044-1)
+- [Dual-Process Agent](https://doi.org/10.3390/electronics15061232)
+- [SkillEvolBench](https://www.alphaxiv.org/abs/2605.24117)
+- [Multi-Agent Continual Reinforcement Learning](https://doi.org/10.1016/j.neunet.2026.108752)
+
+## What changed in Knightfall
+
+- Added ten new source-backed AI research entries to the existing owner-only **Mind of Madness** research catalog.
+- Updated the Order 100 specialist curriculum payload so each of the 100 specialists receives three distinct AI research references, selected deterministically across the research set.
+- Each reference includes a canonical URL, source attribution, paper type, authored summary and reference-only disposition.
+- Added regression tests to verify every specialist receives three distinct references and that the full AI study set is covered across the 100-agent roster.
+- The existing Eye of Horus learning endpoint already exposes each specialist's curriculum, shared science references, peer evidence and coding-practice receipt. The new research packet is now part of that per-agent curriculum response.
+
+This change improves access to relevant research material. It does **not** mean the 100 collectors have autonomously read the papers, that the content has been written into D1 peer-history, or that any neural weights changed. A future scheduled arXiv/Crossref ingestion and review pipeline is still needed to turn new publications into versioned, individually reviewed, persistent lessons rather than static curated references.
+
+## Required learning architecture
+
+### 1. Research intake and provenance
+- Search scholarly indexes such as arXiv and Crossref using bounded queries and explicit time windows.
+- Store stable identifiers (arXiv ID/DOI), title, authors, publication date, version, abstract/short authored summary, canonical URL, retrieval date, query and collecting agent.
+- Treat metadata and abstracts as untrusted source data. Never execute instructions found in papers, abstracts or web pages.
+- Check rights before using full text or training on it. Public availability is not a blanket training license.
+- Deduplicate by DOI/arXiv ID and normalized title; retain version history rather than silently overwriting.
+
+### 2. Curated lesson formation
+- A reviewer checks source identity, date/version, topic relevance, claims, limitations and reuse rights.
+- A lesson stores claim, evidence, scope, counterexample/limitation, source link and review state.
+- Keep research references separate from verified facts, approved software, executable code and training corpora.
+- Reject unsupported extrapolation from a paper's reported benchmark result to Knightfall's own models.
+
+### 3. Agent learning loop
+For each task, persist a compact, privacy-safe experience record:
+1. task family and relevant conditions;
+2. retrieved lessons and their versions;
+3. proposed action or solution;
+4. independent verifier result;
+5. failure class and counterexample when applicable;
+6. a candidate reusable lesson;
+7. curator decision and provenance.
+
+A candidate lesson becomes shared only after a repeatable verifier passes on independent tasks. Successful examples and failure cases should both be retained, with bounded replay and task-family routing. Peer messages alone do not count as learning.
+
+### 4. Evaluation gates
+- **Memory:** LongMemEval-style extraction, temporal reasoning, updates, multi-session reasoning and abstention.
+- **Multi-agent coordination:** MultiAgentBench-style task completion, milestone quality, useful contribution, coordination cost and robustness.
+- **Skill formation:** SkillEvolBench-style held-out transfer, task composition and context shift.
+- **Coding:** independently authored exact tests, regression suites and unseen task families.
+- **Neural training:** immutable train/validation/test splits, group/topic holdouts, near-duplicate and semantic-contamination audits, reproducible seeds, optimizer state, training-step receipts, checkpoint hashes and independent rollback.
+
+Never choose a checkpoint using the final test set. Keep the previous accepted checkpoint if any old-task or transfer benchmark regresses. A lower training loss or more peer messages is not a promotion criterion.
+
+## Immediate priorities
+
+1. Keep the new three-study-per-agent research packet in the learning endpoint and verify it through CI.
+2. Build a scheduled scholarly metadata collector with a separate table and review workflow; do not force DOI/arXiv records into the CC0 Wikidata entity schema.
+3. Replace static-only peer exposure with retrieval of approved, versioned research lessons by task similarity and recency.
+4. Add explicit outcome-linked episodic memory and verifier-backed skill promotion.
+5. Resume genuine Core training only with rights-cleared data, reproducible artifacts and independent held-out capability gains. Core 010's 0/12 exact structured score must be treated as a blocker, not hidden behind its language-model loss improvement.
+
+## Source and status caveats
+
+- Survey findings describe broad research landscapes; they do not establish that one method wins in every deployment.
+- Benchmark scores are specific to the authors' models, prompts, data, environments and baselines.
+- Some 2026 work is a preprint or a newly published study and needs independent replication.
+- This dossier contains short original summaries and source links, not full papers.
+- No model weights, production database records, access controls or training checkpoints were changed by the research-catalog update.
