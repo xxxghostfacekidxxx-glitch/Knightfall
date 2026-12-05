@@ -125,3 +125,13 @@ test("pet and lunar pages stop recurring UI timers while hidden",()=>{
  assert.match(deck,/if\(document\.hidden\)stopOverviewRefresh\(\)/);
  assert.doesNotMatch(deck,/setInterval\(\(\)=>\{if\(!document\.hidden\)overview/);
 });
+
+test("memo communications poll only the active foreground pane",()=>{
+ const memo=read("public/memo-communications.js");
+ assert.match(memo,/function scheduleChatPoll\(\)/);
+ assert.match(memo,/function scheduleMailPoll\(\)/);
+ assert.match(memo,/if\(!alive\(\)\)return/);
+ assert.match(memo,/document\.addEventListener\('visibilitychange',syncPollers\)/);
+ assert.doesNotMatch(memo,/chatTimer=setInterval/);
+ assert.doesNotMatch(memo,/mailTimer=setInterval/);
+});
