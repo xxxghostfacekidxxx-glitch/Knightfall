@@ -8,9 +8,7 @@ const finite=Number.isFinite;
 let rendererPromise=null;
 function loadScript(src){
  return new Promise((resolve,reject)=>{
-  const existing=[...document.scripts].find(script=>script.src===new URL(src,location.href).href);
-  if(existing){if(existing.dataset.kfLoaded==='true')return resolve();existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return}
-  const script=document.createElement('script');script.src=src;script.async=false;
+    const script=document.createElement('script');script.src=src;script.async=false;
   script.addEventListener('load',()=>{script.dataset.kfLoaded='true';resolve()},{once:true});
   script.addEventListener('error',()=>reject(new Error('Unable to load '+src)),{once:true});
   document.head.append(script);
@@ -19,8 +17,8 @@ function loadScript(src){
 async function load(){
  if(window.KnightfallQT2D&&window.KnightfallSpriteRenderer)return window.KnightfallQT2D;
  if(!rendererPromise)rendererPromise=(async()=>{
-  await loadScript('/mascot-renderer.js?v=53c8690cad8ff771');
-  await loadScript('/mascot-qt2d.js?v=93f0756ce7bff489');
+  if(!window.KnightfallSpriteRenderer)await loadScript('/mascot-renderer.js?v=53c8690cad8ff771');
+  if(!window.KnightfallQT2D)await loadScript('/mascot-qt2d.js?v=93f0756ce7bff489');
   if(!window.KnightfallQT2D||!window.KnightfallSpriteRenderer)throw new Error('Knightfall QT2D renderer did not initialize');
   return window.KnightfallQT2D;
  })().catch(error=>{rendererPromise=null;throw error});
