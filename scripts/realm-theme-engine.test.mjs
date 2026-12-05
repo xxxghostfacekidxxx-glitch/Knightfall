@@ -12,8 +12,8 @@ const globalCss=read("public/global-design-controls.css");
 const deck=read("public/theme-crew.html");
 const ui=read("public/theme-crew-ui.js");
 
-function browser(pathname,payload,sharedSession=new Map(),search="",fetcher=null){
- const local=new Map(),events=[];
+function browser(pathname,payload,sharedSession=new Map(),search="",fetcher=null,localSeed=null){
+ const local=new Map(localSeed||[]),events=[];
  const body={dataset:{}};
  const document={
   body,readyState:"complete",visibilityState:"visible",
@@ -44,6 +44,16 @@ const published={
   admin:{preset:"cathedral",revision:4}
  }
 };
+test("live startup waits for authoritative theme instead of flashing a stale cached preset",async()=>{
+ let resolveFetch;
+ const fetcher=()=>new Promise(resolve=>{resolveFetch=resolve});
+ const stale={preset:"verdant_crypt",revision:2,realms:{madhouse:{preset:"blood_moon",revision:1}}};
+ const b=browser("/",published,new Map(),"",fetcher,[["kf:theme-live-cache-v3",JSON.stringify(stale)]]);
+ assert.equal(b.body.dataset.kfTheme,undefined,"cached preset must not paint before live API validation");
+ resolveFetch({ok:true,json:async()=>published});
+ await b.window.KnightfallThemeCrew.refresh();
+ assert.equal(b.body.dataset.kfTheme,"blood_moon","first visible live paint must use the authoritative response");
+});
 test("each of five routes paints its own persisted theme, without cross-realm leaks",async()=>{
  for(const [path,scope,expected] of [
   ["/","site","blood_moon"],
