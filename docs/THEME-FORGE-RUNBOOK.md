@@ -86,3 +86,20 @@ The Pages `_headers` file uses a single `/knightfall-*` revalidation rule for th
 **Deployment checklist:** run `node scripts/pages-release-guard.mjs`, `node --test scripts/theme-style-ownership.test.mjs scripts/realm-theme-engine.test.mjs`, the Theme Crew Playwright visual matrix (mobile, tablet, desktop), and inspect Cloudflare Pages' production deployment SHA and Worker theme endpoints. The release gate runs automatically; code committed to main is not proof that production published the latest revision. If a regression appears, revert the specific migration commits to restore the previous ordered CSS blocks, rather than loading old CSS and new CSS simultaneously.
 
 The older shared theme rules continue to be consolidated, so this migration is **not yet a complete CSS rewrite**. Do not claim that the entire historical override inventory has been removed.
+
+## December 4, 2026 — first-paint incident and CSS ownership cleanup
+
+The user-visible mobile symptom was traced to a stale-cache first-paint race, not yet to proof that every non-imported CSS file is obsolete. `public/theme-crew-runtime.js` previously initialized its live state from localStorage, painted that cached preset immediately, and then fetched the current `GET /api/theme` state. When the cached preset differed from the published one, mobile visibly painted the old theme and then the new theme.
+
+Source fix: commit `07e51a5dda7eb21686772d0e6e353649e26e09d5` now waits for a validated live API response before the first live paint and uses the cached vetted state only on API failure. Regression test commit: `f12b7a989f2c5c654e12a0c426605aa3e98bbc65` seeds a stale cache and asserts the first live paint uses the API state. **These commits are not yet CI/deployment/device verified.** Verify the push workflow, Pages production SHA, and mobile behavior before declaring the incident resolved.
+
+### CSS ownership rules for the cleanup
+
+- `theme.css` is the one canonical shared-theme entry and owns the ordered imports for shared design tokens, common chrome, realm presets and theme-specific layers.
+- `nav.js` canonicalizes the root stylesheet and removes duplicate copies of those imported layers. Do not reintroduce legacy injectors or parallel theme roots.
+- `theme-crew-runtime.js` selects exactly one published preset for the current route realm. The supported realms are site, Madhouse, arcade, Chaosphere and admin. Realm overrides inherit site until independently published.
+- `theme-crew-dashboard.css` is local structural CSS for the staff Theme Crew editor; `home-responsive.css` is local homepage geometry. They intentionally do not belong in the shared theme root.
+- Page/component CSS may remain outside the engine when it owns a distinct layout, tool, game or component. Its absence from `theme.css` does not make it an orphan.
+- Run `node scripts/css-route-inventory.mjs` and manually inspect every zero-reference root/nested candidate against HTML links, JS-created links, CSS imports, service-worker references, embedded game routes and tests. Remove only confirmed dead duplicates. Update tests, cache and docs in the same change.
+- Keep `knightfall-unified-theme.css` as a shrinking compatibility layer until its rules are migrated safely. Do not copy old and new global palettes into the same cascade or add another `!important` override layer to hide conflicts.
+
