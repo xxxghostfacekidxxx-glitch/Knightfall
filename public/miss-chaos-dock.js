@@ -201,20 +201,41 @@ if(header && window.ResizeObserver)new ResizeObserver(schedule).observe(header);
 // Observe newly mounted sticky bars and footers without changing page layout.
 if(window.MutationObserver){
  const structuralSelector='dialog,[role="dialog"],[aria-modal],[data-overlay-blocking],[data-mc-keep-clear],.kf-header,#ashfall-support-footer,#kf-chat-heads';
+ const modalClassSelector='dialog,[role="dialog"],[aria-modal],[data-overlay-blocking]';
  const relevantNode=node=>node.nodeType===1&&!root.contains(node)&&
   (node.matches(obstacleSelector)||node.matches(structuralSelector)||!!node.querySelector(structuralSelector+','+obstacleSelector));
+ // Class changes are common across the site. Observe them only on modal
+ // candidates instead of every element in the document subtree.
+ const modalClasses=new MutationObserver(()=>schedule());
+ const watchModalTree=node=>{
+  if(node.nodeType!==1||root.contains(node))return;
+  if(node.matches(modalClassSelector))modalClasses.observe(node,{attributes:true,attributeFilter:['class']});
+  for(const modal of node.querySelectorAll?.(modalClassSelector)||[])
+   modalClasses.observe(modal,{attributes:true,attributeFilter:['class']});
+ };
+ const rebuildModalObservers=()=>{
+  modalClasses.disconnect();
+  for(const modal of document.querySelectorAll(modalClassSelector))
+   if(!root.contains(modal))modalClasses.observe(modal,{attributes:true,attributeFilter:['class']});
+ };
+ rebuildModalObservers();
  const observer=new MutationObserver(records=>{
-  if(records.some(r=>!root.contains(r.target)))obstacleCache=null;
-  if(records.some(r=>{
-   if(root.contains(r.target))return false;
-   if(r.type==='attributes')return r.target.matches(structuralSelector)||
-    (r.attributeName!=='class'&&r.target.matches(obstacleSelector))||
+  let changed=false;
+  for(const record of records){
+   if(root.contains(record.target))continue;
+   if(record.type==='attributes'){
+    if(record.target.matches(structuralSelector)||record.target.matches(obstacleSelector))changed=true;
     // A custom modal may disappear by removing its identifying attribute.
-    r.attributeName==='aria-modal'||r.attributeName==='data-overlay-blocking';
-   return [...r.addedNodes,...r.removedNodes].some(relevantNode);
-  }))schedule();
+    if(record.attributeName==='aria-modal'||record.attributeName==='data-overlay-blocking')changed=true;
+    continue;
+   }
+   if(record.addedNodes.length||record.removedNodes.length)obstacleCache=null;
+   for(const node of record.addedNodes){watchModalTree(node);if(relevantNode(node))changed=true;}
+   if(record.removedNodes.length){rebuildModalObservers();if([...record.removedNodes].some(relevantNode))changed=true;}
+  }
+  if(changed)schedule();
  });
- observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-modal','aria-hidden','class','data-overlay-blocking']});
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-modal','aria-hidden','data-overlay-blocking']});
 }
 root.dataset.minimized=initiallyMinimized?'true':'false';
 restore.hidden=!initiallyMinimized;
