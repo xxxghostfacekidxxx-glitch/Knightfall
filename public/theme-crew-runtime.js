@@ -53,7 +53,7 @@ const cached=fromStorage();
 let live={preset:cached?.preset||"cathedral",revision:cached?.revision??-1,
  realms:cached?.realms&&typeof cached.realms==="object"?cached.realms:{},
  globalControls:validGlobal(cached?.globalControls)?cached.globalControls:GLOBAL_DEFAULT};
-let pendingRefresh=null,pendingForce=false,queuedForce=null,lastRefreshStart=0,lastPaint=null;
+let pendingRefresh=null,pendingForce=false,queuedForce=null,lastRefreshStart=0,lastPaint=null,firstLiveResolution=!isLive;
 const publishedState=scope=>{
  const site={preset:live.preset,revision:live.revision};
  const scoped=scope!=="site"?live.realms[scope]:null;
@@ -66,7 +66,7 @@ const param=safe(params.get("kf_theme_preview"));
 const requestedScope=safeRealm(params.get("kf_theme_scope"))||"site";
 if(param&&requestedScope===activeScope)try{sessionStorage.setItem(previewKey(activeScope),param)}catch{}
 const paint=()=>{
- if(!document.body)return;
+ if(!document.body||!firstLiveResolution)return;
  const state=publishedState(activeScope),privatePreset=preview(activeScope);
  const chosen=privatePreset||state.preset;
  const global=globalPreview()||safeGlobal(live.globalControls);
@@ -107,9 +107,9 @@ const refresh=(force=false)=>{
    const timeout=setTimeout(()=>controller.abort(),12000);
    try{
    const response=await fetch(API,{credentials:"omit",cache:force?"reload":"default",headers:{accept:"application/json"},signal:controller.signal});
-   if(!response.ok){if(lastPaint===null)paint();return;}
+   if(!response.ok){if(lastPaint===null){firstLiveResolution=true;paint();}return;}
    const result=await response.json();
-   if(!validState(result)){if(lastPaint===null)paint();return;}
+   if(!validState(result)){if(lastPaint===null){firstLiveResolution=true;paint();}return;}
    const realms={};
    for(const scope of REALMS){
     if(scope==="site")continue;
@@ -121,6 +121,7 @@ const refresh=(force=false)=>{
    const serialized=JSON.stringify(next);
    const changed=serialized!==JSON.stringify(live);
    if(changed)live=next;
+   firstLiveResolution=true;
    // On a live site, never paint a possibly stale local cache before the
    // authoritative API response. That cache can be yesterday's preset and
    // creates a visible old-theme -> new-theme flash on mobile. Always perform
@@ -132,7 +133,7 @@ const refresh=(force=false)=>{
   }catch{
    // If the API is unavailable, use the last known vetted theme as an offline
    // fallback. It must never race a successful live response on first paint.
-   if(lastPaint===null)paint();
+   if(lastPaint===null){firstLiveResolution=true;paint();}
   }
  })().finally(()=>{pendingRefresh=null;pendingForce=false});
  return pendingRefresh;
@@ -145,13 +146,13 @@ const addFallbackRealm=()=>{
  else document.body.dataset.kfRealm="general";
 };
 const start=()=>{
- addFallbackRealm();paint();refresh();
+ addFallbackRealm();if(!isLive){firstLiveResolution=true;paint();}refresh();
  window.addEventListener("storage",event=>{
   if(event.key?.startsWith(PREVIEW)||event.key===GLOBAL_PREVIEW)paint();
   if(event.key===PUBLISH_SIGNAL)refresh(true);
  });
  channel?.addEventListener("message",event=>{if(event?.data?.kind==="theme-published")refresh(true)});
- window.addEventListener("pageshow",()=>{paint();refresh()});
+ window.addEventListener("pageshow",()=>{if(!isLive){firstLiveResolution=true;paint();}refresh()});
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
  if(isLive)window.setInterval(()=>refresh(),activeScope==="admin"?20000:60000);
 };
