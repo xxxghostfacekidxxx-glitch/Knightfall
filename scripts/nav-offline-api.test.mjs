@@ -134,3 +134,12 @@ test("Chaosphere app chrome reuses shared navigation identity instead of issuing
  assert.match(page,/<script src="\/nav\.js">/);
  assert.match(app,/document\.addEventListener\("DOMContentLoaded",init/);
 });
+
+
+test("thread composer reuses the navigation identity request before loading categories",()=>{
+ const page=readFileSync("public/create-thread.html","utf8");
+ assert.match(page,/window\.KnightfallIdentity\?\.initial\?\.\(\)/);
+ assert.match(page,/identity \? Promise\.resolve\(identity\) : api\("\/api\/auth\/me"\)/);
+ assert.ok(page.indexOf('<script src="/nav.js" defer></script>')<page.indexOf('<script type="module">'),
+  "Navigation bootstrap must be ordered before the deferred composer module");
+});

@@ -73,7 +73,9 @@
     }
     async function initialize() {
       try {
-        const me = await api("/api/auth/me").catch(error => { if (error.status === 401) return {}; throw error; });
+        const identity=window.KnightfallIdentity?.initial?.();
+        const me = await (identity ? Promise.resolve(identity) : api("/api/auth/me"))
+          .catch(error => { if (error.status === 401) return {}; throw error; });
         if (!me.user) {
           showStatus("Sign in first to create a thread. Taking you to the account page…");
           const next = "/create-thread.html" + topicQuery(request);
