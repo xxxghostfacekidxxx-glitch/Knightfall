@@ -91,7 +91,7 @@ function syncWorkstreams(groups){
   const select=$(id),signature=JSON.stringify(options);
   if(select.dataset.signature===signature)continue;
   const prev=select.value;select.replaceChildren();
-  const initial=elem('option','',first);initial.value='all';select.append(initial);
+  const initial=elem('option','',first);initial.value=id==='task-area'?'General':'all';select.append(initial);
   for(const value of options){if(id==='task-area'&&value==='General')continue;const option=elem('option','',value);option.value=value;select.append(option)}
   select.value=[...select.options].some(option=>option.value===prev)?prev:'all';
   select.dataset.signature=signature;
@@ -173,10 +173,10 @@ function renderTasks(){
  syncWorkstreams(groups);renderTaskOverview(groups);
  const list=$('task-list');list.replaceChildren();
  const matching=state.tasks.filter(matchesFilters).sort((a,b)=>
+  realmOrder(realmForArea(a.area||'General'))-realmOrder(realmForArea(b.area||'General'))||
   (priorities[a.priority]??1)-(priorities[b.priority]??1)||
   (a.status==='in_progress'?-1:0)-(b.status==='in_progress'?-1:0)||
   (a.blocker?1:0)-(b.blocker?1:0)||
-  realmOrder(realmForArea(a.area||'General'))-realmOrder(realmForArea(b.area||'General'))||
   (a.area||'General').localeCompare(b.area||'General')||a.id-b.id
  );
  $('task-filter-count').textContent='Showing '+Math.min(filters.limit,matching.length)+' of '+matching.length+' matching open tasks · '+REALM_GROUPS.length+' realms · '+Object.keys(groups).length+' workstreams.';
