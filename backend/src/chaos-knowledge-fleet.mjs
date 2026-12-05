@@ -1429,7 +1429,7 @@ async function researchResponse(url,headers,fetcher){
    if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");
    return await readLimited(response);
   }catch(error){
-   const status=Number(error?.sourceStatus),transient=error?.name==="TypeError"||error?.name==="AbortError"||(Number.isInteger(status)&&status>=500&&status<=599);
+   const transient=error?.name==="TypeError"||error?.name==="AbortError";
    if(attempt++===0&&transient){await new Promise(resolve=>setTimeout(resolve,200));continue;}
    throw error;
   }finally{clearTimeout(timer);}
