@@ -26,7 +26,7 @@ async function saveProgress(gameKey,saveData,saveKey="autosave",schemaVersion=1,
    expectedRevision=0;revisions.set(key,expectedRevision);
   }
  }
- const body={game_key:gameKey,save_key:saveKey,schema_version:schemaVersion,save_data:saveData,expected_revision:expectedRevision};
+ const body={game_key:gameKey,save_key:saveKey,schema_version:schemaVersion,save_data:saveData,expected_revision:expectedRevision,expected_user_id:Number(signedInUser.id)};
  try{
   const result=await request("/api/arcade/progress",{method:"PUT",body:JSON.stringify(body)});
   requireSameAccount(epoch);
