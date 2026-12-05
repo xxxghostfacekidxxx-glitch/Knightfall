@@ -75,5 +75,6 @@ test("restricted console is served only after server-side Osiris or verified Isi
  const html=await allowed.text();
  assert.match(html,/Create all five approved QA accounts/);
  assert.match(html,/credentials:"same-origin"/);
- assert.match(html,/private, no-store/);
+ assert.match(allowed.headers.get("cache-control"),/private, no-store/);
+ assert.match(html,/cache:"no-store"/);
 });
