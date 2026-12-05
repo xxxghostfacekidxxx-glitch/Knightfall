@@ -2150,8 +2150,8 @@ For complex questions, organize the answer clearly and provide actionable detail
                ) AS place,
                COUNT(*) OVER (PARTITION BY s.game_key) AS player_count,
                MAX(s.updated_at) OVER (PARTITION BY s.game_key) AS last_played_at
-        FROM arcade_high_scores s
-        JOIN users u ON u.id=s.user_id
+        FROM arcade_high_scores s INDEXED BY idx_arcade_scores_leaderboard
+        CROSS JOIN users u ON u.id=s.user_id
         WHERE u.status='active'
       )
       SELECT game_key,best_score,runs,achieved_at,updated_at,username,display_name,
