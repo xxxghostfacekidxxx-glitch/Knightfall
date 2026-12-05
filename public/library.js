@@ -1,6 +1,6 @@
 "use strict";
 const books=[
- {id:"kemet-civilization",shelf:"kemet",title:"Ancient Egyptian Civilization",meta:"Kemet · 371 records",description:"A broad reference collection covering dynasties, society, science, craft, religion, daily life and cultural legacy.",href:"/egyptian-civilization.html",label:"Enter civilization archive"},
+ {id:"kemet-civilization",shelf:"kemet",title:"Ancient Egyptian Civilization",meta:"Kemet · 371 records",description:"A broad reference collection covering dynasties, society, science, craft, religion, daily life and cultural legacy.",href:"/egyptian-civilization.html",label:"Enter civilization archive",download:"/egyptian-civilization.json"},
  {id:"kemet-mythology",shelf:"mythology",title:"Egyptian Mythology & Hall of Gods",meta:"Kemet · 264 records",description:"Gods, goddesses, local cults, myths, cosmology, mortuary literature, sacred geography and symbols.",href:"/egyptian-mythology-archive.html",label:"Open mythology archive",download:"/egyptian-mythology-archive.json"},
  {id:"kemet-royal",shelf:"kemet",title:"Royal Archives",meta:"Kemet · 100 records",description:"Dynasties, rulers, royal institutions, administration and the people who shaped the Nile kingdoms.",href:"/kemet-royal-archives.html",label:"Read the royal volumes"},
  {id:"kemet-house",shelf:"kemet",title:"House of Life",meta:"Kemet · 140 records",description:"Medicine, mathematics, astronomy, technology, writing and knowledge traditions.",href:"/kemet-house-of-life.html",label:"Enter House of Life"},
@@ -15,7 +15,10 @@ const books=[
  {id:"force-encyclopedia",shelf:"force",title:"Force Encyclopedia",meta:"Reference · People, places & practices",description:"Explore abilities, forms, sacred locations, artifacts, species and independent traditions.",href:"/force-encyclopedia.html",label:"Open encyclopedia"},
  {id:"force-studies",shelf:"force",title:"Advanced Force Studies",meta:"Jedi & Sith · Research",description:"Long-form reference studies and deeper comparative material.",href:"/force-advanced-studies.html",label:"Read advanced studies"},
  {id:"force-practices",shelf:"force",title:"Daily Spiritual Practices",meta:"Practice & reflection",description:"A local collection of daily practices, reflection exercises and personal study.",href:"/force-practices.html",label:"Open practice library"},
- {id:"veil",shelf:"guides",title:"The Veil",meta:"Knightfall · Collection portal",description:"The wider portal for mythology, ancient worlds, occult history and related reference rooms.",href:"/the-veil.html",label:"Explore the collections"}
+ {id:"veil",shelf:"guides",title:"The Veil",meta:"Knightfall · Collection portal",description:"The wider portal for mythology, ancient worlds, occult history and related reference rooms.",href:"/the-veil.html",label:"Explore the collections"},
+ {id:"community-guide",shelf:"guides",title:"Knightfall Community",meta:"Community guide",description:"A local guide to the forums, member spaces and community features.",href:"/community.html",label:"Read community guide"},
+ {id:"privacy",shelf:"guides",title:"Privacy & Data Guide",meta:"Knightfall · Privacy",description:"How accounts, messages, personal content and privacy controls are handled across the site.",href:"/privacy.html",label:"Read privacy guide"},
+ {id:"terms",shelf:"guides",title:"Terms of Service",meta:"Knightfall · Site reference",description:"The published rules and terms governing use of Knightfall.",href:"/terms.html",label:"Read site terms"}
 ];
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const names={kemet:"Kemet & Ancient Egypt",mythology:"Mythology & Religion",history:"History & Reference",force:"Jedi, Sith & Force Studies",guides:"Guides & Handbooks"};
