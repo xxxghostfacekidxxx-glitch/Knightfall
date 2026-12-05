@@ -35,7 +35,7 @@ test("unknown or expired sessions and role-only payloads cannot reveal privilege
 test("admin search and direct tab requests cannot reactivate owner-only tabs",()=>{
  const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
  for(const owner of [false,true]){
-  const gate=new Function("canManageOwner",fn+";return allowedAdminTab")(owner);
+  const gate=new Function("canManageOwner","canManageQaAccounts",fn+";return allowedAdminTab")(owner,false);
   assert.equal(gate({hasAttribute:k=>k==="data-god-vault-tab"}),owner);
   assert.equal(gate({hasAttribute:()=>false}),true);assert.equal(gate(null),false);
  }
@@ -88,4 +88,18 @@ test("QA account management is exclusive to active Osiris and verified Isis",()=
   const user={status:"active",...attrs};
   assert.equal(staffCapabilities(user).can_manage_qa_accounts,expected,name);
  }
+});
+
+
+test("QA account manager tab is separately hidden from every role except Osiris and verified Isis",()=>{
+ const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
+ const gate=new Function("canManageOwner","canManageQaAccounts",fn+";return allowedAdminTab");
+ const tab={hasAttribute:key=>key==="data-qa-account-tab"};
+ assert.equal(gate(false,false)(tab),false);
+ assert.equal(gate(true,false)(tab),false);
+ assert.equal(gate(false,true)(tab),true);
+ assert.match(admin,/data-qa-account-tab hidden/);
+ assert.match(admin,/canManageQaAccounts = rights\.can_manage_qa_accounts===true/);
+ assert.match(admin,/data-qa-account-panel hidden/);
+ assert.match(admin,/\/api\/admin\/qa-accounts\/provision/);
 });
