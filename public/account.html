@@ -166,7 +166,7 @@
 
     async function getMe() {
       if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
-      const identity=window.KnightfallIdentity?.initial?.();
+      const identity=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():null;
       if(identity)return (await identity)?.user||null;
       const response = await fetch(`${API}/api/auth/me`, {credentials:"include", cache:"no-store"});
       const data = await response.json().catch(() => ({}));

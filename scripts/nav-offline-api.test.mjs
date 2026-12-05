@@ -167,3 +167,13 @@ test("page bootstraps reuse the shared navigation identity instead of repeating 
   assert.ok(html.includes("window.KnightfallIdentity?.initial?.()"),page+" must reuse shared identity");
  }
 });
+
+
+test("shared identity advertises whether the current host can use the bootstrap",()=>{
+ const nav=readFileSync("public/nav.js","utf8");
+ assert.ok(nav.includes("available:cloudAccountAvailable"),"local static previews must retain a direct API fallback");
+ for(const page of ["account.html","profile-edit.html","admin-privacy-assistance.html","chaos-lab.html","admin.html","devil-tools.html","messages.html"]){
+  const html=readFileSync("public/"+page,"utf8");
+  assert.ok(html.includes("KnightfallIdentity?.available===true"),page+" must not treat an unavailable local bootstrap as a signed-out guest");
+ }
+});

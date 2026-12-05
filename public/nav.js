@@ -25,7 +25,7 @@
   }
   const initialIdentity=loadNavigationIdentity();
   // Per-document bootstrap only; never persist or reuse this snapshot for writes.
-  window.KnightfallIdentity=Object.freeze({initial:()=>initialIdentity});
+  window.KnightfallIdentity=Object.freeze({initial:()=>initialIdentity,available:cloudAccountAvailable});
   // Avoid running decorative ticker animations while the document is hidden.
   const syncPageVisibility=()=>{document.documentElement.dataset.kfPageHidden=String(document.hidden);};
   document.addEventListener("visibilitychange",syncPageVisibility);

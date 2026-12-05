@@ -270,7 +270,7 @@
   async function discoverAccount(){
     let d;
     try{
-      const hasSharedIdentity=initialIdentityUnused&&["ash-fall.com","www.ash-fall.com"].includes(location.hostname)&&typeof window.KnightfallIdentity?.initial==="function";
+      const hasSharedIdentity=initialIdentityUnused&&["ash-fall.com","www.ash-fall.com"].includes(location.hostname)&&window.KnightfallIdentity?.available===true&&typeof window.KnightfallIdentity?.initial==="function";
       const shared=hasSharedIdentity?window.KnightfallIdentity.initial():null;
       initialIdentityUnused=false;
       d=hasSharedIdentity?await shared:await request("/api/auth/me");

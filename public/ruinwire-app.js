@@ -16,7 +16,7 @@ const subtitle=document.querySelector(".messages-hero>div>p:last-child");if(subt
 const signIn=bar.querySelector("#rw-signin");
 // Reuse the shared per-document identity bootstrap. The fallback keeps this
 // legacy app identifier functional if it is opened without shared navigation.
-const identity=window.KnightfallIdentity?.initial?.();
+const identity=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():null;
 const session=identity?Promise.resolve(identity):
  fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"})
   .then(r=>r.ok?r.json():null);

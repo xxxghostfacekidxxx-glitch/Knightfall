@@ -91,7 +91,7 @@ q("#approve-proposal").onclick=()=>applyProposal().catch(e=>status(e.message));q
 (async () => {
   try {
     if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
-    const identity=window.KnightfallIdentity?.initial?.();
+    const identity=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():null;
     const session=identity?await identity:await api("/api/auth/me");
     const user=session?.user;
     if (!["admin", "god"].includes(user?.role)) throw Error("Administrator access required.");

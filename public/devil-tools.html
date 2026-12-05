@@ -826,7 +826,7 @@ function setup(){buildCatalog();updateRuntimeStatus();setupReleaseSimulator();if
 async function boot(){
   try {
     if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
-    const identity=window.KnightfallIdentity?.initial?.();
+    const identity=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():null;
     const session=identity?await identity:await request('/api/auth/me');
     user = session?.user;
     if (!user) throw Error('Sign in to open Creator Foundry.');
