@@ -167,7 +167,9 @@ test("accepted admin partner alone receives delegated Eye of Chaos draft and rev
  assert.equal(response.status,200);
  const data=await response.json();
  assert.equal(data.staff_role,"admin");
- assert.equal(data.permissions.can_eye_of_chaos,true);\n assert.equal(data.permissions.can_development_lead,true);\n assert.equal(data.permissions.can_manage_handoff,true);
+ assert.equal(data.permissions.can_eye_of_chaos,true);
+ assert.equal(data.permissions.can_development_lead,true);
+ assert.equal(data.permissions.can_manage_handoff,true);
  assert.equal(data.permissions.can_theme_publish,true);
  assert.equal(data.permissions.can_master_control,false);
  assert.equal(data.links.eye_of_chaos,"/eye-of-chaos.html");
