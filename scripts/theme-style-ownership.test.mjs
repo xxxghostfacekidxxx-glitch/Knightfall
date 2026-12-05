@@ -57,6 +57,17 @@ test("no top-level page duplicates theme.css or directly loads its internal laye
  }
 });
 
+test("Chaosphere has one realm package entry with ordered, cached theme modules",()=>{
+ const html=read("messages.html"),root=read("chaosphere-realm.css"),sw=read("sw.js");
+ assert.match(html,/<link rel="stylesheet" href="\/chaosphere-realm\.css\?/);
+ for(const old of ["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"])
+  assert.doesNotMatch(html,new RegExp("<link[^>]+"+old.replaceAll(".","\\.")),
+   "Messages page must not load overlapping package layers individually");
+ const imports=[...root.matchAll(/@import\\s+url\\(["']?\\/([^"'?)]+)(?:\\?[^)"']*)?["']?\\);/g)].map(x=>x[1]);
+ assert.deepEqual(imports,["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"]);
+ for(const file of ["chaosphere-realm.css",...imports,"chaosphere-palette.css"])
+  assert.ok(sw.includes('"/'+file+'"'),"Offline shell must cache "+file);
+});
 test("new global and realm architecture does not grow fresh forced overrides",()=>{
  const global=read("global-design-controls.css"),realm=read("realm-theme-engine.css");
  assert.equal(important(global),0,"Global controls should use ordinary scoped declarations");
