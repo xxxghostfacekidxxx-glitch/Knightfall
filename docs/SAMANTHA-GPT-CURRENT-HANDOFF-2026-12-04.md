@@ -82,6 +82,15 @@ A fix has been committed to `main`:
 - The current migration is not a complete CSS rewrite. `knightfall-unified-theme.css` remains a compatibility layer and still carries historical overrides; its measured override budget is guarded and should shrink incrementally.
 - The homepage `home-responsive.css` and Theme Crew `theme-crew-dashboard.css` are intentionally local structural owners, not shared theme layers. Other component stylesheets must be classified from actual references before removal.
 
+## Celestial Sanctum: independent realm and theme assignment
+Celestial Sanctum is Samantha's first guided project, and its visual design is deliberately independent from Knightfall's shared site theme. Samantha and her GPT have explicit creative freedom to redesign the Sanctum's colors, atmosphere, artwork, typography and realm presentation. Do not force the site's current Gothic/Egyptian palette onto it, and do not let a later site-wide theme overwrite its own published realm theme.
+
+Treat Celestial Sanctum as a first-class isolated theme realm in the theme engine (proposed stable realm key: `sanctum`, route: `/celestial-sanctum.html`). Inspect and extend the existing allowlists, route resolver, API realm metadata, persistence/validation, Theme Crew selector, preview/publish/rollback flows, tests and offline/cache behavior together. Keep its existing `celestial-sanctum.css` page/component rules scoped to `.kf-celestial-page`; do not turn its structural layout into global CSS.
+
+Preserve the Sanctum's current **Cosmic Black Hole** appearance as a named, selectable theme preset before replacing or substantially redesigning it. Inspect the actual current page styling/art first, then register the preset consistently in the backend preset registry, browser runtime allowlist, Theme Crew preview-art map, scoped preset CSS and regression tests. It should remain available after Samantha creates her new realm look. Do not guess at the palette or artwork from the name alone.
+
+Once Samantha has established and reviewed the new Celestial Sanctum realm theme, create a separate **site-wide theme inspired by that finished realm design**. Adapt the design for shared Knightfall navigation, headers, cards and common chrome rather than simply applying the Sanctum's page CSS to every route. Keep the two presets independently selectable: Sanctum keeps its own realm theme, while the shared site can use the companion site-wide version. Preview first; publish only through the existing authorized Theme Crew workflow. Record the exact preset keys, tests and publication evidence in the existing Celestial Sanctum tasks (#216–220) and Between the Flames notes; do not create duplicate task cards.
+
 ## Technical map
 - Repository: [Knightfall](https://github.com/xxxghostfacekidxxx-glitch/Knightfall), primary branch `main`.
 - Production site: https://ash-fall.com
