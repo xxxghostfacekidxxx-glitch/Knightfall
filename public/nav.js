@@ -122,6 +122,9 @@
   const mountRealmArtwork = () => {
     const path = location.pathname.toLowerCase();
     if (/^\/(?:arcade\/hosted\/|casino\/|games\/)/.test(path)) return;
+    // Celestial Sanctum has its own Theme Crew scope and page-level art.
+    // Do not assign the legacy Moon realm or its generic backdrop to these routes.
+    if (/^\/(?:celestial-sanctum|moonology|shadow-work|astrology|birth-chart|cosmic)(?:-|[./]|$)/.test(path)) return;
     let realm = "general";
     // Canonical Pages URLs omit .html. A shared hyphen/dot/slash boundary
     // covers /admin, /admin.html, /admin-foo and /mascot-pets alike.

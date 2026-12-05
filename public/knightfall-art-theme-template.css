@@ -3,7 +3,7 @@
  * knightfall-art-theme-variables.css and are available in any of the five realms.
  * No user profiles, message bodies, playable canvases, arbitrary CSS, or forced overrides.
  */
-html body:not(.moonology-page)[data-kf-art-theme="true"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade){
+html body:not(.moonology-page):not([data-kf-theme-scope="sanctum"])[data-kf-art-theme="true"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade){
  /* Every art kit drives the same shared tokens, including the five newer kits. */
  --kf-realm-metal:var(--kf-kit-metal);--kf-realm-glow:var(--kf-kit-glow);--kf-realm-tint:var(--kf-kit-surface);
  --kf-accent:var(--kf-kit-accent);--kf-accent-bright:var(--kf-kit-highlight,var(--kf-kit-metal));
@@ -161,7 +161,7 @@ html body.home-page[data-kf-realm][data-kf-art-theme="true"]:not(.profile-custom
  html body.home-page[data-kf-art-theme="true"] .kf-theme-art-card img{aspect-ratio:4/3}
 }
 @media(prefers-reduced-motion:reduce){
- html body:not(.moonology-page)[data-kf-art-theme="true"] .kf-nav :is(a,.kf-nav-group>summary){transition:none}
+ html body:not(.moonology-page):not([data-kf-theme-scope="sanctum"])[data-kf-art-theme="true"] .kf-nav :is(a,.kf-nav-group>summary){transition:none}
 }
 @media(forced-colors:active){
  html body.home-page[data-kf-art-theme="true"] :is(.kf-theme-art-showcase,.kf-theme-art-card){border-color:CanvasText}

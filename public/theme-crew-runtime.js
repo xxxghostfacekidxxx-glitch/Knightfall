@@ -148,6 +148,7 @@ const refresh=(force=false)=>{
  return pendingRefresh;
 };
 const addFallbackRealm=()=>{
+ if(activeScope==="sanctum"){delete document.body.dataset.kfRealm;return;}
  if(document.body?.dataset.kfRealm)return;
  const p=path.replace(/\.html$/,"");
  if(/^\/(?:admin-bot-archive|moderation-accounts|theme-crew)$/.test(p))document.body.dataset.kfRealm="god";
