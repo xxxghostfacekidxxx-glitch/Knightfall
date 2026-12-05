@@ -54,6 +54,11 @@ Use this format in the existing task: **What changed**, **where** (file/commit o
 If a required tool or connection is unavailable, state the exact blocker and continue with any useful work that can still be completed.
 
 
+
+## Samantha GPT QA credential locker
+
+Before QA account work, follow the mandatory [Dedicated GPT QA credential locker instructions](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md#dedicated-gpt-qa-credential-locker--required-setup-for-samanthas-gpt). Install the [QA Action schema](https://raw.githubusercontent.com/xxxghostfacekidxxx-glitch/Knightfall/main/docs/knightfall-qa-agent.openapi.yaml), then have verified Isis issue a short-lived session in the [QA console](https://api.ash-fall.com/api/admin/qa-accounts/console) and store it only in the GPT Action's private Bearer authentication setting. Never paste passwords or tokens into chat, handoff notes, instructions or source. This session is limited to QA account API operations; it does not grant browser login or general site access. Revoke unneeded sessions in the console.
+
 ## Assistant operating manual — November 27 update
 
 Read the [project roadmap and phase register](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md) first. It maps every major project to stable live task IDs, prior phases and the next action. The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the authoritative current record. Do not rely on a different ChatGPT conversation's memory.
