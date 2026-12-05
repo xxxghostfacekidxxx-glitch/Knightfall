@@ -14,6 +14,7 @@ on:
       - 'scripts/theme-crew-audit.mjs'
       - 'scripts/chaosphere-cascade-ownership.mjs'
       - 'scripts/theme-style-ownership.test.mjs'
+      - 'scripts/chaosphere-polish.test.mjs'
       - 'scripts/pages-release-guard.mjs'
       - 'scripts/theme-crew-route.test.mjs'
       - 'scripts/realm-hubs.test.mjs'
