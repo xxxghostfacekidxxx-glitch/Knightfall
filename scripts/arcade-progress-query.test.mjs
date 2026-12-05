@@ -8,13 +8,14 @@ const end=source.indexOf('if(request.method==="DELETE")',start);
 const route=source.slice(start,end);
 
 test("exact-slot cloud progress reads use the save primary key",()=>{
- assert.match(route,/const slot=url\.searchParams\.get\("save_key"\)/);
- assert.match(route,/slot!==null&&\(!game\|\|!\/\^\[a-z0-9_-\]\{1,40\}\$\/\.test\(slot\)\)/);
- assert.match(route,/WHERE user_id=\? AND game_key=\? AND save_key=\?/);
- assert.match(readFileSync(new URL("../public/arcade-save.js",import.meta.url),"utf8"),/&save_key=\+"\+encodeURIComponent\(saveKey\)/);
+ assert.ok(route.includes('const slot=url.searchParams.get("save_key")'));
+ assert.ok(route.includes('slot!==null&&(!game||!/^[a-z0-9_-]{1,40}$/.test(slot))'));
+ assert.ok(route.includes("WHERE user_id=? AND game_key=? AND save_key=?"));
+ const client=readFileSync(new URL("../public/arcade-save.js",import.meta.url),"utf8");
+ assert.ok(client.includes('+"&save_key="+encodeURIComponent(saveKey)'));
 });
 
 test("legacy game-wide and account-wide reads remain available when no slot is requested",()=>{
- assert.match(route,/WHERE user_id=\? AND game_key=\? ORDER BY updated_at DESC/);
- assert.match(route,/WHERE user_id=\? ORDER BY updated_at DESC LIMIT 200/);
+ assert.ok(route.includes("WHERE user_id=? AND game_key=? ORDER BY updated_at DESC"));
+ assert.ok(route.includes("WHERE user_id=? ORDER BY updated_at DESC LIMIT 200"));
 });
