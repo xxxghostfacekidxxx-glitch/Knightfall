@@ -38,3 +38,7 @@ The user wants to open a new chat and continue immediately without repeating all
 
 ## November 27 continuation
 The current consolidated [project roadmap](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md) and [collaborator operating manual](SAMANTHA-KNIGHTFALL-START-HERE.md) supersede this historical snapshot for work sequencing and current task counts. The live board remains canonical. Preserve all approved legendary details above; consult #206, #210, #211 for separate acceptance criteria. Shared note #6 links the new handoff. Do not assume deployment or acceptance.
+
+
+## December 4, 2026 — superseding continuation record
+This November 21 file is retained for its historical creative requirements and family-character details. It is **not** the current task/status or permission source. Read [SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md), [SAMANTHA-KNIGHTFALL-START-HERE.md](SAMANTHA-KNIGHTFALL-START-HERE.md), and the live [Between the Flames board](https://ash-fall.com/ai-handoff.html) before continuing. Current permission boundaries, recent closures (#183/#206/#25), open #290 blocker, priority workstreams and theme first-paint incident are recorded in the current handoff. Do not use the old task count or infer that any historical proposal is deployed.
