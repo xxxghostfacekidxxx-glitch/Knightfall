@@ -24,6 +24,8 @@ export function staffCapabilities(user) {
     // Isis is the accepted partner with delegated development-lead authority.
     // This is explicit metadata, not a second account role or owner escalation.
     can_development_lead:isis, can_manage_handoff:god||isis,
+    // Dedicated QA fixture administration. Never inherited by ordinary admins.
+    can_manage_qa_accounts:god||isis,
     can_eye_of_chaos:admin, can_eye_of_horus:god,
     can_delegate_approval:god||isis,
     can_theme_forge:admin, can_publish_theme:god||isis,
