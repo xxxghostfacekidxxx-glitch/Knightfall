@@ -105,3 +105,9 @@ Source fix: commit `07e51a5dda7eb21686772d0e6e353649e26e09d5` now waits for a va
 
 
 Latest follow-up: `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` also falls back to the vetted cached preset when the theme endpoint returns a non-OK response or invalid state; `bc7ee2386fc0e1eb364024215022e2b164d5b3c9` adds the matching failure-path regression. The combined changes still require CI, deployed Pages SHA and real mobile verification.
+
+### Chaosphere and arcade CSS package ownership — December 4
+- The Chaosphere inbox previously loaded five separate overlapping presentation sheets directly from `messages.html`. It now loads one `chaosphere-realm.css` package entry, which preserves the reviewed internal order for polish, visual finish, modern layout, selectable palettes/settings and final refinements.
+- The package modules remain separate files because they own distinct presentation concerns, but they are no longer independent page-level theme roots. The package's selectable palette module remains authoritative for `data-cs-theme` and inherited Knightfall realm presets.
+- The service worker now includes the package entry and every imported module, and the Pages headers revalidate the package files. The theme ownership test and Veil Sentinel audit check the package manifest and offline coverage.
+- `chaos-cartridge-theme.css` remains an isolated arcade/game presentation asset. Hosted games own their own visual surface and are deliberately outside the shared site/realm theme cascade; do not merge their game-specific backgrounds into global chrome.
