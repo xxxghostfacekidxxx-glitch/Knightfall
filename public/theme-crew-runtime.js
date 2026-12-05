@@ -119,11 +119,21 @@ const refresh=(force=false)=>{
    const next={preset:result.preset,revision:result.revision,realms,
     globalControls:validGlobal(result.globalControls)?safeGlobal(result.globalControls):GLOBAL_DEFAULT};
    const serialized=JSON.stringify(next);
-   if(serialized!==JSON.stringify(live)){live=next;paint()}
+   const changed=serialized!==JSON.stringify(live);
+   if(changed)live=next;
+   // On a live site, never paint a possibly stale local cache before the
+   // authoritative API response. That cache can be yesterday's preset and
+   // creates a visible old-theme -> new-theme flash on mobile. Always perform
+   // the first live paint after this validated response, even when unchanged.
+   if(changed||lastPaint===null)paint();
    // Do not trigger synchronous storage writes for an unchanged recipe.
    try{if(localStorage.getItem(LIVE_CACHE)!==serialized)localStorage.setItem(LIVE_CACHE,serialized)}catch{}
    }finally{clearTimeout(timeout)}
-  }catch{/* Offline fallback: last known vetted theme, no blank screens. */}
+  }catch{
+   // If the API is unavailable, use the last known vetted theme as an offline
+   // fallback. It must never race a successful live response on first paint.
+   if(lastPaint===null)paint();
+  }
  })().finally(()=>{pendingRefresh=null;pendingForce=false});
  return pendingRefresh;
 };
