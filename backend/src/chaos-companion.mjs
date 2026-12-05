@@ -27,7 +27,9 @@ function permissionsForScope(user,delegated){
  const base=staffCapabilities(user);
  return {
    can_admin:base.can_admin,can_eye_of_chaos:base.can_eye_of_chaos,
-   // The accepted-partner lookup is the authoritative Isis grant. The users table\n   // intentionally has no is_isis column, so never rely on a copied session flag.\n   can_development_lead:delegated,can_manage_handoff:base.can_eye_of_horus||delegated,
+   // The accepted-partner lookup is the authoritative Isis grant. The users table
+   // intentionally has no is_isis column, so never rely on a copied session flag.
+   can_development_lead:delegated,can_manage_handoff:base.can_eye_of_horus||delegated,
    can_create:base.can_create,can_approve_drafts:base.can_eye_of_horus||delegated,
    can_theme_publish:base.can_eye_of_horus||delegated,
    can_eye_of_horus:base.can_eye_of_horus,can_master_control:base.can_eye_of_horus
