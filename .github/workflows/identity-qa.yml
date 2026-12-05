@@ -50,10 +50,15 @@ jobs:
           node-version: '22'
       - name: Verify dedicated accounts without content writes
         env:
-          KNIGHTFALL_MEMBER_USERNAME: ${{ secrets.KNIGHTFALL_MEMBER_USERNAME }}
-          KNIGHTFALL_MEMBER_PASSWORD: ${{ secrets.KNIGHTFALL_MEMBER_PASSWORD }}
-          KNIGHTFALL_MODERATOR_USERNAME: ${{ secrets.KNIGHTFALL_MODERATOR_USERNAME }}
-          KNIGHTFALL_MODERATOR_PASSWORD: ${{ secrets.KNIGHTFALL_MODERATOR_PASSWORD }}
-          KNIGHTFALL_ADMIN_USERNAME: ${{ secrets.KNIGHTFALL_ADMIN_USERNAME }}
-          KNIGHTFALL_ADMIN_PASSWORD: ${{ secrets.KNIGHTFALL_ADMIN_PASSWORD }}
+          KNIGHTFALL_QA_API_BASE_URL: https://knightfall-api-qa.knightfall-450.workers.dev
+          QA_ROGUE_LEADER_USERNAME: ${{ secrets.QA_ROGUE_LEADER_USERNAME }}
+          QA_ROGUE_LEADER_PASSWORD: ${{ secrets.QA_ROGUE_LEADER_PASSWORD }}
+          QA_GHOST_SQUADRON_USERNAME: ${{ secrets.QA_GHOST_SQUADRON_USERNAME }}
+          QA_GHOST_SQUADRON_PASSWORD: ${{ secrets.QA_GHOST_SQUADRON_PASSWORD }}
+          QA_SHADOW_RUNNER_USERNAME: ${{ secrets.QA_SHADOW_RUNNER_USERNAME }}
+          QA_SHADOW_RUNNER_PASSWORD: ${{ secrets.QA_SHADOW_RUNNER_PASSWORD }}
+          QA_NIGHT_STALKER_USERNAME: ${{ secrets.QA_NIGHT_STALKER_USERNAME }}
+          QA_NIGHT_STALKER_PASSWORD: ${{ secrets.QA_NIGHT_STALKER_PASSWORD }}
+          QA_SHADOW_COMMAND_USERNAME: ${{ secrets.QA_SHADOW_COMMAND_USERNAME }}
+          QA_SHADOW_COMMAND_PASSWORD: ${{ secrets.QA_SHADOW_COMMAND_PASSWORD }}
         run: node scripts/identity-qa-live.mjs
