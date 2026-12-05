@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-05T12:28:20.792Z",
-  "reportsFound": 20,
+  "generatedAt": "2026-12-05T12:33:03.014Z",
+  "reportsFound": 10,
   "catalogRoutes": 129,
   "targets": {
     "live": {
@@ -14,20 +14,8 @@
       "malformedReports": [],
       "failures": [],
       "coverageOk": true
-    },
-    "local": {
-      "reports": 10,
-      "expectedShards": 10,
-      "expectedRoutes": 129,
-      "coveredRoutes": 129,
-      "missingShards": [],
-      "duplicatedShards": [],
-      "duplicatedRoutes": [],
-      "malformedReports": [],
-      "failures": [],
-      "coverageOk": true
     }
   },
-  "passed": true,
-  "sourceRunId": 47519383351
+  "passed": false,
+  "sourceRunId": 47520146456
 }
