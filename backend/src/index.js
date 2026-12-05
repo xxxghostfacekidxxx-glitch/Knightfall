@@ -2177,7 +2177,12 @@ For complex questions, organize the answer clearly and provide actionable detail
         : await env.DB.prepare("SELECT s.game_key,s.best_score,s.runs,s.achieved_at,u.username,u.display_name FROM arcade_high_scores s JOIN users u ON u.id=s.user_id WHERE u.status='active' ORDER BY s.best_score DESC,s.achieved_at ASC LIMIT "+limit).all();
     }
     let mine=[];
-    if(user){const result=await env.DB.prepare("SELECT game_key,best_score,runs,achieved_at,updated_at FROM arcade_high_scores WHERE user_id=? ORDER BY updated_at DESC").bind(user.id).all();mine=result.results||[];}
+    if(user){
+      const result=game
+        ? await env.DB.prepare("SELECT game_key,best_score,runs,achieved_at,updated_at FROM arcade_high_scores WHERE user_id=? AND game_key=?").bind(user.id,game).all()
+        : await env.DB.prepare("SELECT game_key,best_score,runs,achieved_at,updated_at FROM arcade_high_scores WHERE user_id=? ORDER BY updated_at DESC").bind(user.id).all();
+      mine=result.results||[];
+    }
     return json({scores:rows.results||[],mine},200,origin,{"cache-control":"no-store"});
   }
   if(url.pathname==="/api/arcade/scores"&&request.method==="POST"){
