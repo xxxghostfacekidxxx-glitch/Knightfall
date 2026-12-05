@@ -1,4 +1,4 @@
-name: Devil Tools SVG Quality
+name: Creator Foundry SVG Quality
 on:
   workflow_dispatch:
   push:
