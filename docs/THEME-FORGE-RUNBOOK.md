@@ -104,7 +104,7 @@ Source fix: commit `07e51a5dda7eb21686772d0e6e353649e26e09d5` now waits for a va
 
 - `theme.css` is the one canonical shared-theme entry and owns the ordered imports for shared design tokens, common chrome, realm presets and theme-specific layers.
 - `nav.js` canonicalizes the root stylesheet and removes duplicate copies of those imported layers. Do not reintroduce legacy injectors or parallel theme roots.
-- `theme-crew-runtime.js` selects exactly one published preset for the current route realm. The supported realms are site, Madhouse, arcade, Chaosphere and admin. Realm overrides inherit site until independently published.
+- `theme-crew-runtime.js` selects exactly one published preset for the current route realm. The supported realms are site, Madhouse, arcade, Chaosphere, admin and Celestial Sanctum. Realm overrides inherit site until independently published.
 - `theme-crew-dashboard.css` is local structural CSS for the staff Theme Crew editor; `home-responsive.css` is local homepage geometry. They intentionally do not belong in the shared theme root.
 - Page/component CSS may remain outside the engine when it owns a distinct layout, tool, game or component. Its absence from `theme.css` does not make it an orphan.
 - Run `node scripts/css-route-inventory.mjs` and manually inspect every zero-reference root/nested candidate against HTML links, JS-created links, CSS imports, service-worker references, embedded game routes and tests. Remove only confirmed dead duplicates. Update tests, cache and docs in the same change.
@@ -118,3 +118,13 @@ Latest follow-up: `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` also falls back to 
 - The package modules remain separate files because they own distinct presentation concerns, but they are no longer independent page-level theme roots. The package's selectable palette module remains authoritative for `data-cs-theme` and inherited Knightfall realm presets.
 - The service worker now includes the package entry and every imported module, and the Pages headers revalidate the package files. The theme ownership test and Veil Sentinel audit check the package manifest and offline coverage.
 - `chaos-cartridge-theme.css` remains an isolated arcade/game presentation asset. Hosted games own their own visual surface and are deliberately outside the shared site/realm theme cascade; do not merge their game-specific backgrounds into global chrome.
+
+
+### Streamlining follow-up — December 5, 2026
+
+- Audited the 13 shared theme-layer stylesheets for identical selector/property collisions. The core shared stack has zero competing declarations after consolidation.
+- The Chaosphere package initially contained 105 conflicting selector/property groups. Removed 134 losing declarations while preserving the actual cascade winner by importance and source order. This removed 46 redundant `!important` declarations and reduced the seven-file message CSS payload by approximately 5.2 KB.
+- `scripts/chaosphere-cascade-ownership.mjs --check` now runs in Theme Crew CI. It checks the ordered `messages.css` + Chaosphere package layers and fails if competing declarations return. `--fix` removes only losing declarations; custom properties, winning-file fallbacks and distinct media scopes are preserved.
+- Removed the duplicate Moonology catch-up rule from `celestial-sanctum-theme.css`. Moonology, Shadow Work and Celestial Sanctum use the isolated `sanctum` scope; they must not inherit the legacy `data-kf-realm="moon"` artwork mapping.
+- Reused the shared navigation identity bootstrap on the thread composer, Chaosphere chrome, Miss Chaos presence, account/profile editing, staff pages, Creator Foundry and Memo Communications. This is UI bootstrap only; server-side authorization remains authoritative. The Memo Communications asset URL was versioned after the change.
+- The theme regression gate and real-browser checks verified the five approved presets, isolated realm switching and inherited/member-selectable Chaosphere appearance. Full release/deployment verification remains tied to the current main-branch workflows; do not treat a commit alone as a production deployment.
