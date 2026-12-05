@@ -14,3 +14,12 @@ test('every declared catalog score identity is registered with a bounded backend
  for(const id of ['trench-bounty','neon-kelp-reef','magma-trench','cinder-clicker','cinder-clicker-pocket','cabinet-archer','ash-cannon'])assert.ok(!allowed.has(id),id+' is retired');
  for(const id of ids){assert.ok(allowed.has(id),'unregistered score identity: '+id);assert.ok(Number.isFinite(caps[id])&&caps[id]>0,'missing score cap: '+id);}
 });
+
+test('account score sync skips the public leaderboard query',()=>{
+ const route=backend.slice(backend.indexOf('if(url.pathname==="/api/arcade/scores"&&request.method==="GET")'),backend.indexOf('if(url.pathname==="/api/arcade/scores"&&request.method==="POST")'));
+ assert.match(route,/mine_only/);
+ assert.match(route,/if\(!mineOnly\)\s*\{/);
+ assert.match(route,/if\(mineOnly&&!user\)/);
+ const save=readFileSync('public/arcade-save.js','utf8');
+ assert.match(save,/api\/arcade\/scores\?mine_only=1/);
+});
