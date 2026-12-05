@@ -1132,8 +1132,6 @@ export default { async queue(batch, env) {
    if(requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return new Response(null,{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
    return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,PUT,PATCH,DELETE,OPTIONS","access-control-allow-headers":"content-type","access-control-allow-credentials":"true","access-control-max-age":"86400","vary":"Origin"}});
  }
- const qaAccountResponse=await handleQaAccountManagement(request,env,url,{getUser:requireUser,json,origin,hashPassword,randomToken,audit});
- if(qaAccountResponse)return qaAccountResponse;
  if(url.pathname.startsWith('/api/admin/game-downloads/')) {
    try { return await serveAdminGameArchive(request, env, getUser); }
    catch(e) { return new Response('Download service unavailable', {status:503,headers:{'cache-control':'no-store'}}); }
@@ -1141,6 +1139,8 @@ export default { async queue(batch, env) {
  try {
   const requestOrigin=request.headers.get("Origin");
   if(!["GET","HEAD","OPTIONS"].includes(request.method)&&requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return json({error:"Origin not allowed."},403,origin);
+ const qaAccountResponse=await handleQaAccountManagement(request,env,url,{getUser:requireUser,json,origin,hashPassword,randomToken,audit});
+ if(qaAccountResponse)return qaAccountResponse;
   if(url.pathname==="/health"&&request.method==="GET"){
     const check=await env.DB.prepare("SELECT 1 AS ok").first();
     // A working D1 connection alone does not prove the deletion-request migration exists.
