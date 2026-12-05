@@ -26,6 +26,14 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
  for(const id of ["electron-double-slit","sydney-roose-transcript"]){
   assert.ok(mindResearch.find(x=>x.id===id).description.length>1000,id);
  }
- assert.equal(searchMindResearch("","Artificial Intelligence Research").length,15);
+ const newStudies=["ai-lifelong-learning","ai-foundation-continual","ai-longmemeval","ai-expel","ai-multiagentbench","ai-se-agent","ai-memora","ai-memory-survey-2026","ai-dual-process-agent","ai-skill-evol-bench","ai-multiagent-continual-rl"];
+ for(const id of newStudies){
+  const row=mindResearch.find(x=>x.id===id);
+  assert.ok(row,id);
+  assert.ok(row.url.startsWith("https://"),id);
+  assert.ok(row.description.length>100,id);
+  assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
+ }
+ assert.equal(searchMindResearch("","Artificial Intelligence Research").length,25);
  assert.ok(relevantMindResearch("artificial intelligence research").length<=8);
 });
