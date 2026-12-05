@@ -56,7 +56,7 @@ test("account sync reuses current arcade endpoint, explicit allowlist and existi
  assert.doesNotMatch(backend,/SELECT id,revision FROM arcade_saves/);
  assert.match(migration,/PRIMARY KEY \(user_id, game_key, save_key\)/);
  assert.match(page,/src="\/arcade-save\.js" defer/);
- assert.match(page,/src="\.\/cloud-sync\.js\?v=20261205-account-bound1" defer/);
+ assert.match(page,/src="\.\/cloud-sync\.js\?v=20261205-account-bound2" defer/);
  assert.match(game,/window\.CinderwildGame = Object\.freeze/);
  assert.match(game,/document\.dispatchEvent\(new CustomEvent\("cinderwild:local-save"\)\)/);
 });
