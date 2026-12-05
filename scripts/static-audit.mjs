@@ -56,7 +56,8 @@ const workerApiSurface = worker + "\n" + await Promise.all([
   "messaging-live.js",
   "message-conversation-summary.js",
   "quota-guardian.js",
-  "chaos-dev-reviews.js"
+  "chaos-dev-reviews.js",
+  "qa-account-management.js"
 ].map(file => readFile(path.join(root, "backend/src", file), "utf8"))).then(sources => sources.join("\n"));
 const saveScript = await readFile(path.join(publicDir, "arcade-save.js"), "utf8");
 const workerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: worker, encoding: "utf8" });
