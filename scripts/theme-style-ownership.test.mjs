@@ -63,7 +63,7 @@ test("Chaosphere has one realm package entry with ordered, cached theme modules"
  for(const old of ["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"])
   assert.doesNotMatch(html,new RegExp("<link[^>]+"+old.replaceAll(".","\\.")),
    "Messages page must not load overlapping package layers individually");
- const imports=[...root.matchAll(/@import\\s+url\\(["']?\\/([^"'?)]+)(?:\\?[^)"']*)?["']?\\);/g)].map(x=>x[1]);
+ const imports=[...root.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
  assert.deepEqual(imports,["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"]);
  for(const file of ["chaosphere-realm.css",...imports,"chaosphere-palette.css"])
   assert.ok(sw.includes('"/'+file+'"'),"Offline shell must cache "+file);
