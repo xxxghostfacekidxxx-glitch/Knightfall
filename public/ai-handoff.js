@@ -154,7 +154,7 @@ function sourceLink(source){
 }
 function matchesFilters(t){
  if(t.status==='done'||/READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(String(t.next_step||'')))return false;
- if(filters.realm!=='all'&&realmForArea(t.area||'General')!==filters.realm)return false;
+ if(filters.realm&&filters.realm!=='all'&&realmForArea(t.area||'General')!==filters.realm)return false;
  if(filters.area!=='all'&&(t.area||'General')!==filters.area)return false;
  if(filters.status==='actionable'&&t.blocker)return false;
  if(filters.status==='blocked'&&!t.blocker)return false;
