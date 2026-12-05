@@ -23,7 +23,9 @@ test("authentication uses one account query without allowing suspended or servic
   queries++;assert.match(sql,/NOT EXISTS\(SELECT 1 FROM god_bot_accounts WHERE user_id=users.id\)/);
   return {bind(id){assert.equal(id,7);return this},first:async()=>bot?null:account};
  }},SESSIONS:{delete:async key=>deletes.push(key)}};
- const staffCapabilities=()=>({rank_name:"Member"});\n const readAccount=new Function("staffCapabilities",accountReader+";return readAuthenticatedAccount")(staffCapabilities);\n const getUser=new Function("getSession","getCookie","staffCapabilities","SESSION_COOKIE","readAuthenticatedAccount",auth+";return getUser")(async()=>session?{user_id:7}:null,()=>"fixture",staffCapabilities,"session",readAccount);
+ const staffCapabilities=()=>({rank_name:"Member"});
+ const readAccount=new Function("staffCapabilities",accountReader+";return readAuthenticatedAccount")(staffCapabilities);
+ const getUser=new Function("getSession","getCookie","staffCapabilities","SESSION_COOKIE","readAuthenticatedAccount",auth+";return getUser")(async()=>session?{user_id:7}:null,()=>"fixture",staffCapabilities,"session",readAccount);
  assert.equal((await getUser({},env)).rank_name,"Member");assert.equal(queries,1);
  bot=true;assert.equal(await getUser({},env),null);assert.equal(deletes.length,1);
  bot=false;account={...account,status:"suspended"};assert.equal(await getUser({},env),null);assert.equal(deletes.length,2);
