@@ -69,7 +69,7 @@ if(process.argv.includes("--fix")){
  for(const audit of audits)for(const file of audit.files){
   let css=contents[file];
   for(const range of audit.removals.get(file).sort((a,b)=>b.start-a.start))css=css.slice(0,range.start)+css.slice(range.end);
-  css=css.replace(/(^|\\n)([^@{}\\n][^{}\\n]*)\\{\\s*\\}/g,"$1");
+  css=css.replace(/(^|\n)([^@{}\n][^{}\n]*)\{\s*\}/g,"$1");
   if(css!==contents[file])writeFileSync(new URL(file,root),css);
  }
 }
