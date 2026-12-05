@@ -9,6 +9,38 @@ export const QA_FIXTURES = [
 ];
 
 export async function handleQaAccountManagement(request,env,url,{getUser,json,origin,hashPassword,randomToken,audit}){
+  if(url.pathname.startsWith("/api/admin/qa-sessions")){
+    if(!(request.headers.get("Cookie")||"").split(";").some(part=>part.trim().startsWith("knightfall_session=")))return json({error:"A fresh Knightfall browser session is required to manage QA agent sessions."},401,origin);
+    const actor=await getUser(request,env);
+    if(!actor)return json({error:"Sign in required."},401,origin);
+    if(!staffCapabilities(actor).can_manage_qa_accounts)return json({error:"Only active Osiris or verified Isis may manage QA agent sessions."},403,origin);
+    if(!env.SESSIONS)return json({error:"Session storage is unavailable."},503,origin);
+    if(url.pathname==="/api/admin/qa-sessions"&&request.method==="POST"){
+      let body={};try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
+      const label=typeof body.label==="string"?body.label.trim().slice(0,80):"Knightfall QA Agent";
+      const ttl=Math.max(900,Math.min(14400,Number(body.expires_in_seconds)||3600));
+      const id=randomToken(12),token=randomToken(32),now=Date.now(),expiresAt=now+ttl*1000;
+      const record={user_id:actor.id,actor_username:actor.username,session_id:id,scope:"qa:accounts",created_at:new Date(now).toISOString(),expires_at:expiresAt,label};
+      await env.SESSIONS.put("qa-agent-session:"+token,JSON.stringify(record),{expirationTtl:ttl});
+      await env.SESSIONS.put("qa-agent-session-meta:"+id,JSON.stringify({...record,token_key:"qa-agent-session:"+token}),{expirationTtl:ttl});
+      await audit?.(env,actor,"qa.agent_session.created","qa_agent_session",null,{session_id:id,label,expires_at:new Date(expiresAt).toISOString(),scope:"qa:accounts"});
+      return json({ok:true,session:{id,label,actor:actor.username,scope:"qa:accounts",created_at:record.created_at,expires_at:new Date(expiresAt).toISOString(),expires_in_seconds:ttl},access_token:token,usage:{authorization:"Bearer <access_token>",base_url:"https://api.ash-fall.com",allowed_routes:["/api/admin/qa-accounts","/api/admin/qa-accounts/*"],note:"The token is shown once. Store it in the GPT Action authentication secret field; never paste it into chat."}},201,origin);
+    }
+    if(url.pathname==="/api/admin/qa-sessions"&&request.method==="GET"){
+      const listed=await env.SESSIONS.list({prefix:"qa-agent-session-meta:",limit:100}),sessions=[];
+      for(const key of listed.keys||[]){const item=await env.SESSIONS.get(key.name,"json");if(item&&item.user_id===actor.id)sessions.push({id:item.session_id,label:item.label,actor:item.actor_username,scope:item.scope,created_at:item.created_at,expires_at:new Date(item.expires_at).toISOString()});}
+      return json({sessions},200,origin);
+    }
+    const revoke=url.pathname.match(/^\/api\/admin\/qa-sessions\/([a-f0-9]{24})$/);
+    if(revoke&&request.method==="DELETE"){
+      const key="qa-agent-session-meta:"+revoke[1],meta=await env.SESSIONS.get(key,"json");
+      if(!meta||meta.user_id!==actor.id)return json({error:"QA agent session not found."},404,origin);
+      await env.SESSIONS.delete(meta.token_key);await env.SESSIONS.delete(key);
+      await audit?.(env,actor,"qa.agent_session.revoked","qa_agent_session",null,{session_id:revoke[1]});
+      return json({ok:true,revoked:revoke[1]},200,origin);
+    }
+    return json({error:"Method not allowed."},405,origin);
+  }
   if(!url.pathname.startsWith("/api/admin/qa-accounts"))return null;
   const actor=await getUser(request,env);
   if(!actor)return json({error:"Sign in required."},401,origin);
