@@ -19,6 +19,9 @@ This is a practical guide for Samantha and other approved collaborators. It does
 - Review proposed changes for accessibility, mobile layout, privacy, broken links and regressions.
 - Prepare focused changes and test instructions. **A proposed fix is not a deployed fix.**
 
+## Celestial Sanctum theme freedom
+Celestial Sanctum is Samantha's own isolated design realm. Its styling does not have to follow Knightfall's current site-wide theme; she and her GPT may freely establish the Sanctum's own visual identity while keeping its CSS and layout scoped to that realm. Preserve the existing **Cosmic Black Hole** look as a selectable theme before replacing it. Once the new Sanctum theme is finished, create a separate site-wide theme inspired by that design, adapted for shared navigation and common components. Keep the Sanctum and site-wide presets independently selectable and use the authorized Theme Crew preview/publish/rollback workflow. See `CELESTIAL-SANCTUM-ISIS-START.md` for implementation details.
+
 ## Safety and access boundaries
 
 - Work within your own account's permissions. Collaboration access does not grant unrestricted access to private messages, private AI sessions, secrets or moderation records.
