@@ -88,3 +88,11 @@ test("shared navigation suspends periodic notification and activity work in back
  assert.doesNotMatch(nav,/setInterval\(refreshNotifications,\s*45000\)/);
  assert.doesNotMatch(nav,/setInterval\(pingActivity,\s*120000\)/);
 });
+
+test("floating dock scopes class mutation observation to modal candidates",()=>{
+ const dock=read("public/miss-chaos-dock.js");
+ assert.match(dock,/const modalClassSelector='dialog,\[role="dialog"\],\[aria-modal\],\[data-overlay-blocking\]'/);
+ assert.match(dock,/modalClasses\.observe\(node,\{attributes:true,attributeFilter:\['class'\]\}\)/);
+ assert.match(dock,/observer\.observe\(document\.body,\{childList:true,subtree:true,attributes:true,attributeFilter:\['open','hidden','aria-modal','aria-hidden','data-overlay-blocking'\]\}\)/);
+ assert.doesNotMatch(dock,/attributeFilter:\['open','hidden','aria-modal','aria-hidden','class','data-overlay-blocking'\]/);
+});
