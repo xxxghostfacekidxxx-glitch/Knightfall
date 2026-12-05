@@ -2166,11 +2166,16 @@ For complex questions, organize the answer clearly and provide actionable detail
   if(url.pathname==="/api/arcade/scores"&&request.method==="GET"){
     const game=String(url.searchParams.get("game")||"");
     const limit=boundedInt(url.searchParams.get("limit"),10,1,50);
+    const mineOnly=url.searchParams.get("mine_only")==="1";
     if(game&&!arcadeGames.has(game))return json({error:"Unknown arcade game."},400,origin);
-    const rows=game
-      ? await env.DB.prepare("SELECT s.game_key,s.best_score,s.runs,s.achieved_at,u.username,u.display_name FROM arcade_high_scores s JOIN users u ON u.id=s.user_id WHERE s.game_key=? AND u.status='active' ORDER BY s.best_score DESC,s.achieved_at ASC LIMIT "+limit).bind(game).all()
-      : await env.DB.prepare("SELECT s.game_key,s.best_score,s.runs,s.achieved_at,u.username,u.display_name FROM arcade_high_scores s JOIN users u ON u.id=s.user_id WHERE u.status='active' ORDER BY s.best_score DESC,s.achieved_at ASC LIMIT "+limit).all();
     const user=await requireUser(request,env);
+    if(mineOnly&&!user)return json({error:"Sign in to load your saved scores."},401,origin,{"cache-control":"no-store"});
+    let rows={results:[]};
+    if(!mineOnly){
+      rows=game
+        ? await env.DB.prepare("SELECT s.game_key,s.best_score,s.runs,s.achieved_at,u.username,u.display_name FROM arcade_high_scores s JOIN users u ON u.id=s.user_id WHERE s.game_key=? AND u.status='active' ORDER BY s.best_score DESC,s.achieved_at ASC LIMIT "+limit).bind(game).all()
+        : await env.DB.prepare("SELECT s.game_key,s.best_score,s.runs,s.achieved_at,u.username,u.display_name FROM arcade_high_scores s JOIN users u ON u.id=s.user_id WHERE u.status='active' ORDER BY s.best_score DESC,s.achieved_at ASC LIMIT "+limit).all();
+    }
     let mine=[];
     if(user){const result=await env.DB.prepare("SELECT game_key,best_score,runs,achieved_at,updated_at FROM arcade_high_scores WHERE user_id=? ORDER BY updated_at DESC").bind(user.id).all();mine=result.results||[];}
     return json({scores:rows.results||[],mine},200,origin,{"cache-control":"no-store"});
