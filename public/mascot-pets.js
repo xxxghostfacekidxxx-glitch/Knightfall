@@ -173,7 +173,18 @@ function updateSpotlightNote(){
  spotlight.querySelectorAll('[data-pet-care]').forEach(button=>button.classList.toggle('primary',button.dataset.petCare===action));
 }
 if(picker)picker.addEventListener('change',()=>{spotlightId=Number(picker.value);document.querySelector('#spotlight-result').textContent='';renderSpotlight();tickCare();updateSpotlightNote()});
-setInterval(()=>{if(!document.hidden){tickCare();updateSpotlightNote()}},1000);
+let careTimer=0;
+function stopCareRefresh(){if(careTimer)clearTimeout(careTimer);careTimer=0;}
+function scheduleCareRefresh(){
+ stopCareRefresh();
+ if(document.hidden||!pets.length)return;
+ careTimer=setTimeout(()=>{careTimer=0;if(!document.hidden){tickCare();updateSpotlightNote();scheduleCareRefresh()}},1000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopCareRefresh();
+ else{tickCare();updateSpotlightNote();scheduleCareRefresh();}
+});
+window.addEventListener('pagehide',stopCareRefresh);
 function renderOwned(){
  owned.replaceChildren();
  slots.textContent=pets.length+' / '+max+' companions';
@@ -314,7 +325,7 @@ function renderShop(){
   card.append(actions);shop.append(card);
  }
 }
-function render(){renderOwned();renderSpotlight();renderAdopt();renderBestiary();renderShop();tickCare();updateSpotlightNote();document.dispatchEvent(new CustomEvent('sanctuary-rendered',{detail:{pets,species,accessories,wardrobe,cinders,level,max,signedIn,working,incubatingSpecies}}))}
+function render(){renderOwned();renderSpotlight();renderAdopt();renderBestiary();renderShop();tickCare();updateSpotlightNote();scheduleCareRefresh();document.dispatchEvent(new CustomEvent('sanctuary-rendered',{detail:{pets,species,accessories,wardrobe,cinders,level,max,signedIn,working,incubatingSpecies}}))}
 function updateMe(d){
  pets=d.pets||[];pets.forEach(pet=>clock.remember(pet));wardrobe=d.wardrobe||[];cinders=Number(d.wallet_balance||0);
  level=Number(d.sanctuary_level||1);max=d.max_owned||31;
