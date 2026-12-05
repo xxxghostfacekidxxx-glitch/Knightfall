@@ -78,3 +78,13 @@ test("unchanged quiet task refresh does not rebuild the board",()=>{
  assert.match(handoff,/if\(needsRender\)render\(\)/);
 });
 
+test("shared navigation suspends periodic notification and activity work in background tabs",()=>{
+ const nav=read("public/nav.js");
+ assert.match(nav,/function scheduleNotificationRefresh\(\)/);
+ assert.match(nav,/function scheduleActivityPing\(\)/);
+ assert.match(nav,/if\(document\.hidden\|\|navigator\.onLine===false\)return/);
+ assert.match(nav,/if\(notificationTimer\)clearTimeout\(notificationTimer\)/);
+ assert.match(nav,/if\(activityTimer\)clearTimeout\(activityTimer\)/);
+ assert.doesNotMatch(nav,/setInterval\(refreshNotifications,\s*45000\)/);
+ assert.doesNotMatch(nav,/setInterval\(pingActivity,\s*120000\)/);
+});
