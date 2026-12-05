@@ -22,7 +22,6 @@ function fixture({local=sample(),remote=null,account={id:7,username:"tester"},sa
  const calls=[];
  const api={
   user:account,ready:Promise.resolve(),
-  request:async()=>({user:identity===null?account:identity}),
   loadProgress:async(gameKey,slot)=>{assert.equal(gameKey,"cinderwild");assert.equal(slot,"autosave");return cloudSave?copy(cloudSave):null;},
   saveProgress:async(gameKey,data,slot,version)=>{
    calls.push({gameKey,data:copy(data),slot,version});
@@ -59,6 +58,13 @@ test("account sync reuses current arcade endpoint, explicit allowlist and existi
  assert.match(page,/src="\.\/cloud-sync\.js\?v=20261115-cloud1" defer/);
  assert.match(game,/window\.CinderwildGame = Object\.freeze/);
  assert.match(game,/document\.dispatchEvent\(new CustomEvent\("cinderwild:local-save"\)\)/);
+});
+test("account-bound save writes replace per-autosave identity reads",()=>{
+ assert.match(backend,/expected_user_id===undefined\|\|body\.expected_user_id===null\?null:Number\(body\.expected_user_id\)/);
+ assert.match(backend,/expectedUserId!==Number\(user\.id\)[\s\S]{0,180}account_changed:true/);
+ assert.match(readFileSync("public/arcade-save.js","utf8"),/expected_user_id:Number\(signedInUser\.id\)/);
+ assert.doesNotMatch(controller,/api\.request\("\/api\/auth\/me"\)/);
+ assert.doesNotMatch(controller,/verifyAccount/);
 });
 test("signed-out visitors keep offline gameplay and get a login link",async()=>{
  const f=fixture({account:null});await f.settle();
