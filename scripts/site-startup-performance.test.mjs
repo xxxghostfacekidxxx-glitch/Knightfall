@@ -5,6 +5,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const source=read("backend/src/index.js");
 const settings=source.slice(source.indexOf("async function getSettings(env, keys)"),source.indexOf("function slugify(value)"));
 const auth=source.match(/async function getUser\(request, env\) \{[^\n]+\}/)?.[0];
+const accountReader=source.match(/async function readAuthenticatedAccount\(env,userId\) \{[^\n]+\}/)?.[0];
 test("public settings preserve defaults and explicit empty values in one bound database read",async()=>{
  const getSettings=new Function("SETTING_DEFAULTS",settings+";return getSettings")({maintenance_mode:"false",site_name:"Knightfall",ticker_osiris:"fallback"});
  let queries=0;
@@ -22,7 +23,7 @@ test("authentication uses one account query without allowing suspended or servic
   queries++;assert.match(sql,/NOT EXISTS\(SELECT 1 FROM god_bot_accounts WHERE user_id=users.id\)/);
   return {bind(id){assert.equal(id,7);return this},first:async()=>bot?null:account};
  }},SESSIONS:{delete:async key=>deletes.push(key)}};
- const getUser=new Function("getSession","getCookie","staffCapabilities","SESSION_COOKIE",auth+";return getUser")(async()=>session?{user_id:7}:null,()=>"fixture",()=>({rank_name:"Member"}),"session");
+ const staffCapabilities=()=>({rank_name:"Member"});\n const readAccount=new Function("staffCapabilities",accountReader+";return readAuthenticatedAccount")(staffCapabilities);\n const getUser=new Function("getSession","getCookie","staffCapabilities","SESSION_COOKIE","readAuthenticatedAccount",auth+";return getUser")(async()=>session?{user_id:7}:null,()=>"fixture",staffCapabilities,"session",readAccount);
  assert.equal((await getUser({},env)).rank_name,"Member");assert.equal(queries,1);
  bot=true;assert.equal(await getUser({},env),null);assert.equal(deletes.length,1);
  bot=false;account={...account,status:"suspended"};assert.equal(await getUser({},env),null);assert.equal(deletes.length,2);
