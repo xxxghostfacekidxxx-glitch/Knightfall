@@ -13,11 +13,24 @@ Canonical live board: https://ash-fall.com/ai-handoff.html. This outline is a wo
 | 2 | #273–275, #293 | Provenance-backed training corpus, held-out contamination check and independent task-level evaluation. |
 | 3 | #267–268, #294–295 | Private first-party serving and outage tests; no hosted AI fallback; general-purpose quality and owner canary accepted. |
 | 4 | #159, #86, #85 | Remaining QT2D growth/reactions, gear placements and physical-device acceptance. |
-| 5 | #15, #16, #230 | Restore dedicated audit credentials, pass role isolation, measure actual mobile startup and latency. |
+| 5 | #15, #16, #230 | Restore dedicated audit credentials; pass role isolation; complete a whole-site responsiveness sweep covering route startup, shared navigation polling, floating-dock observers, theme/CSS cost, messaging, image decoding, API request volume and real Android/iOS/desktop latency. Record before/after measurements and close only against physical-device and deployment evidence. |
 | Parallel verification | #28, #39, #42, #50, #116, #136 | Verify existing prepared features against their card-specific criteria; close only after acceptance. |
 
 ## Isis / Samantha and her GPT
 Start with #217 (Celestial archive citations and artwork), then #216 (tools and navigation), #218 (study circles), #220 (source-aware AI study guide), #219 (release/mobile acceptance). Check #150 shared sync and #151 private Action connection together when her session is available. Use #147/#149 guides, not a duplicate project. Explain the owning file and expected test, implement one small authorized contribution, commit on main if repository write access is confirmed, and update its existing card. For concurrent development, avoid touching the main assistant's inference, access control and QT2D core files. After Celestial acceptance, propose Kemet #236–242 or Philosophy #250–253 as the next independent realm. These are proposed follow-on assignments, not newly granted permissions. Eye of Horus, private research and root controls remain Osiris-only.
+
+## Whole-site organization and responsiveness sweep (existing #15, #16, #230)
+
+Treat this as a whole-platform engineering pass, not another isolated round of cosmetic cleanup. Audit every public route and shared runtime, including the homepage, member/profile flows, Madhouse, Chaosphere, Miss Chaos, Creator Foundry, Theme Engine, Creature Sanctuary, Chaos Cartridge/casino, archives, staff dashboards and offline/PWA paths. Keep the canonical live board as the only task/status ledger; use the existing platform task IDs above and do not create duplicate cleanup cards.
+
+**Audit and fix in this order:**
+1. Establish route-by-route startup and interaction baselines on low/mid-range Android, iOS Safari and desktop. Capture script/CSS transfer and execution cost, long tasks, layout shifts, image decode, memory growth, API request count/latency and background wakeups.
+2. Remove unnecessary global work first: duplicate script/style ownership, repeated DOM scans, broad MutationObservers, permanent intervals in hidden tabs, redundant API polling, unbounded listeners/timers, and eager loading of optional tools.
+3. Reduce per-route payload: load feature code only where needed; defer noncritical work; lazy-load below-fold imagery and heavy modules; keep image dimensions and responsive variants explicit; avoid decoding full-size art for thumbnails.
+4. Normalize architecture without breaking contracts: one owner per shared CSS layer, one canonical route/name per feature with compatibility redirects, clear asset manifests, bounded data/API pagination, and documented ownership for every shared runtime.
+5. Re-test real flows after each change. A source-level optimization is not accepted as a performance fix until measured on a deployed build and physical devices. Keep before/after evidence, device/browser, network conditions and exact commit SHA.
+
+**December 4 source fixes now in progress:** shared navigation notification/activity refreshes use foreground-only one-shot timers instead of permanent intervals; the site-wide Miss Chaos dock no longer observes every class mutation across the entire document and scopes class observation to modal candidates. Regression assertions were added to `scripts/site-startup-performance.test.mjs`. These are targeted reductions in background wakeups and observer churn, not a claim that the site's overall lag is solved. Continue profiling every route and fix the next measured bottleneck rather than repeating already-completed fixes.
 
 ## Brainstorming inventory — grouped by project, not status
 | Vision | Existing tracker |
