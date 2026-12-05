@@ -32,11 +32,12 @@
     <section class="handoff-card" aria-labelledby="task-heading">
       <div class="section-title"><div><p class="eyebrow">ONE SOURCE OF TRUTH</p><h2 id="task-heading">Knightfall master task tracker <span id="task-count"></span></h2></div><button type="button" id="refresh-all" class="handoff-button ghost">Refresh updates</button></div>
       <p class="subtle" id="live-sync-status" role="status">Checking automatic refresh…</p>
-      <p class="subtle">Tasks are organized into projects and workstreams. Open the phase roadmap and collaborator manual from the project directory; use permanent task IDs to continue existing work. Only unfinished work appears here. Check your work as part of finishing it, then mark it Done.</p>
+      <p class="subtle">Tasks are organized by realm first, then by project workstream. Construction and shared infrastructure stay in Core Platform; creative, game, knowledge and community work stay in their own realms. Open the phase roadmap and collaborator manual from the project directory; use permanent task IDs to continue existing work. Only unfinished work appears here. Check your work as part of finishing it, then mark it Done.</p>
       <section id="task-focus" class="task-content" aria-label="Current task assignments"></section>
       <div id="task-metrics" class="task-metrics" aria-label="Task summary"></div>
       <div class="task-filterbar" aria-label="Filter project tasks">
         <label>Search tasks<input id="filter-query" type="search" placeholder="Game, feature, issue or next step…" autocomplete="off"></label>
+        <label>Realm<select id="filter-realm"><option value="all">All realms</option></select></label>
         <label>Workstream<select id="filter-area"><option value="all">All workstreams</option></select></label>
         <label>Progress<select id="filter-status"><option value="actionable" selected>Actionable (default)</option><option value="open">All open</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="blocked">Flagged blockers</option></select></label>
         <label>Priority<select id="filter-priority"><option value="all">All priorities</option><option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option></select></label>
@@ -48,9 +49,9 @@
       <form id="task-form" class="task-form">
         <div><label for="task-title">New task</label><input id="task-title" placeholder="What needs doing?" maxlength="180" required></div>
         <div><label for="task-priority">Priority</label><select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></div>
-        <div><label for="task-area">Workstream</label><select id="task-area"><option value="General">General</option></select></div>
+        <div><label for="task-area">Project workstream</label><select id="task-area"><option value="General">General</option></select></div>
         <button type="submit" class="handoff-button">Add task +</button>
-        <div class="task-wide"><label for="task-details">Details (optional)</label><textarea id="task-details" rows="2" maxlength="3000" placeholder="Context, outcome, blockers, next steps"></textarea></div>
+        <div class="task-wide"><p class="subtle">The realm is assigned automatically from the selected workstream.</p><label for="task-details">Details (optional)</label><textarea id="task-details" rows="2" maxlength="3000" placeholder="Context, outcome, blockers, next steps"></textarea></div>
       </form>
       </details>
       <div id="task-list" class="task-list" aria-live="polite"></div>
