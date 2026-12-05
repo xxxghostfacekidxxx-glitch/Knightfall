@@ -9,7 +9,7 @@ export function normalizeLivePaper(raw){
  if(!raw||typeof raw!=="object"||!ID.test(raw.id||""))return null;
  let url;try{url=new URL(raw.url);}catch{return null;}
  const paperId=raw.id.slice("intel-arxiv-".length);
- if(url.protocol!=="https:"||url.hostname!=="arxiv.org"||url.pathname.replace(/v\\d+$/,"")!=="/abs/"+paperId)return null;
+ if(url.protocol!=="https:"||url.hostname!=="arxiv.org"||url.pathname.replace(/v\d+$/,"")!=="/abs/"+paperId)return null;
  const title=cleanText(raw.title,240).trim();
  if(!title||(raw.publicationDate!==null&&raw.publicationDate!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(raw.publicationDate)))return null;
  return {id:raw.id,title,url:url.href,source:cleanText(raw.source,100),category:"AI Live Papers",publicationDate:raw.publicationDate,type:"Preprint feed entry",description:"Title and citation metadata from the arXiv cs.CL feed. Read and evaluate the paper before reuse; preprints are not necessarily peer-reviewed.",rights:"Citation metadata only; abstract and full text not copied.",retrievedAt:new Date().toISOString()};
@@ -33,7 +33,7 @@ export async function refreshLiveResearch(env,{fetcher=globalThis.fetch}={}){
  const resultWrites=await env.DB.batch(statements);
  return {status:"stored",stored:resultWrites.slice(0,papers.length).reduce((n,r)=>n+Number(r.meta?.changes||0),0),total:papers.length,mode:result.mode,source:"arXiv cs.CL",storage:"citation metadata only"};
 }
-export async function readLiveResearch(env,agentKey){
+export async function allLiveResearch(env){\n const rows=await env.DB.prepare("SELECT value FROM site_settings WHERE key LIKE ? ORDER BY updated_at DESC,key LIMIT 120").bind(PREFIX+"%").all();\n return (rows.results||[]).flatMap(r=>{try{const p=normalizeLivePaper(JSON.parse(r.value));return p?[p]:[];}catch{return [];}});\n}\nexport async function readLiveResearch(env,agentKey){
  const rows=await env.DB.prepare("SELECT value FROM site_settings WHERE key LIKE ? ORDER BY updated_at DESC,key LIMIT 120").bind(PREFIX+"%").all();
  const papers=(rows.results||[]).flatMap(r=>{try{const p=normalizeLivePaper(JSON.parse(r.value));return p?[p]:[];}catch{return [];}});
  return distributeLivePapers(agentKey,papers);
