@@ -86,7 +86,7 @@ import { handleMessageLive, publishMessageLive, notifyConversationLive, readCurs
 import { connectImpInferno } from "./imp-inferno-room.js";
 export { ImpInfernoRoom } from "./imp-inferno-room.js";
 export { MessageLiveRoom } from "./messaging-live.js";
-const ALLOWED_ORIGINS = new Set(["https://ash-fall.com", "https://www.ash-fall.com"]);
+const ALLOWED_ORIGINS = new Set(["https://ash-fall.com", "https://www.ash-fall.com", "https://api.ash-fall.com"]);
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 const PBKDF2_ITERATIONS = 100000;
 const SESSION_COOKIE = "knightfall_session";
