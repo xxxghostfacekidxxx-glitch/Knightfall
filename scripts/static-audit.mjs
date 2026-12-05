@@ -85,6 +85,8 @@ const saveInvariants = [
   ["arcade save updates compare and advance the same slot revision", /INSERT INTO arcade_saves\b[^"]*?\bON CONFLICT\s*\(user_id,\s*game_key,\s*save_key\)\s*DO UPDATE SET\b[^"]*?\brevision\s*=\s*arcade_saves\.revision\s*\+\s*1\s+WHERE\s+\?\s+IS NULL\s+OR\s+arcade_saves\.revision\s*=\s*\?/],
   ["arcade saves cannot recreate a deleted slot under a stale revision", /INSERT INTO arcade_saves\b[^"]*?\bWHERE\s+COALESCE\(\?,\s*0\)\s*=\s*0\s+OR\s+EXISTS\s*\(SELECT 1 FROM arcade_saves\s+WHERE user_id=\?\s+AND game_key=\?\s+AND save_key=\?\s+AND revision=\?\)\s+ON CONFLICT/],
   ["arcade save client sends an expected revision", /expected_revision:expectedRevision/],
+  ["arcade save writes are bound to the authenticated account", /expected_user_id:Number\(signedInUser\.id\)/],
+  ["Worker rejects save writes for a different authenticated account", /expectedUserId!==Number\(user\.id\)[\s\S]{0,180}account_changed:true/],
   ["arcade saves are rate-limited per network and account", /rateLimit\(env,request,"arcade-save",60,60\)[\s\S]{0,220}rateLimit\(env,request,"arcade-save-account",120,60,user\.id\)/],
   ["score save success is reported independently from progress sync", /return \{saved:true,progressSaved,\.\.\.result\}/],
 ];
