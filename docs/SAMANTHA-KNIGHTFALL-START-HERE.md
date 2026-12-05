@@ -7,7 +7,7 @@ This is Samantha's practical working guide. The live **Between the Flames** task
 ## First session (15 minutes)
 
 1. Sign in to Knightfall with your own account and use the tools available to you.
-2. Open **Creator Foundry / Devil's Toolkit** at [Knightfall Creator Foundry](https://ash-fall.com/devil-tools.html). Explore the tools and create a small private draft before publishing anything.
+2. Open the **Creator Foundry** at [Knightfall Creator Foundry](https://ash-fall.com/devil-tools.html). Explore its visual and production tools and create a small private draft before publishing anything.
 3. Open **Between the Flames** at [Knightfall task board](https://ash-fall.com/ai-handoff.html). Pick an existing assigned or approved task, read its current next step, and note any blockers. Avoid duplicating tasks.
 4. For site themes, use [Theme Crew](https://ash-fall.com/theme-crew.html) to preview a design. A preview is not a production publish.
 5. Test what you create on a narrow phone screen and desktop if available. Record which device/browser was actually used.
@@ -18,6 +18,11 @@ This is Samantha's practical working guide. The live **Between the Flames** task
 - Draft original artwork prompts, UI copy, SVG concepts and step-by-step implementation plans.
 - Review proposed changes for accessibility, mobile layout, privacy, broken links and regressions.
 - Prepare focused changes and test instructions. **A proposed fix is not a deployed fix.**
+
+## Visual creation and artwork preservation
+Use the consolidated **Creator Foundry** for visual work, including Pixel Studio, Atlas Packer, Tilemap Forge, sprite/art galleries and the production workbench. Samantha may use the available native tools and any connected external creator tools that help her work. For every visual redesign, preserve the previous original/version before replacing it: save reusable originals and editable/exported assets in the Creator Foundry artwork vault and preserve theme-specific versions as named selectable assets/presets in the Theme Engine. Keep provenance, license, dimensions, stable paths and manifests current. Never leave the only copy in a local draft or overwrite the sole original. Preview in the actual realm on phone and desktop before publishing.
+
+**Creator Foundry** is the one canonical user-facing name. Legacy route and asset identifiers such as `/devil-tools.html`, `/dev-toolkit.html` and `assets/devil-tools/` remain compatibility/internal paths, not separate toolkits.
 
 ## Creative freedom and how to work
 Samantha has broad creative freedom across her Knightfall work, not just Celestial Sanctum or themes. She may redesign, reorganize, refactor, replace or improve existing features, artwork, interfaces, documentation and architecture as she sees fit for the work she directs. Do not treat existing choices as untouchable. Ronnie can review the work and request changes later; that is normal iteration, not a reason to hold back.
