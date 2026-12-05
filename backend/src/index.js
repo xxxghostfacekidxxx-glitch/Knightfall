@@ -47,6 +47,7 @@ import { handleStripeInvoiceDraft } from "./stripe-invoicing.js";
 import { handleShopCommerce } from "./shop-commerce.js";
 import { botAccessPolicy } from "./bot-creator-access.js";
 import { staffCapabilities, canAccessCreatorFoundry } from "./staff-capabilities.js";
+import { handleQaAccountManagement } from "./qa-account-management.js";
 import { handleEyeOfHorus } from "./eye-of-horus.js";
 import { handleEyeOfChaos, runEyeChaosScheduledResearch } from "./eye-of-chaos.js";
 import { KNOWLEDGE_CRON, runKnowledgeResearch } from "./chaos-knowledge-fleet.mjs";
@@ -1131,6 +1132,8 @@ export default { async queue(batch, env) {
    if(requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return new Response(null,{status:403,headers:{"cache-control":"no-store","vary":"Origin"}});
    return new Response(null,{status:204,headers:{"access-control-allow-origin":origin,"access-control-allow-methods":"GET,POST,PUT,PATCH,DELETE,OPTIONS","access-control-allow-headers":"content-type","access-control-allow-credentials":"true","access-control-max-age":"86400","vary":"Origin"}});
  }
+ const qaAccountResponse=await handleQaAccountManagement(request,env,url,{getUser:requireUser,json,origin,hashPassword,randomToken,audit});
+ if(qaAccountResponse)return qaAccountResponse;
  if(url.pathname.startsWith('/api/admin/game-downloads/')) {
    try { return await serveAdminGameArchive(request, env, getUser); }
    catch(e) { return new Response('Download service unavailable', {status:503,headers:{'cache-control':'no-store'}}); }
