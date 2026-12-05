@@ -18,7 +18,7 @@ const fixtures=[
  {label:"Shadow Command",env:"SHADOW_COMMAND",role:"admin",creator:false,premium:false}
 ].map(x=>({...x,username:process.env["QA_"+x.env+"_USERNAME"],password:process.env["QA_"+x.env+"_PASSWORD"]}));
 if(fixtures.some(c=>!c.username||!c.password)){console.error("NOT RUN: QA_ROGUE_LEADER_*, QA_GHOST_SQUADRON_*, QA_SHADOW_RUNNER_*, QA_NIGHT_STALKER_* and QA_SHADOW_COMMAND_* secrets are required.");process.exit(2)}
-if(new Set(fixtures.map(c=>c.username.trim().toLowerCase())).size!==fixtures.length||fixtures.some(c=>["knightfall","knightfallsamantha","rogue_leader","ghost_squadron","shadow_runner","night_stalker","shadow_command"].includes(c.username.trim().toLowerCase())===false&&c.username.trim().toLowerCase().includes("knightfall")))throw Error("Distinct staging fixture usernames required; owner and partner identities are forbidden.");
+if(new Set(fixtures.map(c=>c.username.trim().toLowerCase())).size!==fixtures.length||fixtures.some(c=>["knightfall","knightfallsamantha"].includes(c.username.trim().toLowerCase())))throw Error("Distinct staging fixture usernames required; owner and partner identities are forbidden.");
 const req=(path,cookie,body)=>fetch(API+path,{method:body===undefined?"GET":"POST",redirect:"error",signal:AbortSignal.timeout(15000),headers:{Origin:"https://ash-fall.com",...(cookie?{Cookie:cookie}:{}),...(body===undefined?{}:{"content-type":"application/json"})},...(body===undefined?{}:{body:JSON.stringify(body)})});
 const expected=(fixture,key)=>{
  if(key==="can_admin")return fixture.role==="admin";
