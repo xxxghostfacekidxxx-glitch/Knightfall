@@ -100,3 +100,12 @@ Start with the [mentoring and system-navigation manual](ISIS-DEVELOPMENT-APPRENT
 
 ## Assigned starting workstream — November 27
 Osiris has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-ISIS-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
+
+## December 4, 2026 — current authoritative handoff
+
+**Read first:** [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). It supersedes older role summaries and stale task-count snapshots in this guide. It records Isis's actual delegated Development Lead capabilities, Osiris-only boundaries, message archive restrictions, recent completed tasks, current priority IDs, Miss Chaos evidence and the mobile theme flash investigation.
+
+The live Between the Flames board remains authoritative for current task status/version/count. The new handoff is a project and permission guide, not a replacement task board. Current confirmed checkpoint: #183, #206 and #25 were closed and removed from the active board; #290 remains open pending dedicated authenticated audit credentials. Last read-back after those closures showed 195 active tasks. Refresh before acting.
+
+Theme incident: the live theme runtime was painting a potentially stale localStorage preset before the authoritative theme API response. Fix/test commits are #07e51a5 and #f12b7a9; CI, Pages deployment and physical mobile acceptance remain unverified. Do not tell Samantha it is fixed until those gates pass.
+
