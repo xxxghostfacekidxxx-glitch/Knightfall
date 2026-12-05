@@ -2200,10 +2200,15 @@ For complex questions, organize the answer clearly and provide actionable detail
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to access saved game progress."},401,origin);
     if(request.method==="GET"){
       const game=String(url.searchParams.get("game")||"");
+      const slot=url.searchParams.get("save_key");
       if(game&&!arcadeGames.has(game))return json({error:"Unknown arcade game."},400,origin);
-      const rows=game
-        ? await env.DB.prepare("SELECT game_key,save_key,schema_version,save_data,created_at,updated_at,revision FROM arcade_saves WHERE user_id=? AND game_key=? ORDER BY updated_at DESC").bind(user.id,game).all()
-        : await env.DB.prepare("SELECT game_key,save_key,schema_version,save_data,created_at,updated_at,revision FROM arcade_saves WHERE user_id=? ORDER BY updated_at DESC LIMIT 200").bind(user.id).all();
+      if(slot!==null&&!/^[a-z0-9_-]{1,40}$/.test(slot))return json({error:"Invalid save slot."},400,origin);
+      const columns="SELECT game_key,save_key,schema_version,save_data,created_at,updated_at,revision FROM arcade_saves";
+      const rows=slot!==null
+        ? await env.DB.prepare(columns+" WHERE user_id=? AND game_key=? AND save_key=?").bind(user.id,game,slot).all()
+        : game
+          ? await env.DB.prepare(columns+" WHERE user_id=? AND game_key=? ORDER BY updated_at DESC").bind(user.id,game).all()
+          : await env.DB.prepare(columns+" WHERE user_id=? ORDER BY updated_at DESC LIMIT 200").bind(user.id).all();
       return json({saves:(rows.results||[]).map(row=>({...row,save_data:JSON.parse(row.save_data)}))},200,origin,{"cache-control":"no-store"});
     }
     if(request.method==="DELETE"){
