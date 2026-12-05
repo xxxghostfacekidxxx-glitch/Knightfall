@@ -117,6 +117,45 @@ Do not get stuck planning, repeatedly asking permission for routine edits, or li
 Start with the live Between the Flames board and current `main`; continue existing tasks without duplicating them. Use the tools and account connections actually available. Commit coherent work when permitted and record exact evidence. Pause only for genuinely destructive or externally consequential actions requiring explicit approval. Keep credentials and private user data private.
 
 
+
+## Dedicated GPT QA credential locker — required setup for Samantha's GPT
+
+**This is an operational setup instruction, not an optional suggestion.** Samantha's GPT must use its own short-lived QA agent session. Do not paste QA account passwords or bearer tokens into chat messages, GPT instructions, knowledge files, task-board notes, GitHub, screenshots or source code.
+
+### One-time GPT Action installation
+1. Samantha opens her custom GPT editor and selects **Configure → Actions → Create new action**.
+2. Import the [Knightfall QA Agent OpenAPI schema](https://raw.githubusercontent.com/xxxghostfacekidxxx-glitch/Knightfall/main/docs/knightfall-qa-agent.openapi.yaml). The canonical source is `docs/knightfall-qa-agent.openapi.yaml`.
+3. In the Action's **Authentication** settings, select **API Key** and **Bearer**. Leave the secret value empty until the owner issues a session. Save the Action.
+4. This Action exposes only QA-account API operations. It is not a general Knightfall admin API and does not grant browser login or unrestricted site access.
+
+### Issue Samantha's GPT its own credential
+1. Samantha signs in to Knightfall in a browser using her verified **Isis** account. Ronnie/Osiris may do the same with his own account for his own GPT.
+2. Open the [QA account console](https://api.ash-fall.com/api/admin/qa-accounts/console).
+3. In **GPT Agent Sessions**, set the label to `Isis — Samantha GPT`, choose the shortest practical expiry (default one hour; maximum four hours), and select **Create GPT session**.
+4. Copy the token once. It is a secret credential. Do not send it to Samantha's GPT in a message.
+5. In Samantha's GPT editor, return to **Configure → Actions → Authentication** and place the token in the Bearer/API-key secret field. Save/update the GPT. The Action runtime attaches it as `Authorization: Bearer …` on QA endpoint calls.
+6. Test by asking the GPT to list QA accounts through its Action. It should see the five QA fixtures. If it receives 401, issue a fresh session and replace the secret; if 403, verify the issuing account is active and still has Isis/Osiris QA-management permission.
+
+### What the locker does and does not do
+- The token is bound to the active Osiris or verified-Isis identity that created it.
+- It is limited to `/api/admin/qa-accounts` operations: list QA fixtures, suspend/reactivate a fixture and reset a fixture password when explicitly needed. Provisioning is exposed in the schema but must not be used while the five existing fixtures are present.
+- It cannot access ordinary member accounts, private messages, private AI sessions, production user data, general admin routes, or create/revoke other agent sessions.
+- The backend rechecks the issuing owner's active status and QA-management capability on each request. Tokens expire automatically (15 minutes minimum, four hours maximum).
+- Each owner sees and revokes only their own session metadata. To revoke, sign in as the issuing owner, use the console's active-session list and select **Revoke**. Then remove the old secret from the GPT Action authentication settings.
+- The raw token is displayed once and is not recoverable from session storage. If lost or exposed, revoke it and issue a replacement. Never copy it into a shared handoff.
+
+### Scope boundary: QA API access is not full browser testing
+This locker lets Samantha's GPT call restricted QA management endpoints. It does **not** automatically give the GPT a browser session as one of the five fixture users, nor does it turn the GPT Action into a general-purpose login. For UI/browser acceptance, use the approved browser/Computer Use capability and sign in through the normal QA account login flow with credentials held in an approved secret manager. Never expand this bearer token's route scope to solve browser login.
+
+### Mandatory handoff checklist
+- [ ] Samantha's GPT has the QA Action schema installed.
+- [ ] The Action authentication secret is configured privately, not in chat or instructions.
+- [ ] A session was issued by verified Isis and all five QA fixtures are visible through the Action.
+- [ ] Session expiry and revocation have been demonstrated.
+- [ ] Record setup status and session expiry only. **Never record the bearer token or test-account passwords.**
+
+Detailed steps: [QA Agent Authentication](qa-agent-authentication.md). This is the canonical locker procedure; do not invent a second credential-sharing workflow.
+
 ## Latest source checkpoint — December 4 evening
 The initial stale-cache correction was hardened for non-OK and invalid API responses so the vetted cache is used as a fallback when the live endpoint cannot provide valid state. Latest theme source commits:
 - `07e51a5dda7eb21686772d0e6e353649e26e09d5` — wait for validated live theme response before first live paint.
