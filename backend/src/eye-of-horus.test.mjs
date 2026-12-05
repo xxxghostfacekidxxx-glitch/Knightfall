@@ -1,5 +1,6 @@
 import test from "node:test";
 import {readFileSync} from "node:fs";
+import vm from "node:vm";
 import assert from "node:assert/strict";
 import {handleEyeOfHorus,eyeBrowseQuery,EYE_DATASETS} from "./eye-of-horus.js";
 
@@ -87,5 +88,7 @@ test("Osiris message archive is presented inside the GOD-only console and public
  assert.match(publicJs,/function loadResearchIndex/);
  assert.match(publicJs,/function openRecord/);
  assert.match(publicJs,/showModal\(\)/);
+ assert.doesNotThrow(()=>new vm.Script(publicJs));
+ assert.doesNotMatch(publicJs,/content\.append\(close\)/);
  assert.doesNotMatch(publicJs,/\/api\/admin\/(?:messages|conversations)/);
 });
