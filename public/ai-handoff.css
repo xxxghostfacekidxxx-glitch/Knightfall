@@ -56,5 +56,13 @@
 .mentor-steps{color:#ead7e4;line-height:1.75;margin:.7rem 0;padding-left:1.35rem}
 .mentor-steps li{padding:.2rem 0}
 @media(max-width:1000px){.mentor-tools{grid-template-columns:1fr}.task-form{grid-template-columns:1fr 145px 1fr}.task-form>button{grid-column:1/-1}}
-@media(max-width:760px){.task-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.task-filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}.task-editor{grid-template-columns:1fr}.task-form{grid-template-columns:1fr 1fr}.task-form>button{grid-column:1/-1}}
+@media(max-width:760px){.task-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.task-editor{grid-template-columns:1fr}.task-form{grid-template-columns:1fr 1fr}.task-form>button{grid-column:1/-1}}
 @media(max-width:460px){.task-filterbar{grid-template-columns:1fr;padding:.75rem}.task-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.task-form{grid-template-columns:1fr}.task-filterbar button{width:100%}.task-list .task-controls{width:100%}.task-list .task-controls select{flex:1;min-width:130px}.mentor-card .section-title button{width:100%}.task-editor{padding:.65rem}}
+
+/* Realm-first board hierarchy */
+.realm-task-group{margin:1rem 0 1.35rem;padding:.8rem;border:1px solid #b47a974f;border-radius:14px;background:#100c1a55;min-width:0}
+.realm-task-heading{margin:0 0 .75rem;padding:.35rem .2rem .6rem;border-bottom:1px solid #b47a975c;color:#ffd0e2;font:850 1.05rem/1.3 system-ui;letter-spacing:.025em}
+.realm-task-items{display:grid;gap:.7rem;min-width:0}
+.task-filterbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.task-filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.task-filterbar{grid-template-columns:1fr}}
