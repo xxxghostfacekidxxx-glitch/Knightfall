@@ -139,3 +139,18 @@ test('automatic snapshots run at most once a minute, stop when hidden, and respe
  assert.match(js,/if\(revision!==live\.writeRevision\)return/);
  assert.match(js,/'Refresh delayed\. Your current list is still available\.'/);
 });
+
+
+test('Between the Flames uses ten realm shelves with construction separated from creative and game work',()=>{
+ const js=read('public/ai-handoff.js'),html=read('public/ai-handoff.html'),css=read('public/ai-handoff.css');
+ for(const realm of ['Core Platform','AI Realms','Community Realms','Creative Realms','Game Realms','Creature Sanctuary','Knowledge Realms','Force and Lore Realms','Business and Launch','Shared Development'])assert.ok(js.includes("['"+realm+"'"),realm+' realm missing');
+ assert.match(js,/const realmForArea=area=>REALM_GROUPS\.find/);
+ assert.match(js,/filters\.realm!=='all'&&realmForArea/);
+ assert.match(js,/realm-task-group/);
+ assert.match(html,/id="filter-realm"/);
+ assert.match(html,/realm is assigned automatically from the selected workstream/i);
+ assert.match(css,/\.realm-task-group/);
+ assert.match(js,/\['Release & QA','Mobile & Operations','Security & Accounts'\]/);
+ assert.match(js,/\['Creator Tools','Open Source Arsenal','Gothic Theme & UX'\]/);
+ assert.match(js,/\['Arcade Reliability','Arcade Originals','Cards & Turn Games'\]/);
+});
