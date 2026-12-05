@@ -30,7 +30,7 @@ test('game pages with a personal score display hydrate it once',async()=>{
 });
 test('cloud progress reads request only the selected save slot',async()=>{
  const f=await fixture();await f.api.loadProgress('game','autosave');
- assert.match(source,/\/api\/arcade\/progress\?game=\+encodeURIComponent\(gameKey\)\+"&save_key="\+encodeURIComponent\(saveKey\)/);
+ assert.ok(source.includes('"/api/arcade/progress?game="+encodeURIComponent(gameKey)+"&save_key="+encodeURIComponent(saveKey)'));
 });
 test('failed authentication refresh clears account and blocks uploads',async()=>{
  const f=await fixture();f.setFail(true);await f.api.refreshUser();
