@@ -125,6 +125,8 @@ try {
         if(rights.can_create)assert.equal(await foundry.getAttribute("href"),"/devil-tools.html");
         assert.equal(await page.locator("[data-kf-access=can_create]").first().isVisible(),rights.can_create);
         assert.equal(await nav.locator(".kf-handoff-link").isVisible(),rights.can_handoff);
+        // Close the current dropdown before opening another; its scroll panel can cover sibling summaries.
+        await page.keyboard.press("Escape");
         const admin = ["admin", "god"].includes(session.user.role);
         // Digital Creators still have server-authorized workshop access; they no longer need a duplicate Staff menu.
         const isStaff = admin || session.name === "moderator";
