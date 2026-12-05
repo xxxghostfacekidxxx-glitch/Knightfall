@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Audit all CSS files, shared imports, assets and leak guards
         run: node scripts/theme-crew-audit.mjs
-      - name: Enforce one winning Chaosphere declaration per shared selector
+      - name: Enforce one winning declaration per shared theme selector
         run: node scripts/chaosphere-cascade-ownership.mjs --check
       - name: Simulate the exact Cloudflare Pages prepublish release gate
         run: node scripts/pages-release-guard.mjs
