@@ -1,6 +1,6 @@
-# Ash-Fall Creator Foundry
+# Knightfall Creator Foundry
 
-The admin-facing launchpad is `public/dev-toolkit.html`. God account and administrator access is checked against `GET /api/auth/me`; it is a curated external-tool directory, not a server-side sandbox.
+The canonical workspace is **Creator Foundry**, served from `public/devil-tools.html`. `public/dev-toolkit.html` is a compatibility redirect, not a separate launchpad. Access is checked by the site's server-side authorization; this is a curated tool workspace, not a server-side sandbox.
 
 ## Recommended production toolchain
 
@@ -76,6 +76,8 @@ The recovered archive adds 15 checksum-pinned raster files across **Jedi Sanctua
 These SVGs are actual vector graphics, not raster images wrapped in SVG. Each contains a unique abstract original crest, geometric engravings, gradients and ornamental lines, with no remote image links or scripts. The master inventory is `public/assets/knightfall/theme-collections/ornaments.json`.
 
 ### Creator Foundry use
+
+Creator Foundry is the single user-facing name for the consolidated visual and development workspace. Older references to Devil Tools, Devil's Toolkit or Developer Arsenal should be read as legacy labels or specific internal sections, not separate toolkits.
 
 Visit `/devil-tools.html#theme-art-collection` with a permitted Creator Foundry account. Filter by **collection** and **PNG / SVG**, preview the full original, download the file or copy a first-party path. The copied CSS option makes it easy to reuse artwork in an authorized style:
 
