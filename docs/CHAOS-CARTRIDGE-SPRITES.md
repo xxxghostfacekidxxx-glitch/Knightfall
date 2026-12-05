@@ -24,9 +24,9 @@ Sprite names: `imp`, `skull`, `glitch`, `heart`, `coin`, `bolt`, `boom`, `fish`,
 - `city-of-cinders.html`: character flame accent.
 - Arcade index, mini-game, open-source, card-room, Spades, card-expansion, and casino pages load the shared neon theme and animated sprite-card decoration. The card stamps are decorative and do not cover interactive controls.
 
-## Devil Tools
+## Creator Foundry
 
-`public/devil-tools.html` is an administrator-only workshop. It provides the sprite catalog, preview effects, speed and scale controls, local image inspection, atlas diagnostics, full-sheet export, individual transparent SVG export, and PNG preview export. Local uploads remain in the browser; they are not silently published to production.
+`public/devil-tools.html` is the canonical Creator Foundry workspace. It provides the sprite catalog, preview effects, speed and scale controls, local image inspection, atlas diagnostics, full-sheet export, individual transparent SVG export, and PNG preview export. Local uploads remain in the browser; they are not silently published to production.
 
 ## Safety and testing notes
 
