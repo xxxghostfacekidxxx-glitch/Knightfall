@@ -41,7 +41,8 @@ const published={
   madhouse:{preset:"verdant_crypt",revision:2},
   arcade:{preset:"iron_eclipse",revision:3},
   chaosphere:{preset:"royal_abyss",revision:1},
-  admin:{preset:"cathedral",revision:4}
+  admin:{preset:"cathedral",revision:4},
+  sanctum:{preset:"astral_dominion",revision:5}
  }
 };
 test("live startup waits for authoritative theme instead of flashing a stale cached preset",async()=>{
