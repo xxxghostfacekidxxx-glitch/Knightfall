@@ -14,9 +14,13 @@ shell.prepend(bar);
 const h=document.querySelector(".messages-hero h1");if(h)h.innerHTML="CHAOSPHERE<span>.</span>";
 const subtitle=document.querySelector(".messages-hero>div>p:last-child");if(subtitle)subtitle.textContent="Enter the chaos. Find your kind.";
 const signIn=bar.querySelector("#rw-signin");
-fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"})
-.then(r=>r.ok?r.json():null).then(j=>{if(j?.user)signIn.hidden=true;})
-.catch(()=>{});
+// Reuse the shared per-document identity bootstrap. The fallback keeps this
+// legacy app identifier functional if it is opened without shared navigation.
+const identity=window.KnightfallIdentity?.initial?.();
+const session=identity?Promise.resolve(identity):
+ fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"})
+  .then(r=>r.ok?r.json():null);
+session.then(j=>{if(j?.user)signIn.hidden=true;}).catch(()=>{});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

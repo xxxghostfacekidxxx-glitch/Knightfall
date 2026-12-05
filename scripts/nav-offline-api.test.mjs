@@ -122,3 +122,15 @@ test('retired arcade category page routes through canonical Chaos Cartridge',()=
  assert.match(redirect,/\/arcade-30-games\.html \/chaos-cartridge\.html 301/);
  assert.doesNotMatch(readFileSync('public/chaos-cartridge.html','utf8'),/href="\/arcade-card-board\.html"/);
 });
+
+
+test("Chaosphere app chrome reuses shared navigation identity instead of issuing a duplicate auth read",()=>{
+ const app=readFileSync("public/ruinwire-app.js","utf8");
+ const page=readFileSync("public/messages.html","utf8");
+ assert.match(app,/window\.KnightfallIdentity\?\.initial\?\.\(\)/);
+ assert.match(app,/const session=identity\?Promise\.resolve\(identity\):/);
+ assert.match(app,/fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/,
+  "Standalone legacy entry must retain a safe fallback");
+ assert.match(page,/<script src="\/nav\.js">/);
+ assert.match(app,/document\.addEventListener\("DOMContentLoaded",init/);
+});
