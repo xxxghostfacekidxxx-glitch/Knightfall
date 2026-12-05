@@ -18,6 +18,7 @@ import {recordCodingPractice} from "./order100-coding-practice.mjs";
 import {recordPeerAssessment} from "./order100-peer-assessments.mjs";
 import {shareSoftwareReferences} from "./order66-software-sharing.mjs";
 import {archiveAssignment,collectArchiveSnapshot,archiveStatus} from "./chaos-internet-archive.mjs";
+import {refreshLiveResearch} from "./order100-live-research.mjs";
 // Scheduled, non-generative public metadata discovery. Does not browse arbitrary URLs or ingest user content.
 export const RESEARCH_FLEET=Object.freeze([
   {
@@ -1567,6 +1568,8 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
   try{await env.DB.prepare("INSERT OR REPLACE INTO chaos_knowledge_run_diagnostics(hour,agent_key,source_requested,source_used,primary_failure,error_code) VALUES(?,?,?,?,?,?)").bind(a.hour,a.key,a.source,source,primaryFailure,errorCode).run();}catch{console.warn("chaos_knowledge_diagnostics_unavailable");}
  }
  let softwareBroadcasts=0;if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)&&(uniqueDiscoveries>0||slot%12===0))try{softwareBroadcasts=await shareSoftwareReferences(env);}catch{console.warn("order66_software_share_unavailable");}
+ // Refresh a bounded arXiv citation feed hourly (every 12 five-minute slots).
+ let liveResearch=null;if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)&&slot%12===0)try{liveResearch=await refreshLiveResearch(env,{fetcher});}catch{console.warn("order100_live_research_refresh_unavailable");}
  // One additional fixed-topic archive request per five-minute slot; independent of coding outcomes.
  let archive=null;try{archive=await collectArchiveSnapshot(env,archiveAssignment(assignments(time)),fetcher,archiveOutcome);}catch{console.warn("order100_archive_unavailable");}
  // Only current research slots run catalog backfill; replay slots do not multiply review scans.
@@ -1579,7 +1582,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
  let support=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{support=await runSupportCycle(env,slot,()=>learningCheckpointStatus(env),{fetcher});}catch{console.warn("order150_support_unavailable");}
- return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission,knowledgeBroadcast};
+ return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,liveResearch,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission,knowledgeBroadcast};
 }
 const loadKnowledgeStatus=async function(env){
  const current=Math.floor(Date.now()/RESEARCH_SLOT_MS);
