@@ -1,0 +1,9 @@
+/* Chaosphere realm package.
+   One controlled entry point for the inbox, theme palettes and floating imp.
+   Keep the order stable: shared polish, visual finish, modern layout,
+   selectable palette/settings, then final theme-aware refinements. */
+@import url("/chaosphere-polish.css?v=20261120-realm2");
+@import url("/chaosphere-neon.css?v=ce4786a4ab54ae9c");
+@import url("/chaosphere-next.css?v=20261121-next1");
+@import url("/chaosphere-themes.css?v=7579efc25dbee275");
+@import url("/chaosphere-ascendant.css?v=2e50921000d63b70");
