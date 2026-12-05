@@ -34,6 +34,6 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
   assert.ok(row.description.length>100,id);
   assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
  }
- assert.equal(searchMindResearch("","Artificial Intelligence Research").length,25);
+ assert.equal(searchMindResearch("","Artificial Intelligence Research").length,26);
  assert.ok(relevantMindResearch("artificial intelligence research").length<=8);
 });

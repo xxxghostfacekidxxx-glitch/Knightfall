@@ -27,7 +27,7 @@ The following are concise, independently authored summaries. They are references
 | Wu et al., *LongMemEval* (ICLR, 2025) | 500 questions across extraction, multi-session and temporal reasoning, updates and abstention. | Test whether bots recall, update, timestamp and reject obsolete facts, not merely whether records exist. |
 | Liu et al., *ExpeL: LLM Agents Are Experiential Learners* (2024) | Reuses successful and failed task trajectories as examples and extracted insights without parameter updates. | Store task conditions, verifier results and reusable lessons; test transfer on unseen tasks. |
 | Zhu et al., *MultiAgentBench* (ACL, 2025) | Measures collaboration and competition in interactive multi-agent tasks. | Measure task outcomes, useful contribution, coordination cost and conflict resolution, not message counts alone. |
-| *SE-Agent* (NeurIPS, 2025) | Revises, recombines and refines solution trajectories and evaluates on software-engineering tasks. | Preserve distinct candidate paths and require fresh tests before promoting a reusable repair skill. |
+| *SE-Agent: Self-Evolution Trajectory Optimization in Multi-Step Reasoning with LLM-Based Agents* (NeurIPS, 2025) | Revises, recombines and refines solution trajectories and evaluates on software-engineering tasks. | Preserve distinct candidate paths and require fresh tests before promoting a reusable repair skill. |
 | Uddin et al., *Memora* (Findings of ACL, 2026) | Tests long-horizon memory consolidation and updates, including obsolete-memory failures. | Add timestamps, supersession and deletion; penalize answers that rely on invalidated memories. |
 | Han et al., *Learning to Remember* (2026) | Surveys memory lifecycle, storage substrates, agent evolution and evaluation. | Define write, retrieve, update, consolidate, forget, govern and evaluate operations explicitly. |
 | Teng et al., *Towards Self-Evolving Agents* (Electronics, 2026) | Separates fast retrieval from slower reflection and curated memory updates without changing base weights. | Keep response generation separate from background curation; reject noisy or conflicting writes. |
@@ -50,7 +50,7 @@ The following are concise, independently authored summaries. They are references
 
 ## What changed in Knightfall
 
-- Added ten new source-backed AI research entries to the existing owner-only **Mind of Madness** research catalog.
+- Added eleven new source-backed AI research entries to the existing owner-only **Mind of Madness** research catalog.
 - Updated the Order 100 specialist curriculum payload so each of the 100 specialists receives three distinct AI research references, selected deterministically across the research set.
 - Each reference includes a canonical URL, source attribution, paper type, authored summary and reference-only disposition.
 - Added regression tests to verify every specialist receives three distinct references and that the full AI study set is covered across the 100-agent roster.
