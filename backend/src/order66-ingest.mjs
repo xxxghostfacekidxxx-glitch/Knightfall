@@ -2,7 +2,7 @@ import {normalizeCompositionBatch,storeCompositionBatch} from "./order150-compos
 import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";
 import {normalizeMilitaryOutcome} from "./military-public-library.mjs";
 import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archive.mjs";
-import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE} from "./chaos-knowledge-fleet.mjs";
+import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";
 import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
 const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|response_limit|invalid_source|request_or_storage_error)$/;
@@ -48,13 +48,15 @@ export async function researchPreflight({env,token,hour,runId,sha,now=Date.now()
  if(!d1BackgroundPolicy(await readD1Traffic(env,now),Boolean(env.CLOUDFLARE_ACCOUNT_ID)).allow)return {status:200,result:{collect:false,reason:"d1_budget_reserve",backlog:[]}};
  const state=await env.DB.prepare("SELECT k.enabled,e.paused,EXISTS(SELECT 1 FROM site_settings WHERE key=?) AS accepted FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").bind("order66_ingest:"+hour).first();
  if(!state||Number(state.enabled)!==1||Number(state.paused)!==0)return {status:200,result:{collect:false,reason:"paused"}};
- // The current slot is always offered first. Select at most four older failed,
- // unclaimed slots, excluding in-flight Worker work and the expiry boundary.
- // Prioritize missed multidisciplinary assignments before legacy backlog; oldest first within each cohort.
- const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) GROUP BY r.hour HAVING SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 AND SUM(CASE WHEN r.status='running' THEN 1 ELSE 0 END)=0 ORDER BY CASE WHEN r.hour>=? THEN 0 ELSE 1 END,r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,DISCIPLINE_START_SLOT,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
+ // Replay failed slots and leases abandoned by terminated Workers. Never
+ // replay while a newer, healthy Worker still owns any assignment in that slot.
+ const leaseCutoff=new Date(now-RESEARCH_LEASE_TIMEOUT_MS).toISOString();
+ const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) GROUP BY r.hour HAVING (SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 OR SUM(CASE WHEN r.status='running' AND r.started_at<=? THEN 1 ELSE 0 END)>0) AND SUM(CASE WHEN r.status='running' AND r.started_at>? THEN 1 ELSE 0 END)=0 ORDER BY CASE WHEN r.hour>=? THEN 0 ELSE 1 END,r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,leaseCutoff,leaseCutoff,DISCIPLINE_START_SLOT,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
  if(Number(state.accepted)===1)return {status:200,result:{collect:false,reason:"already-accepted",backlog}};
- const rows=(await env.DB.prepare("SELECT status,count(*) AS n FROM chaos_knowledge_runs WHERE hour=? GROUP BY status").bind(hour).all()).results||[];
+ const rows=(await env.DB.prepare("SELECT status,started_at,count(*) AS n FROM chaos_knowledge_runs WHERE hour=? GROUP BY status,started_at").bind(hour).all()).results||[];
  if(rows.some(x=>x.status==="complete"&&Number(x.n)>=RESEARCH_BATCH_SIZE))return {status:200,result:{collect:false,reason:"worker-complete",backlog}};
- if(rows.some(x=>x.status==="running"&&Number(x.n)>0))return {status:200,result:{collect:false,reason:"worker-running",backlog}};
- return {status:200,result:{collect:true,reason:"slot-open",backlog}};
+ const freshWorker=rows.some(x=>x.status==="running"&&(!Number.isFinite(Date.parse(x.started_at||""))||Date.parse(x.started_at)>now-RESEARCH_LEASE_TIMEOUT_MS));
+ if(freshWorker)return {status:200,result:{collect:false,reason:"worker-running",backlog}};
+ const staleWorker=rows.some(x=>x.status==="running");
+ return {status:200,result:{collect:true,reason:staleWorker?"stale-lease-recovery":"slot-open",backlog}};
 }
