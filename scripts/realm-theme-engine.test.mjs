@@ -54,6 +54,12 @@ test("live startup waits for authoritative theme instead of flashing a stale cac
  await b.window.KnightfallThemeCrew.refresh();
  assert.equal(b.body.dataset.kfTheme,"blood_moon","first visible live paint must use the authoritative response");
 });
+test("live theme failure falls back to the last vetted cached preset",async()=>{
+ const stale={preset:"verdant_crypt",revision:2,realms:{}};
+ const b=browser("/",published,new Map(),"",async()=>({ok:false}),[["kf:theme-live-cache-v3",JSON.stringify(stale)]]);
+ await b.window.KnightfallThemeCrew.refresh();
+ assert.equal(b.body.dataset.kfTheme,"verdant_crypt","offline/API failure should preserve the last vetted theme");
+});
 test("each of five routes paints its own persisted theme, without cross-realm leaks",async()=>{
  for(const [path,scope,expected] of [
   ["/","site","blood_moon"],
