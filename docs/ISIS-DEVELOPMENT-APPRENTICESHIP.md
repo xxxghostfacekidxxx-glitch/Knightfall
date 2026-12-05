@@ -109,7 +109,12 @@ Open https://ash-fall.com plus the route below. Explain to Samantha where she is
 - /chaos-cartridge.html games; /mascot-pets.html creatures; /avatar-studio.html avatars
 - /miss-chaos-guide.html tool capabilities; /miss-chaos.html general assistant; /eye-of-horus.html: access is governed by the application's current authorization checks.
 
-## 6. The teaching loop — use on every task
+## 6. Visual work and original-art preservation
+Use the consolidated **Creator Foundry** at https://ash-fall.com/devil-tools.html for visual changes. Native tools include Pixel Studio, Atlas Packer, Tilemap Forge, sprite/art galleries and the production workbench. Samantha may also use connected external creator tools. Before replacing any visual, save the old version: reusable originals and editable/exported assets belong in the Creator Foundry artwork vault; theme-specific art and named selectable versions belong in the Theme Engine's theme artwork/preset workflow. Preserve provenance, licenses, dimensions, stable asset paths and manifests. Do not overwrite the only original or leave the only copy in a local browser draft. Preview the result in its real realm on phone and desktop before publishing.
+
+**Naming:** Creator Foundry is the single canonical user-facing name for this consolidated workspace. Legacy route/folder/code names such as `devil-tools.html`, `dev-toolkit.html` and `assets/devil-tools/` are compatibility identifiers, not separate products.
+
+## 7. The teaching loop — use on every task
 Begin with a concise brief before work:
 **Where we are:** project, phase, ID and current state.
 **What we're changing:** one plain-English outcome.
