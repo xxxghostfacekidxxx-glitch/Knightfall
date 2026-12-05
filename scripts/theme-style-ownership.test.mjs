@@ -25,7 +25,7 @@ const important=css=>(css.match(/!important\b/g)||[]).length;
 
 test("one canonical, ordered CSS owner for shared chrome, realm recipes and staff editor",()=>{
  const root=read("theme.css");
- const imports=[...root.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
+ const imports=root.split("\n").filter(line=>line.trim().startsWith("@import url(")).map(line=>{const marker='url("',start=line.indexOf(marker)+marker.length,end=line.indexOf('"',start);if(start<marker.length||end<0)throw Error("invalid theme import declaration");const path=line.slice(start,end).split("?")[0];return path.startsWith("/")?path.slice(1):path;});
  assert.deepEqual(imports,ordered,"Shared CSS imports must stay single and in reviewed order");
  assert.equal(new Set(imports).size,imports.length);
  assert.match(read("theme-crew.css"),/data-kf-theme="blood_moon"/);
