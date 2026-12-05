@@ -14,7 +14,7 @@ Knightfall has several different mechanisms that must not be collapsed into one 
 4. **Statistical program prior:** Order 100 aggregates validated program structures and promotes a checkpoint only when fixed composition and transfer tests do not regress. This is a bounded statistical synthesis system, not a transformer weight update.
 5. **Neural model training:** this is a separate pipeline with real model parameters, training data, optimizer updates and checkpoint hashes. It needs independent holdouts and generalization evidence before a candidate can be called improved.
 
-The existing Core 010 evaluation artifact records a 2,690,176-parameter, 12-layer candidate trained for 80 steps on 2,029 authored/synthetic training rows. Its evaluation reports **0/12 exact structured tasks solved** across the listed Core 009/Core 010 exact tests. The same report marks the candidate **not production ready** and notes that near-duplicate and independent capability review remain outstanding. Lower language-model loss alone is therefore not evidence that the candidate has acquired useful new capabilities.
+The latest archived local candidate is **Core 018**, a 2,821,248-parameter model (12 layers, width 128, four attention heads, 1,024-token vocabulary and 1,024-token context). Its phrasing pilot trained for 400 steps across 4,610 unique synthetic prompts and selected a checkpoint with 11/72 validation exact matches. On the fresh synthetic holdout it scored **22/144 versus 15/144** for its parent; on the unchanged regression suite it scored **8/84 versus 7/84**. The two composed task families improved to 9/32 from 4/32. But the general free-answer diagnostic remained **0/20**, and the pinned local gateway answered only 4/36 probe requests correctly. The release report explicitly marks it **not production ready** and **not connected to external inference**. This is a real, bounded weight update with modest gains on synthetic tasks, not a general-purpose conversational model.
 
 ## Research studies added to Mind of Madness
 
@@ -25,7 +25,7 @@ The following are concise, independently authored summaries. They are references
 | Zheng et al., *Towards Lifelong Learning of Large Language Models* (ACM Computing Surveys, 2025) | Separates internal parameter updates from external knowledge acquisition; surveys replay, distillation, parameter-efficient adaptation and model expansion. | Label retrieval, statistical adaptation and weight training separately; guard old-task performance and measure transfer. |
 | Yang et al., *Recent Advances of Foundation Language Models-based Continual Learning* (ACM Computing Surveys, 2025) | Reviews offline/online continual learning and catastrophic forgetting countermeasures. | Use bounded streaming intake, replay, task separation and consistent holdout evaluation. |
 | Wu et al., *LongMemEval* (ICLR, 2025) | 500 questions across extraction, multi-session and temporal reasoning, updates and abstention. | Test whether bots recall, update, timestamp and reject obsolete facts, not merely whether records exist. |
-| Liu et al., *ExpeL: LLM Agents Are Experiential Learners* (2024) | Reuses successful and failed task trajectories as examples and extracted insights without parameter updates. | Store task conditions, verifier results and reusable lessons; test transfer on unseen tasks. |
+| Zhao et al., *ExpeL: LLM Agents Are Experiential Learners* (AAAI, 2024) | Reuses successful and failed task trajectories as examples and extracted insights without parameter updates. | Store task conditions, verifier results and reusable lessons; test transfer on unseen tasks. |
 | Zhu et al., *MultiAgentBench* (ACL, 2025) | Measures collaboration and competition in interactive multi-agent tasks. | Measure task outcomes, useful contribution, coordination cost and conflict resolution, not message counts alone. |
 | *SE-Agent: Self-Evolution Trajectory Optimization in Multi-Step Reasoning with LLM-Based Agents* (NeurIPS, 2025) | Revises, recombines and refines solution trajectories and evaluates on software-engineering tasks. | Preserve distinct candidate paths and require fresh tests before promoting a reusable repair skill. |
 | Uddin et al., *Memora* (Findings of ACL, 2026) | Tests long-horizon memory consolidation and updates, including obsolete-memory failures. | Add timestamps, supersession and deletion; penalize answers that rely on invalidated memories. |
@@ -50,7 +50,7 @@ The following are concise, independently authored summaries. They are references
 
 ## What changed in Knightfall
 
-- Added eleven new source-backed AI research entries to the existing owner-only **Mind of Madness** research catalog.
+- Added eleven new source-backed AI research entries to the existing owner-only **Mind of Madness** research catalog, bringing the AI category to 26 entries.
 - Updated the Order 100 specialist curriculum payload so each of the 100 specialists receives three distinct AI research references, selected deterministically across the research set.
 - Each reference includes a canonical URL, source attribution, paper type, authored summary and reference-only disposition.
 - Added regression tests to verify every specialist receives three distinct references and that the full AI study set is covered across the 100-agent roster.
