@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Knightfall / Devil Tools SVG inventory and quality audit.
+ * Knightfall / Creator Foundry SVG inventory and quality audit.
  * Run: node scripts/devil-tools-svg-audit.mjs [--write-report] [--strict]
  * Dependency-free. Never rewrites artwork or accidentally scans vendor imports.
  */
