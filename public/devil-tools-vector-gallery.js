@@ -1,4 +1,4 @@
-/* First-party Devil Tools SVG library. All previews are local and download raw editable vectors. */
+/* First-party Creator Foundry SVG library. All previews are local and download raw editable vectors. */
 (()=>{'use strict';
 const root=document.getElementById('dt-vector-library');if(!root)return;
 const list=root.querySelector('[data-dt-gallery]'),search=root.querySelector('[data-dt-search]'),
