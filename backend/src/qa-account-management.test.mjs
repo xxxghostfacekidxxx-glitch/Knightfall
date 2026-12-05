@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {handleQaAccountManagement,QA_FIXTURES} from "./qa-account-management.js";
+
+const origin="https://ash-fall.com";
+const json=(body,status=200)=>({body,status});
+const request=(method="GET")=>new Request("https://api.ash-fall.com/api/admin/qa-accounts",{method});
+const actor=(role,extra={})=>({id:7,role,status:"active",...extra});
+
+test("the five QA fixtures preserve the approved names and distinct permissions",()=>{
+ assert.deepEqual(QA_FIXTURES.map(x=>[x.display_name,x.role,x.tier,x.bot_slots]),[
+  ["Rogue Leader","member","free",5],
+  ["Ghost Squadron","member","premium",10],
+  ["Shadow Runner","member","creator",null],
+  ["Night Stalker","moderator","moderator",null],
+  ["Shadow Command","admin","administrator",null]
+ ]);
+ assert.equal(QA_FIXTURES.some(x=>/isis|osiris/i.test(x.username)),false);
+});
+
+test("only active Osiris or verified Isis can reach QA account management",async()=>{
+ for(const user of [actor("admin"),actor("moderator"),actor("member",{public_title:"Digital Creator"}),actor("god",{status:"suspended"}),actor("admin",{is_isis:1,status:"suspended"})]){
+  const result=await handleQaAccountManagement(request(),{},{pathname:"/api/admin/qa-accounts"},{getUser:async()=>user,json,origin});
+  assert.equal(result.status,403);
+ }
+ for(const user of [actor("god"),actor("admin",{is_isis:1})]){
+  const result=await handleQaAccountManagement(request(),{},{pathname:"/api/admin/qa-accounts"},{getUser:async()=>user,json,origin});
+  assert.equal(result.status,503);
+ }
+});
+
+test("bulk provisioning writes only to the isolated QA binding and returns credentials once",async()=>{
+ const calls=[],statements=[];
+ const db={
+  prepare(sql){const entry={sql,args:[]};calls.push(entry);return {bind(...args){entry.args=args;return this;},async first(){return sql.includes("COUNT(*)")?{total:0}:null;}};},
+  async batch(items){statements.push(...items);return items.map(()=>({success:true}));}
+ };
+ const passwords=["a".repeat(48),"b".repeat(48),"c".repeat(48),"d".repeat(48),"e".repeat(48)];
+ let index=0;let audited=false;
+ const result=await handleQaAccountManagement(request("POST"),{QA_DB:db},{pathname:"/api/admin/qa-accounts/provision"},{getUser:async()=>actor("god"),json,origin,hashPassword:async p=>"PBKDF2:"+p,randomToken:()=>passwords[index++],audit:async()=>{audited=true;}});
+ assert.equal(result.status,201);
+ assert.equal(result.body.accounts.length,5);
+ assert.equal(result.body.one_time_credentials,true);
+ assert.equal(result.body.accounts[0].password,passwords[0]);
+ assert.equal(statements.length,12);
+ assert.ok(statements.every(x=>typeof x.sql==="string"));
+ assert.ok(calls.every(x=>!x.sql.includes("INSERT INTO users")));
+ assert.equal(audited,true);
+});
+
+test("management routes never silently fall back to the production DB",async()=>{
+ const result=await handleQaAccountManagement(request("POST"),{DB:{prepare(){throw new Error("production DB must not be used");}}},{pathname:"/api/admin/qa-accounts/provision"},{getUser:async()=>actor("god"),json,origin});
+ assert.equal(result.status,503);
+});
