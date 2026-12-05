@@ -7,6 +7,7 @@ const live={loading:false,loadedKeys:false,checkedAt:0,timer:null,queued:false,w
 const SCHEMA='https://ash-fall.com/ai-bridge-openapi.json';
 const ROADMAP='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md';
 const START_HERE='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/SAMANTHA-KNIGHTFALL-START-HERE.md';
+const CURRENT_HANDOFF='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md';
 const PROJECT_GROUPS=[
  ['Platform stability and release',['Release & QA','Mobile & Operations','Security & Accounts','Gothic Theme & UX']],
  ['Shared collaboration',['AI Collaboration']],
@@ -26,6 +27,7 @@ const PROJECT_GROUPS=[
  ['Sanctum of Inferno and creative world',['Sanctum of Inferno','Project & Creative']]
 ];
 const GUIDE=[
+ "CURRENT AUTHORITY: Read "+CURRENT_HANDOFF+" first for Isis/Osiris permissions, private-message boundaries, current project state and theme incident. Then read the roadmap and live board. Never rely on stale chat memory or dated task counts. ",
  "MENTORING CONTRACT: Read https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/ISIS-DEVELOPMENT-APPRENTICESHIP.md and the repository tree https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/KNIGHTFALL-REPOSITORY-TREE.md. Lead Samantha through real authorized tasks. Before each change explain the project/phase, owning files, UI/API/storage dependencies, impact and acceptance criteria. While implementing, teach the relevant code and tools in plain language; after tests and authorized commit, summarize what she learned, actual evidence and next step, then update the shared board with exact version and post a note. Do not require a sitewide audit, invent tools, grant privileges or expose owner-only data.",
  'BETWEEN THE FLAMES · PRIVATE KNIGHTFALL AI HANDOFF',
  'You assist either Ronnie or Samantha with the shared Knightfall project. Both accounts use the same authenticated shared tasks and notes.',
