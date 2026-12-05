@@ -35,3 +35,21 @@
 .kf-library-footnote p{color:var(--lib-muted);line-height:1.65}
 .kf-library-footnote a{color:var(--lib-gold)}
 @media(max-width:680px){.kf-library-shell{width:calc(100% - 1rem)}.kf-library-hero{grid-template-columns:74px minmax(0,1fr);gap:.9rem}.kf-library-seal{font-size:3rem}.kf-library-controls{grid-template-columns:minmax(0,1fr)}.kf-library-shelf>header{align-items:start;flex-direction:column}.kf-library-book{min-height:195px}}
+
+.kf-library-research-results{margin:1.5rem 0}.kf-library-research-results:empty{display:none}
+.kf-library-results-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--lib-line);padding-bottom:.6rem;margin-bottom:1rem}
+.kf-library-results-heading h2{font:1.7rem Georgia,serif;color:var(--lib-gold);margin:0}
+.kf-library-results-heading p{color:var(--lib-muted);font-size:.82rem;margin:0}
+.kf-library-record{display:flex;flex-direction:column;gap:.55rem;padding:1rem;border:1px solid #69543f;border-left:4px solid var(--lib-gold);border-radius:8px 12px 12px 8px;background:linear-gradient(110deg,#2a2030,#17121a)}
+.kf-library-record h3{font:1.15rem Georgia,serif;color:#f4dfb1;margin:0}
+.kf-library-record p{font-size:.86rem;color:var(--lib-muted);line-height:1.5;margin:0}
+.kf-library-record button,.kf-reader-close{align-self:start;min-height:38px;border:1px solid #987b50;border-radius:8px;padding:.5rem .8rem;background:#34283a;color:#f4dfb1;font:inherit;font-weight:800;cursor:pointer}
+.kf-library-reader{width:min(760px,calc(100% - 1rem));max-height:min(86vh,900px);overflow:auto;padding:clamp(1rem,3vw,2rem);border:1px solid #a98b5a;border-radius:15px;background:#17121a;color:var(--lib-ink);box-shadow:0 24px 90px #000b}
+.kf-library-reader::backdrop{background:#08060bd9;backdrop-filter:blur(5px)}
+.kf-library-reader .kf-reader-close{float:right;margin-left:1rem}
+.kf-library-reader h2{font:clamp(1.8rem,5vw,2.8rem) Georgia,serif;color:var(--lib-gold);margin:.6rem 0}
+.kf-library-reader p{color:var(--lib-muted);line-height:1.75}
+.kf-library-reader .kf-reader-meta{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--lib-gold);font-weight:800}
+.kf-library-reader ul{padding-left:1.25rem;color:var(--lib-muted);line-height:1.8}
+.kf-library-reader a{color:var(--lib-gold)}
+@media(max-width:680px){.kf-library-results-heading{align-items:start;flex-direction:column}}
