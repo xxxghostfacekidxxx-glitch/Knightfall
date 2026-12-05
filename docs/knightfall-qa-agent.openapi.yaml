@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: Knightfall QA Agent API
+  version: 1.0.0
+  description: >-
+    Restricted QA account operations for an Osiris- or verified-Isis-issued
+    short-lived bearer session. Tokens must be configured as the GPT Action
+    bearer secret, never pasted into a conversation.
+servers:
+  - url: https://api.ash-fall.com
+security:
+  - QaBearer: []
+components:
+  securitySchemes:
+    QaBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+paths:
+  /api/admin/qa-accounts:
+    get:
+      operationId: listQaAccounts
+      summary: List isolated QA accounts
+      responses:
+        '200':
+          description: QA account registry
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accounts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: integer }
+                        username: { type: string }
+                        display_name: { type: string }
+                        role: { type: string }
+                        tier: { type: string }
+                        status: { type: string }
+  /api/admin/qa-accounts/{id}/status:
+    post:
+      operationId: setQaAccountStatus
+      summary: Suspend or reactivate a QA account
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [active, suspended]
+      responses:
+        '200': { description: Status updated }
+        '404': { description: QA account not found }
+  /api/admin/qa-accounts/{id}/reset-password:
+    post:
+      operationId: resetQaAccountPassword
+      summary: Rotate a QA account password and return it once
+      description: >-
+        Use only when a test credential is lost or compromised. The new
+        password is returned once and must be placed in an approved secret
+        manager, never echoed into chat or logs.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: One-time password response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  username: { type: string }
+                  password: { type: string }
+                  one_time: { type: boolean }
+  /api/admin/qa-accounts/provision:
+    post:
+      operationId: provisionQaAccounts
+      summary: Provision the five approved QA fixtures if none exist
+      description: Normally already provisioned. This returns one-time passwords; do not call unless the registry is empty and the owner explicitly requests provisioning.
+      responses:
+        '201': { description: Accounts provisioned with one-time credentials }
+        '409': { description: Accounts already exist or fixture conflict }
