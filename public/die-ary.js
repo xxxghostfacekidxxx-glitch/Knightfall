@@ -52,7 +52,7 @@
   async function loadEntries(){const data=await api("/api/die-ary/entries");entries=data.entries||[];renderEntries();}
   async function init(){
     try{
-      const me=await api("/api/auth/me");
+      const me=window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await api("/api/auth/me");
       if(!me.user){
         document.querySelector(".diary-shell").innerHTML='<section class="diary-card"><h1>Sign in to open your Die-ary</h1><p class="diary-intro">Your private journal is available to signed-in members.</p><p><a class="button" href="/auth.html">Sign in or create an account</a></p></section>';
         return;
