@@ -206,3 +206,12 @@ The GPT should lead with what Samantha needs to do next, explain why and what sh
 
 ## Assigned starting workstream — November 27
 Osiris has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-ISIS-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
+
+## December 4, 2026 — authority and project update
+
+Before using this older apprenticeship outline, read [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). Samantha's current Isis authority is accepted partner **plus** independently verified Administrator. The backend exposes `can_development_lead` and `can_manage_handoff` based on the accepted partnership record, not client-side flags. She has real shared-board and delegated Development Lead scope, approved Theme Crew and Eye of Chaos workflows, and her own private companion. She does not have Osiris's GOD/Eye of Horus/owner-secret/master-lock/full-message-archive powers. Her message access is her own inbox plus messages explicitly reported for staff review. Neither role grants external GitHub/Cloudflare/D1/billing access.
+
+The latest completed board cleanup closed #183, #206 and #25. Last verified board read-back: 195 active tasks. #290 remains open for a dedicated authenticated authorization/ownership audit because the required audit credentials were unavailable. Refresh the board before selecting work.
+
+Current priority candidates are #159 universal pet renderer, #211 legendary family gallery/Creator Foundry indexing, #290 authenticated audit and #44 sitewide Gothic theme audit. Work only the live card's current next action. The mobile theme incident and its unverified fix/test commits are documented in the current handoff. Do not claim a deployment or device pass without evidence.
+
