@@ -8,6 +8,9 @@ Samantha directs the work. This outline is a starting point, not a limit on what
 3. Read current versions of #216–220. These are the project's existing records, not five new tasks. Report your intended scope before editing.
 4. Inspect the relevant code and tests, then start implementing. Do not audit the entire site before making progress.
 
+## Creator Foundry tools and visual preservation
+Use the consolidated **Creator Foundry** at https://ash-fall.com/devil-tools.html for visual changes. Its Pixel Studio, Atlas Packer, Tilemap Forge, artwork galleries and production workbench are the native toolset; connected external creator tools may also be used. Preserve the existing Cosmic Black Hole artwork and styling before redesigning it. Store reusable originals and editable/exported artwork in the Creator Foundry artwork vault, and keep theme-specific versions as named selectable assets/presets in the Theme Engine. Retain old versions, provenance, licenses, dimensions and stable asset references. Never overwrite the only original or leave the only copy in a local draft.
+
 ## Visual identity and theme ownership
 Celestial Sanctum is an isolated realm, not a page that must inherit Knightfall's site-wide look. Samantha and her GPT have complete creative freedom over its visual identity: palette, atmosphere, typography, artwork, ornament, layout and functionality may be redesigned as she directs. Keep the page's structural CSS scoped to `.kf-celestial-page` and preserve responsive/accessibility behavior.
 
