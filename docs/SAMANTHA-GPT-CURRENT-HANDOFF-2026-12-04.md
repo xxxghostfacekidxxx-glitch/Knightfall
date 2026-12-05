@@ -42,6 +42,13 @@ Use only the account and tools actually connected. Do not claim access to system
 - Independent model work: Core 009 is the strongest previously measured model in the documented comparison; Core 010 is a larger candidate with synthetic architecture tests but no real continuation/training evidence. No production model cutover is authorized or evidenced. Do not invent benchmark wins, training progress, hosting, or paid provisioning.
 - Use `docs/MISS-CHAOS-PROJECT-WAVES.md`, `docs/MISS-CHAOS-INDEPENDENT-CORE.md`, `docs/MISS-CHAOS-CAPABILITIES-ROADMAP.md` and the field guide for detailed evidence and gates.
 
+## Visual creation, tools and preservation
+Use the **Creator Foundry** as the single Knightfall workspace for visual creation and production tools: [Creator Foundry](https://ash-fall.com/devil-tools.html). Use its native Pixel Studio, Atlas Packer, Tilemap Forge, sprite/art galleries, production workbench and other relevant tools; use connected external creator tools when useful. Samantha has creative freedom to redesign or make new artwork as her work requires.
+
+Before replacing an existing visual, preserve the previous version. Store reusable original artwork, editable sources and exports in the Creator Foundry artwork vault / approved asset manifest. For theme-specific designs and selectable prior looks, preserve the original and each named version in the Theme Engine's theme artwork/preset workflow as well. Keep provenance, license, dimensions and stable asset paths; update the relevant manifest and tests when adding or replacing published assets. Do not leave the only copy in a local browser draft or overwrite the sole original. Preview the new work in its actual realm and at phone and desktop widths before publishing.
+
+**One name:** Creator Foundry is the canonical user-facing name for this consolidated workspace. Legacy URLs, folder names and code identifiers such as `devil-tools.html`, `assets/devil-tools/` and `dev-toolkit.html` may remain as compatibility paths; they are not separate products or workspaces.
+
 ## Theme system: intended architecture and current incident
 The design goal is **swappable, independently published themes**, not stacked themes:
 - One canonical shared stylesheet entry: `public/theme.css`.
