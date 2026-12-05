@@ -127,8 +127,19 @@
   },(a,b)=>Number(a.premium)-Number(b.premium)||(a.cinders_price||0)-(b.cinders_price||0));
   const shopLabel=get('pet-shop-count');if(shopLabel)shopLabel.textContent=(shopCount??0)+' looks';
  }
- function render(){if(!state)return;overview();decorateOwned();decorateAdoption();filters()}
- setInterval(()=>{if(!document.hidden)overview()},5000);
+ function render(){if(!state)return;overview();decorateOwned();decorateAdoption();filters();scheduleOverviewRefresh()}
+ let overviewTimer=0;
+ function stopOverviewRefresh(){if(overviewTimer)clearTimeout(overviewTimer);overviewTimer=0;}
+ function scheduleOverviewRefresh(){
+  stopOverviewRefresh();
+  if(document.hidden||!state)return;
+  overviewTimer=setTimeout(()=>{overviewTimer=0;if(!document.hidden){overview();scheduleOverviewRefresh()}},5000);
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)stopOverviewRefresh();
+  else{overview();scheduleOverviewRefresh();}
+ });
+ window.addEventListener('pagehide',stopOverviewRefresh);
  document.addEventListener('sanctuary-rendered',event=>{state=event.detail;render()});
  for(const id of ['pet-collection-search','pet-species-search'])get(id)?.addEventListener('input',render);
  for(const id of ['pet-collection-filter','pet-collection-sort','pet-species-filter','pet-species-sort','pet-shop-filter','sanctuary-care-type'])get(id)?.addEventListener('change',render);
