@@ -303,8 +303,8 @@ async function openView(view,{hash=true}={}){
  if(view==="overview")await loadOverview();else if(view==="messages")await loadMessageLibrary();else if(view==="mind")await loadMind();else if(view==="court")await loadRoundtable();else if(view==="upstream"){await loadTools(toolData);document.dispatchEvent(new Event("knightfall:private-development-open"));}else if(view==="fleet"){$("eye-learning").hidden=false;await loadFist();}else if(view==="models")await loadModels();else if(view==="art")await refreshArtwork();else if(view==="forge")await refreshForgeFiles();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-eye-view]");if(b&&!$("eye-command-nav").hidden)void openView(b.dataset.eyeView);});
-(async()=>{try{const data=await request(ROOT+"/status");if(!data.god)throw Error("GOD access required.");const picker=$("eye-category");for(const item of data.datasets||[]){const option=element("option","",item.label);option.value=item.id;picker.append(option);}
- try{toolData=await request(ROOT+"/tools");verifiedOwner=Array.isArray(toolData.tools);}catch(e){$("eye-tools-status").textContent=e.message;}
+(async()=>{try{const data=await request(ROOT+"/status");if(!data.god)throw Error("GOD access required.");verifiedOwner=true;const picker=$("eye-category");for(const item of data.datasets||[]){const option=element("option","",item.label);option.value=item.id;picker.append(option);}
+ try{toolData=await request(ROOT+"/tools");if(!Array.isArray(toolData.tools))throw Error("Owner tools unavailable.");}catch(e){$("eye-tools-status").textContent=e.message;}
  $("eye-command-nav").hidden=false;$("eye-command-links").hidden=!verifiedOwner;
  for(const b of document.querySelectorAll("[data-eye-owner]"))b.hidden=!verifiedOwner;
  message(verifiedOwner?"Osiris access confirmed.":"GOD access confirmed · owner tools unavailable.");
