@@ -120,8 +120,19 @@ loadAstronomy().then(engine => {
   updateSky();
   renderCalendar();
   journal.refreshPrompt();
-  setInterval(updateSky, 60_000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) updateSky(); });
+  let skyTimer=0;
+  const stopSkyRefresh=()=>{if(skyTimer)clearTimeout(skyTimer);skyTimer=0;};
+  const scheduleSkyRefresh=()=>{
+    stopSkyRefresh();
+    if(document.hidden)return;
+    skyTimer=setTimeout(()=>{skyTimer=0;if(!document.hidden){updateSky();scheduleSkyRefresh();}},60_000);
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopSkyRefresh();
+    else{updateSky();scheduleSkyRefresh();}
+  });
+  window.addEventListener('pagehide',stopSkyRefresh);
+  scheduleSkyRefresh();
 }).catch(() => {
   byId('moon-now-phase').textContent = 'Lunar data is temporarily unavailable.';
   byId('moon-selected').textContent = 'Reload to try loading the lunar calendar again.';
