@@ -91,6 +91,14 @@ const paint=()=>{
   detail:{scope:activeScope,preset:chosen,published:state.preset,preview:!!privatePreset,revision:state.revision,globalControls:global}
  }));
 };
+const pollDelay=activeScope==="admin"?20000:60000;
+let refreshTimer=0;
+const scheduleRefresh=()=>{
+ if(refreshTimer)clearTimeout(refreshTimer);
+ refreshTimer=0;
+ if(!isLive||document.visibilityState==="hidden"||(typeof navigator!=="undefined"&&navigator.onLine===false))return;
+ refreshTimer=setTimeout(()=>{refreshTimer=0;refresh()},pollDelay);
+};
 const refresh=(force=false)=>{
  if(!isLive||document.visibilityState==="hidden"||(typeof navigator!=="undefined"&&navigator.onLine===false))return Promise.resolve();
  if(pendingRefresh){
@@ -135,7 +143,7 @@ const refresh=(force=false)=>{
    // fallback. It must never race a successful live response on first paint.
    if(lastPaint===null){firstLiveResolution=true;paint();}
   }
- })().finally(()=>{pendingRefresh=null;pendingForce=false});
+ })().finally(()=>{pendingRefresh=null;pendingForce=false;scheduleRefresh()});
  return pendingRefresh;
 };
 const addFallbackRealm=()=>{
@@ -153,8 +161,9 @@ const start=()=>{
  });
  channel?.addEventListener("message",event=>{if(event?.data?.kind==="theme-published")refresh(true)});
  window.addEventListener("pageshow",()=>{if(!isLive){firstLiveResolution=true;paint();}refresh()});
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
- if(isLive)window.setInterval(()=>refresh(),activeScope==="admin"?20000:60000);
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(refreshTimer)clearTimeout(refreshTimer);refreshTimer=0;}else{refresh(true);scheduleRefresh();}});
+ window.addEventListener("online",()=>{refresh(true);scheduleRefresh()});
+ if(isLive)scheduleRefresh();
 };
 window.KnightfallThemeCrew=Object.freeze({
  previewGlobal(value){
