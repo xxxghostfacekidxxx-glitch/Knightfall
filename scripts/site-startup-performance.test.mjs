@@ -98,3 +98,13 @@ test("floating dock scopes class mutation observation to modal candidates",()=>{
  assert.match(dock,/if\(cacheInvalidated\)obstacleCache=null/);
  assert.match(dock,/if\(removedModal\)rebuildModalObservers\(\)/);
 });
+
+test("shared theme and lunar header polling suspend timers in hidden documents",()=>{
+ const theme=read("public/theme-crew-runtime.js"),moon=read("public/moon-widget.mjs");
+ assert.match(theme,/const scheduleRefresh=\(\)=>/);
+ assert.match(theme,/document\.visibilityState==="hidden"\)\{if\(refreshTimer\)clearTimeout\(refreshTimer\)/);
+ assert.doesNotMatch(theme,/window\.setInterval\(\(\)=>refresh\(\)/);
+ assert.match(moon,/const schedule=\(\)=>/);
+ assert.match(moon,/if\(disposed\|\|document\.hidden\)return/);
+ assert.doesNotMatch(moon,/setInterval\(refresh,60_000\)/);
+});
