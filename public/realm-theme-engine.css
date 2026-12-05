@@ -28,6 +28,11 @@ html body[data-kf-theme-scope="admin"]:not(.profile-custom-theme):not(.kf-gamepl
  --kf-domain-ornament:#c9a56a;
  --kf-domain-name:"EYE OF CHAOS";
 }
+html body[data-kf-theme-scope="sanctum"]:not(.profile-custom-theme):not(.kf-gameplay-page){
+ --kf-domain-art:url('/assets/knightfall/realm-moon.svg');
+ --kf-domain-ornament:#a99acb;
+ --kf-domain-name:"CELESTIAL SANCTUM";
+}
 /* Isolated section rails: no broad selectors and zero forced declarations. */
 html body[data-kf-theme-scope="madhouse"]:not(.profile-custom-theme):not(.kf-gameplay-page) :is(.community-directory>.hero,.forum-hero){
  border-inline-start:3px solid var(--kf-realm-metal,var(--kf-domain-ornament));

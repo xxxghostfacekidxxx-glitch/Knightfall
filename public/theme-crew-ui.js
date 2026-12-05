@@ -152,7 +152,7 @@ function displayScope(){
 async function load(){
  const data=await req("/status");
  presets=data.presets;realmMeta=data.realmMeta||{};
- realmApiReady=Boolean(data.realmMeta&&data.realms&&["madhouse","arcade","chaosphere","admin"].every(key=>data.realmMeta[key]&&data.realms[key]));
+ realmApiReady=Boolean(data.realmMeta&&data.realms&&["madhouse","arcade","chaosphere","admin","sanctum"].every(key=>data.realmMeta[key]&&data.realms[key]));
  states={site:data.current,...data.realms};allHistory=data.history||[];
  globalApiReady=Boolean(data.globalControls&&data.globalOptions&&validGlobal(data.globalControls)&&
   GLOBAL_FIELDS.every(key=>Array.isArray(data.globalOptions[key])&&
@@ -250,7 +250,7 @@ $("theme-crew-copy-preview").addEventListener("click",async()=>{
 $("theme-crew-scope").addEventListener("change",event=>{
  if(busy)return;
  scope=event.target.value;
- if(!["site","madhouse","arcade","chaosphere","admin"].includes(scope)){scope="site";event.target.value="site"}
+ if(!["site","madhouse","arcade","chaosphere","admin","sanctum"].includes(scope)){scope="site";event.target.value="site"}
  selected=states[scope]?.preset||states.site?.preset||"cathedral";
  displayScope();
  if(!busy)lock(false);
@@ -278,11 +278,11 @@ $("theme-crew-revert-preview").addEventListener("click",()=>{
 });
 universal.addEventListener("click",async()=>{
  if(busy||!canPublish||!realmApiReady||!Object.hasOwn(presets,selected))return;
- const target=selected,keys=["site","madhouse","arcade","chaosphere","admin"];
- if(!confirm("Publish "+presets[target].name+" across all five realms? Existing independent presets will be replaced. Individual realm rollback remains available."))return;
+ const target=selected,keys=["site","madhouse","arcade","chaosphere","admin","sanctum"];
+ if(!confirm("Publish "+presets[target].name+" across all six realms? Existing independent presets will be replaced. Individual realm rollback remains available."))return;
  lock(true);const completed=[];let failure=null;
  try{
-  for(const realm of ["madhouse","arcade","chaosphere","admin","site"]){
+  for(const realm of ["madhouse","arcade","chaosphere","admin","sanctum","site"]){
    const state=states[realm];
    if(!state)throw Error("Missing realm state: "+realm);
    if(state.preset===target||(realm!=="site"&&state.inherited)){completed.push(realm);window.KnightfallThemeCrew?.preview?.(null,realm);continue}
@@ -298,7 +298,7 @@ universal.addEventListener("click",async()=>{
   lock(false);
   const verified=keys.filter(key=>states[key]?.preset===target);
   if(!failure&&verified.length!==keys.length)failure=Error("Read-back did not confirm every realm");
-  announce(failure?"Universal publication interrupted: "+failure.message+". Matching realms: "+verified.join(", ")+". Refresh before retrying.":"Published "+presets[target].name+" across all five realms. Individual rollback remains available.");
+  announce(failure?"Universal publication interrupted: "+failure.message+". Matching realms: "+verified.join(", ")+". Refresh before retrying.":"Published "+presets[target].name+" across all six realms. Individual rollback remains available.");
  }
 });
 $("theme-crew-publish").addEventListener("click",()=>publish(false));

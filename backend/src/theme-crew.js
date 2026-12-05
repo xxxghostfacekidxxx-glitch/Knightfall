@@ -31,7 +31,8 @@ export const THEME_CREW_REALMS=Object.freeze({
  madhouse:Object.freeze({name:"The Madhouse",path:"/community.html"}),
  arcade:Object.freeze({name:"Chaos Cartridge",path:"/chaos-cartridge.html"}),
  chaosphere:Object.freeze({name:"Chaosphere",path:"/chaosphere.html"}),
- admin:Object.freeze({name:"Eye of Chaos / Osiris & Isis",path:"/eye-of-chaos.html"})
+ admin:Object.freeze({name:"Eye of Chaos / Osiris & Isis",path:"/eye-of-chaos.html"}),
+ sanctum:Object.freeze({name:"Celestial Sanctum",path:"/celestial-sanctum.html"})
 });
 // Shared interface controls are a separate versioned record, NOT another realm.
 export const THEME_GLOBAL_OPTIONS=Object.freeze({

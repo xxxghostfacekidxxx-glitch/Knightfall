@@ -60,14 +60,19 @@ test("live theme failure falls back to the last vetted cached preset",async()=>{
  await b.window.KnightfallThemeCrew.refresh();
  assert.equal(b.body.dataset.kfTheme,"verdant_crypt","offline/API failure should preserve the last vetted theme");
 });
-test("each of five routes paints its own persisted theme, without cross-realm leaks",async()=>{
+test("each of six routes paints its own persisted theme, without cross-realm leaks",async()=>{
  for(const [path,scope,expected] of [
   ["/","site","blood_moon"],
   ["/community.html","madhouse","verdant_crypt"],
   ["/chaos-cartridge.html","arcade","iron_eclipse"],
   ["/chaosphere.html","chaosphere","royal_abyss"],
   ["/eye-of-chaos.html","admin","cathedral"],
-  ["/theme-crew.html","admin","cathedral"]
+  ["/theme-crew.html","admin","cathedral"],
+  ["/celestial-sanctum.html","sanctum","astral_dominion"],
+  ["/moonology.html","sanctum","astral_dominion"],
+  ["/shadow-work.html","sanctum","astral_dominion"],
+  ["/astrology.html","sanctum","astral_dominion"],
+  ["/birth-chart.html","sanctum","astral_dominion"]
  ]){
   const b=browser(path,published);
   await b.window.KnightfallThemeCrew.refresh();
@@ -107,9 +112,9 @@ test("Casino and Miss Chaos pages inherit their owning realm, not the global def
   assert.equal(b.window.KnightfallThemeCrew,undefined,"Independent hosted games must remain untouched: "+path);
  }
 });
-test("new public section hubs inherit the site palette without altering existing five realm publishers",async()=>{
+test("other new public section hubs inherit the site palette without altering six realm publishers",async()=>{
  for(const [route,section] of [
-  ["/celestial-sanctum.html","moon"],["/music.html","music"],["/chatbots.html","foundry"]
+  ["/music.html","music"],["/chatbots.html","foundry"]
  ]){
   const b=browser(route,published);
   await b.window.KnightfallThemeCrew.refresh();
@@ -118,6 +123,12 @@ test("new public section hubs inherit the site palette without altering existing
   assert.ok(read("public/nav.js").includes('realm = "'+section+'"'),route+" has a separate public identity");
  }
  assert.match(read("public/nav.js"),/classList\.contains\("kf-hub-page"\)/);
+});
+test("Celestial Sanctum pages use their independent published theme",async()=>{
+ const b=browser("/moonology.html",published);
+ await b.window.KnightfallThemeCrew.refresh();
+ assert.equal(b.body.dataset.kfThemeScope,"sanctum");
+ assert.equal(b.body.dataset.kfTheme,"astral_dominion");
 });
 test("previews are session-scoped, never become server state, and reject unknown presets",async()=>{
  const session=new Map();
@@ -147,10 +158,10 @@ test("preview URLs are constrained to the matching realm",async()=>{
  assert.equal(community.window.KnightfallThemeCrew.current().published,"verdant_crypt");
 });
 test("scope styling is independently owned, no canvas overrides or new important wars",()=>{
- for(const scope of ["madhouse","arcade","chaosphere","admin"])assert.ok(css.includes('data-kf-theme-scope="'+scope+'"'));
+ for(const scope of ["madhouse","arcade","chaosphere","admin","sanctum"])assert.ok(css.includes('data-kf-theme-scope="'+scope+'"'));
  assert.ok(root.includes('"/realm-theme-engine.css?'));
  assert.ok(deck.includes('id="theme-crew-scope"'));
- for(const scope of ["site","madhouse","arcade","chaosphere","admin"])assert.ok(deck.includes('value="'+scope+'"'));
+ for(const scope of ["site","madhouse","arcade","chaosphere","admin","sanctum"])assert.ok(deck.includes('value="'+scope+'"'));
  assert.match(ui,/realm:scope,expectedRevision:current\.revision/);
  assert.match(ui,/announcePublished\?\.\(current\.revision,scope\)/);
  assert.doesNotMatch(css,/!important\b/);
@@ -164,11 +175,12 @@ test("global controls follow all realms without touching independent published p
   madhouse:{preset:"verdant_crypt",revision:2},
   arcade:{preset:"iron_eclipse",revision:3},
   chaosphere:{preset:"royal_abyss",revision:1},
-  admin:{preset:"cathedral",revision:4}
+  admin:{preset:"cathedral",revision:4},
+  sanctum:{preset:"astral_dominion",revision:5}
  },globalControls:{density:"compact",corners:"square",typography:"large",effects:"subtle",revision:5}};
  for(const [path,preset] of [
   ["/community.html","verdant_crypt"],["/chaos-cartridge.html","iron_eclipse"],
-  ["/chaosphere.html","royal_abyss"],["/eye-of-chaos.html","cathedral"]
+  ["/chaosphere.html","royal_abyss"],["/eye-of-chaos.html","cathedral"],["/moonology.html","astral_dominion"]
  ]){
   const b=browser(path,pub);
   await b.window.KnightfallThemeCrew.refresh();

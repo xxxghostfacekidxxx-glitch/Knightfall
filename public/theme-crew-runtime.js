@@ -12,7 +12,7 @@ const channel=typeof BroadcastChannel==="function"?new BroadcastChannel("kf:them
 const KNOWN=new Set(["cathedral","egyptian_eclipse","dark_lord_ascendant","korriban_necropolis","mustafar_forge","blood_moon","verdant_crypt","iron_eclipse","royal_abyss","jedi_sanctuary","neon_dystopia","the_asylum","arcade_anarchy","astral_dominion"]);
 // Separate visual flag; trusted preset keys remain server-allowlisted.
 const ART_KITS=new Set(["dark_lord_ascendant","korriban_necropolis","mustafar_forge","jedi_sanctuary","neon_dystopia","the_asylum","arcade_anarchy","astral_dominion"]);
-const REALMS=new Set(["site","madhouse","arcade","chaosphere","admin"]);
+const REALMS=new Set(["site","madhouse","arcade","chaosphere","admin","sanctum"]);
 const GLOBAL_OPTIONS=Object.freeze({
  density:["balanced","compact","relaxed"],
  corners:["soft","square","rounded"],
@@ -37,6 +37,7 @@ const safe=value=>KNOWN.has(value)?value:null;
 const safeRealm=value=>REALMS.has(value)?value:null;
 const routeRealm=()=>{
  const p=path.replace(/\.html$/,"");
+ if(/^\/(?:celestial-sanctum|moonology|shadow-work|astrology|birth-chart|cosmic)(?:-|\/|$)/.test(p))return "sanctum";
  if(/^\/(?:community|homepage|thread|create-thread|forums|madhouse)(?:-|\/|$)/.test(p))return "madhouse";
  if(/^\/(?:chaos-cartridge|chaos-lab|arcade|arcade-vault|casino|card-room)(?:-|\/|$)/.test(p))return "arcade";
  if(/^\/(?:chaosphere|ruinwire|messages|social|friends|notifications|miss-chaos)(?:-|\/|$)/.test(p))return "chaosphere";

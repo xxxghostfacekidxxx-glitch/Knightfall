@@ -63,7 +63,7 @@ test("A visitor may read current preset but never mutate it",async()=>{
  const visible=(await f.call("/api/theme")).body;
  assert.equal(visible.preset,"cathedral");
  assert.equal(visible.revision,0);
- assert.deepEqual(Object.keys(visible.realms).sort(),["admin","arcade","chaosphere","madhouse"]);
+ assert.deepEqual(Object.keys(visible.realms).sort(),["admin","arcade","chaosphere","madhouse","sanctum"]);
  assert.ok(Object.values(visible.realms).every(value=>value.preset==="cathedral"));
  assert.equal((await f.call("/api/god/theme/status")).status,401);
  assert.equal((await f.call("/api/god/theme/activate","POST",{preset:"blood_moon",expectedRevision:0})).status,401);
@@ -158,6 +158,10 @@ test("independent realm revisions, inherited defaults, and per-realm rollback ne
  assert.equal(after.realms.arcade.preset,"blood_moon");
  assert.equal(after.realms.chaosphere.preset,"blood_moon");
  assert.equal(after.realms.admin.preset,"blood_moon");
+ assert.equal(after.realms.sanctum.preset,"blood_moon");
+ const sanctum=await f.call("/api/god/theme/activate","POST",{realm:"sanctum",preset:"astral_dominion",expectedRevision:0});
+ assert.equal(sanctum.status,200);
+ assert.equal(sanctum.body.realm,"sanctum");
  const arcade=await f.call("/api/god/theme/activate","POST",{realm:"arcade",preset:"iron_eclipse",expectedRevision:0});
  assert.equal(arcade.status,200);
  const conflict=await f.call("/api/god/theme/activate","POST",{realm:"madhouse",preset:"royal_abyss",expectedRevision:0});
@@ -171,10 +175,12 @@ test("independent realm revisions, inherited defaults, and per-realm rollback ne
  assert.equal(final.realms.madhouse.preset,"blood_moon");
  assert.equal(final.realms.chaosphere.preset,"blood_moon");
  assert.equal(final.realms.admin.preset,"blood_moon");
+ assert.equal(final.realms.sanctum.preset,"astral_dominion","Sanctum publication remains independent after another realm rollback");
  assert.equal(final.preset,"blood_moon");
  const staff=(await f.call("/api/god/theme/status")).body;
  assert.equal(staff.realms.madhouse.revision,2);
  assert.equal(staff.realms.arcade.revision,1);
+ assert.equal(staff.realms.sanctum.revision,1);
  assert.equal(staff.history[0].realm,"madhouse");
  assert.equal(f.logs[0].details.realm,"madhouse");
 });
