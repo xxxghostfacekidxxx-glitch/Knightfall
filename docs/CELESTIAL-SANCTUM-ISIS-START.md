@@ -8,6 +8,13 @@ Samantha leads this workstream; both development assistants coordinate before ov
 3. Read current versions of #216–220. These are the project's existing records, not five new tasks. Report your intended scope before editing.
 4. Inspect the targeted code and existing test suite; don't audit the entire site.
 
+## Visual identity and theme ownership
+Celestial Sanctum is an isolated realm, not a page that must inherit Knightfall's site-wide look. Samantha and her GPT are free to redesign its visual identity: palette, atmosphere, typography, artwork, ornament and layout treatment may be chosen for the Sanctum itself. Keep the page's structural CSS scoped to `.kf-celestial-page` and preserve responsive/accessibility behavior.
+
+Add Celestial Sanctum as its own theme-engine realm (suggested key `sanctum`, route `/celestial-sanctum.html`) with independent preview, publish, rollback, persistence and tests. Do not let the site realm's preset overwrite the Sanctum preset. Before replacing the current design, preserve its existing **Cosmic Black Hole** look as a named selectable preset. Inspect the actual current page styles and artwork before encoding that preset; register it consistently in backend presets, runtime allowlist, Theme Crew preview art, scoped CSS and regression coverage.
+
+After Samantha finalizes the Sanctum's new realm theme, derive a separate site-wide theme from that finished design. Adapt it for shared site chrome and common components; do not reuse the Sanctum's page layout CSS globally. Keep both themes selectable and independently published. Follow the existing Theme Forge authorization, preview and rollback workflow, and record the work against the existing #216–220 cards rather than creating duplicates.
+
 ## Six existing expansion phases and next work
 I: observatory, major arcana, numerology.
 II: full 78-card deck, zodiac wheel, transits.
