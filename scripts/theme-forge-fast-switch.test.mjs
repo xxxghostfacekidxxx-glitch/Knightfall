@@ -57,7 +57,8 @@ test("fast switching reuses the vetted API with rollback and revision protection
  assert.match(runtime,/pendingRefresh\.then\(\(\)=>refresh\(true\)\)/);
  assert.match(runtime,/cache:force\?"reload":"default"/);
  assert.match(runtime,/channel\?\.addEventListener\("message"/);
- assert.match(runtime,/const scheduleRefresh=\(\)=>/);\n assert.match(runtime,/refreshTimer=setTimeout\(\(\)=>\{refreshTimer=0;refresh\(\)\},pollDelay\)/);
+ assert.match(runtime,/const scheduleRefresh=\(\)=>/);
+ assert.match(runtime,/refreshTimer=setTimeout\(\(\)=>\{refreshTimer=0;refresh\(\)\},pollDelay\)/);
  assert.match(runtime,/Number\.isSafeInteger\(revision\)/);
  assert.match(runtime,/PREVIEW="kf:theme-crew-preview"/);
  assert.match(runtime,/arcade\\\/hosted/);
