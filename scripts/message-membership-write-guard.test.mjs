@@ -101,14 +101,22 @@ test("server permission matrix preserves role separation and owner-only powers",
   assert.equal(rights.admin.can_eye_of_horus,false);
   assert.equal(rights.admin.can_private_vault,false);
   assert.equal(rights.admin.can_owner_mailbox,false);
+  assert.equal(rights.Isis.can_development_lead,true);
+  assert.equal(rights.Isis.can_manage_handoff,true);
+  assert.equal(rights.admin.can_development_lead,false);
+  assert.equal(rights.admin.can_manage_handoff,false);
   assert.equal(rights.Isis.can_read_handoff,true);
   assert.equal(rights.Isis.can_delegate_approval,true);
   assert.equal(rights.Isis.can_eye_of_horus,false);
   assert.equal(rights["pending partner"].can_handoff,true);
   assert.equal(rights["pending partner"].can_read_handoff,false);
+  assert.equal(rights["pending partner"].can_development_lead,false);
+  assert.equal(rights["pending partner"].can_manage_handoff,false);
   assert.equal(rights.Osiris.can_eye_of_horus,true);
   assert.equal(rights.Osiris.can_private_vault,true);
   assert.equal(rights.Osiris.can_owner_mailbox,true);
+  assert.equal(rights.Osiris.can_development_lead,false);
+  assert.equal(rights.Osiris.can_manage_handoff,true);
   assert.equal(rights["suspended God"].can_eye_of_horus,false);
 });
 
