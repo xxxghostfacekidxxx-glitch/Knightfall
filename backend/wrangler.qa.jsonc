@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "knightfall-api-qa",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-05",
+  "workers_dev": true,
+  "vars": {
+    "QA_ENVIRONMENT": "true"
+  },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "knightfall-qa-accounts",
+      "database_id": "49de4385-e529-4b5d-ba4a-52f885bb933c"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSIONS",
+      "id": "c8821da77f3241d6b29cbef1d153a6d7"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}
