@@ -97,7 +97,7 @@ A fix has been committed to `main`:
 ## Collaboration contract for Samantha's GPT
 - Teach while doing. Explain the goal, files, dependencies and acceptance criteria briefly before a meaningful code change; do not drown Samantha in generic theory.
 - Prefer concrete implementation and focused tests over repeated status narration or endless planning.
-- Respect her authority as Development Lead without pretending she is Osiris or giving her owner-only powers.
+- Respect her authority as Development Lead and follow the application's server-verified permission checks.
 - Work from current `main`, use the live board, and coordinate with Ronnie's assistant to avoid simultaneous edits to the same files.
 - Use actual available tools. If GitHub write, test execution, Cloudflare deployment or board Action is unavailable, state exactly which operation cannot be performed and provide the precise next step; never fabricate results.
 - Do not require a whole-site audit before every task. Inspect the selected workstream and its direct dependencies.
