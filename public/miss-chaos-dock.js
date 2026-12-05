@@ -220,7 +220,7 @@ if(window.MutationObserver){
  };
  rebuildModalObservers();
  const observer=new MutationObserver(records=>{
-  let changed=false;
+  let changed=false,cacheInvalidated=false,removedModal=false;
   for(const record of records){
    if(root.contains(record.target))continue;
    if(record.type==='attributes'){
@@ -229,10 +229,17 @@ if(window.MutationObserver){
     if(record.attributeName==='aria-modal'||record.attributeName==='data-overlay-blocking')changed=true;
     continue;
    }
-   if(record.addedNodes.length||record.removedNodes.length)obstacleCache=null;
-   for(const node of record.addedNodes){watchModalTree(node);if(relevantNode(node))changed=true;}
-   if(record.removedNodes.length){rebuildModalObservers();if([...record.removedNodes].some(relevantNode))changed=true;}
+   for(const node of record.addedNodes){
+    watchModalTree(node);
+    if(relevantNode(node)){changed=true;cacheInvalidated=true;}
+   }
+   for(const node of record.removedNodes){
+    if(relevantNode(node)){changed=true;cacheInvalidated=true;}
+    if(node.nodeType===1&&(node.matches(modalClassSelector)||node.querySelector?.(modalClassSelector)))removedModal=true;
+   }
   }
+  if(removedModal)rebuildModalObservers();
+  if(cacheInvalidated)obstacleCache=null;
   if(changed)schedule();
  });
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-modal','aria-hidden','data-overlay-blocking']});
