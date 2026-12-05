@@ -35,5 +35,9 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
   assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
  }
  assert.equal(searchMindResearch("","Artificial Intelligence Research").length,26);
+ const dossier=searchMindResearch("Knightfall AI Learning Research Dossier","AI Engineering Research");
+ assert.equal(dossier.length,1);
+ assert.equal(dossier[0].id,"knightfall-ai-learning-dossier-2026-12-05");
+ assert.match(dossier[0].url,/AI-LEARNING-RESEARCH-DOSSIER-2026-12-05\.md$/);
  assert.ok(relevantMindResearch("artificial intelligence research").length<=8);
 });
