@@ -194,7 +194,7 @@ test("all chat bootstraps use the current sprite controls, CSS and launcher rele
  const share=["chaosphere-imp.js","chat-bubbles.css","chat-bubbles.js"];
  for(const [owner,files] of [
   ["nav.js",share],["arcade-chat-bridge.js",share],
-  ["messages.html",["chaosphere-imp.js","chaosphere-themes.js","chaosphere-neon.css","chaosphere-themes.css","chaosphere-ascendant.css"]]
+  ["messages.html",["chaosphere-imp.js","chaosphere-themes.js","chaosphere-realm.css"]]
  ]){
   const html=publicFile(owner).toString("utf8");
   for(const file of files)assert.ok(html.includes("/"+file+"?v="+(file==="chat-bubbles.css"?"20261203-":"")+digest(file)),owner+" has stale "+file);
