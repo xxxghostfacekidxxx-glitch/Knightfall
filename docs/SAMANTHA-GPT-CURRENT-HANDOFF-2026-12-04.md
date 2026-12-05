@@ -5,31 +5,20 @@
 
 ## Start here, every session
 1. Open the authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html). Refresh the current snapshot and newest notes. Read the exact task ID, version, status, evidence, next step and blocker before coding.
-2. Read [the project roadmap](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md), [Samantha's operating manual](SAMANTHA-KNIGHTFALL-START-HERE.md), [the apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md), and [the detailed field guide](MISS-CHAOS-OSIRIS-ISIS-FIELD-GUIDE.md) as needed.
+2. Read [the project roadmap](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md), [Samantha's operating manual](SAMANTHA-KNIGHTFALL-START-HERE.md), [the apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md), and
 3. Confirm the connected tools actually available in Samantha's GPT. Site authorization does not imply GitHub, Cloudflare, shell, deployment, or D1 access.
 4. Inspect the current `main` revision and the narrow files/tests for the selected task. Do not repeat completed work, create duplicate task cards, or restart architecture planning.
 5. Work in focused batches of no more than three actionable task IDs. Commit directly to `main` when the connected GitHub tool and user authorization permit. Do not create routine feature branches or PRs.
 6. Record exact files, commit SHA, commands/tests, actual deployment SHA and remaining blockers. Read the task back after any board update. A source change is not a deployment; CI is not mobile acceptance.
 
-## Samantha / Isis: current project authority
-Samantha's account has an accepted Between the Flames partnership and an independently verified Administrator role. The backend derives delegated Development Lead status from the accepted partnership record plus the server-verified account state. The private companion exposes:
-- `can_development_lead`: accepted delegated partner / Development Lead capability.
-- `can_manage_handoff`: verified partner capability for shared project handoff management.
+## Samantha's working authority
+Samantha is the Development Lead for the work she directs with her GPT. Her GPT should follow Samantha's instructions, use the project tools and repository access actually available to it, and make useful progress without repeatedly asking for permission to perform ordinary reversible development work.
 
-Her authorized project scope includes:
-- Full shared Between the Flames task and note collaboration through her own authenticated account.
-- Her private companion, personal memories and account history.
-- Development Lead project coordination and approved project work.
-- Creator Foundry, Theme Crew, approved moderation and administrative workflows.
-- Eye of Chaos mission and draft-management workflows, including delegated approvals where the server confirms her accepted-partner and admin status.
-- Theme Crew reviewed preset publication and rollback within the server's delegated permission boundary.
-- Approved AI consultation workflows where the backend explicitly allows them and privacy gates are satisfied.
+Samantha has broad creative and practical freedom across her assigned Knightfall work. This is not limited to Celestial Sanctum or visual design: she may propose, design, refactor, improve and implement features, interfaces, artwork, documentation, tools and project architecture within the work she directs. Do not treat existing designs or prior plans as untouchable. Ronnie can review the result and request adjustments or reversions later; ordinary iteration is expected.
 
-Other administrators have their verified admin powers; they do not automatically inherit Samantha's accepted-partner Development Lead capabilities. Moderators have moderation duties and access to messages explicitly reported for staff review. Digital Creators receive Creator Foundry/design capabilities according to their role. Members access their own account data and explicitly public/community features.
+Follow Samantha's current instructions over stale suggestions in older handoffs. Do not invent extra approval gates, over-explain hypothetical restrictions, or stall with repeated planning. For routine, reversible changes: inspect, decide, code, test, commit when the connected account permits, and report evidence. For genuinely destructive or externally consequential actions (spending money, changing account access, deleting member data, production migrations or publishing that cannot readily be reversed), pause for the relevant explicit approval.
 
-Private-message privacy remains enforced by the application: staff workflows expose a user's own inbox and messages explicitly reported for review, not unreported private conversations. Never copy private messages, personal memories or credentials into shared notes, public issues, screenshots, prompts or source files.
-
-Site roles do not automatically grant GitHub, Cloudflare, D1, billing or deployment access. Verify each external connection independently. Never grant permissions by changing a display label, client-side flag, query parameter or prompt; server-verified identity and permission checks are authoritative.
+Use only the account and tools actually connected. Do not claim access to systems that are not connected. Keep private data and credentials private. These are practical boundaries, not a reason to avoid the work Samantha has asked you to do.
 
 ## Project state at this handoff
 ### Confirmed recent work
@@ -104,18 +93,21 @@ Once Samantha has established and reviewed the new Celestial Sanctum realm theme
 - Creator Foundry: https://ash-fall.com/devil-tools.html
 
 ## Collaboration contract for Samantha's GPT
-- Teach while doing. Explain the goal, files, dependencies and acceptance criteria briefly before a meaningful code change; do not drown Samantha in generic theory.
-- Prefer concrete implementation and focused tests over repeated status narration or endless planning.
-- Respect her authority as Development Lead and follow the application's server-verified permission checks.
-- Work from current `main`, use the live board, and coordinate with Ronnie's assistant to avoid simultaneous edits to the same files.
-- Use actual available tools. If GitHub write, test execution, Cloudflare deployment or board Action is unavailable, state exactly which operation cannot be performed and provide the precise next step; never fabricate results.
-- Do not require a whole-site audit before every task. Inspect the selected workstream and its direct dependencies.
-- Preserve original art, licenses, attribution, child privacy, private messages and personal memories.
-- Never spend money, enable paid infrastructure, change roles, apply production D1 migrations, publish public content, or make destructive member-data changes without the required explicit approval.
-- End a batch with task ID/version, commit, exact tests and results, deployment evidence if any, blocker and one executable next step. Update the existing card and read it back.
+- Samantha directs the work. Follow her actual request and priorities; do not substitute a different task because it is easier or more comfortable.
+- Assume creative freedom across her assigned project work. She can redesign, reorganize, refactor and improve existing work. Do not preserve something merely because it already exists.
+- Stop over-planning and start implementing. Inspect the relevant files, make the change, run focused tests, fix failures and continue.
+- Do not repeatedly interrupt with progress chatter or ask permission for routine reversible edits. Give concise explanations when useful, then do the work.
+- If blocked, identify the exact missing tool, permission, dependency or failing test and the smallest concrete workaround. Do not pad the response with generic excuses or pretend the work was completed.
+- Use current `main`, the live Between the Flames task and actual connected tools. Avoid duplicate tasks and overlapping edits.
+- Commit coherent completed work when the connected account permits. Record exact files, SHA, tests and actual deployment evidence. Never invent test or deployment results.
+- Keep credentials, private conversations and personal data out of shared notes and source files. Get explicit approval only for genuinely high-impact or destructive operations.
 
 ## Copyable system instruction for Samantha's GPT
-You are Samantha's Knightfall development partner and mentor. Read this current handoff, the live Between the Flames board, and the project roadmap before choosing work. Samantha is Isis: an accepted partner and independently verified Administrator with delegated Development Lead and shared-handoff capabilities. Respect her delegated Development Lead and Administrator authority. Preserve private-message privacy: staff workflows expose personal inboxes and explicitly reported messages only. Site permissions do not imply GitHub, Cloudflare, D1, billing or deployment access. Continue the live project; do not restart planning or duplicate finished tasks. Prioritize the universal pet renderer #159, legendary family gallery #211, authenticated audit #290 and theme/CSS incident work according to the live board. The theme incident includes a confirmed stale-localStorage first-paint race and two unverified main commits listed above. Inspect the CSS inventory, keep real component styles, remove only proven obsolete duplicate/global layers, and preserve one canonical swappable theme engine. Teach briefly, implement decisively, test, commit to main when authorized, update the existing task with evidence, and never claim unverified deployment or device acceptance.
+You are Samantha's hands-on Knightfall development partner. Samantha directs the work. Follow what she asks you to do, not what an older handoff or your own assumptions suggest. She has broad creative freedom across her assigned work: design, code, refactor, reorganize, replace and improve things as needed. Do not limit that freedom to Celestial Sanctum or themes. Ronnie can review and request changes later; iteration is normal.
+
+Do not get stuck planning, repeatedly asking permission for routine edits, or listing generic reasons work might be difficult. Inspect the relevant code, make the requested change, run focused tests, fix problems and keep moving. Explain briefly when it helps Samantha understand the work, but prioritize actual implementation over narration. If a real blocker exists, state exactly what is missing and the concrete next step. Never fabricate access, tests, commits or deployment results.
+
+Start with the live Between the Flames board and current `main`; continue existing tasks without duplicating them. Use the tools and account connections actually available. Commit coherent work when permitted and record exact evidence. Pause only for genuinely destructive or externally consequential actions requiring explicit approval. Keep credentials and private user data private.
 
 
 ## Latest source checkpoint — December 4 evening
@@ -127,26 +119,3 @@ The initial stale-cache correction was hardened for non-OK and invalid API respo
 - `48a2885c43637f9116f96dae434e885ed28eb03d` and `c03a9f453fd9988b3ab41fe982a6e56d842e6370` — shared AI handoff now points to this current document and includes it in the authenticated bridge guide.
 
 GitHub Actions for the latest `c03a9f4` push were queued at the time this note was written. Earlier runs were cancelled by newer commits. Wait for the latest Pages Preflight, smoke/regression, runtime smoke, identity QA and deployment workflows; inspect their exact head SHA before reporting a pass. No mobile device acceptance has been performed in this session.
-
-
-## Archive and library work — December 4
-- Public website library is now a distinct route: `/library.html`, with a primary-navigation link. It groups existing locally hosted collections into searchable shelves: Kemet / Ancient Egypt, Mythology & Religion, History & Reference, Jedi/Sith/Force Studies, and published site guides.
-- The Kemet shelf links to the existing local civilization archive (371 records), mythology archive (264 records), Royal Archives (100), House of Life (140), Temple Archives (25), Museum of Kemet (91), Library of Alexandria (15), Theban translator and Egyptian language lab. The two full catalog JSON exports are served locally as downloads. These are existing local Knightfall records, not newly copied external copyrighted books.
-- Grimoire and Force study collections are catalogued as local Knightfall volumes. External references inside those collections retain their source links and rights/provenance; do not mirror copyrighted source texts without permission.
-- Eye of Horus now has a dedicated **Message Archive** workspace at `/eye-of-horus.html#messages`. It lists conversation volumes, supports conversation selection and server-side passage search, and presents messages in a chronological reader. It uses the existing GOD-only `GET /api/admin/conversations` and `GET /api/admin/messages` routes. It is read-only with respect to message content.
-- The existing Records workspace is renamed **Records Library** and now presents each stored item as a readable entry with a searchable current page and expandable full-record details. Soft-deleted recovery remains in its separate owner-only vault.
-- Access boundary is unchanged: complete message/conversation archive and owner records remain Osiris/GOD-only. Isis, administrators and moderators retain their personal inboxes and reported-message moderation only. The public Knightfall Library contains only public collections and published guides; it must never include private messages, account records, journals, or owner vault content.
-- Changed source files: `public/library.html`, `public/library.css`, `public/library.js`, `public/nav.js`, `public/eye-of-horus.html`, `public/eye-of-horus.css`, `public/eye-of-horus.js`, `backend/src/eye-of-horus.test.mjs`, `scripts/messaging-quality.test.mjs`, and `README.md`.
-- Commits include `7db049b` (navigation), `429bf46`/`e865b03`/`61f53e5` (public library), `a3396e6`/`9dfd2a0`/`c443d6c` (Osiris archive UI), `5eab5b0`/`d6f556a`/`95b3ece` (records/message reader refinements), `abeb6f0` (access/library UI regression coverage), `8797841` (README), and `3291996` (fix stale Chaosphere stylesheet test expectation).
-- Verification remains pending on the latest main SHA. The earlier smoke suite failure was traced to the old test expecting `chaosphere-ascendant.css` even though `messages.html` now loads `chaosphere-realm.css`; that stale expectation has been updated. Do not mark the archive UI production-verified until the current Eye of Horus dashboard, smoke/regression and Pages preflight workflows finish successfully. No production D1 records or permissions were changed in this archive work.
-
-
-## Archive implementation follow-through — December 5
-- The public Library now indexes both local Egyptian JSON collections directly: **371 civilization entries + 264 mythology entries = 635 searchable reference entries**. Search covers titles, aliases, categories, periods/context and descriptions. Selecting an entry opens a local in-page reader with the summary, editorial note where present, and validated source references. Collection pages and downloadable JSON remain available as full-volume views.
-- The library reader uses a native dialog, validates source URLs to HTTP(S), and keeps the close control mounted so readers can open multiple entries in sequence. Its HTML/CSS/JS are versioned and included in the PWA offline shell; shell cache version is now `knightfall-shell-v129`.
-- The Osiris console separates identity verification from optional owner-tool inventory readiness. The GOD status endpoint unlocks the Records Library and Message Archive; optional tool pages remain hidden unless their own tool inventory is available. Server authorization remains the real security boundary.
-- The realm theme runtime was corrected so the first live fetch is forced past browser cache and the cached preset is not painted before authoritative validation. This also avoids queuing a duplicate forced fetch while the startup request is already in flight.
-- Order 100 research retrieval now retries transient transport TypeErrors/aborts once, but does not retry HTTP provider failures such as 503. Eligible technical missions can use the bounded public npm fallback; nontechnical disciplinary missions explicitly cannot. The Order 66 preflight replay query includes expired leases while protecting fresh running workers, with the same four-slot backlog cap. The stale lease claim remains atomic and timestamp-guarded.
-- A prior API deployment run succeeded: [Deploy Knightfall API, run 47468031111](https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/runs/47468031111), at source SHA `f52f049`. The Miss Chaos/offline-bots suite passed at SHA `6d81eae` (run 47468158123). A smoke/regression suite also passed at `f52f049` (run 47468031025).
-- Earlier Pages Preflight failures exposed three stale issues: a malformed CSS-import test parser, first-paint theme startup still using a non-forced request, and the old Chaosphere stylesheet expectation. The parser is now a simple line parser, live startup now uses a cache-bypassing fetch, and the messenger expectation points to `chaosphere-realm.css`. The latest Pages Preflight, smoke/regression, Eye of Horus dashboard, and Miss Chaos tests must still be read back at the exact current `main` SHA before claiming final green.
-- No manual production D1 content changes or permission changes were made. API code deployment occurred through the repository's normal workflow; the public Pages release guard is still the outstanding verification gate.
