@@ -70,3 +70,22 @@ test("navigation retries temporary session failures without trusting unverified 
  assert.deepEqual(await run([{status:200,data:{user:{status:"active",role:"god"}}},{status:403}]),{data:null,calls:2});
  assert.deepEqual(await run([],false),{data:null,calls:0});
 });
+
+
+test("QA account management is exclusive to active Osiris and verified Isis",()=>{
+ const cases=[
+  ["Osiris",{role:"god"},true],
+  ["verified Isis",{role:"admin",is_isis:1},true],
+  ["ordinary administrator",{role:"admin"},false],
+  ["administrator with lookalike username",{role:"admin",username:"knightfall"},false],
+  ["moderator",{role:"moderator"},false],
+  ["digital creator",{role:"member",public_title:"Digital Creator"},false],
+  ["member",{role:"member"},false],
+  ["suspended Osiris",{role:"god",status:"suspended"},false],
+  ["suspended Isis",{role:"admin",is_isis:1,status:"suspended"},false]
+ ];
+ for(const [name,attrs,expected] of cases){
+  const user={status:"active",...attrs};
+  assert.equal(staffCapabilities(user).can_manage_qa_accounts,expected,name);
+ }
+});
