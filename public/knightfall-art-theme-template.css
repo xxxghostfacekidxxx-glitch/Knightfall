@@ -57,7 +57,7 @@ html body:not(.moonology-page)[data-kf-realm][data-kf-art-theme="true"]:not(.pro
 }
 html body:not(.moonology-page)[data-kf-realm][data-kf-art-theme="true"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade) :is(.kf-start-card,.kf-atlas-card,.foundry-card,.kf-hub-card,.moon-panel){
  position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--kf-kit-metal),transparent 36%);
- border-radius:15px;background:linear-gradient(145deg,var(--kf-kit-surface),var(--kf-kit-depth) 68%,var(--kf-kit-ink));
+ background:linear-gradient(145deg,var(--kf-kit-surface),var(--kf-kit-depth) 68%,var(--kf-kit-ink));
 }
 html body:not(.moonology-page)[data-kf-realm][data-kf-art-theme="true"]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade) :is(.kf-start-card,.kf-atlas-card,.foundry-card,.kf-hub-card,.moon-panel)::before{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;

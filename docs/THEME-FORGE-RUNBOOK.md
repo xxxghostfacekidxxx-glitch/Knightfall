@@ -128,3 +128,10 @@ Latest follow-up: `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` also falls back to 
 - Removed the duplicate Moonology catch-up rule from `celestial-sanctum-theme.css`. Moonology, Shadow Work and Celestial Sanctum use the isolated `sanctum` scope; they must not inherit the legacy `data-kf-realm="moon"` artwork mapping.
 - Reused the shared navigation identity bootstrap on the thread composer, Chaosphere chrome, Miss Chaos presence, account/profile editing, staff pages, Creator Foundry and Memo Communications. This is UI bootstrap only; server-side authorization remains authoritative. The Memo Communications asset URL was versioned after the change.
 - The theme regression gate and real-browser checks verified the five approved presets, isolated realm switching and inherited/member-selectable Chaosphere appearance. Full release/deployment verification remains tied to the current main-branch workflows; do not treat a commit alone as a production deployment.
+
+
+### Same-file cascade pruning — December 5, 2026
+
+- Extended the cascade audit to catch repeated selector/property declarations inside the same stylesheet, not only collisions between files.
+- The second pass found 195 additional same-file conflict groups: six in the shared theme stack and 189 in Chaosphere. It removes only declarations in losing rule blocks, retaining the browser's existing winner by `!important` priority and source order. Multiple fallback declarations inside the winning rule are preserved.
+- The updated Theme Crew guard now checks both cross-file and same-file collisions in both stacks. The goal is one authoritative declaration per selector/property/scope, not another layer of overrides.

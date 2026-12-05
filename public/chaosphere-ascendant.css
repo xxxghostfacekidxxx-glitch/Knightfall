@@ -68,8 +68,8 @@
 
 .messages-shell .kf-emoji[data-kf-jumbo=true]{width:44px!important;height:44px!important}
 .messages-shell .kf-emoji[data-kf-sticker=true]{display:inline-block;width:min(148px,100%)!important;height:auto!important;aspect-ratio:1;object-fit:contain;vertical-align:middle}
-.messages-shell .kf-custom-emoji[data-sticker=true]{width:68px!important;height:68px!important}
-.messages-shell .kf-custom-emoji[data-sticker=true] img{width:60px!important;height:60px!important}
+
+
 .messages-shell .kf-emoji[data-kf-motion=bounce]{animation:kf-eclipse-hop .48s ease 2}
 .messages-shell .kf-emoji[data-kf-motion=shake]{animation:kf-eclipse-shake .28s ease 3}
 .messages-shell .kf-emoji[data-kf-motion=sway]{animation:kf-eclipse-sway .85s ease-in-out 2}
@@ -96,7 +96,7 @@
 .messages-shell .cs-delivery-strip[hidden]{display:none!important}
 .messages-shell .conversation-panel{box-shadow:inset -1px 0 0 var(--cs-edge)}
 .messages-shell .conversation{transition:background .18s ease,border-color .18s ease}
-.messages-shell .conversation:hover{}
+
 .messages-shell .chat-head{box-shadow:0 4px 18px #0004;z-index:2}
 .messages-shell .message.mine{background-image:linear-gradient(128deg,#ffffff18,transparent 42%),linear-gradient(125deg,var(--cs-own-a,#a348a2),var(--cs-own-b,#51428d))!important}
 .messages-shell .message-meta{gap:8px;align-items:baseline}

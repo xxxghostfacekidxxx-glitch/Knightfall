@@ -17,10 +17,7 @@ body[data-kf-realm="general"]{--kf-realm-metal:#d7ae91;--kf-realm-glow:#b55584;-
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade){
 color:var(--kf-bone-light,#ece1d3)}
 body:where(:not([data-kf-art]))[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade){
-background-color:#0a0d13!important;background-image:
-linear-gradient(180deg,rgba(7,9,16,.92) 0%,rgba(10,11,17,.93) 48%,rgba(11,12,17,.98) 100%),
-radial-gradient(ellipse at 88% 3%,color-mix(in srgb,var(--kf-realm-glow,#b55584) 29%,transparent),transparent 55%),
-var(--kf-cathedral-art)!important;background-position:center top,center top,center top!important;background-attachment:fixed,fixed,fixed!important}
+background-color:#0a0d13!important;background-attachment:fixed,fixed,fixed!important}
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page):not(.chaos-glitch-arcade)::selection{background:#b25b68;color:#fff9f0}
 html{scrollbar-color:#8f657a #0b0e15}
 body[data-kf-realm]:not(.profile-custom-theme):not(.kf-gameplay-page) :is(h1,h2,h3){text-wrap:balance}
