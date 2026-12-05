@@ -33,7 +33,7 @@ Site roles do not automatically grant GitHub, Cloudflare, D1, billing or deploym
 
 ## Project state at this handoff
 ### Confirmed recent work
-- Task #183 (Osiris/Isis permissions reconciliation) was closed and removed from the active board after role-matrix, browser-visibility, companion tests and Worker deployment checks. A separate authenticated audit remains open as #290.
+- Task #183 (delegated permissions reconciliation) was closed and removed from the active board after role-matrix, browser-visibility, companion tests and Worker deployment checks. A separate authenticated audit remains open as #290.
 - Task #206 (Boogie legendary pet) was closed and removed from the active board after server-side gifted-only policy, growth/pose art, care reactions, adventure/collectible rules and live D1 ownership records were checked.
 - Task #25 (public profiles/custom themes) was closed and removed after profile editor, crop/save, owner/visitor workflows at desktop and Android widths, privacy checks and API smoke tests passed.
 - These three tasks are complete in the board history; do not recreate them as new tasks.
