@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'backend/src/**'
+      - 'scripts/role-visibility.test.mjs'
       - 'backend/chaos-*.mjs'
       - 'backend/chaos-*.test.mjs'
       - 'training/order66-peer-core.mjs'
