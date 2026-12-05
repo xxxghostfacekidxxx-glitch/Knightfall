@@ -21,7 +21,7 @@ For DOM usage, `GravewaveSprites.element('ghost-key')` returns an `HTMLImageElem
 
 ## Testing checklist
 
-- Open Devil Tools and confirm all 16 previews and downloads work.
+- Open Creator Foundry and confirm all 16 previews and downloads work.
 - Verify `GravewaveSprites.preloadAll()` resolves to sixteen `true` results.
 - Draw a sprite at several sizes, rotations, and glow settings on desktop and mobile.
 - Confirm games remain functional without the Gravewave loader loaded.
