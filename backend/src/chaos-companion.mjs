@@ -27,6 +27,7 @@ function permissionsForScope(user,delegated){
  const base=staffCapabilities(user);
  return {
    can_admin:base.can_admin,can_eye_of_chaos:base.can_eye_of_chaos,
+   can_development_lead:base.can_development_lead,can_manage_handoff:base.can_manage_handoff,
    can_create:base.can_create,can_approve_drafts:base.can_eye_of_horus||delegated,
    can_theme_publish:base.can_eye_of_horus||delegated,
    can_eye_of_horus:base.can_eye_of_horus,can_master_control:base.can_eye_of_horus
