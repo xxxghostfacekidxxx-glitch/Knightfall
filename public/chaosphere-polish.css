@@ -38,7 +38,6 @@
 .messages-shell .messages-hero .primary:hover,
 .messages-shell .composer button.primary:hover:not(:disabled){filter:brightness(1.09)}
 .messages-shell .msg-status:not(:empty){padding:.55rem .85rem;margin:0 0 .65rem;color:#e8d9c6;border-left:2px solid var(--cs-gold);background:#16171bba;border-radius:0 9px 9px 0}
-.messages-shell .message-layout{}
 .messages-shell .conversation-panel{
  
  border-color:var(--cs-line)!important;
