@@ -6,7 +6,7 @@
  const careActions=['feed','play','rest'];
  const clock=window.KnightfallPetCare;
  const expanded=new Set();
- let state=null,busy=false;
+ let state=null,busy=false,overviewFingerprint='';
  const ready=(p,a)=>a==='needed'?!!clock.recommended(p):clock.remaining(p,a)<=0;
  const lowValue=p=>Math.min(...['hunger','joy','energy'].map(k=>Number(p?.vitals?.[k]??90)));
  const attention=p=>lowValue(p)<65;
@@ -24,6 +24,10 @@
   const root=get('sanctuary-overview'),button=get('sanctuary-care-all');
   if(!state||!root||!button)return;
   const {pets,level,max,signedIn,working}=state;
+  const action=value('sanctuary-care-type','feed');
+  const signature=JSON.stringify([pets.map(p=>[p.id,attention(p),careActions.map(a=>ready(p,a))]),level,max,signedIn,working,busy,action]);
+  if(signature===overviewFingerprint)return;
+  overviewFingerprint=signature;
   root.replaceChildren();
   const tiles=[
    [pets.length+' / '+max,'Rescued species','✦'],
@@ -36,7 +40,7 @@
    tile.append(make('span','sanctuary-kpi-symbol',sign),make('strong','',signedIn?number:'—'),make('small','',label));
    root.append(tile);
   }
-  const action=value('sanctuary-care-type','feed'),n=pets.filter(p=>ready(p,action)).length;
+  const n=pets.filter(p=>ready(p,action)).length;
   button.disabled=busy||working||signedIn&&n===0;
   button.textContent=busy?'Caring for everyone…':!signedIn?'Sign in to care for pets':!pets.length?'Adopt a companion first':n?'Care for '+n+' companions':action==='needed'?'No low needs ready':'Everyone is cooling down';
  }
