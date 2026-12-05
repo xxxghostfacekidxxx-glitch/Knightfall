@@ -39,10 +39,10 @@
 .messages-shell .composer button.primary:hover:not(:disabled){filter:brightness(1.09)}
 .messages-shell .msg-status:not(:empty){padding:.55rem .85rem;margin:0 0 .65rem;color:#e8d9c6;border-left:2px solid var(--cs-gold);background:#16171bba;border-radius:0 9px 9px 0}
 .messages-shell .message-layout{
- 
- 
- 
- 
+ border-color:var(--cs-line)!important;
+ background:var(--cs-glass)!important;
+ border-radius:22px!important;
+ box-shadow:var(--cs-shadow),inset 0 1px #ffffff0b!important;
 }
 .messages-shell .conversation-panel{
  
@@ -159,7 +159,7 @@
  box-shadow:0 -12px 35px #0003;
 }
 .messages-shell .composer textarea{
- border-color:var(--cs-line)!important;
+ background:var(--kf-msg-base,#11151c)!important;border-color:var(--cs-line)!important;
  color:var(--cs-ink)!important;
  max-height:180px;
 }
