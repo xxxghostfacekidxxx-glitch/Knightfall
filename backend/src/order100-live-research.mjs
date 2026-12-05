@@ -8,7 +8,7 @@ const cleanText=(v,n)=>typeof v==="string"?v.slice(0,n):"";
 export function normalizeLivePaper(raw){
  if(!raw||typeof raw!=="object"||!ID.test(raw.id||""))return null;
  let url;try{url=new URL(raw.url);}catch{return null;}
- if(url.protocol!=="https:"||url.hostname!=="arxiv.org"||url.pathname!=="/abs/"+raw.id.slice("intel-arxiv-".length))return null;
+ const paperId=raw.id.slice("intel-arxiv-".length);\n if(url.protocol!=="https:"||url.hostname!=="arxiv.org"||!new RegExp("^/abs/"+paperId+"(?:v\\\\d+)?$").test(url.pathname))return null;
  const title=cleanText(raw.title,240).trim();
  if(!title||!/^\d{4}-\d{2}-\d{2}$/.test(raw.publicationDate||""))return null;
  return {id:raw.id,title,url:url.href,source:cleanText(raw.source,100),category:"AI Live Papers",publicationDate:raw.publicationDate,type:"Preprint feed entry",description:"Title and citation metadata from the arXiv cs.CL feed. Read and evaluate the paper before reuse; preprints are not necessarily peer-reviewed.",rights:"Citation metadata only; abstract and full text not copied.",retrievedAt:new Date().toISOString()};
@@ -16,7 +16,7 @@ export function normalizeLivePaper(raw){
 export function distributeLivePapers(agentKey,papers){
  const match=/^mc-(\d{2,3})$/.exec(String(agentKey||""));
  if(!match||Number(match[1])<1||Number(match[1])>100)throw Error("Unknown specialist");
- const unique=[...new Map((Array.isArray(papers)?papers:[]).map(normalizeLivePaper).filter(Boolean).map(p=>[p.id,p])).values()].sort((a,b)=>b.publicationDate.localeCompare(a.publicationDate)||a.id.localeCompare(b.id));
+ const unique=[...new Map((Array.isArray(papers)?papers:[]).map(normalizeLivePaper).filter(Boolean).map(p=>[p.id,p])).values()].sort((a,b)=>String(b.publicationDate||"").localeCompare(String(a.publicationDate||""))||a.id.localeCompare(b.id));
  if(!unique.length)return [];
  const offset=(Number(match[1])-1)%unique.length;
  return Array.from({length:Math.min(3,unique.length)},(_,i)=>unique[(offset+i)%unique.length]);
