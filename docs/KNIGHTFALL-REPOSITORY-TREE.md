@@ -6389,3 +6389,8 @@ vendor/fable-gta/src/ui/
   ConfigMenu.tsx
   HUD.tsx
 ```
+
+
+## Current handoff additions — December 4, 2026
+- `SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md` — current permission matrix, Samantha GPT instructions, project checkpoint, Miss Chaos evidence and theme-engine incident.
+- `THEME-FORGE-RUNBOOK.md` — canonical theme architecture, CSS ownership and stale-cache first-paint fix status.
