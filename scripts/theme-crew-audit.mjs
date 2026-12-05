@@ -19,6 +19,7 @@ function walk(dir){
 }
 walk(root);
 const failures=[],warnings=[];
+const chaospherePackage=["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"];
 const core=new Set(["theme.css","knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css","theme-crew.css","theme-crew-dashboard.css","knightfall-requiem.css","realm-theme-engine.css","global-design-controls.css"]);
 const legacy=/#(?:ff55d8|c6ff45|a8ff3e)(?:[0-9a-f]{2})?\b|rgba\(\s*255\s*,\s*85\s*,\s*216/i;
 const records=[];
@@ -85,6 +86,13 @@ for(const [file,owner] of [["home-responsive.css","index.html"],["theme-crew-das
  if(base.includes("/"+file)||owners.length!==1||owners[0]!==owner)failures.push({type:"misplaced_page_layout_css",file,owner,found:owners});
 }
 if(!base.includes('@import url("/theme-crew.css?'))failures.push({type:"theme_crew_missing_from_base"});
+const chaosphere=read("chaosphere-realm.css"),messages=read("messages.html");
+const chaosphereImports=[...chaosphere.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(m=>m[1]);
+if(messages.includes("/chaosphere-polish.css")||messages.includes("/chaosphere-neon.css")||messages.includes("/chaosphere-next.css")||messages.includes("/chaosphere-themes.css")||messages.includes("/chaosphere-ascendant.css"))failures.push({type:"duplicate_chaosphere_layer_links"});
+if(!messages.includes("/chaosphere-realm.css?")||JSON.stringify(chaosphereImports)!==JSON.stringify(chaospherePackage))failures.push({type:"chaosphere_package_entry_invalid",imports:chaosphereImports});
+for(const name of ["chaosphere-realm.css",...chaospherePackage,"chaosphere-palette.css"])
+ if(!sw.includes('"/'+name+'"'))failures.push({type:"chaosphere_offline_shell_missing",file:name});
+
 if(!nav.includes('theme-crew-runtime.js'))failures.push({type:"theme_crew_runtime_not_loaded"});
 for(const name of ["knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","theme-crew.css","theme-crew-dashboard.css","realm-theme-engine.css","global-design-controls.css","theme-crew-runtime.js","theme-crew.html","theme-crew-ui.js"])
  if(!sw.includes('"/'+name+'"'))failures.push({type:"offline_shell_missing",file:name});
