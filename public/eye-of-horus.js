@@ -95,6 +95,72 @@ $("eye-alien-form").addEventListener("submit",async e=>{e.preventDefault();const
 $("eye-alien-catalog").addEventListener("click",async()=>{const button=$("eye-alien-catalog"),out=$("eye-alien-catalog-output");button.disabled=true;out.textContent="Reading scheduled reports…";try{const data=await request(ROOT+"/tools/alien-eyes/catalog");out.textContent=data.reports.length?JSON.stringify(data.reports,null,2):"No scheduled reports recorded yet.";}catch(e){out.textContent=e.message;}finally{button.disabled=false;}});
 $("eye-alien-export").addEventListener("click",()=>{if(!alienReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify(alienReport,null,2)],{type:"application/json"}));const link=element("a","");link.href=url;link.download="alien-eyes-project.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 
+const MESSAGE_API="https://api.ash-fall.com";
+let messageConversations=[],messageSelection=0;
+async function messageRequest(path){
+ const response=await fetch(MESSAGE_API+path,{credentials:"include",cache:"no-store"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||"Archive request failed ("+response.status+").");
+ return data;
+}
+function renderMessageVolume(conversation,messages){
+ const reader=$("eye-message-reader");reader.replaceChildren();
+ const heading=element("h3","", "Conversation #"+conversation.id);
+ const sub=element("p","eye-message-volume-meta",String(conversation.participants||"Participants not listed")+" · "+messages.length+" message(s)");
+ reader.append(heading,sub);
+ if(!messages.length){reader.append(element("p","","No matching messages in this volume."));return;}
+ messages.sort((a,b)=>String(a.created_at||"").localeCompare(String(b.created_at||"")));
+ for(const item of messages){
+  const page=element("article","eye-message-page");
+  const header=element("header","");header.append(element("strong","",item.sender_username||"Unknown sender"),element("time","",time(item.created_at)));
+  page.append(header,element("p","",item.body||""));
+  reader.append(page);
+ }
+}
+async function loadMessageLibrary(){
+ const status=$("eye-message-status"),shelves=$("eye-message-shelves"),picker=$("eye-message-conversation");
+ const generation=++messageSelection;status.textContent="Opening private archive…";shelves.replaceChildren();
+ try{
+  const data=await messageRequest("/api/admin/conversations");
+  if(generation!==messageSelection)return;
+  messageConversations=Array.isArray(data.conversations)?data.conversations:[];
+  const selected=picker.value;
+  picker.replaceChildren();const all=element("option","","All conversations");all.value="0";picker.append(all);
+  for(const item of messageConversations){const option=element("option","","#"+item.id+" · "+(item.participants||"Conversation"));option.value=String(item.id);picker.append(option);}
+  picker.value=messageConversations.some(x=>String(x.id)===selected)?selected:"0";
+  await loadMessageVolumes();
+ }catch(error){status.textContent=error.message;const note=element("p","","The server refused or could not complete this owner-only archive request. No private content is shown.");shelves.append(note);}
+}
+async function loadMessageVolumes(){
+ const status=$("eye-message-status"),shelves=$("eye-message-shelves"),reader=$("eye-message-reader");
+ const generation=++messageSelection,cid=$("eye-message-conversation").value,query=$("eye-message-query").value.trim();
+ status.textContent="Retrieving matching volumes…";shelves.replaceChildren();reader.replaceChildren(element("p","","Loading selected volume…"));
+ try{
+  const params=new URLSearchParams({limit:"500"});if(Number(cid)>0)params.set("conversation_id",cid);if(query)params.set("q",query);
+  const data=await messageRequest("/api/admin/messages?"+params.toString());
+  if(generation!==messageSelection)return;
+  const messages=Array.isArray(data.messages)?data.messages:[];
+  const grouped=new Map();
+  for(const item of messages){const key=String(item.conversation_id);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(item);}
+  const conversations=cid!=="0"?messageConversations.filter(x=>String(x.id)===cid):messageConversations.filter(x=>grouped.has(String(x.id)));
+  for(const conversation of conversations){
+   const items=grouped.get(String(conversation.id))||[];
+   const button=element("button","eye-message-book");
+   button.type="button";button.setAttribute("aria-pressed",String(String(conversation.id)===cid));
+   button.append(element("strong","", "Volume "+conversation.id),element("span","",conversation.participants||"Private conversation"),element("small","",items.length+" matching message(s)"));
+   button.addEventListener("click",()=>{$("eye-message-conversation").value=String(conversation.id);void loadMessageVolumes();});
+   shelves.append(button);
+  }
+  if(!shelves.childElementCount)shelves.append(element("p","","No matching conversations found."));
+  const selected=cid!=="0"?messageConversations.find(x=>String(x.id)===cid):conversations[0];
+  if(selected)renderMessageVolume(selected,grouped.get(String(selected.id))||[]);
+  else reader.replaceChildren(element("p","","Choose a conversation volume to read."));
+  status.textContent=messages.length===500?"Showing up to 500 matching messages. Narrow the search to explore older passages.":messages.length+" message(s) across "+grouped.size+" conversation volume(s).";
+ }catch(error){if(generation===messageSelection){status.textContent=error.message;reader.replaceChildren(element("p","","Archive contents unavailable."));}}
+}
+$("eye-message-search").addEventListener("submit",event=>{event.preventDefault();void loadMessageVolumes();});
+$("eye-message-conversation").addEventListener("change",()=>void loadMessageVolumes());
+$("eye-message-refresh").addEventListener("click",()=>void loadMessageLibrary());
 async function browse(continued=false){
  const category=$("eye-category").value;
  const user=$("eye-user").value.trim();
@@ -210,16 +276,16 @@ async function loadMind(next=false){
 $("mind-search").addEventListener("submit",e=>{e.preventDefault();void loadMind();});
 $("mind-category").addEventListener("change",()=>void loadMind());
 $("mind-next").addEventListener("click",()=>void loadMind(true));
-const privateViews=new Set(["forge","models","art","fleet","upstream"]),viewTitles={forge:"Independent Forge",models:"AI laboratory",art:"Art studio",fleet:"Fist of Chaos",upstream:"Integration workbench"};
+const privateViews=new Set(["forge","models","art","fleet","upstream"]),viewTitles={forge:"Independent Forge",models:"AI laboratory",art:"Art studio",fleet:"Fist of Chaos",upstream:"Integration workbench",messages:"Message Archive"};
 async function openView(view,{hash=true}={}){
- if(!["overview","court","records","mind",...privateViews].includes(view)||(privateViews.has(view)||view==="mind")&&!verifiedOwner)view="overview";
+ if(!["overview","court","records","messages","mind",...privateViews].includes(view)||(privateViews.has(view)||view==="mind"||view==="messages"||view==="records")&&!verifiedOwner)view="overview";
  if(activeView==="court"&&view!=="court"&&$("court-play").getAttribute("aria-pressed")==="true")$("court-play").click();
- activeView=view;$("eye-overview").hidden=view!=="overview";$("eye-roundtable").hidden=view!=="court";$("eye-mind").hidden=view!=="mind";$("eye-workspace").hidden=view!=="records";$("eye-tool-review").hidden=!privateViews.has(view);
+ activeView=view;$("eye-overview").hidden=view!=="overview";$("eye-roundtable").hidden=view!=="court";$("eye-mind").hidden=view!=="mind";$("eye-workspace").hidden=view!=="records";$("eye-message-library").hidden=view!=="messages";$("eye-tool-review").hidden=!privateViews.has(view);
  for(const group of document.querySelectorAll("[data-eye-group]"))group.hidden=group.dataset.eyeGroup!==view;
  for(const button of $("eye-command-nav").querySelectorAll("[data-eye-view]")){if(button.dataset.eyeView===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}
  if(viewTitles[view])$("eye-tool-title").textContent=viewTitles[view];if(hash)history.replaceState(null,"","#"+view);
  if(loaded.has(view)){if(view==="upstream")document.dispatchEvent(new Event("knightfall:private-development-open"));if(view==="fleet"){renderFistTools();if(Date.now()-lastFistCheck>60000)await loadFist();}return;}loaded.add(view);
- if(view==="overview")await loadOverview();else if(view==="mind")await loadMind();else if(view==="court")await loadRoundtable();else if(view==="upstream"){await loadTools(toolData);document.dispatchEvent(new Event("knightfall:private-development-open"));}else if(view==="fleet"){$("eye-learning").hidden=false;await loadFist();}else if(view==="models")await loadModels();else if(view==="art")await refreshArtwork();else if(view==="forge")await refreshForgeFiles();
+ if(view==="overview")await loadOverview();else if(view==="messages")await loadMessageLibrary();else if(view==="mind")await loadMind();else if(view==="court")await loadRoundtable();else if(view==="upstream"){await loadTools(toolData);document.dispatchEvent(new Event("knightfall:private-development-open"));}else if(view==="fleet"){$("eye-learning").hidden=false;await loadFist();}else if(view==="models")await loadModels();else if(view==="art")await refreshArtwork();else if(view==="forge")await refreshForgeFiles();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-eye-view]");if(b&&!$("eye-command-nav").hidden)void openView(b.dataset.eyeView);});
 (async()=>{try{const data=await request(ROOT+"/status");if(!data.god)throw Error("GOD access required.");const picker=$("eye-category");for(const item of data.datasets||[]){const option=element("option","",item.label);option.value=item.id;picker.append(option);}
