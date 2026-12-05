@@ -103,3 +103,5 @@ Source fix: commit `07e51a5dda7eb21686772d0e6e353649e26e09d5` now waits for a va
 - Run `node scripts/css-route-inventory.mjs` and manually inspect every zero-reference root/nested candidate against HTML links, JS-created links, CSS imports, service-worker references, embedded game routes and tests. Remove only confirmed dead duplicates. Update tests, cache and docs in the same change.
 - Keep `knightfall-unified-theme.css` as a shrinking compatibility layer until its rules are migrated safely. Do not copy old and new global palettes into the same cascade or add another `!important` override layer to hide conflicts.
 
+
+Latest follow-up: `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` also falls back to the vetted cached preset when the theme endpoint returns a non-OK response or invalid state; `bc7ee2386fc0e1eb364024215022e2b164d5b3c9` adds the matching failure-path regression. The combined changes still require CI, deployed Pages SHA and real mobile verification.
