@@ -24,8 +24,8 @@ for(const [name,attrs,permissions] of matrix)test(name+" visibility agrees with 
  assert.equal(allowed(user,"member"),true);
 });
 test("private companion explicitly receives the verified Isis development-lead capability",()=>{
- assert.match(companion,/can_development_lead:base\.can_development_lead/);
- assert.match(companion,/can_manage_handoff:base\.can_manage_handoff/);
+ assert.match(companion,/can_development_lead:delegated/);
+ assert.match(companion,/can_manage_handoff:base\.can_eye_of_horus\|\|delegated/);
  assert.match(companion,/scope\.accepted===true&&scope\.role===\"partner\"/);
 });
 test("unknown or expired sessions and role-only payloads cannot reveal privileged links",()=>{
