@@ -112,7 +112,7 @@ test("shared theme and lunar header polling suspend timers in hidden documents",
 test("pet and lunar pages stop recurring UI timers while hidden",()=>{
  const moonology=read("public/moonology.mjs"),room=read("public/mascot-room.js");
  const pets=read("public/mascot-pets.js"),deck=read("public/mascot-sanctuary-deck.js");
- assert.match(moonology,/function scheduleSkyRefresh\(\)/);
+ assert.match(moonology,/const scheduleSkyRefresh=\(\)=>/);
  assert.match(moonology,/if\(document\.hidden\)stopSkyRefresh\(\)/);
  assert.doesNotMatch(moonology,/setInterval\(updateSky/);
  assert.match(room,/function scheduleCareRefresh\(\)/);
