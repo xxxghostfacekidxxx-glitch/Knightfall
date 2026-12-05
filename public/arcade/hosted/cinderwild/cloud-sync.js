@@ -25,13 +25,6 @@ function halt(text){
  if(text)message(text);
  updateUI();
 }
-async function verifyAccount(){
- const identity=await api.request("/api/auth/me");
- if(!identity.user||String(identity.user.id)!==String(user?.id)){
-  halt("Your signed-in account changed. Cloud saves paused; reload the page to reconnect safely.");
-  throw new Error("Account identity changed.");
- }
-}
 function schedule(){
  if(!enabled||busy||!dirty)return;
  if(timer!==null)clearTimeout(timer);
@@ -44,7 +37,6 @@ async function autoUpload(){
  if(JSON.stringify(snapshot)===JSON.stringify(remote)){dirty=false;return;}
  busy=true;updateUI();
  try{
-  await verifyAccount();
   await api.saveProgress(GAME,snapshot,SLOT,1);
   remote=snapshot;
   dirty=JSON.stringify(game.snapshot())!==JSON.stringify(snapshot);
@@ -64,7 +56,6 @@ async function upload(){
    &&!confirm("Replace this account's Cinderwild save with this device's progress? The account version will be overwritten."))return;
  busy=true;updateUI();message("Saving this device's progress to your account…");
  try{
-  await verifyAccount();
   await api.saveProgress(GAME,snapshot,SLOT,1);
   remote=snapshot;enabled=true;
   dirty=JSON.stringify(game.snapshot())!==JSON.stringify(snapshot);
@@ -81,7 +72,6 @@ async function restore(){
  if(!confirm("Use your Knightfall account's saved game on this device? A backup of this device's current progress will be kept locally."))return;
  busy=true;updateUI();
  try{
-  await verifyAccount();
   const latest=await api.loadProgress(GAME,SLOT);
   if(!latest||!Array.isArray(latest.party))throw new Error("The account save is invalid.");
   const backup=JSON.stringify(game.snapshot());
