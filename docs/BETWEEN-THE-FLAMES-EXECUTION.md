@@ -21,6 +21,10 @@ Start with #217 (Celestial archive citations and artwork), then #216 (tools and 
 
 ## Whole-site organization and responsiveness sweep (existing #15, #16, #230)
 
+**Implementation update (2026-12-04):** shared navigation notification/activity polling, the Miss Chaos dock observer, the Theme Crew runtime, lunar header/page refresh, pet-care countdowns, and Sanctuary overview refresh now use foreground-only one-shot scheduling or scoped observation instead of unconditional recurring intervals. Existing visible-page behavior is retained; hidden tabs cancel scheduled work and resume on return. Regression coverage is included in `scripts/site-startup-performance.test.mjs` and is now an independent Pages release-guard check. This reduces known background work; it does not certify that whole-site performance is complete.
+
+
+
 Treat this as a whole-platform engineering pass, not another isolated round of cosmetic cleanup. Audit every public route and shared runtime, including the homepage, member/profile flows, Madhouse, Chaosphere, Miss Chaos, Creator Foundry, Theme Engine, Creature Sanctuary, Chaos Cartridge/casino, archives, staff dashboards and offline/PWA paths. Keep the canonical live board as the only task/status ledger; use the existing platform task IDs above and do not create duplicate cleanup cards.
 
 **Audit and fix in this order:**
