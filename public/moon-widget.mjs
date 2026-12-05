@@ -53,12 +53,18 @@ export function mountMoonStrip(link) {
   }
   // The header remains a usable Moonology link while the astronomy engine
   // loads after the critical first render. Hidden tabs do no lunar work.
-  if(typeof window.requestIdleCallback==="function")window.requestIdleCallback(refresh,{timeout:2000});
-  else setTimeout(refresh,300);
-  const timer=setInterval(refresh,60_000);
-  const resume=()=>{if(!document.hidden)void refresh();};
+  let timer=0,disposed=false;
+  const schedule=()=>{
+    if(timer)clearTimeout(timer);
+    timer=0;
+    if(disposed||document.hidden)return;
+    timer=setTimeout(()=>{timer=0;void refresh();schedule();},60_000);
+  };
+  const resume=()=>{if(document.hidden){if(timer)clearTimeout(timer);timer=0;return;}void refresh();schedule();};
+  if(typeof window.requestIdleCallback==="function")window.requestIdleCallback(()=>{void refresh();schedule();},{timeout:2000});
+  else setTimeout(()=>{void refresh();schedule();},300);
   document.addEventListener('visibilitychange',resume);
   window.addEventListener('pagehide',event=>{
-    if(!event.persisted){clearInterval(timer);document.removeEventListener('visibilitychange',resume);}
+    if(!event.persisted){disposed=true;if(timer)clearTimeout(timer);timer=0;document.removeEventListener('visibilitychange',resume);}
   });
 }
