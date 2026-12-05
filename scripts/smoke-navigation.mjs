@@ -119,6 +119,7 @@ try {
         assert.equal(await nav.getByRole("link", { name: /^(?:Messages|Chaosphere)$/ }).count(), 1);
         await account.click();
         await nav.getByRole("link", { name: /Notifications.*3/ }).waitFor();
+        await account.click(); // Close the profile menu before opening the staff menu.
         const foundry = nav.getByRole("link", { name: "Foundry", exact: true });
         const rights=staffCapabilities({status:"active",...session.user});
         assert.equal(await foundry.count(),rights.can_create?1:0,"Foundry entrance follows Worker permissions");
