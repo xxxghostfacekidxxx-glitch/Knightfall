@@ -54,7 +54,7 @@ export async function researchPreflight({env,token,hour,runId,sha,now=Date.now()
  const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) GROUP BY r.hour HAVING (SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 OR SUM(CASE WHEN r.status='running' AND r.started_at<=? THEN 1 ELSE 0 END)>0) AND SUM(CASE WHEN r.status='running' AND r.started_at>? THEN 1 ELSE 0 END)=0 ORDER BY CASE WHEN r.hour>=? THEN 0 ELSE 1 END,r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,leaseCutoff,leaseCutoff,DISCIPLINE_START_SLOT,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
  if(Number(state.accepted)===1)return {status:200,result:{collect:false,reason:"already-accepted",backlog}};
  const rows=(await env.DB.prepare("SELECT status,started_at,count(*) AS n FROM chaos_knowledge_runs WHERE hour=? GROUP BY status,started_at").bind(hour).all()).results||[];
- if(rows.some(x=>x.status==="complete"&&Number(x.n)>=RESEARCH_BATCH_SIZE))return {status:200,result:{collect:false,reason:"worker-complete",backlog}};
+ if(rows.filter(x=>x.status==="complete").reduce((total,x)=>total+Number(x.n||0),0)>=RESEARCH_BATCH_SIZE)return {status:200,result:{collect:false,reason:"worker-complete",backlog}};
  const freshWorker=rows.some(x=>x.status==="running"&&(!Number.isFinite(Date.parse(x.started_at||""))||Date.parse(x.started_at)>now-RESEARCH_LEASE_TIMEOUT_MS));
  if(freshWorker)return {status:200,result:{collect:false,reason:"worker-running",backlog}};
  const staleWorker=rows.some(x=>x.status==="running");
