@@ -15,6 +15,7 @@ const dateLabel = new Intl.DateTimeFormat(undefined, {dateStyle: 'full'});
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 let astronomy;
 let selectedDay = dateKey(new Date());
+let eventPrompt = '';
 
 function updateSky() {
   const now = new Date();
@@ -93,7 +94,7 @@ const journal = mountDateJournal({
     const time = localNoon(day);
     const index = entry?.phase_index ?? (astronomy && dateKey(time) === day ? lunarSnapshot(astronomy, time).index : null);
     const phase = phases[index];
-    byId('moon-journal-prompt').textContent = phase ? phase.name + ' · ' + phase.prompt : '';
+    byId('moon-journal-prompt').textContent = eventPrompt || (phase ? phase.name + ' · ' + phase.prompt : '');
   },
   historyLabel: item => phases[item.phase_index]?.name,
   writeFields(entry, day) {
@@ -105,12 +106,34 @@ const journal = mountDateJournal({
     return {phase_at: date.toISOString(), time_zone: timeZone};
   }
 });
-byId('moon-write-date').addEventListener('click', () => journal.openDay(selectedDay));
+byId('moon-write-date').addEventListener('click', () => { eventPrompt = ''; journal.openDay(selectedDay); });
+for (const button of document.querySelectorAll('[data-journal-day]')) {
+  button.addEventListener('click', () => {
+    eventPrompt = button.dataset.journalPrompt || '';
+    journal.openDay(button.dataset.journalDay);
+    byId('journal').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+}
+const lensToggle = byId('moon-lens-enabled');
+const lensControls = byId('moon-lens-controls');
+const lensSign = byId('moon-rising-sign');
+const lensResult = byId('moon-lens-result');
+const zodiacSigns = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+function updateRisingLens() {
+  lensControls.hidden = !lensToggle.checked;
+  const rising = zodiacSigns.indexOf(lensSign.value);
+  if (rising < 0) { lensResult.textContent = 'Choose a rising sign to preview the Whole Sign house sequence.'; return; }
+  lensResult.textContent = 'In this illustrative Whole Sign sequence, Sagittarius is the ' + (((8 - rising + 12) % 12) + 1) + 'th house from ' + lensSign.value + ' rising, and Cancer is the ' + (((3 - rising + 12) % 12) + 1) + 'th house.';
+}
+lensToggle.addEventListener('change', updateRisingLens);
+lensSign.addEventListener('change', updateRisingLens);
 byId('moon-month').addEventListener('change', renderCalendar);
 
 for (const phase of phases) {
-  const card = element('article', '', 'moon-phase-card');
-  card.append(element('h3', phase.icon + ' ' + phase.name), element('strong', phase.theme), element('p', phase.prompt));
+  const card = element('details', '', 'moon-phase-card');
+  const summary = element('summary');
+  summary.append(element('span', phase.icon, 'moon-phase-icon'), element('span', phase.name));
+  card.append(summary, element('strong', phase.theme), element('p', phase.prompt));
   byId('moon-guide').append(card);
 }
 

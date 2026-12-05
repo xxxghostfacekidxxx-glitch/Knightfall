@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v130";
+const CACHE_NAME = "knightfall-shell-v131";
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -240,6 +240,7 @@ const APP_SHELL = [
   "/message-live.js",
   "/moonology.html",
   "/moonology.css",
+  "/celestial-sanctum-theme.css",
   "/moonology.mjs",
   "/date-journal.mjs",
   "/shadow-work.html",
