@@ -135,7 +135,7 @@ test('retired arcade category page routes through canonical Chaos Cartridge',()=
 test("Chaosphere app chrome reuses shared navigation identity instead of issuing a duplicate auth read",()=>{
  const app=readFileSync("public/ruinwire-app.js","utf8");
  const page=readFileSync("public/messages.html","utf8");
- assert.match(app,/window\.KnightfallIdentity\?\.initial\?\.\(\)/);
+ assert.match(app,/window\.KnightfallIdentity\?\.available===true\?window\.KnightfallIdentity\.initial\(\):null/);
  assert.match(app,/const session=identity\?Promise\.resolve\(identity\):/);
  assert.match(app,/fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/,
   "Standalone legacy entry must retain a safe fallback");
@@ -146,7 +146,7 @@ test("Chaosphere app chrome reuses shared navigation identity instead of issuing
 
 test("thread composer reuses the navigation identity request before loading categories",()=>{
  const page=readFileSync("public/create-thread.html","utf8");
- assert.match(page,/window\.KnightfallIdentity\?\.initial\?\.\(\)/);
+ assert.match(page,/window\.KnightfallIdentity\?\.available===true\?window\.KnightfallIdentity\.initial\(\):null/);
  assert.match(page,/identity \? Promise\.resolve\(identity\) : api\("\/api\/auth\/me"\)/);
  assert.ok(page.indexOf('<script src="/nav.js" defer></script>')<page.indexOf('<script type="module">'),
   "Navigation bootstrap must be ordered before the deferred composer module");
@@ -158,13 +158,13 @@ test("page bootstraps reuse the shared navigation identity instead of repeating 
  const memoComms=readFileSync("public/memo-communications.js","utf8");
  assert.ok(memoPage.indexOf('src="/nav.js"')<memoPage.indexOf('src="/memo-communications.js'),"nav.js must initialize before deferred Memo Communications");
  assert.ok(memoPage.includes("/memo-communications.js?v=20261205-auth-reuse1"),"Changed deferred module must receive a fresh cache key");
- assert.ok(memoComms.includes("const identity=window.KnightfallIdentity?.initial?.();"));
+ assert.ok(memoComms.includes("const identity=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():null;"));
  assert.ok(memoComms.includes("const result=identity?await identity:await request('/api/auth/me');"));
  for(const page of ["account.html","profile-edit.html","admin-privacy-assistance.html","chaos-lab.html","admin.html","devil-tools.html"]){
   const html=readFileSync("public/"+page,"utf8");
   assert.ok(html.includes('src="/nav.js"'),page+" must load shared navigation");
   assert.ok(html.includes('document.readyState==="loading"'),page+" must wait until deferred nav.js has initialized");
-  assert.ok(html.includes("window.KnightfallIdentity?.initial?.()"),page+" must reuse shared identity");
+  assert.ok(html.includes("window.KnightfallIdentity?.available===true"),page+" must reuse shared identity only when the shared bootstrap is available");
  }
 });
 
