@@ -128,7 +128,7 @@ function tickCare(){
   const action=b.dataset.petCare,delay=clock.remaining(pet,action);
   const label=actionLabels[action]+(delay?' · '+clock.label(delay):'');
   if(b.textContent!==label)b.textContent=label;
-  b.disabled=working||delay>0;
+  const disabled=working||delay>0;if(b.disabled!==disabled)b.disabled=disabled;
  }
 }
 function renderSpotlight(){
