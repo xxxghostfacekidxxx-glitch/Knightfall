@@ -107,9 +107,9 @@ const refresh=(force=false)=>{
    const timeout=setTimeout(()=>controller.abort(),12000);
    try{
    const response=await fetch(API,{credentials:"omit",cache:force?"reload":"default",headers:{accept:"application/json"},signal:controller.signal});
-   if(!response.ok)return;
+   if(!response.ok){if(lastPaint===null)paint();return;}
    const result=await response.json();
-   if(!validState(result))return;
+   if(!validState(result)){if(lastPaint===null)paint();return;}
    const realms={};
    for(const scope of REALMS){
     if(scope==="site")continue;
