@@ -29,16 +29,16 @@ export async function refreshLiveResearch(env,{fetcher=globalThis.fetch}={}){
  if(!papers.length)return {status:"empty",stored:0,mode:result.mode};
  const now=new Date().toISOString();
  const statements=papers.map(p=>env.DB.prepare("INSERT INTO site_settings(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(PREFIX+p.id,JSON.stringify({...p,retrievedAt:now}),now));
- statements.push(env.DB.prepare("DELETE FROM site_settings WHERE key LIKE ? AND updated_at < datetime('now','-30 days')").bind(PREFIX+"%"));
+ statements.push(env.DB.prepare("DELETE FROM site_settings WHERE key>=? AND key<? AND updated_at < datetime('now','-30 days')").bind(PREFIX,PREFIX+";"));
  const resultWrites=await env.DB.batch(statements);
  return {status:"stored",stored:resultWrites.slice(0,papers.length).reduce((n,r)=>n+Number(r.meta?.changes||0),0),total:papers.length,mode:result.mode,source:"arXiv cs.CL",storage:"citation metadata only"};
 }
-export async function allLiveResearch(env){\n const rows=await env.DB.prepare("SELECT value FROM site_settings WHERE key LIKE ? ORDER BY updated_at DESC,key LIMIT 120").bind(PREFIX+"%").all();\n return (rows.results||[]).flatMap(r=>{try{const p=normalizeLivePaper(JSON.parse(r.value));return p?[p]:[];}catch{return [];}});\n}\nexport async function readLiveResearch(env,agentKey){
- const rows=await env.DB.prepare("SELECT value FROM site_settings WHERE key LIKE ? ORDER BY updated_at DESC,key LIMIT 120").bind(PREFIX+"%").all();
+export async function allLiveResearch(env){\n const rows=await env.DB.prepare("SELECT value FROM site_settings WHERE key>=? AND key<? ORDER BY updated_at DESC,key LIMIT 120").bind(PREFIX,PREFIX+";").all();\n return (rows.results||[]).flatMap(r=>{try{const p=normalizeLivePaper(JSON.parse(r.value));return p?[p]:[];}catch{return [];}});\n}\nexport async function readLiveResearch(env,agentKey){
+ const rows=await env.DB.prepare("SELECT value FROM site_settings WHERE key>=? AND key<? ORDER BY updated_at DESC,key LIMIT 120").bind(PREFIX,PREFIX+";").all();
  const papers=(rows.results||[]).flatMap(r=>{try{const p=normalizeLivePaper(JSON.parse(r.value));return p?[p]:[];}catch{return [];}});
  return distributeLivePapers(agentKey,papers);
 }
 export async function liveResearchStatus(env){
- const row=await env.DB.prepare("SELECT COUNT(*) AS count,MAX(updated_at) AS updated_at FROM site_settings WHERE key LIKE ?").bind(PREFIX+"%").first();
+ const row=await env.DB.prepare("SELECT COUNT(*) AS count,MAX(updated_at) AS updated_at FROM site_settings WHERE key>=? AND key<?").bind(PREFIX,PREFIX+";").first();
  return {storedPapers:Number(row?.count||0),lastRefresh:row?.updated_at||null,source:"arXiv cs.CL",retentionDays:30,storage:"citation metadata only; no abstracts, full text, executable code, or model weights"};
 }
