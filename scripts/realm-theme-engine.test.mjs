@@ -258,23 +258,31 @@ test("publication refresh forces cache revalidation and deduplicates concurrent 
 });
 
 
-test("Moonology V24 hero, phase foundation and Reflection layout remain intact",()=>{
+test("Moonology V24 hero, phase disclosures and Reflection layout remain intact",()=>{
  const html=read("public/moonology.html");
  const css=read("public/celestial-sanctum-theme.css");
+ const js=read("public/moonology.mjs");
  const heroStart=html.indexOf('id="moon-intro"');
  const hero=html.slice(heroStart,html.indexOf("</header>",heroStart));
  assert.ok(hero.includes('class="moon-now"'));
  assert.ok(hero.includes('class="moon-lunar-quicklook"'));
- assert.ok(hero.includes('id="rising-lens"'));
  assert.ok(hero.includes('class="moon-guidance-shell"'));
+ assert.ok(hero.includes('class="moon-switch-track"'));
+ assert.ok(hero.includes('id="moon-lens-toggle-label"'));
  assert.ok(html.includes('<details class="moon-foundations-details">'));
- assert.ok(html.indexOf('id="following-moon"')<html.indexOf("moon-cosmic-current"));
+ assert.ok(html.includes('<details class="moon-phase-cycle">'));
+ assert.ok(html.includes("Explore all eight lunar phases"));
+ assert.ok(html.includes("Moonology foundations"));
  assert.ok(html.includes("moon-calendar-disclosure"));
  assert.equal((html.match(/class="moon-event moon-event-detail/g)||[]).length,5);
  assert.equal((html.match(/moon-event-quarter/g)||[]).length,3);
  assert.equal((html.match(/class="moon-event-reflection"/g)||[]).length,5);
  assert.equal((html.match(/class="moon-journal-demo"/g)||[]).length,5);
  assert.equal((html.match(/data-journal-day=/g)||[]).length,5);
- assert.match(css,/moon-event-reflection\{[^}]*border-left:3px solid/);
- assert.doesNotMatch(html,/moon-current|moon-rising-lens|moon-phase-cycle/);
+ assert.match(js,/element\('article', '', 'moon-phase-card'\)/);
+ assert.doesNotMatch(js,/element\('details', '', 'moon-phase-card'\)/);
+ assert.match(css,/moon-now\{[^}]*margin:22px auto 0 0/);
+ assert.match(css,/moon-event-reflection\{[^}]*border-left:2px solid/);
+ assert.match(css,/moon-journal-demo\{[^}]*border-left:1px solid/);
+ assert.doesNotMatch(html,/moon-current|moon-rising-lens/);
 });

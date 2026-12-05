@@ -144,10 +144,12 @@ const phasePresentation = [
 ];
 for (const [index, phase] of phases.entries()) {
   const display = phasePresentation[index];
-  const card = element('details', '', 'moon-phase-card');
-  const summary = element('summary');
-  summary.append(element('span', phase.icon, 'moon-phase-icon'), element('span', phase.name));
-  card.append(summary, element('strong', display.theme), element('p', display.description));
+  const card = element('article', '', 'moon-phase-card');
+  card.append(
+    element('span', phase.icon, 'moon-phase-icon'),
+    element('h3', phase.name + ' · ' + display.theme),
+    element('p', display.description)
+  );
   byId('moon-guide').append(card);
 }
 
