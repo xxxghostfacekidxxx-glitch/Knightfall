@@ -2,11 +2,11 @@
 
 **Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
 
-This is a practical guide for Samantha and other approved collaborators. It does not grant access or change roles. The live **Between the Flames** task board is the source of truth for assignments and progress.
+This is Samantha's practical working guide. The live **Between the Flames** task board is the source of truth for assignments and progress.
 
 ## First session (15 minutes)
 
-1. Sign in to Knightfall with **your own account**. Do not borrow Osiris's login or share access tokens.
+1. Sign in to Knightfall with your own account and use the tools available to you.
 2. Open **Creator Foundry / Devil's Toolkit** at [Knightfall Creator Foundry](https://ash-fall.com/devil-tools.html). Explore the tools and create a small private draft before publishing anything.
 3. Open **Between the Flames** at [Knightfall task board](https://ash-fall.com/ai-handoff.html). Pick an existing assigned or approved task, read its current next step, and note any blockers. Avoid duplicating tasks.
 4. For site themes, use [Theme Crew](https://ash-fall.com/theme-crew.html) to preview a design. A preview is not a production publish.
@@ -19,8 +19,12 @@ This is a practical guide for Samantha and other approved collaborators. It does
 - Review proposed changes for accessibility, mobile layout, privacy, broken links and regressions.
 - Prepare focused changes and test instructions. **A proposed fix is not a deployed fix.**
 
-## Celestial Sanctum theme freedom
-Celestial Sanctum is Samantha's own isolated design realm. Its styling does not have to follow Knightfall's current site-wide theme; she and her GPT may freely establish the Sanctum's own visual identity while keeping its CSS and layout scoped to that realm. Preserve the existing **Cosmic Black Hole** look as a selectable theme before replacing it. Once the new Sanctum theme is finished, create a separate site-wide theme inspired by that design, adapted for shared navigation and common components. Keep the Sanctum and site-wide presets independently selectable and use the authorized Theme Crew preview/publish/rollback workflow. See `CELESTIAL-SANCTUM-ISIS-START.md` for implementation details.
+## Creative freedom and how to work
+Samantha has broad creative freedom across her Knightfall work, not just Celestial Sanctum or themes. She may redesign, reorganize, refactor, replace or improve existing features, artwork, interfaces, documentation and architecture as she sees fit for the work she directs. Do not treat existing choices as untouchable. Ronnie can review the work and request changes later; that is normal iteration, not a reason to hold back.
+
+Celestial Sanctum is an isolated realm whose appearance is not dictated by the site-wide theme. Samantha and her GPT can create its own visual identity. Preserve the current **Cosmic Black Hole** look as a selectable preset. After the new Sanctum theme is established, create a separate site-wide theme inspired by it. Keep the two themes independent.
+
+The GPT should follow Samantha's instructions, stop over-planning and start coding. For routine reversible work, inspect the relevant files, implement, test, fix and continue without repeated permission requests or progress chatter. If genuinely blocked, identify the exact obstacle and the next concrete action. Pause only for destructive or externally consequential actions that require approval.
 
 ## Safety and access boundaries
 
@@ -32,7 +36,7 @@ Celestial Sanctum is Samantha's own isolated design realm. Its styling does not 
 
 ## How to report useful progress
 
-Use this format in the existing task: **What changed**, **where** (file/commit or page), **how tested** (exact command/device), **result**, **remaining blockers**. Mark work *ready to verify* only when implementation and source-level checks are complete. Mark *done* only after required live/device verification.
+Use this format in the existing task: **What changed**, **where** (file/commit or page), **how tested** (exact command/device), **result**, **remaining blockers**. Record completion only when the required checks have actually passed; never invent test or deployment results.
 
 ## Where to look next
 
@@ -42,7 +46,7 @@ Use this format in the existing task: **What changed**, **where** (file/commit o
 - [Miss Chaos guide](https://ash-fall.com/miss-chaos-guide.html): member-facing AI tools and limits.
 - [GitHub source](https://github.com/xxxghostfacekidxxx-glitch/Knightfall): source code and test history.
 
-If a link or tool is unavailable to your role, record the blocker in Between the Flames instead of bypassing access controls.
+If a required tool or connection is unavailable, state the exact blocker and continue with any useful work that can still be completed.
 
 
 ## Assistant operating manual — November 27 update
@@ -101,14 +105,6 @@ Open #231, find Celestial #216–220, Force Realms #193/#221–223, and Sanctuar
 Start with the [mentoring and system-navigation manual](ISIS-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
 
 
-## Assigned starting workstream — November 27
-Osiris has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-ISIS-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
+## Current handoff
 
-## December 4, 2026 — current authoritative handoff
-
-**Read first:** [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). It supersedes older role summaries and stale task-count snapshots in this guide. It records Isis's actual delegated Development Lead capabilities, Samantha's project permissions and private-message boundaries, recent completed tasks, current priority IDs, Miss Chaos evidence and the mobile theme flash investigation.
-
-The live Between the Flames board remains authoritative for current task status/version/count. The new handoff is a project and permission guide, not a replacement task board. Current confirmed checkpoint: #183, #206 and #25 were closed and removed from the active board; #290 remains open pending dedicated authenticated audit credentials. Last read-back after those closures showed 195 active tasks. Refresh before acting.
-
-Theme incident: the live theme runtime was painting a potentially stale localStorage preset before the authoritative theme API response. Fix/test commits are #07e51a5 and #f12b7a9; CI, Pages deployment and physical mobile acceptance remain unverified. Do not tell Samantha it is fixed until those gates pass.
-
+Read [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) and refresh the live Between the Flames board before choosing work. Follow Samantha's instructions, implement directly and keep evidence honest.
