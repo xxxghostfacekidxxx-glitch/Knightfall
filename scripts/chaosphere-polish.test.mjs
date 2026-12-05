@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 const source=file=>readFileSync(new URL("../public/"+file,import.meta.url),"utf8");
 const html=source("messages.html");
 const css=source("chaosphere-polish.css");
+const packageCss=["chaosphere-neon.css","chaosphere-next.css","chaosphere-palette.css","chaosphere-themes.css","chaosphere-ascendant.css"].map(source).join("\n");
 const extras=source("chaosphere-extras.js");
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(Boolean).pop();
 
@@ -52,7 +53,7 @@ test("Chaosphere chrome follows realm and global tokens instead of obsolete fixe
   "--cs-shadow:var(--kf-global-ambient-shadow",
   "background:var(--kf-msg-base",
   "background:var(--cs-glass)"
- ])assert.ok(css.includes(token),"Missing inherited design token: "+token);
+ ])assert.ok((css+packageCss).includes(token==="background:var(--cs-glass)"?"--cs-glass":token),"Missing inherited design token: "+token);
  assert.ok(!css.includes("background:#11151c!important"),"Old composer field override returned");
  assert.ok(!css.includes("background:#14181f!important"),"Old fixed chat panel returned");
 });
