@@ -21,7 +21,7 @@ This is a practical guide for Samantha and other approved collaborators. It does
 
 ## Safety and access boundaries
 
-- Work within your own account's permissions. Being a collaborator does **not** grant GOD/Osiris-only powers or unrestricted access to messages, private AI sessions, secrets or moderation archives.
+- Work within your own account's permissions. Collaboration access does not grant unrestricted access to private messages, private AI sessions, secrets or moderation records.
 - Never paste passwords, private API keys, OAuth tokens or personal messages into public tasks, issues or screenshots.
 - Ask for explicit approval before publishing changes that affect members, spending money, changing roles or deleting data.
 - Respect attribution and license notices for external code and assets. Do not copy third-party art just because it is visible online.
@@ -61,7 +61,7 @@ Read the [project roadmap and phase register](BETWEEN-THE-FLAMES-PROJECT-ROADMAP
 - For coding, identify dependencies and acceptance criteria, make the smallest coherent change, run the relevant regression tests and review the diff. Commit to main only when authorized; do not create branches or PRs under this project's current workflow. Do not claim a commit, test or deployment that did not actually happen.
 - For visual work, save the original/exported asset in the approved Creator Foundry workflow; preserve provenance and license, and test the asset on narrow mobile and desktop layouts. A prompt, mockup or preview is not a site asset or publication.
 - For research, identify primary references, mark drafts, distinguish source facts from interpretation, and request review before publishing.
-- For security-sensitive tasks, never bypass authorization, expose private messages, reveal owner-only mail or secrets, or modify access roles, credentials or payments without explicit owner approval. Avoid destructive or real-member production tests; use approved isolated test accounts.
+- For security-sensitive tasks, never bypass authorization, expose private messages, reveal private mail or credentials, or modify access roles, credentials or payments without explicit owner approval. Avoid destructive or real-member production tests; use approved isolated test accounts.
 
 ### What each progress label means
 
@@ -103,7 +103,7 @@ Osiris has designated Celestial Sanctum as Samantha and her GPT's first developm
 
 ## December 4, 2026 — current authoritative handoff
 
-**Read first:** [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). It supersedes older role summaries and stale task-count snapshots in this guide. It records Isis's actual delegated Development Lead capabilities, Osiris-only boundaries, message archive restrictions, recent completed tasks, current priority IDs, Miss Chaos evidence and the mobile theme flash investigation.
+**Read first:** [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). It supersedes older role summaries and stale task-count snapshots in this guide. It records Isis's actual delegated Development Lead capabilities, Samantha's project permissions and private-message boundaries, recent completed tasks, current priority IDs, Miss Chaos evidence and the mobile theme flash investigation.
 
 The live Between the Flames board remains authoritative for current task status/version/count. The new handoff is a project and permission guide, not a replacement task board. Current confirmed checkpoint: #183, #206 and #25 were closed and removed from the active board; #290 remains open pending dedicated authenticated audit credentials. Last read-back after those closures showed 195 active tasks. Refresh before acting.
 
