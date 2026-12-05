@@ -77,6 +77,8 @@ test("authenticated hosted game loads Chaosphere using existing messages, then t
  assert.equal(h.requestLog[0].url,"https://api.ash-fall.com/api/auth/me");
  assert.equal(h.requestLog[0].options.credentials,"include");
  assert.equal(h.requestLog[0].options.cache,"no-store");
+ assert.equal(typeof h.window.KnightfallIdentity?.initial,"function","the identity promise is shared with arcade-save.js");
+ assert.equal((await h.window.KnightfallIdentity.initial()).user.id,42);
  assert.ok(h.styles.some(x=>x.href?.startsWith("/chat-bubbles.css?")));
  assert.ok(h.styles.some(x=>x.href?.startsWith("/arcade-chat.css?")));
  assert.equal(h.styles.filter(x=>x.dataset.kfArcadeChatCss).length,1);
@@ -131,7 +133,7 @@ test("arcade chat lives in game headers, not over mobile attack controls",()=>{
   "city-of-cinders.html"
  ]){
    const html=read(file);
-   assert.match(html,/arcade-chat-bridge\.js\?v=20261117-chaosphere1/);
+   assert.match(html,/arcade-chat-bridge\.js\?v=20261205-sharedidentity1/);
    assert.match(html,/data-kf-arcade-chat/);
    assert.match(html,/href="\/messages\.html"|action="\/messages\.html"/);
  }
