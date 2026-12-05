@@ -95,4 +95,6 @@ test("floating dock scopes class mutation observation to modal candidates",()=>{
  assert.match(dock,/modalClasses\.observe\(node,\{attributes:true,attributeFilter:\['class'\]\}\)/);
  assert.match(dock,/observer\.observe\(document\.body,\{childList:true,subtree:true,attributes:true,attributeFilter:\['open','hidden','aria-modal','aria-hidden','data-overlay-blocking'\]\}\)/);
  assert.doesNotMatch(dock,/attributeFilter:\['open','hidden','aria-modal','aria-hidden','class','data-overlay-blocking'\]/);
+ assert.match(dock,/if\(cacheInvalidated\)obstacleCache=null/);
+ assert.match(dock,/if\(removedModal\)rebuildModalObservers\(\)/);
 });
