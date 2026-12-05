@@ -229,8 +229,8 @@ function mount(host){
   if(!alive())return;
   chatTimer=setTimeout(()=>{
    chatTimer=0;
-   if(alive()&&!chatBusy)void loadConversations();
-   scheduleChatPoll();
+   if(alive()&&!chatBusy)void loadConversations().finally(scheduleChatPoll);
+   else scheduleChatPoll();
   },5000);
  }
  function scheduleMailPoll(){
@@ -238,8 +238,8 @@ function mount(host){
   if(active!=='inbox'||document.hidden||!host.isConnected||host.closest('[hidden]'))return;
   mailTimer=setTimeout(()=>{
    mailTimer=0;
-   if(active==='inbox'&&!document.hidden&&!host.closest('[hidden]')&&!mailBusy)void loadMail();
-   scheduleMailPoll();
+   if(active==='inbox'&&!document.hidden&&!host.closest('[hidden]')&&!mailBusy)void loadMail().finally(scheduleMailPoll);
+   else scheduleMailPoll();
   },20000);
  }
  const syncPollers=()=>{
@@ -247,8 +247,10 @@ function mount(host){
   if(active==='chat')scheduleChatPoll();
   if(active==='inbox')scheduleMailPoll();
  };
+ const stopPollers=()=>{stopChatPoll();stopMailPoll();};
  document.addEventListener('visibilitychange',syncPollers);
- window.addEventListener('pagehide',syncPollers);
+ window.addEventListener('pagehide',stopPollers);
+ window.addEventListener('pageshow',syncPollers);
  document.addEventListener('kf:memo-sent',e=>{
   if(e.detail?.host!==host)return;inboxType='sent';activeMail=null;
   sentButton.classList.add('primary');inboxButton.classList.remove('primary');
@@ -260,7 +262,8 @@ function mount(host){
  host.__memoCommsDispose=()=>{
   stopChatPoll();stopMailPoll();
   document.removeEventListener('visibilitychange',syncPollers);
-  window.removeEventListener('pagehide',syncPollers);
+  window.removeEventListener('pagehide',stopPollers);
+  window.removeEventListener('pageshow',syncPollers);
  };
 }
 window.KnightfallMemoCommunications={mount};
