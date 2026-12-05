@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v131";
+const CACHE_NAME = "knightfall-shell-v132";
 const APP_SHELL = [
   "/",
   "/offline.html",

@@ -132,11 +132,22 @@ lensToggle.addEventListener('change', updateRisingLens);
 lensSign.addEventListener('change', updateRisingLens);
 byId('moon-month').addEventListener('change', renderCalendar);
 
-for (const phase of phases) {
+const phasePresentation = [
+  {theme:'Begin',description:'The cycle begins in darkness. Traditionally linked with beginnings, intentions, and possibilities just taking shape.'},
+  {theme:'Build',description:'A small sliver of light appears. Nurture an intention, gather information, and make a first manageable move.'},
+  {theme:'Choose',description:'A turning point for decisions and effort. What choice or action would help you move forward?'},
+  {theme:'Refine',description:'Nearly full, this phase invites adjustment, patience, and attention to what is already working.'},
+  {theme:'Illuminate',description:'Traditionally associated with culmination, heightened awareness, and seeing something from a fuller perspective.'},
+  {theme:'Share',description:'As the light softens, consider gratitude, sharing, teaching, and carrying useful lessons forward.'},
+  {theme:'Reconsider',description:'A moment for reflection, re-evaluation, and simplification. What needs adjusting?'},
+  {theme:'Rest',description:'The light narrows toward renewal. Make space for rest, quiet, and a pause before the next cycle.'}
+];
+for (const [index, phase] of phases.entries()) {
+  const display = phasePresentation[index];
   const card = element('details', '', 'moon-phase-card');
   const summary = element('summary');
   summary.append(element('span', phase.icon, 'moon-phase-icon'), element('span', phase.name));
-  card.append(summary, element('strong', phase.theme), element('p', phase.prompt));
+  card.append(summary, element('strong', display.theme), element('p', display.description));
   byId('moon-guide').append(card);
 }
 
