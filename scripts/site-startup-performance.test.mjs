@@ -39,7 +39,7 @@ test("lunar header skips hidden documents and does not repaint an unchanged phas
  const moon=read("public/moon-widget.mjs");
  assert.match(moon,/if\(document.hidden\|\|pending\|\|Date.now\(\)-lastRefresh<55_000\)return/);
  assert.match(moon,/if\(index===lastIndex\)return/);
- assert.match(moon,/requestIdleCallback\(refresh/);
+ assert.match(moon,/requestIdleCallback\(\(\)=>\{void refresh\(\);schedule\(\);\}/);
  assert.doesNotMatch(moon,/lunarSnapshot\(/);
 });
 
