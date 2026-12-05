@@ -42,7 +42,7 @@ const published={
   arcade:{preset:"iron_eclipse",revision:3},
   chaosphere:{preset:"royal_abyss",revision:1},
   admin:{preset:"cathedral",revision:4},
-  sanctum:{preset:"astral_dominion",revision:5}
+  sanctum:{preset:"cathedral",revision:5}
  }
 };
 test("live startup waits for authoritative theme instead of flashing a stale cached preset",async()=>{
@@ -69,11 +69,11 @@ test("each of six routes paints its own persisted theme, without cross-realm lea
   ["/chaosphere.html","chaosphere","royal_abyss"],
   ["/eye-of-chaos.html","admin","cathedral"],
   ["/theme-crew.html","admin","cathedral"],
-  ["/celestial-sanctum.html","sanctum","astral_dominion"],
-  ["/moonology.html","sanctum","astral_dominion"],
-  ["/shadow-work.html","sanctum","astral_dominion"],
-  ["/astrology.html","sanctum","astral_dominion"],
-  ["/birth-chart.html","sanctum","astral_dominion"]
+  ["/celestial-sanctum.html","sanctum","cathedral"],
+  ["/moonology.html","sanctum","cathedral"],
+  ["/shadow-work.html","sanctum","cathedral"],
+  ["/astrology.html","sanctum","cathedral"],
+  ["/birth-chart.html","sanctum","cathedral"]
  ]){
   const b=browser(path,published);
   await b.window.KnightfallThemeCrew.refresh();
@@ -129,7 +129,7 @@ test("Celestial Sanctum pages use their independent published theme",async()=>{
  const b=browser("/moonology.html",published);
  await b.window.KnightfallThemeCrew.refresh();
  assert.equal(b.body.dataset.kfThemeScope,"sanctum");
- assert.equal(b.body.dataset.kfTheme,"astral_dominion");
+ assert.equal(b.body.dataset.kfTheme,"cathedral");
 });
 test("previews are session-scoped, never become server state, and reject unknown presets",async()=>{
  const session=new Map();
@@ -177,11 +177,11 @@ test("global controls follow all realms without touching independent published p
   arcade:{preset:"iron_eclipse",revision:3},
   chaosphere:{preset:"royal_abyss",revision:1},
   admin:{preset:"cathedral",revision:4},
-  sanctum:{preset:"astral_dominion",revision:5}
+  sanctum:{preset:"cathedral",revision:5}
  },globalControls:{density:"compact",corners:"square",typography:"large",effects:"subtle",revision:5}};
  for(const [path,preset] of [
   ["/community.html","verdant_crypt"],["/chaos-cartridge.html","iron_eclipse"],
-  ["/chaosphere.html","royal_abyss"],["/eye-of-chaos.html","cathedral"],["/moonology.html","astral_dominion"]
+  ["/chaosphere.html","royal_abyss"],["/eye-of-chaos.html","cathedral"],["/moonology.html","cathedral"]
  ]){
   const b=browser(path,pub);
   await b.window.KnightfallThemeCrew.refresh();
@@ -255,4 +255,26 @@ test("publication refresh forces cache revalidation and deduplicates concurrent 
  await b.window.KnightfallThemeCrew.refresh();
  assert.deepEqual(calls,[{cache:"reload",credentials:"omit"},{cache:"reload",credentials:"omit"}]);
  assert.equal(b.body.dataset.kfTheme,"mustafar_forge");
+});
+
+
+test("Moonology V24 hero, phase foundation and Reflection layout remain intact",()=>{
+ const html=read("public/moonology.html");
+ const css=read("public/celestial-sanctum-theme.css");
+ const heroStart=html.indexOf('id="moon-intro"');
+ const hero=html.slice(heroStart,html.indexOf("</header>",heroStart));
+ assert.ok(hero.includes('class="moon-now"'));
+ assert.ok(hero.includes('class="moon-lunar-quicklook"'));
+ assert.ok(hero.includes('id="rising-lens"'));
+ assert.ok(hero.includes('class="moon-guidance-shell"'));
+ assert.ok(html.includes('<details class="moon-foundations-details">'));
+ assert.ok(html.indexOf('id="following-moon"')<html.indexOf("moon-cosmic-current"));
+ assert.ok(html.includes("moon-calendar-disclosure"));
+ assert.equal((html.match(/class="moon-event moon-event-detail/g)||[]).length,5);
+ assert.equal((html.match(/moon-event-quarter/g)||[]).length,3);
+ assert.equal((html.match(/class="moon-event-reflection"/g)||[]).length,5);
+ assert.equal((html.match(/class="moon-journal-demo"/g)||[]).length,5);
+ assert.equal((html.match(/data-journal-day=/g)||[]).length,5);
+ assert.match(css,/moon-event-reflection\{[^}]*border-left:3px solid/);
+ assert.doesNotMatch(html,/moon-current|moon-rising-lens|moon-phase-cycle/);
 });

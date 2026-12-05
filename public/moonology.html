@@ -26,14 +26,14 @@
       <p class="moon-month-title">December 2026</p>
       <p class="moon-intro-copy">A month of lunar beginnings, turning points, illumination, and reflection. Follow December’s Moon in sequence, or spend a little time with whichever phase speaks to you.</p>
       <p class="moon-intro-copy moon-journal-welcome">Use the prompts in whatever way feels useful. Write a little, write a lot, or simply sit with a question for a moment. Take what you need from the experience.</p>
-      <section id="moon-now-panel" class="moon-panel moon-current" aria-labelledby="moon-now-title">
+      <div id="moon-now-panel" class="moon-now" aria-live="polite">
         <div id="moon-now-icon" class="moon-hero-icon" aria-hidden="true"></div>
         <div>
-          <h2 id="moon-now-title">The Moon, right now</h2>
+          <div id="moon-now-title" class="moon-eyebrow">The Moon, right now</div>
           <p id="moon-now-phase" class="moon-phase-name">Calculating the current phase…</p>
           <p id="moon-now-details" class="moon-muted"></p>
         </div>
-      </section><a class="moon-button" href="#journal">Open Moon Journal</a><nav class="moon-lunar-quicklook" aria-label="December 2026 lunar dates">
+      </div><nav class="moon-lunar-quicklook" aria-label="December 2026 lunar dates">
   <span class="moon-lunar-quicklook-label">December lunar dates</span>
   <a href="#event-last-virgo"><span>01</span> Last Quarter · Virgo</a>
   <a href="#event-new-sagittarius"><span>08</span> New Moon · Sagittarius</a>
@@ -41,23 +41,25 @@
   <a href="#event-full-cancer"><span>23</span> Full Moon · Cancer</a>
   <a href="#event-last-libra"><span>30</span> Last Quarter · Libra</a>
 </nav>
-    </header>
-<section id="rising-lens" class="moon-panel moon-rising-lens" aria-labelledby="rising-lens-title">
+      <div id="rising-lens" class="moon-guidance-shell" aria-labelledby="rising-lens-title">
       <p class="moon-eyebrow">OPTIONAL PERSONAL LENS</p><h2 id="rising-lens-title">Rising Sign Lens</h2><p class="moon-lens-intro">The Moon’s story is shared, but your Rising sign offers another perspective on how its themes may connect with your own life. Open the lens when you feel curious; leave it tucked away whenever you prefer. <em>Totally optional.</em></p>
-      <label class="moon-lens-toggle"><input id="moon-lens-enabled" type="checkbox"> Explore the month through a rising sign</label>
+      <label class="moon-lens-toggle"><input id="moon-lens-enabled" type="checkbox"><span>Explore the month through a rising sign</span></label>
       <div id="moon-lens-controls" hidden><label for="moon-rising-sign">Rising sign</label><select id="moon-rising-sign"><option value="">Choose a rising sign</option><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option></select><p id="moon-lens-result" class="moon-muted" aria-live="polite">Choose a rising sign to preview the Whole Sign house sequence.</p><p class="moon-lens-caveat">Illustrative Whole Sign sequence only. This preview is not presented as Yasmin Boland’s Moonology house-mapping method and does not change natal chart settings.</p></div>
-    </section>
-<section id="following-moon" class="moon-panel" aria-labelledby="moon-guide-title">
-      <h2 id="moon-guide-title">Following The Moon</h2>
-      <p class="moon-eyebrow">MOONOLOGY FOUNDATIONS</p>
-      <div class="moon-foundations">
+    </div>
+      <a class="moon-button" href="#journal">Open Moon Journal</a>
+    </header>
+
+<section id="following-moon" class="moon-panel moon-following" aria-labelledby="moon-guide-title">
+      <details class="moon-foundations-details">
+        <summary><span><h2 id="moon-guide-title">Following The Moon</h2><small>Moonology foundations</small></span></summary>
+        <div class="moon-foundations-content"><div class="moon-foundations">
         <p><em>The Moon moves through a repeating cycle of <span class="moon-concept moon-begin">beginnings</span>, <span class="moon-concept moon-grow">growth</span>, <span class="moon-concept moon-illuminate">illumination</span>, <span class="moon-concept moon-reflect">reflection</span>, and <span class="moon-concept moon-release">release</span>. Each phase brings a different point of view—and a different invitation to pause and notice.</em></p>
         <p>You don’t need to know astrology to start here. Moonology explores the Moon’s phases and the symbolism traditionally associated with them, offering a little space for <span class="moon-concept moon-begin">intention</span>, curiosity, and self-awareness.</p>
         <p>A lunar cycle begins at the New Moon, builds toward the Full Moon, and gradually wanes before beginning again. Think of them as ideas to explore, questions to consider, or simply a reason to check in with yourself.</p>
         <p>The New Moon is traditionally linked with beginnings, intentions, and the figurative <span class="moon-concept moon-begin">‘seeds’</span> of ideas, possibilities, or directions you’d like to develop. As the Moon grows brighter, the <span class="moon-concept moon-grow">waxing phases</span> invite development, experimentation, choices, and room for ideas to grow. At the Full Moon, <span class="moon-concept moon-illuminate">illumination</span> and culmination come into focus. During the waning phases, themes shift toward <span class="moon-concept moon-reflect">reflection</span>, adjustment, simplification, and <span class="moon-concept moon-release">release</span>.</p>
         <p>Follow the whole cycle, explore the phase you’re curious about, or return whenever you feel like checking in.</p>
-      </div>
-      <details class="moon-phase-cycle"><summary>Explore all eight lunar phases <span>Open the cycle</span></summary><div id="moon-guide" class="moon-guide"></div></details>
+      </div><div id="moon-guide" class="moon-guide"></div></div>
+      </details>
     </section>
 <section id="cosmic-current" class="moon-panel moon-cosmic-current" aria-labelledby="cosmic-current-title">
       <p class="moon-eyebrow">THE WIDER SKY</p>
@@ -89,30 +91,30 @@
           <div class="moon-event-heading"><span class="moon-event-glyph" aria-hidden="true">🌗</span><div><time datetime="2026-12-01T00:08:00-06:00">December 1 · 12:08 a.m. CST</time><h3>Last Quarter · Virgo</h3></div></div>
           <p>With the Moon in Virgo, this phase brings attention to routines, details, and the small adjustments that can make everyday life feel more workable. It can be a useful moment to separate what genuinely helps from what has simply become extra.</p>
           <p class="moon-event-prompt">What could I simplify or adjust—and what am I ready to stop carrying just because it has become familiar?</p>
-          <div class="moon-event-reflection"><h4>Reflection</h4><button type="button" data-journal-day="2026-12-01" data-journal-prompt="Last Quarter in Virgo · What could I simplify or adjust—and what am I ready to stop carrying just because it has become familiar?">Open Moon Journal</button></div>
+          <div class="moon-event-reflection"><h4>Reflection</h4><div class="moon-journal-demo"><button type="button" data-journal-day="2026-12-01" data-journal-prompt="Last Quarter in Virgo · What could I simplify or adjust—and what am I ready to stop carrying just because it has become familiar?">Open Moon Journal</button></div></div>
         </article>
         <article class="moon-event moon-event-detail" id="event-new-sagittarius">
           <div class="moon-event-heading"><span class="moon-event-glyph" aria-hidden="true">🌑</span><div><time datetime="2026-12-08T18:51:00-06:00">December 8 · 6:51 p.m. CST</time><h3>New Moon · Sagittarius</h3><p class="moon-event-sub"><em>beginnings · setting intentions · new possibilities</em></p></div></div>
           <p>The <em>New Moon</em> marks the start of a lunar cycle and is traditionally associated with <em>beginnings, setting intentions, and the figurative ‘seeds’ of possibilities</em> you hope to develop. With the Moon in Sagittarius, those themes meet <em>exploration, learning, beliefs, meaning, and a wider perspective</em>. You do not need a perfectly mapped-out plan; this can simply be a moment to notice what you feel curious about, what possibility you want to make room for, or where you are ready to broaden your horizons.</p>
-          <div class="moon-event-reflection"><h4>Reflection</h4><p class="moon-event-prompt">What horizon, idea, or direction would I like to explore more openly in this next cycle?</p><button type="button" data-journal-day="2026-12-08" data-journal-prompt="New Moon in Sagittarius · What horizon, idea, or direction would I like to explore more openly in this next cycle?">Open Moon Journal</button><p class="moon-event-catchup">Missed the New Moon? You can still revisit an intention now, or pick up with the current phase.</p></div>
+          <div class="moon-event-reflection"><h4>Reflection</h4><p class="moon-event-prompt">What horizon, idea, or direction would I like to explore more openly in this next cycle?</p><div class="moon-journal-demo"><button type="button" data-journal-day="2026-12-08" data-journal-prompt="New Moon in Sagittarius · What horizon, idea, or direction would I like to explore more openly in this next cycle?">Open Moon Journal</button></div><p class="moon-event-catchup">Missed the New Moon? You can still revisit an intention now, or pick up with the current phase.</p></div>
         </article>
         <article class="moon-event moon-event-detail moon-event-quarter" id="event-first-pisces">
           <div class="moon-event-heading"><span class="moon-event-glyph" aria-hidden="true">🌓</span><div><time datetime="2026-12-16T23:42:00-06:00">December 16 · 11:42 p.m. CST</time><h3>First Quarter · Pisces</h3></div></div>
           <p>With the Moon in Pisces, the next step may not arrive as a perfectly clear plan. Imagination, intuition, and compassion can help you notice what matters—but a small, grounded choice can give that feeling somewhere to go.</p>
           <p class="moon-event-prompt">Your intention has had a little time to take shape. What choice or action could help move it forward now, even if the whole path is not clear?</p>
-          <div class="moon-event-reflection"><h4>Reflection</h4><button type="button" data-journal-day="2026-12-16" data-journal-prompt="First Quarter in Pisces · Your intention has had a little time to take shape. What choice or action could help move it forward now, even if the whole path is not clear?">Open Moon Journal</button></div>
+          <div class="moon-event-reflection"><h4>Reflection</h4><div class="moon-journal-demo"><button type="button" data-journal-day="2026-12-16" data-journal-prompt="First Quarter in Pisces · Your intention has had a little time to take shape. What choice or action could help move it forward now, even if the whole path is not clear?">Open Moon Journal</button></div></div>
         </article>
         <article class="moon-event moon-event-detail moon-event-full" id="event-full-cancer">
           <div class="moon-event-heading"><span class="moon-event-glyph" aria-hidden="true">🌕</span><div><time datetime="2026-12-23T19:28:00-06:00">December 23 · 7:28 p.m. CST</time><h3>Full Moon · Cancer</h3><p class="moon-fullmoon-title">The Cold Moon · December’s Supermoon</p><p class="moon-event-sub"><em>illumination · culmination · care · belonging</em></p></div></div>
           <p>In Cancer, this Full Moon brings the lunar spotlight to <em>home, belonging, care, emotional foundations, and the people or places that help us feel rooted</em>. Its Cancer placement gives the month's culmination a particularly personal, close-to-home tone.</p>
           <div class="moon-lunar-special"><h4>Why this Full Moon stands out</h4><p>December’s traditional <em>Cold Moon</em> is also a <em>Supermoon</em>. It reaches peak illumination on the evening of December 23, just over two days after the winter solstice, and passes close to perigee—the Moon’s nearest point to Earth—about seven hours later. It is the closest Full Moon of 2026. It will still look impressively full on Christmas Eve, too.</p></div>
-          <div class="moon-event-reflection"><h4>Reflection</h4><p class="moon-event-prompt">What has been asking for more warmth, care, or room for expression—and what have I learned by paying attention?</p><button type="button" data-journal-day="2026-12-23" data-journal-prompt="Full Moon in Cancer · What has been asking for more warmth, care, or room for expression—and what have I learned by paying attention?">Open Moon Journal</button><p class="moon-event-catchup">Arriving a little late? The reflection is still here whenever you’re ready; you can pick up with the current Moon, too.</p></div>
+          <div class="moon-event-reflection"><h4>Reflection</h4><p class="moon-event-prompt">What has been asking for more warmth, care, or room for expression—and what have I learned by paying attention?</p><div class="moon-journal-demo"><button type="button" data-journal-day="2026-12-23" data-journal-prompt="Full Moon in Cancer · What has been asking for more warmth, care, or room for expression—and what have I learned by paying attention?">Open Moon Journal</button></div><p class="moon-event-catchup">Arriving a little late? The reflection is still here whenever you’re ready; you can pick up with the current Moon, too.</p></div>
         </article>
         <article class="moon-event moon-event-detail moon-event-quarter" id="event-last-libra">
           <div class="moon-event-heading"><span class="moon-event-glyph" aria-hidden="true">🌗</span><div><time datetime="2026-12-30T12:59:00-06:00">December 30 · 12:59 p.m. CST</time><h3>Last Quarter · Libra</h3></div></div>
           <p>With the Moon in Libra, the closing phase turns toward balance, partnership, fairness, and the give-and-take in our connections. It can be a moment to notice where compromise feels mutual—and where restoring balance may mean making a different choice.</p>
           <p class="moon-event-prompt">Where would a little more balance help—and what conversation, boundary, or adjustment could move things in that direction?</p>
-          <div class="moon-event-reflection"><h4>Reflection</h4><button type="button" data-journal-day="2026-12-30" data-journal-prompt="Last Quarter in Libra · Where would a little more balance help—and what conversation, boundary, or adjustment could move things in that direction?">Open Moon Journal</button></div>
+          <div class="moon-event-reflection"><h4>Reflection</h4><div class="moon-journal-demo"><button type="button" data-journal-day="2026-12-30" data-journal-prompt="Last Quarter in Libra · Where would a little more balance help—and what conversation, boundary, or adjustment could move things in that direction?">Open Moon Journal</button></div></div>
         </article>
       </div>
 <details id="moon-calendar-disclosure" class="moon-panel moon-calendar-disclosure"><summary><span><strong>Lunar calendar</strong><small> A quiet day-by-day reference</small></span><span aria-hidden="true">＋</span></summary><div class="moon-calendar-content"><section id="moon-upcoming-panel" class="moon-panel" aria-labelledby="moon-upcoming-title">
