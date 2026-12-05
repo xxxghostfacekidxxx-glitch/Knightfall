@@ -239,7 +239,7 @@ adminSearch.addEventListener("keydown", event => {
 const requestedTool = new URLSearchParams(location.search).get("tool");
 selectAdminTab(adminTabs.some(tab => tab.dataset.tab === requestedTool) ? requestedTool : "users");
 window.addEventListener("hashchange", openTaskListFromBookmark);
-(async()=>{try{if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));const identity=window.KnightfallIdentity?.initial?.();const me=identity?await identity:await api("/api/auth/me");if(!["admin","god"].includes(me.user?.role))throw Error("Administrator access required.");const rights=me.user.staff_access||{};const owner=rights.can_eye_of_horus===true;
+(async()=>{try{if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));const identity=window.KnightfallIdentity?.initial?.();const me=identity?await identity:await api("/api/auth/me");if(!["admin","god"].includes(me?.user?.role))throw Error("Administrator access required.");const rights=me.user.staff_access||{};const owner=rights.can_eye_of_horus===true;
 if(me.user.status!=="active"||rights.can_admin!==true)throw Error("Administrator access required.");
 q("#owner-operations").hidden = !(owner||rights.can_theme_forge===true);
  document.querySelectorAll("[data-theme-forge]").forEach(link=>{link.hidden=rights.can_theme_forge!==true;});

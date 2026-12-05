@@ -828,7 +828,7 @@ async function boot(){
     if(document.readyState==="loading")await new Promise(resolve=>document.addEventListener("DOMContentLoaded",resolve,{once:true}));
     const identity=window.KnightfallIdentity?.initial?.();
     const session=identity?await identity:await request('/api/auth/me');
-    user = session.user;
+    user = session?.user;
     if (!user) throw Error('Sign in to open Creator Foundry.');
     const role = String(user.role || '').trim().toLowerCase();
     const rights=user.staff_access||{};
