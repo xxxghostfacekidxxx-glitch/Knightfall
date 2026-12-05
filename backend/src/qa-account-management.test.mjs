@@ -49,6 +49,14 @@ test("bulk provisioning writes only to the isolated QA binding and returns crede
  assert.equal(audited,true);
 });
 
+test("the isolated QA Worker may use its explicitly flagged DB binding",async()=>{
+ let queried=false;
+ const db={prepare(sql){assert.match(sql,/FROM qa_test_accounts/);return {async all(){queried=true;return {results:[]};}};}};
+ const result=await handleQaAccountManagement(request(),{DB:db,QA_ENVIRONMENT:"true"},{pathname:"/api/admin/qa-accounts"},{getUser:async()=>actor("god"),json,origin});
+ assert.equal(result.status,200);
+ assert.equal(queried,true);
+});
+
 test("management routes never silently fall back to the production DB",async()=>{
  const result=await handleQaAccountManagement(request("POST"),{DB:{prepare(){throw new Error("production DB must not be used");}}},{pathname:"/api/admin/qa-accounts/provision"},{getUser:async()=>actor("god"),json,origin});
  assert.equal(result.status,503);
