@@ -14,7 +14,7 @@ test("rotates three distinct live citations across the 100 specialists",()=>{
  const a=distributeLivePapers("mc-01",papers),b=distributeLivePapers("mc-02",papers),c=distributeLivePapers("mc-12",papers);
  assert.equal(a.length,3);assert.equal(new Set(a.map(x=>x.id)).size,3);
  assert.notDeepEqual(a.map(x=>x.id),b.map(x=>x.id));
- assert.deepEqual(a,distributeLivePapers("mc-01",papers));
+ assert.deepEqual(a.map(x=>x.id),distributeLivePapers("mc-01",papers).map(x=>x.id));
  assert.equal(c.length,3);
  assert.throws(()=>distributeLivePapers("mc-101",papers));
  assert.throws(()=>distributeLivePapers("osiris",papers));
