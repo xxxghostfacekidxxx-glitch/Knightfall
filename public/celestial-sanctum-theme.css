@@ -209,7 +209,7 @@ body.moonology-page::after {
 .moonology-page .moon-guidance-intro strong{color:#e9dff1;font-weight:600}
 .moonology-page .moon-optional-note{display:inline-block;margin-left:.3rem;color:#a99bb7;font-size:.75rem;font-style:italic}
 .moonology-page .moon-guidance-shell .moon-lens-toggle{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin-top:12px;color:#c2b7cc;font-size:.82rem;letter-spacing:.025em;cursor:pointer}
-.moonology-page .moon-guidance-shell .moon-lens-toggle input{position:absolute;width:1px;height:1px;opacity:0}
+
 .moonology-page .moon-guidance-shell .moon-switch-track{position:relative;display:inline-block;flex:0 0 auto;width:34px;height:18px;border:1px solid #82758d;border-radius:3px;background:#34303e;transition:background .2s,border-color .2s}
 .moonology-page .moon-guidance-shell .moon-switch-track::after{content:"";position:absolute;left:4px;top:3px;width:10px;height:10px;border-radius:1px;background:#c9bdcf;transition:transform .2s,background .2s}
 .moonology-page .moon-guidance-shell .moon-lens-toggle input:checked+.moon-switch-track{background:#624a75;border-color:#c8a9df}
