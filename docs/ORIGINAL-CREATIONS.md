@@ -1,6 +1,6 @@
 # Original Creations Archive
 
-The canonical inventory is [public/arcade/original-creations.json](../public/arcade/original-creations.json). The administrator-only [Devil Tools](../public/devil-tools.html) workshop displays it under **Original Creations**. Every new first-party game should be added to the JSON manifest when its code and artwork are committed.
+The canonical inventory is [public/arcade/original-creations.json](../public/arcade/original-creations.json). The authenticated [Creator Foundry](../public/devil-tools.html) displays it under **Original Creations**. Every new first-party game should be added to the JSON manifest when its code and artwork are committed.
 
 ## Rules for new entries
 
