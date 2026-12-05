@@ -24,8 +24,8 @@ body[data-kf-realm="god"]{--kf-art-image:url('/assets/knightfall/realm-god.svg')
 body[data-kf-realm="pets"]{--kf-art-image:url('/assets/knightfall/realm-pets.svg')}
 body[data-kf-realm="diary"]{--kf-art-image:url('/assets/knightfall/realm-diary.svg')}
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.chaos-glitch-arcade):not(.kf-gameplay-page) [data-kf-art-hero]{
-position:relative!important;isolation:isolate;overflow:hidden;border-radius:20px!important;min-height:clamp(210px,23vw,310px);padding:clamp(1.4rem,3vw,2.6rem)!important}
-body:where(:not([data-kf-art]))[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.chaos-glitch-arcade):not(.kf-gameplay-page) [data-kf-art-hero]{border:1px solid #ac8e79!important;background-color:#171820!important;background-image:url('/assets/knightfall/gothic-chrome-frame.svg'),linear-gradient(90deg,#101219f7 0%,#16151bf0 32%,#17151ec4 49%,#16151d47 75%),var(--kf-art-image)!important;background-position:center,center,center!important;background-repeat:no-repeat!important;box-shadow:0 21px 58px #000a,inset 0 0 0 1px #e0c4a71f!important}
+position:relative!important;isolation:isolate;overflow:hidden}
+body:where(:not([data-kf-art]))[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.chaos-glitch-arcade):not(.kf-gameplay-page) [data-kf-art-hero]{background-color:#171820!important;background-repeat:no-repeat!important}
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])) [data-kf-art-hero] :is(h1,h2,p,a,button,.eyebrow){position:relative;z-index:1;text-shadow:0 2px 12px #050408de}
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])) [data-kf-art-hero] h1{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.04em;line-height:1.05}
 body:where(:not([data-kf-art]))[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])) [data-kf-art-hero] h1{color:#f1e3d2!important}
@@ -69,7 +69,7 @@ body:where(:not([data-kf-art])).home-page:not(.profile-custom-theme):not(:has(#p
 background-color:#101219!important;background-image:url('/assets/knightfall/gothic-chrome-frame.svg'),url('/assets/knightfall/winged-skull-crest.svg?v=20261116-alpha2'),linear-gradient(0deg,rgba(9,11,16,.95) 0%,rgba(9,11,16,.66) 27%,rgba(9,11,16,.08) 72%),url('/assets/knightfall/eclipse-cathedral.svg')!important;background-position:center,right 5% top 13px,center,center 42%!important;background-size:100% 100%,clamp(200px,36vw,440px) auto,cover,cover!important;background-repeat:no-repeat!important}
 body.home-page:not(.profile-custom-theme):not(:has(#profile[data-theme])) .home-intro :is(h1,p,.home-intro-actions){position:relative;z-index:2}
 body[data-kf-realm="pets"]:not(.profile-custom-theme) .sanctuary-header .sanctuary-links a:first-child{
-color:#14231f!important;font-weight:900!important;border-color:#abf6da!important}
+font-weight:900!important;border-color:#abf6da!important}
 body[data-kf-realm="pets"]:not(.profile-custom-theme) .sanctuary-header .sanctuary-links a:not(:first-child){
 color:#ece1d3!important;text-shadow:none!important}
 body:where(:not([data-kf-art]))[data-kf-realm="foundry"]:not(.profile-custom-theme) [data-kf-art-hero]{

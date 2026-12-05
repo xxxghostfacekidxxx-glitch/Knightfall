@@ -90,6 +90,24 @@ test("new global and realm architecture does not grow fresh forced overrides",()
  }
 });
 
+test("shared art-hero chrome and scrollbar paint each have one owner",()=>{
+ const visual=read("visual-refresh.css");
+ const gothic=read("knightfall-gothic-chrome.css");
+ const illustrated=read("knightfall-illustrated-realms.css");
+ const cathedral=read("knightfall-unified-theme.css");
+ assert.ok(!visual.includes("scrollbar-color:"));
+ assert.ok(!gothic.includes("scrollbar-color:"));
+ assert.ok(cathedral.includes("html{scrollbar-color:#8f657a #0b0e15}"));
+ assert.ok(illustrated.includes("position:relative!important;isolation:isolate;overflow:hidden"));
+ assert.ok(!illustrated.includes("border-radius:20px!important;min-height:clamp(210px"));
+ assert.ok(illustrated.includes("background-color:#171820!important;background-repeat:no-repeat!important"));
+ assert.ok(!illustrated.includes("box-shadow:0 21px 58px #000a"));
+ assert.ok(cathedral.includes("border-radius:23px!important;padding:clamp(1.65rem"));
+ assert.ok(cathedral.includes("background-repeat:no-repeat!important"));
+ assert.ok(!illustrated.includes("color:#14231f!important"));
+ assert.ok(cathedral.includes("color:#11251f!important"));
+});
+
 test("Moonology no longer forces an obsolete palette over published site themes",()=>{
  const lunar=read("knightfall-unified-theme.css");
  const start=lunar.indexOf("/* Moon: symbolic atmosphere");

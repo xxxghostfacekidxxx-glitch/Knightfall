@@ -85,7 +85,7 @@ body:where(:not([data-kf-art]))[data-kf-realm]:not(.profile-custom-theme):not(:h
 border:1px solid var(--kf-realm-metal,#d6ae98)!important;box-shadow:var(--kf-panel-shadow),0 0 30px color-mix(in srgb,var(--kf-realm-glow) 28%,transparent),inset 0 0 0 2px #bca18b3a!important;background-image:
 url('/assets/knightfall/gothic-chrome-frame.svg'),
 linear-gradient(100deg,#0c0e16f7 0%,#17121ce8 42%,#13111b5e 83%),
-var(--kf-art-image)!important;background-size:100% 100%,cover,cover!important;background-position:center,center,center 50%!important}
+var(--kf-art-image)!important;background-size:100% 100%,cover,cover!important;background-position:center,center,center 50%!important;background-repeat:no-repeat!important}
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.chaos-glitch-arcade):not(.kf-gameplay-page) [data-kf-art-hero]::selection{background:#b85a84;color:#fff8df}
 body[data-kf-realm]:not(.profile-custom-theme):not(:has(#profile[data-theme])):not(.kf-gameplay-page) [data-kf-art-hero] :is(h1,h2){
 font-size:clamp(2.1rem,4.6vw,4.95rem)}

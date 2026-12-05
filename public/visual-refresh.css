@@ -6,7 +6,6 @@
  --af-v2-muted:#b9afa8;--af-v2-line:rgba(178,91,104,.27);
  --af-v2-shadow:0 18px 48px rgba(0,0,0,.34);
 }
-html{scrollbar-color:#827076 #0d1013}
 body:not(.profile-custom-theme){font-synthesis:none;-webkit-font-smoothing:antialiased}
 body:not(.profile-custom-theme) :where(.panel,.card,.entry-card,.cabinet,.arcade-card,.game-card,.friend-card,.member-card,.messages-shell,.chaos-shell){
  border-radius:clamp(12px,1.8vw,20px);
