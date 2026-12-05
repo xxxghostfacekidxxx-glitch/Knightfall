@@ -1,5 +1,29 @@
 name: Knightfall Theme Crew
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/src/theme-crew*'
+      - 'public/**/*.css'
+      - 'public/theme-crew*'
+      - 'public/nav.js'
+      - 'public/sw.js'
+      - 'scripts/realm-theme-engine.test.mjs'
+      - 'scripts/theme-crew-audit.mjs'
+      - 'scripts/pages-release-guard.mjs'
+      - 'scripts/theme-crew-route.test.mjs'
+      - 'scripts/realm-hubs.test.mjs'
+      - 'scripts/theme-crew-browser-smoke.mjs'
+      - 'scripts/theme-realm-load-browser.mjs'
+      - 'scripts/theme-crew-sitewide-browser.mjs'
+      - 'scripts/chaosphere-appearance-browser.mjs'
+      - 'scripts/theme-display-art-browser.mjs'
+      - 'scripts/export-theme-display-art.py'
+      - 'public/assets/knightfall/theme-collections/**'
+      - 'scripts/theme-browser-smoke.mjs'
+      - 'public/*.html'
+      - 'scripts/cathedral-overhaul.test.mjs'
+      - 'scripts/knightfall-sitewide-artwork.test.mjs'
   workflow_dispatch:
   schedule:
     - cron: '17 10 * * *'
