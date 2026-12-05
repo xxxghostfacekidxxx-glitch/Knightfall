@@ -82,7 +82,9 @@
       "/knightfall-unified-theme.css","/theme-crew.css",
       "/knightfall-requiem.css","/realm-theme-engine.css","/global-design-controls.css",
       "/egyptian-eclipse-theme.css","/knightfall-art-theme-variables.css",
-      "/knightfall-art-theme-template.css"
+      "/knightfall-art-theme-template.css",
+      "/chaosphere-polish.css","/chaosphere-neon.css","/chaosphere-next.css",
+      "/chaosphere-themes.css","/chaosphere-ascendant.css"
     ]);
     const retireDuplicateLayers=()=>{
       for(const old of document.querySelectorAll('link[rel="stylesheet"]')){
