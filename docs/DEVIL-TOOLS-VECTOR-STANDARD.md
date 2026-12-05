@@ -1,4 +1,4 @@
-# Devil Tools Vector Graphics Standard (v1)
+# Creator Foundry Vector Graphics Standard (v1)
 
 This file defines production standards for Ash-Fall / Knightfall's original assets.
 
