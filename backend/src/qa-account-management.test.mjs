@@ -64,3 +64,16 @@ test("QA fixture entitlements enforce the actual five and ten bot-slot limits",(
  assert.equal(botAccessPolicy({role:"moderator",status:"active"}).limit,null);
  assert.equal(botAccessPolicy({role:"admin",status:"active"}).limit,null);
 });
+
+
+test("restricted console is served only after server-side Osiris or verified Isis authorization",async()=>{
+ const denied=await handleQaAccountManagement(request(),{QA_DB:{}},{pathname:"/api/admin/qa-accounts/console"},{getUser:async()=>actor("admin"),json,origin});
+ assert.equal(denied.status,403);
+ const allowed=await handleQaAccountManagement(request(),{QA_DB:{}},{pathname:"/api/admin/qa-accounts/console"},{getUser:async()=>actor("god"),json,origin});
+ assert.equal(allowed.status,200);
+ assert.match(allowed.headers.get("content-type"),/text\/html/);
+ const html=await allowed.text();
+ assert.match(html,/Create all five approved QA accounts/);
+ assert.match(html,/credentials:"same-origin"/);
+ assert.match(html,/private, no-store/);
+});
