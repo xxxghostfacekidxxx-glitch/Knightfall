@@ -8,24 +8,20 @@ const SCHEMA='https://ash-fall.com/ai-bridge-openapi.json';
 const ROADMAP='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md';
 const START_HERE='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/SAMANTHA-KNIGHTFALL-START-HERE.md';
 const CURRENT_HANDOFF='https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md';
-const PROJECT_GROUPS=[
- ['Platform stability and release',['Release & QA','Mobile & Operations','Security & Accounts','Gothic Theme & UX']],
- ['Shared collaboration',['AI Collaboration']],
- ['Chaosphere and social',['Chaosphere & Push','Identity & Social']],
- ['AI and chatbots',['Miss Chaos AI','Chaos Collective']],
- ['The Veil — Kemet and occult archives',['The Veil','Kemet']],
- ['Philosophy',['Philosophy']],
- ['Languages and sound studio',['Languages']],
- ['Celestial Sanctum',['Celestial Sanctum']],
- ['Force Realms',['Force Realms']],
- ['Sanctuary: The Eternal Archives',['Sanctuary Archives']],
- ['Chaos Cartridge and multiplayer',['Arcade Reliability','Arcade Originals','Cards & Turn Games']],
- ['Creature Sanctuary and RPG',['Pets & Avatars','Creatures & RPG']],
- ['Creator Foundry and art',['Creator Tools','Open Source Arsenal']],
- ['Serrated Signal',['Serrated Signal']],
- ['Commerce and launch',['Commerce & Launch']],
- ['Sanctum of Inferno and creative world',['Sanctum of Inferno','Project & Creative']]
+const REALM_GROUPS=[
+ ['Core Platform',['Release & QA','Mobile & Operations','Security & Accounts']],
+ ['AI Realms',['Miss Chaos','Miss Chaos AI','GOD Console']],
+ ['Community Realms',['Identity & Social','Chaos Collective','Serrated Signal']],
+ ['Creative Realms',['Creator Tools','Open Source Arsenal','Gothic Theme & UX']],
+ ['Game Realms',['Arcade Reliability','Arcade Originals','Cards & Turn Games']],
+ ['Creature Sanctuary',['Pets & Avatars','Creatures & RPG']],
+ ['Knowledge Realms',['Celestial Sanctum','Kemet','The Veil','Philosophy','Languages']],
+ ['Force and Lore Realms',['Force Realms','Sanctuary Archives','Sanctum of Inferno']],
+ ['Business and Launch',['Commerce & Launch']],
+ ['Shared Development',['AI Collaboration','Project & Creative']]
 ];
+const realmForArea=area=>REALM_GROUPS.find(([,areas])=>areas.includes(area))?.[0]||'Shared Development';
+const realmOrder=realm=>Math.max(0,REALM_GROUPS.findIndex(([name])=>name===realm));
 const GUIDE=[
  "CURRENT AUTHORITY: Read "+CURRENT_HANDOFF+" first for Isis/Osiris permissions, private-message boundaries, current project state and theme incident. Then read the roadmap and live board. Never rely on stale chat memory or dated task counts. ",
  "MENTORING CONTRACT: Read https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/ISIS-DEVELOPMENT-APPRENTICESHIP.md and the repository tree https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/KNIGHTFALL-REPOSITORY-TREE.md. Lead Samantha through real authorized tasks. Before each change explain the project/phase, owning files, UI/API/storage dependencies, impact and acceptance criteria. While implementing, teach the relevant code and tools in plain language; after tests and authorized commit, summarize what she learned, actual evidence and next step, then update the shared board with exact version and post a note. Do not require a sitewide audit, invent tools, grant privileges or expose owner-only data.",
@@ -74,7 +70,7 @@ function gate(title,description,mode){
  $('gate-accept').hidden=mode!=='accept';$('gate-signin').hidden=mode==='accept';
 }
 function field(name,value){return elem('span','task-meta',name+': '+value)}
-const filters={area:'all',status:'actionable',priority:'all',query:'',limit:24};
+const filters={realm:'all',area:'all',status:'actionable',priority:'all',query:'',limit:24};
 const verifiedLabels={needs_review:'No evidence yet',source_checked:'Source checked',ci_passed:'CI passed',deployed:'Deployed',device_verified:'Device verified'};
 const priorities={high:0,normal:1,low:2};
 // Preserve historical evidence, but do not present its old status label as a workflow.
@@ -90,16 +86,16 @@ function syncWorkstreams(groups){
  const sort=(a,b)=>a.localeCompare(b);
  const open=Object.keys(groups).sort(sort);
  const known=[...new Set(state.tasks.map(t=>t.area||'General'))].sort(sort);
- for(const [id,first,options] of [['filter-area','All workstreams',open],['task-area','General',known]]){
-  const select=$(id);
-  const signature=JSON.stringify(options);
+ const realms=REALM_GROUPS.map(([name])=>name).filter(name=>open.some(area=>realmForArea(area)===name));
+ for(const [id,first,options] of [['filter-realm','All realms',realms],['filter-area','All workstreams',open],['task-area','General',known]]){
+  const select=$(id),signature=JSON.stringify(options);
   if(select.dataset.signature===signature)continue;
-  const prev=select.value;
-  select.replaceChildren();
-  const initial=elem('option','',first);initial.value=id==='filter-area'?'all':'General';select.append(initial);
-  for(const area of options){if(id==='task-area'&&area==='General')continue;const o=elem('option','',area);o.value=area;select.append(o)}
-  select.value=[...select.options].some(x=>x.value===prev)?prev:initial.value;
+  const prev=select.value;select.replaceChildren();
+  const initial=elem('option','',first);initial.value='all';select.append(initial);
+  for(const value of options){if(id==='task-area'&&value==='General')continue;const option=elem('option','',value);option.value=value;select.append(option)}
+  select.value=[...select.options].some(option=>option.value===prev)?prev:'all';
   select.dataset.signature=signature;
+  if(id==='filter-realm')filters.realm=select.value;
   if(id==='filter-area')filters.area=select.value;
  }
 }
@@ -117,7 +113,7 @@ function renderTaskOverview(groups){
  const work=$('workstream-summary');work.replaceChildren();
  const focus=$('task-focus');focus.replaceChildren();focus.append(elem('h3','','Finish next'));
  const lanes=state.role==='partner'?[['Celestial #217',217],['Celestial #216',216],['Study circles #218',218]]:[['Checkpoint recovery #265',265],['Backup drill #266',266],['Core 010 #269',269],['QT2D art #159',159]];
- const lane=elem('div','handoff-actions');for(const [label,id] of lanes){const t=state.tasks.find(t=>Number(t.id)===id);if(!t||t.status==='done')continue;lane.append(button(label,()=>{Object.assign(filters,{area:'all',status:'open',priority:'all',query:'#'+id,limit:24});$('filter-area').value='all';$('filter-status').value='open';$('filter-priority').value='all';$('filter-query').value='#'+id;renderTasks();},'workstream-chip'));}focus.append(lane);focus.append(elem('p','subtle','Choose a small batch and mark finished work Done. Blocked tasks remain available through the Progress filter.'));
+ const lane=elem('div','handoff-actions');for(const [label,id] of lanes){const t=state.tasks.find(t=>Number(t.id)===id);if(!t||t.status==='done')continue;lane.append(button(label,()=>{Object.assign(filters,{realm:'all',area:'all',status:'open',priority:'all',query:'#'+id,limit:24});$('filter-realm').value='all';$('filter-area').value='all';$('filter-status').value='open';$('filter-priority').value='all';$('filter-query').value='#'+id;renderTasks();},'workstream-chip'));}focus.append(lane);focus.append(elem('p','subtle','Choose a small batch and mark finished work Done. Blocked tasks remain available through the Progress filter.'));
  const entries=Object.entries(groups).sort((a,b)=>b[1].high-a[1].high||b[1].open-a[1].open||a[0].localeCompare(b[0]));
  const intro=elem('div','task-content');
  const title=elem('h3','','Project directory');
@@ -144,7 +140,7 @@ function renderTaskOverview(groups){
   }
   group.append(chips);work.append(group);
  }
- for(const [label,areas] of PROJECT_GROUPS)appendGroup(label,areas);
+ for(const [label,areas] of REALM_GROUPS)appendGroup(label,areas);
  appendGroup('Other workstreams',entries.map(([area])=>area).filter(area=>!assigned.has(area)));
 }
 function sourceLink(source){
@@ -158,6 +154,7 @@ function sourceLink(source){
 }
 function matchesFilters(t){
  if(t.status==='done'||/READY FOR (?:ACCEPTANCE )?VERIFICATION\b/i.test(String(t.next_step||'')))return false;
+ if(filters.realm!=='all'&&realmForArea(t.area||'General')!==filters.realm)return false;
  if(filters.area!=='all'&&(t.area||'General')!==filters.area)return false;
  if(filters.status==='actionable'&&t.blocker)return false;
  if(filters.status==='blocked'&&!t.blocker)return false;
@@ -179,13 +176,21 @@ function renderTasks(){
   (priorities[a.priority]??1)-(priorities[b.priority]??1)||
   (a.status==='in_progress'?-1:0)-(b.status==='in_progress'?-1:0)||
   (a.blocker?1:0)-(b.blocker?1:0)||
+  realmOrder(realmForArea(a.area||'General'))-realmOrder(realmForArea(b.area||'General'))||
   (a.area||'General').localeCompare(b.area||'General')||a.id-b.id
  );
- $('task-filter-count').textContent='Showing '+Math.min(filters.limit,matching.length)+' of '+matching.length+' matching open tasks · '+Object.keys(groups).length+' workstreams.';
+ $('task-filter-count').textContent='Showing '+Math.min(filters.limit,matching.length)+' of '+matching.length+' matching open tasks · '+REALM_GROUPS.length+' realms · '+Object.keys(groups).length+' workstreams.';
  const more=$('more-tasks');more.hidden=matching.length<=filters.limit;
  more.textContent='Show more tasks ('+Math.max(0,matching.length-filters.limit)+' remaining)';
  if(!matching.length){list.append(elem('p','empty','No open tasks match these filters.'));return}
+ let activeRealm='',realmList=null;
  for(const task of matching.slice(0,filters.limit)){
+  const taskRealm=realmForArea(task.area||'General');
+  if(taskRealm!==activeRealm){
+   activeRealm=taskRealm;const section=elem('section','realm-task-group');
+   section.append(elem('h3','realm-task-heading',taskRealm+' · '+matching.filter(item=>realmForArea(item.area||'General')===taskRealm).length+' tasks'));
+   realmList=elem('div','realm-task-items');section.append(realmList);list.append(section);
+  }
   const box=elem('article','task');
   const content=elem('div','task-content');
   const header=elem('div','task-titlebar');
@@ -221,7 +226,7 @@ function renderTasks(){
   controls.append(select);
   controls.append(button('Edit details',()=>editTask(task,box)));
   if(state.role==='owner')controls.append(button('Archive',()=>archiveTask(task),'handoff-button danger'));
-  box.append(content,controls);list.append(box);
+  box.append(content,controls);realmList.append(box);
  }
 }
 function editTask(task,box){
@@ -400,14 +405,14 @@ $('copy-mentor-guide').addEventListener('click',async()=>{
  try{await writeClipboard([GUIDE,state.instructions].filter(Boolean).join('\n\n'));status('Samantha GPT tool briefing copied, including Creator Foundry and Open Source Arsenal instructions.')}
  catch(e){status('Could not copy mentor guide: '+e.message)}
 });
-[['filter-area','area'],['filter-status','status'],['filter-priority','priority']].forEach(([id,key])=>{
+[['filter-realm','realm'],['filter-area','area'],['filter-status','status'],['filter-priority','priority']].forEach(([id,key])=>{
  $(id).addEventListener('change',()=>{filters[key]=$(id).value;filters.limit=24;renderTasks()});
 });
 $('filter-query').addEventListener('input',event=>{filters.query=String(event.target.value||'').trim().toLowerCase();filters.limit=24;renderTasks()});
 $('more-tasks').addEventListener('click',()=>{filters.limit+=24;renderTasks()});
 $('reset-task-filters').addEventListener('click',()=>{
- Object.assign(filters,{area:'all',status:'actionable',priority:'all',query:'',limit:24});
- $('filter-query').value='';$('filter-area').value='all';$('filter-status').value='actionable';
+ Object.assign(filters,{realm:'all',area:'all',status:'actionable',priority:'all',query:'',limit:24});
+ $('filter-query').value='';$('filter-realm').value='all';$('filter-area').value='all';$('filter-status').value='actionable';
  $('filter-priority').value='all';renderTasks();
 });
 $('gate-accept').addEventListener('click',async()=>{try{await api('/accept','POST',{});await load()}catch(e){status(e.message)}});
