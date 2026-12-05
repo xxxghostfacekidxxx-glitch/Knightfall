@@ -6,6 +6,7 @@ on:
       - 'backend/chaos-*.mjs'
       - 'backend/src/mind-of-madness*'
       - 'backend/src/order100-live-research*'
+      - 'backend/src/chaos-knowledge-fleet.mjs'
       - 'backend/src/eye-tool-review.mjs'
       - 'backend/offline-bot-cache.test.mjs'
       - 'public/sw.js'
