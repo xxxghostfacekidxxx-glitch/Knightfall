@@ -82,5 +82,10 @@ test("Osiris message archive is presented inside the GOD-only console and public
  assert.match(publicHtml,/<title>The Knightfall Library<\/title>/);
  assert.match(publicJs,/egyptian-civilization\.json/);
  assert.match(publicJs,/egyptian-mythology-archive\.json/);
+ assert.match(publicHtml,/id="library-research-results"/);
+ assert.match(publicHtml,/id="library-reader"/);
+ assert.match(publicJs,/function loadResearchIndex/);
+ assert.match(publicJs,/function openRecord/);
+ assert.match(publicJs,/showModal\(\)/);
  assert.doesNotMatch(publicJs,/\/api\/admin\/(?:messages|conversations)/);
 });
