@@ -1468,6 +1468,25 @@ export async function collectAssignment(a,fetcher=runtimeFetch,{allowToolFallbac
  // A distinct public software catalog can provide useful coding references if the knowledge source is temporarily unavailable.
  source="npm";try{return {source,records:await discoverTools(source,a.query,fetcher),primaryFailure};}catch(error){return {source,records:[],primaryFailure,error:failureCode(error)};}
 }
+export const RESEARCH_LEASE_TIMEOUT_MS=15*60*1000;
+// A Worker may be terminated after claiming a slot. Reclaim only an expired
+// running lease, using its original timestamp as a compare-and-swap guard.
+export async function claimResearchAssignment(env,a,now,{retryFailed=false}={}){
+ const claim=await env.DB.prepare("INSERT OR IGNORE INTO chaos_knowledge_runs(hour,agent_key,division,query,status,started_at) VALUES(?,?,?,?,'running',?)").bind(a.hour,a.key,a.division,a.query,now).run();
+ if(claim.meta?.changes===1||!retryFailed)return claim;
+ const current=await env.DB.prepare("SELECT status,started_at FROM chaos_knowledge_runs WHERE hour=? AND agent_key=?").bind(a.hour,a.key).first();
+ if(current?.status==="failed"){
+  const retryKey="order66_retry:"+a.hour+":"+a.key;
+  const prior=await env.DB.prepare("SELECT primary_failure,error_code FROM chaos_knowledge_run_diagnostics WHERE hour=? AND agent_key=?").bind(a.hour,a.key).first();
+  const reserved=await env.DB.prepare("INSERT OR IGNORE INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_runs WHERE hour=? AND agent_key=? AND status='failed')").bind(retryKey,JSON.stringify({previous:prior||null,attempt:"runner-fallback"}),now,a.hour,a.key).run();
+  if(reserved.meta?.changes===1)return env.DB.prepare("UPDATE chaos_knowledge_runs SET status='running',started_at=? WHERE hour=? AND agent_key=? AND status='failed'").bind(now,a.hour,a.key).run();
+  return {meta:{changes:0}};
+ }
+ const started=Date.parse(current?.started_at||"");
+ const cutoff=Date.parse(now)-RESEARCH_LEASE_TIMEOUT_MS;
+ if(current?.status!=="running"||!Number.isFinite(started)||started>cutoff)return {meta:{changes:0}};
+ return env.DB.prepare("UPDATE chaos_knowledge_runs SET status='running',started_at=? WHERE hour=? AND agent_key=? AND status='running' AND started_at=? AND started_at<=?").bind(now,a.hour,a.key,current.started_at,new Date(cutoff).toISOString()).run();
+}
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment,archiveOutcome=null,militaryOutcome=null}={}){
  const usage=await readD1Traffic(env);
  const budget=d1BackgroundPolicy(usage,Boolean(env.CLOUDFLARE_ACCOUNT_ID));
@@ -1507,13 +1526,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
   if(!await enabled(env))break;
   if(a.source==="wikidata"?count>=LIMIT-3:toolCount>=TOOL_LIMIT-3)continue;
   const now=new Date().toISOString();
-  let claim=await env.DB.prepare("INSERT OR IGNORE INTO chaos_knowledge_runs(hour,agent_key,division,query,status,started_at) VALUES(?,?,?,?,'running',?)").bind(a.hour,a.key,a.division,a.query,now).run();
-  if(claim.meta?.changes!==1&&retryFailed){
-   const retryKey="order66_retry:"+a.hour+":"+a.key;
-   const prior=await env.DB.prepare("SELECT primary_failure,error_code FROM chaos_knowledge_run_diagnostics WHERE hour=? AND agent_key=?").bind(a.hour,a.key).first();
-   const reserved=await env.DB.prepare("INSERT OR IGNORE INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_runs WHERE hour=? AND agent_key=? AND status='failed')").bind(retryKey,JSON.stringify({previous:prior||null,attempt:"runner-fallback"}),now,a.hour,a.key).run();
-   if(reserved.meta?.changes===1)claim=await env.DB.prepare("UPDATE chaos_knowledge_runs SET status='running',started_at=? WHERE hour=? AND agent_key=? AND status='failed'").bind(now,a.hour,a.key).run();
-  }
+  const claim=await claimResearchAssignment(env,a,now,{retryFailed});
   if(claim.meta?.changes!==1)continue;
   // Claim first; start bounded source requests immediately, while keeping archive writes serial.
   const collected=Promise.resolve().then(()=>collector(a,fetcher,{allowToolFallback:toolCount<TOOL_LIMIT-3})).then(data=>({data}),error=>({error}));
