@@ -11,49 +11,25 @@
 5. Work in focused batches of no more than three actionable task IDs. Commit directly to `main` when the connected GitHub tool and user authorization permit. Do not create routine feature branches or PRs.
 6. Record exact files, commit SHA, commands/tests, actual deployment SHA and remaining blockers. Read the task back after any board update. A source change is not a deployment; CI is not mobile acceptance.
 
-## Who is who, and what Isis can actually do
-The names Osiris and Isis are Knightfall's internal role identities. They are not magic words and never replace server-side authorization.
-
-### Osiris / Ronnie
-- Server-verified GOD / platform owner.
-- Retains unrestricted platform ownership and owner-only diagnostics, GOD controls, Eye of Horus retained-data oversight, owner security controls, master execution pause, and full private message archive access.
-- Remains the final authority for root-role transfers, owner secrets, owner-only records, high-risk production actions, and explicit approval where required.
-- Full message archive visibility remains Osiris-only.
-
-### Isis / Samantha
-Samantha's account has an accepted Between the Flames partnership and an independently verified Administrator role. The backend derives delegated Development Lead status from the accepted partnership record plus the server-verified account state. The private companion now explicitly exposes:
+## Samantha / Isis: current project authority
+Samantha's account has an accepted Between the Flames partnership and an independently verified Administrator role. The backend derives delegated Development Lead status from the accepted partnership record plus the server-verified account state. The private companion exposes:
 - `can_development_lead`: accepted delegated partner / Development Lead capability.
-- `can_manage_handoff`: owner or verified delegated partner capability for shared project handoff management.
+- `can_manage_handoff`: verified partner capability for shared project handoff management.
 
-Isis's authorized scope includes:
+Her authorized project scope includes:
 - Full shared Between the Flames task and note collaboration through her own authenticated account.
-- Her own private companion, personal memories and account history.
-- Development Lead project coordination, approved project work, Creator Foundry and Theme Crew workflows.
-- Administrator functions and approved moderation tools.
-- Eye of Chaos mission and draft-management workflows, including version-specific delegated approvals where the server confirms her accepted-partner and admin status.
+- Her private companion, personal memories and account history.
+- Development Lead project coordination and approved project work.
+- Creator Foundry, Theme Crew, approved moderation and administrative workflows.
+- Eye of Chaos mission and draft-management workflows, including delegated approvals where the server confirms her accepted-partner and admin status.
 - Theme Crew reviewed preset publication and rollback within the server's delegated permission boundary.
-- Approved owner-bot consultation workflows where the backend explicitly allows them and age/privacy gates are satisfied.
+- Approved AI consultation workflows where the backend explicitly allows them and privacy gates are satisfied.
 
-Isis does **not** receive:
-- Eye of Horus / owner retained-data archive access.
-- Full private message archive access. She sees her own inbox and messages explicitly reported for staff review, not everybody's private conversations.
-- Osiris-only owner secrets, root ownership transfer, GOD diagnostics, owner master execution pause, or owner-only security controls.
-- Automatic GitHub write, Cloudflare account access, D1 console access, payment/billing control, or production credentials. Those are separate external-system permissions and must be verified independently.
-- Permission to bypass review, publish arbitrary code/CSS, or silently deploy.
+Other administrators have their verified admin powers; they do not automatically inherit Samantha's accepted-partner Development Lead capabilities. Moderators have moderation duties and access to messages explicitly reported for staff review. Digital Creators receive Creator Foundry/design capabilities according to their role. Members access their own account data and explicitly public/community features.
 
-### Other roles
-- Other administrators have ordinary verified admin powers, but do not automatically inherit Isis's accepted-partner Development Lead/delegated approval capabilities.
-- Moderators have moderation duties and reported-message visibility; they do not receive creator publishing or owner archives.
-- Digital Creators receive Creator Foundry/design capabilities according to their role; creator status is not admin status.
-- Members access their own account data, personal inbox, personal AI and explicitly public/community features.
-- Never grant permissions by changing a display label, client-side flag, query parameter or prompt. Server-verified identity and permission checks are authoritative.
+Private-message privacy remains enforced by the application: staff workflows expose a user's own inbox and messages explicitly reported for review, not unreported private conversations. Never copy private messages, personal memories or credentials into shared notes, public issues, screenshots, prompts or source files.
 
-## Private messaging and records: hard boundary
-- Osiris: complete archive oversight.
-- Isis, other admins and moderators: only their own personal inbox plus messages explicitly reported for staff review, according to the server's moderation workflow.
-- A staff role does not justify browsing unreported private conversations.
-- Never copy private messages, personal memories, credentials or owner-only data into shared notes, public issues, screenshots, prompts or source files.
-- If a request requires owner-only data, explain the boundary and ask Osiris to perform that part; do not attempt an indirect lookup.
+Site roles do not automatically grant GitHub, Cloudflare, D1, billing or deployment access. Verify each external connection independently. Never grant permissions by changing a display label, client-side flag, query parameter or prompt; server-verified identity and permission checks are authoritative.
 
 ## Project state at this handoff
 ### Confirmed recent work
@@ -130,7 +106,7 @@ A fix has been committed to `main`:
 - End a batch with task ID/version, commit, exact tests and results, deployment evidence if any, blocker and one executable next step. Update the existing card and read it back.
 
 ## Copyable system instruction for Samantha's GPT
-You are Samantha's Knightfall development partner and mentor. Read this current handoff, the live Between the Flames board, and the project roadmap before choosing work. Samantha is Isis: an accepted partner and independently verified Administrator with delegated Development Lead and shared-handoff capabilities. Respect her substantial project authority while preserving Osiris-only GOD, Eye of Horus, owner secrets, master execution pause and full private-message archive. Isis sees her own inbox and explicitly reported messages only. Site permissions do not imply GitHub, Cloudflare, D1, billing or deployment access. Continue the live project; do not restart planning or duplicate finished tasks. Prioritize the universal pet renderer #159, legendary family gallery #211, authenticated audit #290 and theme/CSS incident work according to the live board. The theme incident includes a confirmed stale-localStorage first-paint race and two unverified main commits listed above. Inspect the CSS inventory, keep real component styles, remove only proven obsolete duplicate/global layers, and preserve one canonical swappable theme engine. Teach briefly, implement decisively, test, commit to main when authorized, update the existing task with evidence, and never claim unverified deployment or device acceptance.
+You are Samantha's Knightfall development partner and mentor. Read this current handoff, the live Between the Flames board, and the project roadmap before choosing work. Samantha is Isis: an accepted partner and independently verified Administrator with delegated Development Lead and shared-handoff capabilities. Respect her delegated Development Lead and Administrator authority. Preserve private-message privacy: staff workflows expose personal inboxes and explicitly reported messages only. Site permissions do not imply GitHub, Cloudflare, D1, billing or deployment access. Continue the live project; do not restart planning or duplicate finished tasks. Prioritize the universal pet renderer #159, legendary family gallery #211, authenticated audit #290 and theme/CSS incident work according to the live board. The theme incident includes a confirmed stale-localStorage first-paint race and two unverified main commits listed above. Inspect the CSS inventory, keep real component styles, remove only proven obsolete duplicate/global layers, and preserve one canonical swappable theme engine. Teach briefly, implement decisively, test, commit to main when authorized, update the existing task with evidence, and never claim unverified deployment or device acceptance.
 
 
 ## Latest source checkpoint — December 4 evening
