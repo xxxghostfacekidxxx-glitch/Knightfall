@@ -580,7 +580,7 @@
     if (event.target.closest("a")) setDrawer(false);
   });
 
-  let notificationRefreshVersion=0, notificationPending=false, notificationLastStart=0, memberAuthenticated=false;
+  let notificationRefreshVersion=0, notificationPending=false, notificationLastStart=0, memberAuthenticated=false, notificationTimer=0;
   function refreshNotifications() {
     if (!cloudAccountAvailable) return;
     if (!memberAuthenticated || document.hidden || navigator.onLine===false || notificationPending || Date.now()-notificationLastStart<1500) return;
@@ -596,6 +596,17 @@
         badge.hidden = count === 0;
       }).catch(() => {}).finally(() => {notificationPending=false;});
   }
+  // Foreground-only one-shot scheduling avoids waking every background tab.
+  function scheduleNotificationRefresh() {
+    if(notificationTimer)clearTimeout(notificationTimer);
+    notificationTimer=0;
+    if(!memberAuthenticated||document.hidden||navigator.onLine===false)return;
+    notificationTimer=setTimeout(()=>{
+      notificationTimer=0;
+      refreshNotifications();
+      scheduleNotificationRefresh();
+    },45000);
+  }
 
   // Read receipts, other browser tabs, and push clicks must refresh the badge.
   window.addEventListener("kf:notifications-changed", refreshNotifications);
@@ -605,8 +616,16 @@
   window.addEventListener("focus", refreshNotifications);
   window.addEventListener("pageshow", refreshNotifications);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshNotifications();
+    if (document.visibilityState === "visible") {
+      refreshNotifications();
+      scheduleNotificationRefresh();
+    } else {
+      if(notificationTimer)clearTimeout(notificationTimer);
+      notificationTimer=0;
+    }
   });
+  window.addEventListener("online",scheduleNotificationRefresh);
+  window.addEventListener("offline",()=>{if(notificationTimer)clearTimeout(notificationTimer);notificationTimer=0;});
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", event => {
     if (event.data?.type === "KF_NOTIFICATIONS_CHANGED") refreshNotifications();
   });
@@ -758,17 +777,39 @@
       const myProfile=nav.querySelector(".kf-my-profile-link");
       if(myProfile)myProfile.href="/profile.html?username="+encodeURIComponent(user.username);
       refreshNotifications();
-      setInterval(refreshNotifications, 45000);
-      let activityPending=false, activityLastStart=0;
+      scheduleNotificationRefresh();
+      let activityPending=false, activityLastStart=0, activityTimer=0;
       const pingActivity = () => {
         if(document.hidden || navigator.onLine===false || activityPending || Date.now()-activityLastStart<115000)return;
         activityPending=true;activityLastStart=Date.now();
         return fetch("https://api.ash-fall.com/api/activity/ping", {method:"POST",credentials:"include"})
           .catch(() => {}).finally(()=>{activityPending=false;});
       };
-      pingActivity();
-      setInterval(pingActivity, 120000);
-      document.addEventListener("visibilitychange",()=>{if(!document.hidden)pingActivity();});
+      const scheduleActivityPing=()=>{
+        if(activityTimer)clearTimeout(activityTimer);
+        activityTimer=0;
+        if(document.hidden||navigator.onLine===false)return;
+        activityTimer=setTimeout(()=>{
+          activityTimer=0;
+          void pingActivity();
+          scheduleActivityPing();
+        },120000);
+      };
+      void pingActivity();
+      scheduleActivityPing();
+      document.addEventListener("visibilitychange",()=>{
+        if(document.hidden){
+          if(activityTimer)clearTimeout(activityTimer);
+          activityTimer=0;
+        }else{
+          void pingActivity();
+          scheduleActivityPing();
+          refreshNotifications();
+          scheduleNotificationRefresh();
+        }
+      });
+      window.addEventListener("online",scheduleActivityPing);
+      window.addEventListener("offline",()=>{if(activityTimer)clearTimeout(activityTimer);activityTimer=0;});
     }).catch(() => {});
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeNavigation, {once:true});
