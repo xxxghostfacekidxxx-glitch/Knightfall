@@ -40,12 +40,12 @@ Keep historical context and modern symbolic interpretation distinct; astronomy c
 | scripts/celestial-sanctum.test.mjs | Regression assertions for dates, deck, assets, calculations, navigation and studies |
 
 ## First real coding assignment: #217 archive citation improvement
-Source inspection on 2026-11-27 confirms the first nine entries in the exported studies array in celestial-core.mjs each have four fields (tradition, title, description, reflection prompt); subsequent entries can include a fifth source URL. Begin with the Osiris and Isis entry. This is a verified small source metadata gap, not proof that its existing content is inaccurate.
+Source inspection on 2026-11-27 confirms the first nine entries in the exported studies array in celestial-core.mjs each have four fields (tradition, title, description, reflection prompt); subsequent entries can include a fifth source URL. Begin with the first archive entry. This is a verified small source metadata gap, not proof that its existing content is inaccurate.
 - Explain what an array, module export and optional fifth field mean. Find the existing renderer in celestial-sanctum.mjs and verify how the optional source is displayed before editing.
 - Find a reputable directly relevant museum, university or primary-text edition source supporting the existing entry. Open and evaluate it; do not use a generic unrelated homepage or invent a URL. Keep original text unless a factual correction is supported.
 - Add the verified source URL as the fifth field to the existing record. If the renderer already handles it, do not change the renderer. Preserve the count of 33 archive records, original IDs/labels and existing styling.
-- Extend an existing regression assertion or add a focused test for the Osiris and Isis source metadata, matching project style. Explain why the test protects the change.
-- From a real checkout at repo root run: node --test scripts/celestial-sanctum.test.mjs and node scripts/static-audit.mjs. If unable, explicitly record not run. Preview the archive search for Osiris and Isis, check source link, phone layout and unaffected entries.
+- Extend an existing regression assertion or add a focused test for the first archive entry's source metadata, matching project style. Explain why the test protects the change.
+- From a real checkout at repo root run: node --test scripts/celestial-sanctum.test.mjs and node scripts/static-audit.mjs. If unable, explicitly record not run. Preview the archive search and source link, check source link, phone layout and unaffected entries.
 - Review the exact diff; with authorized write access and suitable tests, commit only the intended files to main. No PR/branch, no force push, no secrets. Otherwise provide a reviewable patch and test plan.
 - Update #217 with current version, evidence, next action and one shared note. Do not mark #217 done after one source link: remaining archive/deity/lesson/asset review remains open.
 
