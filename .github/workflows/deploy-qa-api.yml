@@ -1,0 +1,52 @@
+name: Deploy Knightfall QA API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/src/**'
+      - 'backend/migrations/**'
+      - 'backend/wrangler.qa.jsonc'
+      - '.github/workflows/deploy-qa-api.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-knightfall-qa-api
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate QA management code
+        run: |
+          node --check backend/src/index.js
+          node --check backend/src/staff-capabilities.js
+          node --check backend/src/qa-account-management.js
+          node --test scripts/role-visibility.test.mjs backend/src/qa-account-management.test.mjs
+
+      - name: Install Worker dependencies
+        run: npm install --prefix backend --no-audit --no-fund
+
+      - name: Apply forward-only QA database migrations
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: backend
+          command: d1 migrations apply knightfall-qa-accounts --remote --config wrangler.qa.jsonc
+
+      - name: Deploy isolated QA Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: backend
+          command: deploy --config wrangler.qa.jsonc
