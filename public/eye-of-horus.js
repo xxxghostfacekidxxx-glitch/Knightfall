@@ -40,20 +40,32 @@ const post=(path)=>request(path,{method:"POST"});
 function time(value){if(!value)return "";const d=new Date(String(value));return Number.isFinite(d.getTime())?d.toLocaleString():String(value)}
 function renderRecord(category,item){
  const card=element("article","eye-result"),top=element("header");
- top.append(element("span","",category.replaceAll("_"," ").toUpperCase()+" / "+String(item.id??item.user_id??item.entry_date??"record")));
+ const id=String(item.id??item.user_id??item.entry_date??"record");
+ const title=String(item.title||item.name||item.subject||item.filename||item.label||item.display_name||item.username||item.sender_username||category.replaceAll("_"," ")+" #"+id);
+ const summary=String(item.body||item.content||item.description||item.message||item.text||item.note||item.label||"");
+ card.dataset.search=JSON.stringify(item).toLowerCase();
+ top.append(element("span","",category.replaceAll("_"," ").toUpperCase()+" / "+id));
  top.append(element("time","",time(item.created_at||item.updated_at)));
- card.append(top);
- if(item.username||item.sender)card.append(element("h3","", "@"+String(item.username||item.sender)));
- const code=element("pre","");code.textContent=JSON.stringify(item,null,2);card.append(code);
+ card.append(top,element("h3","",title));
+ if(item.username||item.sender_username||item.sender)card.append(element("p","eye-record-byline","@"+String(item.username||item.sender_username||item.sender)));
+ if(summary)card.append(element("p","eye-record-summary",summary.slice(0,1800)));
+ const details=document.createElement("details"),summaryNode=element("summary","","Open full record");
+ const code=element("pre","");code.textContent=JSON.stringify(item,null,2);details.append(summaryNode,code);card.append(details);
  if(["profile_photos","message_attachments","vault_files"].includes(category)&&/^image\/(png|jpeg|webp|gif)$/.test(String(item.content_type||""))){
    const img=document.createElement("img");img.loading="lazy";
    img.alt="Private stored image";img.referrerPolicy="no-referrer";
-   let id=String(item.id);
-   if(category==="vault_files")id=id.replace(/^vault\//,"");
-   img.src=API+ROOT+"/media/"+category+"/"+encodeURIComponent(id);
+   let mediaId=String(item.id);
+   if(category==="vault_files")mediaId=mediaId.replace(/^vault\//,"");
+   img.src=API+ROOT+"/media/"+category+"/"+encodeURIComponent(mediaId);
    card.append(img);
  }
  return card;
+}
+function applyRecordSearch(){
+ const query=$("eye-record-search").value.trim().toLowerCase();
+ let visible=0;
+ for(const card of results.children){const match=!query||String(card.dataset.search||"").includes(query);card.hidden=!match;if(match)visible++;}
+ $("eye-count").textContent=visible+" visible record(s) on this page";
 }
 async function loadProgress(){
  const grid=$("eye-progress-grid"),status=$("eye-progress-status"),button=$("eye-progress-refresh");if(button.disabled)return;button.disabled=true;status.textContent="Checking actual research records…";
@@ -174,6 +186,7 @@ async function browse(continued=false){
    if(!continued)results.replaceChildren();
    for(const item of data.items||[])results.append(renderRecord(category,item));
    if(!results.childElementCount)results.append(element("p","", "No stored records found."));
+   applyRecordSearch();
    next=offset+(data.items||[]).length;
    hasMore=data.has_more===true;
    $("eye-next").hidden=!hasMore;current={category,user};
@@ -207,10 +220,12 @@ async function trash(){
      card.append(controls);results.append(card);
    }
    if(!results.childElementCount)results.append(element("p","", "No soft-deleted content found in indexed collections."));
+   for(const card of results.children)card.dataset.search=card.textContent.toLowerCase();applyRecordSearch();
    $("eye-count").textContent=(data.items||[]).length+" soft-deleted item(s)";
    message("GOD recovery vault ready.");
  }catch(e){message(e.message)}
 }
+$("eye-record-search").addEventListener("input",applyRecordSearch);
 $("eye-browse-form").addEventListener("submit",e=>{e.preventDefault();browse(false)});
 $("eye-next").addEventListener("click",()=>{
  if(!showingTrash&&hasMore&&current){
