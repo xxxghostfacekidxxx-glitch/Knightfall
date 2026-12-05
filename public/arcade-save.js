@@ -3,7 +3,7 @@ function requireSameAccount(epoch){if(!signedInUser||accountEpoch!==epoch)throw 
 async function loadProgress(gameKey,saveKey="autosave"){
  if(!signedInUser)throw new Error("Sign in to load progress across devices.");
  const epoch=accountEpoch,key=revisionKey(gameKey,saveKey);
- const d=await request("/api/arcade/progress?game="+encodeURIComponent(gameKey));
+ const d=await request("/api/arcade/progress?game="+encodeURIComponent(gameKey)+"&save_key="+encodeURIComponent(saveKey));
  requireSameAccount(epoch);
  const row=(d.saves||[]).find(s=>s.save_key===saveKey);
  if(row&&(!row.save_data||typeof row.save_data!=="object"||Array.isArray(row.save_data))){
@@ -19,7 +19,7 @@ async function saveProgress(gameKey,saveData,saveKey="autosave",schemaVersion=1,
    expectedRevision=revisions.get(key);
    if(expectedRevision<0)throw new Error("Cloud save conflict: reload progress before saving again.");
   }else{
-   const d=await request("/api/arcade/progress?game="+encodeURIComponent(gameKey));
+   const d=await request("/api/arcade/progress?game="+encodeURIComponent(gameKey)+"&save_key="+encodeURIComponent(saveKey));
    requireSameAccount(epoch);
    const row=(d.saves||[]).find(s=>s.save_key===saveKey);
    if(row)throw new Error("Restore existing cloud progress before saving.");
