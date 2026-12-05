@@ -1,4 +1,4 @@
-name: Devil's Toolkit code and security audit
+name: Creator Foundry developer diagnostics and security audit
 on:
   push:
     branches: [main]
