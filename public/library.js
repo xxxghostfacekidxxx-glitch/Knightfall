@@ -66,6 +66,7 @@ function render(){
  const found=books.filter(b=>(!category||b.shelf===category)&&(!q||[b.title,b.meta,b.description,names[b.shelf]].join(" ").toLowerCase().includes(q)));
  const recordCount=renderResearchResults(q,category);
  $("library-volume-count").textContent=String(found.length);
+ $("library-entry-count").textContent=researchReady?String(researchRecords.length):"…";
  $("library-status").textContent=recordCount?recordCount+" matching local reference entries · "+found.length+" collection volume(s).":found.length+" collection volume(s) found · all listed collections are hosted within Knightfall.";
  $("library-shelves").replaceChildren();$("library-shelf-nav").replaceChildren();
  const shelves=[...new Set(found.map(b=>b.shelf))];
