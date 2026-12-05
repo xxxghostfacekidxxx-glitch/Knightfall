@@ -15,8 +15,7 @@
     {
       "binding": "DB",
       "database_name": "knightfall-qa-accounts",
-      "database_id": "49de4385-e529-4b5d-ba4a-52f885bb933c",
-      "migrations_dir": "migrations"
+      "database_id": "49de4385-e529-4b5d-ba4a-52f885bb933c"
     }
   ],
   "kv_namespaces": [
