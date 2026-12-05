@@ -23,6 +23,7 @@ const jobs=[
  ["Six original theme-art PNG checksums, Creator Foundry gallery and safe paths",["--test","scripts/knightfall-theme-art.test.mjs"]],
  ["Original theme-art offline integrity",["scripts/knightfall-theme-art-import.mjs","--verify"]],
  ["Global CSS integrity",["scripts/theme-crew-audit.mjs"]],
+ ["Whole-site foreground scheduling and startup regressions",["--test","scripts/site-startup-performance.test.mjs"]],
  ["CSS ownership, duplicate imports and legacy debt budget",["--test","scripts/theme-style-ownership.test.mjs"]],
  ["Canonical theme asset URLs and single loader",["--test","scripts/theme-asset-url-integrity.test.mjs"]],
  ["Navigation, signup and member discovery",["--test","scripts/black-sun-cleanup.test.mjs","scripts/home-start.test.mjs","scripts/turnstile-ui.test.mjs","scripts/madhouse-onboarding.test.mjs"]],
