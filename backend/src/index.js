@@ -2216,6 +2216,8 @@ For complex questions, organize the answer clearly and provide actionable detail
     if(!(await rateLimit(env,request,"arcade-save-account",120,60,user.id)))return json({error:"This account is saving too frequently. Wait a minute and try again."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
     const game=String(body.game_key||""),slot=String(body.save_key||"autosave"),version=Number(body.schema_version||1),state=body.save_data,expectedRevision=body.expected_revision===undefined||body.expected_revision===null?null:Number(body.expected_revision);
+    const expectedUserId=body.expected_user_id===undefined||body.expected_user_id===null?null:Number(body.expected_user_id);
+    if(expectedUserId!==null&&(!Number.isSafeInteger(expectedUserId)||expectedUserId!==Number(user.id)))return json({error:"Your signed-in account changed. Reload the game before saving progress.",conflict:true,account_changed:true},409,origin,{"cache-control":"no-store"});
     if(!arcadeGames.has(game)||!/^[a-z0-9_-]{1,40}$/.test(slot))return json({error:"Invalid game or save slot."},400,origin);
     if(!Number.isSafeInteger(version)||version<1||version>100)return json({error:"Invalid save schema version."},400,origin);
     if(!state||typeof state!=="object"||Array.isArray(state))return json({error:"Save data must be a JSON object."},400,origin);
