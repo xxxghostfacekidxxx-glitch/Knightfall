@@ -1420,7 +1420,21 @@ export function normalizeCandidates(payload){if(payload?.error){const code=paylo
 async function enabled(env){const row=await env.DB.prepare("SELECT k.enabled AS enabled,e.paused AS paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first();return row!=null&&Number(row.enabled)===1&&Number(row.paused)===0;}
 async function readLimited(response){if(!response.ok)throw Object.assign(Error("source unavailable"),{sourceStatus:response.status});if(!response.body)throw Error("source empty");const r=response.body.getReader();let n=0,s="";const d=new TextDecoder();try{while(true){const {done,value}=await r.read();if(done)break;n+=value.byteLength;if(n>32000){await r.cancel();throw Error("source too large");}s+=d.decode(value,{stream:true});}try{return JSON.parse(s+d.decode());}catch{throw Error("invalid source JSON");}}finally{r.releaseLock();}}
 const runtimeFetch=(...args)=>globalThis.fetch(...args);
-async function researchResponse(url,headers,fetcher){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);try{const response=await fetcher(url,{redirect:"error",headers,signal:controller.signal});if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");return await readLimited(response);}finally{clearTimeout(timer);}}
+async function researchResponse(url,headers,fetcher){
+ let attempt=0;
+ while(true){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
+  try{
+   const response=await fetcher(url,{redirect:"error",headers,signal:controller.signal});
+   if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");
+   return await readLimited(response);
+  }catch(error){
+   const status=Number(error?.sourceStatus),transient=error?.name==="TypeError"||error?.name==="AbortError"||(Number.isInteger(status)&&status>=500&&status<=599);
+   if(attempt++===0&&transient){await new Promise(resolve=>setTimeout(resolve,200));continue;}
+   throw error;
+  }finally{clearTimeout(timer);}
+ }
+}
 export async function discover(query,fetcher=runtimeFetch){const u=new URL("https://www.wikidata.org/w/api.php");for(const [k,v] of Object.entries({action:"wbsearchentities",search:query,language:"en",format:"json",limit:"3",type:"item",maxlag:"5"}))u.searchParams.set(k,v);return normalizeCandidates(await researchResponse(u.href,{"accept":"application/json","user-agent":"KnightfallKnowledge/1.0 (https://ash-fall.com)","api-user-agent":"KnightfallKnowledge/1.0 (https://ash-fall.com)"},fetcher));}
 // Discovery metadata only. No repository cloning, arbitrary URLs, installation, shell commands or code execution.
 const safeText=(v,n)=>String(v??"").trim().slice(0,n);
