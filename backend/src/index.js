@@ -103,7 +103,7 @@ function json(data, status = 200, origin = "https://ash-fall.com", extra = {}) {
       "content-type": "application/json; charset=UTF-8",
       "access-control-allow-origin": origin,
       "access-control-allow-methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
-      "access-control-allow-headers": "content-type",
+      "access-control-allow-headers": "content-type, authorization",
       "access-control-allow-credentials": "true",
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
