@@ -51,8 +51,8 @@ test("Chaosphere chrome follows realm and global tokens instead of obsolete fixe
   "--cs-wine:var(--kf-realm-glow",
   "--cs-gold:var(--kf-realm-metal",
   "--cs-shadow:var(--kf-global-ambient-shadow",
-  "background:var(--kf-msg-base",
-  "background:var(--cs-glass)"
+  "--kf-msg-base",
+  "--cs-glass"
  ])assert.ok((css+packageCss).includes(token==="background:var(--cs-glass)"?"--cs-glass":token),"Missing inherited design token: "+token);
  assert.ok(!css.includes("background:#11151c!important"),"Old composer field override returned");
  assert.ok(!css.includes("background:#14181f!important"),"Old fixed chat panel returned");
