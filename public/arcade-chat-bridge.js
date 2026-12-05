@@ -101,14 +101,14 @@
   document.body.appendChild(live);
  }
  function sharedInitialIdentity(){
-  if(window.KnightfallIdentity?.initial)return window.KnightfallIdentity.initial();
+  if(window.KnightfallIdentity?.available===true&&window.KnightfallIdentity?.initial)return window.KnightfallIdentity.initial();
   const pending=(async()=>{
    const response=await fetch(API+"/api/auth/me",{credentials:"include",cache:"no-store",headers:{accept:"application/json"}});
    if(response.status===401||response.status===403)return {user:null};
    if(!response.ok)throw new Error("Account session unavailable: "+response.status);
    return response.json();
   })();
-  window.KnightfallIdentity=Object.freeze({initial:()=>pending});
+  window.KnightfallIdentity=Object.freeze({initial:()=>pending,available:true});
   return pending;
  }
  async function boot(){

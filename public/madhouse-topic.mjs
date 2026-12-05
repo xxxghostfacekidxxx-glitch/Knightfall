@@ -108,7 +108,7 @@ async function init(){
     $("topic-threads-heading").textContent=topic.label+" threads";
     refresh.textContent="Refresh threads";
     topicLinks(data.categories);
-    const auth=window.KnightfallIdentity?.initial?.() || read("/api/auth/me","include");
+    const auth=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():read("/api/auth/me","include");
     Promise.resolve(auth).then(me=>showAccount(me?.user||null),()=>showAccount(null));
     await loadThreads();
   }catch{

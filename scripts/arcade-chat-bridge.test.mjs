@@ -26,6 +26,7 @@ function harness({signedIn=true,withNav=false,hostname="ash-fall.com"}={}){
  const dock={classList:{add(name){classNames.add(name);}}};
  const window={
    KnightfallChat:undefined,
+   ...(withNav?{KnightfallIdentity:{available:true,initial:()=>Promise.resolve({user:signedIn?{id:42}:null})}}:{}),
    addEventListener(name,callback){const old=events.get(name)||[];old.push(callback);events.set(name,old);},
    dispatchEvent(event){for(const listener of events.get(event.type)||[])listener(event);}
  };

@@ -43,6 +43,7 @@ test("a potentially propagating session still gets retries and active verified r
 test("auth bootstrap reuse does not create a persistent identity cache",()=>{
  assert.doesNotMatch(nav.slice(start,end),/localStorage|sessionStorage/);
  for(const f of ["messages.html","miss-chaos.js","profile.js"])assert.match(read(f),/KnightfallIdentity\?\.initial\?\.\(\)/);
+ assert.match(nav,/available:cloudAccountAvailable/);
  assert.match(nav,/setInterval\(pingActivity, 120000\)/);
  assert.doesNotMatch(read("messages.html"),/\/api\/activity\/ping|sendActivityPing/);
 });

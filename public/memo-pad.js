@@ -93,7 +93,7 @@ function mount(host,{compact=false}={}){
  }
  async function refresh({initial=false}={}){
   try{
-   const me=window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await api('/api/auth/me');isSignedIn=!!me?.user;
+   const me=window.KnightfallIdentity?.available===true?await window.KnightfallIdentity.initial():await api('/api/auth/me');isSignedIn=!!me?.user;
    if(!isSignedIn){
     auth.hidden=false;content.hidden=true;bar.hidden=true;sendBox.hidden=true;publishBox.hidden=true;say('Sign in to save or share private memos.');
     return;

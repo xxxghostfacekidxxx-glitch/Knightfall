@@ -31,9 +31,9 @@ test("pages with shared navigation reuse its per-document identity request",()=>
  const miss=readFileSync("public/miss-chaos.js","utf8");
  const diary=readFileSync("public/die-ary.js","utf8");
  const memo=readFileSync("public/memo-pad.js","utf8");
- assert.ok(miss.includes('window.KnightfallIdentity?.initial ? await window.KnightfallIdentity.initial() : await request("/api/auth/me")'));
- assert.ok(diary.includes('window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await api("/api/auth/me")'));
- assert.ok(memo.includes("window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await api('/api/auth/me')"));
+ assert.ok(miss.includes('window.KnightfallIdentity?.available===true ? await window.KnightfallIdentity.initial() : await request("/api/auth/me")'));
+ assert.ok(diary.includes('window.KnightfallIdentity?.available===true?await window.KnightfallIdentity.initial():await api("/api/auth/me")'));
+ assert.ok(memo.includes("window.KnightfallIdentity?.available===true?await window.KnightfallIdentity.initial():await api('/api/auth/me')"));
  for(const [page,script] of [["miss-chaos.html","miss-chaos.js"],["die-ary.html","die-ary.js"],["memo-pad.html","memo-pad.js"]]){
   const html=readFileSync("public/"+page,"utf8");
   assert.ok(html.indexOf('src="/nav.js"')<html.indexOf('src="/'+script),"Navigation identity must load before "+script);
@@ -172,7 +172,7 @@ test("page bootstraps reuse the shared navigation identity instead of repeating 
 test("shared identity advertises whether the current host can use the bootstrap",()=>{
  const nav=readFileSync("public/nav.js","utf8");
  assert.ok(nav.includes("available:cloudAccountAvailable"),"local static previews must retain a direct API fallback");
- for(const page of ["account.html","profile-edit.html","admin-privacy-assistance.html","chaos-lab.html","admin.html","devil-tools.html","messages.html"]){
+ for(const page of ["account.html","profile-edit.html","admin-privacy-assistance.html","chaos-lab.html","admin.html","devil-tools.html","messages.html","ruinwire-app.js","create-thread.html","memo-communications.js","miss-chaos-presence.js","miss-chaos.js","die-ary.js","memo-pad.js","madhouse-topic.mjs","arcade-save.js","arcade-chat-bridge.js"]){
   const html=readFileSync("public/"+page,"utf8");
   assert.ok(html.includes("KnightfallIdentity?.available===true"),page+" must not treat an unavailable local bootstrap as a signed-out guest");
  }
