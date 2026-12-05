@@ -371,6 +371,7 @@
         </div>
       </details>
       <a class="kf-nav-primary" href="/chaos-cartridge.html">Arcade</a>
+      <a class="kf-nav-primary" href="/library.html">Library</a>
       <a class="kf-nav-primary kf-foundry-link" href="/devil-tools.html" hidden>Foundry</a>
       <details class="kf-nav-group kf-worlds-group">
         <summary>Explore <span aria-hidden="true">⌄</span></summary>
