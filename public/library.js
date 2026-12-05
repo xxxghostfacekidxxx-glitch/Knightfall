@@ -21,12 +21,52 @@ const books=[
  {id:"terms",shelf:"guides",title:"Terms of Service",meta:"Knightfall · Site reference",description:"The published rules and terms governing use of Knightfall.",href:"/terms.html",label:"Read site terms"}
 ];
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let researchRecords=[],researchReady=false,collectionNames={},researchSources={};
 const names={kemet:"Kemet & Ancient Egypt",mythology:"Mythology & Religion",history:"History & Reference",force:"Jedi, Sith & Force Studies",guides:"Guides & Handbooks"};
+function openRecord(record){
+ const dialog=$("library-reader"),content=$("library-reader-content");content.replaceChildren();
+ const close=$("library-reader-close");content.append(close);
+ const heading=document.createElement("h2");heading.id="library-reader-title";heading.textContent=record.title||"Untitled reference";content.append(heading);
+ const sourceType=record._sourceType==="civilization"?"Ancient Egyptian Civilization":"Egyptian Mythology Archive";
+ const meta=document.createElement("p");meta.className="kf-reader-meta";meta.textContent=[sourceType,record._categoryLabel||record.category||"",record.period||record.context||""].filter(Boolean).join(" · ");content.append(meta);
+ if(record.theme||record.aliases?.length){const extra=document.createElement("p");extra.textContent=[record.theme,record.aliases?.length?"Also known as: "+record.aliases.join(", "):""].filter(Boolean).join(" · ");content.append(extra);}
+ const description=document.createElement("p");description.textContent=record.description||"No description recorded.";content.append(description);
+ if(record.review){const review=document.createElement("p");review.textContent="Editorial status: "+record.review;content.append(review);}
+ const sourceIds=record.sourceIds||record.sources||[];
+ if(sourceIds.length){const heading=document.createElement("h3");heading.textContent="Sources & further reading";content.append(heading);const list=document.createElement("ul");for(const id of sourceIds){const source=record._sources?.[id];if(!Array.isArray(source)||source.length<2)continue;const item=document.createElement("li"),link=document.createElement("a");link.href=source[1];link.target="_blank";link.rel="noopener noreferrer";link.textContent=source[0];item.append(link);list.append(item);}if(list.childElementCount)content.append(list);}
+ const local=document.createElement("p"),link=document.createElement("a");link.href=record._sourceType==="civilization"?"/egyptian-civilization.html":"/egyptian-mythology-archive.html";link.textContent="Open the complete local collection";local.append(link);content.append(local);
+ dialog.showModal();
+}
+function renderResearchResults(q,category){
+ const root=$("library-research-results");root.replaceChildren();
+ if(q.length<2)return 0;
+ if(!researchReady){const p=document.createElement("p");p.className="kf-library-empty";p.textContent="The local reference index is still loading.";root.append(p);return 0;}
+ const matches=researchRecords.filter(record=>{
+  const shelf=record._sourceType==="civilization"?"kemet":"mythology";
+  if(category&&category!=="kemet"&&category!=="mythology")return false;
+  if(category&&shelf!==category)return false;
+  const text=[record.title,record.description,record.theme,record.period,record.context,record.category,record._categoryLabel,...(record.aliases||[])].join(" ").toLowerCase();
+  return text.includes(q);
+ });
+ if(!matches.length)return 0;
+ const heading=document.createElement("header");heading.className="kf-library-results-heading";const title=document.createElement("h2");title.textContent="Reference entries";const count=document.createElement("p");count.textContent=matches.length+" local entries · showing up to 60";heading.append(title,count);root.append(heading);
+ const grid=document.createElement("div");grid.className="kf-library-grid";
+ for(const record of matches.slice(0,60)){
+  const card=document.createElement("article");card.className="kf-library-record";
+  const meta=document.createElement("p");meta.className="kf-book-meta";meta.textContent=(record._sourceType==="civilization"?"Kemet":"Mythology")+" · "+(record._categoryLabel||record.category||"Reference");
+  const title=document.createElement("h3");title.textContent=record.title||"Untitled reference";
+  const desc=document.createElement("p");desc.textContent=record.description||"";
+  const button=document.createElement("button");button.type="button";button.textContent="Read entry";button.addEventListener("click",()=>openRecord(record));
+  card.append(meta,title,desc,button);grid.append(card);
+ }
+ root.append(grid);return matches.length;
+}
 function render(){
  const q=$("library-search").value.trim().toLowerCase(),category=$("library-category").value;
  const found=books.filter(b=>(!category||b.shelf===category)&&(!q||[b.title,b.meta,b.description,names[b.shelf]].join(" ").toLowerCase().includes(q)));
+ const recordCount=renderResearchResults(q,category);
  $("library-volume-count").textContent=String(found.length);
- $("library-status").textContent=found.length+" volume(s) found · all listed collections are hosted within Knightfall.";
+ $("library-status").textContent=recordCount?recordCount+" matching local reference entries · "+found.length+" collection volume(s).":found.length+" collection volume(s) found · all listed collections are hosted within Knightfall.";
  $("library-shelves").replaceChildren();$("library-shelf-nav").replaceChildren();
  const shelves=[...new Set(found.map(b=>b.shelf))];
  for(const shelf of shelves){
@@ -46,8 +86,23 @@ function render(){
   section.append(head,grid);$("library-shelves").append(section);
   const jump=document.createElement("a");jump.href="#"+section.id;jump.textContent=names[shelf];$("library-shelf-nav").append(jump);
  }
- if(!found.length){const empty=document.createElement("p");empty.className="kf-library-empty";empty.textContent="No volumes match that search. Clear the filters to see every shelf."; $("library-shelves").append(empty);}
+ if(!found.length&&recordCount===0){const empty=document.createElement("p");empty.className="kf-library-empty";empty.textContent="No volumes or entries match that search. Clear the filters to see every shelf."; $("library-shelves").append(empty);}
+}
+async function loadResearchIndex(){
+ try{
+  const [civResponse,mythResponse]=await Promise.all([fetch("/egyptian-civilization.json",{cache:"force-cache"}),fetch("/egyptian-mythology-archive.json",{cache:"force-cache"})]);
+  if(!civResponse.ok||!mythResponse.ok)throw Error("Local archive index unavailable.");
+  const [civ,myth]=await Promise.all([civResponse.json(),mythResponse.json()]);
+  const civCollections=Object.fromEntries((civ.collections||[]).map(x=>[x.id,x.title]));
+  researchRecords=[
+   ...(civ.records||[]).map(record=>({...record,_sourceType:"civilization",_categoryLabel:civCollections[record.collection]||record.collection,_sources:civ.sources||{}})),
+   ...(myth.records||[]).map(record=>({...record,_sourceType:"mythology",_categoryLabel:record.category,_sources:myth.sources||{}}))
+  ];
+  researchReady=true;render();
+ }catch(error){$("library-status").textContent="Local shelf catalog loaded; detailed research index unavailable.";render();}
 }
 $("library-search").addEventListener("input",render);$("library-category").addEventListener("change",render);
 $("library-clear").addEventListener("click",()=>{$("library-search").value="";$("library-category").value="";render();$("library-search").focus();});
-render();
+$("library-reader-close").addEventListener("click",()=>$("library-reader").close());
+$("library-reader").addEventListener("click",event=>{if(event.target===$("library-reader"))$("library-reader").close();});
+render();void loadResearchIndex();
