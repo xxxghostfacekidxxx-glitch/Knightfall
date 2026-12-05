@@ -127,6 +127,7 @@ try {
         assert.equal(await nav.locator(".kf-handoff-link").isVisible(),rights.can_handoff);
         // Close the current dropdown before opening another; its scroll panel can cover sibling summaries.
         await page.keyboard.press("Escape");
+        await page.waitForFunction(()=>!document.querySelector(".kf-profile-group")?.open);
         const admin = ["admin", "god"].includes(session.user.role);
         // Digital Creators still have server-authorized workshop access; they no longer need a duplicate Staff menu.
         const isStaff = admin || session.name === "moderator";
