@@ -71,7 +71,7 @@
         if(!window.KnightfallMemoPad){
           await new Promise((resolve,reject)=>{
             const script=document.createElement('script');
-            script.src='/memo-pad.js?v=20261119-memo-publish1';script.onload=resolve;script.onerror=()=>reject(Error('Memo Pad could not load.'));
+            script.src='/memo-pad.js?v=20261205-identity1';script.onload=resolve;script.onerror=()=>reject(Error('Memo Pad could not load.'));
             document.head.append(script);
           });
         }
@@ -81,7 +81,7 @@
         if(!window.KnightfallMemoCommunications){
           await new Promise((resolve,reject)=>{
             const script=document.createElement('script');
-            script.src='/memo-communications.js?v=20261103-mail-chat3';
+            script.src='/memo-communications.js?v=20261205-auth-reuse1';
             script.onload=resolve;script.onerror=()=>reject(Error('Member communication tools could not load.'));
             document.head.append(script);
           });

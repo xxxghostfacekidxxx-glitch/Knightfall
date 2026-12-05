@@ -109,8 +109,8 @@ test('live chat and memo mail use separate routes, tabs and storage',()=>{
  assert.match(mail,/FROM member_memos WHERE id=\? AND user_id=\?/);
  assert.match(mail,/FROM user_blocks/);
  assert.match(mail,/createNotification/);
- assert.match(page,/memo-communications\.js\?v=20261103-mail-chat3/);
- assert.match(presence,/memo-communications\.js\?v=20261103-mail-chat3/);
+ assert.match(page,/memo-communications\.js\?v=20261205-auth-reuse1/);
+ assert.match(presence,/memo-communications\.js\?v=20261205-auth-reuse1/);
  assert.match(comms,/memo-tabs/);
  for(const tab of ['notes','inbox','chat'])assert.match(comms,new RegExp("\\['"+tab+"','"));
  assert.match(comms,/\/api\/memo-mail\?box=/);
