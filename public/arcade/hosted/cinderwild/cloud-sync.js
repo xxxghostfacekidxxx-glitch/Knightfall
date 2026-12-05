@@ -20,6 +20,7 @@ function updateUI(){
  ui.backup.hidden=!signed||!localStorage.getItem(getBackupKey());
  ui.backup.disabled=!available;
 }
+const accountChanged=error=>Boolean(error?.account_changed||error?.data?.account_changed);
 function halt(text){
  enabled=false;dirty=false;if(timer!==null)clearTimeout(timer);timer=null;
  if(text)message(text);
@@ -42,10 +43,13 @@ async function autoUpload(){
   dirty=JSON.stringify(game.snapshot())!==JSON.stringify(snapshot);
   message("✓ Saved to your Knightfall account. Automatic syncing is active.");
  }catch(error){
-  halt(error.status===409
-   ?"Cloud progress changed on another device. Autosave is paused. Choose which version to keep."
-   :"Cloud save failed: "+error.message+". Local progress remains on this device; autosave is paused.");
-  if(error.status===409){try{remote=await api.loadProgress(GAME,SLOT);}catch{}}
+  const changed=accountChanged(error);
+  halt(changed
+   ?"Your signed-in account changed. Cloud saves are paused; reload the game to reconnect safely."
+   :error.status===409
+    ?"Cloud progress changed on another device. Autosave is paused. Choose which version to keep."
+    :"Cloud save failed: "+error.message+". Local progress remains on this device; autosave is paused.");
+  if(error.status===409&&!changed){try{remote=await api.loadProgress(GAME,SLOT);}catch{}}
  }finally{busy=false;updateUI();if(enabled&&dirty)schedule();}
 }
 async function upload(){
@@ -61,10 +65,13 @@ async function upload(){
   dirty=JSON.stringify(game.snapshot())!==JSON.stringify(snapshot);
   message("✓ Account backup saved. Future progress will sync automatically while this page is open.");
  }catch(error){
-  halt(error.status===409
-   ?"A newer account save was detected. Your local save is untouched. Reload the account copy before replacing it."
-   :"Account save failed: "+error.message+". Local progress is untouched.");
-  if(error.status===409){try{remote=await api.loadProgress(GAME,SLOT);}catch{}}
+  const changed=accountChanged(error);
+  halt(changed
+   ?"Your signed-in account changed. Cloud saves are paused; reload the game to reconnect safely."
+   :error.status===409
+    ?"A newer account save was detected. Your local save is untouched. Reload the account copy before replacing it."
+    :"Account save failed: "+error.message+". Local progress is untouched.");
+  if(error.status===409&&!changed){try{remote=await api.loadProgress(GAME,SLOT);}catch{}}
  }finally{busy=false;updateUI();if(enabled&&dirty)schedule();}
 }
 async function restore(){
