@@ -3,7 +3,7 @@
 const API="https://api.ash-fall.com",ROOT="/api/god/eye";
 const $=id=>document.getElementById(id);
 const status=$("eye-status"),results=$("eye-results");
-let current=null,next=0,hasMore=false,showingTrash=false,verifiedOwner=false,activeView="overview",toolData=null;const loaded=new Set();
+let current=null,next=0,hasMore=false,showingTrash=false,verifiedOwner=false,ownerToolsReady=false,activeView="overview",toolData=null;const loaded=new Set();
 function element(tag,cls,value){const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=String(value);return node}
 function message(text){status.textContent=text}
 // Per-document metrics only: never store request paths, content, or private records.
@@ -93,7 +93,7 @@ $("eye-local-model-form").addEventListener("submit",async e=>{e.preventDefault()
 $("eye-format-form").addEventListener("submit",async e=>{e.preventDefault();const button=$("eye-format-run"),out=$("eye-format-result");button.disabled=true;out.textContent="Running trained checkpoint…";try{const result=await request(ROOT+"/tools/format-classify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:$("eye-format-input").value})});out.textContent=JSON.stringify(result,null,2);}catch(error){out.textContent=error.message;}finally{button.disabled=false;}});
 async function loadTools(prefetched=null){
  const panel=$("eye-tool-review"),list=$("eye-tools-list"),notice=$("eye-tools-status");
- try{const data=prefetched||await request(ROOT+"/tools");toolData=data;verifiedOwner=true;list.replaceChildren();notice.textContent=data.publication;
+ try{const data=prefetched||await request(ROOT+"/tools");toolData=data;ownerToolsReady=true;list.replaceChildren();notice.textContent=data.publication;
  const alien=data.tools.find(t=>t.id==="alien-eyes");$("eye-alien-panel").hidden=!alien||alien.decision==="scrapped";
  for(const tool of data.tools){
  const card=element("article","eye-result"),select=element("select",""),label=element("label","","Osiris availability"),save=element("button","eye-subtle","Save decision");
@@ -293,7 +293,7 @@ $("mind-category").addEventListener("change",()=>void loadMind());
 $("mind-next").addEventListener("click",()=>void loadMind(true));
 const privateViews=new Set(["forge","models","art","fleet","upstream"]),viewTitles={forge:"Independent Forge",models:"AI laboratory",art:"Art studio",fleet:"Fist of Chaos",upstream:"Integration workbench",messages:"Message Archive"};
 async function openView(view,{hash=true}={}){
- if(!["overview","court","records","messages","mind",...privateViews].includes(view)||(privateViews.has(view)||view==="mind"||view==="messages"||view==="records")&&!verifiedOwner)view="overview";
+ if(!["overview","court","records","messages","mind",...privateViews].includes(view)||(privateViews.has(view)&&!ownerToolsReady)||(["mind","messages","records"].includes(view)&&!verifiedOwner))view="overview";
  if(activeView==="court"&&view!=="court"&&$("court-play").getAttribute("aria-pressed")==="true")$("court-play").click();
  activeView=view;$("eye-overview").hidden=view!=="overview";$("eye-roundtable").hidden=view!=="court";$("eye-mind").hidden=view!=="mind";$("eye-workspace").hidden=view!=="records";$("eye-message-library").hidden=view!=="messages";$("eye-tool-review").hidden=!privateViews.has(view);
  for(const group of document.querySelectorAll("[data-eye-group]"))group.hidden=group.dataset.eyeGroup!==view;
@@ -304,10 +304,10 @@ async function openView(view,{hash=true}={}){
 }
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-eye-view]");if(b&&!$("eye-command-nav").hidden)void openView(b.dataset.eyeView);});
 (async()=>{try{const data=await request(ROOT+"/status");if(!data.god)throw Error("GOD access required.");verifiedOwner=true;const picker=$("eye-category");for(const item of data.datasets||[]){const option=element("option","",item.label);option.value=item.id;picker.append(option);}
- try{toolData=await request(ROOT+"/tools");if(!Array.isArray(toolData.tools))throw Error("Owner tools unavailable.");}catch(e){$("eye-tools-status").textContent=e.message;}
- $("eye-command-nav").hidden=false;$("eye-command-links").hidden=!verifiedOwner;
- for(const b of document.querySelectorAll("[data-eye-owner]"))b.hidden=!verifiedOwner;
- message(verifiedOwner?"Osiris access confirmed.":"GOD access confirmed · owner tools unavailable.");
+ try{toolData=await request(ROOT+"/tools");ownerToolsReady=Array.isArray(toolData.tools);if(!ownerToolsReady)throw Error("Owner tools unavailable.");}catch(e){ownerToolsReady=false;$("eye-tools-status").textContent=e.message;}
+ $("eye-command-nav").hidden=false;$("eye-command-links").hidden=!ownerToolsReady;
+ for(const b of document.querySelectorAll("[data-eye-owner]"))b.hidden=!ownerToolsReady;
+ message(ownerToolsReady?"Osiris access confirmed.":"GOD access confirmed · owner tools unavailable.");
  const aliases={"eye-tool-review":"upstream","eye-roundtable":"court","eye-workspace":"records"},target=location.hash.slice(1);await openView(aliases[target]||target||"overview",{hash:false});
 }catch(e){$("eye-denied").hidden=false;message(e.message);}})();
 async function verifiedForgeBytes(file){
