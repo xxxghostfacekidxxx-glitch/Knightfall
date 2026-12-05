@@ -27,6 +27,19 @@ test("account and settings bootstrap never make production network requests on l
  assert.match(source,/function refreshNotifications\(\) \{\s*if \(!cloudAccountAvailable\) return;/);
  assert.match(source,/Promise\.resolve\(null\)/);
 });
+test("pages with shared navigation reuse its per-document identity request",()=>{
+ const miss=readFileSync("public/miss-chaos.js","utf8");
+ const diary=readFileSync("public/die-ary.js","utf8");
+ const memo=readFileSync("public/memo-pad.js","utf8");
+ assert.ok(miss.includes('window.KnightfallIdentity?.initial ? await window.KnightfallIdentity.initial() : await request("/api/auth/me")'));
+ assert.ok(diary.includes('window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await api("/api/auth/me")'));
+ assert.ok(memo.includes("window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await api('/api/auth/me')"));
+ for(const [page,script] of [["miss-chaos.html","miss-chaos.js"],["die-ary.html","die-ary.js"],["memo-pad.html","memo-pad.js"]]){
+  const html=readFileSync("public/"+page,"utf8");
+  assert.ok(html.indexOf('src="/nav.js"')<html.indexOf('src="/'+script),"Navigation identity must load before "+script);
+ }
+});
+
 test("navigation keeps intentional shortcuts and grouped links while starting signed out",()=>{
  const markup = source.split("header.innerHTML = `")[1].split("`")[0];
  const nav = markup.split('<nav id="kf-primary-nav"')[1].split("</nav>")[0];
