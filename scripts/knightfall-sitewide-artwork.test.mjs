@@ -5,6 +5,7 @@ import {readFileSync,existsSync} from 'node:fs';
 
 const read = name => readFileSync(new URL('../public/' + name, import.meta.url),'utf8');
 const nav=read('nav.js');
+const themeCrewRuntime=read('theme-crew-runtime.js');
 const art=read('knightfall-section-foundations.css')+'\n'+read('knightfall-gothic-chrome.css')+'\n'+read('knightfall-illustrated-realms.css')+'\n'+read('knightfall-unified-theme.css');
 const theme=read('theme.css');
 const sw=read('sw.js');
@@ -103,7 +104,6 @@ test('canonical and hyphenated URLs execute the right realm styling',()=>{
   ['/chaos-cartridge','arcade'],['/arcade-progress','arcade'],['/casino','arcade'],['/card-room','arcade'],
   ['/devil-tools','foundry'],['/personal-bots','foundry'],['/bots','foundry'],['/creator-studio','foundry'],
   ['/messages','messages'],['/ruinwire','messages'],['/miss-chaos','messages'],['/chaosphere','messages'],['/notifications','messages'],['/miss-chaos','messages'],
-  ['/moonology','moon'],['/shadow-work','moon'],['/celestial-sanctum','moon'],
   ['/music','music'],['/chatbots','foundry'],
   ['/shops','market'],['/shop-builder','market'],['/my-shop','market'],
   ['/members','members'],['/auth','members'],['/profile','members'],
@@ -125,6 +125,16 @@ test('canonical and hyphenated URLs execute the right realm styling',()=>{
   if(realm!=='home'&&!body.classList.contains('kf-hub-page'))assert.equal(hero.dataset.kfArtHero,realm,path+' must mount hero');
   if(body.classList.contains('kf-hub-page'))assert.equal(hero.dataset.kfArtHero,undefined,path+' keeps its own hero artwork');
  }
+
+ // Sanctum routes intentionally bypass legacy Moon artwork. Theme Crew owns
+ // their independent "sanctum" scope; assigning data-kf-realm="moon" here
+ // reintroduces the cross-theme paint collision this split was designed to stop.
+ for(const path of ['/moonology','/shadow-work','/celestial-sanctum']){
+  const {body,hero}=run(path);
+  assert.equal(body.dataset.kfRealm,undefined,path+' must not inherit the legacy Moon realm');
+  assert.equal(hero.dataset.kfArtHero,undefined,path+' keeps Sanctum page artwork isolated');
+ }
+ assert.ok(themeCrewRuntime.includes('return "sanctum";'),'Theme Crew must own the Sanctum scope');
  const hosted=run('/arcade/hosted/asteroids/');
  assert.equal(hosted.body.dataset.kfRealm,undefined,'hosted games are excluded');
  const standalone=run('/city-of-cinders',true);

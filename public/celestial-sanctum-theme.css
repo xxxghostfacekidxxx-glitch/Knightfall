@@ -116,7 +116,6 @@ body.moonology-page::after {
 .moonology-page .moon-event-action>span,.moonology-page .moon-event-reflection h4,.moonology-page .moon-lunar-special h4{color:#e9b8d1;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
 .moonology-page .moon-event-reflection h4{margin:0 0 .5rem}
 .moonology-page .moon-event-reflection .moon-event-prompt{margin:.25rem 0 .8rem}
-.moonology-page .moon-event-catchup{margin:.85rem 0 0;color:#b9aabd;font-size:.9rem}
 .moonology-page .moon-fullmoon-title{margin:.3rem 0;color:#e4cda0;font-size:1.08rem;letter-spacing:.04em}
 .moonology-page .moon-lunar-special{margin:1.2rem 0;padding:1.1rem 1.25rem;border:1px solid rgba(228,205,160,.22);border-radius:12px;background:rgba(30,25,27,.28)}
 .moonology-page .moon-lunar-special h4{margin:0 0 .45rem;color:#e4cda0}
