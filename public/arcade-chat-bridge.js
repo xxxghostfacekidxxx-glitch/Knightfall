@@ -100,11 +100,20 @@
   live.addEventListener("error",()=>chatScript(userId),{once:true}); // 15s polling still works.
   document.body.appendChild(live);
  }
+ function sharedInitialIdentity(){
+  if(window.KnightfallIdentity?.initial)return window.KnightfallIdentity.initial();
+  const pending=(async()=>{
+   const response=await fetch(API+"/api/auth/me",{credentials:"include",cache:"no-store",headers:{accept:"application/json"}});
+   if(response.status===401||response.status===403)return {user:null};
+   if(!response.ok)throw new Error("Account session unavailable: "+response.status);
+   return response.json();
+  })();
+  window.KnightfallIdentity=Object.freeze({initial:()=>pending});
+  return pending;
+ }
  async function boot(){
   try{
-   const response=await fetch(API+"/api/auth/me",{credentials:"include",cache:"no-store",headers:{accept:"application/json"}});
-   if(!response.ok)return;
-   const info=await response.json();
+   const info=await sharedInitialIdentity();
    const id=Number(info?.user?.id);
    if(!Number.isSafeInteger(id)||id<1)return;
    connect(id);
