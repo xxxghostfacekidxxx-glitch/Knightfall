@@ -4,8 +4,12 @@ import {readFileSync} from "node:fs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const source=read("backend/src/index.js");
 const settings=source.slice(source.indexOf("async function getSettings(env, keys)"),source.indexOf("function slugify(value)"));
-const auth=source.match(/async function getUser\(request, env\) \{[^\n]+\}/)?.[0];
-const accountReader=source.match(/async function readAuthenticatedAccount\(env,userId\) \{[^\n]+\}/)?.[0];
+const accountStart=source.indexOf("async function readAuthenticatedAccount(env,userId) {");
+const authStart=source.indexOf("async function getUser(request, env) {");
+const requireStart=source.indexOf("async function requireUser(request, env) {");
+const accountReader=source.slice(accountStart,authStart).trim();
+const auth=source.slice(authStart,requireStart).trim();
+assert.ok(accountStart>=0&&authStart>accountStart&&requireStart>authStart,"authentication helpers must remain extractable");
 test("public settings preserve defaults and explicit empty values in one bound database read",async()=>{
  const getSettings=new Function("SETTING_DEFAULTS",settings+";return getSettings")({maintenance_mode:"false",site_name:"Knightfall",ticker_osiris:"fallback"});
  let queries=0;
