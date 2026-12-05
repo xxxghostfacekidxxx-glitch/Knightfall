@@ -115,7 +115,8 @@ function syncCareButtons(){
  for(const button of document.querySelectorAll('button[data-care]')){
   const action=button.dataset.care;
   const delay=clock.remaining(selected,action);
-  button.disabled=visitor||busy||!selected||delay>0;
+  const disabled=visitor||busy||!selected||delay>0;
+  if(button.disabled!==disabled)button.disabled=disabled;
   const base={feed:'🍕 Give a snack',play:'🎮 Play together',rest:'🌙 Time to rest',talk:'💬 Talk it out',cuddle:'🫂 Cozy cuddle',groom:'🪮 Brush the chaos'}[action]||action;
   const label=delay>0?base+' · '+clock.label(delay):base;
   if(button.textContent!==label)button.textContent=label;
