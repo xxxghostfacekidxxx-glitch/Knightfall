@@ -145,3 +145,18 @@ https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-c
 
 ## Isis development apprenticeship — November 27
 Start with the [mentoring and system-navigation manual](ISIS-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
+
+## Current authority update — December 4, 2026
+
+**This section and [the current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) supersede stale role/status statements elsewhere in this historical guide.** The detailed permission contract is now:
+
+- Samantha/Isis has an accepted Between the Flames partnership and an independently server-verified Administrator account. The companion derives `can_development_lead` and `can_manage_handoff` from the authoritative accepted partnership lookup; do not trust copied session flags.
+- Isis can manage shared project tasks/notes, exercise delegated Development Lead coordination, use approved admin/creator/moderation and Theme Crew workflows, and use the permitted Eye of Chaos mission/draft approval flows.
+- Osiris retains GOD, Eye of Horus, owner secrets, root ownership, owner-only diagnostics, master execution pause and complete private-message archive.
+- Isis, other admins and moderators do **not** have full archive access. They can see their own inbox and messages explicitly reported for staff review only. Do not expose unreported private conversations through AI tools, exports or handoff notes.
+- Site role does not grant GitHub, Cloudflare, D1, billing or deployment access. Verify each external connection separately.
+
+December 4 task checkpoint: #183 permissions reconciliation, #206 Boogie legendary pet and #25 public profiles/custom themes were closed and removed from the active board after their recorded evidence. Last read-back showed 195 active tasks. #290 remains open because dedicated authenticated audit credentials were unavailable. Refresh the live board; never use this dated count as current truth.
+
+The mobile theme flash has a specific source-level cause: `theme-crew-runtime.js` painted a cached localStorage preset before `GET /api/theme` returned. Commits `07e51a5dda7eb21686772d0e6e353649e26e09d5` and `f12b7a989f2c5c654e12a0c426605aa3e98bbc65` change the first-paint behavior and add a stale-cache regression test. They are not yet certified by CI, Pages deployment or physical mobile acceptance. See [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) and [Theme Forge runbook](THEME-FORGE-RUNBOOK.md).
+
