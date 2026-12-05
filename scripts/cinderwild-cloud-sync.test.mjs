@@ -24,6 +24,7 @@ function fixture({local=sample(),remote=null,account={id:7,username:"tester"},sa
   user:account,ready:Promise.resolve(),
   loadProgress:async(gameKey,slot)=>{assert.equal(gameKey,"cinderwild");assert.equal(slot,"autosave");return cloudSave?copy(cloudSave):null;},
   saveProgress:async(gameKey,data,slot,version)=>{
+   if(identity&&Number(identity.id)!==Number(account?.id))throw Object.assign(new Error("Your signed-in account changed"),{status:409,account_changed:true});
    calls.push({gameKey,data:copy(data),slot,version});
    if(saveError)throw saveError;
    cloudSave=copy(data);
@@ -55,7 +56,7 @@ test("account sync reuses current arcade endpoint, explicit allowlist and existi
  assert.doesNotMatch(backend,/SELECT id,revision FROM arcade_saves/);
  assert.match(migration,/PRIMARY KEY \(user_id, game_key, save_key\)/);
  assert.match(page,/src="\/arcade-save\.js" defer/);
- assert.match(page,/src="\.\/cloud-sync\.js\?v=20261115-cloud1" defer/);
+ assert.match(page,/src="\.\/cloud-sync\.js\?v=20261205-account-bound1" defer/);
  assert.match(game,/window\.CinderwildGame = Object\.freeze/);
  assert.match(game,/document\.dispatchEvent\(new CustomEvent\("cinderwild:local-save"\)\)/);
 });
