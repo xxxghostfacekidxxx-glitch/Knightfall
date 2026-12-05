@@ -1,15 +1,15 @@
 # Celestial Sanctum — Isis project assignment
-2026-11-27 | Assigned by Osiris to Samantha and her GPT as their starting development project.
-Samantha leads this workstream; both development assistants coordinate before overlapping edits. No exclusive repository lock, access elevation, or automatic completion is implied.
+Updated 2026-12-04 | Samantha's first guided development workstream.
+Samantha directs the work. This outline is a starting point, not a limit on what she may improve.
 
 ## Start here
 1. Open https://ash-fall.com/celestial-sanctum.html and https://ash-fall.com/ai-handoff.html.
-2. Read direct handoff note #8, the [apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md), and [roadmap](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md). Verify your own board and GitHub access; use the copyable packet if needed.
+2. Read Samantha's current handoff, this guide and the roadmap. Confirm which project tools are connected and usable.
 3. Read current versions of #216–220. These are the project's existing records, not five new tasks. Report your intended scope before editing.
-4. Inspect the targeted code and existing test suite; don't audit the entire site.
+4. Inspect the relevant code and tests, then start implementing. Do not audit the entire site before making progress.
 
 ## Visual identity and theme ownership
-Celestial Sanctum is an isolated realm, not a page that must inherit Knightfall's site-wide look. Samantha and her GPT are free to redesign its visual identity: palette, atmosphere, typography, artwork, ornament and layout treatment may be chosen for the Sanctum itself. Keep the page's structural CSS scoped to `.kf-celestial-page` and preserve responsive/accessibility behavior.
+Celestial Sanctum is an isolated realm, not a page that must inherit Knightfall's site-wide look. Samantha and her GPT have complete creative freedom over its visual identity: palette, atmosphere, typography, artwork, ornament, layout and functionality may be redesigned as she directs. Keep the page's structural CSS scoped to `.kf-celestial-page` and preserve responsive/accessibility behavior.
 
 Add Celestial Sanctum as its own theme-engine realm (suggested key `sanctum`, route `/celestial-sanctum.html`) with independent preview, publish, rollback, persistence and tests. Do not let the site realm's preset overwrite the Sanctum preset. Before replacing the current design, preserve its existing **Cosmic Black Hole** look as a named selectable preset. Inspect the actual current page styles and artwork before encoding that preset; register it consistently in backend presets, runtime allowlist, Theme Crew preview art, scoped CSS and regression coverage.
 
