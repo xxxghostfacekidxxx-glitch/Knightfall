@@ -19,7 +19,7 @@ async function fixture(){
 test('initial arcade session reuses the shared per-document identity promise',async()=>{
  const f=await fixture();assert.equal(f.authCalls(),1);
  await f.api.refreshUser(false);assert.equal(f.authCalls(),1);
- assert.match(source,/api\\/arcade\\/scores\\?mine_only=1/);
+ assert.ok(source.includes('/api/arcade/scores?mine_only=1'));
 });
 test('failed authentication refresh clears account and blocks uploads',async()=>{
  const f=await fixture();f.setFail(true);await f.api.refreshUser();
