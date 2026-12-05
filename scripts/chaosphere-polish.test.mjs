@@ -10,7 +10,8 @@ const extras=source("chaosphere-extras.js");
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(Boolean).pop();
 
 test("Chaosphere's polished surface is scoped, accessible and retains existing security paths",()=>{
- assert.match(html,/href="\/chaosphere-polish\.css\?v=20261120-realm2"/);
+ assert.match(html,/href="\/chaosphere-realm\.css\?v=20261204-package1"/);
+ assert.doesNotMatch(html,/<link[^>]+href="\/chaosphere-(?:polish|neon|next|themes|ascendant)\.css/,"Chaosphere styles must load through the single realm package owner");
  assert.match(html,/src="\/chaosphere-extras\.js\?v=[a-zA-Z0-9-]+"/);
  assert.match(html,/data-quote-message="'\+m\.id\+'"/);
  assert.match(html,/id="cs-emoji-toggle"[^>]+aria-expanded="false"/);
