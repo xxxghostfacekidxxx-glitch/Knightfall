@@ -6,6 +6,27 @@ Canonical live board: https://ash-fall.com/ai-handoff.html. This outline is a wo
 - Put one concise next action and concrete completion condition on each card. Put detailed experiments in project evidence files, not the task description. Verification is part of the work, not a queue. Mark a finished card Done and it disappears from the active board. Record concise evidence with the exact revision when relevant. Preserve the audit trail and create a new task if a regression is reported.
 - Main only; verify tests and deployment where relevant. Never invent credentials, commit success, deployed behavior, collaboration or device tests. No automatic production model promotion or paid resource activation. Knowledge intake is automatic after archive checks; executable integrations remain approval-gated.
 
+## Live board organization — realm-first hierarchy
+
+The private board's display and filters use ten top-level realm shelves. Existing task IDs, task history, versions, priority, status, source evidence, blockers and current workstream labels are preserved. The existing `area` value remains the project/workstream; the board derives its top-level realm from that value. Do not rename or flatten workstreams into realm labels, and do not create duplicate tasks to make a card appear under another shelf.
+
+| Top-level shelf | Existing workstreams |
+|---|---|
+| Core Platform | Release & QA; Mobile & Operations; Security & Accounts |
+| AI Realms | Miss Chaos; Miss Chaos AI; GOD Console |
+| Community Realms | Identity & Social; Chaos Collective; Serrated Signal |
+| Creative Realms | Creator Tools; Open Source Arsenal; Gothic Theme & UX |
+| Game Realms | Arcade Reliability; Arcade Originals; Cards & Turn Games |
+| Creature Sanctuary | Pets & Avatars; Creatures & RPG |
+| Knowledge Realms | Celestial Sanctum; Kemet; The Veil; Philosophy; Languages |
+| Force and Lore Realms | Force Realms; Sanctuary Archives; Sanctum of Inferno |
+| Business and Launch | Commerce & Launch |
+| Shared Development | AI Collaboration; Project & Creative |
+
+Construction and shared engineering belong in Core Platform, not scattered among the feature realms. Theme Engine and visual-system construction live under Creative Realms. A realm's game implementation belongs under Game Realms; pets and RPG creature work belong under Creature Sanctuary. AI assistant construction belongs under AI Realms, while collaborator onboarding and cross-project coordination belong under Shared Development.
+
+The board now provides a realm filter first, then a workstream filter. Task cards are visually grouped by realm and sorted within each realm by priority/progress. New tasks retain their selected workstream and are automatically displayed under its mapped realm. If a new workstream is introduced, update the mapping and this table together. Unknown workstreams temporarily fall under Shared Development until explicitly classified.
+
 ## Osiris / main development queue
 | Order | Existing task IDs | Finish when |
 |---|---|---|
