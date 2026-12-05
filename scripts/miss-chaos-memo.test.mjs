@@ -116,7 +116,11 @@ test('live chat and memo mail use separate routes, tabs and storage',()=>{
  assert.match(comms,/\/api\/memo-mail\?box=/);
  assert.match(comms,/\/api\/memo-mail\/'\+item\.id\+'\/read/);
  assert.match(comms,/\/api\/messages\/conversations/);
- assert.match(comms,/function scheduleChatPoll\(\)/);\n assert.match(comms,/function scheduleMailPoll\(\)/);\n assert.match(comms,/if\(!alive\(\)\)return/);\n assert.match(comms,/document\.addEventListener\('visibilitychange',syncPollers\)/);\n assert.doesNotMatch(comms,/setInterval/);
+ assert.match(comms,/function scheduleChatPoll\(\)/);
+ assert.match(comms,/function scheduleMailPoll\(\)/);
+ assert.match(comms,/if\(!alive\(\)\)return/);
+ assert.match(comms,/document\.addEventListener\('visibilitychange',syncPollers\)/);
+ assert.doesNotMatch(comms,/setInterval/);
  assert.match(comms,/5000\)/);
  assert.doesNotMatch(comms,/innerHTML\s*=/);
 });
