@@ -1,6 +1,6 @@
 import { staffCapabilities } from "./staff-capabilities.js";
 
-const FIXTURES = [
+export const QA_FIXTURES = [
   { username:"rogue_leader", display_name:"Rogue Leader", role:"member", tier:"free", bot_slots:5 },
   { username:"ghost_squadron", display_name:"Ghost Squadron", role:"member", tier:"premium", bot_slots:10 },
   { username:"shadow_runner", display_name:"Shadow Runner", role:"member", tier:"creator", bot_slots:null },
@@ -8,7 +8,6 @@ const FIXTURES = [
   { username:"shadow_command", display_name:"Shadow Command", role:"admin", tier:"administrator", bot_slots:null }
 ];
 
-function response(json,status,origin){return json;}
 export async function handleQaAccountManagement(request,env,url,{getUser,json,origin,hashPassword,randomToken,audit}){
   if(!url.pathname.startsWith("/api/admin/qa-accounts"))return null;
   const actor=await getUser(request,env);
@@ -23,21 +22,21 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
   if(url.pathname==="/api/admin/qa-accounts/provision"&&request.method==="POST"){
     const existing=await db.prepare("SELECT COUNT(*) AS total FROM qa_test_accounts").first();
     if(Number(existing?.total||0)>0)return json({error:"QA fixtures already exist. Use individual reset or status actions; bulk provisioning never rotates existing credentials.",already_provisioned:true},409,origin);
-    for(const fixture of FIXTURES){
+    for(const fixture of QA_FIXTURES){
       const collision=await db.prepare("SELECT id FROM users WHERE username=? OR email=?").bind(fixture.username,fixture.username+"@qa.knightfall.invalid").first();
       if(collision)return json({error:"A QA fixture username or reserved QA email is already occupied. No accounts were created.",conflict:fixture.username},409,origin);
     }
-    const now=new Date().toISOString(),credentials=[];
-    for(const fixture of FIXTURES){
+    const now=new Date().toISOString(),credentials=[],statements=[];
+    for(const fixture of QA_FIXTURES){
       const password=randomToken(24),passwordHash=await hashPassword(password);
-      const inserted=await db.prepare("INSERT INTO users(username,email,password_hash,display_name,role,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?) RETURNING id").bind(fixture.username,fixture.username+"@qa.knightfall.invalid",passwordHash,fixture.display_name,fixture.role,now,now).first();
-      if(!inserted?.id)throw new Error("QA fixture creation did not return a user id.");
-      const id=Number(inserted.id);
-      if(fixture.tier==="premium")await db.prepare("INSERT INTO member_premium_memberships(user_id,status,expires_at,updated_at) VALUES(?,'active',NULL,?)").bind(id,now).run();
-      if(fixture.tier==="creator")await db.prepare("INSERT INTO member_bot_creator_privileges(user_id,title,unlimited_slots,advanced_builder,granted_at) VALUES(?,'Digital Creator',1,1,?)").bind(id,now).run();
-      await db.prepare("INSERT INTO qa_test_accounts(user_id,username,display_name,role,tier,created_by,created_at) VALUES(?,?,?,?,?,?,?)").bind(id,fixture.username,fixture.display_name,fixture.role,fixture.tier,actor.id,now).run();
+      const email=fixture.username+"@qa.knightfall.invalid";
+      statements.push(db.prepare("INSERT INTO users(username,email,password_hash,display_name,role,status,created_at,updated_at) VALUES(?,?,?,?,?,'active',?,?)").bind(fixture.username,email,passwordHash,fixture.display_name,fixture.role,now,now));
+      if(fixture.tier==="premium")statements.push(db.prepare("INSERT INTO member_premium_memberships(user_id,status,expires_at,updated_at) SELECT id,'active',NULL,? FROM users WHERE username=?").bind(now,fixture.username));
+      if(fixture.tier==="creator")statements.push(db.prepare("INSERT INTO member_bot_creator_privileges(user_id,title,unlimited_slots,advanced_builder,granted_at) SELECT id,'Digital Creator',1,1,? FROM users WHERE username=?").bind(now,fixture.username));
+      statements.push(db.prepare("INSERT INTO qa_test_accounts(user_id,username,display_name,role,tier,created_by,created_at) SELECT id,?,?,?,?,?,? FROM users WHERE username=?").bind(fixture.username,fixture.display_name,fixture.role,fixture.tier,actor.id,now,fixture.username));
       credentials.push({username:fixture.username,display_name:fixture.display_name,password,role:fixture.role,tier:fixture.tier,bot_slots:fixture.bot_slots});
     }
+    await db.batch(statements);
     await audit?.(env,actor,"qa.accounts.provision","qa_test_accounts",null,{count:credentials.length,usernames:credentials.map(x=>x.username)});
     return json({ok:true,one_time_credentials:true,accounts:credentials,warning:"Save these passwords now. They are not stored in plaintext and cannot be retrieved again."},201,origin);
   }
