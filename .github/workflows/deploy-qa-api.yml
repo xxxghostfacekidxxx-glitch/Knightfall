@@ -39,7 +39,7 @@ jobs:
       - name: Apply forward-only QA database migrations
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_D1_MIGRATION_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_STAGING_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: backend
           command: d1 migrations apply knightfall-qa-accounts --remote --config wrangler.qa.jsonc
@@ -47,7 +47,7 @@ jobs:
       - name: Deploy isolated QA Worker
         uses: cloudflare/wrangler-action@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.CLOUDFLARE_STAGING_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: backend
           command: deploy --config wrangler.qa.jsonc
