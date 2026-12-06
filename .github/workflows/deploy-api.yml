@@ -61,6 +61,8 @@ jobs:
       - name: Validate KV-free rate-limit regression tests before deployment
         run: |
           node --check backend/src/index.js
+          node --check backend/src/cloudflare-services.js
+          node --test backend/src/cloudflare-services.test.mjs
           node --check backend/src/qa-account-management.js
           node --test backend/src/qa-account-management.test.mjs scripts/role-visibility.test.mjs
           node --check backend/src/session-revocation.js
