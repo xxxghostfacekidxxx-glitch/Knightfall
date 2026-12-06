@@ -24,7 +24,7 @@ async function cfRequest(env, path, method = "GET", body = undefined) {
   return data.result;
 }
 async function cloudflareSchemaReady(env) {
-  const row = await env.DB.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type=? AND name=? AND EXISTS (SELECT 1 FROM sqlite_master WHERE type=? AND name=?)").bind("table","cloudflare_image_assets","table","chaosphere_realtime_meetings").first();
+  const row = await env.DB.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type=? AND name=? AND EXISTS (SELECT 1 FROM sqlite_master WHERE type=? AND name=?) AND EXISTS (SELECT 1 FROM sqlite_master WHERE type=? AND name=?)").bind("table","cloudflare_image_assets","table","chaosphere_realtime_meetings","table","cloudflare_stream_videos").first();
   return row?.ok === 1;
 }
 function schemaPending(json, origin) {
@@ -179,6 +179,54 @@ export async function handleCloudflareServices(request, env, url, {
     }catch(error){
       console.error("chaosphere_realtime_end_failed",String(error));
       return json({error:"Could not end the call."},502,origin);
+    }
+  }
+
+  if(path==="/api/creator/videos/direct-upload"&&request.method==="POST"){
+    const user=await getUser(request,env);
+    if(!user)return json({error:"Authentication required."},401,origin);
+    if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
+    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID)return unavailable(json,origin,"Cloudflare Stream video uploads");
+    if(!await rateLimit(env,request,"creator-video-upload",5,300,user.id))return json({error:"Please wait before starting another video upload."},429,origin);
+    let body;try{body=await request.json()}catch{return json({error:"Invalid video upload request."},400,origin)}
+    const filename=safeName(body?.filename),contentType=String(body?.content_type||"").toLowerCase();
+    if(!new Set(["video/mp4","video/webm","video/quicktime","video/x-m4v"]).has(contentType))return json({error:"Use MP4, WebM, or MOV video files."},415,origin);
+    const title=String(body?.title||filename).trim().slice(0,120)||filename;
+    const maxDurationSeconds=Math.min(3600,Math.max(60,Math.floor(Number(body?.max_duration_seconds)||900)));
+    try{
+      const result=await cfRequest(env,"/stream/direct_upload","POST",{
+        maxDurationSeconds,creator:String(user.id),allowedOrigins:["ash-fall.com","www.ash-fall.com"],
+        requireSignedURLs:false,meta:{product:"knightfall-creator-foundry",owner_id:String(user.id),filename,title}
+      });
+      if(!result?.uid||!result?.uploadURL)throw new Error("Cloudflare Stream returned an incomplete upload session.");
+      await env.DB.prepare("INSERT INTO cloudflare_stream_videos(video_uid,owner_id,filename,title,status,created_at) VALUES(?,?,?,?, 'pending', ?)").bind(String(result.uid),user.id,filename,title,new Date().toISOString()).run();
+      await audit?.(env,user,"creator.video.upload_started","cloudflare_stream_video",String(result.uid),{content_type:contentType,max_duration_seconds:maxDurationSeconds});
+      return json({id:result.uid,upload_url:result.uploadURL,max_duration_seconds:maxDurationSeconds},201,origin);
+    }catch(error){
+      console.error("cloudflare_stream_direct_upload_failed",String(error));
+      return json({error:"Cloudflare Stream could not create the video upload session."},502,origin);
+    }
+  }
+
+  const creatorVideo=path.match(/^\/api\/creator\/videos\/([a-f0-9]{24,32})$/i);
+  if(creatorVideo&&request.method==="GET"){
+    const user=await getUser(request,env);
+    if(!user)return json({error:"Authentication required."},401,origin);
+    if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
+    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.STREAM_CUSTOMER_CODE)return unavailable(json,origin,"Cloudflare Stream video playback");
+    const row=await env.DB.prepare("SELECT video_uid,filename,title,status,created_at FROM cloudflare_stream_videos WHERE video_uid=? AND owner_id=?").bind(creatorVideo[1],user.id).first();
+    if(!row)return json({error:"Creator video not found."},404,origin);
+    try{
+      const result=await cfRequest(env,"/stream/"+encodeURIComponent(row.video_uid));
+      const ready=!!(result?.readyToStream||result?.status?.state==="ready");
+      if(ready&&row.status!=="ready")await env.DB.prepare("UPDATE cloudflare_stream_videos SET status='ready',ready_at=? WHERE video_uid=? AND owner_id=?").bind(new Date().toISOString(),row.video_uid,user.id).run();
+      const base="https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+row.video_uid;
+      return json({video:{id:row.video_uid,title:row.title,filename:row.filename,status:ready?"ready":(result?.status?.state||row.status),created_at:row.created_at,player_url:ready?base+"/iframe":null,hls_url:ready?base+"/manifest/video.m3u8":null}},200,origin);
+    }catch(error){
+      console.error("cloudflare_stream_video_status_failed",String(error));
+      return json({error:"Cloudflare Stream could not retrieve this video yet."},502,origin);
     }
   }
 
