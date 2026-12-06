@@ -23,6 +23,13 @@ async function cfRequest(env, path, method = "GET", body = undefined) {
   }
   return data.result;
 }
+async function cloudflareSchemaReady(env) {
+  const row = await env.DB.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type=? AND name=? AND EXISTS (SELECT 1 FROM sqlite_master WHERE type=? AND name=?)").bind("table","cloudflare_image_assets","table","chaosphere_realtime_meetings").first();
+  return row?.ok === 1;
+}
+function schemaPending(json, origin) {
+  return json({error:"The Cloudflare integration database migration is not applied yet."},503,origin);
+}
 function unavailable(json, origin, service) {
   return json({error:service+" is not configured yet. The required Worker secret or application setting is missing."},503,origin);
 }
@@ -52,6 +59,7 @@ export async function handleCloudflareServices(request, env, url, {
     const user = await getUser(request,env);
     if (!user) return json({error:"Authentication required."},401,origin);
     if (!canAccessCreatorFoundry?.(user)) return json({error:"Creator Foundry access required."},403,origin);
+    if (!await cloudflareSchemaReady(env)) return schemaPending(json,origin);
     if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) return unavailable(json,origin,"Cloudflare Images");
     if (!await rateLimit(env,request,"creator-image-upload",20,60,user.id)) return json({error:"Too many image uploads. Try again shortly."},429,origin);
     let body; try { body=await request.json(); } catch { return json({error:"Invalid upload request."},400,origin); }
@@ -77,6 +85,7 @@ export async function handleCloudflareServices(request, env, url, {
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID)return unavailable(json,origin,"Cloudflare Images");
     const imageId=imageComplete[1];
     const row=await env.DB.prepare("SELECT image_id,filename,content_type,status FROM cloudflare_image_assets WHERE image_id=? AND owner_id=?").bind(imageId,user.id).first();
@@ -99,6 +108,7 @@ export async function handleCloudflareServices(request, env, url, {
     if(!user)return json({error:"Authentication required."},401,origin);
     const conversationId=Number(url.searchParams.get("conversation_id"));
     if(!Number.isSafeInteger(conversationId)||conversationId<1)return json({error:"A valid conversation is required."},400,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const member=await env.DB.prepare("SELECT 1 AS ok FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(conversationId,user.id).first();
     if(!member)return json({error:"Conversation not found."},404,origin);
     const meeting=await env.DB.prepare("SELECT meeting_id,title,created_by,created_at FROM chaosphere_realtime_meetings WHERE conversation_id=? AND status='ACTIVE' ORDER BY created_at DESC LIMIT 1").bind(conversationId).first();
@@ -108,6 +118,7 @@ export async function handleCloudflareServices(request, env, url, {
   if (path === "/api/chaosphere/realtime/meetings" && request.method === "POST") {
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     if(!await rateLimit(env,request,"realtime-meeting-create",5,300,user.id))return json({error:"Please wait before creating another call."},429,origin);
     let body;try{body=await request.json()}catch{return json({error:"Invalid meeting request."},400,origin)}
@@ -136,6 +147,7 @@ export async function handleCloudflareServices(request, env, url, {
   if(meetingJoin&&request.method==="POST"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     const row=await env.DB.prepare("SELECT meeting_id,conversation_id,created_by,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingJoin[1]).first();
     if(!row||row.status!=="ACTIVE")return json({error:"This call is no longer active."},404,origin);
@@ -154,6 +166,7 @@ export async function handleCloudflareServices(request, env, url, {
   if(meetingEnd&&request.method==="POST"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     const row=await env.DB.prepare("SELECT meeting_id,created_by,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingEnd[1]).first();
     if(!row||row.status!=="ACTIVE")return json({error:"Call not found."},404,origin);
