@@ -45,6 +45,23 @@ test("Creator Images fails closed before issuing uploads when the migration is p
  assert.match(result.data.error,/migration is not applied/i);
 });
 
+test("Stream video upload requires Creator Foundry access",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/creator/videos/direct-upload");
+ const result=await handleCloudflareServices(new Request(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({filename:"clip.mp4",content_type:"video/mp4"})}),{DB:readyDb},url,{
+  getUser:async()=>({id:8,username:"member",role:"member"}),json,origin,canAccessCreatorFoundry:()=>false
+ });
+ assert.equal(result.status,403);
+});
+
+test("Stream video upload reports missing API credentials without exposing them",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/creator/videos/direct-upload");
+ const result=await handleCloudflareServices(new Request(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({filename:"clip.mp4",content_type:"video/mp4"})}),{DB:readyDb,CLOUDFLARE_ACCOUNT_ID:"account"},url,{
+  getUser:async()=>({id:8,username:"creator",role:"creator"}),json,origin,rateLimit:async()=>true,canAccessCreatorFoundry:()=>true
+ });
+ assert.equal(result.status,503);
+ assert.match(result.data.error,/not configured yet/i);
+});
+
 test("Stream publishing credentials are restricted to Osiris",async()=>{
  const url=new URL("https://api.ash-fall.com/api/creator/live");
  const result=await handleCloudflareServices(new Request(url),{
