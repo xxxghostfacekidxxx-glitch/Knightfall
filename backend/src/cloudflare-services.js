@@ -5,7 +5,7 @@ function isOsiris(user) {
   return !!user && (String(user.username || "").toLowerCase() === "knightfall" || user.role === "god");
 }
 function safeName(value) {
-  return String(value || "creator-art").replace(/[\\/\\\\\\u0000-\\u001f\\u007f]/g,"_").trim().slice(0,180) || "creator-art";
+  return String(value || "creator-art").replace(/[\\/\x00-\x1f\x7f]/g,"_").trim().slice(0,180) || "creator-art";
 }
 async function cfRequest(env, path, method = "GET", body = undefined) {
   const token = env.CLOUDFLARE_API_TOKEN;
