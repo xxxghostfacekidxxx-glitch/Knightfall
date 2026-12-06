@@ -1422,6 +1422,16 @@ export function normalizeCandidates(payload){if(payload?.error){const code=paylo
 async function enabled(env){const row=await env.DB.prepare("SELECT k.enabled AS enabled,e.paused AS paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first();return row!=null&&Number(row.enabled)===1&&Number(row.paused)===0;}
 async function readLimited(response){if(!response.ok)throw Object.assign(Error("source unavailable"),{sourceStatus:response.status});if(!response.body)throw Error("source empty");const r=response.body.getReader();let n=0,s="";const d=new TextDecoder();try{while(true){const {done,value}=await r.read();if(done)break;n+=value.byteLength;if(n>32000){await r.cancel();throw Error("source too large");}s+=d.decode(value,{stream:true});}try{return JSON.parse(s+d.decode());}catch{throw Error("invalid source JSON");}}finally{r.releaseLock();}}
 const runtimeFetch=(...args)=>globalThis.fetch(...args);
+const SAFE_TRANSPORT_CODES=new Set(["ECONNRESET","ECONNREFUSED","ENOTFOUND","EAI_AGAIN","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET","CERT_HAS_EXPIRED","UNABLE_TO_VERIFY_LEAF_SIGNATURE"]);
+function transportDiagnosticCode(error){
+ const status=Number(error?.sourceStatus);
+ if(Number.isInteger(status)&&status>=400&&status<=599)return "HTTP_"+status;
+ if(error?.name==="AbortError"||error?.name==="TimeoutError")return "TIMEOUT";
+ const code=error?.code||error?.cause?.code;
+ if(typeof code==="string"&&SAFE_TRANSPORT_CODES.has(code))return code;
+ if(error?.name==="TypeError")return "TYPE_ERROR_NO_CAUSE";
+ return "OTHER";
+}
 async function researchResponse(url,headers,fetcher){
  let attempt=0;
  while(true){
@@ -1431,6 +1441,8 @@ async function researchResponse(url,headers,fetcher){
    if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");
    return await readLimited(response);
   }catch(error){
+   // Log only a fixed allowlisted transport code; never log URLs, headers, payloads, or raw errors.
+   console.warn("chaos_knowledge_source_transport:"+transportDiagnosticCode(error));
    const transient=error?.name==="TypeError"||error?.name==="AbortError";
    if(attempt++===0&&transient){await new Promise(resolve=>setTimeout(resolve,200));continue;}
    throw error;
