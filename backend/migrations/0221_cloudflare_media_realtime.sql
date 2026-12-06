@@ -23,3 +23,15 @@ CREATE TABLE IF NOT EXISTS chaosphere_realtime_meetings (
 );
 CREATE INDEX IF NOT EXISTS idx_chaosphere_realtime_conversation
   ON chaosphere_realtime_meetings(conversation_id,status,created_at DESC);
+
+CREATE TABLE IF NOT EXISTS cloudflare_stream_videos (
+  video_uid TEXT PRIMARY KEY,
+  owner_id INTEGER NOT NULL REFERENCES users(id),
+  filename TEXT NOT NULL,
+  title TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','ready','error')),
+  created_at TEXT NOT NULL,
+  ready_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_cloudflare_stream_videos_owner
+  ON cloudflare_stream_videos(owner_id,status,created_at DESC);
