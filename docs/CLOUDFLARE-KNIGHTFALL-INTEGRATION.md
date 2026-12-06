@@ -1,0 +1,51 @@
+# Knightfall Cloudflare media and realtime integration
+
+## Current architecture
+
+- Cloudflare Images is reserved for public Creator Foundry artwork. The API creates a one-time direct-upload URL, records the owner in D1, and verifies the image through the Images API before returning delivery variants.
+- Private profile photos and message attachments remain in their existing R2 buckets (PROFILE_MEDIA and MESSAGE_ATTACHMENTS). Do not migrate them to public Images delivery without signed-delivery and privacy-preserving authorization.
+- Cloudflare Stream uses the existing Knightfall Creator Broadcast live input. Its publish key is returned only by the authenticated /api/creator/live endpoint for the Osiris account. Recordings remain disabled.
+- RealtimeKit powers Chaosphere conversation calls. Meeting creation and participant tokens are issued by the Worker only after checking current conversation membership. Recording, livestreaming and persistent meeting chat are disabled by default.
+- Zaraz is in Preview mode with no third-party tools configured. public/zaraz-events.js only sends a small allowlist of events after explicit local opt-in on /analytics-preferences.html. Never send message bodies, account identifiers, usernames, emails, search text or uploaded filenames.
+- Workers Observability / Log Explorer is enabled with query-string redaction and persistent logs. Three saved queries are registered in the Cloudflare account: Worker Event Volume, Error Search, and Messaging Diagnostics.
+
+## Required Worker secrets
+
+Set these as Worker secrets, never as plaintext vars, GitHub files, frontend code, issue comments or handoff notes.
+
+For production Worker knightfall-api:
+
+1. CLOUDFLARE_API_TOKEN — a narrowly scoped account token with Images Write and Realtime Admin permissions. Scope it to the Knightfall Cloudflare account. This is used only by the Worker to create/verify Creator Foundry Images uploads and create/join/end RealtimeKit meetings.
+2. KNIGHTFALL_STREAM_KEY — the RTMPS publish key for the existing Knightfall Creator Broadcast input. This is returned only to the Osiris account by /api/creator/live.
+
+The Worker already has non-secret configuration values in backend/wrangler.jsonc:
+- CLOUDFLARE_ACCOUNT_ID
+- REALTIMEKIT_APP_ID
+- STREAM_LIVE_INPUT_ID
+- STREAM_CUSTOMER_CODE
+
+Add secrets through Cloudflare Dashboard → Workers & Pages → knightfall-api → Settings → Variables and Secrets → Add secret, or with Wrangler from the backend directory:
+
+    npx wrangler secret put CLOUDFLARE_API_TOKEN
+    npx wrangler secret put KNIGHTFALL_STREAM_KEY
+
+Do not paste either value into chat. After setting them, deploy the Worker and verify /api/health, Creator Foundry image upload, and a two-account Chaosphere test call. The image upload feature also depends on the Images product having a non-zero account allowance; verify this in Images → Overview before testing a real upload.
+
+## Routes
+
+- POST /api/creator/images/direct-upload — Creator Foundry access required; creates a one-time Images upload URL.
+- POST /api/creator/images/:id/complete — verifies the upload belongs to the signed-in creator and confirms delivery variants.
+- GET /api/chaosphere/realtime/conversations?conversation_id=... — checks conversation membership and reports the active room.
+- POST /api/chaosphere/realtime/meetings — creates a non-recording room for a conversation member.
+- POST /api/chaosphere/realtime/meetings/:id/join — issues a short-lived participant token only to current conversation members.
+- POST /api/chaosphere/realtime/meetings/:id/end — room host or Osiris can end the room.
+- GET /api/creator/live — Osiris-only Stream publishing configuration.
+
+## Deployment and verification
+
+The new D1 migration is additive: 0221_cloudflare_media_realtime.sql. Apply it through the repository's existing guarded migration workflow. Do not manually recreate these tables or skip the migration ledger.
+
+Run:
+    node --test backend/src/cloudflare-services.test.mjs
+
+Then run the repository's Worker tests, migration checks, browser checks and production smoke workflow. A GitHub commit is not proof of deployment. Verify the deployed Worker version and test with two real authorized member accounts before announcing voice/video as live.
