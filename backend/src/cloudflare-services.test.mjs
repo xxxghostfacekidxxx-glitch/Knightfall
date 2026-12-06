@@ -4,6 +4,7 @@ import { handleCloudflareServices } from "./cloudflare-services.js";
 
 const json=(data,status=200)=>({data,status});
 const origin="https://ash-fall.com";
+const readyDb={prepare:()=>({bind:()=>({first:async()=>({ok:1})})})};
 
 test("unrelated routes are not intercepted",async()=>{
  const result=await handleCloudflareServices(new Request("https://api.ash-fall.com/health"),{},new URL("https://api.ash-fall.com/health"),{});
@@ -27,11 +28,21 @@ test("Creator Images direct upload rejects members without Creator Foundry acces
 
 test("RealtimeKit reports missing secrets instead of exposing provider details",async()=>{
  const url=new URL("https://api.ash-fall.com/api/chaosphere/realtime/meetings");
- const result=await handleCloudflareServices(new Request(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({conversation_id:4})}),{CLOUDFLARE_ACCOUNT_ID:"account"},url,{
+ const result=await handleCloudflareServices(new Request(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({conversation_id:4})}),{CLOUDFLARE_ACCOUNT_ID:"account",DB:readyDb},url,{
   getUser:async()=>({id:7,username:"member",role:"member"}),json,origin,rateLimit:async()=>true
  });
  assert.equal(result.status,503);
  assert.match(result.data.error,/not configured yet/i);
+});
+
+test("Creator Images fails closed before issuing uploads when the migration is pending",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/creator/images/direct-upload");
+ const result=await handleCloudflareServices(new Request(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({filename:"art.png",content_type:"image/png"})}),{
+  CLOUDFLARE_API_TOKEN:"not-used",CLOUDFLARE_ACCOUNT_ID:"account",
+  DB:{prepare:()=>({bind:()=>({first:async()=>null})})}
+ },url,{getUser:async()=>({id:7,username:"creator",role:"creator"}),json,origin,canAccessCreatorFoundry:()=>true});
+ assert.equal(result.status,503);
+ assert.match(result.data.error,/migration is not applied/i);
 });
 
 test("Stream publishing credentials are restricted to Osiris",async()=>{
