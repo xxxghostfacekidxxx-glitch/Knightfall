@@ -77,7 +77,7 @@ async function request(path, cookie, method = "GET") {
 }
 
 async function login(creds) {
-  if (!creds?.username || !creds?.password) throw new Error("Missing role credentials in GitHub Actions secrets.");
+  if (!creds?.username || !creds?.password) throw new Error("Missing isolated QA fixture credentials in GitHub Actions secrets.");
   const res = await fetch(API + "/api/auth/login", {
     method: "POST",
     redirect: "error",
@@ -137,7 +137,7 @@ for (const [route, method] of moderatorRoutes) {
 
 for (const [route, method, requiredRole] of protectedMutations) {
   // Probe denial boundaries only. Some valid writes (read-all notifications, thread
-  // deletion, session revocation, category deletion) are destructive in production.
+  // deletion, session revocation, category deletion) are destructive and are intentionally not executed; this audit probes denial boundaries only.
   const unauth = await request(route, null, method);
   assertStatus(unauth.status, [401,403], `unauthenticated protected ${method} ${route}`);
   if (requiredRole === "moderator" || requiredRole === "admin") {
