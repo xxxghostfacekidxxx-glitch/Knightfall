@@ -36,6 +36,12 @@ jobs:
       - name: Install Worker dependencies
         run: npm install --prefix backend --no-audit --no-fund
 
+      - name: Validate Order 66 transport diagnostics and intake
+        run: |
+          node --check backend/src/chaos-knowledge-fleet.mjs
+          node --check backend/src/order66-ingest.mjs
+          node --test backend/src/chaos-knowledge-fleet.test.mjs backend/src/order66-ingest.test.mjs
+
       # QA D1 schema is bootstrapped separately from production; no production migration is run here.
       - name: Deploy isolated QA Worker
         uses: cloudflare/wrangler-action@v4
