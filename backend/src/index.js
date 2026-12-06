@@ -84,6 +84,7 @@ import { handleCreatorIdeas } from "./creator-ideas.js";
 import { handleCreatorArtSubmissions } from "./creator-art-submissions.js";
 import { handleMessageLive, publishMessageLive, notifyConversationLive, readCursorAdvanced } from "./messaging-live.js";
 import { connectImpInferno } from "./imp-inferno-room.js";
+import { handleCloudflareServices } from "./cloudflare-services.js";
 export { ImpInfernoRoom } from "./imp-inferno-room.js";
 export { MessageLiveRoom } from "./messaging-live.js";
 const ALLOWED_ORIGINS = new Set(["https://ash-fall.com", "https://www.ash-fall.com", "https://api.ash-fall.com"]);
@@ -1141,6 +1142,8 @@ export default { async queue(batch, env) {
   if(!["GET","HEAD","OPTIONS"].includes(request.method)&&requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return json({error:"Origin not allowed."},403,origin);
  const qaAccountResponse=await handleQaAccountManagement(request,env,url,{getUser:requireUser,json,origin,hashPassword,randomToken,audit});
  if(qaAccountResponse)return qaAccountResponse;
+ const cloudflareServiceResponse=await handleCloudflareServices(request,env,url,{getUser:requireUser,json,origin,rateLimit,audit,canAccessCreatorFoundry});
+ if(cloudflareServiceResponse)return cloudflareServiceResponse;
   if(url.pathname==="/health"&&request.method==="GET"){
     const check=await env.DB.prepare("SELECT 1 AS ok").first();
     // A working D1 connection alone does not prove the deletion-request migration exists.
