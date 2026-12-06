@@ -1,6 +1,14 @@
 import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";import {normalizeResearchUpload,ingestResearch,researchPreflight,validResearchSlot,RESEARCH_REPLAY_SLOTS} from "./order66-ingest.mjs";
 const now=Date.now(),hour=Math.floor(now/300000);const payload={runId:42,sha:"a".repeat(40),hour,results:assignments(hour*300000).map(a=>({key:a.key,source:a.source,records:[],primaryFailure:null,error:null}))};
 test("exact current scheduled identities and canonicalized sources",()=>{const p=structuredClone(payload);const a=p.results[0];a.records=a.source==="wikidata"?[{id:"Q42",title:"Compiler",description:"Sample",url:"https://evil.invalid"}]:a.source==="github"?[{title:"example/project",license:"MIT",url:"https://evil.invalid"}]:a.source==="gitlab"?[{id:"gitlab:5",title:"example/project",url:"https://evil.invalid"}]:[{title:"example",url:"https://evil.invalid"}];const out=normalizeResearchUpload(p,now);assert.equal(out.results.size,5);assert.doesNotMatch(JSON.stringify([...out.results.values()]),/evil.invalid/);assert.throws(()=>normalizeResearchUpload({...p,hour:hour-RESEARCH_REPLAY_SLOTS},now));p.results[0].source="private";assert.throws(()=>normalizeResearchUpload(p,now));});
+test("allowlisted transport diagnostics survive intake while raw error text is rejected",()=>{
+ const p=structuredClone(payload);
+ p.results[0].primaryFailure="econnreset";
+ p.results[0].error="econnreset";
+ assert.equal(normalizeResearchUpload(p,now).results.size,5);
+ p.results[0].error="fetch failed: private upstream URL";
+ assert.throws(()=>normalizeResearchUpload(p,now),/Invalid diagnostic/);
+});
 test("invalid CI identity never touches database",async()=>{const out=await ingestResearch({env:{DB:{prepare(){throw Error("unexpected write")}}},body:JSON.stringify(payload),token:"invalid",now,verify:async()=>false});assert.equal(out.status,401);});
 
 test("runner query mismatch is rejected",()=>{const p=structuredClone(payload);p.results[0].query="different task";assert.throws(()=>normalizeResearchUpload(p,now),/query mismatch/);});
