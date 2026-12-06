@@ -33,12 +33,18 @@ jobs:
         env:
           QA_ROGUE_LEADER_USERNAME: ${{ secrets.QA_ROGUE_LEADER_USERNAME }}
           QA_ROGUE_LEADER_PASSWORD: ${{ secrets.QA_ROGUE_LEADER_PASSWORD }}
+          QA_GHOST_SQUADRON_USERNAME: ${{ secrets.QA_GHOST_SQUADRON_USERNAME }}
+          QA_GHOST_SQUADRON_PASSWORD: ${{ secrets.QA_GHOST_SQUADRON_PASSWORD }}
+          QA_SHADOW_RUNNER_USERNAME: ${{ secrets.QA_SHADOW_RUNNER_USERNAME }}
+          QA_SHADOW_RUNNER_PASSWORD: ${{ secrets.QA_SHADOW_RUNNER_PASSWORD }}
           QA_NIGHT_STALKER_USERNAME: ${{ secrets.QA_NIGHT_STALKER_USERNAME }}
           QA_NIGHT_STALKER_PASSWORD: ${{ secrets.QA_NIGHT_STALKER_PASSWORD }}
           QA_SHADOW_COMMAND_USERNAME: ${{ secrets.QA_SHADOW_COMMAND_USERNAME }}
           QA_SHADOW_COMMAND_PASSWORD: ${{ secrets.QA_SHADOW_COMMAND_PASSWORD }}
         run: |
           if [ -n "$QA_ROGUE_LEADER_USERNAME" ] && [ -n "$QA_ROGUE_LEADER_PASSWORD" ] &&
+             [ -n "$QA_GHOST_SQUADRON_USERNAME" ] && [ -n "$QA_GHOST_SQUADRON_PASSWORD" ] &&
+             [ -n "$QA_SHADOW_RUNNER_USERNAME" ] && [ -n "$QA_SHADOW_RUNNER_PASSWORD" ] &&
              [ -n "$QA_NIGHT_STALKER_USERNAME" ] && [ -n "$QA_NIGHT_STALKER_PASSWORD" ] &&
              [ -n "$QA_SHADOW_COMMAND_USERNAME" ] && [ -n "$QA_SHADOW_COMMAND_PASSWORD" ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -63,6 +69,10 @@ jobs:
           KNIGHTFALL_QA_API_BASE_URL: https://knightfall-api-qa.knightfall-450.workers.dev
           QA_ROGUE_LEADER_USERNAME: ${{ secrets.QA_ROGUE_LEADER_USERNAME }}
           QA_ROGUE_LEADER_PASSWORD: ${{ secrets.QA_ROGUE_LEADER_PASSWORD }}
+          QA_GHOST_SQUADRON_USERNAME: ${{ secrets.QA_GHOST_SQUADRON_USERNAME }}
+          QA_GHOST_SQUADRON_PASSWORD: ${{ secrets.QA_GHOST_SQUADRON_PASSWORD }}
+          QA_SHADOW_RUNNER_USERNAME: ${{ secrets.QA_SHADOW_RUNNER_USERNAME }}
+          QA_SHADOW_RUNNER_PASSWORD: ${{ secrets.QA_SHADOW_RUNNER_PASSWORD }}
           QA_NIGHT_STALKER_USERNAME: ${{ secrets.QA_NIGHT_STALKER_USERNAME }}
           QA_NIGHT_STALKER_PASSWORD: ${{ secrets.QA_NIGHT_STALKER_PASSWORD }}
           QA_SHADOW_COMMAND_USERNAME: ${{ secrets.QA_SHADOW_COMMAND_USERNAME }}
@@ -83,7 +93,7 @@ jobs:
             echo ""
             echo "The authenticated checks did not run because one or more isolated QA fixture secrets are missing. The authenticated audit job is marked skipped, not passed."
             echo ""
-            echo 'Configure all six repository Actions secrets: `QA_ROGUE_LEADER_USERNAME`, `QA_ROGUE_LEADER_PASSWORD`, `QA_NIGHT_STALKER_USERNAME`, `QA_NIGHT_STALKER_PASSWORD`, `QA_SHADOW_COMMAND_USERNAME`, and `QA_SHADOW_COMMAND_PASSWORD`.'
+            echo 'Configure all six repository Actions secrets: `QA_ROGUE_LEADER_USERNAME`, `QA_ROGUE_LEADER_PASSWORD`, `QA_GHOST_SQUADRON_USERNAME`, `QA_GHOST_SQUADRON_PASSWORD`, `QA_SHADOW_RUNNER_USERNAME`, `QA_SHADOW_RUNNER_PASSWORD`, `QA_NIGHT_STALKER_USERNAME`, `QA_NIGHT_STALKER_PASSWORD`, `QA_SHADOW_COMMAND_USERNAME`, and `QA_SHADOW_COMMAND_PASSWORD`.'
             echo ""
             echo "Use isolated QA fixtures only. Do not use production personal credentials or put secret values in logs, issues, or commits."
           } >> "$GITHUB_STEP_SUMMARY"
