@@ -44,7 +44,7 @@ Do not paste the token into chat. No separate Stream publish-key secret is requi
 
 ## Deployment and verification
 
-The new D1 migration is additive: 0221_cloudflare_media_realtime.sql. Apply it through the repository's existing guarded migration workflow. Do not manually recreate these tables or skip the migration ledger.
+The new D1 migration is additive: 20261206_cloudflare_media_realtime.sql. Apply it through the repository's existing guarded migration workflow. Do not manually recreate these tables or skip the migration ledger.
 
 Run:
     node --test backend/src/cloudflare-services.test.mjs
