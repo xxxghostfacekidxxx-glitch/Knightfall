@@ -69,6 +69,15 @@ export async function handleCloudflareServices(request, env, url, {
 }) {
   const path = url.pathname;
 
+  if(path==="/api/creator/images"&&request.method==="GET"){
+    const user=await getUser(request,env);
+    if(!user)return json({error:"Authentication required."},401,origin);
+    if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
+    const rows=await env.DB.prepare("SELECT image_id,filename,content_type,status,variants_json,created_at FROM cloudflare_image_assets WHERE owner_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+    return json({images:(rows.results||[]).map(row=>({id:row.image_id,filename:row.filename,content_type:row.content_type,status:row.status,variants:row.variants_json?JSON.parse(row.variants_json):[],created_at:row.created_at}))},200,origin);
+  }
+
   if (path === "/api/creator/images/direct-upload" && request.method === "POST") {
     const user = await getUser(request,env);
     if (!user) return json({error:"Authentication required."},401,origin);
@@ -194,6 +203,15 @@ export async function handleCloudflareServices(request, env, url, {
       console.error("chaosphere_realtime_end_failed",String(error));
       return json({error:"Could not end the call."},502,origin);
     }
+  }
+
+  if(path==="/api/creator/videos"&&request.method==="GET"){
+    const user=await getUser(request,env);
+    if(!user)return json({error:"Authentication required."},401,origin);
+    if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
+    const rows=await env.DB.prepare("SELECT video_uid,filename,title,status,created_at FROM cloudflare_stream_videos WHERE owner_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+    return json({videos:(rows.results||[]).map(row=>({id:row.video_uid,filename:row.filename,title:row.title,status:row.status,created_at:row.created_at}))},200,origin);
   }
 
   if(path==="/api/creator/videos/direct-upload"&&request.method==="POST"){
