@@ -1,4 +1,6 @@
 (() => {
+  // Optional Zaraz events are loaded separately and remain disabled until the member opts in.
+  if (!document.querySelector("script[data-kf-zaraz-events]")) { const zarazEvents=document.createElement("script"); zarazEvents.src="/zaraz-events.js?v=20261206-consent1"; zarazEvents.defer=true; zarazEvents.dataset.kfZarazEvents="true"; document.head.appendChild(zarazEvents); }
   // Offline/local previews must not fetch a real member session, production
   // site settings, or notification counts. Live Ash-Fall retains all API behavior.
   const cloudAccountAvailable = ["ash-fall.com", "www.ash-fall.com"].includes(String(location.hostname || "").toLowerCase());
