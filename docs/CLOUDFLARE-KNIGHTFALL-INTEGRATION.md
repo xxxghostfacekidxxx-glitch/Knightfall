@@ -15,8 +15,8 @@ Set these as Worker secrets, never as plaintext vars, GitHub files, frontend cod
 
 For production Worker knightfall-api:
 
-1. CLOUDFLARE_API_TOKEN — a narrowly scoped account token with Images Write, Realtime Admin, and Stream Read permissions. Scope it to the Knightfall Cloudflare account. The Worker uses it to create/verify Creator Foundry Images uploads, create/join/end RealtimeKit meetings, read the existing live input, and mint short-lived signed playback tokens. Do not use a broad Global API Key.
-2. No separate Stream publish-key secret is needed. The Worker retrieves the existing live input's RTMPS publishing key from Cloudflare at request time and returns it only to the authenticated Osiris account. Public viewers receive short-lived signed playback URLs only, never the publish key.
+1. CLOUDFLARE_API_TOKEN — a narrowly scoped account token with Images Write, Realtime Admin, and Stream Read permissions. Scope it to the Knightfall Cloudflare account. The Worker uses it to create/verify Creator Foundry Images uploads, create/join/end RealtimeKit meetings, read the existing live input, and mint one-hour signed playback tokens. Do not use a broad Global API Key.
+2. The public viewer is available at /live.html. Playback uses a signed token that expires after one hour and is refreshed automatically.\n\nNo separate Stream publish-key secret is needed. The Worker retrieves the existing live input's RTMPS publishing key from Cloudflare at request time and returns it only to the authenticated Osiris account. Public viewers receive short-lived signed playback URLs only, never the publish key.
 
 The Worker already has non-secret configuration values in backend/wrangler.jsonc:
 - CLOUDFLARE_ACCOUNT_ID
@@ -41,7 +41,7 @@ Do not paste either value into chat. After setting it, deploy the Worker and ver
 - POST /api/chaosphere/realtime/meetings — creates a non-recording room for a conversation member.
 - POST /api/chaosphere/realtime/meetings/:id/join — issues a short-lived participant token only to current conversation members.
 - POST /api/chaosphere/realtime/meetings/:id/end — room host or Osiris can end the room.
-- GET /api/creator/live — Osiris-only Stream publishing configuration and signed preview URL.\n- GET /api/creator/live/playback — public short-lived signed playback URL; never returns publishing credentials.
+- GET /api/creator/live — Osiris-only Stream publishing configuration and signed preview URL.\n- GET /api/creator/live/playback — public one-hour signed playback URL; never returns publishing credentials.
 
 ## Deployment and verification
 
