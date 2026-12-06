@@ -11,6 +11,9 @@
   },
   "vars": {
     "CLOUDFLARE_ACCOUNT_ID": "450fd1881c2dc4d660af851490191bc3",
+    "REALTIMEKIT_APP_ID": "4375230d-eacd-46cd-ba60-8128cb226c6c",
+    "STREAM_LIVE_INPUT_ID": "74298a7034f0961149ba688e28e4b5da",
+    "STREAM_CUSTOMER_CODE": "dgypjtwfz53wmduz",
     "CHAOS_LOCAL_RECOVERY": "enabled",
     "EMAIL_REGISTRATION_FALLBACK_UNTIL": "2026-12-10T16:00:00Z",
     "PASSWORD_RESET_FROM": "Knightfall <accounts@ash-fall.com>"
