@@ -322,3 +322,167 @@ Use these evidence labels: **court-established**, **official inquiry finding**, 
 12. **Australian Institute of Criminology, “An examination of serial murder in Australia.”** Comparative research and discussion of definitional disagreement. https://www.aic.gov.au/publications/tandi/tandi346
 
 **Archive and learning boundary:** This is a version-controlled historical research dossier. It is not a live UI/catalog deployment and does not, by itself, train model weights or establish agent mastery. Any use in Miss Chaos or the specialist learning fleet must preserve source provenance, distinguish verified findings from disputed claims, pass document-family and overlap review, and use independently authored held-out evaluations. No private conversations, victim-family contact details, graphic imagery, procedural violence instructions, or evasion guidance belong in this collection.
+
+
+## Interrogation through the ages — methods, institutions, law, and reliability
+
+**Collection scope:** the history of questioning, examination, confession, and information-gathering in criminal, military, religious, and state settings. This section distinguishes ordinary fact-finding from coercive interrogation, judicial torture, political inquisition, and modern investigative interviewing. It describes historical practices and their consequences, not instructions for applying coercion.
+
+### 1. What counts as interrogation?
+
+Interrogation is not one timeless technique. Across history, authorities have questioned accused people, witnesses, captives, servants, enslaved people, political opponents, and religious dissenters for different purposes. Those purposes have included fact-finding, obtaining a confession, identifying accomplices, enforcing religious conformity, gathering military intelligence, intimidating populations, and manufacturing public legitimacy.
+
+For each period, distinguish:
+- **Interview or examination:** questioning intended to establish facts, clarify testimony, or record an account.
+- **Confession-seeking interrogation:** questioning organized around obtaining an admission of guilt.
+- **Coercive interrogation:** questioning involving threats, force, deprivation, intimidation, or improper inducements.
+- **Judicial torture:** legally or institutionally authorized infliction of severe suffering to obtain testimony or confession in particular historical systems.
+- **Political or security interrogation:** questioning conducted by state, military, or intelligence bodies, sometimes outside ordinary criminal safeguards.
+
+The same label may conceal very different legal systems and power relationships. A historical source calling a procedure an “examination” does not prove that it was voluntary or fair.
+
+### 2. Ancient societies
+
+**Ancient Near East and Mediterranean:** Surviving legal codes and narratives show authorities questioning accused people and witnesses, but evidence is uneven and must be read within each society's legal and social hierarchy. Oaths, witness examination, public accusation, and appeals to divine judgment could all form part of dispute resolution. Do not assume that a modern police interview existed in these settings.
+
+**Ancient Greece:** Civic courts relied heavily on litigants, witnesses, speeches, and oath-taking. The treatment of enslaved witnesses differed sharply from that of citizens. Some sources describe torture of enslaved people as a means of extracting testimony, reflecting status-based assumptions about credibility rather than a reliable method of discovering truth.
+
+**Ancient Rome:** Roman legal practice included witness examination, documentary evidence, status-based questioning, and, in certain contexts, torture of enslaved people. Later practice sometimes extended coercion to free people accused of serious offenses or placed in particular legal categories. Roman jurists themselves questioned whether pain could produce truthful evidence. The history must be read alongside slavery, citizenship, rank, and the political use of criminal accusations.
+
+**Historical assessment:** Ancient interrogation was not uniform. Oaths, structured witness questions, adversarial speeches, status-based examination, and coercive extraction coexisted. A confession obtained through pain is evidence that a person spoke under pressure, not proof that the statement was true.
+
+### 3. Medieval Europe and the growth of inquisitorial procedure
+
+**Ecclesiastical inquiry:** Church courts developed formal procedures for investigating religious offenses and other matters within ecclesiastical jurisdiction. Questioning and written depositions became important parts of some proceedings. The word “inquisition” refers to a legal form of inquiry as well as to particular institutions; it should not be used as a vague synonym for every medieval investigation.
+
+**Continental Romano-canonical procedure:** From the high and later Middle Ages, some continental legal systems increasingly emphasized written records, judicial investigation, witness depositions, and confession as a powerful form of proof. The Fourth Lateran Council (1215) is often discussed in accounts of procedural change, but the transition was gradual and differed across regions.
+
+**England and other legal traditions:** England developed a different balance among coroners' inquests, juries, local presentments, and royal courts. Recent scholarship cautions against a simplistic story that England did no questioning while continental courts relied entirely on interrogation. English coroners and other officials used structured questions to collect circumstances and witness accounts.
+
+**Ordeal and oath:** Before and during procedural change, some communities used ordeals and compurgation (oath-help) as methods of resolving accusations. These were not modern interrogation techniques. They were ritualized legal-religious procedures for deciding disputes and assigning credibility.
+
+**Torture and confession:** In some continental jurisdictions, judicial torture became regulated within systems of proof and was used under specified conditions to seek confession or corroboration. Rules varied, were frequently abused, and did not make the resulting statements reliable. England's legal history differed: judicial torture was not a routine common-law method, although coercive practices and exceptional state uses occurred.
+
+### 4. Early modern state power, religious conflict, and political interrogation
+
+Between the sixteenth and eighteenth centuries, expanding state administrations, religious conflict, treason prosecutions, and professional legal institutions shaped interrogation. Authorities examined suspects and witnesses in criminal and political cases; some systems retained judicial torture, while others increasingly questioned the reliability and legitimacy of coerced confessions.
+
+**Methods documented in historical records include:**
+- Formal examination by magistrates, judges, clerks, or commissioners.
+- Repeated questioning and written depositions.
+- Oath-bound testimony and examination of witnesses separately.
+- Confrontation with prior statements or documentary evidence.
+- Threats, promises, detention pressure, and other forms of coercion.
+- Judicial torture in jurisdictions where law or state practice permitted it.
+- Political and religious examinations intended to identify dissent, networks, or alleged disloyalty.
+
+This list identifies categories found in historical sources; it is not a procedural guide. The archive should record the legal authority claimed, the safeguards available, the person's status, and whether the account was independently corroborated.
+
+### 5. Nineteenth-century policing and the professional interview
+
+The development of modern police forces, prisons, forensic medicine, newspapers, and centralized government changed questioning. Police interviews increasingly became part of an organized criminal investigation. Yet many systems remained confession-driven, and safeguards were inconsistent.
+
+In Britain, judicial concern about confessions influenced the development of rules on voluntariness. The Judges' Rules (1912) later provided guidance for police questioning, though they did not eliminate oppressive practice. In the United States, constitutional and state-law protections developed unevenly, with major changes occurring during the twentieth century.
+
+The historical shift was not a clean march toward fairness. Physical coercion was increasingly prohibited in many jurisdictions, but psychological pressure, deception, isolation, and guilt-presumptive questioning could still produce unreliable statements.
+
+### 6. Twentieth-century confession-driven interrogation
+
+**Accusatorial models:** In the United States, the Reid approach became influential in police training. It is associated in the research literature with a guilt-presumptive orientation and confrontational tactics. Discussions of the method often include minimization and maximization, but this archive records those categories to assess their history and risks, not to teach their use.
+
+**Psychological pressure:** Research has examined how isolation, false claims about evidence, implied leniency, minimization, and prolonged pressure can contribute to compliant or internalized false confessions. A confession may be voluntary in appearance yet unreliable in substance. Vulnerability, youth, intellectual disability, mental distress, fatigue, suggestibility, and misunderstanding can increase risk.
+
+**Legal safeguards:** In the United States, *Miranda v. Arizona* (1966) required procedural safeguards for custodial interrogation, including warnings about silence and counsel. The legal rules governing admissibility, waiver, voluntariness, and questioning vary by jurisdiction and have continued to evolve.
+
+**Recording and disclosure:** Audio/video recording, access to counsel, documentation of interview duration and breaks, preservation of original recordings, and disclosure of exculpatory material can improve accountability. Recording does not automatically make an interview fair, but it makes later review more meaningful.
+
+### 7. The modern information-gathering approach
+
+**PEACE framework:** Developed in England and Wales in the early 1990s following concerns about miscarriages of justice and oppressive interviewing, PEACE shifts the aim from securing a confession to gathering accurate and complete information. Its phases are:
+
+- **Preparation and Planning:** identify issues, evidence, vulnerabilities, and interview objectives.
+- **Engage and Explain:** establish the purpose and ground rules, explain rights and process, and support clear communication.
+- **Account, Clarification and Challenge:** obtain an account, clarify ambiguities, and test it against evidence without assuming guilt.
+- **Closure:** summarize what has been discussed and allow corrections or additional information.
+- **Evaluation:** review the quality, reliability, and investigative value of the information and identify next steps.
+
+**Cognitive Interview:** Developed primarily to improve memory retrieval by witnesses and victims, this approach emphasizes free recall and careful questioning. It is not a lie detector. Memory is reconstructive and can be affected by suggestion, stress, time, and repeated questioning.
+
+**Investigative interviewing principles:** Fairness, open-mindedness, respect, preparation, rapport, accurate recording, corroboration, and testing both inculpatory and exculpatory possibilities. The objective is reliable information, not a confession quota.
+
+### 8. Interrogation method comparison
+
+| Historical or modern approach | Primary purpose | Main evidentiary concern |
+|---|---|---|
+| Oath and witness examination | Establish testimony under a recognized legal or religious framework | Status, bias, fear, and social pressure |
+| Inquisitorial examination | Collect a formal record and investigate an allegation | Confession overvaluation and unequal power |
+| Judicial torture | Extract testimony or confession through suffering | Extreme unreliability, coercion, and abuse |
+| Magistrate examination | Record accounts for later legal proceedings | Pressure, lack of counsel, and inconsistent safeguards |
+| Confession-driven police interrogation | Obtain an admission | False confessions and confirmation bias |
+| Accusatorial psychological model | Secure admissions through confrontation | Suggestibility, pressure, and contamination |
+| PEACE / information-gathering | Obtain accurate and complete information | Requires training, neutrality, and rigorous evaluation |
+| Cognitive Interview | Improve witness memory recall | Suggestion, memory contamination, and overconfidence |
+
+### 9. False confessions and unreliable statements
+
+A confession is a claim requiring evaluation, not a substitute for investigation. Research distinguishes several pathways:
+- **Voluntary false confession:** a person admits to an offense without police pressure, for reasons that vary by case.
+- **Compliant false confession:** a person knows the statement is false but makes it to escape pressure, gain an expected benefit, or end an intolerable situation.
+- **Internalized false confession:** a person comes to doubt their own memory or accept a false account, sometimes after suggestion or repeated exposure to alleged evidence.
+
+Risk factors include youth, cognitive disability, mental illness or distress, exhaustion, intoxication, language barriers, suggestibility, fear, isolation, and misunderstanding of legal rights. No single factor proves a confession false. The whole context and independent evidence matter.
+
+**Corroboration standards for this archive:**
+1. Separate the confession's exact recorded content from investigators' summaries and later retellings.
+2. Identify whether the statement contains details independently known to investigators before the interview.
+3. Determine whether those details were disclosed to the interviewee during questioning or through media.
+4. Compare the statement with physical, documentary, digital, and witness evidence.
+5. Record contradictions, recantations, inducements, threats, promises, and changes in the account.
+6. Preserve the full recording and transcript where lawfully available; do not rely only on excerpts.
+7. Distinguish a confession's admissibility from its factual reliability.
+
+### 10. Institutional abuse and accountability
+
+Interrogation history is also a history of power. Political police, colonial administrations, military forces, secret police, and authoritarian regimes have used questioning to intimidate, punish, identify networks, extract propaganda statements, or force public confessions. These practices must be examined through reliable records, survivor testimony, official inquiries, and human-rights documentation.
+
+The archive should examine:
+- Legal authority and the limits placed on it.
+- Access to counsel, interpreters, medical care, and independent oversight.
+- Treatment of children and other vulnerable people.
+- Discrimination and unequal credibility assigned to marginalized groups.
+- Secret detention, disappearance, and denial of records.
+- The role of coerced statements in wrongful convictions and political persecution.
+- Accountability, redress, and preservation of testimony.
+
+### 11. Case studies and landmark legal developments
+
+Use these as starting points for separately sourced dossiers:
+- **Roman legal practice:** status-based use of torture and the contested reliability of testimony under pain.
+- **Medieval European procedure:** canon-law inquiry, written depositions, and the development of inquisitorial methods.
+- **English criminal procedure:** coroners' inquests, magistrate examinations, and the gradual legal skepticism toward coerced confessions.
+- **Tudor and Stuart political prosecutions:** interrogation and confession in cases involving alleged treason and religious dissent.
+- **Salem witch trials (1692):** coercive social and legal conditions, spectral evidence, confession pressure, and the consequences of evidentiary failure.
+- **Dreyfus Affair (1894–1906):** military secrecy, institutional bias, and the dangers of evidence manipulation in a politically charged prosecution.
+- **Guildford Four and Birmingham Six:** false confessions, oppressive questioning, and miscarriages of justice in late twentieth-century Britain.
+- **Miranda v. Arizona (1966):** constitutional safeguards in custodial interrogation in the United States.
+- **Modern PEACE reforms:** the shift toward structured, recorded, information-gathering interviews.
+
+Each case dossier must identify the jurisdiction, legal rules at the time, the interviewee's status and vulnerabilities, the questioning context, corroborating evidence, later judicial findings, and what remains disputed.
+
+### 12. Research and source standards
+
+Prefer primary legal materials, official inquiry reports, contemporaneous records, peer-reviewed scholarship, and reputable human-rights documentation. Record publication date and jurisdiction. Do not treat a police manual as proof that a technique works. Do not treat an accused person's confession as proof of guilt without corroboration. Do not infer guilt from demeanor, eye contact, nervousness, silence, or an interviewer's intuition.
+
+**Core sources**
+1. Elizabeth Papp Kamali, “Finding Facts in Medieval English Law,” *Journal of Legal Analysis* 15(1), 2023. Examines structured questioning, coroners' inquests, and differences between English and continental legal procedure. https://academic.oup.com/jla/article/15/1/158/7249037
+2. Kathleen M. Coleman, “The Fragility of Evidence: Torture in Ancient Rome,” in *Confronting Torture* (2018). Examines Roman status-based torture and doubts about the reliability of evidence obtained under pain. https://doi.org/10.7208/chicago/9780226529554.003.0006
+3. George C. Thomas III and Richard A. Leo, *Confessions of Guilt: From Torture to Miranda and Beyond* (2012). Legal history of interrogation and confession evidence. https://global.oup.com/academic/product/confessions-of-guilt-9780195338935
+4. Saul M. Kassin and Gisli H. Gudjonsson, “The Psychology of Confessions: A Review of the Literature and Issues,” *Psychological Science in the Public Interest* (2004). Research review on true and false confessions and psychological risk factors. https://doi.org/10.1111/j.1529-1006.2004.00016.x
+5. Gisli H. Gudjonsson and John Pearse, “Suspect Interviews and False Confessions,” *Current Directions in Psychological Science* (2011). Discusses interrogation, vulnerability, and false confession risks. https://doi.org/10.1177/0963721410396824
+6. “The Science-Based Pathways to Understanding False Confessions and Wrongful Convictions,” *Frontiers in Psychology* (2021). Reviews accusatorial and information-gathering approaches. https://pmc.ncbi.nlm.nih.gov/articles/PMC7937609/
+7. College of Policing, “Investigative Interviewing.” Official overview of the PEACE framework and interview planning. https://www.college.police.uk/app/investigation/investigative-interviewing/investigative-interviewing
+8. “What is investigative interviewing (and what is it not)? A primer on the ethos of suspect interviewing,” *Journal of Community Psychology* (2025). Reviews the shift from coercive confession-seeking to evidence-led interviewing. https://doi.org/10.1108/JCP-10-2024-0092
+9. Christopher E. Kelly and Allison D. Redlich, “The Changing Landscape of Police Interviewing and Interrogation,” *Annual Review of Criminology* (2026). Contemporary review of reforms and evidence-based approaches. https://doi.org/10.1146/annurev-criminol-032924-124727
+10. Office of Justice Programs, “History of the Law of Pre-Trial Interrogation.” Historical review of self-incrimination and interrogation law in the United States. https://www.ojp.gov/pdffiles1/Digitization/104975NCJRS.pdf
+
+**Archive boundary:** This section is historical, legal, and criminological research. It does not teach coercive questioning, torture, psychological manipulation, or extraction of confessions. Do not convert historical descriptions into operational training. Preserve victim, survivor, and witness dignity; distinguish allegation from finding; and protect private identifying information.
