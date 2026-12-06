@@ -15,8 +15,8 @@ Set these as Worker secrets, never as plaintext vars, GitHub files, frontend cod
 
 For production Worker knightfall-api:
 
-1. CLOUDFLARE_API_TOKEN — a narrowly scoped account token with Images Write and Realtime Admin permissions. Scope it to the Knightfall Cloudflare account. This is used only by the Worker to create/verify Creator Foundry Images uploads and create/join/end RealtimeKit meetings.
-2. KNIGHTFALL_STREAM_KEY — the RTMPS publish key for the existing Knightfall Creator Broadcast input. This is returned only to the Osiris account by /api/creator/live.
+1. CLOUDFLARE_API_TOKEN — a narrowly scoped account token with Images Write, Realtime Admin, and Stream Read permissions. Scope it to the Knightfall Cloudflare account. The Worker uses it to create/verify Creator Foundry Images uploads, create/join/end RealtimeKit meetings, read the existing live input, and mint short-lived signed playback tokens. Do not use a broad Global API Key.
+2. No separate Stream publish-key secret is needed. The Worker retrieves the existing live input's RTMPS publishing key from Cloudflare at request time and returns it only to the authenticated Osiris account. Public viewers receive short-lived signed playback URLs only, never the publish key.
 
 The Worker already has non-secret configuration values in backend/wrangler.jsonc:
 - CLOUDFLARE_ACCOUNT_ID
@@ -29,7 +29,7 @@ Add secrets through Cloudflare Dashboard → Workers & Pages → knightfall-api 
     npx wrangler secret put CLOUDFLARE_API_TOKEN
     npx wrangler secret put KNIGHTFALL_STREAM_KEY
 
-Do not paste either value into chat. After setting them, deploy the Worker and verify /api/health, Creator Foundry image upload, and a two-account Chaosphere test call. The image upload feature also depends on the Images product having a non-zero account allowance; verify this in Images → Overview before testing a real upload.
+Do not paste either value into chat. After setting it, deploy the Worker and verify /api/health, Creator Foundry image upload, and a two-account Chaosphere test call. The image upload feature also depends on the Images product having a non-zero account allowance; verify this in Images → Overview before testing a real upload.
 
 ## Routes
 
@@ -39,7 +39,7 @@ Do not paste either value into chat. After setting them, deploy the Worker and v
 - POST /api/chaosphere/realtime/meetings — creates a non-recording room for a conversation member.
 - POST /api/chaosphere/realtime/meetings/:id/join — issues a short-lived participant token only to current conversation members.
 - POST /api/chaosphere/realtime/meetings/:id/end — room host or Osiris can end the room.
-- GET /api/creator/live — Osiris-only Stream publishing configuration.
+- GET /api/creator/live — Osiris-only Stream publishing configuration and signed preview URL.\n- GET /api/creator/live/playback — public short-lived signed playback URL; never returns publishing credentials.
 
 ## Deployment and verification
 
