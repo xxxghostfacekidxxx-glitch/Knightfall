@@ -1,12 +1,17 @@
-const API = process.env.KNIGHTFALL_API || "https://api.ash-fall.com";
+const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
+const configuredApi = new URL(process.env.KNIGHTFALL_QA_API_BASE_URL || "https://" + QA_HOST);
+if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST || configuredApi.pathname !== "/" || configuredApi.search || configuredApi.hash) {
+  throw new Error("Ownership audit is restricted to the isolated Knightfall QA Worker.");
+}
+const API = configuredApi.origin;
 const creds = {
-  member: [process.env.KNIGHTFALL_MEMBER_USERNAME, process.env.KNIGHTFALL_MEMBER_PASSWORD],
-  moderator: [process.env.KNIGHTFALL_MODERATOR_USERNAME, process.env.KNIGHTFALL_MODERATOR_PASSWORD],
-  admin: [process.env.KNIGHTFALL_ADMIN_USERNAME, process.env.KNIGHTFALL_ADMIN_PASSWORD],
+  member: [process.env.QA_ROGUE_LEADER_USERNAME, process.env.QA_ROGUE_LEADER_PASSWORD],
+  moderator: [process.env.QA_NIGHT_STALKER_USERNAME, process.env.QA_NIGHT_STALKER_PASSWORD],
+  admin: [process.env.QA_SHADOW_COMMAND_USERNAME, process.env.QA_SHADOW_COMMAND_PASSWORD],
 };
 
 async function login(pair) {
-  const r = await fetch(API + "/api/auth/login", {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({identifier:pair[0],password:pair[1]})});
+  const r = await fetch(API + "/api/auth/login", {method:"POST",redirect:"error",signal:AbortSignal.timeout(15000),headers:{Origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({identifier:pair[0],password:pair[1]})});
   if (!r.ok) throw new Error("login failed: " + r.status);
   const c = r.headers.get("set-cookie");
   if (!c) throw new Error("session cookie missing");
@@ -15,7 +20,7 @@ async function login(pair) {
 async function call(path, cookie, method="GET", body) {
   const h = {Cookie:cookie};
   if (body !== undefined) h["content-type"]="application/json";
-  const r = await fetch(API+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+  const r = await fetch(API+path,{method,redirect:"error",signal:AbortSignal.timeout(15000),headers:{Origin:"https://ash-fall.com",...h},body:body===undefined?undefined:JSON.stringify(body)});
   return {status:r.status,text:await r.text()};
 }
 function ok(r, codes, label) {
@@ -67,4 +72,4 @@ try {
   if (diaryId) ok(await call("/api/die-ary/entries/" + diaryId, member, "DELETE"), [200,404], "Die-ary privacy test cleanup");
 }
 
-console.log("Ownership audit completed.");
+console.log("Isolated QA ownership audit completed; temporary thread and diary fixtures were removed from QA only.");
