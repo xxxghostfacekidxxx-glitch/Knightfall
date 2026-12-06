@@ -32,9 +32,9 @@ Do not paste the token into chat. No separate Stream publish-key secret is requi
 
 ## Routes
 
-- POST /api/creator/images/direct-upload — Creator Foundry access required; creates a one-time Images upload URL.
+- GET /api/creator/images — lists the signed-in creator’s own image assets.\n- POST /api/creator/images/direct-upload — Creator Foundry access required; creates a one-time Images upload URL.
 - POST /api/creator/images/:id/complete — verifies the upload belongs to the signed-in creator and confirms delivery variants.
-- POST /api/creator/videos/direct-upload — Creator Foundry access required; creates a one-time Stream upload URL with a 15-minute duration reservation.
+- GET /api/creator/videos — lists the signed-in creator’s own video assets.\n- POST /api/creator/videos/direct-upload — Creator Foundry access required; creates a one-time Stream upload URL with a 15-minute duration reservation.
 - GET /api/creator/videos/:id — checks ownership and returns the player URL after Stream finishes encoding.
 - GET /api/chaosphere/realtime/conversations?conversation_id=... — checks conversation membership and reports the active room.
 - POST /api/chaosphere/realtime/meetings — creates a non-recording room for a conversation member.
