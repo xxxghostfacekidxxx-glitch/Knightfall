@@ -1,8 +1,15 @@
-const API = process.env.KNIGHTFALL_API || "https://api.ash-fall.com";
+const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
+const configuredApi = new URL(process.env.KNIGHTFALL_QA_API_BASE_URL || "https://" + QA_HOST);
+if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST || configuredApi.pathname !== "/" || configuredApi.search || configuredApi.hash) {
+  throw new Error("Authorization audit is restricted to the isolated Knightfall QA Worker.");
+}
+const API = configuredApi.origin;
 const roles = {
-  member: { username: process.env.KNIGHTFALL_MEMBER_USERNAME, password: process.env.KNIGHTFALL_MEMBER_PASSWORD },
-  moderator: { username: process.env.KNIGHTFALL_MODERATOR_USERNAME, password: process.env.KNIGHTFALL_MODERATOR_PASSWORD },
-  admin: { username: process.env.KNIGHTFALL_ADMIN_USERNAME, password: process.env.KNIGHTFALL_ADMIN_PASSWORD },
+  member: { username: process.env.QA_ROGUE_LEADER_USERNAME, password: process.env.QA_ROGUE_LEADER_PASSWORD },
+  premium: { username: process.env.QA_GHOST_SQUADRON_USERNAME, password: process.env.QA_GHOST_SQUADRON_PASSWORD },
+  creator: { username: process.env.QA_SHADOW_RUNNER_USERNAME, password: process.env.QA_SHADOW_RUNNER_PASSWORD },
+  moderator: { username: process.env.QA_NIGHT_STALKER_USERNAME, password: process.env.QA_NIGHT_STALKER_PASSWORD },
+  admin: { username: process.env.QA_SHADOW_COMMAND_USERNAME, password: process.env.QA_SHADOW_COMMAND_PASSWORD },
 };
 
 const adminRoutes = [
@@ -15,9 +22,13 @@ const adminRoutes = [
   ["/api/admin/settings", "GET"],
   ["/api/admin/audit?limit=5", "GET"],
   ["/api/admin/reports?status=open", "GET"],
+  ["/api/admin/message-reports?status=open", "GET"],
+  ["/api/admin/users/1/detail", "GET"],
+];
+
+const ownerOnlyRoutes = [
   ["/api/admin/messages?q=", "GET"],
   ["/api/admin/conversations", "GET"],
-  ["/api/admin/users/1/detail", "GET"],
 ];
 
 const moderatorRoutes = [
@@ -56,7 +67,7 @@ const protectedMutations = [
 ];
 
 async function request(path, cookie, method = "GET") {
-  const options = { method, headers: cookie ? { Cookie: cookie } : {} };
+  const options = { method, redirect: "error", signal: AbortSignal.timeout(15000), headers: { Origin: "https://ash-fall.com", ...(cookie ? { Cookie: cookie } : {}) } };
   if (method !== "GET") {
     options.headers["content-type"] = "application/json";
     options.body = "{}";
@@ -69,7 +80,9 @@ async function login(creds) {
   if (!creds?.username || !creds?.password) throw new Error("Missing role credentials in GitHub Actions secrets.");
   const res = await fetch(API + "/api/auth/login", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+    headers: { Origin: "https://ash-fall.com", "content-type": "application/json" },
     body: JSON.stringify({ identifier: creds.username, password: creds.password }),
   });
   const body = await res.text();
@@ -90,20 +103,31 @@ for (const role of Object.keys(roles)) cookies[role] = await login(roles[role]);
 for (const [route, method] of adminRoutes) {
   const unauth = await request(route, null, method);
   assertStatus(unauth.status, [401,403], `unauthenticated admin ${method} ${route}`);
-  const member = await request(route, cookies.member, method);
-  assertStatus(member.status, [401,403], `member denied admin ${method} ${route}`);
-  const moderator = await request(route, cookies.moderator, method);
-  assertStatus(moderator.status, [401,403], `moderator denied admin ${method} ${route}`);
+  for (const role of ["member", "premium", "creator", "moderator"]) {
+    const result = await request(route, cookies[role], method);
+    assertStatus(result.status, [401,403], `${role} denied admin ${method} ${route}`);
+  }
   const admin = await request(route, cookies.admin, method);
   if (admin.status >= 400) throw new Error(`admin ${method} ${route}: expected success, got ${admin.status} ${admin.body.slice(0,160)}`);
   console.log(`PASS admin allowed ${method} ${route} -> ${admin.status}`);
 }
 
+for (const [route, method] of ownerOnlyRoutes) {
+  const unauth = await request(route, null, method);
+  assertStatus(unauth.status, [401,403], `unauthenticated owner-only ${method} ${route}`);
+  for (const role of Object.keys(roles)) {
+    const result = await request(route, cookies[role], method);
+    assertStatus(result.status, [401,403], `${role} denied Osiris-only archive ${method} ${route}`);
+  }
+}
+
 for (const [route, method] of moderatorRoutes) {
   const unauth = await request(route, null, method);
   assertStatus(unauth.status, [401,403], `unauthenticated moderator ${method} ${route}`);
-  const member = await request(route, cookies.member, method);
-  assertStatus(member.status, [401,403], `member denied moderator ${method} ${route}`);
+  for (const role of ["member", "premium", "creator"]) {
+    const result = await request(route, cookies[role], method);
+    assertStatus(result.status, [401,403], `${role} denied moderator ${method} ${route}`);
+  }
   for (const role of ["moderator", "admin"]) {
     const result = await request(route, cookies[role], method);
     if (result.status >= 400) throw new Error(`${role} ${method} ${route}: expected success, got ${result.status} ${result.body.slice(0,160)}`);
@@ -117,8 +141,10 @@ for (const [route, method, requiredRole] of protectedMutations) {
   const unauth = await request(route, null, method);
   assertStatus(unauth.status, [401,403], `unauthenticated protected ${method} ${route}`);
   if (requiredRole === "moderator" || requiredRole === "admin") {
-    const member = await request(route, cookies.member, method);
-    assertStatus(member.status, [401,403], `member denied ${requiredRole} ${method} ${route}`);
+    for (const role of ["member", "premium", "creator"]) {
+      const result = await request(route, cookies[role], method);
+      assertStatus(result.status, [401,403], `${role} denied ${requiredRole} ${method} ${route}`);
+    }
   }
   if (requiredRole === "admin") {
     const moderator = await request(route, cookies.moderator, method);
@@ -141,4 +167,4 @@ for (const role of ["moderator", "admin"]) {
   console.log(`PASS ${role} personal bot workspace -> ${bots.status}`);
 }
 
-console.log("Authorization audit completed successfully.");
+console.log("Isolated QA authorization audit completed successfully; Osiris-only archive access denied to all five non-owner fixtures.");
