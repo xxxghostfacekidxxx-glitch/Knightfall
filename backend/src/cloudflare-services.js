@@ -36,6 +36,20 @@ function unavailable(json, origin, service) {
 function meetingPath(env, meetingId, suffix = "") {
   return "/realtime/kit/" + encodeURIComponent(env.REALTIMEKIT_APP_ID) + "/meetings" + (meetingId ? "/" + encodeURIComponent(meetingId) : "") + suffix;
 }
+async function createStreamPlayback(env) {
+  const inputId=encodeURIComponent(env.STREAM_LIVE_INPUT_ID);
+  const tokenResult=await cfRequest(env,"/stream/"+inputId+"/token","POST",{
+    exp:Math.floor(Date.now()/1000)+900
+  });
+  if(!tokenResult?.token)throw new Error("Cloudflare Stream did not return a signed playback token.");
+  const base="https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+tokenResult.token;
+  return {
+    inputId:env.STREAM_LIVE_INPUT_ID,
+    playerUrl:base+"/iframe",
+    hlsUrl:base+"/manifest/video.m3u8",
+    expiresAt:new Date((Math.floor(Date.now()/1000)+900)*1000).toISOString()
+  };
+}
 async function createParticipant(env, meetingId, user, preset) {
   const now = new Date();
   const expires = new Date(now.getTime() + 30 * 60 * 1000);
@@ -230,6 +244,20 @@ export async function handleCloudflareServices(request, env, url, {
     }
   }
 
+  if(path==="/api/creator/live/playback"&&request.method==="GET"){
+    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.STREAM_LIVE_INPUT_ID||!env.STREAM_CUSTOMER_CODE)return unavailable(json,origin,"Knightfall live playback");
+    if(!await rateLimit(env,request,"creator-live-playback",60,60))return json({error:"Too many playback token requests. Try again shortly."},429,origin);
+    try {
+      const input=await cfRequest(env,"/stream/live_inputs/"+encodeURIComponent(env.STREAM_LIVE_INPUT_ID));
+      if(input?.enabled!==true)return json({enabled:false,recording:input?.recording?.mode||"off"},200,origin);
+      const playback=await createStreamPlayback(env);
+      return json({enabled:true,player_url:playback.playerUrl,hls_url:playback.hlsUrl,expires_at:playback.expiresAt,recording:input?.recording?.mode||"off"},200,origin);
+    }catch(error){
+      console.error("knightfall_stream_playback_failed",String(error));
+      return json({error:"The Knightfall live broadcast is temporarily unavailable."},502,origin);
+    }
+  }
+
   if(path==="/api/creator/live"&&request.method==="GET"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
@@ -239,12 +267,14 @@ export async function handleCloudflareServices(request, env, url, {
       const input=await cfRequest(env,"/stream/live_inputs/"+encodeURIComponent(env.STREAM_LIVE_INPUT_ID));
       const streamKey=input?.rtmps?.streamKey;
       if(!streamKey)throw new Error("Cloudflare did not return an RTMPS publishing key.");
+      const playback=input?.enabled===true?await createStreamPlayback(env):null;
       return json({
         input_id:env.STREAM_LIVE_INPUT_ID,
         rtmps_url:input?.rtmps?.url||"rtmps://live.cloudflare.com:443/live/",
         stream_key:streamKey,
-        player_url:"https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+env.STREAM_LIVE_INPUT_ID+"/iframe",
-        hls_url:input?.playback?.hls||"https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+env.STREAM_LIVE_INPUT_ID+"/manifest/video.m3u8",
+        player_url:playback?.playerUrl||null,
+        hls_url:playback?.hlsUrl||null,
+        playback_expires_at:playback?.expiresAt||null,
         enabled:input?.enabled===true,
         recording:input?.recording?.mode||"off"
       },200,origin);
