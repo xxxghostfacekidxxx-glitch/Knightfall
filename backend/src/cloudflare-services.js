@@ -186,14 +186,24 @@ export async function handleCloudflareServices(request, env, url, {
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!isOsiris(user))return json({error:"Only Osiris can access the broadcast control panel."},403,origin);
-    if(!env.KNIGHTFALL_STREAM_KEY||!env.STREAM_LIVE_INPUT_ID||!env.STREAM_CUSTOMER_CODE)return unavailable(json,origin,"Knightfall live broadcast");
-    return json({
-      input_id:env.STREAM_LIVE_INPUT_ID,
-      rtmps_url:"rtmps://live.cloudflare.com:443/live/",
-      stream_key:env.KNIGHTFALL_STREAM_KEY,
-      player_url:"https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+env.STREAM_LIVE_INPUT_ID+"/iframe",
-      hls_url:"https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+env.STREAM_LIVE_INPUT_ID+"/manifest/video.m3u8"
-    },200,origin);
+    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.STREAM_LIVE_INPUT_ID||!env.STREAM_CUSTOMER_CODE)return unavailable(json,origin,"Knightfall live broadcast");
+    try {
+      const input=await cfRequest(env,"/stream/live_inputs/"+encodeURIComponent(env.STREAM_LIVE_INPUT_ID));
+      const streamKey=input?.rtmps?.streamKey;
+      if(!streamKey)throw new Error("Cloudflare did not return an RTMPS publishing key.");
+      return json({
+        input_id:env.STREAM_LIVE_INPUT_ID,
+        rtmps_url:input?.rtmps?.url||"rtmps://live.cloudflare.com:443/live/",
+        stream_key:streamKey,
+        player_url:"https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+env.STREAM_LIVE_INPUT_ID+"/iframe",
+        hls_url:input?.playback?.hls||"https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+env.STREAM_LIVE_INPUT_ID+"/manifest/video.m3u8",
+        enabled:input?.enabled===true,
+        recording:input?.recording?.mode||"off"
+      },200,origin);
+    }catch(error){
+      console.error("knightfall_stream_config_failed",String(error));
+      return json({error:"Could not load the existing Knightfall broadcast input. Check the Worker Stream Read permission."},502,origin);
+    }
   }
   return null;
 }
