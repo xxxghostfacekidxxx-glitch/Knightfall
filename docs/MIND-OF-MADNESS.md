@@ -99,3 +99,54 @@ For every device record, capture: common and historical names; language and regi
 6. **Medievalists.net, “Why Medieval Torture Devices are Not Medieval” (2023).** Accessible secondary discussion of the Iron Maiden and Pear of Anguish myths; use as a lead, not as a substitute for specialist scholarship. https://www.medievalists.net/2023/12/MEDIEVAL-TORTURE-DEVICES/
 
 **Catalog status:** this is an authored, evidence-ranked research index. The device names are not all equally attested, and no item should be promoted to “verified medieval instrument” without object- or text-specific provenance review. No practical harm instructions are stored.
+
+## Execution through the ages — historical methods, structures, and technologies
+
+This collection documents state killing and judicial execution as institutions, not as practical procedures. Entries are identification-level historical summaries. It excludes operational instructions, construction specifications, and graphic descriptions. “Execution device” is used carefully: some entries are structures or technologies, while others are methods that did not require a dedicated machine.
+
+### Ancient and classical worlds
+
+- **Crucifixion structures (Mediterranean antiquity):** Roman crucifixion is supported by literary, legal, and archaeological evidence, although the exact form varied. Archaeological evidence from a small number of remains can illuminate practice but should not be treated as a universal template.
+- **Beheading blocks and swords/axes:** decapitation appears across many ancient societies and later legal systems. Catalogue the tool, legal status, social rank distinctions, and region separately.
+- **Exposure to animals / arena execution:** Roman public punishment included executions staged in arenas. Distinguish state execution from mythic or literary accounts and from animal spectacles that were not executions.
+- **The Brazen Bull / Bronze Bull / Sicilian Bull (the “Iron Bull” in popular retellings):** ancient authors associate the story with Phalaris, tyrant of Acragas, in the sixth century BCE. The object’s actual existence and operational history remain uncertain; the ancient literary tradition is not equivalent to archaeological confirmation. Record as **ancient literary attestation, historicity disputed**, not as a verified surviving machine. Also preserve the terminology distinction: “brazen” means brass/bronze; “iron bull” is a later or popular variant, not a secure ancient technical name.
+- **Drowning, burning, stoning, and other lethal punishments:** attested in different legal and cultural contexts, but not one uniform “ancient method.” Every record must specify polity, period, offence, and source.
+
+### Medieval and early-modern periods
+
+- **Gallows and hanging structures:** widespread in many regions, with local legal and architectural variations. Catalogue ordinary hanging separately from post-execution display.
+- **Gibbet and hanging in chains:** structures used to display executed bodies as continuing public warnings. Their use and legal basis varied; English practice is particularly documented in late-medieval and early-modern records.
+- **Breaking wheel:** an execution and punishment associated with parts of continental Europe, with significant regional and chronological variation. Richard Ward’s global history documents its continued use in some German states into the nineteenth century.
+- **Burning at the stake:** used in specific legal and religious-political contexts; do not collapse different offences, jurisdictions, or periods into one narrative.
+- **Beheading platform, block, sword, or axe:** a method and its associated apparatus, often shaped by status and local custom.
+- **Impalement and post-execution display:** historically attested in particular regions and periods. Treat the evidence as geographically specific and avoid sensationalized generalization.
+- **Garrote:** a later Spanish execution technology whose form and legal use changed over time; catalogue by documented period and jurisdiction rather than casually labelling it medieval.
+- **Hanging, drawing and quartering:** a legally prescribed English punishment for high treason, with a long history and later changes in how sentences were carried out. Keep the legal sentence distinct from the actual practice in each case.
+- **Guillotine:** a late-eighteenth-century French execution technology associated with revolutionary and later state practice. Its history belongs to modern penal reform and standardization, not the Middle Ages.
+
+### Modern state execution technologies
+
+- **Firing squad:** a method used by states in different periods and regions, including modern military and civilian legal contexts. Record jurisdiction, legal basis, and date range.
+- **Electric chair:** introduced in the United States at the end of the nineteenth century; its development is linked to debates about supposedly more “humane” execution technology. Record the policy claims separately from medical and historical assessments.
+- **Gas chamber:** adopted by some jurisdictions in the twentieth century. Distinguish the historical technology and legal context from the claims made by its advocates.
+- **Lethal injection:** introduced in the late twentieth century in the United States and subsequently adopted elsewhere. Catalogue its legal, medical, and ethical controversies without describing protocols or drug combinations.
+- **Other twentieth- and twenty-first-century methods:** include judicial shooting, hanging, beheading, and other state-authorized practices only with jurisdiction-specific records and reliable contemporary documentation. Do not imply global uniformity or assume a method remains in use today without checking current legal status.
+
+### Post-execution punishment and the criminal corpse
+
+Execution history also includes what authorities did after death: public display, gibbeting, dissection under statute, denial of ordinary burial, and other legal or social sanctions. These are not execution mechanisms, but they are essential to understanding punishment, deterrence, state power, and the treatment of the condemned. Richard Ward’s open-access collection is a core comparative reference for this subject.
+
+### Evidence ranking and record schema
+
+Each entry must carry one of these labels: **archaeologically corroborated**, **documented in contemporary legal or administrative records**, **attested in ancient/medieval literary sources**, **later antiquarian claim**, or **legend / disputed historicity**. Record region, polity, date range, legal authority, named method or apparatus, whether the entry is a device or a method, primary-source trail, archaeological evidence, scholarly interpretation, contested claims, and modern display/reproduction history. The Brazen Bull must retain its disputed-historicity label unless stronger evidence emerges.
+
+### Core references for the execution collection
+
+1. **Richard Ward (ed.), _A Global History of Execution and the Criminal Corpse_ (2015), open access via NCBI Bookshelf.** Comparative research across Europe, Asia, Africa, and the modern period; includes analysis of execution forms and post-mortem punishment. https://www.ncbi.nlm.nih.gov/books/NBK379343/
+2. **Andrzej Dudziński, “The Bull of Phalaris and the Historical Method of Diodorus” (2013), _Histos_.** Examines ancient accounts of the Brazen Bull and why its historical existence and narrative cannot be treated as settled fact. https://histos.org/documents/2013A04DudzinskiBullofPhalarisandHistoricalMethodofDiodorus.pdf
+3. **Death Penalty Information Center, “History of the Death Penalty.”** A concise overview of early legal traditions and the development of capital punishment in the United States; use its bibliography for deeper research. https://deathpenaltyinfo.org/resources/high-school/about-the-death-penalty/history-of-the-death-penalty
+4. **Santa Clara University Digital Exhibits, “Pursuit of Humanity: The Evolution of Execution Methods.”** Overview of U.S. execution technologies and the historical claims made for them. https://dh.scu.edu/exhibits/exhibits/show/capital-punishment/evolution-of-execution
+5. **David Garland, “Why the Death Penalty is Disappearing.”** Discusses the 1888 New York State Commission’s catalogue of historical execution methods and the introduction of the electric chair. https://www.law.nyu.edu/sites/default/files/ECM_PRO_074425.pdf
+6. **“Archaeologies of crime and punishment: an introduction” (2024), _World Archaeology_.** Recent archaeological discussion of material evidence for ancient execution and punishment, including crucifixion and impalement. https://doi.org/10.1080/00438243.2024.2494935
+
+**Collection status:** broad historical index added. Each item still requires jurisdiction-specific source review before being treated as a verified device or practice. This is historical documentation, not a procedural guide.
