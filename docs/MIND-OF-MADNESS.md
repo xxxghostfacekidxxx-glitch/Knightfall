@@ -35,3 +35,33 @@ Owner commands: `AI repositories: training`, `AI research: evaluation`, `AI news
 Use the new `training/native-eval` offline harness as a diagnostic, not a release approval. Twenty new developer-authored tasks tested actual pinned Core 013 and 014 weights; both free generation 0/20. Exact prompt audit found no overlap with 10,594 prior corpus rows, not proof of semantic independence. See comparison.json. Six local Python tests passed. Registry lookup and XML rejection checks passed on fetched source in isolated JavaScript; Node integration and live feed/deployment still require verification. No paid infrastructure activated.
 
 Prioritized implementation study: Nanochat training budgets and batching; Datatrove document-quality/dedup pipelines; LM Evaluation Harness reproducible task adapters; Tokenizers vocabulary/throughput comparison; llama.cpp compatibility and measured local serving; bounded experiment orchestration (autoresearch license review first). Existing repository-intake and approval gates apply to all executable integrations. Never replace original weights by downloading an upstream model under the guise of independent development.
+
+## Medieval torture and judicial punishment — historical research
+
+**Collection scope:** Medieval and early-modern European judicial torture, criminal procedure, legal proof, coercion, prisons, punishment, ecclesiastical courts, and the later reform and abolition of torture. This is a historical/legal-history collection, not a practical guide to inflicting harm. Do not turn historical descriptions into instructions, reproduce sensationalized device lore as fact, or treat later popular myths as reliable evidence.
+
+### Research framing
+
+- Distinguish judicial torture used to obtain evidence or confession from coercive punishments and procedures intended to compel a plea, such as *peine forte et dure*. They are related histories but not interchangeable practices.
+- Distinguish medieval periods, regions, legal systems, and the early-modern period. Avoid presenting Europe as one uniform system or assuming torture was universal or routine.
+- Compare legal doctrine with court records and lived conditions. Record where a source is describing a legal rule, a documented case, a later interpretation, or popular legend.
+- Track the role of canon law, Roman-civil-law reception, evidentiary standards, confession, prison conditions, class, gender, and the reform movements that challenged coercive interrogation.
+- Preserve uncertainty and historiographical disagreement. Do not infer prevalence from notorious exceptional cases.
+
+### Curated scholarly references
+
+1. **Edward Peters, _Torture_ (1985).** Broad historical study of torture and its changing institutions and justifications. Publisher/catalog discovery should be followed by edition-level bibliographic verification.
+2. **John H. Langbein, _Torture and the Law of Proof: Europe and England in the Ancien Régime_ (1977; University of Chicago Press edition 2006).** Legal history of judicial torture as a method of proof and the development away from coercive evidentiary systems. https://doi.org/10.7208/chicago/9780226922614.001.0001
+3. **Henry Ansgar Kelly, “Judicial Torture in Canon Law and Church Tribunals: From Gratian to Galileo” (2015).** Examines the complex medieval canon-law record and the reception of Roman legal criteria. https://escholarship.org/uc/item/0xd5815c
+4. **Sara M. Butler, _Pain, Penance, and Protest: Peine Forte et Dure in Medieval England_ (Cambridge University Press, 2022).** Reassesses hard prison as a coercive procedure for compelling a plea, emphasizing context, consent, and resistance rather than treating it as identical to confession-seeking judicial torture. https://www.cambridge.org/
+5. **Sara Beam, “Violence and Justice in Europe: Punishment, Torture and Execution,” in _The Cambridge World History of Violence_ (2020).** Places torture and execution in wider criminal-justice practice and cautions against sensationalized accounts of prevalence. https://doi.org/10.1017/9781316340592.021
+6. **Elizabeth Papp Kamali, Harvard Law School, “Law & Order in Medieval England” (2019).** Accessible scholarly discussion of ordeal, the emergence of jury trial, and the contested role of coercion in medieval English procedure. https://hls.harvard.edu/today/law-order-in-medieval-england/
+
+### Cataloging and verification
+
+Store author, exact title, publication date/edition, publisher or journal, DOI/permanent URL, source type, region/period covered, retrieval date, and a short original abstract. Separate primary records from modern scholarship and museum interpretation. Verify the exact edition and bibliographic metadata before treating a record as fully cataloged. This entry is an authored research index and reading list; it does not copy publisher text, full articles, or private material.
+
+### Learning boundary
+
+Use the collection for historical literacy, source criticism, legal history, and analysis of coercion and institutional power. Any later curriculum use must retain citations, distinguish primary evidence from interpretation, and undergo provenance and overlap review. Adding this topic to the archive does not train model weights or establish agent mastery.
+
