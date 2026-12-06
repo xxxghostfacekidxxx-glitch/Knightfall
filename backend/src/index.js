@@ -1142,8 +1142,6 @@ export default { async queue(batch, env) {
   if(!["GET","HEAD","OPTIONS"].includes(request.method)&&requestOrigin&&!ALLOWED_ORIGINS.has(requestOrigin))return json({error:"Origin not allowed."},403,origin);
  const qaAccountResponse=await handleQaAccountManagement(request,env,url,{getUser:requireUser,json,origin,hashPassword,randomToken,audit});
  if(qaAccountResponse)return qaAccountResponse;
- const cloudflareServiceResponse=await handleCloudflareServices(request,env,url,{getUser:requireUser,json,origin,rateLimit,audit,canAccessCreatorFoundry});
- if(cloudflareServiceResponse)return cloudflareServiceResponse;
   if(url.pathname==="/health"&&request.method==="GET"){
     const check=await env.DB.prepare("SELECT 1 AS ok").first();
     // A working D1 connection alone does not prove the deletion-request migration exists.
@@ -1151,6 +1149,8 @@ export default { async queue(batch, env) {
     return json({ok:check?.ok===1,service:"knightfall-api",database:true,deletion_requests_ready:deletionSchema?.ready===1},200,origin);
   }
   if(url.pathname.startsWith("/api/")&&!url.pathname.startsWith("/api/auth/")&&!url.pathname.startsWith("/api/admin/")&&!url.pathname.startsWith("/api/vault/")&&url.pathname!=="/api/vault"&&url.pathname!=="/api/site-settings"&&url.pathname!=="/api/theme"&&url.pathname!=="/api/privacy/deletion-assistance"&&url.pathname!=="/api/account/deletion-request"&&(await getSetting(env,"maintenance_mode"))==="true"){const user=await requireUser(request,env);if(!isAdmin(user))return json({error:"Knightfall is temporarily offline for maintenance."},503,origin);}
+ const cloudflareServiceResponse=await handleCloudflareServices(request,env,url,{getUser:requireUser,json,origin,rateLimit,audit,canAccessCreatorFoundry});
+ if(cloudflareServiceResponse)return cloudflareServiceResponse;
   const impRoomPath = /^\/api\/arcade\/imp-inferno\/rooms\/([a-f0-9]{16})$/.exec(url.pathname);
   if (impRoomPath) return await connectImpInferno(request, env, impRoomPath[1], ALLOWED_ORIGINS, rateLimit);
   if(url.pathname.startsWith("/api/chaos/")&&(await getSetting(env,"feature_miss_chaos"))==="false")return json({error:"Miss Chaos is currently disabled."},503,origin);
