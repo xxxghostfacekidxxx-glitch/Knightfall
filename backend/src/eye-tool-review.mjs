@@ -39,7 +39,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  const mindFile=url.pathname.match(/^\/api\/god\/eye\/tools\/mind-file\/(research|military-curated|military-archive)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/);
  if(mindFile)return await handleMindFile(request,env,user,mindFile[1],mindFile[2],respond);
  if(url.pathname===prefix+"/mind-of-madness/refresh"&&request.method==="POST"){
-  if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!/^application\\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"Same-site JSON required."},403);
+  if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"Same-site JSON required."},403);
   const refreshed=await refreshLiveResearch(env,{fetcher});return respond({...refreshed,research:await liveResearchStatus(env)});
  }
  if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
