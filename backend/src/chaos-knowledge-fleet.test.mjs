@@ -1,4 +1,12 @@
 import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_FLEET,normalizeCandidates,discover,toolCandidates,discoverTools,searchReviewedKnowledge,collectAssignment,failureCode,sharePeerEvidence,runKnowledgeResearch} from "./chaos-knowledge-fleet.mjs";
+test("transport failures retain safe allowlisted diagnostics",()=>{
+ assert.equal(failureCode(Object.assign(new TypeError("fetch failed"),{cause:{code:"ECONNRESET"}})),"econnreset");
+ assert.equal(failureCode(Object.assign(new TypeError("fetch failed"),{cause:{code:"UND_ERR_CONNECT_TIMEOUT"}})),"und_err_connect_timeout");
+ assert.equal(failureCode(Object.assign(new Error("upstream unavailable"),{sourceStatus:503})),"http_503");
+ assert.equal(failureCode(Object.assign(new Error("aborted"),{name:"AbortError"})),"timeout");
+ assert.equal(failureCode(new TypeError("fetch failed")),"type_error_no_cause");
+ assert.equal(failureCode(new Error("unexpected")), "request_or_storage_error");
+});
 test("Wikidata source ids validated",()=>{assert.deepEqual(normalizeCandidates({search:[{id:"Q42",label:"Topic",description:"Public metadata",url:"https://evil.invalid"},{id:"bad",label:"bad",description:"bad"}]}),[{id:"Q42",title:"Topic",description:"Public metadata",url:"https://www.wikidata.org/wiki/Q42",license:"CC0-1.0"}]);assert.throws(()=>normalizeCandidates({error:{code:"maxlag"}}));});
 test("malformed/null source rows are skipped without crashing the entire research assignment",()=>{assert.deepEqual(normalizeCandidates({search:[{id:"Q42",label:"Topic",description:"Public metadata"},null,7,{}]}),[{id:"Q42",title:"Topic",description:"Public metadata",url:"https://www.wikidata.org/wiki/Q42",license:"CC0-1.0"}]);assert.deepEqual(toolCandidates("github",{items:[null,7,{full_name:"owner/project",private:false,license:{spdx_id:"MIT"}}]}).map(x=>x.id),["github:owner/project"]);assert.deepEqual(toolCandidates("npm",{objects:[null,{package:null},{package:{name:"safe-package",version:"1.0.0"}}]}).map(x=>x.id),["npm:safe-package"]);});
 
