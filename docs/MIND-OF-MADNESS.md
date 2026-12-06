@@ -396,6 +396,36 @@ The historical shift was not a clean march toward fairness. Physical coercion wa
 
 **Recording and disclosure:** Audio/video recording, access to counsel, documentation of interview duration and breaks, preservation of original recordings, and disclosure of exculpatory material can improve accountability. Recording does not automatically make an interview fair, but it makes later review more meaningful.
 
+### 6.1 Named techniques and their historical contexts
+
+This taxonomy identifies methods by name and period so researchers can recognize them in legal records, inquiry reports, and historical scholarship. It intentionally omits the physical mechanics, sequences, timings, or practical instructions for applying them.
+
+**Oath-based examination and compurgation:** In many ancient and medieval legal settings, testimony was supported by oaths or by oath-helpers who vouched for a person's standing. These were social and religious credibility systems, not modern forensic tests. Their outcomes reflected status, community power, and access to credible witnesses.
+
+**Ordeal by water, fire, or heated object:** Ordeals were ritualized judgments, not interviews. A person's perceived survival or injury could be interpreted as a sign of divine judgment. The procedure did not reliably establish factual guilt and should not be conflated with ordinary witness questioning.
+
+**Judicial torture:** In some medieval and early-modern continental jurisdictions, coercion was formalized within rules of proof. Historical records name the rack, strappado, thumbscrews, leg-screws or boots, and water-based suffocation torture. Their use varied by jurisdiction and period. These devices and practices are cross-referenced in the archive's separate historical torture-device catalog; no construction or application detail belongs here.
+
+**Repeated examination and deposition:** Magistrates, clerks, judges, and commissioners recorded successive statements, compared accounts, and questioned witnesses separately. These procedures could create useful records, but repeated leading questions, unequal power, threats, and confession-centered rules could contaminate testimony.
+
+**Confrontation and accusation:** Some legal systems confronted a suspect with witness statements, documents, contradictions, or alleged accomplices. Confrontation can test an account when evidence is disclosed fairly; it can also become coercive when allegations are exaggerated, evidence is misrepresented, or the suspect is denied a meaningful chance to respond.
+
+**The police “third degree” (late nineteenth century through the 1930s in the United States):** Historical investigations documented physical assaults, simulated drowning or suffocation, prolonged incommunicado detention, sleep and food deprivation, threats, and severe sensory or environmental pressure. The 1931 Wickersham Commission report condemned these practices as widespread. Research links coercive pressure to unreliable and false confessions. The term “third degree” is a historical label for abuse, not a legitimate interview standard.
+
+**Psychological and accusatorial interrogation (mid- to late twentieth century):** Confession-driven models increasingly relied on confrontation, guilt-presumptive questioning, minimization or maximization, implied leniency, and claims about evidence. The Reid approach became influential in the United States. Researchers have raised concerns that some tactics increase compliance, suggestibility, and false-confession risk, especially for vulnerable interviewees. This archive records the controversy without reproducing scripts or tactical sequences.
+
+**Undercover elicitation and informant questioning:** Investigators have sometimes obtained statements through informants, undercover contacts, or conversations in custody. Such statements require careful scrutiny for inducements, fabrication, contamination, and reliability. They are not equivalent to a recorded formal interview.
+
+**Polygraph-assisted questioning:** Polygraph examinations measure physiological responses, not truth itself. They have been used to shape questioning and investigative decisions, but a result is not proof of guilt or deception and should not replace corroborating evidence.
+
+**Narcoanalysis and “truth serum” claims:** Drug-assisted questioning has appeared in some twentieth-century investigations and legal controversies. No drug reliably compels truthful recall. Sedation and disinhibition can increase confusion, suggestibility, confabulation, and acquiescence; statements require independent corroboration and legal scrutiny.
+
+**Post-2001 “enhanced interrogation” programs:** Official investigations documented coercive practices in national-security detention, including waterboarding, sleep deprivation, stress positions, sensory deprivation, isolation, and exposure to uncomfortable environmental conditions. The 2014 U.S. Senate Select Committee study concluded that the CIA program's coercive techniques were not an effective means of obtaining accurate intelligence or cooperation, and documented fabricated information. Treat this as a record of state policy and institutional failure, not as a menu of methods.
+
+**Modern investigative interviewing:** PEACE, rapport-based interviewing, open-ended recall, careful clarification, cognitive interviewing for witnesses, recording, legal safeguards, and independent corroboration represent a shift toward information quality rather than confession production. These approaches still require training, impartiality, and evaluation; no single framework guarantees truth.
+
+**Comparative caution:** A method's presence in a manual does not prove it was used in a particular case. A method's use does not prove it produced accurate information. For each case, distinguish documented practice, alleged practice, official justification, independent findings, and later interpretation.
+
 ### 7. The modern information-gathering approach
 
 **PEACE framework:** Developed in England and Wales in the early 1990s following concerns about miscarriages of justice and oppressive interviewing, PEACE shifts the aim from securing a confession to gathering accurate and complete information. Its phases are:
@@ -484,5 +514,9 @@ Prefer primary legal materials, official inquiry reports, contemporaneous record
 8. “What is investigative interviewing (and what is it not)? A primer on the ethos of suspect interviewing,” *Journal of Community Psychology* (2025). Reviews the shift from coercive confession-seeking to evidence-led interviewing. https://doi.org/10.1108/JCP-10-2024-0092
 9. Christopher E. Kelly and Allison D. Redlich, “The Changing Landscape of Police Interviewing and Interrogation,” *Annual Review of Criminology* (2026). Contemporary review of reforms and evidence-based approaches. https://doi.org/10.1146/annurev-criminol-032924-124727
 10. Office of Justice Programs, “History of the Law of Pre-Trial Interrogation.” Historical review of self-incrimination and interrogation law in the United States. https://www.ojp.gov/pdffiles1/Digitization/104975NCJRS.pdf
+11. U.S. National Commission on Law Observance and Enforcement (Wickersham Commission), _Report on Lawlessness in Law Enforcement_ (1931). Contemporary official investigation of the police “third degree.” See the digitized historical review and quotations from the report. https://www.ojp.gov/pdffiles1/Digitization/104975NCJRS.pdf
+12. Richard A. Leo and K. Alexa Koenig, “Police Interrogation and Coercion in Domestic American History: Lessons for the War on Terror,” in _Confronting Torture_ (2018). Historical analysis of third-degree practices, confession reliability, and coercion. https://doi.org/10.7208/chicago/9780226529554.003.0008
+13. U.S. Senate Select Committee on Intelligence, _Committee Study of the CIA’s Detention and Interrogation Program: Findings and Conclusions_ (2014). Official review of the program and its effectiveness claims. https://www.intelligence.senate.gov/2015/03/31/publications-report-select-committee-intelligence-covering-period-january-3-2013-january-5-2015/
+14. “From criminal interrogations to investigative interviews: a bibliometric study” (2023). Reviews the historical shift from coercive, confession-focused interrogation to investigative interviewing. https://pmc.ncbi.nlm.nih.gov/articles/PMC10315488/
 
 **Archive boundary:** This section is historical, legal, and criminological research. It does not teach coercive questioning, torture, psychological manipulation, or extraction of confessions. Do not convert historical descriptions into operational training. Preserve victim, survivor, and witness dignity; distinguish allegation from finding; and protect private identifying information.
