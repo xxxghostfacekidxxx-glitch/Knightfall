@@ -36,7 +36,7 @@ jobs:
       - name: Install Worker dependencies
         run: npm install --prefix backend --no-audit --no-fund
 
-      - name: Validate Order 66 transport diagnostics and intake
+      - name: Validate Order 66 transport diagnostics, intake, and regression expectations
         run: |
           node --check backend/src/chaos-knowledge-fleet.mjs
           node --check backend/src/order66-ingest.mjs
