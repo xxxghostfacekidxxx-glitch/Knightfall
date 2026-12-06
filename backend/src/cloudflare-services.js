@@ -39,7 +39,7 @@ function meetingPath(env, meetingId, suffix = "") {
 async function createStreamPlayback(env) {
   const inputId=encodeURIComponent(env.STREAM_LIVE_INPUT_ID);
   const tokenResult=await cfRequest(env,"/stream/"+inputId+"/token","POST",{
-    exp:Math.floor(Date.now()/1000)+900
+    exp:Math.floor(Date.now()/1000)+3600
   });
   if(!tokenResult?.token)throw new Error("Cloudflare Stream did not return a signed playback token.");
   const base="https://customer-"+env.STREAM_CUSTOMER_CODE+".cloudflarestream.com/"+tokenResult.token;
@@ -47,7 +47,7 @@ async function createStreamPlayback(env) {
     inputId:env.STREAM_LIVE_INPUT_ID,
     playerUrl:base+"/iframe",
     hlsUrl:base+"/manifest/video.m3u8",
-    expiresAt:new Date((Math.floor(Date.now()/1000)+900)*1000).toISOString()
+    expiresAt:new Date((Math.floor(Date.now()/1000)+3600)*1000).toISOString()
   };
 }
 async function createParticipant(env, meetingId, user, preset) {
