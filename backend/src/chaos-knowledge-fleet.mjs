@@ -1481,10 +1481,12 @@ export async function sharePeerEvidence(env,a,now){
  return Number(result.meta?.changes||0);
 }
 export function failureCode(error){
- const code=Number(error?.sourceStatus);
- if(Number.isInteger(code)&&code>=400&&code<=599)return "http_"+code;
+ const status=Number(error?.sourceStatus);
+ if(Number.isInteger(status)&&status>=400&&status<=599)return "http_"+status;
  if(error?.name==="TimeoutError"||error?.name==="AbortError")return "timeout";
- if(error?.name==="TypeError")return "fetch_or_runtime_type_error";
+ const transport=error?.code||error?.cause?.code;
+ if(typeof transport==="string"&&SAFE_TRANSPORT_CODES.has(transport))return transport.toLowerCase();
+ if(error?.name==="TypeError")return "type_error_no_cause";
  if(error?.message==="source too large")return "response_limit";
  if(error?.message==="invalid source JSON"||error?.message==="invalid tool response"||error?.message==="source error")return "invalid_source";
  return "request_or_storage_error";
