@@ -27,7 +27,7 @@ function unavailable(json, origin, service) {
   return json({error:service+" is not configured yet. The required Worker secret or application setting is missing."},503,origin);
 }
 function meetingPath(env, meetingId, suffix = "") {
-  return "/realtime/kit/" + encodeURIComponent(env.REALTIMEKIT_APP_ID) + "/meetings/" + encodeURIComponent(meetingId) + suffix;
+  return "/realtime/kit/" + encodeURIComponent(env.REALTIMEKIT_APP_ID) + "/meetings" + (meetingId ? "/" + encodeURIComponent(meetingId) : "") + suffix;
 }
 async function createParticipant(env, meetingId, user, preset) {
   const now = new Date();
