@@ -137,13 +137,13 @@ export async function handleCloudflareServices(request, env, url, {
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
-    const row=await env.DB.prepare("SELECT meeting_id,conversation_id,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingJoin[1]).first();
+    const row=await env.DB.prepare("SELECT meeting_id,conversation_id,created_by,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingJoin[1]).first();
     if(!row||row.status!=="ACTIVE")return json({error:"This call is no longer active."},404,origin);
     const member=await env.DB.prepare("SELECT 1 AS ok FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(row.conversation_id,user.id).first();
     if(!member)return json({error:"Conversation membership required."},403,origin);
     try {
       const authToken=await createParticipant(env,row.meeting_id,user,"group_call_participant");
-      return json({meeting_id:row.meeting_id,auth_token:authToken},200,origin);
+      return json({meeting_id:row.meeting_id,auth_token:authToken,host:Number(row.created_by)===Number(user.id)},200,origin);
     }catch(error){
       console.error("chaosphere_realtime_join_failed",String(error));
       return json({error:"Could not join this Chaosphere call."},502,origin);
