@@ -36,7 +36,7 @@ Store credentials only in repository **Settings → Secrets and variables → Ac
 - `QA_NIGHT_STALKER_USERNAME` / `QA_NIGHT_STALKER_PASSWORD`
 - `QA_SHADOW_COMMAND_USERNAME` / `QA_SHADOW_COMMAND_PASSWORD`
 
-The live identity workflow uses all five fixtures. The ownership and authorization audits use Rogue Leader, Night Stalker, and Shadow Command. Never put passwords or bearer tokens in chat, commits, issues, workflow output, or this document.
+The live identity workflow and authorization audit use all five fixtures. The ownership audit uses Rogue Leader, Night Stalker, and Shadow Command. Never put passwords or bearer tokens in chat, commits, issues, workflow output, or this document.
 
 ## What each audit does
 
