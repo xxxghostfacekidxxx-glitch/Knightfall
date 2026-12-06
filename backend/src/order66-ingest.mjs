@@ -5,7 +5,7 @@ import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archiv
 import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";
 import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
-const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|response_limit|invalid_source|request_or_storage_error)$/;
+const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|type_error_no_cause|econnreset|econnrefused|enotfound|eai_again|etimedout|und_err_connect_timeout|und_err_socket|cert_has_expired|unable_to_verify_leaf_signature|response_limit|invalid_source|request_or_storage_error)$/;
 // Recover missed runner slots without unbounded replay or accepting arbitrary assignments.
 export const RESEARCH_REPLAY_SLOTS=72, RESEARCH_BACKLOG_PER_RUN=4;
 export function validResearchSlot(hour,now){const current=Math.floor(now/RESEARCH_SLOT_MS);return Number.isSafeInteger(hour)&&hour>=0&&hour<=current&&hour>=current-RESEARCH_REPLAY_SLOTS+1;}
