@@ -53,12 +53,40 @@ test("Stream publishing credentials are restricted to Osiris",async()=>{
  assert.equal(result.status,403);
 });
 
-test("Osiris can retrieve configured Stream publishing details",async()=>{
+test("Osiris can retrieve protected publishing details and signed preview URLs",async()=>{
  const url=new URL("https://api.ash-fall.com/api/creator/live");
- const result=await handleCloudflareServices(new Request(url),{
-  KNIGHTFALL_STREAM_KEY:"secret",STREAM_LIVE_INPUT_ID:"live",STREAM_CUSTOMER_CODE:"customer"
- },url,{getUser:async()=>({id:1,username:"knightfall",role:"member"}),json,origin});
- assert.equal(result.status,200);
- assert.equal(result.data.stream_key,"secret");
- assert.match(result.data.player_url,/customer-customer\.cloudflarestream\.com\/live\/iframe$/);
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async(requestUrl)=>new Response(JSON.stringify({
+  success:true,result:String(requestUrl).endsWith("/token")?{token:"signed-preview-token"}:{
+   enabled:true,rtmps:{url:"rtmps://live.cloudflare.com:443/live/",streamKey:"publish-secret"},
+   recording:{mode:"off"},playback:{hls:"https://example.invalid/live.m3u8"}
+  }
+ }),{status:200,headers:{"content-type":"application/json"}});
+ try {
+  const result=await handleCloudflareServices(new Request(url),{
+   CLOUDFLARE_API_TOKEN:"test-token",CLOUDFLARE_ACCOUNT_ID:"account",
+   STREAM_LIVE_INPUT_ID:"1234567890abcdef1234567890abcdef",STREAM_CUSTOMER_CODE:"customer"
+  },url,{getUser:async()=>({id:1,username:"knightfall",role:"member"}),json,origin});
+  assert.equal(result.status,200);
+  assert.equal(result.data.stream_key,"publish-secret");
+  assert.match(result.data.player_url,/signed-preview-token\\/iframe$/);
+  assert.equal(result.data.recording,"off");
+ } finally { globalThis.fetch=originalFetch; }
+});
+
+test("public live playback issues signed viewer tokens without revealing the publishing key",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/creator/live/playback");
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async(requestUrl)=>new Response(JSON.stringify({
+  success:true,result:String(requestUrl).endsWith("/token")?{token:"viewer-token"}:{enabled:true,recording:{mode:"off"}}
+ }),{status:200,headers:{"content-type":"application/json"}});
+ try {
+  const result=await handleCloudflareServices(new Request(url),{
+   CLOUDFLARE_API_TOKEN:"test-token",CLOUDFLARE_ACCOUNT_ID:"account",
+   STREAM_LIVE_INPUT_ID:"1234567890abcdef1234567890abcdef",STREAM_CUSTOMER_CODE:"customer"
+  },url,{json,origin,rateLimit:async()=>true});
+  assert.equal(result.status,200);
+  assert.match(result.data.player_url,/viewer-token\\/iframe$/);
+  assert.equal("stream_key" in result.data,false);
+ } finally { globalThis.fetch=originalFetch; }
 });
