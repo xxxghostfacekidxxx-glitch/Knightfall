@@ -51,6 +51,7 @@ const workerApiSurface = worker + "\n" + await Promise.all([
   "business-metrics.js",
   "creator-ideas.js",
   "creator-art-submissions.js",
+  "cloudflare-services.js",
   "arcade-turn-matches.js",
   "message-search.js",
   "messaging-live.js",
