@@ -102,7 +102,7 @@ test("Osiris can retrieve protected publishing details and signed preview URLs",
   },url,{getUser:async()=>({id:1,username:"knightfall",role:"member"}),json,origin});
   assert.equal(result.status,200);
   assert.equal(result.data.stream_key,"publish-secret");
-  assert.match(result.data.player_url,/signed-preview-token\\/iframe$/);
+  assert.match(result.data.player_url,/signed-preview-token\/iframe$/);
   assert.equal(result.data.recording,"off");
  } finally { globalThis.fetch=originalFetch; }
 });
@@ -119,7 +119,7 @@ test("public live playback issues signed viewer tokens without revealing the pub
    STREAM_LIVE_INPUT_ID:"1234567890abcdef1234567890abcdef",STREAM_CUSTOMER_CODE:"customer"
   },url,{json,origin,rateLimit:async()=>true});
   assert.equal(result.status,200);
-  assert.match(result.data.player_url,/viewer-token\\/iframe$/);
+  assert.match(result.data.player_url,/viewer-token\/iframe$/);
   assert.equal("stream_key" in result.data,false);
  } finally { globalThis.fetch=originalFetch; }
 });
