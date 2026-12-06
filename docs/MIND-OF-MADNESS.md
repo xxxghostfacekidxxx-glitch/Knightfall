@@ -65,3 +65,37 @@ Store author, exact title, publication date/edition, publisher or journal, DOI/p
 
 Use the collection for historical literacy, source criticism, legal history, and analysis of coercion and institutional power. Any later curriculum use must retain citations, distinguish primary evidence from interpretation, and undergo provenance and overlap review. Adding this topic to the archive does not train model weights or establish agent mastery.
 
+## Historical instruments and devices — evidence-ranked catalog
+
+This section records named instruments and material forms associated with coercive interrogation, imprisonment, corporal punishment, and public humiliation. It is not an instruction manual. Descriptions stay at identification level; no construction details, operating steps, or advice for causing injury are included.
+
+### Documented or historically attested categories
+
+- **The rack / stretching frame:** documented in particular early-modern settings, including the Tower of London. Do not assume every medieval court used it or project later examples backward into earlier centuries. Chris Bishop's study specifically challenges claims of routine rack use in Anglo-Saxon England.
+- **Strappado / suspension:** appears in late-medieval and early-modern European legal and visual records. Regional terminology and procedure varied; identify the exact source and period rather than treating every image as proof of a standard practice.
+- **Scavenger's daughter:** associated with Tudor-era English state imprisonment and the Tower of London. Record the disputed details of surviving descriptions and distinguish original objects, replicas, and later museum displays.
+- **Thumbscrews / pilliwinks:** hand-compression instruments attested in later European contexts, with earlier forms and dating requiring careful object-level provenance. A Cambridge journal note discusses a provenanced example and cautions that many later examples also served as restraints.
+- **Leg or limb compression devices (including names such as Spanish boot):** reported in early-modern European sources. Treat each regional name and surviving object independently; do not assume a single standardized design or medieval-wide use.
+- **Branks / scold's bridle and jougs:** Scottish and British instruments of public restraint, discipline, and humiliation. Catalogue them under coercive punishment and social control, not automatically as judicial interrogation devices.
+- **Stocks and pillory:** public restraint and shaming punishments. They belong in the broader punishment collection, not in a narrow category of confession-extraction instruments.
+
+### Disputed, misattributed, or legendary objects
+
+- **Iron maiden:** do not label as a proven medieval torture device. The familiar Nuremberg story is late and the famous surviving examples are associated with much later collecting and display. Mark as a modern myth / disputed provenance unless a specific object has independently verifiable contemporary documentation.
+- **Pear of anguish:** popular claims of routine medieval use are not established by reliable provenance. Catalogue depictions and surviving examples as disputed objects, not confirmed medieval practice.
+- **Other sensational devices:** require a traceable contemporary source, secure archaeological context, or credible scholarly analysis before inclusion as historically attested. A museum display label or nineteenth-century illustrated catalogue is evidence of later collecting and representation, not automatically evidence of medieval use.
+
+### Evidence and object-record rules
+
+For every device record, capture: common and historical names; language and regional variants; proposed date range; geographic scope; function claimed by the source; whether it is interrogation, punishment, restraint, execution, or humiliation; earliest traceable description; surviving-object provenance; contemporary image or text evidence; later reproduction/display history; scholarly disagreement; confidence rating; and bibliography. Keep object evidence, legal records, visual depictions, later antiquarian claims, and modern popular retellings in separate source classes. Never infer actual use solely from an object's existence or a later museum label.
+
+### Additional references for this catalog
+
+1. **Chris Bishop, “Stretching the Truth: The ‘Rack’ in Anglo-Saxon England,” _Journal of the Australian Early Medieval Association_ (2013).** Challenges retrospective assumptions about the rack's early-medieval use. https://doi.org/10.35253/JAEMA.2013.1.4
+2. **“Notes and News,” _Antiquity_ (2004).** Reports a provenanced thumbscrew/pilliwinks find and discusses dating and restraint use. https://doi.org/10.1017/S0003598X00043398
+3. **Henry Ansgar Kelly, “Judicial Torture in Canon Law and Church Tribunals: From Gratian to Galileo” (2015).** Legal and institutional context; use alongside object-level evidence. https://escholarship.org/uc/item/0xd5815c
+4. **John H. Langbein, _Torture and the Law of Proof: Europe and England in the Ancien Régime_.** Legal history of coercive proof and changing procedure. https://doi.org/10.7208/chicago/9780226922614.001.0001
+5. **Wellcome Collection, illustrated catalogue of the Nuremberg torture collection.** Useful primary evidence for nineteenth-century collecting, display, and claims made about objects; not independent proof of medieval use. https://wellcomecollection.org/works/a6e3dyfv
+6. **Medievalists.net, “Why Medieval Torture Devices are Not Medieval” (2023).** Accessible secondary discussion of the Iron Maiden and Pear of Anguish myths; use as a lead, not as a substitute for specialist scholarship. https://www.medievalists.net/2023/12/MEDIEVAL-TORTURE-DEVICES/
+
+**Catalog status:** this is an authored, evidence-ranked research index. The device names are not all equally attested, and no item should be promoted to “verified medieval instrument” without object- or text-specific provenance review. No practical harm instructions are stored.
