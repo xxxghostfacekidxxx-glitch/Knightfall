@@ -4,7 +4,7 @@
 
 - Cloudflare Images is reserved for public Creator Foundry artwork. The API creates a one-time direct-upload URL, records the owner in D1, and verifies the image through the Images API before returning delivery variants.
 - Private profile photos and message attachments remain in their existing R2 buckets (PROFILE_MEDIA and MESSAGE_ATTACHMENTS). Do not migrate them to public Images delivery without signed-delivery and privacy-preserving authorization.
-- Cloudflare Stream uses the existing Knightfall Creator Broadcast live input. Its publish key is returned only by the authenticated /api/creator/live endpoint for the Osiris account. Recordings remain disabled.
+- Cloudflare Stream uses the existing Knightfall Creator Broadcast live input for Osiris-controlled broadcasts and supports direct Creator Foundry video uploads up to 200 MB per basic browser upload. The Worker creates one-time upload URLs, records ownership in D1, and verifies encoding status before returning playback URLs. Its live publish key is returned only by the authenticated /api/creator/live endpoint for the Osiris account. Live-input recordings remain disabled.
 - RealtimeKit powers Chaosphere conversation calls. Meeting creation and participant tokens are issued by the Worker only after checking current conversation membership. Recording, livestreaming and persistent meeting chat are disabled by default.
 - Zaraz is in Preview mode with no third-party tools configured. public/zaraz-events.js only sends a small allowlist of events after explicit local opt-in on /analytics-preferences.html. Never send message bodies, account identifiers, usernames, emails, search text or uploaded filenames.
 - Workers Observability / Log Explorer is enabled with query-string redaction and persistent logs. Three saved queries are registered in the Cloudflare account: Worker Event Volume, Error Search, and Messaging Diagnostics.
@@ -35,6 +35,8 @@ Do not paste either value into chat. After setting it, deploy the Worker and ver
 
 - POST /api/creator/images/direct-upload — Creator Foundry access required; creates a one-time Images upload URL.
 - POST /api/creator/images/:id/complete — verifies the upload belongs to the signed-in creator and confirms delivery variants.
+- POST /api/creator/videos/direct-upload — Creator Foundry access required; creates a one-time Stream upload URL with a 15-minute duration reservation.
+- GET /api/creator/videos/:id — checks ownership and returns the player URL after Stream finishes encoding.
 - GET /api/chaosphere/realtime/conversations?conversation_id=... — checks conversation membership and reports the active room.
 - POST /api/chaosphere/realtime/meetings — creates a non-recording room for a conversation member.
 - POST /api/chaosphere/realtime/meetings/:id/join — issues a short-lived participant token only to current conversation members.
