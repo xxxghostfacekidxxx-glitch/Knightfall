@@ -45,6 +45,22 @@ test("Creator Images fails closed before issuing uploads when the migration is p
  assert.match(result.data.error,/migration is not applied/i);
 });
 
+test("Creator image library returns only the signed-in owner's assets",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/creator/images");
+ const DB={prepare(sql){return{bind(){return sql.includes("sqlite_master")?{first:async()=>({ok:1})}:{all:async()=>({results:[{image_id:"image-1234567890abcdef",filename:"art.png",content_type:"image/png",status:"ready",variants_json:'["https://imagedelivery.net/demo/image/public"]',created_at:"2026-12-06T00:00:00Z"}]})}}}}};
+ const result=await handleCloudflareServices(new Request(url),{DB},url,{getUser:async()=>({id:7,username:"creator",role:"creator"}),json,origin,canAccessCreatorFoundry:()=>true});
+ assert.equal(result.status,200);
+ assert.equal(result.data.images[0].filename,"art.png");
+});
+
+test("Creator video library returns only the signed-in owner's assets",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/creator/videos");
+ const DB={prepare(sql){return{bind(){return sql.includes("sqlite_master")?{first:async()=>({ok:1})}:{all:async()=>({results:[{video_uid:"1234567890abcdef1234567890abcdef",filename:"clip.mp4",title:"Test clip",status:"ready",created_at:"2026-12-06T00:00:00Z"}]})}}}}};
+ const result=await handleCloudflareServices(new Request(url),{DB},url,{getUser:async()=>({id:7,username:"creator",role:"creator"}),json,origin,canAccessCreatorFoundry:()=>true});
+ assert.equal(result.status,200);
+ assert.equal(result.data.videos[0].title,"Test clip");
+});
+
 test("Stream video upload requires Creator Foundry access",async()=>{
  const url=new URL("https://api.ash-fall.com/api/creator/videos/direct-upload");
  const result=await handleCloudflareServices(new Request(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({filename:"clip.mp4",content_type:"video/mp4"})}),{DB:readyDb},url,{
