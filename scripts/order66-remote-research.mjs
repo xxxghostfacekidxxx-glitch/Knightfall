@@ -6,6 +6,15 @@ import {archiveAssignment,collectArchiveOutcome} from "../backend/src/chaos-inte
 // Only predetermined public software research; no Cloudflare credentials or SQL access.
 import {assignments,collectAssignment,RESEARCH_SLOT_MS} from "../backend/src/chaos-knowledge-fleet.mjs";
 import {verifyGitHubAuditToken} from "../backend/src/developer-audit-oidc.js";
+// Emit only a fixed allowlisted transport code. Never log URLs, headers, response bodies,
+// credentials, request payloads, or arbitrary exception messages.
+const SAFE_TRANSPORT_CODES=new Set(["ECONNRESET","ECONNREFUSED","ENOTFOUND","EAI_AGAIN","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET","CERT_HAS_EXPIRED","UNABLE_TO_VERIFY_LEAF_SIGNATURE"]);
+function reportTransportFailure(error){
+ const raw=String(error?.cause?.code||"").toUpperCase();
+ const code=SAFE_TRANSPORT_CODES.has(raw)?raw:error?.name==="TypeError"?"TYPE_ERROR_NO_CAUSE":"OTHER";
+ console.error("source_transport_diagnostic:"+code);
+}
+const diagnosticFetch=(...args)=>fetch(...args).catch(error=>{reportTransportFailure(error);throw error;});
 const endpoint="https://api.ash-fall.com/api/internal/order66-research",hour=Math.floor(Date.now()/RESEARCH_SLOT_MS),runId=Number(process.env.GITHUB_RUN_ID),sha=process.env.GITHUB_SHA;
 if(process.env.GITHUB_REF!=="refs/heads/main"||!Number.isSafeInteger(runId)||runId<1||! /^[a-f0-9]{40}$/.test(sha||""))throw Error("Invalid CI identity");
 const issue=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);issue.searchParams.set("audience",endpoint);
@@ -19,7 +28,7 @@ async function preflight(slot){
 async function collectSlot(slot,plan){
  if(plan.collect!==true){console.log("No source requests needed for slot "+slot+": "+String(plan.reason));return null;}
  const batch=assignments(slot*RESEARCH_SLOT_MS);
- const [results,archive,military]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a)}))),collectArchiveOutcome(archiveAssignment(batch)),collectMilitaryOutcome(slot)]);
+ const [results,archive,military]=await Promise.all([Promise.all(batch.map(async a=>({key:a.key,query:a.query,...await collectAssignment(a,diagnosticFetch)}))),collectArchiveOutcome(archiveAssignment(batch)),collectMilitaryOutcome(slot)]);
  const solve=createSynthesisSession(),composition=batch.map(a=>solveCompositionAssignment(a.key,slot,solve));
  const body=JSON.stringify({hour:slot,runId,sha,results,archive,military,composition});if(Buffer.byteLength(body)>16384)throw Error("Upload too large");
  const upload=await fetch(endpoint,{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body,redirect:"error",signal:AbortSignal.timeout(25000)});
