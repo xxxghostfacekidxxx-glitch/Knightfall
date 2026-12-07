@@ -55,7 +55,7 @@ extractButton.addEventListener("click",async()=>{
   if(run!==active)return;
   output.value=data.text;renderInsights();
   stats.textContent=data.characters.toLocaleString()+" characters · "+data.extension.toUpperCase()+
-   " · "+(data.mode==="device-ocr"?"device OCR":data.mode==="original-ocr"?"experimental OCR":data.mode.replaceAll("-"," "))+
+   " · "+(data.mode==="tesseract-ocr"?"Tesseract OCR":data.mode.replaceAll("-"," "))+
    (typeof data.confidence==="number"?" · rough glyph match "+Math.round(data.confidence*100)+"%":"")+
    (data.rotation?" · rotated "+data.rotation+"° clockwise":"")+
    (data.truncated?" · capped at "+TEXTRACT_LIMITS.chars.toLocaleString()+" characters":"");
@@ -209,15 +209,24 @@ renderInsights();
 /* Local diagnostic: a tiny, public synthetic PDF helps distinguish engine
    problems from unreadable scans or unsupported source formats. */
 const capability=$("textract-ocr-availability");
-capability.textContent=typeof TextDetector==="function"?
- "This device exposes on-device text recognition for images. Results still need checking.":
- "This browser does not expose a native text detector. Image OCR will use the limited, experimental glyph reader.";
+capability.textContent="Tesseract.js, PDF.js and the English OCR model are served from Knightfall. Recognition runs locally in this browser; no external OCR service is used.";
 $("textract-self-test").addEventListener("click",()=>{
  if(busy)return;
  if(output.value.trim()&&!confirm("Replace the current text preview with a small PDF extraction self-test?"))return;
- const stream="BT (Knightfall Textract self-test passed) Tj ET";
- const pdf="%PDF-1.4\n1 0 obj << /Type /Page /Contents 2 0 R >>\nendobj\n"+
-  "2 0 obj << /Length "+stream.length+" >>\nstream\n"+stream+"\nendstream\nendobj\n%%EOF";
+ const stream="BT /F1 12 Tf 72 720 Td (Knightfall Textract self-test passed) Tj ET";
+ const objects=[
+  "<< /Type /Catalog /Pages 2 0 R >>",
+  "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+  "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  "<< /Length "+new TextEncoder().encode(stream).length+" >>\nstream\n"+stream+"\nendstream"
+ ];
+ let pdf="%PDF-1.4\n",offsets=[0];
+ for(let i=0;i<objects.length;i++){offsets.push(new TextEncoder().encode(pdf).length);pdf+=(i+1)+" 0 obj\n"+objects[i]+"\nendobj\n";}
+ const xref=new TextEncoder().encode(pdf).length;
+ pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+ for(const offset of offsets.slice(1))pdf+=String(offset).padStart(10,"0")+" 00000 n \n";
+ pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
  input.value="";
  choose(new File([pdf],"Knightfall-self-test.pdf",{type:"application/pdf"}));
  extractButton.click();
