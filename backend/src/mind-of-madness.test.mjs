@@ -36,7 +36,7 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
  const cases=[["double slit","electron-double-slit"],["Sydney incident","sydney-roose-transcript"],["transformer","ai-transformer"],["chinchilla","ai-compute-optimal"],["instruction following","ai-instructgpt"],["retrieval augmented generation","ai-rag"],["long context","ai-context"],["benchmark data contamination","ai-contamination"],["sycophancy","ai-sycophancy"],["calibration","ai-calibration"],["prompt injection","ai-indirect-injection"]];
  for(const [q,id] of cases){
   assert.ok(relevantMindResearch(q).some(x=>x.id===id),q);
-  assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
  }
  for(const id of ["electron-double-slit","sydney-roose-transcript"]){
   assert.ok(mindResearch.find(x=>x.id===id).description.length>1000,id);
