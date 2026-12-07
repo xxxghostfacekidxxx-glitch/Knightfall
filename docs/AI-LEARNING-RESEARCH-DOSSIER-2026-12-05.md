@@ -94,6 +94,26 @@ A candidate lesson becomes shared only after a repeatable verifier passes on ind
 
 Never choose a checkpoint using the final test set. Keep the previous accepted checkpoint if any old-task or transfer benchmark regresses. A lower training loss or more peer messages is not a promotion criterion.
 
+## Implementation update — 7 December 2026
+
+The live scholarly citation feed is now connected directly to each specialist's learning curriculum response:
+
+- The existing persisted arXiv cs.CL feed supplies up to three rotating citation records per specialist.
+- The curriculum packet now combines the three curated AI studies with those live metadata records, while retaining canonical arXiv URLs, publication dates and retrieval timestamps.
+- The learning endpoint now returns the combined packet rather than placing live citations only in a separate side field.
+- Invalid identifiers and non-arXiv URLs are excluded. Fresh records are explicitly labeled **reference-only / live metadata**.
+- The packet explicitly states that metadata delivery is not autonomous paper reading, a verified lesson, factual corroboration or a neural weight update.
+
+Source commits on main:
+- `95c5cc28935784a8dd13a430c060ed13108815c9` — curriculum accepts live citations.
+- `522ec06ac43e4b2d20dab7ca5a34f4fea32223bb` — learning endpoint supplies per-agent live citations.
+- `fbeed40e7d99962a6d10d73cd38f7484af5831e1` — routing regression test.
+- `8a38507ef10d3346a7d68c178c0efc32aac5501b` — corrected strict arXiv identifier validation.
+
+CI was triggered by the final source commit. Results must be read back before this change is considered verified or deployed.
+
+**Next engineering step:** implement outcome-linked episodic memory: persist task family, retrieved lesson versions, attempted solution, independent verifier outcome, failure class and curator decision; retrieve only relevant prior experiences; promote reusable skills only after independent held-out transfer. This remains separate from the live citation feed and from neural weight training.
+
 ## Immediate priorities
 
 1. Keep the new three-study-per-agent research packet in the learning endpoint and verify it through CI.
