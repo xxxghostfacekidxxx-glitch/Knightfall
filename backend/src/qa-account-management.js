@@ -60,16 +60,16 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
     const threadId=Number(body.thread_id)||0,categoryId=Number(body.category_id)||0,diaryId=Number(body.diary_id)||0;
     for(const id of [threadId,categoryId,diaryId])if(id!==0&&(!Number.isSafeInteger(id)||id<1))return json({error:"Invalid QA fixture ID."},400,origin);
     const rows=await env.DB.prepare("SELECT q.username,q.role,u.id,u.status FROM qa_test_accounts q JOIN users u ON u.id=q.user_id ORDER BY q.username").all();
-    const accounts=rows.results||[],member=accounts.find(row=>row.username==="rogue_leader"&&row.role==="member"&&row.status==="active");
-    if(accounts.length!==QA_FIXTURES.length||!member)return json({error:"Approved QA fixture registry is unavailable."},503,origin);
-    const cleaned={posts:0,threads:0,categories:0,diary_entries:0};
+    const accounts=rows.results||[],byName=new Map(accounts.map(row=>[row.username,row]));
+    if(accounts.length!==QA_FIXTURES.length||QA_FIXTURES.some(fixture=>{const row=byName.get(fixture.username);return !row||row.role!==fixture.role||row.status!=="active";}))return json({error:"Approved QA fixture registry is unavailable."},503,origin);
+    const member=byName.get("rogue_leader"),cleaned={posts:0,threads:0,categories:0,diary_entries:0};
     if(threadId){
       const thread=await env.DB.prepare("SELECT id,user_id,title,deleted_at FROM threads WHERE id=?").bind(threadId).first();
       if(thread&&Number(thread.user_id)===Number(member.id)&&thread.title==="Ownership audit"&&thread.deleted_at){
-        await env.DB.prepare("DELETE FROM posts WHERE thread_id=?").bind(threadId).run();
+        const deletedPosts=await env.DB.prepare("DELETE FROM posts WHERE thread_id=?").bind(threadId).run();
         const deleted=await env.DB.prepare("DELETE FROM threads WHERE id=? AND user_id=? AND title=? AND deleted_at IS NOT NULL").bind(threadId,member.id,"Ownership audit").run();
         cleaned.threads=Number(deleted.meta?.changes||0);
-        cleaned.posts=1;
+        cleaned.posts=Number(deletedPosts.meta?.changes||0);
       }
     }
     if(categoryId){
