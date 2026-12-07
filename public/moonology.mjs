@@ -88,12 +88,13 @@ function renderCalendar() {
 }
 
 const journalQuestion = byId('moon-journal-question');
+let journalQuestionBaseline = '';
 const journal = mountDateJournal({
   prefix: 'moon',
   name: 'Moon Journal',
   initialDay: selectedDay,
   extraControls: [journalQuestion],
-  extraDirty: entry => journalQuestion.value !== (entry?.prompt_text || ''),
+  extraDirty: () => journalQuestion.value !== journalQuestionBaseline,
   onEntry(entry, day, source) {
     if (source === 'deleted') {
       journalQuestion.value = '';
@@ -103,6 +104,7 @@ const journal = mountDateJournal({
     } else {
       journalQuestion.value = day === eventPromptDay ? eventPrompt : '';
     }
+    journalQuestionBaseline = journalQuestion.value;
     if (source === 'saved' || source === 'deleted') {
       if (day === eventPromptDay) { eventPrompt = ''; eventPromptDay = ''; }
     }
