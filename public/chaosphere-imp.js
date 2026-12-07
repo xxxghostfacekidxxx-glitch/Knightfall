@@ -39,7 +39,7 @@ const captions=Object.freeze({
   "YOUR INBOX IS A DUMPSTER FIRE IN A TUXEDO. I RESPECT THE COMMITMENT.",
   "SOMEONE SENT YOU A MESSAGE. TRY NOT TO SHIT YOURSELF WITH EXCITEMENT.",
   "THIS NOTIFICATION HAS MORE PURPOSE THAN HALF THE PEOPLE IN THAT GROUP CHAT.",
-  "I HAVE SEEN A BROKEN ROomba SHOW MORE ORGANIZATION THAN THIS THREAD."
+  "I HAVE SEEN A BROKEN ROOMBA SHOW MORE ORGANIZATION THAN THIS THREAD."
  ],
  sending:[
   ["Packing those words for the trip.","Sending. Hold on a little longer.","The note is on its way out.","Tiny courier is tying its shoes.","Words in the chute. Waiting for the bell."],
