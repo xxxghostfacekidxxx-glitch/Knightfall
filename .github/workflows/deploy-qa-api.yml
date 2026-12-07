@@ -31,7 +31,12 @@ jobs:
           node --check backend/src/index.js
           node --check backend/src/staff-capabilities.js
           node --check backend/src/qa-account-management.js
-          node --test scripts/role-visibility.test.mjs backend/src/qa-account-management.test.mjs
+          node --check backend/src/qa-oidc-auth.mjs
+          node --check scripts/qa-oidc-session.mjs
+          node --check scripts/authorization-audit.mjs
+          node --check scripts/ownership-audit.mjs
+          node --check scripts/identity-qa-live.mjs
+          node --test scripts/role-visibility.test.mjs backend/src/qa-account-management.test.mjs backend/src/qa-oidc-auth.test.mjs
 
       - name: Install Worker dependencies
         run: npm install --prefix backend --no-audit --no-fund
