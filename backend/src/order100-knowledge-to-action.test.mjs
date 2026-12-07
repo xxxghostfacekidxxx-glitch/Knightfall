@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {selectResearchSpecialists,buildKnowledgeBrief} from "./order100-knowledge-to-action.mjs";
+import {selectResearchSpecialists,buildKnowledgeBrief,buildActionPlan} from "./order100-knowledge-to-action.mjs";
 
 const fleet=[
  {key:"mc-01",name:"Axiom",division:"archive",divisionName:"The Obsidian Archive",topics:["philosophy","ethics"]},
@@ -32,6 +32,9 @@ test("knowledge brief separates verified experience from metadata and exposes ev
  assert.ok(brief.gaps.some(x=>x.includes("citation metadata only")));
  assert.match(brief.mode,/not autonomous factual verification/);
  assert.equal(brief.actionProtocol.stages.length,8);
+ assert.equal(brief.actionPlan.stages.find(x=>x.id==="execute").status,"blocked");
+ assert.equal(brief.actionPlan.executionAuthority,"none-granted-by-retrieval");
+ assert.ok(brief.actionPlan.acceptanceCriteria.length>=3);
  assert.match(brief.actionProtocol.completionRule,/plan is not an action/);
  assert.match(brief.actionProtocol.safety,/role boundaries/);
 });
@@ -39,4 +42,12 @@ test("knowledge brief separates verified experience from metadata and exposes ev
 test("programming language routes to relevant engineering specialists",()=>{
  const selected=selectResearchSpecialists("programming and software debugging",fleet);
  assert.ok(selected.some(x=>x.key==="mc-23"));
+});
+
+
+test("action plan never grants execution authority or marks unobserved work complete",()=>{
+ const plan=buildActionPlan({query:"Deploy the patch",agents:[{key:"mc-23",name:"Forge"}],evidence:[],gaps:["No deployment evidence"]});
+ assert.equal(plan.executionAuthority,"none-granted-by-retrieval");
+ assert.ok(plan.stages.filter(x=>["test","execute","verify","learn"].includes(x.id)).every(x=>x.status==="blocked"));
+ assert.match(plan.completionRule,/observed evidence/);
 });
