@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {canReviewTools,handleEyeToolReview} from "../backend/src/eye-tool-review.mjs";
 const owner={id:7,role:"god",status:"active"};
 function fixture(user=owner,partner={invited_by:7}){
@@ -64,6 +65,8 @@ test("Osiris can retrieve the private human-history catalog while every other id
  assert.ok(result.data.items.some(row=>row.id==="human-brainwashing-review"));
  assert.ok(result.data.items.every(row=>row.category==="Osiris Personal Archive"));
  assert.equal(result.data.mode,"curated study references and AI intelligence; summaries and links, not full text");
+ const html=readFileSync(new URL("../public/eye-of-horus.html",import.meta.url),"utf8");
+ assert.match(html,/<option value="Osiris Personal Archive">Osiris Personal Archive · private<\/option>/);
  assert.deepEqual(f.counts(),{requests:0,writes:0});
  for(const [user,partner] of [
   [{id:8,role:"god",status:"active"},{invited_by:7}],
