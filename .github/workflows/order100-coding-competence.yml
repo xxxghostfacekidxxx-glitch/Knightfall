@@ -52,7 +52,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Execute generated source and peer practice regression tests
+      - name: Execute generated source, peer practice and episodic memory regression tests
         run: node --test scripts/order100-code-synthesis.test.mjs backend/src/order100-learning-checkpoint.test.mjs backend/src/order100-experience-memory.test.mjs
       - name: Install pinned parser dependencies
         run: npm install --prefix backend --ignore-scripts --no-package-lock --no-audit --no-fund
