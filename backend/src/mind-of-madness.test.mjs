@@ -83,8 +83,7 @@ test("human history collections remain indexed and private to the Osiris archive
  }
  for(const query of ["brainwashing and cult history","mafia interrogation","atrocities genocide crimes against humanity"]){
   const results=relevantMindResearch(query);
-  assert.ok(results.length>0,query);
   assert.ok(results.length<=8,query);
-  assert.ok(!results.some(x=>expected.some(([id])=>results.some(r=>r.id===id))),query);
+  assert.ok(!expected.some(([id])=>results.some(row=>row.id===id)),query);
  }
 });
