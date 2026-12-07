@@ -22,9 +22,12 @@ function fakeDb(rows=[]){
 test("episodic writes require valid specialist identity and complete task evidence",async()=>{
  const DB=fakeDb(),env={DB};
  assert.deepEqual(await recordExperience(env,{agentKey:"mc-101",eventKey:"invalid-key-000",task:"x",approach:"y",outcome:"z"}),{recorded:0});
- const r=await recordExperience(env,{agentKey:"mc-07",eventKey:"coding:mc-07:slot:20",task:"Build parser",approach:"Validate grammar then test",outcome:"All seven oracle cases passed",verified:true,evidence:{tests:7,passed:7}});
- assert.equal(r.recorded,1);
+ const r=await recordExperience(env,{agentKey:"mc-07",eventKey:"coding:mc-07:slot:20",task:"Build parser",approach:"Validate grammar then test",outcome:"All seven oracle cases passed",verified:true,quality:95,evidence:{teacher:"mc-08",tests:7,passed:7,ownVerified:true,verified:true,course:"course-v1",slot:20}});
  assert.equal(r.verified,true);
+ const forged=await recordExperience(env,{agentKey:"mc-09",eventKey:"coding:mc-09:slot:20",task:"Claim parser success",approach:"Caller supplied a boolean",outcome:"Claimed success without oracle receipt",verified:true,evidence:{tests:7,passed:7}});
+ assert.equal(forged.verified,false);
+ assert.equal(forged.quality,0);
+ assert.equal(r.recorded,1);
  assert.match(DB.calls[0].sql,/chaos_order100_experiences/);
 });
 
