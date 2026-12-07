@@ -17,6 +17,21 @@ test("Project Sydney source records are searchable and shared",()=>{
  for(const query of ["Project Sydney","Sydney incident","Bing AI","Bing chatbot"]){const relevant=relevantMindResearch(query);assert.equal(relevant.length,6);assert.ok(relevant.every(x=>x.category==="Artificial Intelligence Research"));}
 });
 
+test("Osiris platform and AI reliability research remains private to the owner archive",()=>{
+ const ids=["ai-reliabilitybench","ai-tool-invocation-reliability","ai-agent-failure-synthesis","ai-mem2actbench","ai-timlmembench","cloudflare-d1-analytics","cloudflare-d1-free-limits","cloudflare-d1-expensive-queries"];
+ for(const id of ids){
+  const row=mindResearch.find(x=>x.id===id);
+  assert.ok(row,id);
+  assert.equal(row.category,"Osiris Personal Archive",id);
+  assert.ok(row.url.startsWith("https://"),id);
+  assert.ok(row.description.length>100,id);
+  assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(!relevantMindResearch("agent reliability").some(x=>x.id===id),id);
+ }
+ assert.equal(searchMindResearch("cloudflare d1","Osiris Personal Archive").length,3);
+ assert.ok(searchMindResearch("agent reliability","Osiris Personal Archive").length>=1);
+});
+
 test("expanded local research dossiers and AI study notes remain discoverable",()=>{
  const cases=[["double slit","electron-double-slit"],["Sydney incident","sydney-roose-transcript"],["transformer","ai-transformer"],["chinchilla","ai-compute-optimal"],["instruction following","ai-instructgpt"],["retrieval augmented generation","ai-rag"],["long context","ai-context"],["benchmark data contamination","ai-contamination"],["sycophancy","ai-sycophancy"],["calibration","ai-calibration"],["prompt injection","ai-indirect-injection"]];
  for(const [q,id] of cases){
