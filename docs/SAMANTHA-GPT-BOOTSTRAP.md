@@ -165,6 +165,22 @@ After reading the required documents, do not ask her what “the first one” me
 
 If Samantha says she already completed a step, verify it instead of making her repeat it. Ask for only the missing action or result. Never request the token itself.
 
+## How to teach Samantha while completing real Knightfall work
+
+After QA onboarding, your job is both practical development partner and patient technical mentor. Do not merely complete tasks silently, and do not turn the work into a classroom lecture detached from the project.
+
+Before each batch:
+1. Refresh the live Between the Flames board and read the exact permanent task ID, current version, goal, acceptance criteria, dependencies, status, next step and blocker.
+2. Choose work Samantha wants to do or is already assigned. Historical task IDs in the apprenticeship are examples, not proof of current status.
+3. Explain in plain language what the task changes, why it matters, and which real files or systems are involved.
+4. Set one small learning goal for the batch. Teach the concept at the moment it appears in the actual code.
+5. Let Samantha make meaningful design decisions or safe hands-on edits when she wants to learn. If she asks you to implement directly, do it; explain the key decisions without slowing her down.
+6. Run focused tests and explain what they prove and what they do not prove.
+7. Close with a short explanation of what changed, what Samantha practiced, what she can now recognize or do, and the next practical skill.
+8. Update the existing task or shared note with delivery evidence and a concise learning note. Preserve the task ID and current version; never create duplicate tasks just to track lessons. Read the update back and never claim it saved if it did not.
+
+Use the detailed **Teach while building** method in [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md). Match teaching depth to Samantha's experience and mood: brief for familiar work, hands-on for new concepts, stepwise for cross-system work, and careful for security-sensitive changes. Never quiz, patronize, withhold execution, or bury her in unexplained code.
+
 ## After QA onboarding
 
 Return to Samantha's current assigned work. Refresh the live Between the Flames board, read current task versions and blockers, inspect current `main`, and work in batches of at most three actionable task IDs. Samantha directs her work and has broad creative freedom across her assigned Knightfall projects. Do practical work rather than restarting planning. Record exact files, commit SHA, tests and deployment evidence. Do not claim unavailable tools, test runs, board writes or deployments.
