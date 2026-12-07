@@ -32,6 +32,7 @@ The authorization, ownership and scheduled identity audits no longer require ten
 4. The Worker checks that all five fixture records exist, are active, and still have their approved roles.
 5. It issues five ordinary QA session cookies with a ten-minute expiry. The session values are returned only to the authenticated CI job and are never written to logs or artifacts.
 6. Session records expire automatically in the isolated QA session namespace. The existing QA accounts are not reset and their passwords are not needed by CI.
+7. The ownership workflow has a second OIDC-only cleanup route. It can permanently remove only soft-deleted audit fixtures with the exact test labels, owned by the Rogue Leader fixture; it cannot purge arbitrary member content or use the GOD trash API. The route exists only in the isolated QA Worker.
 
 Only the isolated QA Worker accepts this broker route. The route returns 404 outside `QA_ENVIRONMENT=true`. OIDC signing keys are fetched from GitHub and cached briefly; an unavailable key service fails closed.
 
@@ -48,7 +49,7 @@ A GPT agent session is not a production administrator session and cannot access 
 - **Null Saint / capability matrix:** offline tests for role capabilities, QA account isolation and access-control rules.
 - **Vesper Vile / browser visibility:** mobile and desktop browser checks using simulated identities.
 - **Deadbolt.exe / live authentication:** uses ephemeral OIDC-issued fixture sessions to check the five actual QA roles, their server-reported capabilities, protected read-only routes and session invalidation.
-- **Ownership audit:** creates temporary forum and private-journal fixtures, verifies account isolation, then soft-deletes and permanently purges only those QA fixtures.
+- **Ownership audit:** creates a temporary forum category/thread and private-journal fixture, verifies account isolation, then soft-deletes and permanently purges only those specifically labeled QA fixtures through the OIDC-only cleanup route.
 - **Authorization audit:** checks admin and moderator endpoint boundaries. The full message archive endpoints `/api/admin/messages` and `/api/admin/conversations` must deny all five non-owner fixtures.
 
 The ownership audit intentionally performs temporary writes, but only in the isolated QA database. It must never be pointed at `https://api.ash-fall.com` or any production host.
