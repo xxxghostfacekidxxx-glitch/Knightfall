@@ -211,8 +211,9 @@ function voiceEnabled(){
  if(toggle?.checked===false)return false;
  try{return localStorage.getItem(voiceKey)!=="off"}catch{return true}
 }
+const voiceBags=new Map();
 function createVoice(){
- const bags=new Map();
+ const bags=voiceBags;
  return Object.freeze({
   next(mood){
    if(document.hidden||!voiceEnabled()||!Object.hasOwn(captions,mood))return null;
