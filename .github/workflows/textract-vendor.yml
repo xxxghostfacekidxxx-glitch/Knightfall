@@ -44,6 +44,15 @@ jobs:
             echo "Vendor assets already current."
           else
             git commit -m "Vendor self-hosted Textract OCR and PDF engines"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "main moved during vendor publication; retrying ($attempt/5)"
+              sleep 2
+            done
+            echo "Could not publish Textract assets after five fast-forward retries."
+            exit 1
           fi
