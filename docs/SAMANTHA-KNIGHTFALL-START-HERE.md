@@ -55,11 +55,15 @@ If a required tool or connection is unavailable, state the exact blocker and con
 
 
 
-## Samantha GPT QA credential locker
+## Samantha GPT first-time setup and QA access
 
-Before QA account work, follow the mandatory [Dedicated GPT QA credential locker instructions](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md#dedicated-gpt-qa-credential-locker--required-setup-for-samanthas-gpt). Install the [QA Action schema](https://raw.githubusercontent.com/xxxghostfacekidxxx-glitch/Knightfall/main/docs/knightfall-qa-agent.openapi.yaml), then have verified Isis issue a short-lived session in the [QA console](https://api.ash-fall.com/api/admin/qa-accounts/console) and store it only in the GPT Action's private Bearer authentication setting. Never paste passwords or tokens into chat, handoff notes, instructions or source. This session is limited to QA account API operations; it does not grant browser login or general site access. Revoke unneeded sessions in the console.
+**Brand-new GPT? Start with [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).** It is the exact, ordered checklist written for a GPT that has never been connected to Knightfall. It tells the GPT what to read, what Samantha must configure in GPT Builder, how to issue the private Isis session, and how to activate and verify the five existing QA fixtures.
 
-**Activating an existing fixture:** the five QA accounts already exist. Never use the bulk-create button again. In the console, check each row and click **Reactivate** only when its status is **suspended**; rows marked **active** are already enabled. The canonical handoff above contains the exact usernames, API request, ID lookup and verification steps. Do not guess account IDs or create replacements.
+The first operation is **installing the QA Action** in the GPT editor: Configure → Actions → Create new action → import `docs/knightfall-qa-agent.openapi.yaml` → set API Key / Bearer authentication → save with the secret field empty. The GPT cannot configure its own Builder settings.
+
+Only after the Action is saved does Samantha sign in as verified Isis, open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console), create the one-hour session labeled `Isis — Samantha GPT`, and place the one-time token in the Action's private authentication field. The GPT then lists the five existing fixtures and reactivates only those whose status is `suspended`. It must not create duplicates or call bulk provisioning.
+
+Never send a token or password through chat. The QA Action does not grant browser login or general site access. See the bootstrap for exact verification and failure handling; see [QA Agent Authentication](qa-agent-authentication.md) for session scope and revocation.
 
 ## Assistant operating manual — November 27 update
 
