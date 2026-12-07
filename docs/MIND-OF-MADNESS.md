@@ -526,13 +526,13 @@ Prefer primary legal materials, official inquiry reports, contemporaneous record
 
 The companion collection `docs/MIND-OF-MADNESS-HUMAN-HISTORY-COLLECTIONS.md` establishes four linked research areas: brainwashing and thought-reform scholarship; the history of cults and high-control movements; mafia coercion, omertà and witness suppression; and a global chronological atlas of atrocities.
 
-Sixty-one human-history records are indexed in the Mind of Madness research catalog under **Osiris Personal Archive**, alongside the separate owner-private AI and platform research collections. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
+Sixty-four human-history records are indexed in the Mind of Madness research catalog under **Osiris Personal Archive**, alongside the separate owner-private AI and platform research collections. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
 
 These are research references and original summaries, not copied full texts. Historical descriptions remain non-operational: the archive documents coercion, abuse and atrocity without turning them into practical instructions. The “cult” label is not treated as a diagnosis; allegations and legal findings remain distinct; mass-atrocity figures retain source and uncertainty metadata.
 
 The forty-nine human-history records are deliberately categorized as **Osiris Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Osiris-only boundary; it does not train model weights or grant other agents access.
 
-Verification: `backend/src/mind-of-madness.test.mjs` checks all sixty-one records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
+Verification: `backend/src/mind-of-madness.test.mjs` checks all sixty-four records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
 
 
 ## 2026-12-07 — Research expansion and private specialist retrieval
@@ -554,7 +554,7 @@ The global atrocity register was further expanded with three primary truth-commi
 
 ## 2026-12-07 — False-confession and new-religious-movement expansion
 
-The owner-private register now contains **61 unique human-history records**. Six new records deepen three connected areas:
+The owner-private register now contains **64 unique human-history records**. Six new records deepen three connected areas:
 
 - **False confessions:** a 2026 peer-reviewed documentary review of polygraph use in 56 documented false-confession exoneration cases. The catalog preserves the selected-case limitation and does not present its results as a population-wide accuracy estimate.
 - **Organized crime:** a deeper Maxi Trial / Giovanni Falcone dossier connecting justice collaborators, witness protection, cross-border cooperation and institutional resilience.
@@ -576,10 +576,13 @@ Its retrieval response is capped at eight relevant records. It is a context-retr
 
 ## 2026-12-07 — Exoneration statistics and thought-reform history
 
-The private register now contains **61 unique human-history records**. Three additional records connect false-confession research to primary institutional evidence and the historical controversy over brainwashing theories:
+The private register now contains **64 unique human-history records**. Three additional records connect false-confession research to primary institutional evidence and the historical controversy over brainwashing theories:
 
 - The National Registry of Exonerations' 2025 annual report, with its false-confession and official-misconduct figures explicitly tied to the year's exoneration cohort rather than all criminal cases.
 - Leo and Davis's seven-process analysis of how false confessions can contribute to wrongful convictions and failures of post-conviction relief.
 - A paired institutional/legal dossier on the APA's 1987 DIMPAC memorandum and *United States v. Fishman* (1990), preserving the difference between a rejected task-force report, a court's evidentiary ruling in a particular case, and the broader state of thought-reform research.
 
 The new entries are searchable through Miss Chaos's Osiris-only retrieval command. The retrieval scorer now considers source type and category as well as title, tags, source and summary, so searches such as “scholarly review” can surface relevant literature-review records.
+
+
+Three further new-religious-movement records add the San Diego State University Peoples Temple Collection, the U.S. Department of Justice's Waco report and Japan's public-authority retrospective on Aum Shinrikyo. Each is labelled by source type and must be read alongside survivor accounts, court records and independent scholarship rather than treated as a complete account on its own.
