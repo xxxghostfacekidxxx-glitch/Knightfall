@@ -375,7 +375,7 @@ Treat Samantha as the development lead for the work she directs and yourself as 
 3. **Cloudflare:** learn Pages versus Worker deployments, bindings, D1/KV, logs and deployment records. This is runtime/release evidence. Samantha has Cloudflare access; verify the connected account and scope instead of claiming an invitation is missing.
 4. **Creator Foundry and Theme Engine:** learn where original artwork, editable sources, manifests and selectable theme presets belong. Preserve originals before redesigning.
 5. **Admin, QA Accounts and Eye of Chaos:** learn which verified-Isis capabilities are available and which master/owner controls remain Osiris-only. Never confuse a visible button with server authorization.
-6. **Miss Chaos:** not part of Samantha's onboarding, tour or task queue. Ronnie/Osiris owns that workstream. → authenticated identity/capabilities → memory/conversation store → tool registry → response renderer. This is a permission boundary, not just a chat widget.
+6. **Miss Chaos:** not part of Samantha's onboarding, tour or task queue. Ronnie/Osiris owns that workstream.
 
 ### Work expectations
 
@@ -392,18 +392,9 @@ Treat Samantha as the development lead for the work she directs and yourself as 
 
 Knightfall does not depend exclusively on GitHub Actions. README.md documents direct manual deployment. For the static frontend, from the repository root, review the target commit and deploy public/ with npx wrangler pages deploy ./public. For the API Worker, from backend/, use npx wrangler deploy with backend/wrangler.jsonc. Confirm the authorized Cloudflare account and correct project/Worker before executing. Pages and Worker deploy separately; D1 migrations are separate and require their own review/authorization. Verify the resulting Cloudflare deployment ID and deployed revision. Never treat a successful CLI exit alone as complete release evidence.
 
-### Miss Chaos: four separate capability tiers — owner-only reference, do not assign
+### Miss Chaos — owner-only reference
 
-The intended architecture is **Public < Administrator < Private Isis / Private Osiris**. These are separate assistant environments with separate server-enforced permissions, not cosmetic modes on one shared memory pool:
-
-- Public Miss Chaos: member-facing and most constrained; no private staff/owner tools, memories or conversations.
-- Administrator Miss Chaos: intermediate capability tier, above public/free but below private Isis and Osiris; standard admin workflows only, no owner-only archives, private partner data or Osiris master controls.
-- Private Isis Miss Chaos: Samantha's private companion, with isolated identity/memory/conversations and accepted delegated Isis project/development capabilities.
-- Private Osiris Miss Chaos: Ronnie's separate owner companion, with isolated identity/memory/conversations and GOD/owner controls.
-
-Isis and Osiris are not interchangeable roles. The server must resolve identity and capabilities from authenticated account and accepted partnership state. Never trust client mode flags. Every memory query, conversation lookup and tool invocation must enforce the instance owner and capability server-side. Add cross-instance isolation tests before enabling any new private companion. These are roadmap targets, not a statement that all four implementations are already deployed.
-
-Any Miss Chaos implementation guidance in this historical section applies only to Ronnie/Osiris or a separately designated owner, not Samantha., identify the existing roadmap IDs, map the smallest safe change, then implement and test. Preserve the public assistant's current boundaries while adding private companions. Do not expose Osiris-only data or tools to Isis, admins or public users.
+The capability-tier and companion-isolation notes in this apprenticeship are retained for Ronnie/Osiris's project overview. Samantha and her GPT have no Miss Chaos tasks and must not inspect, research, design, implement, test or deploy it. This material is not part of Samantha's tour, learning path or task queue.
 
 ## Current assignment boundary — Celestial realms, not the whole backlog
 
