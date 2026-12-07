@@ -99,7 +99,7 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-guatemala","guatemala memory of silence mayan genocide"],
   ["human-case-east-timor","east timor indonesia occupation chega"],
   ["human-case-indonesia-1965","indonesia 1965 1966 killings"],
-  ["human-case-cambodia","cambodia khmer rouge eccc genocide"],
+  ["human-case-cambodia-eccc","cambodia khmer rouge eccc genocide"],
   ["human-case-armenian-genocide","armenian genocide ottoman empire 1915"],
   ["human-case-argentina-dirty-war","argentina dictatorship conadep nunca mas esma"],
 
