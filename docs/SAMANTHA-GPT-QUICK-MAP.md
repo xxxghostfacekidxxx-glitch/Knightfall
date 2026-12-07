@@ -18,7 +18,7 @@ For the employee-style guided tour and skill progression, read [Isis Development
 2. **Source code:** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main  
    The `main` branch is the code authority.
 3. **Samantha GPT onboarding:** [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md)  
-   Exact QA Action setup, Isis session issuance, test-account activation and credentials handling.
+   Current migration/QA continuity guidance and historical Action reference. The old Action/token setup is paused; do not execute it.
 4. **Current handoff:** [SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md)  
    Current project priorities, architecture, decisions and collaboration authority.
 5. **Detailed file index:** [KNIGHTFALL-REPOSITORY-TREE.md](KNIGHTFALL-REPOSITORY-TREE.md)  
@@ -144,13 +144,13 @@ Samantha's active verified-Isis admin account can use the following existing rep
 - Pause for explicit approval only when the action is destructive, changes production data/permissions, spends money, or has an external consequence that cannot readily be reversed.
 - After each batch, record task ID/version, files, commit SHA, exact tests/results, deployment evidence and one next action in the existing board/task. Read the update back.
 
-## First work session
+## First work session — Celestial assignment
 
-1. Finish the GPT Action connection and five-fixture status check in [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).
-2. Verify the QA Accounts tab is visible in Samantha's signed-in Isis Admin Dashboard using the capability check above.
-3. Open Business Metrics and Eye of Chaos; identify which analytics and QA evidence is available.
-4. Refresh Between the Flames and choose up to three current actionable task IDs.
-5. Inspect only the relevant source/tests and start implementation. Do not begin by auditing all 5,800+ files.
+1. Read the current handoff and Celestial Sanctum assignment; do not configure the retired GPT Action or issue a bearer token.
+2. Refresh Between the Flames and newest Notes. Identify the current assigned Celestial task/version and the remaining Moonology V24 acceptance criteria. Do not select unrelated or unassigned backlog tasks.
+3. Confirm GitHub main and Cloudflare connections; inspect the relevant Celestial source, tests and exact commit history.
+4. Run the focused Celestial test and static audit when a shell/runner is available. Inspect the diff and record evidence.
+5. Use the verified-Isis browser QA Accounts panel only if the task requires a test fixture. Open Business Metrics or Eye of Chaos only when the Celestial task has a specific reason to use them. Do not begin with a sitewide tour or audit.
 
 
 
@@ -159,11 +159,11 @@ Samantha's active verified-Isis admin account can use the following existing rep
 The GPT must follow the [72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint) and the exact [Celestial Sanctum #217 assignment](CELESTIAL-SANCTUM-ISIS-START.md). T+30m: access and claim #217; T+24h: first source-verified code/test/commit contribution; T+48h: board read-back, Cloudflare deployment proof and next bounded batch; T+72h: #220 dependency map and a tested slice if justified. This is an execution deadline, not optional reading. Teach through the real files and dependencies, and record what Samantha actually handled. No fake completion. GPT cannot run in the background, so check elapsed deadlines on each resumed session.
 
 
-## Manual deployment and Miss Chaos direction
+## Manual deployment and scope boundary
 
 **Manual frontend deployment exists:** from a current reviewed Knightfall checkout at repo root, `npx wrangler pages deploy ./public` publishes the static Pages output configured in root `wrangler.jsonc`. Confirm the existing Cloudflare Pages project, authenticated account, deployment record, commit/artifact and production alias. API Worker deployment is separate: `cd backend && npx wrangler deploy`. Never confuse the two, skip tests, run production migrations casually, or expose tokens. See the current handoff for the full safe sequence and evidence checklist.
 
-Miss Chaos's intended capability ladder is Free/public member, Administrator (more capable than Free but still restricted), then separate private advanced companions for Isis and Osiris. Private means separate owner-scoped memories, conversations, retrieval/files and tool permissions, enforced server-side. Isis gets delegated Development Lead capabilities; Osiris retains owner-only controls. This is an approved direction for future implementation, not a claim that it is already deployed.
+Manual deployment is available when a verified Pages or Worker release is needed. Miss Chaos is outside Samantha's current assignment; do not research, inspect, design, implement or test it. Ronnie/Osiris handles that workstream.
 
 
 ## Manual deployment: Pages and Worker are separate
@@ -175,8 +175,6 @@ The repo README documents a direct manual fallback if GitHub Actions is unavaila
 
 Verify the authorized Cloudflare account and target first. Pages and Worker are independent releases; D1 migrations are separate. Verify the resulting deployment ID/revision and smoke checks. Do not claim deployment from a commit or CLI command alone.
 
-## Miss Chaos: planned four-tier architecture
+## Assignment boundary — current and explicit
 
-Target capability order: **Public < Administrator < Private Isis / Private Osiris**. Public is the most constrained. Administrator gets a useful middle tier above public/free but remains below the private companions. Samantha's Private Isis Miss Chaos and Ronnie's Private Osiris Miss Chaos are intended to be separate, more advanced companions with isolated identities, memories, conversations and tool permissions. Isis has delegated partner/development capabilities; Osiris has owner/GOD controls. These are roadmap goals, not claims that the private companions are already live. Enforce all separation server-side; never use a front-end toggle or shared memory pool as a substitute for authorization.
-
-For the implementation tour, start with the existing Miss Chaos mode resolution, authenticated Worker routes, memory/conversation stores and tool registry. Identify the existing roadmap task IDs, map dependencies and add cross-instance isolation tests before enabling the new instances.
+Samantha's current assigned realm is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have **no Miss Chaos tasks**. Do not use this quick map to start a Miss Chaos architecture tour. Other tasks shown on the global board may be unassigned or belong to other collaborators; Ronnie/Osiris handles the overall project overview and cross-realm coordination. The Celestial assignment guide and current live board version determine the next actionable work.
