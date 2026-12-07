@@ -1,3 +1,4 @@
+import {trackAgentHandlers,readToolHistory} from "./src/chaos-action-ledger.mjs";
 import {searchReviewedKnowledge} from "./src/chaos-knowledge-fleet.mjs";
 import {wikipediaLookup,currentClock} from "./chaos-research.mjs";
 import {findChaosGithubRepos} from "./chaos-github-repos.mjs";
@@ -12,7 +13,7 @@ import {companionFleet} from "./src/chaos-companion.mjs";
 export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,readGodAuditSummary,adultConfirmed=false,principalId=null,companionMode="standard"}){
   const safe=(value,max=160)=>String(value||"").trim().slice(0,max);
   const match=(text,query)=>!query||String(text||"").toLowerCase().includes(query.toLowerCase());
-  return {
+  const handlers = {
     "research.wikipedia":async({input})=>wikipediaLookup(input),
     "resource.met":async({input})=>searchChaosResources({source:"met",query:safe(input.query,90)}),
     "resource.polyhaven":async({input})=>searchChaosResources({source:"polyhaven",query:safe(input.query,90),type:input.type}),
@@ -140,4 +141,5 @@ export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,
     "god.audit_summary":async({principal})=>readGodAuditSummary({env,principal}),
     "god.github_health":async()=>getKnightfallGithubHealth()
   };
+  return trackAgentHandlers(env,{id:principalId,companionMode},handlers);
 }
