@@ -29,6 +29,11 @@ test("Original mascot ships as accessible SVG without remote assets",()=>{
  assert.match(icon,/<\/svg>/);
  assert.doesNotMatch(icon,/<image\b|(?:href|src)=["']https?:\/\//);
  assert.match(read("messages.html"),/id="cs-hero-imp" aria-label="Poke Trouble, the Chaosphere chat goblin"[^>]*><img [^>]+alt=""/);
+ const voice=read("chaosphere-imp.js");
+ assert.match(voice,/DELIVERED, MOTHERFUCKERS/);
+ assert.match(voice,/DUMPSTER FIRE IN A TUXEDO/);
+ assert.match(voice,/PUBLIC SERVICE ANNOUNCEMENT WITH TEETH/);
+ assert.match(read("messages.html"),/chaosphere-imp\.js\?v=20261207-unhinged1/);
  assert.match(read("chaosphere.html"),/icons\/chaosphere\.svg/);
 });
 test("Legacy installed messenger identities remain stable, with no new message database",()=>{
