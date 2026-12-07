@@ -99,9 +99,13 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-guatemala","guatemala memory of silence mayan genocide"],
   ["human-case-east-timor","east timor indonesia occupation chega"],
   ["human-case-indonesia-1965","indonesia 1965 1966 killings"],
+  ["human-case-cambodia","cambodia khmer rouge eccc genocide"],
+  ["human-case-armenian-genocide","armenian genocide ottoman empire 1915"],
+  ["human-case-argentina-dirty-war","argentina dictatorship conadep nunca mas esma"],
+
  ];;
- assert.equal(expected.length,39,"the private human-history register should contain 39 unique curated records");
- assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,39,"all owner-private records must remain in the owner archive");
+ assert.equal(expected.length,42,"the private human-history register should contain 42 unique curated records");
+ assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,42,"all owner-private records must remain in the owner archive");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -116,4 +120,14 @@ test("human history collections remain indexed and private to the Osiris archive
   assert.ok(results.length<=8,query);
   assert.ok(!expected.some(([id])=>results.some(row=>row.id===id)),query);
  }
+});
+
+test("thought-reform research remains owner-private and scientifically qualified",()=>{
+ const row=mindResearch.find(x=>x.id==="mind-cult-frameworks-critique");
+ assert.ok(row);
+ assert.equal(row.category,"Osiris Personal Archive");
+ assert.ok(row.description.includes("not a validated diagnostic checklist"));
+ assert.ok(row.description.includes("civil liberties"));
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+ assert.ok(searchMindResearch("thought reform lifton coercive persuasion scientific debate","Osiris Personal Archive").some(x=>x.id===row.id));
 });
