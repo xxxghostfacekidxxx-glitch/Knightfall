@@ -283,3 +283,75 @@ Creator-side work order:
 Official source checked: [OpenAI — Custom GPT retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq). OpenAI states that the standard retirement date is December 11, 2026, migration eligibility and timing vary by account/workspace, the creator or eligible workspace admin migrates, custom Actions do not transfer, and a migrated plugin starts private and must be shared separately.
 
 **What remains unverified:** which account created the Ash-Fall QA GPT; whether that account currently has the migration control; whether migration has been completed; the plugin's final name; and the replacement integration's availability. These are creator-side facts, not things this repository can prove.
+
+
+## Manual deployment fallback — Pages and Worker
+
+**We have a manual deployment path. GitHub Actions / automatic Cloudflare Pages deployment is not the only way to publish a verified change.** Samantha's GPT must know this and must not treat a stalled or skipped Pages workflow as an automatic dead end.
+
+### Static site / Cloudflare Pages
+
+The repository's root `wrangler.jsonc` defines `pages_build_output_dir: ./public`; the current static site has no required framework build step. From a clean, current Knightfall checkout at the repository root:
+
+```bash
+git status --short --branch
+git fetch origin main
+git pull --ff-only origin main
+npx wrangler pages deploy ./public
+```
+
+Wrangler must already be authenticated to the correct Cloudflare account and the existing Pages project. If project selection is not resolved by the checked-in configuration or Wrangler prompt, verify the existing project name in Cloudflare before specifying it; do not guess or create a second project. After upload, inspect the Pages deployment record in Cloudflare and confirm the deployed commit/artifact and production alias. Then perform a narrow production acceptance check. A successful CLI exit alone is not sufficient deployment evidence.
+
+### API Worker (separate deployment)
+
+The API Worker is a separate project with its own configuration under `backend/wrangler.jsonc`. From the repository root, after reviewing the Worker diff and relevant tests:
+
+```bash
+cd backend
+npx wrangler deploy
+```
+
+This deploys the Worker configured by the backend Wrangler file; it does not deploy Pages. Check the resulting Worker deployment/version and runtime logs in Cloudflare. Pages and Worker releases are independent and must be verified independently.
+
+### Rules for manual release
+
+- Use manual deployment when automatic deployment is skipped, delayed or unavailable, after verifying the intended commit and required tests. It is a supported fallback, not permission to skip review.
+- Deploy only the intended, current `main` checkout. Confirm `git status`, branch and commit first; do not deploy stale local files or uncommitted experiments.
+- Do not run D1 migrations, alter bindings/secrets, change routes/domains or perform destructive production operations as part of a routine manual deploy. Those are separate reviewed actions requiring the appropriate approval.
+- Never paste Cloudflare API tokens into chat, docs, shell transcripts or commits. Authenticate Wrangler through the approved local login/credential mechanism.
+- Record the exact commit SHA, command, Cloudflare deployment/version ID, environment/alias, result and post-deploy check. If Cloudflare credentials or scope are unavailable, state that exact blocker; do not claim the manual deploy occurred.
+- If the deployment is Pages-only, do not claim the API Worker changed. If Worker-only, do not claim the website frontend changed.
+
+The manual fallback is already documented in the repository root `README.md` as `npx wrangler pages deploy ./public`; this section makes the operational separation and verification requirements explicit for Samantha's GPT.
+
+## Miss Chaos: three distinct product tiers and private Isis/Osiris companions
+
+This is an approved product direction and architecture target, **not a claim that all three tiers or the private companions are already implemented**. Samantha's GPT must preserve this distinction when designing or coding Miss Chaos.
+
+### Public member Miss Chaos
+
+The public/member-facing Miss Chaos remains the standard shared product. Its capabilities are governed by the member's account tier, server-side entitlements, privacy rules and the published capability matrix. It must not expose private companion memory, private research, privileged project tools or owner-only controls.
+
+### Administrator Miss Chaos
+
+The Administrator-level companion should be meaningfully more capable than the Free/public baseline, with staff-appropriate research, moderation-support, reporting and approved workflow tools. It is nevertheless deliberately more restricted than the private Isis and Osiris companions. Administrator access does not imply access to Osiris's private workspace, Isis's private companion, private journals/messages, owner vault, unrestricted infrastructure controls, or unrestricted code/deployment authority. Enforce this on the server, not only by hiding buttons.
+
+### Private Isis and Osiris Miss Chaoses
+
+The plan is to give **Isis and Osiris their own separate, private, more advanced personal Miss Chaos instances**. These are not merely different skins or public bots with a larger prompt. Each should have its own authenticated owner identity, private conversation and memory scope, approved project context, tool permissions, research/workspace state and explicit audit boundaries.
+
+- **Isis's private Miss Chaos:** a dedicated Samantha companion for her Development Lead work, learning, research, Creator Foundry, approved project execution and collaboration. It should understand her own private working context and permitted Knightfall projects, while respecting Osiris-only controls and all member privacy boundaries.
+- **Osiris's private Miss Chaos:** a separate owner companion for the Osiris workspace, private project archive, owner-level research and owner-authorized orchestration. It must not share its private memory or conversations with Isis, Administrators or public members.
+- **Separation is mandatory:** never implement these as a shared global memory bucket with role-based UI filters. Scope identity, memory, conversation history, files/retrieval, tool grants and audit records to the authenticated owner/companion. A prompt instruction is not an authorization boundary.
+- **Capability ladder:** Free/public baseline < Administrator companion < private Isis/Osiris companions. The private companions can have distinct capability sets; do not assume they must be identical. Osiris retains owner-only controls. Isis receives the explicit delegated powers already granted to her, not automatic GOD privileges.
+- **No privilege by name:** verify the authenticated account, accepted partnership/delegation and server-side capability checks on every privileged operation. A client-supplied role, bot name, prompt or session flag cannot grant access.
+
+### Implementation path for Samantha
+
+Treat this as a real roadmap workstream, not an immediate unreviewed rewrite. Start by mapping the existing Miss Chaos modes, server permission resolver, companion ownership/memory isolation, tool registry, review docket, research retrieval, and existing tests. Relevant starting points include `backend/src/chaos-companion.mjs`, `backend/src/bot-creator-access.js`, `backend/src/eye-of-chaos.js`, the Miss Chaos guide and the `docs/MISS-CHAOS-*` architecture documents. Confirm current paths on `main` before editing.
+
+Produce a capability matrix for Free/public, Administrator, private Isis and private Osiris; map each capability to server-side authorization, data scope, tool scope, audit event and regression test. Then implement in small slices: first prove cross-account memory/conversation isolation, then server-side tier resolution, then per-companion tool grants and private retrieval, then UI selection/presence and operational workflows. Reuse existing architecture where sound; do not create duplicate bot systems or expose private content to make the UI convenient.
+
+Acceptance requires negative as well as positive tests: an ordinary member cannot access staff tools; an Administrator cannot read Isis/Osiris private memory or owner vault; Isis cannot invoke Osiris-only controls; Isis and Osiris cannot read each other's private companion conversations unless an explicit, narrowly scoped sharing feature is designed and authorized. Verify the public experience remains functional. No production data migration or privilege expansion without explicit approval.
+
+**Teaching note:** explain to Samantha the difference between identity, authentication, authorization, entitlements, data isolation and UI visibility. The core lesson is that a hidden button is not security; the Worker must deny the request even if someone calls the endpoint directly.
