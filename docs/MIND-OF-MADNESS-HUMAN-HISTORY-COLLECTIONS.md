@@ -312,6 +312,43 @@ The following entries extend the modern-era atlas across Central America and Sou
 - **East Timor / Timor-Leste, 1974–1999:** the CAVR *Chega!* report documents unlawful killings, disappearances, forced displacement, famine, detention, torture, sexual violence and command responsibility during the conflict and occupation. Treat it as a truth-commission record, not an individual criminal judgment. Executive summary: https://www.etan.org/etanpdf/2006/CAVR/Chega%21-Report-Executive-Summary.pdf.
 - **Indonesia, 1965–1966:** add a regionally differentiated case study of mass killings and detention following the 1965 political crisis. Research must preserve uncertainty in casualty estimates, variation in local responsibility, the distinction between military and civilian perpetrators, and the contested legal and political aftermath. The 2016 International People’s Tribunal is a civil-society tribunal, not a state criminal court. Scholarly review: https://journals.sagepub.com/doi/10.1177/186810341303200301; Oxford Handbook chapter on crimes against humanity: https://doi.org/10.1093/oxfordhb/9780190915629.013.34; IPT report: https://www.tribunal1965.org/en/final-report-of-the-ipt-1965/.
 
+## VI. Additional case files and research critique — 7 December 2026
+
+This installment adds three historical atrocity case files and one methodological research record. All four are indexed to the Osiris-only archive.
+
+### Southeast Asia — Cambodia, 1975–1979
+The Extraordinary Chambers in the Courts of Cambodia (ECCC) investigated crimes committed during Democratic Kampuchea. Its official archive contains more than two million pages of judicially significant records, including evidence and decisions from investigations, trials and appeals. Case 001 resulted in the conviction of Kaing Guek Eav (Duch); Case 002/02 resulted in genocide, crimes against humanity and war-crimes convictions against Nuon Chea and Khieu Samphan, including genocide findings concerning Cham and Vietnamese victims. Keep the case numbers, appeal history and final procedural status distinct. The ECCC completed its judicial proceedings and began residual functions in January 2023.
+
+Sources:
+- ECCC official site and archive: https://www.eccc.gov.kh/en
+- ECCC archive access and classification guide: https://eccc.gov.kh/en/faq
+- USHMM case summaries: https://www.ushmm.org/genocide-prevention/countries/cambodia/the-cases
+- Documentation Center of Cambodia evidence databases: https://databases.dccam.org/database-pd
+
+### Ottoman Empire — Armenian Genocide, 1915–1916
+The US Holocaust Memorial Museum documents mass killings, deportations and the deliberate creation of lethal conditions through starvation, exposure and disease, as well as forced removal of children. Its published death estimate is a range, not an exact count. The case file should connect late Ottoman political developments, the Committee of Union and Progress, World War I, regional implementation, diplomatic and relief testimony, Armenian survival and diaspora, and Raphael Lemkin’s later work on genocide law. Keep historical scholarship distinct from the politics of contemporary state recognition and reject collective blame against present-day populations.
+
+Sources:
+- USHMM in-depth historical overview: https://encyclopedia.ushmm.org/content/en/article/the-armenian-genocide-1915-16-in-depth
+- Hilmar Kaiser, “Genocide at the Twilight of the Ottoman Empire,” *Oxford Handbook of Genocide Studies*: https://doi.org/10.1093/oxfordhb/9780199232116.013.0019
+
+### South America — Argentina, 1976–1983
+CONADEP’s *Nunca Más* report documented disappearances, clandestine detention centers, torture, child appropriation and theft of property through testimony and investigation. Later ESMA trials developed additional evidence, including gender violence and forced labor. Treat the truth-commission report, archival holdings, prosecutions and individual judgments as distinct kinds of evidence. Include survivors, relatives, human-rights groups, forensic anthropology and the continuing work of identification and democratic accountability.
+
+Sources:
+- Memoria Abierta, CONADEP and *Nunca Más*: https://hacerjusticia.memoriaabierta.org.ar/ar/hito/conadep-and-nunca-mas?z_language=en
+- Argentine National Memory Archive catalogue: https://catalogo.jus.gob.ar/index.php/represores
+- Latin American Research Review, “Aportes de los juicios penales…”: https://doi.org/10.25222/larr.767
+- Argentine Public Prosecutor’s Office, ESMA trial timeline: https://www.fiscales.gob.ar/wp-content/uploads/2023/12/ESMA-linea-tiempo.pdf
+
+### Thought reform — methodological counterpoint
+Lifton’s eight criteria of ideological totalism are useful as a historical and interpretive framework, but they are not a validated diagnostic checklist. Young and Griffith’s critique of coercive-persuasion theory warns against presenting “brainwashing” as a scientifically settled mechanism or assuming that unfamiliar religious belief proves abuse. Later historical scholarship examines how brainwashing claims shaped anti-cult activism and deprogramming controversies. Future entries should compare theoretical claims against observable conduct, documented harm, consent, freedom to leave, exploitation, threats and civil-liberties protections.
+
+Sources:
+- Robert Jay Lifton, “Eight Criteria for Thought Reform in Cults”: https://internationalculticstudies.org/icsa-insights/eight-criteria-for-thought-reform-in-cults/
+- Young and Griffith, “A Critical Evaluation of Coercive Persuasion as Used in the Assessment of Cults” (1992): https://doi.org/10.1002/bsl.2370100109
+- Historical review of psychedelics, belief transmission and the brainwashing debate: https://pmc.ncbi.nlm.nih.gov/articles/PMC8651242/
+
 ### Legal-status update protocol
 
 For every live or recently concluded case, record the institution, case/situation identifier, date of the latest procedural update, exact type of proceeding, what the court decided, what remains pending, and whether the decision concerns a state or an individual. Never convert an investigation, warrant application, indictment, provisional measure, or reasonable-grounds finding into a conviction. Conversely, do not describe a final judgment as merely an allegation. Keep appeal status current.
