@@ -86,5 +86,5 @@ export function d1BackgroundPolicy(usage,strict=false){
  if(![usage.rows_read,usage.rows_written].every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0))return {mode:"unknown",allow:!strict};
  const fraction=Math.max(usage.rows_read/5000000,usage.rows_written/100000);
  if(!Number.isFinite(fraction)||fraction<0)return {mode:"unknown",allow:!strict};
- return {mode:fraction>=.75?"reserve":fraction>=.5?"caution":"normal",allow:fraction<.75,fraction};
+ return {mode:fraction>=.5?"reserve":fraction>=.35?"caution":"normal",allow:fraction<.5,fraction};
 }
