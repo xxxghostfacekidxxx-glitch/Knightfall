@@ -3,7 +3,7 @@
 const STOP=new Set(["the","and","for","with","from","that","this","what","how","can","you","use","about","into","are","was","were","has","have","your","our","their"]);
 const words=value=>new Set((String(value||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(x=>!STOP.has(x)));
 const overlap=(a,b)=>{let n=0;for(const t of a)if(b.has(t))n++;return n;};
-const clean=(v,n=500)=>String(v??"").replace(/[\\u0000-\\u001f\\u007f]/g," ").trim().slice(0,n);
+const clean=(v,n=500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n);
 export function selectResearchSpecialists(query,fleet,{limit=4}={}){
  const q=words(query);if(!q.size)return [];
  const ranked=(Array.isArray(fleet)?fleet:[]).map(agent=>{
