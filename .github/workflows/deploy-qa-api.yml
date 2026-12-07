@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: deploy-knightfall-qa-api
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -25,6 +25,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Install Worker dependencies
+        run: npm install --prefix backend --no-audit --no-fund
 
       - name: Validate QA management code
         run: |
@@ -38,9 +41,6 @@ jobs:
           node --check scripts/ownership-audit.mjs
           node --check scripts/identity-qa-live.mjs
           node --test scripts/role-visibility.test.mjs backend/src/qa-account-management.test.mjs backend/src/qa-oidc-auth.test.mjs backend/src/mind-of-madness.test.mjs scripts/eye-tool-review.test.mjs backend/src/eye-tool-review-access.test.mjs
-
-      - name: Install Worker dependencies
-        run: npm install --prefix backend --no-audit --no-fund
 
       - name: Validate Order 66 transport diagnostics, intake, and regression expectations
         run: |

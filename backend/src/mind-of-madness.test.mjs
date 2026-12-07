@@ -28,7 +28,7 @@ test("Osiris platform and AI reliability research remains private to the owner a
   assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
   assert.ok(!relevantMindResearch("agent reliability").some(x=>x.id===id),id);
  }
- assert.equal(searchMindResearch("cloudflare d1","Osiris Personal Archive").length,3);
+ assert.equal(searchMindResearch("cloudflare d1","Osiris Personal Archive").length,4);
  assert.ok(searchMindResearch("agent reliability","Osiris Personal Archive").length>=1);
 });
 

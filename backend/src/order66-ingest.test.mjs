@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";import {normalizeResearchUpload,ingestResearch,researchPreflight,validResearchSlot,hourlyResearchSlot,RESEARCH_REPLAY_SLOTS} from "./order66-ingest.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_SLOT_MS,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";import {normalizeResearchUpload,ingestResearch,researchPreflight,validResearchSlot,hourlyResearchSlot,RESEARCH_REPLAY_SLOTS} from "./order66-ingest.mjs";
 const now=Date.now(),hour=Math.floor(now/300000);const payload={runId:42,sha:"a".repeat(40),hour,results:assignments(hour*300000).map(a=>({key:a.key,source:a.source,records:[],primaryFailure:null,error:null}))};
 test("hourly fallback targets the same canonical slot as the Worker run",()=>{
  const hourStart=Math.floor(now/3600000)*3600000;
