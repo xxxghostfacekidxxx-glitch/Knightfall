@@ -17,6 +17,9 @@ function ok(r, codes, label) {
 }
 
 const fixtureCookies = await getQaFixtureCookies();
+for (const username of ["rogue_leader","night_stalker","shadow_command"]) {
+  if (!fixtureCookies[username]) throw new Error("Missing ephemeral QA session for " + username + ".");
+}
 const member = fixtureCookies.rogue_leader;
 const moderator = fixtureCookies.night_stalker;
 const admin = fixtureCookies.shadow_command;
