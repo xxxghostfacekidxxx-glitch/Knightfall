@@ -79,3 +79,25 @@ test("Trouble launcher art stays separate from the static app icon and Android p
  const native=readFileSync(new URL("../android/ruinwire/src/main/res/drawable/ruinwire_icon.xml",import.meta.url),"utf8");
  assert.ok(native.includes('viewportWidth="320"')&&native.includes("#ffcf4c"));
 });
+
+test("Trouble voice decks shuffle without repeating until each mood deck is exhausted",()=>{
+ const store=new Map();
+ const sandbox={
+  window:{matchMedia:()=>({matches:true,addEventListener(){}}),addEventListener(){},dispatchEvent(){}},
+  document:{hidden:false,readyState:"complete",getElementById(){return null},querySelectorAll(){return[]},addEventListener(){}},
+  localStorage:{getItem(key){return store.get(key)??null},setItem(key,value){store.set(key,String(value))}},
+  Event:class EventStub{},Math
+ };
+ vm.runInNewContext(read("chaosphere-imp.js"),sandbox);
+ const imp=sandbox.window.ChaosphereImp;
+ const moods=["wake","incoming","sending","sent","failed","invite","roaming"];
+ for(let level=0;level<4;level++){
+  imp.setSpice(level);
+  for(const mood of moods){
+   const voice=imp.createVoice(),picked=Array.from({length:25},()=>voice.next(mood));
+   assert.equal(new Set(picked.slice(0,level===3?24:5)).size,level===3?24:5,level+":"+mood+" should exhaust a unique phrase deck");
+   assert.notEqual(picked.at(-1),picked.at(-2),level+":"+mood+" must not repeat at the shuffle boundary");
+   assert.ok(picked.every(line=>typeof line==="string"&&line.length>0));
+  }
+ }
+});
