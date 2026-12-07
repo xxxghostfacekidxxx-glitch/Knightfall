@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {stat,readFile} from "node:fs/promises";
+import {stat,readFile,readdir} from "node:fs/promises";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 const root=process.cwd();
@@ -20,10 +20,23 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  await required("lang/eng.traineddata",1000000);
  await required("pdfjs/pdf.mjs",100000);
  await required("pdfjs/pdf.worker.mjs",100000);
- await required("pdfjs/cmaps/Identity-H.bcmap",100);
+ await required("pdfjs/cmaps/78-EUC-H.bcmap",100);
  await required("pdfjs/standard_fonts/FoxitSans.pfb",1000).catch(()=>required("pdfjs/standard_fonts/LiberationSans-Regular.ttf",1000));
  await required("jszip/jszip.min.js",10000);
  await required("THIRD-PARTY-NOTICES.md",100);
+ await required("lang/MODEL-PROVENANCE.txt",100);
+ await required("licenses/tesseract-core/INDEX.txt",100);
+ const provenance=await readFile(asset("lang/MODEL-PROVENANCE.txt"),"utf8");
+ assert.match(provenance,/87416418657359cb625c412a48b6e1d6d41c29bd/);
+ assert.match(provenance,/SHA-256: [a-f0-9]{64}/);
+ const index=await readFile(asset("licenses/tesseract-core/INDEX.txt"),"utf8");
+ for(const component of ["leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","tesseract","openlibm"]){
+  assert.match(index,new RegExp("tesseract-core/"+component+"/"),"missing legal files for "+component);
+ }
+ const notice=await readFile(asset("THIRD-PARTY-NOTICES.md"),"utf8");
+ for(const component of ["Leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","OpenLibm"]){
+  assert.match(notice,new RegExp(component,"i"));
+ }
 });
 test("Textract vendor runtime versions and local-only URLs match the source integration",()=>{
  const manifest=JSON.parse(readFileSync(path.join(root,"package.json"),"utf8"));
