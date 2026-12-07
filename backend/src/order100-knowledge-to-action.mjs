@@ -22,7 +22,7 @@ export function buildKnowledgeBrief({query,agents=[],references=[],privateResear
   const title=clean(raw.title||raw.name||raw.task_text,240),description=clean(raw.description||raw.summary||raw.abstract||[raw.approach,raw.outcome].filter(Boolean).join(". "),900),url=clean(raw.url||raw.sourceUrl,500);
   if(!title&&!description)return;
   const score=overlap(q,words([title,description,raw.query,raw.topic].join(" ")));
-  items.push({kind,title,description,url:url||null,agent:agentKey||raw.agent||raw.researcher||null,score,decision:raw.decision||null,quality:Number.isFinite(Number(raw.quality))?Number(raw.quality):null,verified:raw.verified===true||Number(raw.verified)===1,source:clean(raw.source||raw.teacher||"",80)||null});
+  items.push({kind,title,description,url:url||null,agent:agentKey||raw.agent||raw.researcher||null,score,decision:raw.decision||null,quality:Number.isFinite(Number(raw.quality))?Number(raw.quality):null,verified:kind==="verified-experience"&&(raw.verified===true||Number(raw.verified)===1),source:clean(raw.source||raw.teacher||"",80)||null});
  };
  for(const r of references)add("screened-reference",r);
  for(const r of privateResearch)add("osiris-private-archive",r);
