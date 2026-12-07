@@ -1,5 +1,5 @@
 {
-  "name": "knightfall-static-vendor-build",
+  "name": "knightfall-textract-vendor-build",
   "private": true,
   "type": "module",
   "scripts": {
