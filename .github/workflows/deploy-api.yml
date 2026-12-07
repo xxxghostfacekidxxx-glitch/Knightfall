@@ -48,7 +48,8 @@ permissions:
 
 concurrency:
   group: deploy-knightfall-api
-  cancel-in-progress: true
+  # Never cancel an active production deployment. GitHub retains only the newest pending run.
+  cancel-in-progress: false
 
 jobs:
   # Use [skip-prod] on QA-only or private-archive commits to keep isolated changes out of production.
