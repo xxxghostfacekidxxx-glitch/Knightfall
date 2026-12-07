@@ -1,17 +1,13 @@
 name: Knightfall Ownership Audit
 
 on:
-  pull_request:
   workflow_dispatch:
   schedule:
     - cron: "37 4 * * 1"
-  push:
+  workflow_run:
+    workflows: ["Deploy Knightfall QA API"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "backend/**"
-      - "scripts/ownership-audit.mjs"
-      - "scripts/qa-oidc-session.mjs"
-      - ".github/workflows/ownership-audit.yml"
 
 permissions:
   contents: read
@@ -23,7 +19,7 @@ concurrency:
 jobs:
   ownership_audit:
     name: Account ownership and privacy tests (ephemeral OIDC)
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'pull_request')
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
