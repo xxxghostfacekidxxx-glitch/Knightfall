@@ -11,8 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/zodiacfonts@1.1.1/css/zodiac-fonts.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/moonology.css">
-  <link rel="stylesheet" href="/celestial-sanctum-theme.css">
+  <link rel="stylesheet" href="/moonology.css?v=20261207-moonology-v25-cleanup1">
+  <link rel="stylesheet" href="/celestial-sanctum-theme.css?v=20261207-moonology-v25-cleanup1" data-kf-layout-tail>
   <script src="/nav.js" defer></script>
   <script type="module" src="/moonology.mjs"></script>
 </head>
@@ -33,25 +33,38 @@
           <p id="moon-now-phase" class="moon-phase-name">Calculating the current phase…</p>
           <p id="moon-now-details" class="moon-muted"></p>
         </div>
-      </div><nav class="moon-lunar-quicklook" aria-label="December 2026 lunar dates">
-  <span class="moon-lunar-quicklook-label">December lunar dates</span>
-  <a href="#event-last-virgo"><span>01</span> Last Quarter · Virgo</a>
-  <a href="#event-new-sagittarius"><span>08</span> New Moon · Sagittarius</a>
-  <a href="#event-first-pisces"><span>16</span> First Quarter · Pisces</a>
-  <a href="#event-full-cancer"><span>23</span> Full Moon · Cancer</a>
-  <a href="#event-last-libra"><span>30</span> Last Quarter · Libra</a>
-</nav>
+      </div>
       <div id="rising-lens" class="moon-guidance-shell" aria-labelledby="moon-lens-toggle-label">
       <p class="moon-guidance-intro"><strong>The Moon’s story is shared, but your Rising sign offers another perspective on how its themes may connect with your own life.</strong> Open the lens when you feel curious; leave it tucked away whenever you prefer. <span class="moon-optional-note">Totally optional.</span></p>
       <label class="moon-lens-toggle"><input id="moon-lens-enabled" type="checkbox"><span class="moon-switch-track" aria-hidden="true"></span><span class="moon-toggle-label" id="moon-lens-toggle-label">Rising Sign Lens</span></label>
-      <div id="moon-lens-controls" hidden><div class="moon-rising-copy"><strong>Rising Sign Lens</strong><br>Choose your Rising sign to preview how the Moon’s sign can be explored through Whole Sign houses.</div><label for="moon-rising-sign">Rising sign</label><select id="moon-rising-sign"><option value="">Choose a rising sign</option><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option></select><p id="moon-lens-result" class="moon-muted" aria-live="polite">Choose a rising sign to preview the Whole Sign house sequence.</p><p class="moon-lens-caveat">Illustrative Whole Sign sequence only. This preview is not presented as Yasmin Boland’s Moonology house-mapping method and does not change natal chart settings.</p></div>
+      <div id="moon-lens-controls" hidden><div class="moon-rising-copy"><strong>Rising Sign Lens</strong><br>Choose your Rising sign to preview the houses activated by December’s New and Full Moons.</div><label for="moon-rising-sign">Rising sign</label><select id="moon-rising-sign"><option value="">Choose a rising sign</option><option>Aries</option><option>Taurus</option><option>Gemini</option><option>Cancer</option><option>Leo</option><option>Virgo</option><option>Libra</option><option>Scorpio</option><option>Sagittarius</option><option>Capricorn</option><option>Aquarius</option><option>Pisces</option></select><p id="moon-lens-result" class="moon-muted" aria-live="polite">Choose a rising sign to preview the Whole Sign house sequence.</p><p class="moon-lens-caveat">This optional Moonology view uses a Whole Sign sequence; it does not change your natal chart’s house-system setting.</p></div>
     </div>
-      <a class="moon-button" href="#journal">Open Moon Journal</a>
+      <nav class="moon-intro-actions" aria-label="Moonology shortcuts">
+        <a class="moon-button" href="#journal">Open Moon Journal</a>
+        <a class="moon-button" href="#moon-phase-reflections">Moon Phase Reflections</a>
+      </nav>
     </header>
+
+    <details id="moon-calendar-disclosure" class="moon-panel moon-calendar-disclosure"><summary><span><strong>Lunar calendar</strong><small> A quiet day-by-day reference</small></span><span aria-hidden="true">＋</span></summary><div class="moon-calendar-content"><section id="moon-upcoming-panel" class="moon-panel" aria-labelledby="moon-upcoming-title">
+        <h2 id="moon-upcoming-title">Upcoming primary phases</h2>
+        <p id="moon-time-zone" class="moon-muted"></p>
+        <ul id="moon-upcoming" class="moon-upcoming"></ul>
+      </section>
+      <div class="moon-section-head">
+        <div>
+          <h2 id="moon-calendar-title">Lunar calendar</h2>
+          <p class="moon-muted">Daily phases are sampled at noon in your device’s time zone.</p>
+        </div>
+        <label>Month <input id="moon-month" type="month" min="1900-01" max="2100-12"></label>
+      </div>
+      <div id="moon-calendar" class="moon-calendar" role="group" aria-label="Calendar dates"></div>
+      <p id="moon-selected" class="moon-muted" role="status">Select a date to see its phase.</p>
+      <a id="moon-write-date" href="#journal" hidden>Journal for this date</a>
+    </div></details>
 
 <section id="following-moon" class="moon-panel moon-following" aria-labelledby="moon-guide-title">
       <details class="moon-foundations-details">
-        <summary><span><h2 id="moon-guide-title">Following The Moon</h2><small>Moonology foundations</small></span></summary>
+        <summary><span><h2 id="moon-guide-title">Following the Moon</h2><small>A year-round guide to the Moon&#39;s eight phases and their rhythms.</small></span></summary>
         <div class="moon-foundations-content"><div class="moon-foundations">
         <p><em>The Moon moves through a repeating cycle of <span class="moon-concept moon-begin">beginnings</span>, <span class="moon-concept moon-grow">growth</span>, <span class="moon-concept moon-illuminate">illumination</span>, <span class="moon-concept moon-reflect">reflection</span>, and <span class="moon-concept moon-release">release</span>. Each phase brings a different point of view—and a different invitation to pause and notice.</em></p>
         <p>You don’t need to know astrology to start here. Moonology explores the Moon’s phases and the symbolism traditionally associated with them, offering a little space for <span class="moon-concept moon-begin">intention</span>, curiosity, and self-awareness.</p>
@@ -64,7 +77,7 @@
 <section id="cosmic-current" class="moon-panel moon-cosmic-current" aria-labelledby="cosmic-current-title">
       <p class="moon-eyebrow">THE WIDER SKY</p>
       <details class="moon-cosmic-details">
-        <summary><span><h2 id="cosmic-current-title">December’s Cosmic Weather</h2><small>Planetary movements and the atmosphere of the month</small></span><span aria-hidden="true">＋</span></summary>
+        <summary><span><h2 id="cosmic-current-title">December’s Cosmic Weather</h2><small>An optional monthly overview of the wider astrological themes and events.</small></span><span aria-hidden="true">＋</span></summary>
         <div class="moon-cosmic-copy">
           <p>December opens with <em>Venus re-entering Scorpio</em> on December 4, returning to the sign after her retrograde journey through Libra. The review began when Venus stationed retrograde in Scorpio on October 3, then crossed back into Libra before turning direct on November 13. Her return brings earlier Scorpio themes—intimacy, trust, desire, and shared values—back into focus. Venus remains in Scorpio until January 7, 2027, and completes her post-retrograde shadow on December 15, reaching the degree where the retrograde began.</p>
           <p><em>Mercury enters Sagittarius</em> on December 6, following its time in Scorpio. The conversational emphasis shifts from probing, investigating, and reading between the lines toward wider questions, frank exchanges, learning, and exploring the bigger picture. Mercury stays in Sagittarius until December 25—just under three weeks—before entering Capricorn, where it remains until January 13. That next shift favors a more measured, practical approach to planning and conversation. Along the way, Mercury opposes Uranus on December 8, then squares Mars on December 9, so ideas and conversations may arrive quickly and with a sharper edge.</p>
@@ -86,7 +99,13 @@
         </div>
       </details>
     </section>
-<div id="lunar-event-list" class="moon-event-detail-list">
+<section id="moon-phase-reflections" class="moon-reflections" aria-labelledby="moon-phase-reflections-title">
+      <header class="moon-reflections-heading">
+        <p class="moon-eyebrow">THE LUNAR CYCLE</p>
+        <h2 id="moon-phase-reflections-title">Moon Phase Reflections</h2>
+        <p class="moon-reflections-intro">Explore each phase, find its reflection, and make the Moon&#39;s current chapter your own.</p>
+      </header>
+      <div id="lunar-event-list" class="moon-event-detail-list">
         <article class="moon-event moon-event-detail moon-event-quarter" id="event-last-virgo">
           <div class="moon-event-heading"><span class="moon-event-glyph" aria-hidden="true">🌗</span><div><time datetime="2026-12-01T00:08:00-06:00">December 1 · 12:08 a.m. CST</time><h3>Last Quarter · Virgo</h3></div></div>
           <p>With the Moon in Virgo, this phase brings attention to routines, details, and the small adjustments that can make everyday life feel more workable. It can be a useful moment to separate what genuinely helps from what has simply become extra.</p>
@@ -117,22 +136,8 @@
           <div class="moon-event-reflection"><h4>Reflection</h4><div class="moon-journal-demo"><button type="button" data-journal-day="2026-12-30" data-journal-prompt="Last Quarter in Libra · Where would a little more balance help—and what conversation, boundary, or adjustment could move things in that direction?">Open Moon Journal</button></div></div>
         </article>
       </div>
-<details id="moon-calendar-disclosure" class="moon-panel moon-calendar-disclosure"><summary><span><strong>Lunar calendar</strong><small> A quiet day-by-day reference</small></span><span aria-hidden="true">＋</span></summary><div class="moon-calendar-content"><section id="moon-upcoming-panel" class="moon-panel" aria-labelledby="moon-upcoming-title">
-        <h2 id="moon-upcoming-title">Upcoming primary phases</h2>
-        <p id="moon-time-zone" class="moon-muted"></p>
-        <ul id="moon-upcoming" class="moon-upcoming"></ul>
-      </section>
-      <div class="moon-section-head">
-        <div>
-          <h2 id="moon-calendar-title">Lunar calendar</h2>
-          <p class="moon-muted">Daily phases are sampled at noon in your device’s time zone.</p>
-        </div>
-        <label>Month <input id="moon-month" type="month" min="1900-01" max="2100-12"></label>
-      </div>
-      <div id="moon-calendar" class="moon-calendar" role="group" aria-label="Calendar dates"></div>
-      <p id="moon-selected" class="moon-muted" role="status">Select a date to see its phase.</p>
-      <a id="moon-write-date" href="#journal" hidden>Journal for this date</a>
-    </div></details>
+    </section>
+
 <section id="journal" class="moon-panel" aria-labelledby="moon-journal-title">
       <h2 id="moon-journal-title">Moon Journal</h2>
       <p class="moon-muted">Keep one private entry per date. Entries sync to your Ash-Fall account.</p>

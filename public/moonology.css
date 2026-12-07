@@ -1,11 +1,9 @@
-.moonology-page { background: #0c0914; color: #f6effb; }
 .moon-shell {
   max-width: 1080px;
   width: min(100% - 2rem, 1080px);
   margin: 1.6rem auto 3rem;
   display: grid;
   gap: 1rem;
-  font-family: system-ui, sans-serif;
 }
 .moon-shell h1, .moon-shell h2, .moon-shell h3 { margin: 0; }
 .moon-shell p { margin: .45rem 0; }

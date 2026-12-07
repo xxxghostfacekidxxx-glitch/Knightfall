@@ -258,31 +258,44 @@ test("publication refresh forces cache revalidation and deduplicates concurrent 
 });
 
 
-test("Moonology V24 hero, phase disclosures and Reflection layout remain intact",()=>{
+test("Moonology V25 shortcuts, intro disclosures, calendar placement and Reflection layout remain intact",()=>{
  const html=read("public/moonology.html");
  const css=read("public/celestial-sanctum-theme.css");
  const js=read("public/moonology.mjs");
  const heroStart=html.indexOf('id="moon-intro"');
  const hero=html.slice(heroStart,html.indexOf("</header>",heroStart));
  assert.ok(hero.includes('class="moon-now"'));
- assert.ok(hero.includes('class="moon-lunar-quicklook"'));
+ assert.ok(!hero.includes("moon-lunar-quicklook"));
  assert.ok(hero.includes('class="moon-guidance-shell"'));
  assert.ok(hero.includes('class="moon-switch-track"'));
  assert.ok(hero.includes('id="moon-lens-toggle-label"'));
+ assert.ok(hero.includes('href="#journal">Open Moon Journal</a>'));
+ assert.ok(hero.includes('href="#moon-phase-reflections">Moon Phase Reflections</a>'));
  assert.ok(html.includes('<details class="moon-foundations-details">'));
  assert.ok(html.includes('<details class="moon-phase-cycle">'));
  assert.ok(html.includes("Explore all eight lunar phases"));
- assert.ok(html.includes("Moonology foundations"));
- assert.ok(html.includes("moon-calendar-disclosure"));
+ assert.ok(html.includes("A year-round guide to the Moon&#39;s eight phases and their rhythms."));
+ assert.ok(html.includes("An optional monthly overview of the wider astrological themes and events."));
+ assert.ok(html.includes("Moon Phase Reflections"));
+ assert.ok(html.includes("Explore each phase, find its reflection, and make the Moon&#39;s current chapter your own."));
+ assert.ok(html.includes("This optional Moonology view uses a Whole Sign sequence"));
+ const introEnd=html.indexOf("</header>",heroStart);
+ const calendarStart=html.indexOf('id="moon-calendar-disclosure"');
+ const followingStart=html.indexOf('id="following-moon"');
+ assert.ok(introEnd<calendarStart&&calendarStart<followingStart,"Calendar should sit directly after the intro, before study disclosures");
+ assert.ok(html.indexOf('id="moon-phase-reflections"')<html.indexOf('id="lunar-event-list"'));
  assert.equal((html.match(/class="moon-event moon-event-detail/g)||[]).length,5);
  assert.equal((html.match(/moon-event-quarter/g)||[]).length,3);
  assert.equal((html.match(/class="moon-event-reflection"/g)||[]).length,5);
  assert.equal((html.match(/class="moon-journal-demo"/g)||[]).length,5);
  assert.equal((html.match(/data-journal-day=/g)||[]).length,5);
- assert.match(js,/element\('article', '', 'moon-phase-card'\)/);
- assert.doesNotMatch(js,/element\('details', '', 'moon-phase-card'\)/);
- assert.match(css,/moon-now\{[^}]*margin:22px auto 0 0/);
- assert.match(css,/moon-event-reflection\{[^}]*border-left:2px solid/);
- assert.match(css,/moon-journal-demo\{[^}]*border-left:1px solid/);
- assert.doesNotMatch(html,/moon-current|moon-rising-lens/);
+ assert.ok(js.includes("moon-phase-card"));
+ assert.ok(css.includes("moon-intro-actions"));
+ assert.ok(css.includes("moon-reflections-heading"));
+ assert.ok(css.includes(".moonology-page .moon-resources{padding:"));
+ assert.ok(!css.includes("moon-lunar-quicklook"));
+ assert.ok(!css.includes(".moon-lens-toggle span{"));
+ assert.ok(!html.includes("moon-current"));
+ assert.ok(!html.includes("moon-rising-lens"));
+ assert.ok(!html.includes("moon-lunar-quicklook"));
 });

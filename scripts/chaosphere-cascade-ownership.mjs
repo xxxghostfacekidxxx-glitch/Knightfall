@@ -1,13 +1,16 @@
-// Shared Knightfall theme and Chaosphere cascade ownership audit.
-// File order mirrors theme.css imports and messages.html -> chaosphere-realm.css imports.
+// Shared Knightfall, Chaosphere and Moonology cascade ownership audit.
+// File order mirrors theme.css imports, messages.html -> chaosphere-realm.css,
+// and Moonology local CSS -> shared theme -> final Sanctum page layer.
 // --fix removes losing declarations for identical selector/property/scope
 // combinations. Cascade winners, custom properties, fallback declarations in
 // winning rule blocks, and distinct media scopes stay intact.
 import {readFileSync,writeFileSync} from "node:fs";
 const root=new URL("../public/",import.meta.url);
+const sharedThemeFiles=["design-system.css","visual-refresh.css","knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css","theme-crew.css","knightfall-requiem.css","realm-theme-engine.css","global-design-controls.css","egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css"];
 const stacks=[
- {name:"Shared Knightfall theme",files:["design-system.css","visual-refresh.css","knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css","theme-crew.css","knightfall-requiem.css","realm-theme-engine.css","global-design-controls.css","egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css"]},
- {name:"Chaosphere",files:["messages.css","chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-palette.css","chaosphere-themes.css","chaosphere-ascendant.css"]}
+ {name:"Shared Knightfall theme",files:sharedThemeFiles},
+ {name:"Chaosphere",files:["messages.css","chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-palette.css","chaosphere-themes.css","chaosphere-ascendant.css"]},
+ {name:"Moonology page cascade",files:["moonology.css",...sharedThemeFiles,"celestial-sanctum-theme.css"],ownedFiles:["moonology.css","celestial-sanctum-theme.css"]}
 ];
 function parse(css,file,fileOrder){
  const masked=css.replace(/\/\*[\s\S]*?\*\//g,m=>" ".repeat(m.length)),stack=[],records=[];
@@ -53,6 +56,7 @@ const audits=stacks.map(stackDef=>{
  for(const record of records){const key=record.scope+"\u0000"+record.selector+"\u0000"+record.prop,list=groups.get(key)||[];list.push(record);groups.set(key,list);}
  const plans=[];
  for(const [key,group] of groups){
+  if(stackDef.ownedFiles&&!group.some(x=>stackDef.ownedFiles.includes(x.file)))continue;
   if(new Set(group.map(x=>x.value)).size<2)continue;
   const owners=[...new Set(group.map(x=>x.file))];
   const fileRanks=owners.map(file=>{const own=group.filter(x=>x.file===file),important=Math.max(...own.map(x=>Number(x.important)));return {file,important,order:stackDef.files.indexOf(file),last:Math.max(...own.filter(x=>Number(x.important)===important).map(x=>x.seq))};}).sort((a,b)=>b.important-a.important||b.order-a.order||b.last-a.last);

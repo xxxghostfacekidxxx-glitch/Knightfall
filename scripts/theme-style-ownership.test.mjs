@@ -157,3 +157,14 @@ test("homepage and Theme Forge own their local structural styles once",()=>{
  assert.match(read("index.html"),/home-responsive\.css[^>]+media="\(max-width: 780px\)" data-kf-layout-tail/);
  assert.match(read("nav.js"),/insertBefore\(link, layoutTail\)/);
 });
+
+test("Moonology owns its final Sanctum CSS layer and is included in the page cascade audit",()=>{
+ const html=read("moonology.html"),shell=read("sw.js");
+ const audit=readFileSync(new URL("./chaosphere-cascade-ownership.mjs",import.meta.url),"utf8");
+ assert.ok(html.includes('href="/moonology.css?v=20261207-moonology-v25-cleanup1"'));
+ assert.ok(html.includes('href="/celestial-sanctum-theme.css?v=20261207-moonology-v25-cleanup1" data-kf-layout-tail'));
+ assert.ok(html.indexOf('/moonology.css?')<html.indexOf('/celestial-sanctum-theme.css?'));
+ assert.ok(shell.includes('"/moonology.css"'));
+ assert.ok(shell.includes('"/celestial-sanctum-theme.css"'));
+ assert.ok(audit.includes('{name:"Moonology page cascade",files:["moonology.css",...sharedThemeFiles,"celestial-sanctum-theme.css"],ownedFiles:["moonology.css","celestial-sanctum-theme.css"]}'));
+});
