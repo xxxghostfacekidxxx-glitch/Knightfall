@@ -78,7 +78,7 @@ test("human history collections remain indexed and private to the Osiris archive
   assert.equal(row.category,"Osiris Personal Archive",id);
   assert.ok(row.url.startsWith("https://"),id);
   assert.ok(row.description.length>100,id);
-  assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
   assert.ok(searchMindResearch(query,"Osiris Personal Archive").some(x=>x.id===id),query);
  }
  for(const query of ["brainwashing and cult history","mafia interrogation","atrocities genocide crimes against humanity"]){
