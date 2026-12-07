@@ -20,7 +20,9 @@ permissions:
 
 concurrency:
   group: knightfall-ownership-audit
-  cancel-in-progress: false
+  # If several QA deployments finish close together, test only the newest
+  # deployed revision instead of queueing redundant full live audits.
+  cancel-in-progress: true
 
 jobs:
   ownership_audit:
