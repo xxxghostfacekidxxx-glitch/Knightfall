@@ -166,3 +166,91 @@ For each event: commonly used name and alternate names; date range; location; af
 ## Research status
 
 This document establishes the scope, research framework, initial scholarly bibliography, and case-file schema for four connected collections. It is not a complete global atrocity database, a comprehensive cult directory, or a verified case-by-case Mafia dossier. Expand in source-checked installments and retain the existing Mind of Madness access controls.
+
+
+## VI. Initial comparative case-study register
+
+These are starting points for source-led dossiers, not a ranked list. Use broad period labels and legal findings; do not turn event records into attack chronologies or perpetrator playbooks.
+
+### High-control movements and cult-history cases
+
+**Peoples Temple / Jonestown — United States and Guyana, 1950s–1978**
+- Research questions: how a movement's social-service, religious and political identities changed across migration; how members experienced belonging, discipline, leadership and increasing constraints; how survivor and family testimony complicate the simplified “brainwashed follower” narrative.
+- Evidence: survivor accounts, group-produced audio, contemporaneous records, government investigations and later scholarship. Preserve the voices and agency of ordinary members; do not treat every member's experience as identical.
+- Starting sources: Rebecca Moore, *Peoples Temple and Jonestown in the Twenty-First Century* (Cambridge, 2022), https://www.cambridge.org/core/elements/abs/peoples-temple-and-jonestown-in-the-twentyfirst-century/474D0526196BBC002B0CCC06FDAFF4CB; San Diego State University, Jonestown & Peoples Temple archive, https://jonestown.sdsu.edu/; Rebecca Moore, *Beyond Brainwashing: Perspectives on Cultic Violence* (Cambridge, 2018), https://www.cambridge.org/core/elements/abs/beyond-brainwashing/8957AAB96B537DA203F22F54396F6ABB.
+- Caution: distinguish the group's earlier community work, later authoritarian practices, violence, coercion and the experiences of people who resisted or survived. “Mass suicide” alone can erase murder, coercion and the position of children.
+
+**Aum Shinrikyo — Japan, 1980s–1990s**
+- Research questions: charismatic authority, apocalyptic doctrine, secrecy, internal hierarchy, criminal violence, member recruitment, exit barriers, and the relationship between ordinary adherents and the small leadership/perpetrator networks responsible for crimes.
+- Evidence: criminal judgments, survivor testimony, investigative records, Japanese scholarship and comparative research on new religious movements.
+- Starting source: James R. Lewis (ed.), *Violence and New Religious Movements* (Oxford University Press, 2011), https://doi.org/10.1093/acprof:oso/9780199735631.001.0001.
+- Caution: do not generalize the conduct of perpetrators to all members of a religious movement or use “cult” as a substitute for individual and organizational evidence.
+
+**Branch Davidians — United States, 1993**
+- Research questions: religious authority and apocalyptic belief; allegations of abuse and weapons violations; member and former-member testimony; federal law-enforcement decisions; independent review of state actions and the community's internal dynamics.
+- Evidence: government reports, court records, survivor accounts, journalism and independent scholarship.
+- Caution: document both the group's conduct and the state's use of force. Do not reduce a contested event to a single villain narrative or use the case as a generic template for all high-control groups.
+
+**NXIVM — United States, 1990s–2020**
+- Research questions: the boundary between self-improvement marketing and coercive control; hierarchical status systems; exploitation and abuse; the evidentiary role of insiders; criminal accountability.
+- Evidence: federal indictments, trial records and judgments. Use the legal record to distinguish proven offenses from broader allegations or commentary.
+- Caution: a criminal conviction establishes specific offenses and defendants, not every claim ever made about every participant.
+
+**Order of the Solar Temple — Europe and Canada, 1980s–1990s**
+- Research questions: esoteric authority, apocalyptic expectations, transnational organization, secrecy, group identity and the interaction between leaders and followers.
+- Evidence: court and investigative records, survivor and family accounts, and comparative scholarship on new religious movements.
+- Caution: avoid treating sensational accounts of doctrine as verified descriptions of every member's beliefs.
+
+### Organized-crime case studies
+
+**Cosa Nostra and the Maxi Trial — Sicily, especially the 1970s–1990s**
+- Research questions: how omertà operated through fear, local dependency, distrust of state protection and organizational secrecy; how justice collaborators changed the evidentiary record; how prosecutors corroborated insider accounts.
+- Evidence: judgments, parliamentary inquiries, witness-protection records, the scholarship of Letizia Paoli and Jane and Peter Schneider, and research on the Maxi Trial's public and institutional impact.
+- Starting source: Ciro Dovizio, “E cadde sua eccellenza l'omertà: il maxiprocesso nella stampa nazionale” (2026), https://doi.org/10.54103/cross-32383.
+- Caution: omertà is not simply a romantic “code of honor.” It must be studied as a shifting social practice shaped by coercion, incentives, fear and local power.
+
+**'Ndrangheta — Calabria and transnational networks**
+- Research questions: kinship and local embeddedness; secrecy; coercion and economic dependency; the historical role of insider testimony; the difficulty of investigating organizations with family and community ties.
+- Evidence: judicial records, corroborated collaborator testimony, anti-mafia investigations and comparative organizational sociology.
+- Caution: distinguish the structures and practices of specific clans and periods; do not describe the organization as culturally inevitable or uniform.
+
+**Camorra — Campania**
+- Research questions: variation among clans and local networks; territorial control; extortion and illicit markets; witness intimidation; the role of civic resistance and anti-mafia institutions.
+- Evidence: court records, parliamentary inquiries, local reporting and region-specific scholarship.
+- Caution: “Camorra” is not one centrally uniform organization. Attribute conduct to documented actors and networks.
+
+**Italian-American organized crime and the Pizza Connection investigations**
+- Research questions: transnational financial networks; cooperating witnesses; evidentiary corroboration; witness protection; the limits of insider testimony and the risks of retaliation.
+- Evidence: court records, prosecutorial histories, financial investigations and scholarship on transnational organized crime.
+- Caution: keep the focus on institutional history and the protection of witnesses, not the practical mechanics of intimidation or evading investigation.
+
+### Global atrocity case-study sequence
+
+Each case should be developed as a separate evidence-ranked dossier. The examples below are an initial geographic and chronological spread, not an exhaustive list.
+
+- **Armenian genocide — Ottoman Empire, 1915–1917:** examine state policy, deportation, mass violence, survivor testimony, diplomatic records, archival debate and the development of genocide scholarship. Separate historical consensus from denialist claims.
+- **Herero and Nama genocide — German colonial rule in south-western Africa, early twentieth century:** examine colonial command responsibility, land seizure, forced displacement, racial ideology, reparations debates and the long-term consequences for affected communities.
+- **Congo Free State — late nineteenth and early twentieth centuries:** examine forced labor, extraction, colonial administration, violence, international reform campaigns and the evidentiary limits of contemporary reporting.
+- **The Holocaust — Nazi Germany and occupied Europe, 1933–1945:** examine escalating persecution, state institutions, collaboration, resistance, survivor testimony, documentary evidence, postwar trials and the continuing work of Holocaust denial prevention. Use the United States Holocaust Memorial Museum as a core research gateway: https://encyclopedia.ushmm.org/.
+- **Nanjing Massacre — China, 1937–1938:** examine military occupation, civilian victimization, survivor and foreign-witness records, documentary archives, historical denial and the development of war-crimes accountability.
+- **Partition violence in South Asia — 1947 and its aftermath:** examine mass displacement, communal violence, gendered harm, state formation, oral history and the limits of retrospective population estimates.
+- **Cambodia under Democratic Kampuchea — 1975–1979:** examine forced displacement, prisons, executions, starvation, forced labor, cultural destruction and the Extraordinary Chambers in the Courts of Cambodia. Separate court findings from broader historical estimates.
+- **Bangladesh Liberation War — 1971:** examine attacks on civilians, sexual violence, forced displacement, political responsibility, survivor testimony and contested national memory. Track differences among historical research, domestic proceedings and international legal classifications.
+- **Genocide against the Tutsi in Rwanda — 1994:** examine extremist political mobilization, state and militia structures, local participation and resistance, survivor testimony, the ICTR record and post-genocide justice.
+- **Bosnia and Herzegovina — 1992–1995:** examine ethnic cleansing, detention, sexual violence, siege warfare, the Srebrenica genocide judgment, ICTY/ICJ jurisprudence, denial and memorialization.
+- **Darfur — 2000s onward:** examine attacks on civilian populations, displacement, state and militia responsibility, the ICC process and the distinction between allegations, warrants and final judicial findings.
+- **Yazidi communities under ISIS — 2014 onward:** examine genocide recognition, enslavement, sexual violence, forced displacement, survivor-led documentation and UN investigative work.
+- **Rohingya communities in Myanmar — 2016 onward:** examine state persecution, forced displacement, destruction of communities, survivor testimony, the ICJ proceedings and the difference between provisional measures and a final merits judgment.
+- **Ukraine — 2014 onward, especially the full-scale war period:** examine alleged war crimes, unlawful deportation and transfer, attacks affecting civilians, cultural destruction, investigations and the procedural status of international warrants and cases. Update legal status from primary court and UN records before each revision.
+
+### Comparative questions across the case files
+
+1. Which institutions had authority, resources and the capacity to prevent harm?
+2. What primary evidence survives, who created it, and what incentives shaped the record?
+3. How did victims, survivors, witnesses and bystanders exercise agency under constraint?
+4. Which legal classifications are established, alleged, disputed or still under investigation?
+5. How did denial, propaganda, euphemism or deliberate destruction of records shape later memory?
+6. What reparations, prosecutions, truth commissions, memorial practices or prevention measures followed?
+7. Which claims remain uncertain, and what evidence would change the assessment?
+
+Do not add casualty totals to a comparative ranking. If a specific dossier needs a figure for historical context, keep it out of the headline and provide the source, estimate range, methodology and uncertainty in a separate, carefully reviewed note. The archive's purpose is explanation, accountability and historical understanding, not spectacle.
