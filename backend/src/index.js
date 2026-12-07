@@ -290,9 +290,11 @@ async function getSetting(env, key) { const row = await env.DB.prepare("SELECT v
 // lookups and keep a tiny per-isolate cache to avoid repeatedly scanning the same
 // 10-12 settings rows. Writes become visible within at most two seconds.
 const SETTINGS_CACHE_TTL_MS=2000;
-const settingsReadCache=new Map(),settingsReadPending=new Map();
 async function getSettings(env, keys) {
   if(!keys.length)return {};
+  // Keep state on the function so isolated tests that extract this helper retain its dependencies.
+  const settingsReadCache=getSettings.cache||(getSettings.cache=new Map());
+  const settingsReadPending=getSettings.pending||(getSettings.pending=new Map());
   const normalized=[...new Set(keys)].sort(),cacheKey=normalized.join("\\0"),now=Date.now();
   const cached=settingsReadCache.get(cacheKey);
   if(cached&&now<cached.expiresAt)return Object.fromEntries(keys.map(key=>[key,cached.value[key]??SETTING_DEFAULTS[key]??null]));
