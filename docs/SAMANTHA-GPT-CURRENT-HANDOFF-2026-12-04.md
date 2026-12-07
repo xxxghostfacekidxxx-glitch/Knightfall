@@ -1,11 +1,13 @@
 # Samantha GPT: current Knightfall handoff
-**Updated:** 2026-12-04  
+**Updated:** 2026-12-07  
 **Audience:** Samantha and her GPT, Ronnie and his GPT, authorized Knightfall collaborators.  
 **Authority:** This is the current collaborator handoff. The authenticated Between the Flames board is still the live task/status authority; GitHub `main` is source authority; Cloudflare deployment records are live-release authority.
 
 ## Start here, every session
+**For Samantha's brand-new GPT, read [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md) first.** It contains the exact GPT Builder Action installation, Isis session issuance, five-fixture activation sequence and first response. Do not substitute a generic setup explanation or ask Samantha to guess what a numbered step means.
+
 1. Open the authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html). Refresh the current snapshot and newest notes. Read the exact task ID, version, status, evidence, next step and blocker before coding.
-2. Read [the project roadmap](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md), [Samantha's operating manual](SAMANTHA-KNIGHTFALL-START-HERE.md), [the apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md), and
+2. Read [the project roadmap](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md), [Samantha's operating manual](SAMANTHA-KNIGHTFALL-START-HERE.md), and [the apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md).
 3. Confirm the connected tools actually available in Samantha's GPT. Site authorization does not imply GitHub, Cloudflare, shell, deployment, or D1 access.
 4. Inspect the current `main` revision and the narrow files/tests for the selected task. Do not repeat completed work, create duplicate task cards, or restart architecture planning.
 5. Work in focused batches of no more than three actionable task IDs. Commit directly to `main` when the connected GitHub tool and user authorization permit. Do not create routine feature branches or PRs.
@@ -118,56 +120,18 @@ Start with the live Between the Flames board and current `main`; continue existi
 
 
 
-## Dedicated GPT QA credential locker — required setup for Samantha's GPT
+## Dedicated GPT QA credential locker — canonical procedure
 
-**This is an operational setup instruction, not an optional suggestion.** Samantha's GPT must use its own short-lived QA agent session. Do not paste QA account passwords or bearer tokens into chat messages, GPT instructions, knowledge files, task-board notes, GitHub, screenshots or source code.
+Follow [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md) as the single step-by-step procedure for Samantha's new GPT. Do not maintain a second setup sequence in this handoff.
 
-### One-time GPT Action installation
-1. Samantha opens her custom GPT editor and selects **Configure → Actions → Create new action**.
-2. Import the [Knightfall QA Agent OpenAPI schema](https://raw.githubusercontent.com/xxxghostfacekidxxx-glitch/Knightfall/main/docs/knightfall-qa-agent.openapi.yaml). The canonical source is `docs/knightfall-qa-agent.openapi.yaml`.
-3. In the Action's **Authentication** settings, select **API Key** and **Bearer**. Leave the secret value empty until the owner issues a session. Save the Action.
-4. This Action exposes only QA-account API operations. It is not a general Knightfall admin API and does not grant browser login or unrestricted site access.
+The architecture is three separate operations:
+1. Samantha installs the QA Action in the GPT editor by importing `docs/knightfall-qa-agent.openapi.yaml` and configuring API Key / Bearer authentication.
+2. Samantha signs in as verified Isis and creates a short-lived `Isis — Samantha GPT` session in the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console). The one-time token goes only into the Action's private authentication secret field.
+3. The GPT calls the restricted Action to list the five existing fixtures, reactivate only rows that are actually suspended, and list again to verify.
 
-### Issue Samantha's GPT its own credential
-1. Samantha signs in to Knightfall in a browser using her verified **Isis** account. Ronnie/Osiris may do the same with his own account for his own GPT.
-2. Open the [QA account console](https://api.ash-fall.com/api/admin/qa-accounts/console).
-3. In **GPT Agent Sessions**, set the label to `Isis — Samantha GPT`, choose the shortest practical expiry (default one hour; maximum four hours), and select **Create GPT session**.
-4. Copy the token once. It is a secret credential. Do not send it to Samantha's GPT in a message.
-5. In Samantha's GPT editor, return to **Configure → Actions → Authentication** and place the token in the Bearer/API-key secret field. Save/update the GPT. The Action runtime attaches it as `Authorization: Bearer …` on QA endpoint calls.
-6. Test by asking the GPT to list QA accounts through its Action. It should see the five QA fixtures. If it receives 401, issue a fresh session and replace the secret; if 403, verify the issuing account is active and still has Isis/Osiris QA-management permission.
+The five existing fixture usernames are `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, and `shadow_command`. Never call bulk provisioning during normal setup. A GPT Action bearer session is limited to QA account operations; it is not a browser login or general Knightfall access. Never put tokens or fixture passwords in chat, prompts, knowledge files, handoff notes, source, screenshots or logs.
 
-### Activate and manage the five existing QA test accounts
-
-**The five fixtures are already provisioned. Do not click “Create all five approved QA accounts” and do not call the bulk /provision endpoint again.** Bulk creation is a one-time operation and correctly returns a conflict when fixtures already exist.
-
-1. Sign in to Knightfall in the browser as **verified Isis** (Samantha) or **Osiris** (Ronnie). The browser login is what authorizes the management console; a GPT Action bearer token does not create a browser login.
-2. Open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console). The page loads the isolated QA registry and displays each fixture's current status.
-3. Find the intended row. If its status is **suspended**, click **Reactivate** and confirm. If its status is already **active**, leave it alone; it is already enabled. The page refreshes the registry after the change.
-4. Repeat only for rows that actually show **suspended**. The five expected fixtures are rogue_leader (Free Member, 5 bot slots), ghost_squadron (Premium Member, 10 bot slots), shadow_runner (Digital Creator, unlimited creator slots), night_stalker (Moderator), and shadow_command (Administrator).
-5. To do the same through the restricted GPT Action, first list accounts with GET /api/admin/qa-accounts, take the returned numeric id for the exact username, then call POST /api/admin/qa-accounts/{id}/status with JSON {"status":"active"}. Never guess or hardcode IDs. Verify by listing again and confirming status: "active".
-6. If a fixture is missing, stop. Do not bulk-provision a replacement or touch production. Investigate the isolated QA D1 binding and record the discrepancy for Osiris.
-
-**Current known state:** the December 5 QA verification reported all five fixtures present and active. Recheck the live console before claiming current status; do not change accounts that already show active.
-
-### What the locker does and does not do
-- The token is bound to the active Osiris or verified-Isis identity that created it.
-- It is limited to `/api/admin/qa-accounts` operations: list QA fixtures, suspend/reactivate a fixture and reset a fixture password when explicitly needed. Provisioning is exposed in the schema but must not be used while the five existing fixtures are present.
-- It cannot access ordinary member accounts, private messages, private AI sessions, production user data, general admin routes, or create/revoke other agent sessions.
-- The backend rechecks the issuing owner's active status and QA-management capability on each request. Tokens expire automatically (15 minutes minimum, four hours maximum).
-- Each owner sees and revokes only their own session metadata. To revoke, sign in as the issuing owner, use the console's active-session list and select **Revoke**. Then remove the old secret from the GPT Action authentication settings.
-- The raw token is displayed once and is not recoverable from session storage. If lost or exposed, revoke it and issue a replacement. Never copy it into a shared handoff.
-
-### Scope boundary: QA API access is not full browser testing
-This locker lets Samantha's GPT call restricted QA management endpoints. It does **not** automatically give the GPT a browser session as one of the five fixture users, nor does it turn the GPT Action into a general-purpose login. For UI/browser acceptance, use the approved browser/Computer Use capability and sign in through the normal QA account login flow with credentials held in an approved secret manager. Never expand this bearer token's route scope to solve browser login.
-
-### Mandatory handoff checklist
-- [ ] Samantha's GPT has the QA Action schema installed.
-- [ ] The Action authentication secret is configured privately, not in chat or instructions.
-- [ ] A session was issued by verified Isis and all five QA fixtures are visible through the Action.
-- [ ] Session expiry and revocation have been demonstrated.
-- [ ] Record setup status and session expiry only. **Never record the bearer token or test-account passwords.**
-
-Detailed steps: [QA Agent Authentication](qa-agent-authentication.md). This is the canonical locker procedure; do not invent a second credential-sharing workflow.
+The prior note that all five were active was a **December 5 checkpoint only**. Refresh the live registry before reporting current status. Detailed API names, error handling, expiry, revocation and exact instructions are in the bootstrap and [QA Agent Authentication](qa-agent-authentication.md).
 
 ## Latest source checkpoint — December 4 evening
 The initial stale-cache correction was hardened for non-OK and invalid API responses so the vetted cache is used as a fallback when the live endpoint cannot provide valid state. Latest theme source commits:
