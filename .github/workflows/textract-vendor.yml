@@ -26,16 +26,24 @@ jobs:
           node-version: "22"
       - name: Install pinned upstream packages
         run: npm install --no-audit --no-fund
-      - name: Fetch official fast English OCR model
+      - name: Fetch exact source tree for compiled OCR license inventory
         run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          git clone --branch v6.0.0 --depth 1 https://github.com/naptha/tesseract.js-core.git /tmp/tesseract.js-core
+          git -C /tmp/tesseract.js-core submodule update --init --recursive --depth 1
+          echo "CORE_SOURCE_DIR=/tmp/tesseract.js-core" >> "$GITHUB_ENV"
+      - name: Fetch pinned official English OCR model and license
+        run: |
+          TESSDATA_COMMIT=87416418657359cb625c412a48b6e1d6d41c29bd
           mkdir -p /tmp/tessdata_fast
           curl --fail --location --retry 4 --retry-delay 2 \
-            https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata \
+            "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/eng.traineddata" \
             --output /tmp/tessdata_fast/eng.traineddata
           curl --fail --location --retry 4 --retry-delay 2 \
-            https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/LICENSE \
+            "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/LICENSE" \
             --output /tmp/tessdata_fast/LICENSE
           echo "TESSDATA_DIR=/tmp/tessdata_fast" >> "$GITHUB_ENV"
+          echo "TESSDATA_COMMIT=$TESSDATA_COMMIT" >> "$GITHUB_ENV"
       - name: Build self-hosted browser assets
         run: npm run build:textract-vendor
       - name: Commit generated runtime assets to main
