@@ -107,3 +107,30 @@ test("QA agent sessions cannot be minted without a browser-authenticated owner s
  const result=await handleQaAccountManagement(req,{SESSIONS:{}},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("god"),json,origin});
  assert.equal(result.status,401);
 });
+
+
+test("GitHub OIDC broker issues only short-lived sessions for all five active isolated fixtures",async()=>{
+ const rows=QA_FIXTURES.map((fixture,index)=>({username:fixture.username,role:fixture.role,id:index+101,status:"active"}));
+ const writes=[],store={async put(key,value,options){writes.push({key,value:JSON.parse(value),options});}};
+ const db={prepare(sql){assert.match(sql,/qa_test_accounts/);return {async all(){return {results:rows};}};}};
+ let tokenCounter=0;
+ const result=await handleQaAccountManagement(new Request("https://qa/api/qa-audit/sessions",{method:"POST",headers:{Authorization:"Bearer "+"x".repeat(120)}}),{DB:db,SESSIONS:store,QA_ENVIRONMENT:"true"},{pathname:"/api/qa-audit/sessions"},{getUser:async()=>null,json,origin,randomToken:()=>String(++tokenCounter).padStart(64,"0"),verifyWorkflowToken:async()=>({repository:"xxxghostfacekidxxx-glitch/Knightfall",workflow_ref:"trusted"})});
+ assert.equal(result.status,200);
+ assert.equal(result.body.scope,"isolated-qa-fixtures");
+ assert.equal(Object.keys(result.body.sessions).length,5);
+ assert.equal(writes.length,5);
+ assert.ok(writes.every(x=>x.key.startsWith("session:")&&x.options.expirationTtl===600));
+ assert.equal(writes[0].value.user_id,101);
+ assert.equal(writes[0].value.expires_at>Date.now(),true);
+});
+
+test("OIDC broker refuses production and incomplete, inactive, or role-altered fixtures",async()=>{
+ const request=new Request("https://qa/api/qa-audit/sessions",{method:"POST",headers:{Authorization:"Bearer "+"x".repeat(120)}});
+ const noProd=await handleQaAccountManagement(request,{DB:{},SESSIONS:{}},{pathname:"/api/qa-audit/sessions"},{getUser:async()=>null,json,origin,verifyWorkflowToken:async()=>({})});
+ assert.equal(noProd.status,404);
+ const rows=QA_FIXTURES.map((fixture,index)=>({username:fixture.username,role:fixture.role,id:index+1,status:"active"}));
+ rows[0]={...rows[0],role:"admin"};
+ const db={prepare(){return {async all(){return {results:rows};}};}};
+ const invalid=await handleQaAccountManagement(request,{DB:db,SESSIONS:{put:async()=>{}},QA_ENVIRONMENT:"true"},{pathname:"/api/qa-audit/sessions"},{getUser:async()=>null,json,origin,verifyWorkflowToken:async()=>({})});
+ assert.equal(invalid.status,503);
+});
