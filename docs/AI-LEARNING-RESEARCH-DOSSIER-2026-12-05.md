@@ -169,5 +169,7 @@ Commits:
 - `332abfe3fcef8a80292af956a39843939ce40cf9` — initial CI coverage.
 - `e875e77a916d051eaa1bd7d483b846a4404113e3` — capture scheduled research outcomes.
 - `4ee5c53b544c613df4c4a958cb091acf91d5f3ae` — include research outcome integration in CI.
+- `79373f4f2ebc988ec1d6edf073ec139acee5ced6` — fix the episodic-memory test harness syntax found by the first CI run.
+- `7be67e002bb1ba9e13408a0eba4249bb486afebd` and `385a598289d2544bb2704777db815fae4edda42c` — refresh the Order 100 test workflow after the correction.
 
-**Verification status:** CI has been triggered by the main-branch changes. Do not call the feature production-active until the episodic test suite passes, the approved D1 migration is applied, and the Osiris learning endpoint returns stored records.
+**Verification status:** The first Order 100 CI run exposed a syntax error in the new test harness; the test file has been corrected. The Knightfall static/syntax/regression workflow and Pages release guard both passed on the implementation commit, but the corrected Order 100 episodic test has not yet produced a passing CI result. Do not call the feature production-active until the corrected episodic test suite passes, the approved D1 migration is applied, and the Osiris learning endpoint returns stored records.
