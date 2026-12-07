@@ -43,3 +43,13 @@ test("stale research leases are reclaimed atomically while fresh workers remain 
 
 
 test("research retries one transient network or server failure but never retries denials",async()=>{let calls=0;const result=await discover("compiler",async()=>{calls++;if(calls===1)throw new TypeError("transient transport failure");return new Response(JSON.stringify({search:[]}));});assert.deepEqual(result,[]);assert.equal(calls,2);calls=0;await assert.rejects(discover("compiler",async()=>{calls++;return new Response("",{status:503});}));assert.equal(calls,1);calls=0;await assert.rejects(discover("compiler",async()=>{calls++;return new Response("",{status:429});}));assert.equal(calls,1);});
+test("coding knowledge reads a bounded recent sample per learner instead of ranking the full history",async()=>{
+ let historySql="";
+ const env={DB:{prepare(sql){return{bind(){return this;},async all(){if(sql.includes("history_json")){historySql=sql;return{results:[{agent_key:"mc-01",history_json:"[]"}]};}return{results:[]};},async first(){return{exchanges:0,teachers:0};}};}}};
+ const result=await codingKnowledge(env);
+ assert.match(historySql,/SELECT p\.agent_key/);
+ assert.match(historySql,/LIMIT 10/);
+ assert.match(historySql,/WHERE p\.course=\?/);
+ assert.doesNotMatch(historySql,/ROW_NUMBER\(\) OVER/);
+ assert.equal(result.verifiedExchanges,0);
+});
