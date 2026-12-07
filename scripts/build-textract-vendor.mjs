@@ -96,7 +96,7 @@ The pinned tesseract.js-core v6.0.0 source tree declares these build dependencie
 
 - Tesseract fork — Apache-2.0
 - Leptonica — BSD-2-Clause
-- IJG libjpeg — Independent JPEG Group license (permissive; preserve the upstream legal notice)
+- IJG libjpeg — Independent JPEG Group license; required executable attribution: “This software is based in part on the work of the Independent JPEG Group.”
 - giflib — MIT
 - libpng — PNG Reference Library License
 - libtiff — Sam Leffler / Silicon Graphics permissive license
