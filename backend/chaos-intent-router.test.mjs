@@ -11,7 +11,8 @@ test("own-data requests map only to read-only account tools",()=>{
   ["Check our shared handoff board","user.handoff"],
   ["Review my profile","user.profile"],
   ["Show my recent Chaosphere conversations","user.inbox"],
-  ["Show my inbox","user.inbox"]
+  ["Show my inbox","user.inbox"],
+  ["Show my messages","user.inbox"]
  ])assert.equal(member(query)?.name,name,query);
  assert.deepEqual(member("Find my notes about arcade").arguments,{query:"arcade"});
  assert.deepEqual(member("Read my private journal entries about arcade").arguments,{query:"arcade"});
@@ -67,4 +68,40 @@ test("explicit teaching requests route to grounded site help",()=>{
  assert.equal(site("Walk me through Visual Lab")?.name,"site.help");
  assert.equal(site("Where is the Legendary Families gallery?")?.name,"site.search");
  assert.equal(site("Teach me how to make a bomb"),null);
+});
+
+
+test("clear personal inbox requests bypass the optional planner and stay session-scoped",async()=>{
+ const {inferWithChaosTools}=await import("./chaos-model-tools.mjs");
+ const routes=[
+  ["Show my unread notifications","user.notifications"],
+  ["Show my messages","user.inbox"],
+  ["Review my profile","user.profile"],
+  ["Show my bots","user.bot_fleet"],
+  ["Check our shared handoff board","user.handoff"],
+  ["Read my journal entries about archive","user.journal"]
+ ];
+ for(const [message,name] of routes){
+  const calls=[],seen=[];
+  const handlers={[name]:async({principal,input})=>{
+   seen.push({id:principal.id,input});
+   return {marker:name,owner:principal.id};
+  }};
+  const ai={run:async(_model,options)=>{
+   calls.push(options);
+   return {response:"verified reply"};
+  }};
+  const principal={id:731,role:"member"};
+  const result=await inferWithChaosTools({
+   ai,model:"test-model",
+   messages:[{role:"system",content:"Base instructions"},{role:"user",content:message}],
+   principal,handlers
+  });
+  assert.equal(result.response,"verified reply",message);
+  assert.equal(calls.length,1, message+" must not invoke a second planning call");
+  assert.equal(seen.length,1,message+" must execute exactly one scoped handler");
+  assert.equal(seen[0].id,principal.id,message+" must use the verified session identity");
+  assert.match(calls[0].messages[0].content,new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")),message);
+  assert.match(calls[0].messages[0].content,/"owner":731/,message);
+ }
 });
