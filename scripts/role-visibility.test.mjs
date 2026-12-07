@@ -43,6 +43,17 @@ test("admin search and direct tab requests cannot reactivate owner-only tabs",()
  assert.match(admin,/if \(!allowedAdminTab\(tab\)\) return/);
  assert.match(admin,/canManageOwner\?\[deletedVault\(\)\]:\[\]/);
 });
+test("verified Isis receives the same QA Accounts button as Osiris",()=>{
+ const isis=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ const fn=admin.match(/function allowedAdminTab\\(tab\\)\\{[^\\n]+\\}/)[0];
+ const gate=new Function("canManageOwner","canManageQaAccounts",fn+";return allowedAdminTab");
+ const qaTab={hasAttribute:key=>key==="data-qa-account-tab"};
+ assert.equal(isis.can_manage_qa_accounts,true);
+ assert.equal(gate(false,isis.can_manage_qa_accounts)(qaTab),true);
+ assert.match(admin,/canManageQaAccounts = rights\\.can_manage_qa_accounts===true/);
+ assert.match(admin,/document\\.querySelectorAll\\("\\[data-qa-account-tab,\\[data-qa-account-panel\\]\\)/);
+});
+
 test("restricted cards and links start hidden, including dynamically generated artwork links",()=>{
  for(const p of ["public/index.html","public/chatbots.html"])assert.match(read(p),/data-kf-access="can_create" hidden/);
  assert.match(read("public/knightfall-art-theme-showcase.js"),/a\.dataset\.kfAccess="can_create";a\.hidden=true/);
