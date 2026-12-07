@@ -95,11 +95,16 @@ const journal = mountDateJournal({
   extraControls: [journalQuestion],
   extraDirty: entry => journalQuestion.value !== (entry?.prompt_text || ''),
   onEntry(entry, day, source) {
-    if (source === 'saved' || source === 'deleted') {
-      journalQuestion.value = entry?.prompt_text || '';
-      if (day === eventPromptDay) { eventPrompt = ''; eventPromptDay = ''; }
+    if (source === 'deleted') {
+      journalQuestion.value = '';
+    } else if (entry) {
+      // An existing entry's blank question is intentional; never refill it from the event button.
+      journalQuestion.value = entry.prompt_text || '';
     } else {
-      journalQuestion.value = entry?.prompt_text ?? (day === eventPromptDay ? eventPrompt : '');
+      journalQuestion.value = day === eventPromptDay ? eventPrompt : '';
+    }
+    if (source === 'saved' || source === 'deleted') {
+      if (day === eventPromptDay) { eventPrompt = ''; eventPromptDay = ''; }
     }
   },
   historyLabel: item => phases[item.phase_index]?.name,

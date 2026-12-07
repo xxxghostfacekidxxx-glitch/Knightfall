@@ -286,6 +286,8 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.ok(js.includes('extraControls: [journalQuestion]'));
  assert.ok(js.includes('prompt_text: journalQuestion.value.trim() || null'));
  assert.ok(js.includes("source === 'saved' || source === 'deleted'"));
+ assert.ok(js.includes("else if (entry)"),"Existing entries must retain an intentionally blank prompt");
+ assert.ok(js.includes("journalQuestion.value = day === eventPromptDay ? eventPrompt : '';"));
  for(const glyph of ["♍","♐","♓","♋","♎"])assert.ok(html.includes(glyph),"Missing event zodiac glyph "+glyph);
  const newMoon=html.slice(html.indexOf('id="event-new-sagittarius"'),html.indexOf('</article>',html.indexOf('id="event-new-sagittarius"')));
  const fullMoon=html.slice(html.indexOf('id="event-full-cancer"'),html.indexOf('</article>',html.indexOf('id="event-full-cancer"')));

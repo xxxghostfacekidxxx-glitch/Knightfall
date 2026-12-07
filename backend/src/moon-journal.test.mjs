@@ -97,3 +97,31 @@ test("Moon Journal requires a verified account before touching D1",async()=>{
   assert.equal((await h.request("/api/moon-journal/"+day)).status,401);
   assert.equal(h.statements.length,0);
 });
+
+test("Moon Journal accepts legacy updates that omit the newer metadata fields",async()=>{
+  const h=harness();
+  const result=await h.request("/api/moon-journal/"+day,"PUT",{
+    title:"Updated by an already-open page",
+    body:"The earlier page does not know about the new question field or phase metadata.",
+    version
+  });
+  assert.equal(result.status,409);
+  const update=h.statements.at(-1);
+  assert.match(update.sql,/UPDATE moon_journal SET title = \?, body = \?, updated_at = \?, version = \?/);
+  assert.doesNotMatch(update.sql,/phase_index|phase_at|time_zone|prompt_text/);
+  assert.deepEqual(update.args.slice(-3),[17,day,version]);
+});
+
+test("Moon Journal can save a question from a client without resending phase metadata",async()=>{
+  const h=harness();
+  const result=await h.request("/api/moon-journal/"+day,"PUT",{
+    title:"December reflection",
+    body:"A private thought for this date.",
+    prompt_text:"A new question for this entry.",
+    version
+  });
+  assert.equal(result.status,409);
+  const update=h.statements.at(-1);
+  assert.match(update.sql,/UPDATE moon_journal SET prompt_text = \?, title = \?, body =/);
+  assert.equal(update.args[0],"A new question for this entry.");
+});

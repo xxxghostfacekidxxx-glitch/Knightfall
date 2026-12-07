@@ -36,6 +36,13 @@ const moonJournal = {
     if (typeof promptText === 'string' && promptText.length > 500) {
       return 'Your reflection question must be 500 characters or fewer.';
     }
+    const hasPhaseAt = Object.hasOwn(data, 'phase_at');
+    const hasTimeZone = Object.hasOwn(data, 'time_zone');
+    // Older open pages update title/body only. Preserve all Moon metadata when
+    // they do not send it, rather than rejecting their save or overwriting values.
+    if (isUpdate && !hasPhaseAt && !hasTimeZone) {
+      return [undefined, undefined, undefined, promptText];
+    }
     const time = phaseTime(data.phase_at, data.time_zone, day);
     if (!time) return 'Could not match local noon to this journal date.';
     return [phaseIndex(Astronomy.MoonPhase(time)), time.toISOString(), data.time_zone, promptText];
