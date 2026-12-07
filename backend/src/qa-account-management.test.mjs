@@ -134,3 +134,32 @@ test("OIDC broker refuses production and incomplete, inactive, or role-altered f
  const invalid=await handleQaAccountManagement(request,{DB:db,SESSIONS:{put:async()=>{}},QA_ENVIRONMENT:"true"},{pathname:"/api/qa-audit/sessions"},{getUser:async()=>null,json,origin,verifyWorkflowToken:async()=>({})});
  assert.equal(invalid.status,503);
 });
+
+
+test("ownership-only OIDC cleanup removes only marked, deleted QA fixtures",async()=>{
+ const rows=QA_FIXTURES.map((fixture,index)=>({username:fixture.username,role:fixture.role,id:index+101,status:"active"}));
+ const statements=[];
+ const db={prepare(sql){return {sql,args:[],bind(...args){this.args=args;return this;},async all(){return {results:rows};},async first(){
+   if(this.sql.includes("FROM threads WHERE id=?"))return {id:11,user_id:101,title:"Ownership audit",deleted_at:"2026-12-07T00:00:00.000Z"};
+   if(this.sql.includes("FROM categories WHERE id=?"))return {id:22,name:"Ownership Audit 123"};
+   if(this.sql.includes("COUNT(*) AS count FROM threads"))return {count:0};
+   if(this.sql.includes("FROM die_ary_entries WHERE id=?"))return {id:33,user_id:101,title:"Ownership audit 123",deleted_at:"2026-12-07T00:00:00.000Z"};
+   return null;
+  },async run(){statements.push({sql:this.sql,args:this.args});return {meta:{changes:1}};}};}};
+ const request=new Request("https://qa/api/qa-audit/cleanup",{method:"POST",headers:{Authorization:"Bearer "+"x".repeat(120),"content-type":"application/json"},body:JSON.stringify({thread_id:11,category_id:22,diary_id:33})});
+ const result=await handleQaAccountManagement(request,{DB:db,SESSIONS:{},QA_ENVIRONMENT:"true"},{pathname:"/api/qa-audit/cleanup"},{getUser:async()=>null,json,origin,verifyWorkflowToken:async()=>({workflow_ref:"xxxghostfacekidxxx-glitch/Knightfall/.github/workflows/ownership-audit.yml@refs/heads/main"})});
+ assert.equal(result.status,200);
+ assert.deepEqual(result.body.cleaned,{posts:1,threads:1,categories:1,diary_entries:1});
+ assert.ok(statements.some(x=>x.sql.startsWith("DELETE FROM posts")));
+ assert.ok(statements.some(x=>x.sql.startsWith("DELETE FROM threads")));
+ assert.ok(statements.some(x=>x.sql.startsWith("DELETE FROM categories")));
+ assert.ok(statements.some(x=>x.sql.startsWith("DELETE FROM die_ary_entries")));
+});
+
+test("QA cleanup rejects non-ownership workflows and non-QA environments",async()=>{
+ const request=new Request("https://qa/api/qa-audit/cleanup",{method:"POST",headers:{Authorization:"Bearer "+"x".repeat(120),"content-type":"application/json"},body:"{}"});
+ const noProd=await handleQaAccountManagement(request,{DB:{},SESSIONS:{}},{pathname:"/api/qa-audit/cleanup"},{getUser:async()=>null,json,origin,verifyWorkflowToken:async()=>({})});
+ assert.equal(noProd.status,404);
+ const rejected=await handleQaAccountManagement(request,{DB:{prepare(){throw new Error("database must not be queried");}},SESSIONS:{},QA_ENVIRONMENT:"true"},{pathname:"/api/qa-audit/cleanup"},{getUser:async()=>null,json,origin,verifyWorkflowToken:async()=>({workflow_ref:"xxxghostfacekidxxx-glitch/Knightfall/.github/workflows/authorization-audit.yml@refs/heads/main"})});
+ assert.equal(rejected.status,403);
+});
