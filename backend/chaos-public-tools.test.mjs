@@ -32,7 +32,7 @@ test("legendary family and tool workspace requests return their real pages", () 
 
 test("Foundry help gives a grounded lesson and workspace link",async()=>{
  const answer=await publicChaosHandlers["site.help"]({input:{topic:"teach me to use Textract"}});
- assert.equal(answer.lesson?.name,"Textract");
+ assert.equal(answer.lesson?.name,"Knightfall Scribe");
  assert.equal(answer.lesson?.url,"/chaos-textract.html");
  assert.equal(answer.lesson?.steps.length,3);
  assert.equal((await publicChaosHandlers["site.help"]({input:{topic:"unrelated nonsense"}})).lesson,null);
@@ -53,7 +53,7 @@ test("Foundry lessons avoid guessing for generic or ambiguous requests",async()=
  assert.equal(await help("teach me creator foundry"),null);
  assert.equal(await help("help with Visual Lab and Code Studio"),null);
  assert.equal((await help("teach me pixel studio")).name,"Production Lab");
- assert.equal((await help("help with OCR")).name,"Textract");
+ assert.equal((await help("help with OCR" )).name,"Knightfall Scribe");
  assert.match((await help("Textract step 2 is stuck")).guidance,/exact error message/);
 });
 
