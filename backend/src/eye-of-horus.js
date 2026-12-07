@@ -84,7 +84,8 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
    env.DB.prepare("SELECT k.enabled,e.paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first(),
    env.DB.prepare("SELECT status,COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY status").bind(Math.floor(Date.now()/300000)-287,Math.floor(Date.now()/300000)).all(),
    env.DB.prepare("SELECT COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null),
-   env.DB.prepare("SELECT COUNT(*) AS n,COUNT(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history").first().catch(()=>null)]);
+   env.DB.prepare("SELECT peer_history_count AS n FROM chaos_knowledge_metrics WHERE id=1").first().catch(()=>null),
+   env.DB.prepare("SELECT COUNT(DISTINCT teacher_key) AS teachers FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null)]);
    return respond({kind:"research-aggregate",as_of:new Date().toISOString(),runs:runs.results||[],tools:tools.results||[],knowledge:knowledge.results||[],lessons:Number(lessons?.n||0),recent:recent.results||[],verifiedPractice:practice?.n??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.n??null,distinctTeachers:exchanges?.teachers??null,enabled:Number(control?.enabled)===1&&Number(control?.paused)===0});
   }catch{return respond({error:"Research evidence unavailable."},503);}
  }
