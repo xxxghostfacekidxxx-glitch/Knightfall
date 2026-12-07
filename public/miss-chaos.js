@@ -495,7 +495,7 @@
       if (!me?.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
        if(ownerCompanion||adminCompanion){
          const scope=await request("/api/chaos/companion");
-         if(ownerCompanion&&scope.role!=="owner"||adminCompanion&&(scope.role!=="admin"||me.user.role!=="admin")){location.replace("/miss-chaos.html");return;}
+         if(ownerCompanion&&scope.role!=="owner"||adminCompanion&&(!["admin","partner"].includes(scope.role)||me.user.role!=="admin")){location.replace("/miss-chaos.html");return;}
          document.title=ownerCompanion?"Osiris · Private Miss Chaos | Knightfall":"Administrator · Private Miss Chaos | Knightfall";
          const heading=$(".chaos-identity h1"),eyebrow=$(".chaos-identity .eyebrow");
          if(heading)heading.textContent=ownerCompanion?"Osiris · Private Miss Chaos":"Administrator · Private Miss Chaos";
