@@ -30,7 +30,8 @@ export async function codingKnowledge(env){
   compositionEvidence(env).catch(()=>[])
  ]);
  const receipts=(latest.results||[]).map(validReceipt).filter(Boolean);
- const past=(history.results||[]).map(validReceipt).filter(Boolean),distinct=new Map();
+ const historyRows=(history.results||[]).flatMap(row=>{try{const parsed=JSON.parse(row.history_json||"[]");return Array.isArray(parsed)?parsed:[];}catch{return [];}});
+ const past=historyRows.map(validReceipt).filter(Boolean),distinct=new Map();
  for(const r of [...receipts,...past]){const key=r.learner+"|"+r.program.join("|");distinct.set(key,r.program);}
  // Reserve room for the latest verified own lessons and then use bounded, balanced
  // peer evidence. A repeated learner/program does not add extra weight.
