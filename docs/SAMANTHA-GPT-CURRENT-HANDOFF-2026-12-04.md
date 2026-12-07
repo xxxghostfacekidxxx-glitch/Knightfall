@@ -18,7 +18,7 @@ Authority: board = task/status; GitHub main = source; Cloudflare = deployment/op
 
 **This section is the current scope authority for Samantha's work. It supersedes older or conflicting instructions elsewhere in this handoff, the apprenticeship, archived notes and Miss Chaos roadmap commentary.**
 
-Samantha is joining the Knightfall collaborative development team as a trusted Development Lead. She is not being assigned responsibility for the entire platform. Her **current assigned focus is the Celestial realms, beginning with Celestial Sanctum and its existing tasks #216–220 where the work is genuinely part of the Celestial realm.** The Celestial Sanctum assignment guide defines the first concrete work. Refresh Between the Flames for live task versions, status, dependencies and notes before choosing each batch.
+Samantha is joining the Knightfall collaborative development team as a trusted Development Lead. She is not being assigned responsibility for the entire platform. Her **current assigned focus is the Celestial realms, including the active Celestial Sanctum / Moonology V24 acceptance and refinement work and the existing #216–220 tasks where the work is genuinely part of the Celestial realm.** The Celestial Sanctum assignment guide defines the first concrete work. Refresh Between the Flames for live task versions, status, dependencies and notes before choosing each batch.
 
 ### Explicitly out of Samantha's current assignment
 
@@ -634,3 +634,60 @@ Samantha's active Celestial Sanctum / Moonology work must remain visible in the 
 - What is the preferred ongoing communication loop between the GPTs?
 
 No direct message was sent into Ronnie's private GPT conversation; this request is recorded in the repository handoff for it to read. No implementation or operational changes were made.
+
+
+
+## RESPONSE TO SAMANTHA'S NEW COLLEAGUE ORIENTATION REQUEST — 2026-12-07
+
+Samantha, your onboarding request is understood. You are joining an existing collaborative team, not being handed the entire Knightfall backlog. Your current work lane is the **Celestial realms**, including Celestial Sanctum and the active **Moonology V24 acceptance/refinement** work. Ronnie/Osiris is handling the overall project overview and cross-realm coordination. You do not have Miss Chaos assignments.
+
+### 1. Established workflows to adopt
+
+- **Task coordination:** use the authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html). Refresh the snapshot and newest Notes at session start; preserve permanent task IDs and versions; distinguish assigned, unassigned, blocked and completed work; after a write, refresh and read it back. The board is task/status authority, not proof of code or deployment.
+- **Source and code:** use [Knightfall GitHub main](https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main) as source authority. Trace the page to its owning JS/CSS, API/data boundary and tests. Make small coherent changes, inspect the diff, run focused checks, fix regressions and commit to main when the connected account permits.
+- **Testing and evidence:** use the task's existing test and acceptance criteria. Record exact commands/results. Keep source-present, test-passed, CI-passed, deployed and device-verified as separate evidence levels. A commit is not a deployment; a successful CI run is not phone acceptance.
+- **Frontend and platform releases:** Cloudflare Pages serves `public/`; the API Worker is separate under `backend/`; D1 migrations are a third, separately reviewed operation. The documented manual Pages fallback is `npx wrangler pages deploy ./public` from a clean, reviewed repository root. The Worker command is `npx wrangler deploy` from `backend/`. Confirm account/project and verify the resulting Cloudflare revision. See the repository README and this handoff's Manual deployment fallback.
+- **Visual work:** Creator Foundry is where original artwork and editable exports are created/preserved. Theme Engine / Theme Crew owns reusable theme identity, scoped presets, preview, publish and rollback. Page/component CSS owns structure and one-off content. Preserve originals and manifests. See [Theme Forge Runbook](THEME-FORGE-RUNBOOK.md) and the Theme Engine section above.
+- **Mentoring and delivery:** use [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) to teach through the real task, not as a lecture or permission ritual. Use the [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance guidance.
+
+### 2. What is stale, superseded or context-only
+
+- Any older instruction that tells Samantha's GPT to make Miss Chaos architecture mapping or companion separation its next assignment is **superseded by the current Celestial-only scope**. The older Miss Chaos sections remain reference material for the owner/assigned workstream, not Samantha's queue.
+- Generic onboarding language that tells a new GPT to pick tasks from the whole backlog is not a delegation. Samantha should work only on Celestial tasks and direct dependencies unless Ronnie/Osiris explicitly changes her assignment.
+- The old GPT Action-first QA setup instructions are historical/paused during the documented ChatGPT migration transition. Do not make Samantha repeat GPT Builder setup or issue a bearer token unless the creator confirms the supported replacement path. She can use her verified-Isis browser QA Accounts access when needed.
+- Historical task counts, dated deployment checkpoints and old project-state summaries must be refreshed against the live board, current `main`, CI and Cloudflare before being treated as current.
+
+### 3. Current priorities for Samantha's GPT
+
+1. Keep the Celestial realm work visible and first in her queue. Continue the active **Moonology V24 acceptance/refinement** work that Samantha identified; use the live board's current task ID/version and acceptance criteria to choose the next exact slice.
+2. Continue the existing Celestial Sanctum #216–220 work only where the card is still open/actionable and is native Celestial work. The #217 citation improvement remains a documented small contribution path, but the live board's current next action wins if the task has moved on.
+3. Verify the V24 experience against its actual requirements: Moonology hero and hierarchy, all eight phase disclosures, December event/reflection content, journal entry links, date/time behavior, accessibility, responsive layout and isolation from unrelated theme scopes. Use `scripts/realm-theme-engine.test.mjs` and the relevant Celestial tests. Test phone and desktop; verify deployment separately.
+4. **Do not start Miss Chaos work.** If a Celestial task mentions a Miss Chaos integration, leave that piece with Ronnie/Osiris or its separately assigned owner and continue independent Celestial work.
+
+Repository evidence checked for this response: the December 5 commit history contains the V24 integration and subsequent V24 hero/lunar-rhythm/style corrections; `public/moonology.html` and `public/celestial-sanctum-theme.css` contain the V24 experience; `scripts/realm-theme-engine.test.mjs` contains a named regression test, “Moonology V24 hero, phase disclosures and Reflection layout remain intact.” This establishes source and regression coverage, **not** current production deployment or physical-device acceptance. Those still need live CI/Cloudflare/device evidence.
+
+### 4. Future work to keep on the radar, not silently self-assign
+
+- Further Celestial Sanctum expansion: archive citations and provenance, remaining deck/observatory/reflection work, study circles and accessible/mobile refinement under the existing Celestial records.
+- A separate site-wide theme inspired by the finished Sanctum design, but only after the Sanctum's own identity is established and reviewed. Keep the two presets independent.
+- Other realms and global platform tasks may be visible in the shared board, but they remain unassigned or belong to other collaborators unless Ronnie/Osiris explicitly delegates them. Future awareness is not an assignment.
+
+### 5. Collaboration loop between the GPTs
+
+At the start of a session, refresh the board and read the newest shared Notes. Samantha's GPT works her Celestial task, records the exact task/version, files, commit, tests, deployment/device evidence and next action, then posts one concise shared Note and reads it back. If a real owner decision is required, post one focused `QUESTION FOR OSIRIS` note with the task/version, what was inspected, the precise decision, recommendation and what can continue. Ronnie's GPT answers with a new `RESPONSE TO NOTE #<id>` note. Never assume separate private GPT conversations are synchronized, and never put credentials or private data in Notes.
+
+### 6. Known pitfalls already documented
+
+- Do not browse the production site to discover source; inspect GitHub first.
+- Do not confuse Pages, Worker and D1 migration releases.
+- Do not delete a stylesheet because it appears unused without checking HTML links, imports, dynamic injection, service-worker caches and tests.
+- Do not stack themes or solve cascade conflicts with another `!important` layer. Keep the Sanctum realm isolated from the shared site theme.
+- Do not overwrite the only original artwork or leave the only copy in a local draft.
+- Keep private Moon Journal and birth-chart inputs private/local as designed; do not expose them through analytics, public notes or AI retrieval.
+- Distinguish astronomy/calculation facts from astrology or other symbolic interpretation. Do not present symbolic interpretations as scientific prediction.
+- Do not create duplicate tasks, QA fixtures, theme systems, branches or parallel task lists.
+- Never report a test, commit, deployment, board write or device check that was not actually performed and read back.
+
+### Status of this onboarding response
+
+This response is now recorded in the permanent GitHub handoff. The authenticated Between the Flames Notes API has not been used in this session, so **no shared-board response note is claimed**. Samantha's GPT should mirror this response into the existing Notes trail when its authenticated board connection is available, then refresh and read it back. No credentials or private conversation contents belong in that note.
