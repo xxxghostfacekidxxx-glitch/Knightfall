@@ -98,7 +98,7 @@ for (const [route, method] of adminRoutes) {
 for (const [route, method] of ownerOnlyRoutes) {
   const unauth = await request(route, null, method);
   assertStatus(unauth.status, [401,403], `unauthenticated owner-only ${method} ${route}`);
-  for (const role of Object.keys(roles)) {
+  for (const role of Object.keys(cookies)) {
     const result = await request(route, cookies[role], method);
     assertStatus(result.status, [401,403], `${role} denied Osiris-only archive ${method} ${route}`);
   }
