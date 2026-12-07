@@ -11,6 +11,8 @@ import {forgeCommand,forgeDownload,listForgeArtifacts,deleteForgeArtifact} from 
 import {readCodingPractice,codingKnowledge} from "./order100-coding-practice.mjs";
 import {readPeerAssessment} from "./order100-peer-assessments.mjs";
 import {retrieveExperiences,experienceMemoryStatus} from "./order100-experience-memory.mjs";
+import {curatedReferences} from "./order100-review-council.mjs";
+import {buildKnowledgeBrief,selectResearchSpecialists} from "./order100-knowledge-to-action.mjs";
 import {peerCurriculum,councilResearch,independentAnswer} from "../chaos-order100-council.mjs";
 import {handleBuildInsight} from "./build-insight.mjs";
 import {parseRepository,inspectRepository,inspectProjectDetails,readAlienCatalog} from "./alien-eyes-core.mjs";
@@ -42,6 +44,20 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(url.pathname===prefix+"/mind-of-madness/refresh"&&request.method==="POST"){
   if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"Same-site JSON required."},403);
   const refreshed=await refreshLiveResearch(env,{fetcher});return respond({...refreshed,research:await liveResearchStatus(env)});
+ }
+ if(url.pathname===prefix+"/knowledge/brief"&&request.method==="GET"){
+  const q=(url.searchParams.get("q")||"").slice(0,1200);
+  if(q.trim().length<3)return respond({error:"Provide a research question of at least three characters."},400);
+  const agents=selectResearchSpecialists(q,RESEARCH_FLEET,{limit:4});
+  const [references,privateResearch]=await Promise.all([curatedReferences(env,q).catch(()=>[]),Promise.resolve(relevantOsirisResearch(q))]);
+  const gathered=await Promise.all(agents.map(async agent=>{
+   const [experiences,papers]=await Promise.all([retrieveExperiences(env,agent.key,q,{limit:4}).catch(()=>[]),readLiveResearch(env,agent.key).catch(()=>[])]);
+   return {agent,experiences,papers};
+  }));
+  const experiencesByAgent=Object.fromEntries(gathered.map(x=>[x.agent.key,x.experiences]));
+  const livePapers=gathered.flatMap(x=>x.papers);
+  const brief=buildKnowledgeBrief({query:q,agents,references,privateResearch,livePapers,experiencesByAgent});
+  return respond({visibility:"Osiris-only",brief,retrieval:{specialistsQueried:gathered.length,referenceCandidates:references.length,privateArchiveCandidates:privateResearch.length,livePaperCandidates:livePapers.length},modelWeightsUpdated:false,notice:"This endpoint builds an evidence packet for Miss Chaos. It does not train weights, certify facts, or execute code."});
  }
  if(url.pathname===prefix+"/mind-of-madness/osiris-context"&&request.method==="GET"){
   const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
