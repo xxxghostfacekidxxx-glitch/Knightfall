@@ -1,5 +1,5 @@
 /**
- * Self-hosted upstream engines for Knightfall Textract.
+ * Self-hosted upstream engines for Knightfall Scribe.
  * Runtime assets are built from pinned npm distributions and the official
  * tesseract-ocr/tessdata_fast English model, then served from this origin.
  * Original documents are never uploaded or sent to a remote OCR service.
@@ -55,6 +55,12 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
   method:"tesseract-local",rotation};
 }
 export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
+ // Node regression tests have no same-origin browser URL space or public vendor tree.
+ // Keep those tests deterministic with the bounded native parser; production browsers use PDF.js below.
+ if(typeof window==="undefined"){
+  const {readKnightfallPdf}=await import("./chaos-textract-native-pdf.mjs");
+  return readKnightfallPdf(file,{notify,cancelled});
+ }
  notify("Loading locally hosted PDF.js…");
  const pdfjs=await import(BASE+"/pdfjs/pdf.mjs");
  pdfjs.GlobalWorkerOptions.workerSrc=BASE+"/pdfjs/pdf.worker.mjs";
