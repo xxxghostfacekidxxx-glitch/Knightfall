@@ -63,3 +63,15 @@ The ownership audit intentionally performs temporary writes, but only in the iso
 - The OIDC trust policy must be reviewed whenever repository names, branches or workflow paths change.
 
 No production D1 migration, production fixture, production account, production permission change, or production deployment is part of this QA design.
+
+
+## Instructions for collaborating GPT agents
+
+- Do not ask Ronnie to reset QA passwords or copy fixture credentials. The standard live audits do not use passwords or GitHub Actions secrets.
+- For code changes affecting the Worker, push the change to `main` through the repository's authorized GitHub integration. The isolated QA deployment runs its preflight tests, then the authorization and ownership audits run after a successful QA deployment.
+- For changes limited to an audit script or its workflow, the corresponding audit runs from the main-branch push trigger.
+- Read the resulting GitHub Actions run and job conclusion. A queued, skipped, cancelled or failed run is not a pass.
+- Keep the five approved fixture names and roles stable. If a fixture is missing, inactive or has a role mismatch, the OIDC broker fails closed. Do not create duplicate accounts.
+- The OIDC sessions exist only for the CI job and expire after ten minutes. They are not credentials to copy into another GPT or chat.
+- The separate owner/partner GPT agent session is only for the restricted QA Account Command API. It is not required for the automated role matrix and does not grant access to the Osiris archive or production data.
+- Never change the OIDC allowlist to trust a fork, pull-request workflow, feature branch, unrelated repository or arbitrary workflow file. Any trust-policy change requires an explicit security review.
