@@ -54,7 +54,8 @@ async function collectLegalFiles(sourceDir,targetDir,relative=""){
   if(entry.name===".git")continue;
   const source=path.join(sourceDir,entry.name),rel=path.join(relative,entry.name);
   if(entry.isDirectory()){count+=await collectLegalFiles(source,targetDir,rel);continue;}
-  if(!entry.isFile()||!/(license|licence|copying|copyright|notice|patents?)/i.test(entry.name))continue;
+  const ext=path.extname(entry.name).toLowerCase();
+  if(!entry.isFile()||(ext&&![".txt",".md",".markdown",".rst",".html",".htm",".lic",".license"].includes(ext))||!/(license|licence|copying|copyright|notice|patents?)/i.test(entry.name))continue;
   const info=await stat(source);
   if(info.size>2_000_000)continue;
   const destination=path.join(targetDir,rel);
@@ -78,6 +79,18 @@ for(const component of coreComponents){
   await mkdir(path.dirname(destination),{recursive:true});
   await writeFile(destination,legalText,"utf8");
   coreLicenseIndex.push("tesseract-core/libjpeg/IJG-LICENSE.txt");count++;
+ }
+ if(component==="zlib"){
+  const header=path.join(source,"zlib.h");
+  if(!await exists(header))throw new Error("Pinned zlib submodule is missing zlib.h");
+  const headerText=await readFile(header,"utf8");
+  const start=headerText.indexOf("/* zlib.h");
+  const end=headerText.indexOf("*/",start+2);
+  if(start<0||end<0)throw new Error("Could not extract the zlib license from pinned zlib.h");
+  const target=path.join(out,"licenses/tesseract-core/zlib/zlib-LICENSE.txt");
+  await mkdir(path.dirname(target),{recursive:true});
+  await writeFile(target,headerText.slice(start,end+2)+String.fromCharCode(10),"utf8");
+  coreLicenseIndex.push("tesseract-core/zlib/zlib-LICENSE.txt");
  }
  if(count===0)throw new Error("No upstream license/notice file found in tesseract.js-core submodule: "+component);
 }
@@ -153,6 +166,12 @@ for(const [packagePath,metadata] of Object.entries(lock.packages||{})){
   const destination=path.join(out,"licenses/npm-dependencies",packageName,entry.name);
   await copy(source,destination);
   legal.push(path.relative(path.join(out,"licenses"),destination).split(path.sep).join("/"));
+ }
+ if(packageName==="pako"){
+  const zlibLicense=path.join(out,"licenses/tesseract-core/zlib/zlib-LICENSE.txt");
+  if(!await exists(zlibLicense))throw new Error("Pako declares the zlib license, but the zlib license text was not collected");
+  const target=path.join(out,"licenses/npm-dependencies/pako/zlib-LICENSE.txt");
+  await copy(zlibLicense,target);legal.push("npm-dependencies/pako/zlib-LICENSE.txt");
  }
  npmInventory.push(`- ${packageName}@${metadata.version||"unknown"} — ${license} — ${legal.length?legal.join(", "):"no separate license text file in installed package; package metadata recorded"}`);
 }
