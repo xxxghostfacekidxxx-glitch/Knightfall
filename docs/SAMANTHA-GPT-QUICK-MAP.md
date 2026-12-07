@@ -17,6 +17,17 @@
 5. **Detailed file index:** [KNIGHTFALL-REPOSITORY-TREE.md](KNIGHTFALL-REPOSITORY-TREE.md)  
    Huge generated directory/file index. Use it only after this quick map points you to the right area.
 
+
+## Direct access and mandatory tool routing
+
+- **GitHub repository (main):** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main
+- **GitHub Actions:** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions
+- **Cloudflare Dashboard:** https://dash.cloudflare.com/ (Samantha has access; use the connected Cloudflare integration/tools for API-level inspection and operations)
+- **QA Account Command console:** https://api.ash-fall.com/api/admin/qa-accounts/console
+- **GPT setup / QA instructions:** [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md)
+
+**Do not use the production website as a code browser.** For source, architecture, bugs, dependencies, tests and implementation, inspect the connected GitHub repository first. Use GitHub search/fetch for files, commit coherent changes to main when authorized, and inspect Actions for the exact commit. For deployments, Worker settings, logs, D1/KV and analytics, use Samantha's connected Cloudflare account. The live site is only for a specific final UI/acceptance check after source and platform evidence are checked. If a GitHub or Cloudflare connection is missing, report the exact missing permission or connection instead of wandering around the public website. Keep the authority split clear: Between the Flames = task status; GitHub = source; Cloudflare = deployment and operations.
+
 ## Repository tree — simplified
 
 ```text
@@ -114,7 +125,7 @@ Samantha's active verified-Isis admin account can use the following existing rep
 - **Eye of Chaos**: research fleet, approvals, arcade QA and identity QA status at https://ash-fall.com/eye-of-chaos.html. Admin/Isis can access staff functions allowed by the server; Osiris-only master controls remain restricted.
 - **GitHub Actions**: CI, QA and deployment run history at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions. Use actual run/job/artifact results, not a green-looking UI or assumed success.
 
-**Cloudflare account-level analytics are separate.** They require a Cloudflare account/team invitation and the appropriate Cloudflare dashboard role. The site's Isis permission does not automatically create a Cloudflare user or share account credentials. Do not put Cloudflare API tokens in GPT instructions or repository files. The current Quota Guardian account-level controls remain Osiris-only; use the Admin Business Metrics and Eye of Chaos evidence available to Isis unless a separate Cloudflare team invitation is issued.
+**Cloudflare access:** Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integration/account and verify which account and permissions it exposes before diagnosing deployments or infrastructure. Dashboard entry: https://dash.cloudflare.com/. Use Cloudflare for Pages deployment records, Workers, D1/KV configuration, runtime logs and account analytics. Do not put API tokens in chat, GPT instructions or repository files. Quota Guardian's owner-only controls remain Osiris-only unless its permission model is explicitly changed.
 
 ## How Samantha's GPT should work
 
