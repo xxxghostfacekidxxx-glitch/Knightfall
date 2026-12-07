@@ -530,6 +530,6 @@ Eleven curated source records are now indexed in the Mind of Madness research ca
 
 These are research references and original summaries, not copied full texts. Historical descriptions remain non-operational: the archive documents coercion, abuse and atrocity without turning them into practical instructions. The “cult” label is not treated as a diagnosis; allegations and legal findings remain distinct; mass-atrocity figures retain source and uncertainty metadata.
 
-The new category is included in the shared specialist-learning reference set. This means authorized agents can retrieve citations and authored summaries through the existing learning endpoint; it does not train model weights or prove mastery. The Mind of Madness and Osiris Personal Archive access boundaries remain unchanged.
+The eleven human-history records are deliberately categorized as **Osiris Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Osiris-only boundary; it does not train model weights or grant other agents access.
 
 Verification: `backend/src/mind-of-madness.test.mjs` now checks all eleven records, source URLs, category membership, search indexing, shared-reference inclusion and bounded topic retrieval. Live authenticated owner-only access and deployment still require their own evidence.
