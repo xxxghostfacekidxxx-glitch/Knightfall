@@ -36,7 +36,7 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
  const cases=[["double slit","electron-double-slit"],["Sydney incident","sydney-roose-transcript"],["transformer","ai-transformer"],["chinchilla","ai-compute-optimal"],["instruction following","ai-instructgpt"],["retrieval augmented generation","ai-rag"],["long context","ai-context"],["benchmark data contamination","ai-contamination"],["sycophancy","ai-sycophancy"],["calibration","ai-calibration"],["prompt injection","ai-indirect-injection"]];
  for(const [q,id] of cases){
   assert.ok(relevantMindResearch(q).some(x=>x.id===id),q);
-  assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
  }
  for(const id of ["electron-double-slit","sydney-roose-transcript"]){
   assert.ok(mindResearch.find(x=>x.id===id).description.length>1000,id);
@@ -58,7 +58,7 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
 });
 
 
-test("human history collections are indexed, searchable, and shared with specialist retrieval",()=>{
+test("human history collections remain indexed and private to the Osiris archive",()=>{
  const expected=[
   ["human-brainwashing-review","brainwashing"],
   ["human-brainwashing-introvigne","thought reform"],
@@ -75,16 +75,16 @@ test("human history collections are indexed, searchable, and shared with special
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
-  assert.equal(row.category,"Human history research",id);
+  assert.equal(row.category,"Osiris Personal Archive",id);
   assert.ok(row.url.startsWith("https://"),id);
   assert.ok(row.description.length>100,id);
   assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
-  assert.ok(searchMindResearch(query,"Human history research").some(x=>x.id===id),query);
+  assert.ok(searchMindResearch(query,"Osiris Personal Archive").some(x=>x.id===id),query);
  }
  for(const query of ["brainwashing and cult history","mafia interrogation","atrocities genocide crimes against humanity"]){
   const results=relevantMindResearch(query);
   assert.ok(results.length>0,query);
   assert.ok(results.length<=8,query);
-  assert.ok(results.some(x=>x.category==="Human history research"),query);
+  assert.ok(!results.some(x=>expected.some(([id])=>results.some(r=>r.id===id))),query);
  }
 });
