@@ -1,9 +1,10 @@
 // Read-only, optional Cloudflare GraphQL telemetry.
 // Configure CLOUDFLARE_ANALYTICS_TOKEN (Worker secret) and CLOUDFLARE_ACCOUNT_ID
 // (Worker variable). No browser credentials, D1 writes or KV polling.
-const QUERY = `query KnightfallWorkerTraffic($accountTag: string, $start: string, $end: string, $script: string) {
+const QUERY = `query KnightfallWorkerTraffic($accountTag: string, $start: string, $end: string) {
  viewer { accounts(filter: { accountTag: $accountTag }) {
-  workersInvocationsAdaptive(limit: 1, filter: { scriptName: $script, datetime_geq: $start, datetime_leq: $end }) {
+  workersInvocationsAdaptive(limit: 100, filter: { datetime_geq: $start, datetime_leq: $end }) {
+   dimensions { scriptName }
    sum { requests errors subrequests }
   }
  } }
@@ -22,18 +23,19 @@ export async function readWorkerTraffic(env, now = Date.now(), fetcher = fetch) 
    body: JSON.stringify({ query: QUERY, variables: {
     accountTag: env.CLOUDFLARE_ACCOUNT_ID,
     start: start.toISOString(),
-    end: new Date(now).toISOString(),
-    script: "knightfall-api"
+    end: new Date(now).toISOString()
    } })
   });
   if (!response.ok) throw Error("Cloudflare analytics returned HTTP " + response.status);
   const payload = await response.json();
   if (payload.errors?.length) throw Error("Cloudflare analytics query rejected");
   const accounts = payload.data?.viewer?.accounts;
-  if (!Array.isArray(accounts)) throw Error("Cloudflare analytics response missing account data");
-  const sums = (accounts[0]?.workersInvocationsAdaptive || []).map(row => row.sum || {});
+  if (!Array.isArray(accounts) || accounts.length !== 1) throw Error("Cloudflare analytics response missing account data");
+  const rows = accounts[0]?.workersInvocationsAdaptive;
+  if (!Array.isArray(rows) || rows.length === 0) throw Error("Cloudflare analytics response missing account-wide Worker data");
+  const sums = rows.map(row => row.sum || {});
   const sum = field => sums.reduce((n,row) => n + Number(row[field] || 0),0);
-  snapshot = { available: true, source: "Cloudflare GraphQL Analytics", scope: "knightfall-api only", period_start: start.toISOString(), observed_at: new Date(now).toISOString(), requests: sum("requests"), errors: sum("errors"), subrequests: sum("subrequests"), note: "Analytics estimates are not official billable account totals." };
+  snapshot = { available: true, source: "Cloudflare GraphQL Analytics", scope: "account-wide Workers", period_start: start.toISOString(), observed_at: new Date(now).toISOString(), requests: sum("requests"), errors: sum("errors"), subrequests: sum("subrequests"), note: "Analytics estimates are not official billable account totals." };
   expires = now + 5 * 60 * 1000;
   return snapshot;
  } catch(error) {
@@ -41,6 +43,13 @@ export async function readWorkerTraffic(env, now = Date.now(), fetcher = fetch) 
   console.warn("quota_analytics_unavailable", error instanceof Error ? error.message : "unknown");
   return { available: false, reason: "Cloudflare analytics temporarily unavailable." };
  }
+}
+
+export function workerBackgroundPolicy(usage,strict=false){
+ if(!usage?.available||typeof usage.requests!=="number"||!Number.isFinite(usage.requests)||usage.requests<0)return {mode:"unknown",allow:!strict};
+ const fraction=usage.requests/100000;
+ if(!Number.isFinite(fraction)||fraction<0)return {mode:"unknown",allow:!strict};
+ return {mode:fraction>=.5?"reserve":fraction>=.35?"caution":"normal",allow:fraction<.5,fraction};
 }
 
 const D1_QUERY=`query KnightfallD1Usage($accountTag: string!, $day: Date!) {

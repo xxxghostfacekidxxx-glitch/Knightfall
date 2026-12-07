@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readWorkerTraffic, readD1Traffic, d1BackgroundPolicy } from "./quota-telemetry.js";
+import { readWorkerTraffic, readD1Traffic, d1BackgroundPolicy, workerBackgroundPolicy } from "./quota-telemetry.js";
 
 test("unconfigured analytics never calls provider", async () => {
  const r = await readWorkerTraffic({}, Date.now(), () => { throw Error("unexpected request"); });
@@ -19,7 +19,9 @@ test("configured analytics uses server token, account scope, and UTC day", async
  assert.equal(r.period_start,"2026-11-21T00:00:00.000Z");
  assert.equal(request.url,"https://api.cloudflare.com/client/v4/graphql");
  assert.equal(request.options.headers.Authorization,"Bearer private-test-token");
- assert.equal(JSON.parse(request.options.body).variables.script,"knightfall-api");
+ assert.equal(JSON.parse(request.options.body).variables.script,undefined);
+ assert.match(JSON.parse(request.options.body).query,/workersInvocationsAdaptive\(limit: 100/);
+ assert.equal(r.scope,"account-wide Workers");
  assert.doesNotMatch(JSON.stringify(r),/private-test-token|account-test/);
 });
 
@@ -37,6 +39,13 @@ test("account D1 quota is measured without D1 calls, shared within the UTC day, 
  assert.equal(d1BackgroundPolicy({available:false}).mode,"unknown");
  assert.equal(d1BackgroundPolicy({available:false},true).allow,false);
  assert.equal(d1BackgroundPolicy({available:true,rows_read:null,rows_written:1}).mode,"unknown");
+});
+test("account-wide Worker request budget stops background work at 50 percent",()=>{
+ assert.equal(workerBackgroundPolicy({available:true,requests:50000}).allow,false);
+ assert.equal(workerBackgroundPolicy({available:true,requests:50000}).mode,"reserve");
+ assert.equal(workerBackgroundPolicy({available:true,requests:40000}).allow,true);
+ assert.equal(workerBackgroundPolicy({available:true,requests:40000}).mode,"caution");
+ assert.equal(workerBackgroundPolicy({available:false},true).allow,false);
 });
 test("absent or rejected D1 analytics is not interpreted as zero usage",async()=>{
  const env={CLOUDFLARE_ANALYTICS_TOKEN:"test",CLOUDFLARE_ACCOUNT_ID:"missing-test"};

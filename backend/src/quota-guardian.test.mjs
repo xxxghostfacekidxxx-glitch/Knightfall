@@ -18,6 +18,7 @@ test("GOD sees read-only diagnostics, not fabricated account usage", async () =>
   assert.equal(result.body.local_diagnostics.rate_limit_counter_rows, 3);
   assert.equal(result.body.local_diagnostics.expired_rate_limit_counter_rows, 1);
   assert.equal(result.body.provider_usage_available, false);
+  assert.equal(result.body.worker_background_policy.mode, "unknown");
   assert.equal(result.body.free_tier_reference.kv_writes_daily, 1000);
 });
 test("ISIS, admins and anonymous users cannot access quota diagnostics", async () => {

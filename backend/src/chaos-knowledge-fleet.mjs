@@ -3,7 +3,7 @@ import {createReadCache} from "./short-lived-read-cache.mjs";
 import {runTypedPractice,typedPracticeStatus} from "./order150-typed-practice.mjs";
 import {compositionStatus,runLocalComposition} from "./order150-composition-practice.mjs";
 import {DISCIPLINES,MISSIONS,DISCIPLINE_START_SLOT,disciplinaryMission} from "./order150-disciplines.mjs";
-import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
+import {readD1Traffic,d1BackgroundPolicy,readWorkerTraffic,workerBackgroundPolicy} from "./quota-telemetry.js";
 import {runSupportCycle,supportStatus,SUPPORT_ROSTER} from "./order150-support.mjs";
 import {storeMilitaryLibrary} from "./military-public-library.mjs";
 import {sharedLessonStatement,SHARED_LESSON_LIMIT,sharedKnowledgeCoverage,broadcastKnowledge} from "./order150-shared-knowledge.mjs";
@@ -1518,13 +1518,15 @@ export async function claimResearchAssignment(env,a,now,{retryFailed=false}={}){
  return env.DB.prepare("UPDATE chaos_knowledge_runs SET status='running',started_at=? WHERE hour=? AND agent_key=? AND status='running' AND started_at=? AND started_at<=?").bind(now,a.hour,a.key,current.started_at,new Date(cutoff).toISOString()).run();
 }
 export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryFailed=false,collector=collectAssignment,archiveOutcome=null,militaryOutcome=null}={}){
- const usage=await readD1Traffic(env);
- const budget=d1BackgroundPolicy(usage,Boolean(env.CLOUDFLARE_ACCOUNT_ID));
- if(!budget.allow){
+ const [usage,workerUsage]=await Promise.all([readD1Traffic(env),readWorkerTraffic(env)]);
+ const d1Budget=d1BackgroundPolicy(usage,Boolean(env.CLOUDFLARE_ACCOUNT_ID));
+ const workerBudget=workerBackgroundPolicy(workerUsage,Boolean(env.CLOUDFLARE_ACCOUNT_ID));
+ if(!d1Budget.allow||!workerBudget.allow){
   // Log a fixed reason code, never the account, analytics response, or authorization headers.
-  const why=budget.mode==="reserve"?"reserve":usage.code||"unknown";
-  console.warn("chaos_research_quota_gate:"+why);
-  return {reason:"d1_budget_reserve",completed:0,quota:budget.mode};
+  const d1Blocked=!d1Budget.allow,mode=d1Blocked?d1Budget.mode:workerBudget.mode;
+  const why=mode==="reserve"?"reserve":(d1Blocked?usage.code:workerUsage.reason)||"unknown";
+  console.warn("chaos_research_quota_gate:"+(d1Blocked?"d1_":"worker_")+why);
+  return {reason:d1Blocked?"d1_budget_reserve":"worker_budget_reserve",completed:0,quota:mode};
  }
  if(!await enabled(env))return {reason:"paused",completed:0};
  const batch=assignments(time),slot=Math.floor(time/RESEARCH_SLOT_MS);

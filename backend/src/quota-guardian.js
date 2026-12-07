@@ -1,4 +1,4 @@
-import { readWorkerTraffic, readD1Traffic, d1BackgroundPolicy } from "./quota-telemetry.js";
+import { readWorkerTraffic, readD1Traffic, d1BackgroundPolicy, workerBackgroundPolicy } from "./quota-telemetry.js";
 // Read-only resource guardian. Never exposes provider credentials or claims live usage
 // without a Cloudflare analytics integration.
 export const FREE_TIER_BUDGETS = Object.freeze({
@@ -40,8 +40,10 @@ export async function handleQuotaGuardian(request, env, url, { requireUser, json
     collected_at: new Date().toISOString(),
     d1_traffic: d1Traffic,
     d1_background_policy: d1BackgroundPolicy(d1Traffic,Boolean(env.CLOUDFLARE_ACCOUNT_ID)),
-    provider_usage_available: d1Traffic.available,
-    provider_usage_note: d1Traffic.available ? "Account-wide D1 analytics may be delayed; the background guard is a soft reserve." : "Daily Cloudflare account usage is not connected. Limits are reference values, not consumption measurements.",
+    worker_background_policy: workerBackgroundPolicy(workerTraffic,Boolean(env.CLOUDFLARE_ACCOUNT_ID)),
+    worker_usage_available: workerTraffic.available,
+    provider_usage_available: d1Traffic.available && workerTraffic.available,
+    provider_usage_note: d1Traffic.available && workerTraffic.available ? "Account-wide D1 and Worker analytics may be delayed; background guards preserve a 50% reserve." : "One or more Cloudflare analytics feeds are unavailable. Background work fails closed when account scope is configured.",
     free_tier_reference: FREE_TIER_BUDGETS,
     local_diagnostics: {
       rate_limit_counter_rows: rows?Number(rows.total||0):null,
