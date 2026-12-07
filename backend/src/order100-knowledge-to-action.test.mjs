@@ -18,13 +18,13 @@ test("knowledge brief separates verified experience from metadata and exposes ev
  const brief=buildKnowledgeBrief({
   query:"electrical engineering circuit design",
   agents:[{key:"mc-18",name:"Circuit",division:"engineering",matchScore:3}],
-  references:[{title:"Circuit\\u0001 design handbook",description:"Electrical engineering reference",url:"https://example.org/circuits",decision:"reference-only",verified:true}],
+  references:[{title:"Circuit\u0001 design handbook",description:"Electrical engineering reference",url:"https://example.org/circuits",decision:"reference-only",verified:true}],
   livePapers:[{title:"Neural circuit learning",description:"Circuit design methods",url:"https://arxiv.org/abs/2601.12345",verified:true}],
   experiencesByAgent:{"mc-18":[{task_text:"Circuit design",approach:"Tested topology",outcome:"Passed bench test",quality:92,verified:true}]}
  });
  assert.equal(brief.evidenceCounts.verifiedExperiences,1);
  assert.equal(brief.evidence.find(x=>x.kind==="screened-reference").verified,false);
- assert.doesNotMatch(brief.evidence.find(x=>x.kind==="screened-reference").title,/[\\u0000-\\u001f\\u007f]/);
+ assert.doesNotMatch(brief.evidence.find(x=>x.kind==="screened-reference").title,/[\u0000-\u001f\u007f]/);
  assert.equal(brief.evidence.find(x=>x.kind==="live-paper-metadata").verified,false);
  assert.equal(brief.evidenceCounts.screenedReferences,1);
  assert.equal(brief.evidenceCounts.livePaperMetadata,1);
