@@ -129,3 +129,41 @@ CI was triggered by the final source commit. Results must be read back before th
 - Some 2026 work is a preprint or a newly published study and needs independent replication.
 - This dossier contains short original summaries and source links, not full papers.
 - No model weights, production database records, access controls or training checkpoints were changed by the research-catalog update.
+
+
+## Implementation update — 7 December 2026: episodic experience memory
+
+The next layer is now implemented in the Knightfall codebase and wired into the Order 100 specialist learning flow:
+
+- Added `chaos_order100_experiences`, a bounded D1 table with per-specialist identity, task description, approach, observed outcome, evidence JSON, verification state, quality score and timestamp.
+- Added `order100-experience-memory.mjs` with input validation, deterministic task-similarity retrieval, verified-only lesson retrieval and a hard cap of 30 retained episodes per specialist.
+- Successful coding practice now writes an episode only when the existing independent peer and learner oracle checks pass. The receipt retains teacher identity, test counts, pass counts, course and slot.
+- Failed coding attempts can be recorded as unverified experiences but are never returned as reusable lessons.
+- Peer metadata assessments are recorded as explicitly unverified advisory episodes. They are not promoted into verified knowledge.
+- The Osiris-only specialist learning response now returns relevant verified episodes using the optional `q` query parameter. The learning overview reports episode totals, verified totals, specialist coverage and latest timestamp.
+- The Order 100 CI workflow now includes the episodic-memory regression tests and watches the new module, migration, peer-assessment integration and learning route.
+- Storage writes are fail-soft while the separately approved production D1 migration is pending; existing coding practice and peer-assessment writes do not fail just because the new table has not yet been applied.
+
+**Trust boundary:** episodic retrieval is external memory, not neural weight training. A stored episode is not automatically a skill. Only independently verified coding outcomes are retrievable as reusable lessons; advisory peer assessments and failed attempts remain unverified. Retrieved examples must still be checked against the current task.
+
+**Production activation is pending.** The new D1 migration is committed, but Knightfall's production policy deliberately separates D1 schema changes from routine Worker deployments and requires the dedicated approved migration workflow. The schema has not been applied to production, so live episode writes and retrieval will remain unavailable until that explicit migration step is approved and completed. No security controls were bypassed.
+
+Implementation files:
+- `backend/migrations/20261207_order100_experience_memory.sql`
+- `backend/src/order100-experience-memory.mjs`
+- `backend/src/order100-experience-memory.test.mjs`
+- `backend/src/order100-coding-practice.mjs`
+- `backend/src/order100-peer-assessments.mjs`
+- `backend/src/eye-tool-review.mjs`
+- `.github/workflows/order100-coding-competence.yml`
+
+Commits:
+- `16709afeaa84359e15ccdb4dc28cc974ae51a674` — episodic D1 schema.
+- `fcf62b4f0701529bc492655d5c19c5a34196cb9a` — bounded episodic memory and tests.
+- `50d63568a9372ab54caf36d909a464cae74ea5ea` — coding practice integration.
+- `94f6228665c1ec869d95849f3b9b69df473819a5` — peer assessment integration.
+- `173f02a8ee26362df309cb6600cbe41a5a99fdf6` — Osiris learning endpoint and status.
+- `2d9150c966195802a8d62f4ebf8c167bbc711d1f` and `2e8d1b5f7f5eb2c971e6967ed7e1ce9c5b0617e5` — fail-soft writes until migration.
+- `332abfe3fcef8a80292af956a39843939ce40cf9` — CI coverage.
+
+**Verification status:** CI has been triggered by the main-branch changes. Do not call the feature production-active until the episodic test suite passes, the approved D1 migration is applied, and the Osiris learning endpoint returns stored records.
