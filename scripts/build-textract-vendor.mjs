@@ -8,6 +8,7 @@ async function copy(source,target){
  await copyFile(source,target);
 }
 async function exists(file){try{return (await stat(file)).isFile();}catch{return false;}}
+async function isDirectory(dir){try{return (await stat(dir)).isDirectory();}catch{return false;}}
 await rm(out,{recursive:true,force:true});
 await mkdir(out,{recursive:true});
 const tesseract=path.join(root,"node_modules/tesseract.js");
@@ -44,7 +45,7 @@ if(!modelCommit||! /^[0-9a-f]{40}$/.test(modelCommit))throw new Error("TESSDATA_
 await writeFile(path.join(out,"lang/MODEL-PROVENANCE.txt"),
   `Source: https://github.com/tesseract-ocr/tessdata_fast/tree/${modelCommit}\nFile: eng.traineddata\nSHA-256: ${modelHash}\nLicense: Apache-2.0 (see ../licenses/tessdata_fast-LICENSE)\n`,"utf8");
 const coreSource=process.env.CORE_SOURCE_DIR;
-if(!coreSource||!await exists(path.join(coreSource,".gitmodules")))throw new Error("CORE_SOURCE_DIR must point to the recursively checked out tesseract.js-core v6.0.0 source tree");
+if(!coreSource||!await exists(path.join(coreSource,".gitmodules")) )throw new Error("CORE_SOURCE_DIR must point to the recursively checked out tesseract.js-core v6.0.0 source tree");
 const coreComponents=["leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","tesseract","openlibm"];
 const coreLicenseIndex=[];
 async function collectLegalFiles(sourceDir,targetDir,relative=""){
@@ -65,12 +66,16 @@ async function collectLegalFiles(sourceDir,targetDir,relative=""){
 }
 for(const component of coreComponents){
  const source=path.join(coreSource,"third_party",component);
- if(!await exists(source))throw new Error("Missing pinned tesseract.js-core submodule: "+component);
- const count=await collectLegalFiles(source,path.join(out,"licenses/tesseract-core",component));
+ if(!await isDirectory(source))throw new Error("Missing pinned tesseract.js-core submodule: "+component);
+ let count=await collectLegalFiles(source,path.join(out,"licenses/tesseract-core",component));
+ if(count===0&&component==="libjpeg"&&await exists(path.join(source,"README"))){
+  await copy(path.join(source,"README"),path.join(out,"licenses/tesseract-core/libjpeg/UPSTREAM-README.txt"));
+  coreLicenseIndex.push("tesseract-core/libjpeg/UPSTREAM-README.txt");count++;
+ }
  if(count===0)throw new Error("No upstream license/notice file found in tesseract.js-core submodule: "+component);
 }
 await writeFile(path.join(out,"licenses/tesseract-core/INDEX.txt"),
- coreLicenseIndex.sort().join("\\n")+"\\n","utf8");
+ coreLicenseIndex.sort().join("\n")+"\n","utf8");
 const notices=`# Third-party notices
 
 **Knightfall Textract** is Knightfall's document workbench and integration. The components below remain separately licensed by their respective authors; inclusion does not imply endorsement or affiliation.
