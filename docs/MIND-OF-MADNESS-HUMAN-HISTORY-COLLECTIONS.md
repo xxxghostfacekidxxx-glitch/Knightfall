@@ -402,3 +402,20 @@ Source collection: USC Shoah Foundation, Visual History Archive. https://sfi.usc
 2. Expand cult/NRM cases with primary-source archives and survivor-led accounts, including Heaven's Gate, the Solar Temple, the Rajneeshee movement and the Jesus Fellowship; keep allegations, civil findings and criminal convictions distinct.
 3. Build false-confession case studies around documented exonerations, with original trial records, interrogation recordings where public, appellate decisions and innocence-project documentation.
 4. Expand atrocity records by truth commission and tribunal region, beginning with Chile, El Salvador, Guatemala, East Timor, Rwanda, Bosnia and Cambodia. Record legal status and uncertainty without ranking human suffering.
+
+
+### Truth commissions — Chile, El Salvador, and South Africa
+
+**Chile — National Commission on Truth and Reconciliation (Rettig Report).** The Chilean government's Human Rights Program provides a gateway to the Rettig Commission and its report. The commission's mandate covered grave human-rights violations resulting in death during the dictatorship period specified in its mandate, from 11 September 1973 to 11 March 1990. Study how a truth commission identifies victims, records disappearance and political killing, attributes institutional responsibility, and recommends reparation. Its findings are not interchangeable with later criminal judgments or subsequent truth-seeking work.
+
+Primary-source gateway: Chilean Human Rights Program, “Comisiones” (Rettig Commission). https://pdh.minjusticia.gob.cl/comisiones/
+
+**El Salvador — From Madness to Hope.** The UN Digital Library preserves the report of the Commission on the Truth for El Salvador concerning the twelve-year war. Its catalogue identifies the English report as UN document S/25500 and lists the Spanish report and separately issued annexes. Use the report to examine patterns of violations, responsibility, institutional accountability, impunity and the limits of negotiated transition. Separate the commission's findings from later criminal cases and subsequent judicial developments.
+
+Primary-source record: United Nations Digital Library, “From madness to hope: the 12-year war in El Salvador.” https://digitallibrary.un.org/record/183599?ln=en
+
+**South Africa — Truth and Reconciliation Commission.** The Department of Justice hosts the final report volumes and related materials. The seven-volume structure includes the commission's mandate and methods, records of gross human-rights violations, victim-centered regional accounts, institutional hearings, findings and recommendations, amnesty, reparations and victim testimony. Use the structure to compare victim accounts, perpetrator accounts, institutional analysis and amnesty procedure. Preserve the commission's specific findings and evidentiary basis; do not flatten the history into an undifferentiated equivalence between all parties.
+
+Primary-source archive: South African Department of Justice, TRC Final Report. https://justice.gov.za/trc/report/
+
+**Comparative method.** Truth commissions differ in legal mandate, evidentiary powers, time period, access to archives, victim participation, publication practices and relationship to criminal prosecution. Record what each commission could and could not establish. Distinguish its mandate, verified findings, recommendations, amnesty decisions, later court judgments and unresolved cases. A commission report is an essential historical source, not a substitute for every later legal or historical inquiry.
