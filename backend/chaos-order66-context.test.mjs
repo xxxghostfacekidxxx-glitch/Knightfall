@@ -73,5 +73,7 @@ test("Miss Chaos can retrieve Osiris-private research only through the explicit 
  assert.match(result,/OSIRIS PRIVATE MIND OF MADNESS RESEARCH/);
  assert.match(result,/human-mafia-pentitismo-social-life/);
  assert.match(result,/owner-only/);
- assert.doesNotMatch(result,/shared specialist learning and not model training/,"the result must explicitly preserve the non-sharing boundary");
+ assert.match(result,/not shared with specialist learning and not model training/);
+ assert.match(result,/never claim a source was opened, read, verified or corroborated/);
+ assert.match(result,/Retrieval is not model training/);
 });
