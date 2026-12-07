@@ -47,6 +47,12 @@ The following are wired into the Worker-side capability registry, model-tool pal
 6. Mutating tools require explicit confirmation describing the target and change. Never use model text as authorization.
 7. God Mode tools are separate routes with server-side role enforcement, audit logs, preview/diff, and an approval step. Public chat must never see admin secrets, user archives, or cross-user memories.
 
+## Four-tier workspace target
+
+Miss Chaos must provide four distinct, server-authorized workspaces: **Public**, **Administrator**, **Private Isis**, and **Private Osiris**. Administrator is a private staff assistant above the public member tier, with approved staff research, moderation/report support, aggregate operational metrics and safe account-management workflows. It does not receive Between the Flames, Isis delegated Development Lead powers, Osiris private files/memories/conversations, owner secrets, or GOD controls. Private Isis requires both accepted partner status and active admin status; Private Osiris requires the verified GOD owner and recorded owner relationship. Between the Flames remains exclusively Osiris and accepted Isis.
+
+The current code checkpoint documents Standard, Owner and Partner modes only. A distinct Admin mode, separate admin context and durable mode-specific conversation/memory isolation are still required. Do not describe the four-tier target as already deployed.
+
 ## Conversational intelligence
 - Use stable core identity and style independent of mood. Mood changes expression, not factual standards or access privileges.
 - Retrieve scoped conversation summaries and relevant user-approved memories with retention and deletion controls.
