@@ -691,7 +691,7 @@
           }
           if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
             const mascot=document.createElement("script");
-            mascot.src="/chaosphere-imp.js?v=dbe0df32a07b9059";
+            mascot.src="/chaosphere-imp.js?v=20261207-norepeat2";
             mascot.dataset.kfChaosphereImp="true";
             document.body.append(mascot);
           }
