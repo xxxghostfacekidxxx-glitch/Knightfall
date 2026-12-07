@@ -222,6 +222,10 @@ test("administrator mode is denied to non-admins and cannot impersonate Isis or 
 test("Administrator companion cannot discover or dispatch Between the Flames or shared owner-bot tools",async()=>{
  const principal={id:42,role:"admin",companionMode:"admin"};
  const names=describeChaosTools(principal);
+ assert.ok(names.includes("staff.repo_file"));
+ assert.ok(names.includes("staff.source_files"));
+ assert.ok(names.includes("staff.github_health"));
+ assert.ok(!describeChaosTools({id:99,role:"member"}).includes("staff.repo_file"));
  assert.ok(!names.includes("user.handoff"));
  assert.ok(!names.includes("user.bot_fleet"));
  await assert.rejects(dispatchChaosTool({name:"user.handoff",input:{},principal,handlers:{"user.handoff":async()=>({tasks:[{title:"secret"}]})}}),/not available in Administrator Miss Chaos/i);
