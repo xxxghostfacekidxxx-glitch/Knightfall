@@ -98,7 +98,7 @@ await writeFile(path.join(out,"licenses/tesseract-core/INDEX.txt"),
  coreLicenseIndex.sort().join("\n")+"\n","utf8");
 const notices=`# Third-party notices
 
-**Knightfall Textract** is Knightfall's document workbench and integration. The components below remain separately licensed by their respective authors; inclusion does not imply endorsement or affiliation.
+**Knightfall Scribe** is Knightfall's document workbench and integration. The components below remain separately licensed by their respective authors; inclusion does not imply endorsement or affiliation.
 
 ## Direct browser packages and model
 
