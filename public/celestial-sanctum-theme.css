@@ -249,3 +249,7 @@ body.moonology-page::after {
  .moonology-page .moon-rising-options{grid-template-columns:repeat(3,minmax(0,1fr))}
  .moonology-page .moon-lens-results-list{grid-template-columns:1fr}
 }
+
+/* Moonology V27: keep the saved reflection question compact beside the journal body. */
+.moonology-page #journal #moon-journal-question{min-height:76px;margin:.35rem 0 .7rem;resize:vertical}
+.moonology-page #journal label[for="moon-journal-question"]{display:block;margin:.75rem 0 .25rem;color:#e9dff1;font-size:.92rem}

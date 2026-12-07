@@ -76,6 +76,8 @@ jobs:
           node --check backend/src/eye-of-horus.js
           node --check backend/src/god-trash.js
           node --check backend/src/date-journal.js
+          node --check backend/src/moon-journal.js
+          node --test backend/src/date-journal.test.mjs backend/src/moon-journal.test.mjs
           node --check backend/src/member-memos.js
           node --check backend/src/member-memo-mail.js
           node --check public/eye-of-horus.js

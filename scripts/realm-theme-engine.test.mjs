@@ -282,6 +282,10 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.ok(html.includes("Moon Phase Journaling Reflections"));
  assert.ok(html.includes('id="moon-new-house-insight"'));
  assert.ok(html.includes('id="moon-full-house-insight"'));
+ assert.ok(html.includes('id="moon-journal-question"'));
+ assert.ok(js.includes('extraControls: [journalQuestion]'));
+ assert.ok(js.includes('prompt_text: journalQuestion.value.trim() || null'));
+ assert.ok(js.includes("source === 'saved' || source === 'deleted'"));
  for(const glyph of ["♍","♐","♓","♋","♎"])assert.ok(html.includes(glyph),"Missing event zodiac glyph "+glyph);
  const newMoon=html.slice(html.indexOf('id="event-new-sagittarius"'),html.indexOf('</article>',html.indexOf('id="event-new-sagittarius"')));
  const fullMoon=html.slice(html.indexOf('id="event-full-cancer"'),html.indexOf('</article>',html.indexOf('id="event-full-cancer"')));

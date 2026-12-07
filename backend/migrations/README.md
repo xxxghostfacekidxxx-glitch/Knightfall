@@ -272,3 +272,12 @@ On November 3, 2026 UTC, the production D1 database was audited and all 36 expec
 - Production `knightfall-forum` was checked before mutation; a current D1 Time Travel bookmark was captured. Both reviewed additive SQL migrations were applied through the authorized D1 query API on December 4, 2026. Read-back verified all three columns, the unique send index, the reply foreign key and the migration ledger entries (IDs 95 and 96).
 - The message-history query only joins reply previews visible after the requesting member's own history boundary. Keyed-send payload hashes include the reply target so retries cannot silently attach a different parent.
 - Pages preflight passed and production Pages/Worker deployments were read-verified. The authenticated realtime/history regression workflow is not yet green; two-account/device acceptance remains required before marking the feature complete.
+
+
+## Moon Journal saved reflection questions · 0222
+
+- `0222_moon_journal_question.sql` adds a nullable `moon_journal.prompt_text` field. Existing entries remain unchanged and receive NULL until the member chooses a question.
+- The Moon Journal page presents an editable optional question field; the authenticated date-journal API validates and stores it with the entry's date, title, body and phase metadata. Omitted question fields from older clients are preserved on updates; an explicit blank clears the field.
+- This source migration is additive and has an in-memory SQLite regression test at `scripts/test_moon_journal_question_migration.py`. API tests cover account ownership, insert/update/clear/read, size limits and compatibility with older clients.
+- Apply `0222` through the guarded production D1 migration workflow only after checking the remote migration ledger and reviewing all pending migrations. Routine Worker deployment does not apply schema. Deploy the Worker only after the column and migration-ledger entry are verified; then test saving, reopening, editing and clearing a question on a signed-in account.
+- Production application is **not yet verified** by this source change.

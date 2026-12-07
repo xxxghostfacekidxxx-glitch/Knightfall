@@ -11,10 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/zodiacfonts@1.1.1/css/zodiac-fonts.min.css" rel="stylesheet">
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/moonology.css?v=20261207-moonology-v26-lens-proof1">
-  <link rel="stylesheet" href="/celestial-sanctum-theme.css?v=20261207-moonology-v26-lens-proof1" data-kf-layout-tail>
+  <link rel="stylesheet" href="/moonology.css?v=20261207-moonology-v27-saved-question1">
+  <link rel="stylesheet" href="/celestial-sanctum-theme.css?v=20261207-moonology-v27-saved-question1" data-kf-layout-tail>
   <script src="/nav.js" defer></script>
-  <script type="module" src="/moonology.mjs"></script>
+  <script type="module" src="/moonology.mjs?v=20261207-moonology-v27-saved-question1"></script>
 </head>
 <body class="moonology-page" data-kf-theme-scope="sanctum">
   <header class="kf-header"></header>
@@ -174,8 +174,10 @@
             <label>Entry date <input id="moon-entry-date" type="date" min="1900-01-01" max="2100-12-31" required></label>
             <label>Title <input id="moon-entry-title" type="text" maxlength="100" placeholder="Optional"></label>
           </div>
-          <p id="moon-journal-prompt" class="moon-muted" aria-live="polite"></p>
-          <p class="moon-journal-prompt-note">A suggested question is only a starting point. Copy one from a reflection, adapt it, or write your own question in your entry.</p>
+          <label for="moon-journal-question">Question / reflection prompt <span class="moon-muted">(optional)</span>
+            <textarea id="moon-journal-question" maxlength="500" rows="2" placeholder="Choose a reflection question or write your own…"></textarea>
+          </label>
+          <p class="moon-journal-prompt-note">This question is saved with the entry for this date. Edit it, replace it, or leave it blank; it will be here when you reopen the entry.</p>
           <label>Entry <textarea id="moon-entry-body" required maxlength="8000" rows="7"></textarea></label>
           <div class="moon-actions">
             <button type="submit">Save entry</button>

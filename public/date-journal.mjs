@@ -52,12 +52,12 @@ export function mountDateJournal({
     });
   }
 
-  function setEntry(data) {
+  function setEntry(data, source = 'loaded') {
     entry = data;
     title.value = entry?.title || '';
     body.value = entry?.body || '';
     remove.hidden = !entry;
-    onEntry(entry, editingDay);
+    onEntry(entry, editingDay, source);
   }
 
   async function openDay(day) {
@@ -75,11 +75,11 @@ export function mountDateJournal({
     editingDay = day;
     entryDate.disabled = true;
     setEditingEnabled(false);
-    setEntry(null);
+    setEntry(null, 'opening');
     journalStatus.textContent = 'Loading entry…';
     retry.hidden = true;
     try {
-      setEntry((await journalRequest('/' + day)).entry);
+      setEntry((await journalRequest('/' + day)).entry, 'loaded');
       setEditingEnabled(true);
       journalStatus.textContent = '';
     } catch (error) {
@@ -144,7 +144,7 @@ export function mountDateJournal({
         body: JSON.stringify(payload)
       };
       const data = await journalRequest('/' + editingDay, options);
-      setEntry(data.entry || null);
+      setEntry(data.entry || null, deleting ? 'deleted' : 'saved');
       journalStatus.textContent = deleting ? 'Entry deleted.' : 'Entry saved.';
       await loadHistory().catch(() => {});
     } catch (error) {

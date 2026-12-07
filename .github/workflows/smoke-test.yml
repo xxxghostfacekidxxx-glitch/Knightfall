@@ -71,6 +71,7 @@ on:
       - 'scripts/push-notifications-audit.mjs'
       - 'scripts/account-deletion-audit.mjs'
       - 'scripts/test_account_deletion_migration.py'
+      - 'scripts/test_moon_journal_question_migration.py'
       - 'scripts/privacy-assistance.test.mjs'
       - 'scripts/privacy-assistance-browser.mjs'
       - 'scripts/admin-offline-browser-smoke.cjs'
@@ -192,6 +193,10 @@ jobs:
         run: node --check public/sw.js && node --test scripts/mobile-push-recovery.test.mjs scripts/mobile-message-notification.test.mjs scripts/push-navigation.test.mjs scripts/push-retry-policy.test.mjs
       - name: Test D1 account deletion request migration and uniqueness
         run: python3 -m unittest discover -s scripts -p 'test_account_deletion_migration.py' -v
+      - name: Verify Moon Journal question migration preserves existing entries
+        run: python3 -m unittest discover -s scripts -p 'test_moon_journal_question_migration.py' -v
+      - name: Verify Moon Journal question API and date-journal behavior
+        run: node --test backend/src/date-journal.test.mjs backend/src/moon-journal.test.mjs
       - name: Verify arcade cloud-save and account-switch protections
         run: node --test scripts/arcade-save-safety.test.mjs scripts/arcade-revision-migration.test.mjs
       - name: Exercise Chaosphere visual viewport and keyboard layout

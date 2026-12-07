@@ -23,11 +23,22 @@ const moonJournal = {
   name: 'Moon Journal',
   table: 'moon_journal',
   bucket: 'moon-journal-write',
-  metadata: ['phase_index', 'phase_at', 'time_zone'],
-  readMetadata(data, day) {
+  metadata: ['phase_index', 'phase_at', 'time_zone', 'prompt_text'],
+  updateMetadata: true,
+  readMetadata(data, day, {isUpdate = false} = {}) {
+    const hasPrompt = Object.hasOwn(data, 'prompt_text');
+    if (hasPrompt && data.prompt_text !== null && typeof data.prompt_text !== 'string') {
+      return 'Your reflection question must be text or left blank.';
+    }
+    const promptText = hasPrompt
+      ? (data.prompt_text === null ? null : data.prompt_text.trim() || null)
+      : isUpdate ? undefined : null;
+    if (typeof promptText === 'string' && promptText.length > 500) {
+      return 'Your reflection question must be 500 characters or fewer.';
+    }
     const time = phaseTime(data.phase_at, data.time_zone, day);
     if (!time) return 'Could not match local noon to this journal date.';
-    return [phaseIndex(Astronomy.MoonPhase(time)), time.toISOString(), data.time_zone];
+    return [phaseIndex(Astronomy.MoonPhase(time)), time.toISOString(), data.time_zone, promptText];
   }
 };
 

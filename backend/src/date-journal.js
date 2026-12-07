@@ -52,16 +52,19 @@ export async function handleDateJournal(request, env, url, {getUser, json, rateL
   if (title === null || title.length > 100 || !body || body.length > 8000) {
     return respond({error: 'Write a journal entry of up to 8,000 characters and a title of up to 100.'}, 400);
   }
-  const extra = !expected || updateMetadata ? readMetadata(data, day) : [];
+  const extra = !expected || updateMetadata ? readMetadata(data, day, {isUpdate: Boolean(expected)}) : [];
   if (typeof extra === 'string') return respond({error: extra}, 400);
   const now = new Date().toISOString();
   const version = crypto.randomUUID();
   let entry;
   if (expected) {
-    const updates = updateMetadata ? metadata.map(column => column + ' = ?, ').join('') : '';
+    const metadataUpdates = updateMetadata
+      ? metadata.map((column, index) => ({column, value: extra[index]})).filter(({value}) => value !== undefined)
+      : [];
+    const updates = metadataUpdates.map(({column}) => column + ' = ?, ').join('');
     entry = await env.DB.prepare(`UPDATE ${table} SET ${updates}title = ?, body = ?, updated_at = ?, version = ?
       WHERE user_id = ? AND entry_date = ? AND version = ? AND deleted_at IS NULL RETURNING ${fields}`)
-      .bind(...extra, title, body, now, version, user.id, day, expected).first();
+      .bind(...metadataUpdates.map(({value}) => value), title, body, now, version, user.id, day, expected).first();
   } else {
     const values = [user.id, day, ...extra, title, body, now, now, version];
     entry = await env.DB.prepare(`INSERT INTO ${table} (user_id, ${fields})

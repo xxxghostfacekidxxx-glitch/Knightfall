@@ -1,6 +1,6 @@
 import { phases, lunarSnapshot } from './lunar-phases.mjs';
 import { loadAstronomy } from './moon-widget.mjs';
-import { localDateKey as dateKey, mountDateJournal } from './date-journal.mjs';
+import { localDateKey as dateKey, mountDateJournal } from './date-journal.mjs?v=20261207-moonology-v27-saved-question1';
 
 const byId = id => document.getElementById(id);
 function element(tag, text, className) {
@@ -87,26 +87,34 @@ function renderCalendar() {
   selectCalendarDate(selectedDay.startsWith(month.value) ? selectedDay : month.value + '-01');
 }
 
+const journalQuestion = byId('moon-journal-question');
 const journal = mountDateJournal({
   prefix: 'moon',
   name: 'Moon Journal',
   initialDay: selectedDay,
-  onEntry(entry, day) {
-    const time = localNoon(day);
-    const index = entry?.phase_index ?? (astronomy && dateKey(time) === day ? lunarSnapshot(astronomy, time).index : null);
-    const phase = phases[index];
-    const prompt = day === eventPromptDay ? eventPrompt : '';
-    if (day !== eventPromptDay) { eventPrompt = ''; eventPromptDay = ''; }
-    byId('moon-journal-prompt').textContent = prompt || (phase ? phase.name + ' · ' + phase.prompt : '');
+  extraControls: [journalQuestion],
+  extraDirty: entry => journalQuestion.value !== (entry?.prompt_text || ''),
+  onEntry(entry, day, source) {
+    if (source === 'saved' || source === 'deleted') {
+      journalQuestion.value = entry?.prompt_text || '';
+      if (day === eventPromptDay) { eventPrompt = ''; eventPromptDay = ''; }
+    } else {
+      journalQuestion.value = entry?.prompt_text ?? (day === eventPromptDay ? eventPrompt : '');
+    }
   },
   historyLabel: item => phases[item.phase_index]?.name,
   writeFields(entry, day) {
-    if (entry) return {};
-    const date = localNoon(day);
-    if (!Number.isFinite(+date) || dateKey(date) !== day || date.getHours() !== 12) {
-      throw new Error('Choose a date with a local noon in your device’s time zone.');
+    let phaseAt = entry?.phase_at;
+    let zone = entry?.time_zone;
+    if (!phaseAt || !zone) {
+      const date = localNoon(day);
+      if (!Number.isFinite(+date) || dateKey(date) !== day || date.getHours() !== 12) {
+        throw new Error('Choose a date with a local noon in your device’s time zone.');
+      }
+      phaseAt = date.toISOString();
+      zone = timeZone;
     }
-    return {phase_at: date.toISOString(), time_zone: timeZone};
+    return {phase_at: phaseAt, time_zone: zone, prompt_text: journalQuestion.value.trim() || null};
   }
 });
 byId('moon-write-date').addEventListener('click', () => { eventPrompt = ''; eventPromptDay = ''; journal.openDay(selectedDay); });
