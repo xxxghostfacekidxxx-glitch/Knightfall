@@ -54,7 +54,7 @@ async function collectLegalFiles(sourceDir,targetDir,relative=""){
   if(entry.name===".git")continue;
   const source=path.join(sourceDir,entry.name),rel=path.join(relative,entry.name);
   if(entry.isDirectory()){count+=await collectLegalFiles(source,targetDir,rel);continue;}
-  if(!entry.isFile()||!/^(license|licence|copying|copyright|notice|patents?)([._-].*)?$/i.test(entry.name))continue;
+  if(!entry.isFile()||!/(license|licence|copying|copyright|notice|patents?)/i.test(entry.name))continue;
   const info=await stat(source);
   if(info.size>2_000_000)continue;
   const destination=path.join(targetDir,rel);
