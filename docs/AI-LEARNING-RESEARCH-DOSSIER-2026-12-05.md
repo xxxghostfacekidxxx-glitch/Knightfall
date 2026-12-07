@@ -224,3 +224,6 @@ Commits: `af4e23dfe9a1eaa430e9a4bbebf1451487a7f17c` (implementation) and `e41bbc
 - Runtime smoke run `47860198036` was pending at this read-back.
 
 The production database still lacks `chaos_order100_experiences`, and production Worker version 2067 remains unchanged. Therefore this hardening is committed and CI-verified, but it is not yet running in production. The protected D1 migration and production Worker release remain the explicit activation gates.
+
+
+**Final CI status refresh for test commit `e41bbc0`:** Identity QA run **#1015** / `47860198063` completed successfully. Both the role/capability matrix and Playwright browser-visibility jobs passed. Its live-authentication job was skipped, so this does not replace authenticated production role acceptance. Runtime Smoke Test `47860198036` remained pending. The documentation update recording the proof gate and CI evidence is on main at `856f13692ac1d36d32bcd3395cf32d9116507cc9`.
