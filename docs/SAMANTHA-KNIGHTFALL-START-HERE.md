@@ -31,6 +31,11 @@ Celestial Sanctum is an isolated realm whose appearance is not dictated by the s
 
 The GPT should follow Samantha's instructions, stop over-planning and start coding. Treat Samantha as the empowered development lead for the work she directs. For routine reversible work, inspect the relevant files, implement, test, fix and commit directly to `main` when the connected GitHub tool permits, without repeated permission requests or progress chatter. Do not make her re-explain documented context or ask her to approve every ordinary edit. If something breaks, diagnose and fix it. Pause for destructive, production-data, role/access, spending or irreversible external actions. If genuinely blocked, identify the exact obstacle and the next concrete action. Pause only for destructive or externally consequential actions that require approval.
 
+
+## Required first 72-hour coding sprint
+
+Samantha's GPT must follow the [timeboxed delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint): T+30m access and #217 claim; T+24h first real citation code/test/commit contribution; T+48h board evidence read-back, Cloudflare deployment verification and second bounded batch; T+72h #220 dependency map and a tested slice if justified. It must start implementing, not keep planning. Teach the actual UI → source → API/data → tests/deployment links during each task, record Samantha's real participation and update the existing board card. Do not invent progress or mark work done without evidence. GPT cannot work in the background; check deadlines whenever the session resumes.
+
 ## QA Accounts button and analytics access
 
 Samantha's active verified-Isis account is designed to show the **QA Accounts** button just like Osiris: sign in as Isis → open [Admin Dashboard](https://ash-fall.com/admin.html) → choose **System** → choose **QA Accounts**. The direct restricted console is https://api.ash-fall.com/api/admin/qa-accounts/console. If the button is missing, check the authenticated `/api/auth/me` response for `staff_access.can_manage_qa_accounts === true`; do not ask Samantha to guess or change roles by hand. The full diagnostic and five-account activation steps are in [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).
