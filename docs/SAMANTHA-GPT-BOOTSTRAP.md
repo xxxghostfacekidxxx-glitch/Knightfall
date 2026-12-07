@@ -61,7 +61,9 @@ Copy the question/response format from the [current handoff](SAMANTHA-GPT-CURREN
 
 This transition guidance supersedes the old Action-first setup sequence until the creator-side migration decision is recorded in the current handoff. The QA fixture activation instructions below remain valid for the restricted site console and for any future replacement integration.
 
-## Your first assignment: connect this GPT to the restricted QA API (PAUSED pending migration decision)
+## Reference only: legacy GPT Action setup (PAUSED pending migration decision)
+
+**Do not execute this section during the December 2026 retirement transition.** It documents how the old custom GPT Action worked for historical reference and for a separately approved future replacement. The creator must first verify ownership and migration eligibility, migrate/test/share the replacement plugin if available, and choose a supported replacement integration. The OpenAI migration does not carry this Action across. Samantha can use the verified-Isis browser QA Accounts panel meanwhile. The exact current decision is in the [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md).
 
 There are three separate operations. Never merge them into one vague instruction:
 
