@@ -61,3 +61,7 @@ Source inspection on 2026-11-27 confirms the first nine entries in the exported 
 
 ## First session handoff
 Report project and task #217, connection status, what Samantha learned, source URL and why relevant, exact files/diff, test output or blocker, commit SHA if any, remaining work and next task. Acknowledge receipt of this assignment in Between the Flames. If access is unavailable, give Samantha the exact note to post manually.
+
+
+## Delivery deadline for Samantha's first contribution
+The first work session is T0. The first #217 citation improvement is due within 24 hours of T0. Within 30 minutes, her GPT must confirm GitHub/Cloudflare/board access and post the intended scope. Within 48 hours, it must read back the #217 evidence update, verify the deployment commit through Cloudflare and complete a second bounded review batch or log a precise blocker. Within 72 hours, it must deliver a source-backed #220 dependency map and, if supported by the actual acceptance criteria, one small tested implementation slice. Use the detailed proof requirements in [the Isis development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). These are elapsed-time targets from Samantha's first working session; GPT cannot run a timer in the background. Check and report overdue work whenever the session resumes. Never invent progress to satisfy a deadline.
