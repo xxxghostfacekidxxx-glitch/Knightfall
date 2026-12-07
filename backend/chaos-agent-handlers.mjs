@@ -58,6 +58,7 @@ export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,
         .map(x=>({memory:String(x.memory).slice(0,500),category:x.category,updated_at:x.updated_at}));
       return {results:items,source:"signed-in user's saved memories",more:results.length>items.length};
     },
+    "user.tool_history":async({input,principal})=>readToolHistory(env,principal.id,{limit:input.limit}),
     "user.notifications":async({principal})=>{
       // Read-only, always scoped by the verified server session: never expose other members' alerts.
       const {results=[]}=await env.DB.prepare(
