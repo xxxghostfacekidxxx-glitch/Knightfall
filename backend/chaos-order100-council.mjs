@@ -31,16 +31,23 @@ const words=s=>new Set((String(s||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).
 const overlap=(a,b)=>{let count=0;for(const x of a)if(b.has(x))count++;return count;};
 const missionWords=new Map(roster.map(a=>[a.key,words(a.mission)]));
 const lessons=curriculum.flatMap((group,d)=>group.map((text,i)=>({id:"curriculum-"+(d+1)+"-"+(i+1),topic:topics[d],text,teacher:roster[(d*20+i)%roster.length].key})));
-export function peerCurriculum(key){
+export function peerCurriculum(key,livePapers=[]){
  const index=roster.findIndex(a=>a.key===key);if(index<0)throw Error("Unknown specialist");
  // Six assigned cross-topic references plus three source-backed AI research studies.
  const received=curriculum.map((group,d)=>{let pos=(index*7+d*3)%group.length;let row=lessons[d*20+pos];if(row.teacher===key)row=lessons[d*20+(pos+1)%group.length];return row;});
  const aiStudies=sharedScienceReferences.filter(r=>r.category==="Artificial Intelligence Research");
  const research=Array.from({length:Math.min(3,aiStudies.length)},(_,offset)=>{
   const item=aiStudies[(index*3+offset)%aiStudies.length];
-  return {id:item.id,title:item.title,source:item.source,url:item.url,type:item.type,summary:item.description,tags:item.tags,role:"reference-only"};
+  return {id:item.id,title:item.title,source:item.source,url:item.url,type:item.type,summary:item.description,tags:item.tags,role:"reference-only",freshness:"curated"};
  });
- return {agent:key,mission:roster[index].mission,teaches:lessons.filter(x=>x.teacher===key),receives:received,sharedLessonCount:lessons.length,foundation:foundationFor(key),research,researchCount:research.length,researchMethod:"curated source-backed references; retrieval context only, not neural weight updates",kind:"authored-curriculum-routing",externalInference:false};
+ // Fresh arXiv citations are retrieval references only, not papers the specialist has read or lessons it has verified.
+ const fresh=Array.isArray(livePapers)?livePapers.slice(0,3).flatMap(item=>{
+  if(!item||typeof item.id!=="string"||!/^intel-arxiv-\\d{4}\\.\\d{4,5}$/.test(item.id)||typeof item.url!=="string"||!item.url.startsWith("https://arxiv.org/abs/"))return [];
+  if(research.some(x=>x.id===item.id))return [];
+  return [{id:item.id,title:String(item.title||"").slice(0,240),source:"arXiv cs.CL",url:item.url,type:"Preprint feed entry",summary:"Citation metadata only. Read and evaluate the paper before reuse; preprints are not necessarily peer-reviewed.",tags:["continual-learning","agent-research"],role:"reference-only",freshness:"live-metadata",publicationDate:item.publicationDate??null,retrievedAt:item.retrievedAt??null}];
+ }):[];
+ const combined=[...research,...fresh];
+ return {agent:key,mission:roster[index].mission,teaches:lessons.filter(x=>x.teacher===key),receives:received,sharedLessonCount:lessons.length,foundation:foundationFor(key),research:combined,researchCount:combined.length,curatedResearchCount:research.length,liveResearchCount:fresh.length,researchMethod:"three curated source-backed references plus up to three persisted arXiv citation records; retrieval context only, not autonomous reading, verified lessons or neural weight updates",kind:"authored-curriculum-routing",externalInference:false};
 }
 const permitted=new Set(["MIT","Apache-2.0","BSD-2-Clause","BSD-3-Clause","ISC","0BSD","MPL-2.0","CC0-1.0","Unlicense"]);
 export function assessTool(tool,goal){
