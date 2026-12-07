@@ -169,3 +169,8 @@ The initial stale-cache correction was hardened for non-OK and invalid API respo
 - `48a2885c43637f9116f96dae434e885ed28eb03d` and `c03a9f453fd9988b3ab41fe982a6e56d842e6370` — shared AI handoff now points to this current document and includes it in the authenticated bridge guide.
 
 GitHub Actions for the latest `c03a9f4` push were queued at the time this note was written. Earlier runs were cancelled by newer commits. Wait for the latest Pages Preflight, smoke/regression, runtime smoke, identity QA and deployment workflows; inspect their exact head SHA before reporting a pass. No mobile device acceptance has been performed in this session.
+
+
+## Immediate assignment: stop onboarding loops and deliver code
+
+Samantha's GPT must now execute the first 72-hour sprint in [ISIS-DEVELOPMENT-APPRENTICESHIP.md](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). Start with the live #217 Celestial Sanctum citation gap in [CELESTIAL-SANCTUM-ISIS-START.md](CELESTIAL-SANCTUM-ISIS-START.md). T+30m confirm tools and claim scope; T+24h deliver the first source-backed code/test/commit contribution; T+48h verify board read-back and Cloudflare deployment plus a second bounded review batch; T+72h produce the #220 dependency map and a tested slice if supported. At each task explain which UI, JS module, API/Worker, data store, tests and deployment path connect. Samantha should make a real decision or safe edit/review during each batch when present. GPT executes requested work, does not lecture endlessly, and reports exactly what each person did. Check overdue work on every resumed session; never invent completion. ChatGPT does not run in the background.
