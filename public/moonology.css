@@ -68,7 +68,7 @@
   font-variant-numeric: tabular-nums;
   border-color: #715386;
 }
-.moon-calendar .moon-day[aria-current="date"] { border-color: #c2f086; }
+.moonology-page .moon-calendar .moon-day[aria-current="date"] { border-color: #d7b6f0; }
 .moon-calendar .moon-day[aria-pressed="true"] { background: #5b3b6d; box-shadow: inset 0 0 0 1px #e6bfff; }
 .moon-guide { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-top: .85rem; }
 .moon-phase-card { padding: .8rem; border: 1px solid #725486; border-radius: 10px; background: #1d132b; }
