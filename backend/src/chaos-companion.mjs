@@ -202,7 +202,7 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
   const permissions=permissionsForScope(user,user.role==="admin"&&scope.accepted===true&&scope.role==="partner");
   if(url.pathname==="/api/chaos/modes")return respond({ok:true,role:scope.role,
    staff_role:user.role,permissions,modes:companionModeList(scope),account_bound:true});
-  if(!(scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="isis"))return respond({error:"This page requires an authorized private companion account."},403);
+  if(!(scope.role==="owner"||scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="isis"))return respond({error:"This page requires an authorized private companion account."},403);
   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Isis Miss Chaos":scope.role==="admin"?"Administrator Miss Chaos":"Osiris Miss Chaos",
    account_bound:true,private_chats:true,private_memories:true,
    links:{chat:scope.role==="partner"?"/samantha-chaos.html":scope.role==="admin"?"/miss-chaos.html?companion=admin":"/miss-chaos.html?companion=owner",
