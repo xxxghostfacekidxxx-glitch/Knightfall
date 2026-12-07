@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {retrieveExperiences,recordExperience} from "./order100-experience-memory.mjs";
-function fakeDb(rows=[]){const calls=[];return {calls,prepare(sql){return {bind(...args){return {async run(){calls.push({sql,args});return {meta:{changes:1}};},async all(){return {results:rows};}}};}}};}
+function fakeDb(rows=[]){const calls=[];return {calls,prepare(sql){return {bind(...args){return {async run(){calls.push({sql,args});return {meta:{changes:1}};},async all(){return {results:sql.includes("verified=1")?rows.filter(x=>Number(x.verified)===1):rows};}}};}}};}
 test("episodic writes require valid specialist identity and complete task evidence",async()=>{
  const DB=fakeDb();const env={DB};
  assert.deepEqual(await recordExperience(env,{agentKey:"mc-101",eventKey:"invalid-key-000",task:"x",approach:"y",outcome:"z"}),{recorded:0});
