@@ -164,3 +164,19 @@ The GPT must follow the [72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHI
 **Manual frontend deployment exists:** from a current reviewed Knightfall checkout at repo root, `npx wrangler pages deploy ./public` publishes the static Pages output configured in root `wrangler.jsonc`. Confirm the existing Cloudflare Pages project, authenticated account, deployment record, commit/artifact and production alias. API Worker deployment is separate: `cd backend && npx wrangler deploy`. Never confuse the two, skip tests, run production migrations casually, or expose tokens. See the current handoff for the full safe sequence and evidence checklist.
 
 Miss Chaos's intended capability ladder is Free/public member, Administrator (more capable than Free but still restricted), then separate private advanced companions for Isis and Osiris. Private means separate owner-scoped memories, conversations, retrieval/files and tool permissions, enforced server-side. Isis gets delegated Development Lead capabilities; Osiris retains owner-only controls. This is an approved direction for future implementation, not a claim that it is already deployed.
+
+
+## Manual deployment: Pages and Worker are separate
+
+The repo README documents a direct manual fallback if GitHub Actions is unavailable:
+
+- Frontend Pages, from repository root: npx wrangler pages deploy ./public
+- API Worker, from backend/: npx wrangler deploy
+
+Verify the authorized Cloudflare account and target first. Pages and Worker are independent releases; D1 migrations are separate. Verify the resulting deployment ID/revision and smoke checks. Do not claim deployment from a commit or CLI command alone.
+
+## Miss Chaos: planned four-tier architecture
+
+Target capability order: **Public < Administrator < Private Isis / Private Osiris**. Public is the most constrained. Administrator gets a useful middle tier above public/free but remains below the private companions. Samantha's Private Isis Miss Chaos and Ronnie's Private Osiris Miss Chaos are intended to be separate, more advanced companions with isolated identities, memories, conversations and tool permissions. Isis has delegated partner/development capabilities; Osiris has owner/GOD controls. These are roadmap goals, not claims that the private companions are already live. Enforce all separation server-side; never use a front-end toggle or shared memory pool as a substitute for authorization.
+
+For the implementation tour, start with the existing Miss Chaos mode resolution, authenticated Worker routes, memory/conversation stores and tool registry. Identify the existing roadmap task IDs, map dependencies and add cross-instance isolation tests before enabling the new instances.
