@@ -352,6 +352,7 @@ function voiceEnabled(){
  if(toggle?.checked===false)return false;
  try{return localStorage.getItem(voiceKey)!=="off"}catch{return true}
 }
+// Both launcher and floating-dock voices share this bag, preventing cross-surface repeats.
 const voiceBags=new Map();
 function createVoice(){
  const bags=voiceBags;
