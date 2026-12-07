@@ -493,6 +493,10 @@
       statusEl.textContent = "Checking connection…";
       const me = window.KnightfallIdentity?.available===true ? await window.KnightfallIdentity.initial() : await request("/api/auth/me");
       if (!me?.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
+       if(partnerCompanion){
+         const scope=await request("/api/chaos/companion");
+         if(scope.role!=="partner"||scope.permissions?.can_development_lead!==true||me.user.role!=="admin"){location.replace("/miss-chaos.html");return;}
+       }
        if(ownerCompanion||adminCompanion){
          const scope=await request("/api/chaos/companion");
          if(ownerCompanion&&scope.role!=="owner"||adminCompanion&&(!["admin","partner"].includes(scope.role)||me.user.role!=="admin")){location.replace("/miss-chaos.html");return;}
