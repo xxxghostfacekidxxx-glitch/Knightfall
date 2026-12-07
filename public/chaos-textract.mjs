@@ -56,7 +56,7 @@ extractButton.addEventListener("click",async()=>{
   output.value=data.text;renderInsights();
   stats.textContent=data.characters.toLocaleString()+" characters · "+data.extension.toUpperCase()+
    " · "+(data.mode==="tesseract-ocr"?"Tesseract OCR":data.mode.replaceAll("-"," "))+
-   (typeof data.confidence==="number"?" · OCR confidence "+Math.round(data.confidence)+"%":"")+
+   (typeof data.confidence==="number"?" · OCR confidence "+Math.round(data.confidence*100)+"%":"")+
    (data.rotation?" · rotated "+data.rotation+"° clockwise":"")+
    (data.truncated?" · capped at "+TEXTRACT_LIMITS.chars.toLocaleString()+" characters":"");
   copyButton.disabled=false;downloadButton.disabled=false;handoffButton.disabled=false;
