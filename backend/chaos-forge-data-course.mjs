@@ -1,3 +1,4 @@
+import {createReadCache} from "./src/short-lived-read-cache.mjs";
 // Typed data course: each specialist receives a peer program, reconstructs it, and tests an independent oracle.
 import {compileData,decompileData,runData} from "./chaos-forge-data.mjs";
 export const DATA_COURSE="order100-data-v1";
@@ -23,9 +24,12 @@ export async function recordDataPractice(env,a){
  if(r.verified)await env.DB.prepare("INSERT OR IGNORE INTO chaos_coding_peer_history(course,learner_key,teacher_key,first_slot,receipt_json,learned_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(DATA_COURSE,r.learner,r.teacher,a.hour,JSON.stringify(row),stamp).run();
  return Number(w.meta?.changes||0);
 }
+const readDataCoverage=createReadCache(60_000);
 export async function dataCoverage(env){
+ return readDataCoverage(async()=>{
  const r=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT learner_key) AS learners,count(DISTINCT teacher_key) AS teachers,sum(json_extract(receipt_json,'$.passed')) AS passed FROM chaos_coding_peer_history WHERE course=?").bind(DATA_COURSE).first();
- return {course:DATA_COURSE,exchanges:Number(r?.exchanges||0),learners:Number(r?.learners||0),teachers:Number(r?.teachers||0),passed:Number(r?.passed||0),method:"typed bytecode reconstruction and oracle checks; not neural training"};
+  return {course:DATA_COURSE,exchanges:Number(r?.exchanges||0),learners:Number(r?.learners||0),teachers:Number(r?.teachers||0),passed:Number(r?.passed||0),method:"typed bytecode reconstruction and oracle checks; not neural training"};
+ });
 }
 
 export async function findDataLessons(env,query){
