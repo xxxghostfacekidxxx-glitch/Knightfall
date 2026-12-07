@@ -44,6 +44,13 @@ jobs:
             --output /tmp/tessdata_fast/LICENSE
           echo "TESSDATA_DIR=/tmp/tessdata_fast" >> "$GITHUB_ENV"
           echo "TESSDATA_COMMIT=$TESSDATA_COMMIT" >> "$GITHUB_ENV"
+      - name: Fetch exact Emscripten runtime license used by Tesseract.js Core
+        run: |
+          mkdir -p /tmp/emscripten
+          curl --fail --location --retry 4 --retry-delay 2 \
+            https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.38/LICENSE \
+            --output /tmp/emscripten/LICENSE
+          echo "EMSCRIPTEN_LICENSE=/tmp/emscripten/LICENSE" >> "$GITHUB_ENV"
       - name: Build self-hosted browser assets
         run: npm run build:textract-vendor
       - name: Commit generated runtime assets to main
