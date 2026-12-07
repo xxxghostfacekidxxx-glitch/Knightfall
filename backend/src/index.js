@@ -1998,7 +1998,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     if(body.stream===true){
       let source;
       try{
-        source=await (scriptLab?runScriptLab({ai:inference.ai,model:inference.model,intent:scriptLab,stream:true}):inferWithChaosTools({ai:inference.ai,model:inference.model,messages:aiOptions.messages,principal:{id:user.id,role:user.role},handlers:agentHandlers,max_tokens:aiOptions.max_tokens,temperature:aiOptions.temperature,stream:true}));
+        source=await (scriptLab?runScriptLab({ai:inference.ai,model:inference.model,intent:scriptLab,stream:true}):inferWithChaosTools({ai:inference.ai,model:inference.model,messages:aiOptions.messages,principal:{id:user.id,role:user.role,companionMode},handlers:agentHandlers,max_tokens:aiOptions.max_tokens,temperature:aiOptions.temperature,stream:true}));
         if(!source||typeof source.getReader!=="function")throw Error("Streaming model did not return a readable stream.");
       }catch(error){console.error("miss_chaos_stream_start_failed",error);return json({error:"Streaming is temporarily unavailable. Try sending again."},502,origin);}
       const encoder=new TextEncoder();
