@@ -4,7 +4,10 @@ const AUDIENCE = "knightfall-qa-audit";
 const REPOSITORY = "xxxghostfacekidxxx-glitch/Knightfall";
 const REPOSITORY_ID = "1301740258";
 const REPOSITORY_OWNER_ID = "252952996";
-const SUBJECT = "repo:" + REPOSITORY + ":ref:refs/heads/main";
+const SUBJECTS = new Set([
+  "repo:" + REPOSITORY + ":ref:refs/heads/main",
+  "repo:xxxghostfacekidxxx-glitch@252952996/Knightfall@1301740258:ref:refs/heads/main"
+]);
 const ALLOWED_WORKFLOWS = new Set([
   REPOSITORY + "/.github/workflows/authorization-audit.yml@refs/heads/main",
   REPOSITORY + "/.github/workflows/ownership-audit.yml@refs/heads/main",
@@ -49,7 +52,7 @@ export async function verifyGitHubActionsQaToken(token, options = {}) {
   const nowSeconds = Math.floor(now / 1000);
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
   if (claims.iss !== ISSUER || !audiences.includes(AUDIENCE)) throw new Error("Untrusted workload identity issuer or audience.");
-  if (claims.repository !== REPOSITORY || claims.repository_id !== REPOSITORY_ID || claims.repository_owner_id !== REPOSITORY_OWNER_ID || claims.sub !== SUBJECT || claims.ref !== "refs/heads/main" || !ALLOWED_WORKFLOWS.has(claims.workflow_ref)) throw new Error("Workflow is outside the Knightfall QA trust policy.");
+  if (claims.repository !== REPOSITORY || claims.repository_id !== REPOSITORY_ID || claims.repository_owner_id !== REPOSITORY_OWNER_ID || !SUBJECTS.has(claims.sub) || claims.ref !== "refs/heads/main" || !ALLOWED_WORKFLOWS.has(claims.workflow_ref)) throw new Error("Workflow is outside the Knightfall QA trust policy.");
   if (!["push", "workflow_dispatch", "schedule", "workflow_run"].includes(claims.event_name)) throw new Error("Untrusted workflow event.");
   if (!Number.isFinite(claims.exp) || claims.exp <= nowSeconds || claims.exp > nowSeconds + 600) throw new Error("Expired or excessively long workload identity token.");
   if (!Number.isFinite(claims.iat) || claims.iat > nowSeconds + 30 || claims.iat < nowSeconds - 600) throw new Error("Invalid workload identity issue time.");
