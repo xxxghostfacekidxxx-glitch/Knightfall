@@ -2,10 +2,18 @@
 
 Updated November 19, 2026. This documents the actual verified permissions, not aspirational autonomous-agent privileges.
 
-## Supported workspaces
-- **Standard Miss Chaos:** Available to every authenticated member. Existing per-user private conversations and memories, normal model tools.
-- **Private Owner:** Only the signed-in **GOD owner** who is the recorded `invited_by` account of Between the Flames can select `companion=owner`. Open from the floating selector or `/miss-chaos.html?companion=owner`. Offers owner-specific guidance, read-only GOD diagnostics where enabled, plus links to Eye of Chaos and the shared handoff board. Browser-provided role flags cannot grant access.
-- **Private Partner:** Only the signed-in account recorded as the **accepted** `ai_handoff_partner` can select `companion=partner`. Open from the floating selector or `/samantha-chaos.html`. Uses that member's own conversations/memories and can inspect authorized handoff information and the permitted owner-bot roster via verified read-only tools. She can add tasks and post notes through explicit signed-in form submissions on her private desk. Partner mode does **not** automatically elevate site roles. Samantha's live accepted partner account already holds `admin`; her session retains that role without inheriting GOD, owner conversations, billing, private prompts or secrets.
+## Target workspace tiers
+
+The approved capability ladder is **Public < Administrator < Private Isis / Private Osiris**. These are four distinct access profiles, not four labels over one shared memory pool.
+
+- **Standard/Public Miss Chaos:** Available to authenticated members. Own-account conversations and memories, standard member tools and no staff/private companion context.
+- **Administrator Miss Chaos:** A separate private staff workspace available to an active, server-verified `admin` account. It must provide more tools than Public Miss Chaos: approved staff research, moderation/report assistance, aggregate operational reporting, account/role workflow assistance and other explicitly allowlisted admin capabilities. It must not inherit Isis's delegated Development Lead powers, Osiris's owner tools, or either private companion's context. Admin identity alone does not grant Between the Flames.
+- **Private Isis Miss Chaos:** Only the signed-in account recorded as the accepted `ai_handoff_partner` and independently verified as an active administrator may select the Isis private workspace. Uses Samantha's own private conversations/memories and her explicitly delegated Development Lead tools, including authorized Between the Flames access. Partnership and admin checks are both required; neither alone is sufficient.
+- **Private Osiris Miss Chaos:** Only the signed-in GOD owner who is the recorded `invited_by` account of Between the Flames may select the owner workspace. Offers owner-specific guidance, authorized owner diagnostics and owner tools. It must not expose owner secrets or retained data through any other tier.
+
+The existing route `/samantha-chaos.html` and `companion=partner` are currently the Private Partner/Isis path. The Admin workspace needs its own verified mode and entry point; do not silently treat every administrator as Isis or reuse the partner mode.
+
+**Between the Flames is a hard boundary:** only the authenticated Osiris owner and accepted Isis partner may read or write its tasks, private notes, handoffs, versions and evidence. Other administrators receive no board access, even through Miss Chaos, Eye of Chaos, staff APIs, alternate URLs or client-supplied IDs.
 
 ## Floating switch
 
@@ -16,7 +24,10 @@ Choosing a mode changes the conversation pointer and draft under distinct **acco
 **Storage limitation:** Per-user conversations are still in the same account-bound D1 table. The floating widget uses distinct mode pointers/drafts, but the full conversation history is not yet split into permanent mode-specific database partitions. Private here means **private to the signed-in owner**, not hidden from Knightfall's existing audited administrative access policies. Introducing durable mode-specific history requires an additive, deployed migration with end-to-end access tests.
 
 ## Security invariants
-- The companion role is never taken from query parameters, browser storage, a display name or an email address. It derives from the verified session ID, D1 invitation and existing GOD role.
+- The companion role is never taken from query parameters, browser storage, a display name or an email address. It derives from the verified session ID, D1 invitation and active server-side site role.
+- Admin mode is granted only by an active, server-verified admin role. It does not imply accepted partner status, Isis identity, or Between the Flames access.
+- Private Isis mode requires both accepted partner status and the independently verified admin role. Private Osiris mode requires the verified GOD owner plus the recorded owner relationship.
+- Every tool, data query, memory retrieval, conversation read/write and shared-board endpoint rechecks its own capability server-side. Mode selection is not a blanket permission grant.
 - `/api/chaos/modes` and `/api/chaos/companion` send `Cache-Control: private, no-store`.
 - The invited collaborator can use project coordination and individually approved bot access. When the same live account also holds `admin`, the server exposes existing admin controls plus versioned draft approval, audited reviewed theme publishing/rollback, and explicit manual curator-bot profile/post actions. The invitation alone never grants admin.
 - Shared handoff edits happen only through authenticated explicit submission; chat replies never auto-publish notes/tasks or execute repository changes.
@@ -26,8 +37,10 @@ Choosing a mode changes the conversation pointer and draft under distinct **acco
 - **Publishing conditions:** The approved partner can approve recorded content drafts but cannot auto-publish them; she may publish individually reviewed allowlisted theme presets with revision guards, and make explicit manual curator bot posts. The Worker checks login, accepted invitation, admin role, origin, and request limits; the affected actions are logged.
 
 ## How to verify
-1. Sign in as GOD owner; floating selector shows Standard and Private Owner, full-chat link opens `/miss-chaos.html?companion=owner`. Eye of Chaos link appears only in owner mode.
-2. Sign in as **accepted admin partner**; selector shows Standard and Private Partner, which opens `/samantha-chaos.html`. The private desk exposes Admin Dashboard, Eye of Chaos, Theme Crew, Creator Foundry and manually controlled bot profiles, backed by live server authorization. A non-admin accepted partner receives no admin escalation.
+1. Sign in as GOD owner; selector shows Standard and Private Osiris only when owner verification passes. Owner tools remain server-gated.
+2. Sign in as an ordinary active admin who is **not** the accepted partner; selector shows Standard and Administrator Miss Chaos only. Verify expanded staff tools work, but Between the Flames, Isis/Osiris memories and owner-only controls all return 403.
+3. Sign in as the accepted admin partner; selector shows Standard, Administrator and Private Isis. Isis mode exposes only her delegated tools and authorized Between the Flames access; it does not expose GOD-only data.
+4. Sign in as an ordinary member; selector shows Standard only and every admin/Isis/Osiris endpoint denies access.
 3. Sign in as any unrelated member; no private choices appear. Sending `companion:owner` or `companion:partner` directly must return HTTP 403.
 4. Revoke the partner invitation; a browser refresh removes Private Partner, and any stale private chat request is denied.
 5. Switch modes with unfinished drafts, sign out and sign in to a second account; confirm no cross-mode or cross-account draft/conversation pointer leaks.
