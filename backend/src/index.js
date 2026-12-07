@@ -1821,11 +1821,11 @@ export default { async queue(batch, env) {
     const companionMode=body.companion==="partner"?"partner":body.companion==="owner"?"owner":body.companion==="admin"?"admin":"standard";
     if(companionMode!=="standard"){
       const access=await companionScope(env,user);
-      if(companionMode==="partner"&&access.role!=="partner")
+      if(companionMode==="partner"&&(access.role!=="partner"||user.role!=="admin"))
         return json({error:"This private companion requires the accepted Between the Flames collaborator."},403,origin);
       if(companionMode==="owner"&&(access.role!=="owner"||user.role!=="god"))
         return json({error:"The private owner companion requires the verified Knightfall GOD account."},403,origin);
-      if(companionMode==="admin"&&(access.role!=="admin"||user.role!=="admin"))
+      if(companionMode==="admin"&&(!["admin","partner"].includes(access.role)||user.role!=="admin"))
         return json({error:"The private administrator companion requires an active, server-verified administrator account."},403,origin);
     }
      const mood=["default","playful","dark","supportive","philosophical","astrology","custom"].includes(body.mood)?body.mood:"default";
