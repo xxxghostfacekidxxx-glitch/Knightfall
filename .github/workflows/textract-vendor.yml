@@ -32,6 +32,9 @@ jobs:
           curl --fail --location --retry 4 --retry-delay 2 \
             https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata \
             --output /tmp/tessdata_fast/eng.traineddata
+          curl --fail --location --retry 4 --retry-delay 2 \\
+            https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/LICENSE \\
+            --output /tmp/tessdata_fast/LICENSE
           echo "TESSDATA_DIR=/tmp/tessdata_fast" >> "$GITHUB_ENV"
       - name: Build self-hosted browser assets
         run: npm run build:textract-vendor
