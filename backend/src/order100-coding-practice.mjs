@@ -2,6 +2,7 @@ import {compositionEvidence} from "./order150-composition-practice.mjs";
 import {practicePeer,exerciseFor,COURSE_VERSION,verifiedCompositionLessons} from "../order100-code-curriculum.mjs";
 import {learnPrograms,validateProgram,verifyProgram,emptyPrior} from "../order100-code-synthesis.mjs";
 import {recordExperience} from "./order100-experience-memory.mjs";
+// Verified coding outcomes become retrievable episodes; failures remain unverified.
 export async function recordCodingPractice(env,a){
  const key=String(a.key||"");if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key)||!Number.isSafeInteger(a.hour)||a.hour<0)throw Error("Invalid practice assignment");
  // A course round rotates each specialist through 99 peers; no dependency on source collection.
