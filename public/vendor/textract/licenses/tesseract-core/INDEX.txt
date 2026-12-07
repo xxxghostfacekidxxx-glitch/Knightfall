@@ -1,0 +1,16 @@
+tesseract-core/giflib/COPYING
+tesseract-core/leptonica/prog/patent.png
+tesseract-core/libjpeg/UPSTREAM-README.txt
+tesseract-core/libpng/LICENSE
+tesseract-core/libpng/contrib/gregbook/COPYING
+tesseract-core/libpng/contrib/gregbook/LICENSE
+tesseract-core/libpng/contrib/pngminus/LICENSE.txt
+tesseract-core/libtiff/COPYRIGHT
+tesseract-core/libwebp/COPYING
+tesseract-core/libwebp/PATENTS
+tesseract-core/openlibm/LICENSE.md
+tesseract-core/tesseract/LICENSE
+tesseract-core/tesseract/test/LICENSE
+tesseract-core/tesseract/unittest/third_party/googletest/LICENSE
+tesseract-core/tesseract/unittest/third_party/googletest/googlemock/scripts/generator/LICENSE
+tesseract-core/zlib/contrib/dotzlib/LICENSE_1_0.txt
