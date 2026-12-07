@@ -51,7 +51,7 @@ test("verified Isis receives the same QA Accounts button as Osiris",()=>{
  assert.equal(isis.can_manage_qa_accounts,true);
  assert.equal(gate(false,isis.can_manage_qa_accounts)(qaTab),true);
  assert.match(admin,/canManageQaAccounts = rights\.can_manage_qa_accounts===true/);
- assert.match(admin,/document\.querySelectorAll\("\[data-qa-account-tab,\[data-qa-account-panel\]\)/);
+ assert.match(admin,/data-qa-account-tab\],\[data-qa-account-panel\]/);
 });
 
 test("restricted cards and links start hidden, including dynamically generated artwork links",()=>{
