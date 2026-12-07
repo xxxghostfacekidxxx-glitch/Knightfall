@@ -526,13 +526,13 @@ Prefer primary legal materials, official inquiry reports, contemporaneous record
 
 The companion collection `docs/MIND-OF-MADNESS-HUMAN-HISTORY-COLLECTIONS.md` establishes four linked research areas: brainwashing and thought-reform scholarship; the history of cults and high-control movements; mafia coercion, omertà and witness suppression; and a global chronological atlas of atrocities.
 
-Fifty-two human-history records are indexed in the Mind of Madness research catalog under **Osiris Personal Archive**, alongside the separate owner-private AI and platform research collections. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
+Fifty-eight human-history records are indexed in the Mind of Madness research catalog under **Osiris Personal Archive**, alongside the separate owner-private AI and platform research collections. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
 
 These are research references and original summaries, not copied full texts. Historical descriptions remain non-operational: the archive documents coercion, abuse and atrocity without turning them into practical instructions. The “cult” label is not treated as a diagnosis; allegations and legal findings remain distinct; mass-atrocity figures retain source and uncertainty metadata.
 
 The forty-nine human-history records are deliberately categorized as **Osiris Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Osiris-only boundary; it does not train model weights or grant other agents access.
 
-Verification: `backend/src/mind-of-madness.test.mjs` checks all fifty-two records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
+Verification: `backend/src/mind-of-madness.test.mjs` checks all fifty-eight records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
 
 
 ## 2026-12-07 — Research expansion and private specialist retrieval
@@ -550,3 +550,25 @@ Tests now cover private retrieval relevance for mafia, cult/NRM, interrogation a
 
 
 The global atrocity register was further expanded with three primary truth-commission records: Chile's Rettig Commission, the UN Truth Commission for El Salvador, and South Africa's Truth and Reconciliation Commission. The additions preserve original report gateways and distinguish commission findings from criminal judgments and later proceedings.
+
+
+## 2026-12-07 — False-confession and new-religious-movement expansion
+
+The owner-private register now contains **58 unique human-history records**. Six new records deepen three connected areas:
+
+- **False confessions:** a 2026 peer-reviewed documentary review of polygraph use in 56 documented false-confession exoneration cases. The catalog preserves the selected-case limitation and does not present its results as a population-wide accuracy estimate.
+- **Organized crime:** a deeper Maxi Trial / Giovanni Falcone dossier connecting justice collaborators, witness protection, cross-border cooperation and institutional resilience.
+- **New religious movements:** an archival finding aid for the James T. Richardson collection at San Diego State University, plus separate case-study records for Heaven's Gate, the Order of the Solar Temple and Rajneeshpuram. These records preserve competing scholarly interpretations and the distinction between criminal findings, allegations, group belief and external conflict.
+
+New catalog IDs:
+`human-false-confession-polygraph-2026`,
+`human-mafia-maxi-trial-falcone`,
+`human-nrm-primary-archive-sdsu`,
+`human-nrm-heavens-gate-case-study`,
+`human-nrm-solar-temple-review`,
+`human-nrm-rajneeshpuram-context`.
+
+The Miss Chaos private command remains:
+`mind of madness: osiris <research question>`
+
+Its retrieval response is capped at eight relevant records. It is a context-retrieval feature, not a web crawler, source-reading engine, autonomous research agent, or model-training pipeline. A record must move through explicit stages before it can be described as verified: catalogued → retrieved → source opened → claim extracted → independently corroborated → reviewed → archived. Miss Chaos must never silently advance a record's status.
