@@ -13,6 +13,7 @@ import {codingProfile,codingGuidance,boundedCodingSources} from "./chaos-coding-
 import {selectResearchSpecialists,buildKnowledgeBrief} from "./src/order100-knowledge-to-action.mjs";
 import {retrieveExperiences} from "./src/order100-experience-memory.mjs";
 import {readLiveResearch} from "./src/order100-live-research.mjs";
+import {RESEARCH_FLEET} from "./src/chaos-knowledge-fleet.mjs";
 const keyPattern=/^mc-(?:0[1-9]|[1-9][0-9]|100)$/;
 function clean(row){if(!/^Q[1-9][0-9]{0,14}$/.test(row?.entity_id||"")||row.license!=="CC0-1.0")return null;return {entity:row.entity_id,title:String(row.title||"").slice(0,150),description:String(row.description||"").slice(0,300),url:"https://www.wikidata.org/wiki/"+row.entity_id};}
 export async function agentEvidence(env,key){if(!keyPattern.test(key))throw Error("Unknown research agent");const r=await env.DB.prepare("SELECT c.entity_id,c.title,c.description,c.license,l.teacher_key,l.received_at FROM chaos_knowledge_lessons l JOIN chaos_knowledge_candidates c ON c.entity_id=l.entity_id WHERE l.learner_key=? AND c.review_status='approved' ORDER BY l.received_at DESC,c.entity_id LIMIT 50").bind(key).all();return (r.results||[]).flatMap(row=>{const entry=clean(row);return entry?[{...entry,teacher:String(row.teacher_key||"").slice(0,80),receivedAt:row.received_at}]:[];});}
