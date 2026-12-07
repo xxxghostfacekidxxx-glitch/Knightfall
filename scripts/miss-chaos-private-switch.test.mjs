@@ -31,10 +31,13 @@ test("session-owned mode discovery controls the private choices and always fails
  assert.match(floating,/request\("\/api\/auth\/me"\)/);
  assert.match(floating,/request\("\/api\/chaos\/modes"\)/);
  assert.match(floating,/availableModes=\[\{id:"standard"/);
- assert.match(floating,/\.filter\(m=>\["owner","partner"\]\.includes\(m\.id\)/);
+ assert.match(floating,/\.filter\(m=>\["owner","partner","admin"\]\.includes\(m\.id\)/);
  assert.match(companion,/companionModeList\(scope\)/);
  assert.match(companion,/scope\?\.accepted&&scope\.role==="owner"/);
  assert.match(companion,/scope\?\.accepted&&scope\.role==="partner"/);
+ assert.match(companion,/scope\?\.role==="admin"/);
+ assert.match(companion,/role==="admin"\)return \{role:"admin"/);
+ assert.match(backend,/companionMode==="admin"&&\(access\.role!=="admin"\|\|user\.role!=="admin"\)/);
  assert.match(companion,/cache-control","private, no-store"/);
  assert.match(backend,/companionMode==="owner"&&\(access\.role!=="owner"\|\|user\.role!=="god"\)/);
  assert.match(backend,/companionMode==="partner"&&access\.role!=="partner"/);
@@ -55,9 +58,10 @@ test("switching does not mix account or mode conversation pointers and respects 
 });
 
 test("full private chat requests use backend-authorized roles and account-bound pages",()=>{
+ assert.match(chat,/const adminCompanion = !partnerCompanion && requestedCompanion === "admin"/);
  assert.match(chat,/const ownerCompanion = !partnerCompanion/);
  assert.match(chat,/request\("\/api\/chaos\/companion"\)/);
- assert.match(chat,/if\(scope\.role!=="owner"\)/);
+ assert.match(chat,/adminCompanion\&\&\(scope\.role!=="admin"\|\|me\.user\.role!=="admin"\)/);
  assert.match(chat,/companion:companionVariant/);
  const version=ownerPage.match(/miss-chaos\.js\?v=(20\d{6}-[a-z0-9-]+)/)?.[1];
  assert.ok(version,"versioned full chat script");
