@@ -32,7 +32,7 @@ test("Original mascot ships as accessible SVG without remote assets",()=>{
  const voice=read("chaosphere-imp.js");
  assert.match(voice,/DELIVERED, MOTHERFUCKERS/);
  assert.match(voice,/DUMPSTER FIRE IN A TUXEDO/);
- assert.match(voice,/PUBLIC SERVICE ANNOUNCEMENT WITH TEETH/);
+ assert.match(voice,/PUBLIC SERVICE ANNOUNCEMENT WITH TEETH/);\n assert.match(voice,/function createVoice/);\n assert.match(voice,/const bags=new Map/);\n assert.match(voice,/MY INNER MONOLOGUE JUST GOT EVICTED/);\n assert.match(voice,/THE MESSAGE PIGEON ARRIVED/);\n assert.match(voice,/NOPE\. THAT MESSAGE HIT A WALL/);
  assert.match(read("messages.html"),/chaosphere-imp\.js\?v=20261207-unhinged1/);
  assert.match(read("chaosphere.html"),/icons\/chaosphere\.svg/);
 });
