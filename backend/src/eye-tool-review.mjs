@@ -19,7 +19,7 @@ import {localModelReply,chaosModelCatalog,CHAOS_MODEL_CANDIDATE} from "../miss-c
 import {originalTutor} from "../miss-chaos-original-tutor.mjs";
 import {agentEvidence,sharedReviewedKnowledge,reviewedTutorAnswer} from "../chaos-order66-context.mjs";
 import {agentSoftwareReferences} from "./order66-software-sharing.mjs";
-import {searchMindResearch,mindResearch,sharedScienceReferences} from "./mind-of-madness.mjs";
+import {searchMindResearch,mindResearch,sharedScienceReferences,relevantOsirisResearch} from "./mind-of-madness.mjs";
 import {searchMilitaryLibrary as mindMilitaryLibrary} from "./military-public-library.mjs";
 import {intelligenceRecords,intelligenceCategories,searchIntelligence,liveArxivPapers} from "./ai-intelligence.mjs";
 import {handleMindFile} from "./mind-local-files.mjs";
@@ -41,6 +41,13 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(url.pathname===prefix+"/mind-of-madness/refresh"&&request.method==="POST"){
   if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"Same-site JSON required."},403);
   const refreshed=await refreshLiveResearch(env,{fetcher});return respond({...refreshed,research:await liveResearchStatus(env)});
+ }
+ if(url.pathname===prefix+"/mind-of-madness/osiris-context"&&request.method==="GET"){
+  const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
+  if(!["miss-chaos",...RESEARCH_FLEET.map(a=>a.key)].includes(agent))return respond({error:"Unknown research specialist."},400);
+  if(!q.trim())return respond({error:"Provide a research question."},400);
+  const items=relevantOsirisResearch(q);
+  return respond({agent,items,total:items.length,visibility:"Osiris-only",mode:"owner-authorized retrieval context; source-linked summaries only",modelWeightsUpdated:false,notice:"Private archive material is returned only through this owner-gated route. It is not added to shared specialist learning or public research feeds."});
  }
  if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
  const category=url.searchParams.get("category")||"",q=(url.searchParams.get("q")||"").slice(0,120),offset=Number(url.searchParams.get("offset")||0);
