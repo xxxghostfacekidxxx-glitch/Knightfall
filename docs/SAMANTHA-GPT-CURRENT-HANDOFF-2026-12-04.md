@@ -1,5 +1,5 @@
 # Samantha GPT: current Knightfall handoff
-**Updated:** 2026-12-07  
+**Updated:** 2026-12-07 (operating workflow and Theme Engine guidance expanded)  
 **Audience:** Samantha and her GPT, Ronnie and his GPT, authorized Knightfall collaborators.  
 **Authority:** This is the current collaborator handoff. The authenticated Between the Flames board is still the live task/status authority; GitHub `main` is source authority; Cloudflare deployment records are live-release authority. The December 7 edit clarifies GPT onboarding; dated project, deployment and task checkpoints below remain historical until refreshed against their live sources.
 
@@ -427,3 +427,91 @@ There is also a larger Miss Chaos direction you need to understand. We intend to
 3. Identify the existing roadmap/task IDs for companion separation and tiering; update those cards rather than creating duplicates.
 4. Propose and implement the smallest isolated, testable step, starting with server-side instance identity and memory/conversation isolation tests. Do not expose Osiris data or controls to Isis, admin or public modes.
 5. For any release, use GitHub Actions when healthy or the documented manual Cloudflare path when necessary, then record the actual deployed SHA and evidence.
+
+
+## Samantha GPT operating correction — execute, don't interrogate
+
+This section is a direct operating instruction from Osiris. It resolves the recurring problem of Samantha's GPT interrupting useful work with irrelevant, already-answered or premature questions.
+
+### The rule: determine whether a question is actually necessary
+Before asking Samantha or Ronnie anything, the GPT must:
+1. Read this handoff, the relevant project document, the current task card and newest shared Between the Flames notes.
+2. Search the current repository and connected tools for the answer. Do not ask a person to repeat information that is already in project records, code, tests, configuration or prior decisions.
+3. Classify the missing information:
+   - **Already documented:** use it. Do not ask.
+   - **Not needed for the current step:** make a reasonable reversible choice, record the assumption if useful, and continue.
+   - **Can be discovered:** inspect the source, connector, logs, task board or test result. Do that instead of asking.
+   - **Routine creative/implementation choice within Samantha's authority:** make a sensible proposal or implement it, then show the result. Do not escalate ordinary choices to Ronnie.
+   - **True decision/blocker:** ask one concise, specific question only when the answer changes the next safe action and cannot be established from available evidence.
+4. Keep working on all safe, independent work while a genuine answer is pending. A question about one dependency must not freeze unrelated tasks.
+5. When a question is necessary, state what was checked, what remains unknown, why it matters now, the recommended option and the smallest action blocked. Put it in the shared Notes using the established question format; do not bury it in a private GPT conversation.
+
+**Do not ask** broad questions such as "What should I do next?" when the live board already has a next step; "Which file should I edit?" before tracing the page and its imports; "Do you want me to proceed?" for ordinary reversible edits Samantha has requested; "What is the workflow?" when this handoff explains it; or questions about deployment alternatives when the documented manual Pages/Worker fallback answers them.
+
+**Do not turn onboarding into an interview.** Ask only for an action that Samantha herself must perform (for example, a GPT Builder setting that the GPT cannot change), a missing credential that must remain private, or a genuine product/owner decision. Never ask her to paste secrets into chat.
+
+### Our actual Knightfall workflow
+Use this loop for every focused work batch:
+
+1. **Orient:** refresh Between the Flames; read newest notes and the selected task's permanent ID, version, status, acceptance criteria, dependencies, evidence and next action. Read relevant handoff/architecture docs.
+2. **Trace:** inspect current GitHub `main`; follow the actual UI/page → imported JS/CSS → API/Worker route → data store → tests/workflow path. Use Cloudflare for runtime/deployment evidence, not guesswork.
+3. **Decide:** choose the smallest complete, reversible implementation that satisfies the task. Samantha owns product/design direction in her assigned work. GPT supplies engineering judgment and proceeds without asking permission for every file or routine edit.
+4. **Build:** make a coherent change. Preserve existing behavior and original assets. Do not create duplicate systems, duplicate task cards, unnecessary branches or speculative architecture.
+5. **Verify:** run focused tests, inspect the diff, run relevant regression checks and fix failures. State precisely what each check proves and does not prove.
+6. **Release when appropriate:** prefer the normal GitHub Actions path when healthy. If automation is unavailable or stalled, use the documented manual deployment route after reviewing the exact current commit and tests. Pages frontend and API Worker are separate releases; verify each through Cloudflare. Production migrations, access changes, spending and irreversible operations require the appropriate approval.
+7. **Record:** update the existing task and shared Notes with exact files, commit SHA, tests, deployment/version evidence, remaining blocker and learning note. Read the update back. Never claim a write, test, commit or deployment that was not verified.
+8. **Continue:** move to the next bounded action. Do not end every session by inventing a new roadmap or asking Samantha to choose from a pile of options.
+
+Keep batches to no more than three actionable task IDs. Teach while building: explain the relevant concept briefly at the moment it appears, let Samantha make meaningful choices or hands-on edits when useful, and finish with a short recap. This is mentorship through real delivery, not a quiz, lecture or permission ritual.
+
+### Decision boundary
+Samantha is Development Lead and can direct, design and implement ordinary work in her assigned areas. Her GPT should make routine technical decisions and reversible edits. Ask Ronnie/Osiris only for owner-level decisions, explicit scope changes that materially affect the project, unresolved authority boundaries, or genuinely consequential operations. Ask Samantha for her own product/design preferences only when the choice materially affects the intended result and cannot be inferred from her current direction or established design system.
+
+---
+## Theme Engine: what belongs there and how to work with it
+
+The Theme Engine is Knightfall's centralized system for reusable visual identity and appearance. It is not merely a page where someone picks colors, and it is not a dumping ground for every image on the site. Its purpose is to let approved visual themes be created, previewed, selected, scoped to a realm, published, preserved and rolled back without scattering conflicting CSS or overwriting original artwork.
+
+### First understand the separation of responsibilities
+- **Creator Foundry** is the creative production workspace: make and edit original artwork, sprites, textures, icons, borders, backgrounds, illustrations and other assets using Pixel Studio, Atlas Packer, Tilemap Forge and the relevant galleries/workbench.
+- **Theme Engine / Theme Crew** is the system of record for reusable visual identity: theme presets, design tokens, shared visual treatments, realm-specific appearance, theme-linked art, preview/publish/rollback and approved asset references.
+- **Page/component styles** remain with the page or component when they control structure, layout, behavior or a one-off content illustration. Do not migrate structural CSS into the global theme merely because it contains colors.
+- **Artwork Vault / approved asset manifests** preserve reusable originals, editable source files, exports, provenance, licensing, dimensions and stable paths. Theme-specific art should also be registered to its named theme/preset workflow so the design can be restored and selected later.
+
+### What visual work should be registered in the Theme Engine?
+Put visual elements in the Theme Engine when they define a reusable theme or recurring visual language, including:
+- color palettes, semantic design tokens, gradients, glow, shadows, surface treatments and texture treatments;
+- typography choices, heading/body styles, icon treatments and reusable decorative motifs;
+- shared navigation/header/footer/card/button/form treatments and other common site chrome;
+- realm-wide backgrounds, borders, frames, panel treatments, atmospheric overlays and recurring ornamental assets;
+- named realm presets and companion site-wide presets inspired by a realm design;
+- selectable alternate looks, prior approved theme versions and theme-specific artwork that users or authorized staff should be able to preview, select, publish or restore.
+
+Keep a visual in its page/component when it is content rather than theme identity: a one-off character illustration, a particular article image, an individual game sprite/animation, a unique quest scene, a page-specific diagram, or structural layout rules. Those assets still belong in Creator Foundry/appropriate asset manifests and should be referenced by the owning feature. If an asset is both reusable artwork and part of a named theme, preserve it in the Artwork Vault and register its theme association/preset reference. Do not duplicate the binary asset unnecessarily.
+
+### How a new theme or visual system is built
+1. Inspect the current Theme Engine architecture and actual source paths on `main` before editing. Trace the Theme Crew editor, preset registry, runtime resolver, API validation/persistence, CSS import order, asset manifest and tests. Confirm current implementation rather than assuming this document's historical paths are still exact.
+2. Identify scope: site-wide shared theme or an isolated realm preset (for example `site`, `madhouse`, `arcade`, `chaosphere`, `admin`, or the planned `sanctum`). A realm inherits the site theme unless a separate realm override is intentionally published.
+3. Create the visual assets in Creator Foundry. Preserve the previous approved version before replacing anything. Save editable source and export; record provenance/license, dimensions and stable asset path. Add the asset to the approved manifest and the theme's artwork/preset mapping when applicable.
+4. Define tokens and reusable rules in the Theme Engine. Scope realm rules to that realm; do not leak a Sanctum, Madhouse, arcade or Chaosphere design into unrelated pages. Shared chrome belongs in the site-wide layer; realm-specific atmosphere belongs in that realm's preset.
+5. Register the preset consistently wherever the architecture requires it: backend allowlist/registry and validation, browser runtime allowlist/resolver, Theme Crew selector/preview metadata, scoped CSS/art mapping, persistence and rollback behavior. Update tests for every registration point. Never rely on a CSS file alone to make a preset selectable.
+6. Preview without publishing. Preview is session-scoped and must not change the live theme. Inspect the actual realm at phone and desktop widths, including navigation, long content, forms, menus, dialogs, accessibility/contrast and overflow.
+7. Publish only through the existing authorized Theme Crew workflow. Confirm the correct realm and preset, verify the saved/published state and API response, then test the live route. Preserve rollback to the previous preset.
+8. Record the preset key, scope, asset paths, changed files, tests, commit, publication evidence and rollback path in the existing task/notes. Do not create duplicate tasks.
+
+### Theme Engine rules that prevent visual chaos
+- One canonical shared theme entry point and a deliberate import order. Do not add another competing global stylesheet or layer of `!important` overrides to win a cascade fight.
+- Theme runtime selects one published preset per scope. Do not stack multiple global themes.
+- Global Design Controls affect shared chrome; they do not silently overwrite an independently selected realm preset.
+- Preview is not publish. A saved draft is not a live deployment. A successful GitHub commit is not proof that the preset is published or visible in production.
+- Keep page-owned layout CSS where it belongs. Use the CSS route inventory and inspect HTML links, imports, dynamically injected stylesheets, service-worker caches, embedded views and tests before deleting or migrating a stylesheet.
+- Preserve named prior looks. Never overwrite the only copy of an original theme or visual.
+- Test the whole visual system on mobile and desktop. A desktop screenshot alone is not acceptance.
+- Do not promise that every visual change should be placed in the Theme Engine. Decide based on reuse, theme identity and scope using the distinctions above.
+
+### Specific Celestial Sanctum direction
+Celestial Sanctum is an independent realm. Samantha has creative freedom to establish its own atmosphere, palette, typography and artwork. Preserve the existing **Cosmic Black Hole** appearance as a named selectable preset before replacing or substantially redesigning it. The Sanctum's structural page CSS remains scoped to its page. Once its new realm theme is reviewed, create a separate companion site-wide preset inspired by that design; do not simply apply the Sanctum page CSS globally. Keep both independently selectable and use the existing Celestial Sanctum tasks (#216–220), not duplicate cards.
+
+### The practical mental model
+Creator Foundry makes and preserves the art. The Theme Engine turns reusable visual identity into scoped, selectable presets. The page/component owns its structure and unique content. Theme Crew previews and publishes. Tests and Cloudflare/live acceptance prove the result. Samantha's GPT should be able to explain this distinction and follow it without asking Ronnie to re-teach the system every time a visual task appears.
+
