@@ -27,6 +27,11 @@ await copy(path.join(tesseract,"dist/worker.min.js"),path.join(out,"tesseract/wo
 await cp(core,path.join(out,"tesseract-core"),{recursive:true});
 await copy(path.join(pdfjs,"pdf.mjs"),path.join(out,"pdfjs/pdf.mjs"));
 await copy(path.join(pdfjs,"pdf.worker.mjs"),path.join(out,"pdfjs/pdf.worker.mjs"));
+const pdfRoot=path.join(root,"node_modules/pdfjs-dist");
+for(const folder of ["cmaps","standard_fonts","wasm"]){
+ try{await cp(path.join(pdfRoot,folder),path.join(out,"pdfjs",folder),{recursive:true});}
+ catch(error){if(error.code!=="ENOENT")throw error;}
+}
 await copy(jszip,path.join(out,"jszip/jszip.min.js"));
 const tessdata=process.env.TESSDATA_DIR||path.join(root,"toolkit/vendor/tessdata_fast");
 const trained=path.join(tessdata,"eng.traineddata");
@@ -35,6 +40,6 @@ await copy(trained,path.join(out,"lang/eng.traineddata"));
 console.log("Built self-hosted Textract assets:");
 console.log("- Tesseract.js 6.0.1 + tesseract.js-core");
 console.log("- tessdata_fast English traineddata");
-console.log("- PDF.js 4.10.38");
+console.log("- PDF.js 4.10.38 with local CMaps, standard fonts and WASM assets");
 console.log("- JSZip 3.10.1");
 console.log("Output: public/vendor/textract");
