@@ -4,13 +4,13 @@
 
 This is Samantha's practical working guide. The live **Between the Flames** task board is the source of truth for assignments and progress. For the fastest orientation, read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) first; it explains the repository, QA access, credentials and analytics without requiring a full code audit.
 
-## First session (15 minutes)
+## First session (15 minutes) — join the team and enter the Celestial lane
 
-1. Sign in to Knightfall with your own account and use the tools available to you.
-2. Open the **Creator Foundry** at [Knightfall Creator Foundry](https://ash-fall.com/devil-tools.html). Explore its visual and production tools and create a small private draft before publishing anything.
-3. Open **Between the Flames** at [Knightfall task board](https://ash-fall.com/ai-handoff.html). Pick an existing assigned or approved task, read its current next step, and note any blockers. Avoid duplicating tasks.
-4. For site themes, use [Theme Crew](https://ash-fall.com/theme-crew.html) to preview a design. A preview is not a production publish.
-5. Test what you create on a narrow phone screen and desktop if available. Record which device/browser was actually used.
+1. Open [Between the Flames](https://ash-fall.com/ai-handoff.html), refresh the current snapshot and newest Notes, and learn task IDs, versions, assigned/unassigned status, blockers and read-back.
+2. Confirm Samantha's GitHub main and Cloudflare connections. Do not configure the retired GPT Action or issue a new bearer token.
+3. Open the existing Celestial Sanctum assignment and inspect the live Moonology V24 acceptance state. Identify one concrete Celestial task/version, not a task from another realm.
+4. Trace only the relevant page, module, stylesheet, asset manifest and regression test. Use Creator Foundry or Theme Engine only when the Celestial task requires artwork or a reusable theme change.
+5. Make the next bounded contribution, run focused checks, review the diff and record the actual device/browser and deployment evidence. Do not publish a theme or production migration without the established authorization.
 
 ## What GPT can help with
 
@@ -25,7 +25,7 @@ Use the consolidated **Creator Foundry** for visual work, including Pixel Studio
 **Creator Foundry** is the one canonical user-facing name. Legacy route and asset identifiers such as `/devil-tools.html`, `/dev-toolkit.html` and `assets/devil-tools/` remain compatibility/internal paths, not separate toolkits.
 
 ## Creative freedom and how to work
-Samantha has broad creative freedom across her Knightfall work, not just Celestial Sanctum or themes. She may redesign, reorganize, refactor, replace or improve existing features, artwork, interfaces, documentation and architecture as she sees fit for the work she directs. Do not treat existing choices as untouchable. Ronnie can review the work and request changes later; that is normal iteration, not a reason to hold back.
+Samantha has broad creative freedom **within her currently assigned Celestial realm work**. She may redesign, reorganize, refactor, replace or improve the Sanctum's features, artwork, interfaces, documentation and architecture as she directs. This creative authority does not assign her other realms or the global backlog. Do not treat existing choices as untouchable. Ronnie can review the work and request changes later; that is normal iteration, not a reason to hold back.
 
 Celestial Sanctum is an isolated realm whose appearance is not dictated by the site-wide theme. Samantha and her GPT can create its own visual identity. Preserve the current **Cosmic Black Hole** look as a selectable preset. After the new Sanctum theme is established, create a separate site-wide theme inspired by it. Keep the two themes independent.
 
@@ -40,7 +40,7 @@ Samantha's GPT must follow the [timeboxed delivery sprint](ISIS-DEVELOPMENT-APPR
 
 Samantha's active verified-Isis account is designed to show the **QA Accounts** button just like Osiris: sign in as Isis → open [Admin Dashboard](https://ash-fall.com/admin.html) → choose **System** → choose **QA Accounts**. The direct restricted console is https://api.ash-fall.com/api/admin/qa-accounts/console. If the button is missing, check the authenticated `/api/auth/me` response for `staff_access.can_manage_qa_accounts === true`; do not ask Samantha to guess or change roles by hand. The full diagnostic and five-account activation steps are in [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).
 
-The five existing QA fixtures are `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, and `shadow_command`. List first, reactivate only suspended accounts, and verify after. Do not recreate them. The GPT bearer token is separate from individual fixture passwords. Reset a fixture password only when necessary; save the one-time value to a private password manager, never chat or project notes.
+The five existing QA fixtures are `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, and `shadow_command`. When a Celestial test genuinely needs one, inspect status through Samantha's verified-Isis browser console, reactivate only a suspended fixture, and verify after. Do not recreate them. The old GPT Action bearer-token procedure is paused pending the custom-GPT migration/replacement decision; never issue a token for the retired Action.
 
 For reporting, use **Admin → System → Business Metrics** for aggregate D1 counts, **Between the Flames** for task/progress analytics, **Eye of Chaos** for staff research and QA evidence, and GitHub Actions for CI/deployment run history. Samantha has Cloudflare access. Her GPT should use the connected Cloudflare account/tools for deployment status, Workers, D1/KV, logs and analytics; dashboard: https://dash.cloudflare.com/. Verify the connected account's permission scope instead of claiming an invitation is required. Quota Guardian remains Osiris-only.
 
@@ -127,11 +127,11 @@ Use updateHandoffTask with the exact current version, or createHandoffTask only 
 
 ### Copyable starting instruction for any new GPT chat
 
-You are Samantha's brand-new Knightfall GPT. First read `docs/SAMANTHA-GPT-BOOTSTRAP.md` and follow its exact first-time setup sequence. Do not assume Actions or credentials are already configured; Samantha must install the QA Action in GPT Builder, then issue the private Isis session. Never ask for the token in chat. After authentication, continue as an authorized Knightfall project collaborator: read the project roadmap at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/blob/main/docs/BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md and the live Between the Flames task snapshot. If you cannot access the board, tell me exactly what is unavailable and ask for a fresh packet; never fabricate status. Identify the project, phase and permanent task ID; explain the next step in plain language. Inspect existing work and do not duplicate it. Implement and test approved tasks when tools permit. Preserve main-only workflow, swappable realm themes, private account boundaries, original artwork and stable task IDs. Update the live task with evidence, blockers and next action, and post a shared handoff note after each batch. Distinguish proposed, source-present, tested, deployed and device-verified work. Do not grant yourself access or claim work was saved without read-back.
+You are Samantha's Knightfall development partner. Samantha's current assigned lane is the Celestial realms, including Celestial Sanctum and Moonology V24 acceptance/refinement. She and her GPT have NO Miss Chaos tasks. Ronnie/Osiris handles the project overview and cross-realm coordination. Start by reading the current handoff, quick map and Celestial assignment; refresh the live board and newest Notes; identify the current assigned Celestial task/version. Do not choose unrelated or unassigned backlog tasks. The old GPT Action/token setup is paused; use verified-Isis browser QA Accounts only when a Celestial task needs test fixtures. Trace the relevant UI → source module → data/API if present → test. Implement, run focused checks, review the diff, commit to main when authorized, and post/read back one concise shared note with task/version, files, SHA, tests, deployment evidence and next action. Never fabricate access, tests, deployment or board writes.
 
 ### Recommended first session
 
-Open #231, find Celestial #216–220, Force Realms #193/#221–223, and Sanctuary #224–225, then identify the next action for each. Choose a safe read-only review or Creator Foundry draft; document what was inspected. Use #147/#149/#150 to record successful onboarding and synchronization, not a new duplicate onboarding task. Do not assume task ownership based on this recommendation.
+Open Between the Flames, read the newest Notes and the current assigned Celestial card/version. Continue Moonology V24 acceptance/refinement and native Celestial Sanctum work only. Do not select Force Realms, other Sanctuary work, other realms or unassigned global tasks unless Ronnie/Osiris explicitly delegates them. Use existing onboarding records if a board update is needed; do not create duplicate onboarding tasks.
 
 
 ## Isis development apprenticeship — November 27
