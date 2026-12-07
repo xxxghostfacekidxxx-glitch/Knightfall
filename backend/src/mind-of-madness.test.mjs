@@ -118,10 +118,13 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-nrm-heavens-gate-case-study","Heavens Gate group decision making primary sources"],
   ["human-nrm-solar-temple-review","Solar Temple scholarly review group violence"],
   ["human-nrm-rajneeshpuram-context","Rajneeshpuram cultural opposition due process collective violence"],
+  ["human-nre-2025-exonerations","National Registry Exonerations 2025 false confessions official misconduct"],
+  ["human-false-confession-seven-processes","false confession wrongful conviction seven psychological processes Leo Davis"],
+  ["human-thought-reform-dimpac-apa-fishman","brainwashing thought reform DIMPAC APA Fishman court scientific controversy"],
 
  ];;
- assert.equal(expected.length,58,"the private human-history register should contain 58 unique curated records");
- assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,58,"all owner-private records must remain in the owner archive");
+ assert.equal(expected.length,61,"the private human-history register should contain 61 unique curated records");
+ assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,61,"all owner-private records must remain in the owner archive");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -157,6 +160,12 @@ test("Osiris research retrieval ranks private archive material without sharing i
  assert.ok(cults.some(x=>x.id==="human-nrm-abuse-harvey-2025"));
  const confessions=relevantOsirisResearch("Interrogation research false confessions and information gathering");
  assert.ok(confessions.some(x=>x.id==="human-interrogation-systematic-review-2024"));
+ const exonerations=relevantOsirisResearch("National Registry 2025 exonerations false confessions official misconduct");
+ assert.ok(exonerations.some(x=>x.id==="human-nre-2025-exonerations"));
+ const thoughtReform=relevantOsirisResearch("Brainwashing thought reform coercive persuasion DIMPAC APA Fishman scientific debate");
+ assert.ok(thoughtReform.some(x=>x.id==="human-thought-reform-dimpac-apa-fishman"));
+ const sevenProcesses=relevantOsirisResearch("False confession wrongful conviction tunnel vision seven psychological processes");
+ assert.ok(sevenProcesses.some(x=>x.id==="human-false-confession-seven-processes"));
  const polygraph=relevantOsirisResearch("False confession cases polygraph interrogation and exonerations");
  assert.ok(polygraph.some(x=>x.id==="human-false-confession-polygraph-2026"));
  const mafiaDeepDive=relevantOsirisResearch("Sicilian Mafia Maxi Trial Falcone Buscetta pentiti witness protection");
