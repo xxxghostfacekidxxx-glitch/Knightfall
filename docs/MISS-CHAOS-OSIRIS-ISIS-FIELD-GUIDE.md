@@ -24,7 +24,7 @@
 
 ## 3. Miss Chaos capabilities: real versus planned
 **Current repository-wired, restricted tools:**
-- Conversational AI and streamed chat; saved per-user conversations and member memories; Standard, Administrator, Private Isis and Private Osiris are the approved four-tier target. Current source implements Standard/Owner/Partner mode discovery; the dedicated Admin mode and durable per-mode history isolation remain implementation work. The floating companion must expose only modes verified for the current session. Full history is not yet permanently separated by mode.
+- Conversational AI and streamed chat; saved per-user conversations and member memories; Standard, Administrator, Private Isis and Private Osiris are the approved four-tier target. Current source implements Standard, Administrator, Owner and Partner mode discovery. The dedicated Admin mode is server-verified and exposed in the floating/full-chat UI. Durable database-level mode-bound history isolation remains implementation work; the floating companion must expose only modes verified for the current session. Full history is not yet permanently separated by mode.
 - Member-owned read-only profile, inbox previews, unread notifications, notes, memory recall, authorized shared tasks, and permitted bot-fleet metadata. Account data stays bound to the server-verified session.
 - Site help/search/navigation, public arcade recommendations, lunar phase and shadow-work prompts, arithmetic, standard unit conversions, dates/times and word counts.
 - Public-source retrieval from Wikipedia, Wikidata, the Metropolitan Museum collection, Poly Haven, Open Library, Crossref, and licensed-public-GitHub repository metadata. This is *not* unrestricted web browsing; snippets are not full source verification.
