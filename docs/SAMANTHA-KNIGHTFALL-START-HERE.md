@@ -37,7 +37,7 @@ Samantha's active verified-Isis account is designed to show the **QA Accounts** 
 
 The five existing QA fixtures are `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, and `shadow_command`. List first, reactivate only suspended accounts, and verify after. Do not recreate them. The GPT bearer token is separate from individual fixture passwords. Reset a fixture password only when necessary; save the one-time value to a private password manager, never chat or project notes.
 
-For reporting, use **Admin → System → Business Metrics** for aggregate D1 counts, **Between the Flames** for task/progress analytics, **Eye of Chaos** for staff research and QA evidence, and GitHub Actions for CI/deployment run history. Cloudflare account-level analytics require a separate Cloudflare team invitation; they do not come automatically with Isis site access. Quota Guardian remains Osiris-only.
+For reporting, use **Admin → System → Business Metrics** for aggregate D1 counts, **Between the Flames** for task/progress analytics, **Eye of Chaos** for staff research and QA evidence, and GitHub Actions for CI/deployment run history. Samantha has Cloudflare access. Her GPT should use the connected Cloudflare account/tools for deployment status, Workers, D1/KV, logs and analytics; dashboard: https://dash.cloudflare.com/. Verify the connected account's permission scope instead of claiming an invitation is required. Quota Guardian remains Osiris-only.
 
 ## Safety and access boundaries
 
