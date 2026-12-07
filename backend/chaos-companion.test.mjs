@@ -214,3 +214,15 @@ test("administrator mode is denied to non-admins and cannot impersonate Isis or 
  assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god"})).status,200);
  assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god"})).status,200);
 });
+
+test("Administrator companion cannot discover or dispatch Between the Flames or shared owner-bot tools",async()=>{
+ const principal={id:42,role:"admin",companionMode:"admin"};
+ const names=describeChaosTools(principal);
+ assert.ok(!names.includes("user.handoff"));
+ assert.ok(!names.includes("user.bot_fleet"));
+ await assert.rejects(dispatchChaosTool({name:"user.handoff",input:{},principal,handlers:{"user.handoff":async()=>({tasks:[{title:"secret"}]})}}),/not available in Administrator Miss Chaos/i);
+ await assert.rejects(dispatchChaosTool({name:"user.bot_fleet",input:{},principal,handlers:{"user.bot_fleet":async()=>({shared_owner_private_bots:[{name:"secret"}]})}}),/not available in Administrator Miss Chaos/i);
+ const isis={id:42,role:"admin",companionMode:"partner"};
+ assert.ok(describeChaosTools(isis).includes("user.handoff"));
+ assert.ok(describeChaosTools(isis).includes("user.bot_fleet"));
+});
