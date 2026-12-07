@@ -133,12 +133,23 @@ test("floating private mode catalog comes only from the accepted invitation and 
  assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),["standard","partner"]);
  assert.deepEqual(companionModeList(ownerScope).map(m=>m.id),["standard","owner"]);
  assert.deepEqual(companionModeList({role:"member",accepted:false}).map(m=>m.id),["standard"]);
+ assert.deepEqual(companionModeList({role:"admin",accepted:false}).map(m=>m.id),["standard","admin"]);
  const partnerModes=await run("/api/chaos/modes",invited.env,partner);
  assert.equal(partnerModes.status,200);
  assert.equal(partnerModes.headers.get("cache-control"),"private, no-store");
  assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),["standard","partner"]);
  const ownerModes=await run("/api/chaos/modes",invited.env,owner);
  assert.deepEqual((await ownerModes.json()).modes.map(m=>m.id),["standard","owner"]);
+ const adminModes=await run("/api/chaos/modes",invited.env,{id:77,role:"admin"});
+ assert.deepEqual((await adminModes.json()).modes.map(m=>m.id),["standard","admin"]);
+ const adminDesk=await run("/api/chaos/companion",invited.env,{id:77,role:"admin"});
+ assert.equal(adminDesk.status,200);
+ const adminData=await adminDesk.json();
+ assert.equal(adminData.role,"admin");
+ assert.equal(adminData.companion,"Administrator Miss Chaos");
+ assert.equal(adminData.links.admin,"/admin.html");
+ assert.equal(adminData.links.board,undefined);
+ assert.equal(adminData.note.includes("Between the Flames"),true);
  const regularModes=await run("/api/chaos/modes",invited.env,{id:99,role:"member"});
  assert.deepEqual((await regularModes.json()).modes.map(m=>m.id),["standard"]);
  assert.equal((await run("/api/chaos/modes",invited.env,null)).status,401);
@@ -193,4 +204,13 @@ test("accepted admin partner alone receives delegated Eye of Chaos draft and rev
  const god=await companionPermissions(f.env,{id:1,role:"god"});
  assert.equal(god.can_eye_of_horus,true);
  assert.equal(god.can_master_control,true);
+});
+
+test("administrator mode is denied to non-admins and cannot impersonate Isis or Osiris",async()=>{
+ const f=fixture();
+ assert.equal((await run("/api/chaos/modes",f.env,{id:99,role:"member"})).status,200);
+ assert.deepEqual((await (await run("/api/chaos/modes",f.env,{id:99,role:"member"})).json()).modes.map(m=>m.id),["standard"]);
+ assert.equal((await run("/api/chaos/companion",f.env,{id:99,role:"member"})).status,403);
+ assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god"})).status,200);
+ assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god"})).status,200);
 });
