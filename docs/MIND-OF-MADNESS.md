@@ -520,3 +520,16 @@ Prefer primary legal materials, official inquiry reports, contemporaneous record
 14. “From criminal interrogations to investigative interviews: a bibliometric study” (2023). Reviews the historical shift from coercive, confession-focused interrogation to investigative interviewing. https://pmc.ncbi.nlm.nih.gov/articles/PMC10315488/
 
 **Archive boundary:** This section is historical, legal, and criminological research. It does not teach coercive questioning, torture, psychological manipulation, or extraction of confessions. Do not convert historical descriptions into operational training. Preserve victim, survivor, and witness dignity; distinguish allegation from finding; and protect private identifying information.
+
+
+## 2026-12-06 — Human coercion, cult history, organized crime, and atrocity atlas
+
+The companion collection `docs/MIND-OF-MADNESS-HUMAN-HISTORY-COLLECTIONS.md` establishes four linked research areas: brainwashing and thought-reform scholarship; the history of cults and high-control movements; mafia coercion, omertà and witness suppression; and a global chronological atlas of atrocities.
+
+Eleven curated source records are now indexed in the Mind of Madness research catalog under **Human history research**. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
+
+These are research references and original summaries, not copied full texts. Historical descriptions remain non-operational: the archive documents coercion, abuse and atrocity without turning them into practical instructions. The “cult” label is not treated as a diagnosis; allegations and legal findings remain distinct; mass-atrocity figures retain source and uncertainty metadata.
+
+The new category is included in the shared specialist-learning reference set. This means authorized agents can retrieve citations and authored summaries through the existing learning endpoint; it does not train model weights or prove mastery. The Mind of Madness and Osiris Personal Archive access boundaries remain unchanged.
+
+Verification: `backend/src/mind-of-madness.test.mjs` now checks all eleven records, source URLs, category membership, search indexing, shared-reference inclusion and bounded topic retrieval. Live authenticated owner-only access and deployment still require their own evidence.
