@@ -13,7 +13,7 @@ test("all 100 research specialists receive three distinct cited AI studies",()=>
   assert.equal(packet.agent,specialist.key);
   assert.equal(packet.research.length,3);
   assert.equal(packet.researchCount,3);
-  assert.equal(packet.researchMethod,"curated source-backed references; retrieval context only, not neural weight updates");
+  assert.equal(packet.researchMethod,"three curated source-backed references plus up to three persisted arXiv citation records; retrieval context only, not autonomous reading, verified lessons or neural weight updates");
   assert.equal(new Set(packet.research.map(x=>x.id)).size,3);
   for(const item of packet.research){
    assert.ok(studies.some(x=>x.id===item.id));
