@@ -63,13 +63,21 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
     const accounts=rows.results||[],byName=new Map(accounts.map(row=>[row.username,row]));
     if(accounts.length!==QA_FIXTURES.length||QA_FIXTURES.some(fixture=>{const row=byName.get(fixture.username);return !row||row.role!==fixture.role||row.status!=="active";}))return json({error:"Approved QA fixture registry is unavailable."},503,origin);
     const member=byName.get("rogue_leader"),cleaned={posts:0,threads:0,categories:0,diary_entries:0};
-    if(threadId){
-      const thread=await env.DB.prepare("SELECT id,user_id,title,deleted_at FROM threads WHERE id=?").bind(threadId).first();
-      if(thread&&Number(thread.user_id)===Number(member.id)&&thread.title==="Ownership audit"&&thread.deleted_at){
-        const deletedPosts=await env.DB.prepare("DELETE FROM posts WHERE thread_id=?").bind(threadId).run();
-        const deleted=await env.DB.prepare("DELETE FROM threads WHERE id=? AND user_id=? AND title=? AND deleted_at IS NOT NULL").bind(threadId,member.id,"Ownership audit").run();
-        cleaned.threads=Number(deleted.meta?.changes||0);
-        cleaned.posts=Number(deletedPosts.meta?.changes||0);
+    if(threadId||categoryId){
+      const candidateIds=new Set();
+      if(threadId)candidateIds.add(threadId);
+      if(categoryId){
+        const candidates=await env.DB.prepare("SELECT id FROM threads WHERE category_id=? AND user_id=? AND title=? AND deleted_at IS NOT NULL").bind(categoryId,member.id,"Ownership audit").all();
+        for(const row of candidates.results||[])candidateIds.add(Number(row.id));
+      }
+      for(const id of candidateIds){
+        const thread=await env.DB.prepare("SELECT id,user_id,title,deleted_at FROM threads WHERE id=?").bind(id).first();
+        if(thread&&Number(thread.user_id)===Number(member.id)&&thread.title==="Ownership audit"&&thread.deleted_at){
+          const deletedPosts=await env.DB.prepare("DELETE FROM posts WHERE thread_id=?").bind(id).run();
+          const deleted=await env.DB.prepare("DELETE FROM threads WHERE id=? AND user_id=? AND title=? AND deleted_at IS NOT NULL").bind(id,member.id,"Ownership audit").run();
+          cleaned.threads+=Number(deleted.meta?.changes||0);
+          cleaned.posts+=Number(deletedPosts.meta?.changes||0);
+        }
       }
     }
     if(categoryId){
