@@ -145,3 +145,8 @@ Samantha's active verified-Isis admin account can use the following existing rep
 4. Refresh Between the Flames and choose up to three current actionable task IDs.
 5. Inspect only the relevant source/tests and start implementation. Do not begin by auditing all 5,800+ files.
 
+
+
+## Samantha's first required coding sprint
+
+The GPT must follow the [72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint) and the exact [Celestial Sanctum #217 assignment](CELESTIAL-SANCTUM-ISIS-START.md). T+30m: access and claim #217; T+24h: first source-verified code/test/commit contribution; T+48h: board read-back, Cloudflare deployment proof and next bounded batch; T+72h: #220 dependency map and a tested slice if justified. This is an execution deadline, not optional reading. Teach through the real files and dependencies, and record what Samantha actually handled. No fake completion. GPT cannot run in the background, so check elapsed deadlines on each resumed session.
