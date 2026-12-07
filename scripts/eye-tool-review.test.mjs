@@ -55,3 +55,24 @@ test("registered upstream readiness falls back only to the matching timestamped 
  assert.equal((await call("/pyright/inspect")).status,502);
  const direct=await call("/alien-eyes/inspect?repository=tree-sitter/tree-sitter&detail=full");assert.equal(direct.data.cached,true);
 });
+
+
+test("Osiris can retrieve the private human-history catalog while every other identity is denied",async()=>{
+ const f=fixture();
+ const result=await f.call("/mind-of-madness?q=brainwashing&category=Osiris%20Personal%20Archive");
+ assert.equal(result.status,200);
+ assert.ok(result.data.items.some(row=>row.id==="human-brainwashing-review"));
+ assert.ok(result.data.items.every(row=>row.category==="Osiris Personal Archive"));
+ assert.equal(result.data.mode,"curated study references and AI intelligence; summaries and links, not full text");
+ assert.deepEqual(f.counts(),{requests:0,writes:0});
+ for(const [user,partner] of [
+  [{id:8,role:"god",status:"active"},{invited_by:7}],
+  [{id:7,role:"admin",status:"active"},{invited_by:7}],
+  [{id:7,role:"moderator",status:"active"},{invited_by:7}],
+  [null,{invited_by:7}]
+ ]){
+  const denied=fixture(user,partner);
+  assert.equal((await denied.call("/mind-of-madness?q=brainwashing&category=Osiris%20Personal%20Archive")).status,403);
+  assert.deepEqual(denied.counts(),{requests:0,writes:0});
+ }
+});
