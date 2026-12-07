@@ -28,7 +28,10 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Fetch official fast English OCR model
         run: |
-          git clone --depth 1 https://github.com/tesseract-ocr/tessdata_fast.git /tmp/tessdata_fast
+          mkdir -p /tmp/tessdata_fast
+          curl --fail --location --retry 4 --retry-delay 2 \
+            https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata \
+            --output /tmp/tessdata_fast/eng.traineddata
           echo "TESSDATA_DIR=/tmp/tessdata_fast" >> "$GITHUB_ENV"
       - name: Build self-hosted browser assets
         run: npm run build:textract-vendor
