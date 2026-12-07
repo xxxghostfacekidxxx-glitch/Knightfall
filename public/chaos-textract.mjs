@@ -165,7 +165,7 @@ function renderInsights(){
  updateSearch();
 }
 search.addEventListener("input",updateSearch);
-$("textract-export-json").addEventListener("click",()=>downloadLocal("-textract.json",makeTextractJson(currentFile?.name,output.value),"application/json;charset=utf-8"));
+$("textract-export-json").addEventListener("click",()=>downloadLocal("-scribe.json",makeTextractJson(currentFile?.name,output.value),"application/json;charset=utf-8"));
 $("textract-export-csv").addEventListener("click",()=>downloadLocal("-lines.csv",makeTextractCsv(output.value),"text/csv;charset=utf-8"));
 $("textract-export-fields").addEventListener("click",()=>downloadLocal("-fields.csv",makeTextractCsv(output.value,"fields"),"text/csv;charset=utf-8"));
 $("textract-export-tables").addEventListener("click",()=>downloadLocal("-tables.csv",makeTextractTableCsv(output.value),"text/csv;charset=utf-8"));
