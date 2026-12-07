@@ -28,3 +28,11 @@ export function trackAgentHandlers(env,principal,handlers={}){
   }
  }]));
 }
+
+export async function readToolHistory(env,actorId,{limit=20}={}){
+ const actor=Number(actorId);if(!Number.isSafeInteger(actor)||actor<=0)return {results:[],available:false};
+ try{
+  const rows=await env.DB.prepare("SELECT tool_name,status,result_class,created_at FROM chaos_action_events WHERE actor_id=? ORDER BY created_at DESC,event_id DESC LIMIT ?").bind(actor,Math.max(1,Math.min(50,Math.trunc(limit)||20))).all();
+  return {results:(rows.results||[]).map(x=>({tool:String(x.tool_name),status:String(x.status),resultClass:String(x.result_class),createdAt:String(x.created_at)})),available:true,source:"signed-in account's private Miss Chaos tool activity; metadata only"};
+ }catch{return {results:[],available:false};}
+}
