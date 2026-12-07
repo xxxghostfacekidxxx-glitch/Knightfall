@@ -82,3 +82,21 @@ test("owner coding requests automatically receive an evidence-aware knowledge-to
 
 
 test("admin and Isis shared briefs exclude Osiris private archive material",async()=>{const {env}=fixture();const result=await sharedKnowledgeToActionContext(env,"Explain compiler design and compiler optimization");assert.match(result,/SHARED PRIVATE-COMPANION KNOWLEDGE-TO-ACTION BRIEF/);assert.doesNotMatch(result,/OSIRIS PRIVATE MIND OF MADNESS/);assert.doesNotMatch(result,/OSIRIS PRIVATE KNOWLEDGE/);});
+
+test("live Miss Chaos chat route enforces server-resolved companion boundaries before context routing",async()=>{
+ const {readFileSync}=await import("node:fs");
+ const route=readFileSync(new URL("./src/index.js",import.meta.url),"utf8");
+ // A client-selected mode is only a request. Unknown modes fail closed.
+ assert.match(route,/body\.companion!==undefined&&!\["standard","owner","partner","admin"\]\.includes\(body\.companion\)/);
+ // Each elevated mode is tied to the role and fresh database-backed companion scope.
+ assert.match(route,/companionMode==="partner"&&\(access\.role!=="partner"\|\|user\.role!=="admin"\)/);
+ assert.match(route,/companionMode==="owner"&&\(access\.role!=="owner"\|\|user\.role!=="god"\)/);
+ assert.match(route,/companionMode==="admin"&&\(!\["admin","partner"\]\.includes\(access\.role\)\|\|user\.role!=="admin"\)/);
+ // Only Osiris gets owner context; Isis and Admin receive the shared evidence brief.
+ assert.match(route,/if\(companionMode==="owner"\)\{try\{utilityContext\+=await ownerLearningContext\(env,message,user\.id\)/);
+ assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);
+ // Prompt-level restrictions are explicit as well as tool/backend permissions.
+ assert.match(route,/PRIVATE ADMINISTRATOR COMPANION:[\s\S]*?You do NOT have access to Between the Flames, Isis's private workspace/);
+ assert.match(route,/PRIVATE PARTNER COMPANION:[\s\S]*?She is NOT the GOD owner/);
+ assert.match(route,/PRIVATE OWNER COMPANION:[\s\S]*?Never reveal Samantha's private account conversations/);
+});
