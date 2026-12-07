@@ -47,7 +47,7 @@ export async function verifyGitHubActionsQaToken(token, options = {}) {
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
   if (claims.iss !== ISSUER || !audiences.includes(AUDIENCE)) throw new Error("Untrusted workload identity issuer or audience.");
   if (claims.repository !== REPOSITORY || claims.ref !== "refs/heads/main" || !ALLOWED_WORKFLOWS.has(claims.workflow_ref)) throw new Error("Workflow is outside the Knightfall QA trust policy.");
-  if (!["push", "workflow_dispatch", "schedule"].includes(claims.event_name)) throw new Error("Untrusted workflow event.");
+  if (!["push", "workflow_dispatch", "schedule", "workflow_run"].includes(claims.event_name)) throw new Error("Untrusted workflow event.");
   if (!Number.isFinite(claims.exp) || claims.exp <= nowSeconds || claims.exp > nowSeconds + 600) throw new Error("Expired or excessively long workload identity token.");
   if (!Number.isFinite(claims.iat) || claims.iat > nowSeconds + 30 || claims.iat < nowSeconds - 600) throw new Error("Invalid workload identity issue time.");
   return claims;
