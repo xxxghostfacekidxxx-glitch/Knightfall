@@ -352,3 +352,53 @@ Sources:
 ### Legal-status update protocol
 
 For every live or recently concluded case, record the institution, case/situation identifier, date of the latest procedural update, exact type of proceeding, what the court decided, what remains pending, and whether the decision concerns a state or an individual. Never convert an investigation, warrant application, indictment, provisional measure, or reasonable-grounds finding into a conviction. Conversely, do not describe a final judgment as merely an allegation. Keep appeal status current.
+
+
+## VI. Research expansion — 7 December 2026
+
+### Interrogation, confession evidence, and false convictions
+
+**2024 systematic review update.** The Campbell systematic review *Interview and Interrogation Methods and Their Effects on True and False Confessions* compares accusatorial approaches, direct questioning, and information-gathering approaches in experimental mock-suspect research. Its pooled estimates found substantially more false confessions under accusatorial conditions than under information-gathering conditions (combined odds ratio 4.41 in one comparison) and than direct questioning (3.03). The authors also report that information-gathering approaches produced more true confessions than direct questioning in the included studies. Interpret these results carefully: many included studies use mock suspects, randomization concerns were noted, and odds ratios are not real-world prevalence rates. The research supports safeguards and better diagnostic evidence, not the claim that every interview or confession is false.
+
+Source: *Campbell Systematic Reviews* (2024), “Interview and interrogation methods and their effects on true and false confessions: A systematic review update and extension.” https://pmc.ncbi.nlm.nih.gov/articles/PMC11465838/
+
+**Historical development and safeguards.** Compare accusatorial and information-gathering models; the development of the UK's PEACE approach; full-session audiovisual recording; access to counsel; special protections for children and vulnerable adults; independent corroboration; disclosure of exculpatory evidence; and judicial scrutiny of confession reliability. For every case file, record whether a confession was disputed, retracted, corroborated, excluded, or later shown to be false. Do not treat a confession as self-validating evidence.
+
+### Mafia history — reform, collaboration, and the breakdown of silence
+
+**Anti-mafia reform as institutional history.** Jane Schneider's 2018 analysis frames Sicilian mafia power through the interaction of criminal organizations, political and entrepreneurial elites, corruption, and civil-society resistance. This widens the archive beyond internal violence: the ability of organized crime to persist can depend on relationships with legitimate institutions and the costs imposed on people who challenge those relationships. Research should track the Maxi Trial, anti-mafia civic mobilization, political accountability, financial investigation, and institutional reform as connected but distinct developments.
+
+Source: Jane Schneider, “Fifty Years of Mafia Corruption and Anti-mafia Reform,” *Current Anthropology* 59, Supplement 18 (2018). https://www.journals.uchicago.edu/doi/10.1086/695801
+
+**Justice collaborators (*pentiti*) are not a single historical phenomenon.** Vittorio Coco's work on Sicilian collaborators in the 1930s shows that denunciation and cooperation with authorities predate the better-known late-twentieth-century anti-mafia campaigns. The political setting matters: Fascist claims that the Mafia had been eradicated should be checked against police and archival records, rather than accepted as a neutral account.
+
+Source: Vittorio Coco, “The pentiti of the Sicilian mafia in the 1930s,” *Modern Italy* (published online 2016). https://www.cambridge.org/core/journals/modern-italy/article/abs/pentiti-of-the-sicilian-mafia-in-the-1930s/C2560E97012D9937A6307E519A641C4F
+
+**Leaving a criminal network changes a person's social world.** The ethnographic analysis “Two Kinds of Mafia Dependency” examines how collaboration with the state can replace one set of social dependencies with another, including witness protection, a new identity and location, stigma, family disruption, and contested ideas of loyalty. Use it to examine why testimony must be protected and independently corroborated, and why witness protection is a long-term social and institutional responsibility rather than merely a security measure.
+
+Source: Theodoros Rakopoulos, “Two kinds of mafia dependency: on making and unmaking mafia men,” *Social Anthropology* (2020). https://onlinelibrary.wiley.com/doi/full/10.1111/1469-8676.12921
+
+### New religious movements — abuse, violence, and interpretive limits
+
+**Abuse is a conduct question, not a religious identity.** Sarah Harvey's 2025 Cambridge Element examines abuse in new religious movements and argues that abuse is not unique to such movements, while separation from wider society, exclusive legitimacy claims and charismatic authority can intensify risks in some settings. The Jesus Fellowship case study offers a way to examine institutional culture, survivor accounts, accountability and organizational change without treating minority religion as evidence of wrongdoing.
+
+Source: Sarah Harvey, *Abuse in New Religious Movements* (Cambridge University Press, 2025). https://www.cambridge.org/core/elements/abuse-in-new-religious-movements/37CE4DA3B61779EC42C96F169A9973D5
+
+**Violence explanations must remain comparative and case-specific.** Scholarship on Jonestown, the Branch Davidians, the Solar Temple, Aum Shinrikyo and Heaven's Gate shows that internal group dynamics, leadership, apocalyptic narratives, external political pressures, law-enforcement decisions and public response can interact differently in each case. A small number of highly publicized cases cannot establish one universal theory of “cult violence.” Record who committed a specific act, who was harmed, what the courts found, and how the surrounding state response shaped events.
+
+Source: “From Jonestown to 9/11 and Beyond: Mapping the Contours of Violence and New Religious Movements,” *Oxford Handbook of New Religious Movements* (2016). https://doi.org/10.1093/oxfordhb/9780190466176.013.13
+
+### Survivor testimony as primary historical evidence
+
+The USC Shoah Foundation's Visual History Archive provides survivor and witness testimony relating to the Holocaust, Armenian Genocide, Nanjing Massacre, Cambodian genocide, Guatemalan genocide, the genocide against the Tutsi in Rwanda, Bosnia and other episodes of mass violence. Testimony can illuminate experiences that official records often omit: family life before persecution, choices under threat, displacement, survival, rebuilding and intergenerational memory.
+
+Source collection: USC Shoah Foundation, Visual History Archive. https://sfi.usc.edu/collections
+
+**Handling protocol:** retain the interview identifier and collection, narrator's own description where available, interview date, language, translator/interpreter information, access restrictions, and any redactions. Do not extract graphic excerpts for spectacle. Do not imply that one survivor represents an entire population. Compare oral testimony with contemporaneous records, demographic work, forensic evidence, court findings and independent scholarship.
+
+### Next expansion targets
+
+1. Add deeper dossiers for the anti-mafia movement, the Maxi Trial, Falcone and Borsellino, and the evolution of Italian witness protection, using court and state records alongside scholarship.
+2. Expand cult/NRM cases with primary-source archives and survivor-led accounts, including Heaven's Gate, the Solar Temple, the Rajneeshee movement and the Jesus Fellowship; keep allegations, civil findings and criminal convictions distinct.
+3. Build false-confession case studies around documented exonerations, with original trial records, interrogation recordings where public, appellate decisions and innocence-project documentation.
+4. Expand atrocity records by truth commission and tribunal region, beginning with Chile, El Salvador, Guatemala, East Timor, Rwanda, Bosnia and Cambodia. Record legal status and uncertainty without ranking human suffering.
