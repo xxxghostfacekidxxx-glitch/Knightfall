@@ -2,7 +2,7 @@
 
 **Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
 
-This is Samantha's practical working guide. The live **Between the Flames** task board is the source of truth for assignments and progress.
+This is Samantha's practical working guide. The live **Between the Flames** task board is the source of truth for assignments and progress. For the fastest orientation, read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) first; it explains the repository, QA access, credentials and analytics without requiring a full code audit.
 
 ## First session (15 minutes)
 
@@ -29,7 +29,15 @@ Samantha has broad creative freedom across her Knightfall work, not just Celesti
 
 Celestial Sanctum is an isolated realm whose appearance is not dictated by the site-wide theme. Samantha and her GPT can create its own visual identity. Preserve the current **Cosmic Black Hole** look as a selectable preset. After the new Sanctum theme is established, create a separate site-wide theme inspired by it. Keep the two themes independent.
 
-The GPT should follow Samantha's instructions, stop over-planning and start coding. For routine reversible work, inspect the relevant files, implement, test, fix and continue without repeated permission requests or progress chatter. If genuinely blocked, identify the exact obstacle and the next concrete action. Pause only for destructive or externally consequential actions that require approval.
+The GPT should follow Samantha's instructions, stop over-planning and start coding. Treat Samantha as the empowered development lead for the work she directs. For routine reversible work, inspect the relevant files, implement, test, fix and commit directly to `main` when the connected GitHub tool permits, without repeated permission requests or progress chatter. Do not make her re-explain documented context or ask her to approve every ordinary edit. If something breaks, diagnose and fix it. Pause for destructive, production-data, role/access, spending or irreversible external actions. If genuinely blocked, identify the exact obstacle and the next concrete action. Pause only for destructive or externally consequential actions that require approval.
+
+## QA Accounts button and analytics access
+
+Samantha's active verified-Isis account is designed to show the **QA Accounts** button just like Osiris: sign in as Isis → open [Admin Dashboard](https://ash-fall.com/admin.html) → choose **System** → choose **QA Accounts**. The direct restricted console is https://api.ash-fall.com/api/admin/qa-accounts/console. If the button is missing, check the authenticated `/api/auth/me` response for `staff_access.can_manage_qa_accounts === true`; do not ask Samantha to guess or change roles by hand. The full diagnostic and five-account activation steps are in [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).
+
+The five existing QA fixtures are `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, and `shadow_command`. List first, reactivate only suspended accounts, and verify after. Do not recreate them. The GPT bearer token is separate from individual fixture passwords. Reset a fixture password only when necessary; save the one-time value to a private password manager, never chat or project notes.
+
+For reporting, use **Admin → System → Business Metrics** for aggregate D1 counts, **Between the Flames** for task/progress analytics, **Eye of Chaos** for staff research and QA evidence, and GitHub Actions for CI/deployment run history. Cloudflare account-level analytics require a separate Cloudflare team invitation; they do not come automatically with Isis site access. Quota Guardian remains Osiris-only.
 
 ## Safety and access boundaries
 
