@@ -43,8 +43,8 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  const notice=await readFile(asset("THIRD-PARTY-NOTICES.md"),"utf8");
  for(const component of ["Leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","OpenLibm"]){
   assert.match(notice,new RegExp(component,"i"));
- assert.match(notice,/based in part on the work of the Independent JPEG Group/);
  }
+ assert.match(notice,/based in part on the work of the Independent JPEG Group/);
 });
 test("Textract vendor runtime versions and local-only URLs match the source integration",()=>{
  const manifest=JSON.parse(readFileSync(path.join(root,"package.json"),"utf8"));
