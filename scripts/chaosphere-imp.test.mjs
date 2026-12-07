@@ -133,9 +133,10 @@ test("all seven moods have large shuffled packs with no repeats until exhausted;
 });
 test("roaming shares the no-repeat deck across messenger surfaces and respects global voice preference",()=>{
  const h=harness(),voice=h.api.createVoice(),otherSurface=h.api.createVoice();
+ h.api.setSpice(3);
  const firstSend=otherSurface.next("sending");
- const roaming=Array.from({length:24},()=>voice.next("roaming"));
- assert.equal(new Set(roaming).size,24);
+ const roaming=Array.from({length:44},()=>voice.next("roaming"));
+ assert.equal(new Set(roaming).size,44);
  const nextSend=voice.next("sending");
  assert.notEqual(nextSend,firstSend,"separate messenger surfaces share one phrase history");
  assert.equal(voice.next("constructor"),null);
