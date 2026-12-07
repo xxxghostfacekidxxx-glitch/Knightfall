@@ -1,22 +1,10 @@
+import { getQaFixtureCookies } from "./qa-oidc-session.mjs";
 const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
 const configuredApi = new URL(process.env.KNIGHTFALL_QA_API_BASE_URL || "https://" + QA_HOST);
 if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST || configuredApi.pathname !== "/" || configuredApi.search || configuredApi.hash) {
   throw new Error("Ownership audit is restricted to the isolated Knightfall QA Worker.");
 }
 const API = configuredApi.origin;
-const creds = {
-  member: [process.env.QA_ROGUE_LEADER_USERNAME, process.env.QA_ROGUE_LEADER_PASSWORD],
-  moderator: [process.env.QA_NIGHT_STALKER_USERNAME, process.env.QA_NIGHT_STALKER_PASSWORD],
-  admin: [process.env.QA_SHADOW_COMMAND_USERNAME, process.env.QA_SHADOW_COMMAND_PASSWORD],
-};
-
-async function login(pair) {
-  const r = await fetch(API + "/api/auth/login", {method:"POST",redirect:"error",signal:AbortSignal.timeout(15000),headers:{Origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({identifier:pair[0],password:pair[1]})});
-  if (!r.ok) throw new Error("login failed: " + r.status);
-  const c = r.headers.get("set-cookie");
-  if (!c) throw new Error("session cookie missing");
-  return c.split(";")[0];
-}
 async function call(path, cookie, method="GET", body) {
   const h = {Cookie:cookie};
   if (body !== undefined) h["content-type"]="application/json";
@@ -28,9 +16,10 @@ function ok(r, codes, label) {
   console.log("PASS",label,r.status);
 }
 
-const member = await login(creds.member);
-const moderator = await login(creds.moderator);
-const admin = await login(creds.admin);
+const fixtureCookies = await getQaFixtureCookies();
+const member = fixtureCookies.rogue_leader;
+const moderator = fixtureCookies.night_stalker;
+const admin = fixtureCookies.shadow_command;
 const cats = JSON.parse((await call("/api/categories",member)).text);
 const category_id = Number(cats.categories?.[0]?.id);
 if (!Number.isInteger(category_id)) throw new Error("category unavailable");
