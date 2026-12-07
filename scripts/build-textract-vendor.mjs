@@ -1,4 +1,5 @@
-import {cp,mkdir,rm,copyFile,stat,writeFile} from "node:fs/promises";
+import {cp,mkdir,rm,copyFile,stat,writeFile,readdir,readFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
 import path from "node:path";
 const root=process.cwd();
 const out=path.join(root,"public/vendor/textract");
@@ -37,27 +38,74 @@ const tessdata=process.env.TESSDATA_DIR||path.join(root,"toolkit/vendor/tessdata
 const trained=path.join(tessdata,"eng.traineddata");
 if(!await exists(trained))throw new Error("Missing upstream English OCR model: "+trained);
 await copy(trained,path.join(out,"lang/eng.traineddata"));
+const modelHash=createHash("sha256").update(await readFile(trained)).digest("hex");
+const modelCommit=process.env.TESSDATA_COMMIT;
+if(!modelCommit||! /^[0-9a-f]{40}$/.test(modelCommit))throw new Error("TESSDATA_COMMIT must be a full 40-character upstream commit SHA");
+await writeFile(path.join(out,"lang/MODEL-PROVENANCE.txt"),
+  `Source: https://github.com/tesseract-ocr/tessdata_fast/tree/${modelCommit}\nFile: eng.traineddata\nSHA-256: ${modelHash}\nLicense: Apache-2.0 (see ../licenses/tessdata_fast-LICENSE)\n`,"utf8");
+const coreSource=process.env.CORE_SOURCE_DIR;
+if(!coreSource||!await exists(path.join(coreSource,".gitmodules")))throw new Error("CORE_SOURCE_DIR must point to the recursively checked out tesseract.js-core v6.0.0 source tree");
+const coreComponents=["leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","tesseract","openlibm"];
+const coreLicenseIndex=[];
+async function collectLegalFiles(sourceDir,targetDir,relative=""){
+ let count=0;
+ for(const entry of await readdir(sourceDir,{withFileTypes:true})){
+  if(entry.name===".git")continue;
+  const source=path.join(sourceDir,entry.name),rel=path.join(relative,entry.name);
+  if(entry.isDirectory()){count+=await collectLegalFiles(source,targetDir,rel);continue;}
+  if(!entry.isFile()||!/^(license|licence|copying|copyright|notice|patents?)([._-].*)?$/i.test(entry.name))continue;
+  const info=await stat(source);
+  if(info.size>2_000_000)continue;
+  const destination=path.join(targetDir,rel);
+  await copy(source,destination);
+  coreLicenseIndex.push(path.relative(path.join(out,"licenses"),destination).split(path.sep).join("/"));
+  count++;
+ }
+ return count;
+}
+for(const component of coreComponents){
+ const source=path.join(coreSource,"third_party",component);
+ if(!await exists(source))throw new Error("Missing pinned tesseract.js-core submodule: "+component);
+ const count=await collectLegalFiles(source,path.join(out,"licenses/tesseract-core",component));
+ if(count===0)throw new Error("No upstream license/notice file found in tesseract.js-core submodule: "+component);
+}
+await writeFile(path.join(out,"licenses/tesseract-core/INDEX.txt"),
+ coreLicenseIndex.sort().join("\\n")+"\\n","utf8");
 const notices=`# Third-party notices
 
-**Knightfall Textract** is the Knightfall document workbench and integration. The components below remain separately licensed by their respective authors; their inclusion does not imply endorsement or affiliation.
+**Knightfall Textract** is Knightfall's document workbench and integration. The components below remain separately licensed by their respective authors; inclusion does not imply endorsement or affiliation.
 
-## Bundled projects
+## Direct browser packages and model
 
-- Tesseract.js 6.0.1 — Apache License 2.0 — https://github.com/naptha/tesseract.js
-- tesseract.js-core 6.0.0 — Apache License 2.0 source package — https://github.com/naptha/tesseract.js-core
-- English tessdata_fast traineddata — Apache License 2.0 — https://github.com/tesseract-ocr/tessdata_fast
-- PDF.js 4.10.38 — Apache License 2.0 — https://github.com/mozilla/pdf.js
-- JSZip 3.10.1 — MIT License — https://github.com/Stuk/jszip
+- Tesseract.js 6.0.1 — Apache-2.0 — https://github.com/naptha/tesseract.js
+- tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
+- English \`tessdata_fast\` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
+- PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
+- JSZip 3.10.1 — MIT — https://github.com/Stuk/jszip
 
-## Compiled Tesseract core
+The exact English model commit and SHA-256 are recorded in \`lang/MODEL-PROVENANCE.txt\`.
 
-The distributed WebAssembly core incorporates upstream components with their own notices, including Tesseract (Apache-2.0), Leptonica (BSD-2-Clause), libwebp (BSD-3-Clause), giflib (MIT), and zlib (zlib license). See the upstream core project and its bundled attribution materials before changing versions.
+## Compiled WebAssembly core: embedded upstream projects
+
+The pinned tesseract.js-core v6.0.0 source tree declares these build dependencies in its \`.gitmodules\` file. Its README says these dependencies are included in the core build and are unmodified except for the Tesseract fork. License/notice files found in the exact recursively checked-out submodule revisions are copied under \`licenses/tesseract-core/\`; see \`licenses/tesseract-core/INDEX.txt\`.
+
+- Tesseract fork — Apache-2.0
+- Leptonica — BSD-2-Clause
+- IJG libjpeg — Independent JPEG Group license (permissive; preserve the upstream legal notice)
+- giflib — MIT
+- libpng — PNG Reference Library License
+- libtiff — Sam Leffler / Silicon Graphics permissive license
+- libwebp — BSD-3-Clause
+- zlib — zlib license
+- OpenLibm — mixed MIT / ISC / BSD-derived notices
+
+Do not assume the core's Apache license replaces these embedded components' notices. Preserve every copied file when redistributing the WebAssembly artifacts. The core source also documents modifications made by its upstream maintainers to their Tesseract fork; Knightfall does not claim those changes.
 
 ## License texts
 
-The adjacent \`licenses/\` directory contains the upstream license files available from the pinned package/model distributions. Keep these files and this notice when redistributing the vendor assets. This summary does not replace the complete license texts.
+This distribution includes the package license files and the submodule legal files listed in \`licenses/tesseract-core/INDEX.txt\`. Keep this notice and the complete license files with the vendor assets. This summary is not a substitute for the actual license texts.
 
-Knightfall's original interface, orchestration, extraction workflow, tests, and documentation are separate from these upstream engines. No upstream project name or copyright is claimed by Knightfall.
+Knightfall's original interface, orchestration, extraction workflow, tests, and documentation are separate from these upstream engines. No upstream project name, copyright, or exclusive ownership is claimed by Knightfall.
 `;
 await writeFile(path.join(out,"THIRD-PARTY-NOTICES.md"),notices,"utf8");
 async function copyFirst(candidates,target){
