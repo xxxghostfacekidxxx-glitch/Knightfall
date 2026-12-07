@@ -259,4 +259,5 @@ test('masked raccoon is displayed as Bandit while its stable species ID remains 
  assert.equal(bandit.type,'masked raccoon');
  const manifest=JSON.parse(readFileSync(new URL('../../public/assets/devil-tools/neon-nuisances/manifest.json',import.meta.url),'utf8'));
  assert.equal(manifest.characters.find(p=>p.id==='trouble').name,'Bandit');
+ assert.match(manifest.characters.find(p=>p.id==='trouble').legacyArt.description,/Archived pre-raccoon concept art only/);
 });
