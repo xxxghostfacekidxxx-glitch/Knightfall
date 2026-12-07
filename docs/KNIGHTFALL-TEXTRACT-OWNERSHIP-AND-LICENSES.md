@@ -1,8 +1,8 @@
-# Knightfall Textract: ownership, provenance, and licenses
+# Knightfall Scribe: ownership, provenance, and licenses
 
 ## Product identity
 
-**Knightfall Textract** is Knightfall's document-reading workbench, integration, and user experience. It is designed and maintained as part of the Knightfall project. Miss Chaos is its assistant persona.
+**Knightfall Scribe** is Knightfall's document-reading workbench, integration, and user experience. The legacy internal module and route identifiers retain `textract` for compatibility; that is not the public product name. It is designed and maintained as part of the Knightfall project. Miss Chaos is its assistant persona.
 
 The Knightfall-authored portions include the workbench UI, file intake and safety limits, document dispatch, local processing orchestration, PDF/Office extraction workflow, output review and handoff, tests, build automation, and Knightfall-specific documentation. Those portions are distinct from the upstream engines listed below. Copyright in original Knightfall contributions remains with their respective authors; this notice does not invent a new owner or silently place the whole Knightfall repository under a license.
 
@@ -31,7 +31,7 @@ The PDF.js distribution's `standard_fonts/` directory contains separate `LICENSE
 
 ## What Knightfall may claim
 
-Knightfall may identify Textract as its own product/workbench and may own and license its original integration, interface, orchestration, tests, documentation, and original features, subject to any applicable contributor agreements and repository terms.
+Knightfall may identify Scribe as its own product/workbench and may own and license its original integration, interface, orchestration, tests, documentation, and original features, subject to any applicable contributor agreements and repository terms.
 
 Knightfall must not claim authorship or exclusive ownership of Tesseract, Tesseract.js, tesseract.js-core, PDF.js, JSZip, their bundled dependencies, or the English OCR model. Their project names, copyright notices, license texts, and applicable attribution must remain intact. Apache-2.0 redistribution also requires preserving notices and marking modified upstream files when modifications are made. The current vendor build copies upstream distribution assets without patching their contents.
 
