@@ -70,24 +70,22 @@ If a required tool or connection is unavailable, state the exact blocker and con
 
 ## Samantha GPT first-time setup and QA access
 
-**Brand-new GPT? Start with [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).** It is the exact, ordered checklist written for a GPT that has never been connected to Knightfall. It tells the GPT what to read, what Samantha must configure in GPT Builder, how to issue the private Isis session, and how to activate and verify the five existing QA fixtures.
+**Brand-new GPT? Start with [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md) for repository navigation and QA continuity, not for the paused legacy Action setup.** Samantha's current assigned work is the Celestial realms, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have no Miss Chaos tasks. Ronnie/Osiris handles the project overview and cross-realm coordination.
 
-The first operation is **installing the QA Action** in the GPT editor: Configure → Actions → Create new action → import `docs/knightfall-qa-agent.openapi.yaml` → set API Key / Bearer authentication → save with the secret field empty. The GPT cannot configure its own Builder settings.
+The old GPT Action installation and one-hour bearer-token procedure are paused during the custom-GPT migration. Do not configure the old Action, issue a token or repeat its setup sequence. When a Celestial task genuinely needs test fixtures, Samantha can use her own verified-Isis browser session: **Admin Dashboard → System → QA Accounts**, or the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console). List first, reactivate suspended fixtures only, then verify by listing again. Never bulk-create duplicates or share passwords/tokens in chat.
 
-Only after the Action is saved does Samantha sign in as verified Isis, open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console), create the one-hour session labeled `Isis — Samantha GPT`, and place the one-time token in the Action's private authentication field. The GPT then lists the five existing fixtures and reactivates only those whose status is `suspended`. It must not create duplicates or call bulk provisioning.
-
-Never send a token or password through chat. The QA Action does not grant browser login or general site access. See the bootstrap for exact verification and failure handling; see [QA Agent Authentication](qa-agent-authentication.md) for session scope and revocation.
+The GPT cannot configure its own Builder settings. Any future supported ChatGPT integration for QA requires a separate creator-side decision and tested replacement; it is not a prerequisite for Samantha's current Celestial development.
 
 ## Assistant operating manual — November 27 update
 
-Read the [project roadmap and phase register](BETWEEN-THE-FLAMES-PROJECT-ROADMAP.md) first. It maps every major project to stable live task IDs, prior phases and the next action. The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the authoritative current record. Do not rely on a different ChatGPT conversation's memory.
+Read the current Samantha handoff and [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) first. The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the authority for Samantha's current assigned Celestial task, version and next action. Consult the global roadmap only for a direct dependency. Do not rely on a different ChatGPT conversation's memory or treat other unassigned tasks as Samantha's work.
 
 ### Connect and locate work
 
 1. Sign in with your own Knightfall account and accept the shared-board invitation if required. Open Between the Flames, then use the workstream selector or search by stable ID (for example #216 or #221).
-2. If your ChatGPT supports custom GPT Actions, open the board's AI connections panel, generate a separate revocable key for your own account, import the [OpenAPI schema](https://ash-fall.com/ai-bridge-openapi.json), and enter the key only in the private authentication configuration. Never put it in a prompt, screenshot, public repository, or shared note.
+2. Use an already configured and verified board connection only if it is actually available in this GPT. Do not create a new custom GPT Action/key during the migration transition. Otherwise use the signed-in board UI and its **Copy current AI handoff** control; treat a copied packet as a snapshot and refresh it before each new batch.
 3. Call getHandoffSnapshot before planning. If it is unavailable, use the board's Copy current AI handoff control and paste the packet into the private chat. A pasted snapshot is not live; refresh it before every new batch. If the snapshot is too large, ask for only the selected project's current rows, not a new invented task list.
-4. Read the roadmap and the exact live task: title, area, status, version, evidence level, source, next action and blocker. Look up related IDs. Do not repeat or reopen finished work without evidence.
+4. Read the current assigned Celestial task: title, area, status, version, evidence level, source, next action and blocker. Look up related Celestial IDs only. Do not repeat or reopen finished work without evidence.
 5. Report which access is actually available: live board Action, GitHub read, GitHub write, execution/test environment, deployment verification. Never assume one account's access carries into the other.
 
 ### How to work like a Knightfall collaborator
