@@ -42,6 +42,56 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
     return json({ok:true,scope:"isolated-qa-fixtures",expires_in_seconds:ttl,sessions},200,origin);
   }
 
+  if(url.pathname==="/api/qa-audit/cleanup"){
+    if(request.method!=="POST")return json({error:"Method not allowed."},405,origin);
+    if(env.QA_ENVIRONMENT!=="true"||!env.DB||!env.SESSIONS)return json({error:"Isolated QA cleanup unavailable."},404,origin);
+    const authorization=request.headers.get("Authorization")||"";
+    const match=authorization.match(/^Bearer ([A-Za-z0-9._-]{100,12000})$/);
+    if(!match)return json({error:"GitHub Actions workload identity required."},401,origin);
+    let claims;
+    try{
+      const verifier=verifyWorkflowToken||verifyGitHubActionsQaToken;
+      claims=await verifier(match[1]);
+    }catch{
+      return json({error:"GitHub Actions workload identity rejected."},403,origin);
+    }
+    if(!String(claims.workflow_ref||"").endsWith("/.github/workflows/ownership-audit.yml@refs/heads/main"))return json({error:"Only the trusted ownership audit may clean QA fixtures."},403,origin);
+    let body={};try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
+    const threadId=Number(body.thread_id)||0,categoryId=Number(body.category_id)||0,diaryId=Number(body.diary_id)||0;
+    for(const id of [threadId,categoryId,diaryId])if(id!==0&&(!Number.isSafeInteger(id)||id<1))return json({error:"Invalid QA fixture ID."},400,origin);
+    const rows=await env.DB.prepare("SELECT q.username,q.role,u.id,u.status FROM qa_test_accounts q JOIN users u ON u.id=q.user_id ORDER BY q.username").all();
+    const accounts=rows.results||[],member=accounts.find(row=>row.username==="rogue_leader"&&row.role==="member"&&row.status==="active");
+    if(accounts.length!==QA_FIXTURES.length||!member)return json({error:"Approved QA fixture registry is unavailable."},503,origin);
+    const cleaned={posts:0,threads:0,categories:0,diary_entries:0};
+    if(threadId){
+      const thread=await env.DB.prepare("SELECT id,user_id,title,deleted_at FROM threads WHERE id=?").bind(threadId).first();
+      if(thread&&Number(thread.user_id)===Number(member.id)&&thread.title==="Ownership audit"&&thread.deleted_at){
+        await env.DB.prepare("DELETE FROM posts WHERE thread_id=?").bind(threadId).run();
+        const deleted=await env.DB.prepare("DELETE FROM threads WHERE id=? AND user_id=? AND title=? AND deleted_at IS NOT NULL").bind(threadId,member.id,"Ownership audit").run();
+        cleaned.threads=Number(deleted.meta?.changes||0);
+        cleaned.posts=1;
+      }
+    }
+    if(categoryId){
+      const category=await env.DB.prepare("SELECT id,name FROM categories WHERE id=?").bind(categoryId).first();
+      if(category&&String(category.name||"").startsWith("Ownership Audit ")){
+        const remaining=await env.DB.prepare("SELECT COUNT(*) AS count FROM threads WHERE category_id=?").bind(categoryId).first();
+        if(Number(remaining?.count||0)===0){
+          const deleted=await env.DB.prepare("DELETE FROM categories WHERE id=? AND name=?").bind(categoryId,category.name).run();
+          cleaned.categories=Number(deleted.meta?.changes||0);
+        }
+      }
+    }
+    if(diaryId){
+      const diary=await env.DB.prepare("SELECT id,user_id,title,deleted_at FROM die_ary_entries WHERE id=?").bind(diaryId).first();
+      if(diary&&Number(diary.user_id)===Number(member.id)&&String(diary.title||"").startsWith("Ownership audit ")&&diary.deleted_at){
+        const deleted=await env.DB.prepare("DELETE FROM die_ary_entries WHERE id=? AND user_id=? AND title=? AND deleted_at IS NOT NULL").bind(diaryId,member.id,diary.title).run();
+        cleaned.diary_entries=Number(deleted.meta?.changes||0);
+      }
+    }
+    console.info("qa_oidc_cleanup",JSON.stringify({workflow_ref:claims.workflow_ref,cleaned}));
+    return json({ok:true,scope:"isolated-qa-fixtures",cleaned},200,origin);
+  }
   if(url.pathname.startsWith("/api/admin/qa-sessions")){
     if(!(request.headers.get("Cookie")||"").split(";").some(part=>part.trim().startsWith("knightfall_session=")))return json({error:"A fresh Knightfall browser session is required to manage QA agent sessions."},401,origin);
     const actor=await getUser(request,env);
