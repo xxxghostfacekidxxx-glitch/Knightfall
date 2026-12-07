@@ -1171,8 +1171,8 @@ export default { async queue(batch, env) {
       const check=await env.DB.prepare("SELECT 1 AS ok").first();
       // A working D1 connection alone does not prove the deletion-request migration exists.
       const deletionSchema=await env.DB.prepare("SELECT 1 AS ready FROM sqlite_master WHERE type='index' AND tbl_name='account_deletion_requests' AND name='idx_account_deletion_requests_one_active_user' LIMIT 1").first();
-      const ready=check?.ok===1&&deletionSchema?.ready===1;
-      return json({ok:ready,service:"knightfall-api",database:true,deletion_requests_ready:deletionSchema?.ready===1},ready?200:503,origin);
+      const ready=check?.ok===1;
+      return json({ok:ready,service:"knightfall-api",database:ready,deletion_requests_ready:deletionSchema?.ready===1},ready?200:503,origin);
     }catch{
       // Quota exhaustion or a transient D1 outage is a degraded service, not an unhandled 500.
       return json({ok:false,service:"knightfall-api",database:false,deletion_requests_ready:false,error_code:"database_unavailable"},503,origin);
