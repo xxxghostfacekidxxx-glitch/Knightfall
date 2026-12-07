@@ -5,7 +5,8 @@ import {selectResearchSpecialists,buildKnowledgeBrief} from "./order100-knowledg
 const fleet=[
  {key:"mc-01",name:"Axiom",division:"archive",divisionName:"The Obsidian Archive",topics:["philosophy","ethics"]},
  {key:"mc-18",name:"Circuit",division:"engineering",divisionName:"The Iron Crucible",topics:["electrical engineering","electronics"]},
- {key:"mc-20",name:"Synapse",division:"science",divisionName:"The Null Observatory",topics:["cognitive science","neuroscience"]}
+ {key:"mc-20",name:"Synapse",division:"science",divisionName:"The Null Observatory",topics:["cognitive science","neuroscience"]},
+ {key:"mc-23",name:"Forge",division:"engineering",divisionName:"The Iron Crucible",topics:["compiler","build systems"]}
 ];
 
 test("specialist routing selects topical matches and never invents a fallback",()=>{
@@ -34,5 +35,5 @@ test("knowledge brief separates verified experience from metadata and exposes ev
 
 test("programming language routes to relevant engineering specialists",()=>{
  const selected=selectResearchSpecialists("programming and software debugging",fleet);
- assert.ok(selected.some(x=>x.key==="mc-18"));
+ assert.ok(selected.some(x=>x.key==="mc-23"));
 });
