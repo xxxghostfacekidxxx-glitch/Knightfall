@@ -73,9 +73,9 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <div class="eyebrow">𓂀 MISS CHAOS · THE SCRIBE'S CHAMBER</div>
 <h1>TEX<span>TRACT</span></h1>
 <p>Feed the little demon a document. She'll turn its readable words into text you can inspect, copy, save, or explicitly hand to Miss Chaos for analysis.</p>
-<p class="notice"><strong>Private and free:</strong> files are processed in your browser. Text-layer PDFs and Office documents are supported. Pictures use on-device text detection where available, otherwise experimental OCR. Always verify important numbers.</p>
+<p class="notice"><strong>Private and free:</strong> files are processed in your browser. Text-layer PDFs and Office documents are supported. Photographs and scanned PDF pages use locally hosted Tesseract OCR. PDF pages are rendered with PDF.js. Always verify important numbers.</p>
 <details><summary>Which documents can Textract read?</summary>
-<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. Some scanned PDFs containing drawn JPEG or bounded Flate-compressed grayscale/RGB images can be read locally; other scanned-image encodings still require exporting pages as images. No cloud upload, paid OCR API, Tesseract, PDF.js or third-party runtime is used.</p>
+<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. Some scanned PDFs containing drawn JPEG or bounded Flate-compressed grayscale/RGB images can be read locally; other scanned-image encodings still require exporting pages as images. Tesseract.js, PDF.js, JSZip, the OCR worker, WebAssembly engine and English language model are self-hosted by Knightfall. Files stay in your browser; no paid OCR API or external document upload is used.</p>
 </details>
 </header>
 <div class="grid">
@@ -99,8 +99,8 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 </div>
 <div class="controls"><button type="button" id="textract-self-test">Run reader self-test</button></div>
 <p id="textract-ocr-availability" class="help" role="status">Checking on-device image recognition…</p>
-<p class="help">18 MB maximum. The original PDF engine reads supported selectable text streams on up to 24 pages, and can attempt OCR on drawn JPEG and supported Flate page images; complex scans remain unsupported. Image OCR is experimental and intended for simple, high-contrast printed Latin text. Google Photos cloud-only images may need saving to Files.</p>
-<p class="help">𓂀 Original Glyph Forge OCR works on image files and supported JPEG- or Flate-backed PDF pages. It does not render arbitrary PDF images, recognize handwriting reliably, or support every font. Verify extracted names, numbers, and dates.</p>
+<p class="help">18 MB maximum. PDF.js renders scanned pages locally for Tesseract OCR, and selectable PDF text is extracted directly. Up to 24 pages are processed per file. OCR quality depends on scan clarity, language data, layout and device performance. Google Photos cloud-only images may need saving to Files.</p>
+<p class="help">𓂀 Tesseract OCR runs locally using Knightfall-hosted WebAssembly and English traineddata. PDF.js handles PDF page rendering. Handwriting and poor-quality scans may still need manual correction. Verify extracted names, numbers, and dates.</p>
 <div class="controls"><button id="textract-extract" class="primary" disabled type="button">𓂀 Extract text</button><button id="textract-stop" type="button" hidden>Stop</button><button id="textract-clear" type="button">Clear</button></div>
 <div id="textract-status" role="status" aria-live="polite">Choose a file to begin.</div>
 </section>
@@ -159,6 +159,6 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <p class="help">This compares extracted lines, not visual layout. It may show an edited line as one removed line and one added line; rearranged or unreadable content requires manual checking.</p>
 </section>
 </div>
-<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. The Textract parsing and OCR code is written for Knightfall and runs locally using browser platform APIs. No extracted text is stored in Knightfall until you choose to send it in chat.</footer>
+<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. The Textract parsing and OCR code is written for Knightfall and runs locally using browser platform APIs. No extracted text is stored in Knightfall until you choose to send it in chat. Textract uses locally hosted Tesseract.js, PDF.js and JSZip assets.</footer>
 </main>
 </body></html>
