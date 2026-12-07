@@ -93,10 +93,10 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
  return parts.join("\n\n");
 }
 export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{}}={}){
- const [{default:JSZip},{readKnightfallOffice}]=await Promise.all([
-  import(BASE+"/jszip/jszip.min.js").then(module=>({default:module.default||module})),
-  import("./chaos-textract-native-zip.mjs").then(module=>({readKnightfallOffice:module.readKnightfallOffice}))
- ]);
+ await import(BASE+"/jszip/jszip.min.js");
+ const JSZip=globalThis.JSZip;
+ if(!JSZip)throw Error("The locally hosted JSZip runtime did not initialize.");
+ const {readKnightfallOffice}=await import("./chaos-textract-native-zip.mjs");
  // Validate the OOXML container with the upstream ZIP implementation before
  // the existing bounded semantic reader extracts its document relationships.
  notify("Validating Office package with locally hosted JSZip…");
