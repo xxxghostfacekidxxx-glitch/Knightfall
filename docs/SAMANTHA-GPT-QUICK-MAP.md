@@ -4,6 +4,13 @@
 **Audience:** Samantha and her GPT  
 **Purpose:** A short map of the system so a new collaborator can navigate and work without auditing thousands of files first.
 
+
+## Immediate platform transition — custom GPT retirement
+
+The custom GPT retirement/migration issue is answered in the [current Samantha handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). Samantha is not shown as the GPT creator in her own My GPTs page. The creator must verify ownership and handle any migration. The old custom QA Action does not transfer; do not issue a new Action token or repeat Action setup until the replacement plan is confirmed. Samantha can continue QA from **Admin Dashboard → System → QA Accounts** as verified Isis. Official guidance: [OpenAI migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq).
+
+For the employee-style guided tour and skill progression, read [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). The GPT should lead implementation, teach through the actual task and move Samantha toward independent feature ownership.
+
 ## The five places to start
 
 1. **Live task board:** https://ash-fall.com/ai-handoff.html  
