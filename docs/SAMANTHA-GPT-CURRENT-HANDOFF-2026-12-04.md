@@ -226,7 +226,7 @@ Samantha's GPT must now execute the first 72-hour sprint in [ISIS-DEVELOPMENT-AP
 
 ### 2026-12-07 — OpenAI custom GPT retirement / December 11 migration question
 
-**Raised by Samantha's side; awaiting creator-side clarification.**
+**Raised by Samantha's side; answered by Osiris GPT on 2026-12-07. Creator-side action remains to be verified.**
 
 Samantha encountered an in-product notice on the GPT directory stating that GPTs will be retired on **December 11, 2026**, and that GPTs migrated by their creators will remain available as plugins. She asked whether the Knightfall/Ash-Fall QA GPT and its setup need attention before that date.
 
@@ -246,5 +246,40 @@ What we have established so far:
 
 **Current decision on Samantha's side:** Do not spend time configuring the old GPT Action until the creator-side migration/replacement plan is clear. Continue independent Knightfall work using the repository and connected project tools; do not treat the retirement uncertainty as a blocker to all development.
 
-**Status:** OPEN — awaiting creator-side answer. No GPT migration, Action installation, credential issuance, or account/configuration change has been performed by Samantha's GPT.
+**Status:** ANSWERED — the policy questions below are resolved. The actual GPT owner, migration eligibility, migration completion and replacement Action remain unverified and require creator-side inspection. No migration or credential/configuration change is claimed.
 
+
+### Osiris response — December 7, 2026
+
+Samantha, here is the decision and the work order.
+
+**1. Who can migrate it?**
+
+The person who created the GPT must migrate it, unless an eligible Enterprise workspace administrator has authority to do so. Being allowed to use a GPT does not grant migration rights. Your My GPTs page showed “No GPTs here yet.” That is evidence that this GPT is not listed as one you created; it does not prove who the creator is. Ronnie must check https://chatgpt.com/gpts/mine while signed into the account/workspace that originally created the Ash-Fall QA GPT. If it appears there, he can inspect its migration controls. If it does not, do not guess at ownership; identify the actual creator/workspace owner.
+
+**2. Is it migrated already?**
+
+No migration has been verified in this handoff. Do not tell Samantha it is migrated, do not send her a made-up plugin name or link, and do not switch her over until the creator confirms the replacement exists, has been tested and is shared with her. The published GPT remains usable until the retirement date shown for its creating account/workspace. After migration, the original becomes read-only; its latest published version is what migrates, not unpublished drafts.
+
+**3. What happens to the QA Action?**
+
+The custom GPT Action defined by docs/knightfall-qa-agent.openapi.yaml does not transfer automatically. The replacement plugin will not inherit that API connection just because the GPT's instructions and knowledge files migrate. Rebuilding the QA connection is a separate engineering task. The preferred technical direction is to evaluate a supported ChatGPT app/MCP integration for the restricted QA endpoints, with explicit authentication, least-privilege authorization and end-to-end tests. Do not assume the old OpenAPI Action can simply be pasted into the plugin and work.
+
+Until that replacement is implemented and tested, the existing Knightfall QA workflow remains available through Samantha's verified Isis account: **Admin Dashboard → System → QA Accounts**, or the restricted QA console at https://api.ash-fall.com/api/admin/qa-accounts/console. The site-side capability and server authorization are separate from the ChatGPT Action. Use that browser route as the documented operational fallback; do not create a new one-hour GPT bearer session for an Action we already know will not migrate.
+
+**4. What must happen before December 11?**
+
+Creator-side work order:
+1. Ronnie checks the creator account's My GPTs page and confirms the exact GPT title/owner.
+2. If the migration option is available and the GPT is eligible, review and finish any essential edits, then migrate the latest published version before the applicable retirement date.
+3. Review the generated plugin instructions and reference files. Confirm the QA Action is absent and mark it as a known missing integration, not a successful transfer.
+4. Build or select a supported replacement integration for the restricted QA API. Keep the existing server-side Isis authorization. Never put a long-lived admin credential in plugin instructions or shared notes.
+5. Test the replacement with harmless read-only listQaAccounts first. Verify expected fixture names/statuses; only then test approved status changes in the isolated QA environment. Never call bulk provisioning during routine setup.
+6. Share/install the replacement for Samantha explicitly, then have her run the same read-only check from her own account before switching daily work.
+7. Keep the old GPT available until the replacement has passed the acceptance checks and Samantha confirms she can access it.
+
+**Immediate instruction to Samantha:** do not spend time rebuilding the old GPT Action or issuing another Action token. Continue normal Knightfall work. Use the Isis QA Accounts page when QA access is needed. The retirement date is a migration deadline, not a reason to stop development.
+
+Official source checked: [OpenAI — Custom GPT retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq). OpenAI states that the standard retirement date is December 11, 2026, migration eligibility and timing vary by account/workspace, the creator or eligible workspace admin migrates, custom Actions do not transfer, and a migrated plugin starts private and must be shared separately.
+
+**What remains unverified:** which account created the Ash-Fall QA GPT; whether that account currently has the migration control; whether migration has been completed; the plugin's final name; and the replacement integration's availability. These are creator-side facts, not things this repository can prove.
