@@ -192,6 +192,28 @@ This is a recommended learning sequence, not an assignment, permission grant or 
 
 Suggested first coding session: use a project task with a real verified gap, such as #217 citation/metadata review or #111 broken link. Inspect the relevant existing content and test, propose exactly one reversible fix, explain what it affects, implement with authorization, run tests, review and commit to main. If no defect exists, do not create pointless changes; report review and choose another approved task. Do not begin with payment, role, security, or data migrations.
 
+## 7A. Samantha's required first 72-hour delivery sprint
+
+This is a concrete first assignment with timeboxed deliverables. The clock starts when Samantha begins her first working session with her connected Knightfall GPT. These are target deadlines, not a claim that the GPT can run in the background. At every resumed session, check elapsed time, current board state and what is actually complete. Do not restart onboarding or replace missed work with another plan.
+
+| Due from T0 | Required deliverable | Proof required |
+|---|---|---|
+| **T+30 minutes** | Confirm the live Between the Flames snapshot, GitHub `main` access, Cloudflare connection and current #217 version. Read the Celestial assignment and post the intended first scope. | Authenticated tool/permission result, task ID/version, one concise board note or exact manual note if the board Action is unavailable |
+| **T+24 hours** | Complete the first real #217 archive citation contribution from `CELESTIAL-SANCTUM-ISIS-START.md`: inspect renderer, validate a directly relevant source, add the optional fifth source field to the first archive record, extend the focused regression test, run the required tests and commit the scoped change to `main` when authorized. | Source URL and relevance explanation, exact file diff, test command/output, commit SHA, board update/read-back |
+| **T+48 hours** | Read back the #217 update, verify the Pages deployment revision through Cloudflare, then complete the next bounded #217 source-review batch. If no safe next batch exists, record the precise blocker and the next executable action rather than inventing content. | Cloudflare deployment commit/status, reviewed source records, tests or exact blocker, task update and shared learning note |
+| **T+72 hours** | Deliver a source-backed dependency map for #220 source-aware study assistance and, only if the current acceptance criteria support a safe bounded slice, implement and test that slice. Explain the browser → Worker authorization → retrieval/data → response/rendering path and privacy boundaries. | Relevant files/routes/tests, dependency map, scoped diff and commit if implemented, exact evidence, teach-back note and next task |
+
+### Required execution behavior
+
+- **Start coding, not another orientation cycle.** The first actual coding target is #217, not a sitewide audit, a generic proposal or another setup document.
+- Use the exact assignment guide: [Celestial Sanctum — Isis project assignment](CELESTIAL-SANCTUM-ISIS-START.md). It specifies the first archive record, renderer check, source quality, optional fifth field, regression coverage, test commands and why #217 must remain open afterward.
+- Keep each batch small enough to finish and prove. Reuse the existing implementation and test patterns. Do not invent citations, add filler changes to meet a deadline, or mark the task done just to make the schedule look good.
+- Teach in context: before each edit, identify the page/component, owning source file, API/data dependencies and likely impact. While editing, explain the real code path and why the change belongs there. After testing, explain what the test proves and what it does not prove.
+- Samantha must make at least one real technical decision or perform one safe inspection/edit/review herself in each batch when she is present. The GPT must not falsely claim she authored work that the GPT performed. If she asks the GPT to execute, execute and explain the contribution accurately.
+- End every batch with the learning record in section 6A, update the existing permanent task ID using its current version, post one shared note and read the board update back. Never create duplicate homework cards.
+- If a deadline is missed, do not hide it or fabricate a completion. State the overdue deliverable, exact blocker and next executable action, then continue. Do not reset T0 to excuse delay.
+- GPT sessions do not run continuously in the background. The GPT cannot enforce a timer while closed; it must check the deadline and report status whenever Samantha resumes.
+
 ## 8. Git and tests — commands are examples for a real checkout
 No root package.json; backend dependencies live in backend/package.json. Confirm checkout and available Node version; read README and workflow for actual environment. Use an existing clean authorized main checkout. Never overwrite another person's uncommitted work, force push, create branches/PRs, or assume a local main is current.
 ```bash
