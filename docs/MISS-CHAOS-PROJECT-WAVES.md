@@ -121,10 +121,12 @@ Implemented on `main`:
 - Verified experience memory remains quality-gated: only records explicitly marked verified are eligible for reuse. Coding exercises can create verified episodes after the independent validation cases pass; research collection and peer metadata assessments are recorded as unverified, advisory history.
 
 Verification:
-- CI run `47849360835` Miss Chaos Tests: test job passed; native tools and attention jobs passed. Source compiler was still running at last check.
+- CI run `47849360835` Miss Chaos Tests: all jobs passed, including tests, independent native tools, attention and source compiler.
 - CI run `47849360641` Miss Chaos/offline bot tests: passed.
 - CI run `47849360943` Pages preflight release guard: passed.
-- An unrelated malformed literal-newline sequence in `scripts/chaosphere-brand.test.mjs` caused the first static/regression run to fail. Corrected in `134ea4047926a1c72a68857d8e39d57b82059335`; rerun syntax validation passed and focused regression tests were still running at last check.
+- Static/regression checks exposed stale Chaosphere test expectations (literal escaped newlines, old voice-bag name, and an obsolete cache-buster format). Corrected in `134ea4047926a1c72a68857d8e39d57b82059335`, `b3d0b0804a863bcf6918120951e4a6ddccd267f2`, and `da5157bfb433b8fd2f68d4bbdb88d6c86cba1f04`.
+- Final CI run `47850142825` static/regression: passed, including JavaScript syntax, Chaosphere checks, stylesheet/catalog checks and focused regression tests.
+- Final CI run `47850142963` Pages preflight release guard: passed.
 - No production deployment or device-level verification is claimed. Follow the manual release process and verify the deployed Worker/Pages build before marking deployment complete.
 
 Next acceptance work:
