@@ -70,7 +70,17 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-icc-rome-statute","war crimes"],
   ["human-atrocity-atlas","atrocities"],
   ["human-cults-framework","high control group"],
-  ["human-mafia-framework","mafia techniques"]
+  ["human-mafia-framework","mafia techniques"],
+  ["human-case-jonestown","jonestown"],
+  ["human-case-beyond-brainwashing","cultic violence"],
+  ["human-case-violence-nrms","new religious movements"],
+  ["human-case-armenian","armenian genocide"],
+  ["human-case-cambodia","khmer rouge"],
+  ["human-case-srebrenica","srebrenica genocide"],
+  ["human-case-darfur","darfur"],
+  ["human-case-yazidi","yazidi genocide"],
+  ["human-case-rohingya-icj","rohingya myanmar"],
+  ["human-case-maxitrial","maxi trial omerta"]
  ];
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
