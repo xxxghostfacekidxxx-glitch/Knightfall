@@ -110,3 +110,25 @@ Source commits: `7667ff0313212d2a89a6eb3213f006c4a04bdb9a` (router), `889fc75a8b
 **Verified:** Miss Chaos and offline-bot tests, Miss Chaos Tests, Knightfall smoke/regression tests, and Pages preflight all completed successfully on `32f762b0dfaf375d10154da8ffd1efec7ba2cd1f`.
 
 **Not yet deployed:** the production API Worker release is a deliberate manual workflow (`.github/workflows/deploy-api.yml`). CI success is not deployment evidence. No D1 migration is required for these code-only changes. Next: run the authorized Worker release, verify its deployed revision, then complete authenticated member/partner/admin/GOD acceptance. Keep task #281 open until that release and acceptance evidence exist.
+
+## December 7 — Knowledge-to-Action integration
+
+Implemented on `main`:
+- `backend/src/order100-knowledge-to-action.mjs` routes a substantive query to up to three matching research specialists and assembles a bounded evidence brief from screened references, approved shared lessons, verified episodic experiences, Osiris-private archive matches (Osiris only), and persisted live-paper metadata.
+- `backend/chaos-order66-context.mjs` injects the brief into Osiris private companion context. Its exported `sharedKnowledgeToActionContext` supplies the shared-only brief to Admin and accepted Isis/partner private companion modes.
+- `backend/src/index.js` wires shared-only retrieval into Admin and Isis companion inference. Public mode does not receive private companion context. Osiris-only archive material is not included in the shared brief.
+- `/api/god/eye/tools/knowledge/brief` (under the existing Eye tool review authorization) provides a read-only Osiris evidence inspection endpoint. It does not train model weights or execute code.
+- Verified experience memory remains quality-gated: only records explicitly marked verified are eligible for reuse. Coding exercises can create verified episodes after the independent validation cases pass; research collection and peer metadata assessments are recorded as unverified, advisory history.
+
+Verification:
+- CI run `47849360835` Miss Chaos Tests: test job passed; native tools and attention jobs passed. Source compiler was still running at last check.
+- CI run `47849360641` Miss Chaos/offline bot tests: passed.
+- CI run `47849360943` Pages preflight release guard: passed.
+- An unrelated malformed literal-newline sequence in `scripts/chaosphere-brand.test.mjs` caused the first static/regression run to fail. Corrected in `134ea4047926a1c72a68857d8e39d57b82059335`; rerun syntax validation passed and focused regression tests were still running at last check.
+- No production deployment or device-level verification is claimed. Follow the manual release process and verify the deployed Worker/Pages build before marking deployment complete.
+
+Next acceptance work:
+1. Complete the latest focused regression run and resolve any remaining failures.
+2. Verify the shared and Osiris-only retrieval paths against authenticated Admin, Isis and Osiris sessions, including negative permission checks.
+3. Verify the manual deployment and exercise one substantive request in each private companion; confirm source evidence appears and no Osiris-private archive data crosses into Admin/Isis.
+4. Keep model-weight training separate. Promote no research metadata or unverified task history into reusable verified experience.
