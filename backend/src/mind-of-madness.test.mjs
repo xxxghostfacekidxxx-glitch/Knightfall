@@ -18,7 +18,7 @@ test("Project Sydney source records are searchable and shared",()=>{
 });
 
 test("Osiris platform and AI reliability research remains private to the owner archive",()=>{
- const ids=["ai-reliabilitybench","ai-tool-invocation-reliability","ai-agent-failure-synthesis","ai-mem2actbench","ai-timlmembench","cloudflare-d1-analytics","cloudflare-d1-free-limits","cloudflare-d1-expensive-queries"];
+ const ids=["ai-reliabilitybench","ai-tool-invocation-reliability","ai-agent-failure-synthesis","ai-mem2actbench","ai-timlmembench","ai-toolbenchx-reliability","ai-tau-bench","ai-bfcl","ai-agentbench","ai-toolsandbox","ai-memoryagentbench","cloudflare-workers-limits","cloudflare-d1-analytics","cloudflare-d1-free-limits","cloudflare-d1-expensive-queries"];
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
