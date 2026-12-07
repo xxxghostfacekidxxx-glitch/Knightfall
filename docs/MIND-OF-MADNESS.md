@@ -526,10 +526,24 @@ Prefer primary legal materials, official inquiry reports, contemporaneous record
 
 The companion collection `docs/MIND-OF-MADNESS-HUMAN-HISTORY-COLLECTIONS.md` establishes four linked research areas: brainwashing and thought-reform scholarship; the history of cults and high-control movements; mafia coercion, omertà and witness suppression; and a global chronological atlas of atrocities.
 
-Thirty-six human-history records are indexed in the Mind of Madness research catalog under **Osiris Personal Archive**, alongside the separate owner-private AI and platform research collections. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
+Forty-nine human-history records are indexed in the Mind of Madness research catalog under **Osiris Personal Archive**, alongside the separate owner-private AI and platform research collections. They include scholarly reviews of brainwashing claims, research on mafia secrecy and violence, UN genocide-prevention/legal materials, the Rome Statute, and authored case-study frameworks. Topic retrieval recognizes brainwashing, thought reform, cults, coercive control, mafia, interrogation, atrocities, genocide, war crimes, crimes against humanity, slavery and colonial violence.
 
 These are research references and original summaries, not copied full texts. Historical descriptions remain non-operational: the archive documents coercion, abuse and atrocity without turning them into practical instructions. The “cult” label is not treated as a diagnosis; allegations and legal findings remain distinct; mass-atrocity figures retain source and uncertainty metadata.
 
-The thirty-six human-history records are deliberately categorized as **Osiris Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Osiris-only boundary; it does not train model weights or grant other agents access.
+The forty-nine human-history records are deliberately categorized as **Osiris Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Osiris-only boundary; it does not train model weights or grant other agents access.
 
-Verification: `backend/src/mind-of-madness.test.mjs` checks all thirty-six records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
+Verification: `backend/src/mind-of-madness.test.mjs` checks all forty-nine records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
+
+
+## 2026-12-07 — Research expansion and private specialist retrieval
+
+The private human-history register now contains **49 unique records**. Seven new source-led entries expand four areas: a 2024 systematic review of interrogation methods and false confessions; anti-mafia reform and institutional corruption; the historical development and social consequences of *pentitismo*; recent scholarship on abuse in new religious movements; comparative theories of group-related violence; and a cross-region survivor-testimony archive.
+
+Miss Chaos now has a dedicated owner-gated retrieval contract:
+`GET /api/god/eye/tools/mind-of-madness/osiris-context?q=<research question>&agent=miss-chaos`
+
+The route validates the paired active Osiris identity before returning up to eight ranked source-linked records from **Osiris Personal Archive**. It accepts Miss Chaos or a registered research specialist key, but the endpoint itself remains Osiris-only. It does not add the returned records to shared learning tables, public research feeds, or model weights. The general specialist endpoint continues to return shared material only. This creates a deliberate, auditable path for private research context without silently widening the archive boundary.
+
+The retrieval ranking is a bounded lexical relevance pass, not semantic understanding or proof of research quality. Returned descriptions are summaries; source links must be opened and evaluated before a finding is promoted. Research status must distinguish: catalogued, retrieved, source-opened, corroborated, reviewed, and archived. A successful API response proves retrieval only.
+
+Tests now cover private retrieval relevance for mafia, cult/NRM, interrogation and atrocity queries; the eight-record cap; rejection of empty questions and unknown specialist IDs; owner-only access; and exclusion from shared specialist references. The QA Worker can validate this change in isolation. Production deployment remains a separate, manually authorized action.
