@@ -1,5 +1,7 @@
 const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
-const API = "https://" + QA_HOST;
+const configuredApi = new URL(process.env.KNIGHTFALL_QA_API_BASE_URL || "https://" + QA_HOST);
+if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST || configuredApi.pathname !== "/" || configuredApi.search || configuredApi.hash) throw new Error("QA fixture sessions are restricted to the isolated Knightfall QA Worker.");
+const API = configuredApi.origin;
 
 export async function getQaFixtureCookies() {
   const requestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
