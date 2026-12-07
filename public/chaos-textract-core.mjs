@@ -1,13 +1,10 @@
 /**
- * KNIGHTFALL TEXTRACT · ORIGINAL ENGINE
- * First-party JavaScript plus built-in browser APIs only. No third-party
- * runtime libraries, WebAssembly blobs, OCR weights or network requests.
+ * Knightfall Textract uses locally hosted upstream OCR/PDF engines.
+ * Office structure extraction remains first-party and bounded.
  */
-import {readKnightfallOffice} from "./chaos-textract-native-zip.mjs";
-import {readKnightfallPdf} from "./chaos-textract-native-pdf.mjs";
-import {readKnightfallImageOcr} from "./chaos-textract-native-ocr.mjs";
-export const TEXTRACT_LIMITS=Object.freeze({bytes:18*1024*1024,chars:180000,pdfPages:24,ocrPages:0,jpegPdfOcrPages:24});
-export const TEXTRACT_ENGINE="knightfall-native-v2";
+import {readKnightfallUpstreamImage,readKnightfallUpstreamPdf,readKnightfallUpstreamOffice} from "./chaos-textract-upstream.mjs";
+export const TEXTRACT_LIMITS=Object.freeze({bytes:18*1024*1024,chars:180000,pdfPages:24,ocrPages:24,jpegPdfOcrPages:24});
+export const TEXTRACT_ENGINE="tesseract-6-pdfjs-4-jszip-3-local";
 const supported=new Set(["txt","md","csv","tsv","json","xml","html","htm","log","css","js","mjs","ts","svg","pdf","docx","xlsx","pptx","png","jpg","jpeg","webp","gif","bmp","avif"]);
 const TEXT_EXT=new Set(["txt","md","csv","tsv","json","xml","html","htm","log","css","js","mjs","ts","svg"]);
 const IMAGE_EXT=new Set(["png","jpg","jpeg","webp","gif","bmp","avif"]);
@@ -53,7 +50,7 @@ export async function extractTextract(file,{notify=()=>{},cancelled=()=>false,im
  let output="",mode="text",warning=null,confidence=null,rotation=null;
  if(TEXT_EXT.has(ext)){notify("Reading text locally…");output=await readTextractPlainText(file);}
  else if(["docx","xlsx","pptx"].includes(ext)){
-  mode="native-office";output=await readKnightfallOffice(file,ext,{notify,cancelled});
+  mode="jszip-office";output=await readKnightfallUpstreamOffice(file,ext,{notify,cancelled});
   if(output.includes("[Notice: ")){
    const reasons=[];
    if(output.includes("workbook tab(s) could not be read"))
@@ -65,26 +62,20 @@ export async function extractTextract(file,{notify=()=>{},cancelled=()=>false,im
    warning="This Office extraction is incomplete or unverified. "+reasons.join(" ");
   }
  }else if(ext==="pdf"){
-  mode="native-pdf";output=await readKnightfallPdf(file,{notify,cancelled});
-  if(output.includes("[No selectable text detected"))
-   warning="Some PDF pages had no selectable text. Their contents were not recognized. Review the original for missing pages.";
-  if(output.includes("[OCR from embedded JPEG image")||output.includes("[OCR from embedded Flate image"))
-   warning=[warning,"Scanned PDF page images were recognized locally. OCR is experimental on browsers without a native text detector; verify every number and word."].filter(Boolean).join(" ");
-  if(output.includes("[Embedded JPEG OCR unsuccessful:")||output.includes("[Embedded Flate OCR unsuccessful:")||output.includes("[Notice: Other embedded page images"))
-   warning=[warning,"Some embedded page images were not recognized. The extracted document may be incomplete."].filter(Boolean).join(" ");
+  mode="pdfjs-tesseract";output=await readKnightfallUpstreamPdf(file,{notify,cancelled,maxPages:TEXTRACT_LIMITS.pdfPages});
+  if(output.includes("[No readable text detected on this scanned page.]"))
+   warning="One or more scanned PDF pages produced no readable OCR. Review those pages against the original.";
   if(output.includes("[Notice: Only "))
    warning=[warning,"Only the first 24 PDF pages were processed. Split the document to read later pages."].filter(Boolean).join(" ");
  }else if(IMAGE_EXT.has(ext)){
-  const result=await readKnightfallImageOcr(file,{notify,cancelled,rotation:imageRotation});
+  const result=await readKnightfallUpstreamImage(file,{notify,cancelled,rotation:imageRotation==="auto"?0:imageRotation});
   output=result.text;confidence=result.confidence??null;rotation=result.rotation??null;
-  mode=result.method==="device-native-text-detector"?"device-ocr":"original-ocr";
-  warning=mode==="original-ocr"?
-   "Experimental pattern OCR: spelling, punctuation and numbers may be wrong. Check all results against the image.":
-   "Device OCR completed locally. Text and numbers still require verification against the original.";
+  mode="tesseract-ocr";
+  warning="Tesseract OCR completed locally. Verify names, dates, amounts, and other critical details against the original.";
  }
  if(cancelled())throw Error("Extraction cancelled.");
  const text=normalizeTextractText(output);
- if(!text)throw Error("No readable text detected. This original engine handles printed text and supported document text layers.");
+ if(!text)throw Error("No readable text detected. Check the file and try a clearer scan.");
  const truncated=text.length>TEXTRACT_LIMITS.chars;
  // Avoid splitting a UTF-16 surrogate pair when the visible excerpt is capped.
  let end=TEXTRACT_LIMITS.chars;
