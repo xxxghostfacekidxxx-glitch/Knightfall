@@ -28,6 +28,11 @@ export async function runSupportCycle(env,slot,learning,{fetcher=fetch,now=Date.
  const window=Math.floor(slot/12),prior=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(KEY).first();
  let old=null;try{old=JSON.parse(prior?.value||"null");}catch{}
  if(Number.isSafeInteger(old?.slot)&&Math.floor(old.slot/12)>=window)return {status:"already-measured"};
+ // Concurrent fleet invocations used to race past the report check and each run the same
+ // whole-library scans. One immutable lease key per hourly window makes the audit single-flight.
+ const leaseKey=KEY+"_lease:"+window,leaseAt=new Date(now).toISOString();
+ const lease=await env.DB.prepare("INSERT OR IGNORE INTO site_settings(key,value,updated_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(leaseKey,JSON.stringify({window,slot,started_at:leaseAt}),leaseAt).run().catch(()=>null);
+ if(Number(lease?.meta?.changes)!==1)return {status:"busy"};
  if(typeof learning==="function")learning=await learning();
  const [research,catalog,arcade]=await Promise.all([
  env.DB.prepare("SELECT SUM(r.status='complete') complete,SUM(r.status='failed') failed,SUM(r.status='running') running,COUNT(DISTINCT CASE WHEN r.status='complete' THEN r.agent_key END) agents,SUM(r.status='failed' AND d.error_code='fetch_or_runtime_type_error') network,SUM(r.status='failed' AND d.error_code IS NULL) unrecorded,SUM(r.status='failed' AND d.error_code IN ('http_401','http_403','http_429')) denied,MAX(r.hour) latest,COUNT(DISTINCT CASE WHEN r.status='failed' AND s.key IS NULL THEN r.hour END) backlog FROM chaos_knowledge_runs r LEFT JOIN chaos_knowledge_run_diagnostics d ON r.hour=d.hour AND r.agent_key=d.agent_key LEFT JOIN site_settings s ON s.key='order66_ingest:'||r.hour WHERE r.hour BETWEEN ? AND ?").bind(slot-287,slot).first(),
