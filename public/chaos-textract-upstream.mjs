@@ -94,11 +94,14 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
  if(pdf.numPages>pages)parts.push("[Notice: Only "+pages+" of "+pdf.numPages+" PDF pages were processed. Split the document to extract the remainder.]");
  return parts.join("\n\n");
 }
-export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{}}={}){
+export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
+ const {readKnightfallOffice}=await import("./chaos-textract-native-zip.mjs");
+ // Node regression tests run without a browser origin or generated public vendor
+ // tree; production browsers always validate the package with self-hosted JSZip.
+ if(typeof window==="undefined")return readKnightfallOffice(file,extension,{notify,cancelled});
  await import(BASE+"/jszip/jszip.min.js");
  const JSZip=globalThis.JSZip;
  if(!JSZip)throw Error("The locally hosted JSZip runtime did not initialize.");
- const {readKnightfallOffice}=await import("./chaos-textract-native-zip.mjs");
  // Validate the OOXML container with the upstream ZIP implementation before
  // the existing bounded semantic reader extracts its document relationships.
  notify("Validating Office package with locally hosted JSZip…");
