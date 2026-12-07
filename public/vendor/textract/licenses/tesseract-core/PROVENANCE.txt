@@ -1,0 +1,14 @@
+Source: https://github.com/naptha/tesseract.js-core/tree/v6.0.0
+Core commit: 8135c61fadee753821cb6a9916e17e1309a6bbf7
+Submodule revisions:
+ fa37672085ce4b3d62c51627ab3c8cf2dda8009a third_party/giflib (heads/master)
+ 4af068b56a9674da915debea4ed7e1b9885b17e8 third_party/leptonica (4af068b)
+ 6c0fcb8ddee365e7abc4d332662b06900612e923 third_party/libjpeg (heads/master)
+ a37d4836519517bdce6cb9d956092321eca3e73b third_party/libpng (a37d483)
+ b51bb157123264e26d34c09cc673d213aea61fc7 third_party/libtiff (b51bb15)
+ 20ef03ee351d4ff03fc5ff3ec4804a879d1b9d5c third_party/libwebp (20ef03e)
+ ae2d91698508701c83cab83714d42a1146dccf85 third_party/openlibm (ae2d916)
+ 5a21eebeacd77dd181eec17317de7e3a20b7b9fb third_party/tesseract (5a21eeb)
+ 3ea1099664211958cb5c66c2bc69fb6652254a37 third_party/tesseract/test (3ea1099)
+ e2239ee6043f73722e7aa812a459f54a28552929 third_party/tesseract/unittest/third_party/googletest (e2239ee)
+ 21767c654d31d2dccdde4330529775c6c5fd5389 third_party/zlib (21767c6)

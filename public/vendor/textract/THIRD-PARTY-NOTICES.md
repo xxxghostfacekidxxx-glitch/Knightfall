@@ -15,7 +15,7 @@ The exact English model commit and SHA-256 are recorded in `lang/MODEL-PROVENANC
 
 ## Compiled WebAssembly core: embedded upstream projects
 
-The pinned tesseract.js-core v6.0.0 source tree declares these build dependencies in its `.gitmodules` file. Its README says these dependencies are included in the core build and are unmodified except for the Tesseract fork. License/notice files found in the exact recursively checked-out submodule revisions are copied under `licenses/tesseract-core/`; see `licenses/tesseract-core/INDEX.txt`.
+The pinned tesseract.js-core v6.0.0 source tree declares these build dependencies in its `.gitmodules` file. Its README says these dependencies are included in the core build and are unmodified except for the Tesseract fork. License/notice files found in the exact recursively checked-out submodule revisions are copied under `licenses/tesseract-core/`; see `licenses/tesseract-core/INDEX.txt`. The exact Core commit and every recursive submodule SHA are recorded in `licenses/tesseract-core/PROVENANCE.txt`.
 
 - Tesseract fork — Apache-2.0
 - Leptonica — BSD-2-Clause
