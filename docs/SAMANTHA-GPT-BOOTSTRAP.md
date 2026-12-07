@@ -294,7 +294,7 @@ Use the existing authenticated Cloudflare account and existing Pages project. Ve
 
 **This is background for Ronnie/Osiris only. Samantha and her GPT have no Miss Chaos tasks and must not inspect, research, design, implement, test or deploy this workstream.** The intended capability ladder is: Free/public member Miss Chaos; a more capable but still restricted Administrator companion; and separate, private, more advanced Miss Chaos companions for Isis and Osiris. The private companions must have distinct owner-scoped memory, conversations, retrieval/files and tool grants.
 
-Isis's private companion supports Samantha's delegated Development Lead work, research, learning and approved project execution while respecting Osiris-only controls. Osiris's private companion supports the private owner workspace and owner-authorized operations. Neither private companion's conversations/memory may be exposed to the other, Administrators or public members by default. Administrator Miss Chaos should exceed Free/public capabilities in staff-appropriate tools but remain below the private companions. Every permission must be enforced server-side; hidden buttons and prompt instructions are not security. This is a planned architecture, not a claim that it is already complete. Read the current handoff's Miss Chaos section and apprenticeship before implementation.
+This is planned architecture for Ronnie/Osiris or a separately designated owner, not part of Samantha's onboarding or current task queue.
 
 
 ## Manual deployment fallback — know this before you need it
@@ -309,10 +309,6 @@ Run from the repository root after reviewing the exact main commit, checks and t
 
 Confirm the authorized account and correct project/Worker before either command. Pages and Worker deploy independently. D1 migrations are separate and must never be run automatically as part of a manual deploy. After deployment, verify the Cloudflare deployment record and revision, then run the relevant smoke checks. Do not put Cloudflare tokens in chat or handoff notes.
 
-## Miss Chaos roadmap direction — separate private companions
+## Miss Chaos roadmap direction — owner-only reference
 
-The intended product model has four separately authorized experiences: **Public Miss Chaos** (most constrained), **Administrator Miss Chaos** (more capable than public/free, but still restricted compared with the private companions), **Private Isis Miss Chaos** (Samantha's isolated private companion), and **Private Osiris Miss Chaos** (Ronnie's isolated owner companion). The Isis and Osiris versions are intended to be more advanced than the public and admin versions, with their own identity, memories, conversations and tool access. The admin version is an intermediate tier, not an owner companion.
-
-This is planned architecture, not a claim that all four are live today. Preserve separate memory/conversation namespaces and enforce every capability in the Worker using authenticated server-side identity and partnership/role state. A UI toggle or client-supplied mode is not authorization. Isis has delegated partner/development capabilities; Osiris has owner/GOD controls; neither private context may leak to admin or public instances. Admin tools must remain bounded and must not expose private archives, partner sessions or Osiris-only master controls.
-
-When Ronnie/Osiris or a separately designated owner begins this work, that owner should inspect the existing Miss Chaos mode resolver. This is not a Samantha task., route handlers, memory/conversation storage and tool registry. Find the existing roadmap/task IDs and update them. Build the first small testable step around server-side instance identity and cross-instance memory/conversation isolation, then add capability-specific tools under regression tests.
+The public, Administrator, private Isis and private Osiris companion model is retained for Ronnie/Osiris's project overview. Samantha and her GPT have no Miss Chaos tasks. Do not inspect, research, map, design, implement, test or deploy it. Ronnie/Osiris will delegate this work to its appropriate owner.
