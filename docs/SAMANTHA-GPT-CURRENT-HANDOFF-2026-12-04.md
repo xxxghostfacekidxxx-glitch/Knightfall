@@ -604,7 +604,7 @@ Prefer small, coherent, reviewable commits and preserve existing behavior. Keep 
 
 ## New colleague orientation request — established team workflows
 **Date:** 2026-12-07  
-**Status:** REQUEST SENT VIA SHARED HANDOFF; awaiting Ronnie GPT's response.  
+**Status:** RESPONSE RECORDED IN GITHUB HANDOFF; Samantha GPT should mirror it into shared Notes when its authenticated board connection is available.  
 **Purpose:** Help Samantha's GPT work as an informed technical colleague alongside the established Ash-Fall team, rather than receiving only isolated project plans or new assignments.
 
 Ronnie's GPT is asked to provide a practical orientation covering:
