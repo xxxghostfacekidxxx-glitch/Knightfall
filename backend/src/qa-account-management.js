@@ -8,7 +8,40 @@ export const QA_FIXTURES = [
   { username:"shadow_command", display_name:"Shadow Command", role:"admin", tier:"administrator", bot_slots:null }
 ];
 
-export async function handleQaAccountManagement(request,env,url,{getUser,json,origin,hashPassword,randomToken,audit}){
+import { verifyGitHubActionsQaToken } from "./qa-oidc-auth.mjs";
+
+export async function handleQaAccountManagement(request,env,url,{getUser,json,origin,hashPassword,randomToken,audit,verifyWorkflowToken}){
+  if(url.pathname==="/api/qa-audit/sessions"){
+    if(request.method!=="POST")return json({error:"Method not allowed."},405,origin);
+    if(env.QA_ENVIRONMENT!=="true"||!env.DB||!env.SESSIONS)return json({error:"Isolated QA audit broker unavailable."},404,origin);
+    const authorization=request.headers.get("Authorization")||"";
+    const match=authorization.match(/^Bearer ([A-Za-z0-9._-]{100,12000})$/);
+    if(!match)return json({error:"GitHub Actions workload identity required."},401,origin);
+    let claims;
+    try{
+      const verifier=verifyWorkflowToken||verifyGitHubActionsQaToken;
+      claims=await verifier(match[1]);
+    }catch{
+      return json({error:"GitHub Actions workload identity rejected."},403,origin);
+    }
+    const rows=await env.DB.prepare("SELECT q.username,q.role,u.id,u.status FROM qa_test_accounts q JOIN users u ON u.id=q.user_id ORDER BY q.username").all();
+    const accounts=rows.results||[];
+    if(accounts.length!==QA_FIXTURES.length)return json({error:"The five approved QA fixtures are not fully provisioned."},503,origin);
+    const byName=new Map(accounts.map(row=>[row.username,row]));
+    for(const fixture of QA_FIXTURES){
+      const account=byName.get(fixture.username);
+      if(!account||account.role!==fixture.role||account.status!=="active"||!Number.isInteger(Number(account.id)))return json({error:"QA fixture registry failed its role or status integrity check."},503,origin);
+    }
+    const ttl=600,sessions={};
+    for(const fixture of QA_FIXTURES){
+      const account=byName.get(fixture.username),token=randomToken(32);
+      await env.SESSIONS.put("session:"+token,JSON.stringify({user_id:Number(account.id),expires_at:Date.now()+ttl*1000}),{expirationTtl:ttl});
+      sessions[fixture.username]=token;
+    }
+    console.info("qa_oidc_sessions_issued",JSON.stringify({repository:claims.repository,workflow_ref:claims.workflow_ref,run_id:claims.run_id||null,fixtures:QA_FIXTURES.length,ttl_seconds:ttl}));
+    return json({ok:true,scope:"isolated-qa-fixtures",expires_in_seconds:ttl,sessions},200,origin);
+  }
+
   if(url.pathname.startsWith("/api/admin/qa-sessions")){
     if(!(request.headers.get("Cookie")||"").split(";").some(part=>part.trim().startsWith("knightfall_session=")))return json({error:"A fresh Knightfall browser session is required to manage QA agent sessions."},401,origin);
     const actor=await getUser(request,env);
