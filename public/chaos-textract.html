@@ -75,7 +75,7 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <p>Feed the little demon a document. She'll turn its readable words into text you can inspect, copy, save, or explicitly hand to Miss Chaos for analysis.</p>
 <p class="notice"><strong>Private and free:</strong> files are processed in your browser. Text-layer PDFs and Office documents are supported. Photographs and scanned PDF pages use locally hosted Tesseract OCR. PDF pages are rendered with PDF.js. Always verify important numbers.</p>
 <details><summary>Which documents can Textract read?</summary>
-<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. Some scanned PDFs containing drawn JPEG or bounded Flate-compressed grayscale/RGB images can be read locally; other scanned-image encodings still require exporting pages as images. Tesseract.js, PDF.js, JSZip, the OCR worker, WebAssembly engine and English language model are self-hosted by Knightfall. Files stay in your browser; no paid OCR API or external document upload is used.</p>
+<p>Selectable-text PDFs, DOCX, XLSX, PPTX and plain text work locally. PDF.js renders scanned pages for local Tesseract OCR. Tesseract.js, PDF.js, JSZip, the OCR worker, WebAssembly engine and English language model are self-hosted by Knightfall. Files stay in your browser; no paid OCR API or external document upload is used.</p>
 </details>
 </header>
 <div class="grid">
@@ -89,7 +89,7 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <div class="field" id="textract-photo-orientation" hidden>
 <label for="textract-photo-rotation">Photo orientation (JPG, PNG, WebP, GIF)</label>
 <select id="textract-photo-rotation">
-<option value="auto">Auto-detect sideways text (recommended)</option>
+<option value="auto">Keep saved orientation (0°)</option>
 <option value="0">Keep upright (0°)</option>
 <option value="90">Rotate clockwise 90°</option>
 <option value="180">Rotate 180°</option>
@@ -159,6 +159,6 @@ footer{margin-top:1rem;color:#c0b0b9;font-size:.86rem;line-height:1.6}
 <p class="help">This compares extracted lines, not visual layout. It may show an edited line as one removed line and one added line; rearranged or unreadable content requires manual checking.</p>
 </section>
 </div>
-<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. Textract uses self-hosted open-source Tesseract.js, PDF.js and JSZip assets. Document processing runs locally in your browser. No extracted text is stored in Knightfall until you choose to send it in chat. Textract uses locally hosted Tesseract.js, PDF.js and JSZip assets.</footer>
+<footer>⚠ OCR can misread handwriting, low-resolution images, columns, and numbers. Do not rely on it without checking against the original. Textract uses self-hosted open-source Tesseract.js, PDF.js and JSZip assets. Document processing runs locally in your browser. No extracted text is stored in Knightfall until you choose to send it in chat.</footer>
 </main>
 </body></html>
