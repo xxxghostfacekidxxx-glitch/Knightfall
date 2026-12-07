@@ -142,8 +142,11 @@ for (const role of ["member", "moderator", "admin"]) {
 }
 const anonymousBots = await request("/api/personal-bots", null, "GET");
 assertStatus(anonymousBots.status, [401,403], "anonymous personal bot workspace");
-const memberBots = await request("/api/personal-bots", cookies.member, "GET");
-assertStatus(memberBots.status, [401,403], "member denied personal bot workspace");
+for (const role of ["member","premium","creator"]) {
+  const bots = await request("/api/personal-bots", cookies[role], "GET");
+  if (bots.status !== 200) throw new Error(`${role} personal bot workspace failed: HTTP ${bots.status} ${bots.body.slice(0,160)}`);
+  console.log(`PASS ${role} personal bot workspace -> ${bots.status}`);
+}
 for (const role of ["moderator", "admin"]) {
   const bots = await request("/api/personal-bots", cookies[role], "GET");
   if (bots.status !== 200) throw new Error(`${role} personal bot workspace failed: HTTP ${bots.status} ${bots.body.slice(0,160)}`);
