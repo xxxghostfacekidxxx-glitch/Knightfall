@@ -2,7 +2,7 @@
 
 ## Product identity
 
-**Knightfall Scribe** is Knightfall's document-reading workbench, integration, and user experience. The legacy internal module and route identifiers retain `textract` for compatibility; that is not the public product name. It is designed and maintained as part of the Knightfall project. Miss Chaos is its assistant persona.
+**Knightfall Scribe** is Knightfall's document-reading workbench, integration, and user experience. The legacy internal module and route identifiers retain `textract` for compatibility; that is not the public product name. The public product name is Knightfall Scribe, distinct from the existing Amazon Textract document-analysis service; Knightfall Scribe does not use that AWS service and is not affiliated with Amazon. It is designed and maintained as part of the Knightfall project. Miss Chaos is its assistant persona.
 
 The Knightfall-authored portions include the workbench UI, file intake and safety limits, document dispatch, local processing orchestration, PDF/Office extraction workflow, output review and handoff, tests, build automation, and Knightfall-specific documentation. Those portions are distinct from the upstream engines listed below. Copyright in original Knightfall contributions remains with their respective authors; this notice does not invent a new owner or silently place the whole Knightfall repository under a license.
 
