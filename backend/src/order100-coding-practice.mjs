@@ -20,7 +20,7 @@ function validReceipt(row){
  if(!verifyProgram(program,teacher.validation).every(x=>x.passed)||!verifyProgram(ownProgram,own.validation).every(x=>x.passed))return null;
  return {...r,program,ownProgram};}catch{return null;}
 }
-export async function codingKnowledge(env){
+async function computeCodingKnowledge(env){
  // Read independent evidence queries concurrently. Prefer recent distinct programs
  // and round-robin learner ranks so a capped sample does not freeze on early receipts.
  const [latest,history,counts,advanced]=await Promise.all([
@@ -46,6 +46,23 @@ export async function codingKnowledge(env){
  for(const receipt of advanced.filter(r=>r.verified))expanded.set(receipt.program.join("|"),receipt.program);
  const compositionPrior=learnPrograms([...expanded.values()].slice(-1000),emptyPrior());
  return {course:COURSE_VERSION,verifiedLearners:receipts.length,distinctTeachers:Number(counts?.teachers||0),verifiedExchanges:Number(counts?.exchanges||0),distinctLearnerPrograms:distinct.size,distinctStructures:structures.size,prior,diversityPrior,compositionPrior,compositionLessons:composition.length,verifiedAdvancedLearners:advanced.filter(r=>r.verified).length,externalInference:false};
+}
+const codingKnowledgeCache=new WeakMap();
+export async function codingKnowledge(env){
+ const db=env.DB,now=Date.now();
+ const cached=db&&typeof db==="object"?codingKnowledgeCache.get(db):null;
+ if(cached?.value&&now<cached.until)return cached.value;
+ if(cached?.promise)return cached.promise;
+ const promise=computeCodingKnowledge(env);
+ if(db&&typeof db==="object")codingKnowledgeCache.set(db,{promise,until:now+5*60*1000});
+ try{
+  const value=await promise;
+  if(db&&typeof db==="object")codingKnowledgeCache.set(db,{value,until:Date.now()+5*60*1000});
+  return value;
+ }catch(error){
+  if(db&&typeof db==="object")codingKnowledgeCache.delete(db);
+  throw error;
+ }
 }
 export async function readCodingPractice(env,key){
  if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key))throw Error("Unknown specialist");
