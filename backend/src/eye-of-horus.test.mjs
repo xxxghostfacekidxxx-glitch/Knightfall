@@ -66,6 +66,20 @@ test("founder roundtable is owner-only fictional editorial without database acce
 
 test('research dispatch rejects non-GOD before reading aggregates',async()=>{for(const role of ['guest','member','admin','moderator']){const f=setup(role);assert.equal((await f.call('/api/god/eye/roundtable/progress')).status,role==='guest'?401:403);assert.equal(f.reads.length,0);}});
 
+test("GOD research progress coalesces and caches the shared aggregate snapshot",async()=>{
+ const f=setup();
+ const first=await f.call("/api/god/eye/roundtable/progress");
+ assert.equal(first.status,200);
+ const payload=await first.json();
+ assert.equal(payload.kind,"research-aggregate");
+ const firstReadCount=f.reads.length;
+ assert.equal(firstReadCount,9);
+ const second=await f.call("/api/god/eye/roundtable/progress");
+ assert.equal(second.status,200);
+ assert.equal(f.reads.length,firstReadCount,"second dashboard request must reuse the cached aggregate");
+ assert.match(second.headers.get("cache-control"),/no-store/,"HTTP response remains private even though server-side aggregate data is cached");
+});
+
 test("Mind of Madness denies unauthenticated and non-owner sessions before returning research",async()=>{for(const role of ["guest","member","admin","moderator","god"]){const f=setup(role);const r=await f.call("/api/god/eye/tools/mind-of-madness?q=double%20slit");assert.equal(r.status,role==="guest"?401:403);}});
 
 test("Osiris message archive is presented inside the GOD-only console and public library stays separate",()=>{
