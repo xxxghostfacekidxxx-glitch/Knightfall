@@ -691,7 +691,7 @@
           }
           if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
             const mascot=document.createElement("script");
-            mascot.src="/chaosphere-imp.js?v=b00e36c74b983c8b";
+            mascot.src="/chaosphere-imp.js?v=122ccc3e8ee9c85e";
             mascot.dataset.kfChaosphereImp="true";
             document.body.append(mascot);
           }
