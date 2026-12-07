@@ -16,6 +16,7 @@ import {recordDataPractice} from "../chaos-forge-data-course.mjs";
 import {recordLogicPractice} from "../chaos-forge-logic-course.mjs";
 import {recordCodingPractice} from "./order100-coding-practice.mjs";
 import {recordPeerAssessment} from "./order100-peer-assessments.mjs";
+import {recordExperience} from "./order100-experience-memory.mjs";
 import {shareSoftwareReferences} from "./order66-software-sharing.mjs";
 import {archiveAssignment,collectArchiveSnapshot,archiveStatus} from "./chaos-internet-archive.mjs";
 import {refreshLiveResearch} from "./order100-live-research.mjs";
@@ -1607,6 +1608,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
   }catch(error){errorCode=failureCode(error);}
   if(status==="failed")failed++;
   await env.DB.prepare("UPDATE chaos_knowledge_runs SET status=?,found=?,finished_at=? WHERE hour=? AND agent_key=?").bind(status,found,new Date().toISOString(),a.hour,a.key).run();
+  try{await recordExperience(env,{agentKey:a.key,eventKey:"research:"+a.key+":"+a.hour,task:a.query,approach:"Scheduled public-source collection with bounded source requests and provenance checks",outcome:status==="complete"?"Collection completed; "+found+" new records were admitted to the candidate catalog.":status==="paused"?"Collection was paused by the owner control gate.":"Collection failed or produced no admissible result; failure code: "+String(errorCode||"not-recorded"),verified:false,createdAt:new Date().toISOString(),evidence:{status,found,sourceRequested:a.source,sourceUsed:source,primaryFailure,errorCode,slot:a.hour}});}catch{console.warn("order100_experience_record_unavailable");}
   try{await env.DB.prepare("INSERT OR REPLACE INTO chaos_knowledge_run_diagnostics(hour,agent_key,source_requested,source_used,primary_failure,error_code) VALUES(?,?,?,?,?,?)").bind(a.hour,a.key,a.source,source,primaryFailure,errorCode).run();}catch{console.warn("chaos_knowledge_diagnostics_unavailable");}
  }
  let softwareBroadcasts=0;if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS)&&(uniqueDiscoveries>0||slot%12===0))try{softwareBroadcasts=await shareSoftwareReferences(env);}catch{console.warn("order66_software_share_unavailable");}
