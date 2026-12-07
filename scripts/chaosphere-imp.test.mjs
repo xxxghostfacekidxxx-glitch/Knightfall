@@ -131,12 +131,13 @@ test("all seven moods have large shuffled packs with no repeats until exhausted;
  }
  h.stored.set("kf:trouble-spice","3.5");assert.equal(h.api.getSpice(),0);
 });
-test("roaming uses its own no-repeat deck and respects the global voice preference",()=>{
- const h=harness(),voice=h.api.createVoice();
+test("roaming shares the no-repeat deck across messenger surfaces and respects global voice preference",()=>{
+ const h=harness(),voice=h.api.createVoice(),otherSurface=h.api.createVoice();
+ const firstSend=otherSurface.next("sending");
  const roaming=Array.from({length:24},()=>voice.next("roaming"));
  assert.equal(new Set(roaming).size,24);
- const sending=Array.from({length:5},()=>voice.next("sending"));
- assert.equal(new Set(sending).size,5,"roaming must not consume the sending deck");
+ const nextSend=voice.next("sending");
+ assert.notEqual(nextSend,firstSend,"separate messenger surfaces share one phrase history");
  assert.equal(voice.next("constructor"),null);
  assert.equal(voice.next({kind:"incoming",message:"do not echo this"}),null);
  h.stored.set("knightfall-chaosphere-imp-voice","off");
