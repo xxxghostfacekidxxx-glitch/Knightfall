@@ -5,8 +5,9 @@
  * Original documents are never uploaded or sent to a remote OCR service.
  */
 const BASE="/vendor/textract";
-let workerPromise=null;
+let workerPromise=null,workerNotify=()=>{};
 async function tesseractWorker(notify=()=>{}){
+ workerNotify=notify;
  if(!workerPromise){
   workerPromise=(async()=>{
    const {createWorker}=await import(BASE+"/tesseract/tesseract.esm.min.js");
@@ -16,7 +17,7 @@ async function tesseractWorker(notify=()=>{}){
     langPath:BASE+"/lang/",
     gzip:false,
     logger:event=>{
-     if(event?.status)notify("Tesseract: "+event.status+
+     if(event?.status)workerNotify("Tesseract: "+event.status+
       (Number.isFinite(event.progress)?" "+Math.round(event.progress*100)+"%":""));
     }
    });
