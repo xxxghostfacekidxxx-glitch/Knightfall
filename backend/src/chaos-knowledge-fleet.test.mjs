@@ -41,6 +41,16 @@ test("research rejects redirects outside the trusted HTTPS host allowlist",async
 });
 
 
+test("background research runs once per hour, not every five-minute scheduler tick",async()=>{
+ const {isResearchWindow,RESEARCH_INTERVAL_SLOTS}=await import("./chaos-knowledge-fleet.mjs");
+ assert.equal(RESEARCH_INTERVAL_SLOTS,12);
+ assert.equal(isResearchWindow(0),true);
+ assert.equal(isResearchWindow(11*300000),false);
+ assert.equal(isResearchWindow(12*300000),true);
+ assert.equal(isResearchWindow(13*300000),false);
+ assert.equal(isResearchWindow(-1),false);
+ assert.equal(isResearchWindow(Number.NaN),false);
+});
 test("100 distinct specialists rotate every 100 minutes with five assignments per slot",()=>{const slots=Array.from({length:20},(_,i)=>assignments(i*300000)).flat();assert.equal(RESEARCH_FLEET.length,100);assert.equal(new Set(slots.map(x=>x.key)).size,100);assert.equal(new Set(slots.map(x=>x.query)).size,100);assert.equal(new Set(slots.map(x=>x.division)).size,6);assert.ok(slots.some(x=>x.key==="mc-100"));assert.ok(Array.from({length:20},(_,i)=>assignments(i*300000)).every(a=>a.length===5));});
 test("four rotations use fixed public providers and alternate queries",()=>{assert.deepEqual(new Set(Array.from({length:80},(_,i)=>assignments(i*300000)).flat().map(x=>x.source)),new Set(["wikidata","github","gitlab","npm"]));assert.notEqual(assignments(0)[0].query,assignments(80*300000)[0].query);});
 
