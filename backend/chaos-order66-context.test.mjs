@@ -64,3 +64,14 @@ test("oversized source strings are not allowed to inflate coding prompt",async()
  assert.ok(encoded.length<=2400);
  assert.ok(JSON.parse(encoded).length<5);
 });
+
+
+test("Miss Chaos can retrieve Osiris-private research only through the explicit owner command",async()=>{
+ const {env}=fixture();
+ assert.equal(await ownerLearningContext(env,"mind of madness: osiris mafia pentiti witness protection",null),"");
+ const result=await ownerLearningContext(env,"mind of madness: osiris mafia pentiti witness protection",7);
+ assert.match(result,/OSIRIS PRIVATE MIND OF MADNESS RESEARCH/);
+ assert.match(result,/human-mafia-pentitismo-social-life/);
+ assert.match(result,/owner-only/);
+ assert.doesNotMatch(result,/shared specialist learning and not model training/,"the result must explicitly preserve the non-sharing boundary");
+});
