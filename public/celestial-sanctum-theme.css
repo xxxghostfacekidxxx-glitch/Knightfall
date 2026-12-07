@@ -38,7 +38,7 @@ body.moonology-page::after {
   display:grid;gap:18px;font:400 1.08rem/1.7 "Cormorant Garamond",Georgia,serif;
 }
 .moonology-page .moon-shell :is(h1,h2,h3,p,a,li,label,button,input,textarea,select,time,strong,small){font-family:inherit}
-.moonology-page .moon-intro{position:relative;max-width:820px;margin:0 auto 12px 0;padding:clamp(24px,5vw,48px) 0 34px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left}
+.moonology-page .moon-intro{position:relative;width:100%;max-width:none;margin:0 0 12px;padding:clamp(24px,5vw,48px) 0 34px;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left}
 .moonology-page .moon-eyebrow{margin:0 0 8px;color:#d7b6f0;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
 .moonology-page .moon-intro h1{margin:.25rem 0 .05rem;text-align:right;font-size:clamp(3rem,8vw,5.8rem);font-weight:400;line-height:.98;letter-spacing:-.045em;text-shadow:0 2px 3px rgba(0,0,0,.98),0 6px 18px rgba(0,0,0,.96),0 12px 34px rgba(0,0,0,.8)}
 .moonology-page .moon-month-title{text-align:right;margin:0;color:#c2b7cc;font-size:clamp(1.1rem,2.3vw,1.42rem);letter-spacing:.14em}
@@ -69,7 +69,7 @@ body.moonology-page::after {
 .moonology-page .moon-event h3{margin:.2rem 0;font-size:1.25rem;font-weight:500}
 .moonology-page .moon-event p{margin:.2rem 0;color:#c2b7cc}
 .moonology-page .moon-guidance-shell .moon-lens-toggle input{position:absolute;width:1px;height:1px;opacity:0}
-.moonology-page #moon-rising-sign{display:block;width:100%;margin-top:6px;background:rgba(8,8,15,.55);color:#f4eff8;border:1px solid rgba(215,182,240,.32);padding:10px}
+
 .moonology-page .moon-lens-caveat{font-size:.78rem;color:#a99bb7}
 .moonology-page .moon-guide{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 14px}
 
@@ -81,6 +81,8 @@ body.moonology-page::after {
 .moonology-page .moon-phase-card p{margin:0;color:#b9aabd;font-size:.82rem;line-height:1.7}
 .moonology-page #journal{scroll-margin-top:calc(var(--kf-header-height,90px) + 24px)}
 .moonology-page #journal textarea{width:100%;min-height:160px;resize:vertical;background:rgba(7,7,13,.3);border-color:rgba(215,182,240,.24);line-height:1.55}
+.moonology-page #journal>h2{margin:0 0 .55rem;color:#f1dff7;font-size:clamp(1.9rem,4vw,2.35rem);font-weight:400;line-height:1.12;text-shadow:0 2px 16px rgba(0,0,0,.82)}
+.moonology-page .moon-journal-prompt-note{margin:.2rem 0 .7rem;color:#a99bb7;font-size:.86rem;line-height:1.5}
 .moonology-page .moon-shell :is(button,a,input,textarea,select,summary):focus-visible{outline:2px solid #d7b6f0;outline-offset:3px}
 @media(max-width:680px){.moonology-page .moon-shell{width:min(100% - 24px,1000px);font-size:1.03rem}.moonology-page .moon-overview{grid-template-columns:1fr}.moonology-page .moon-guide{grid-template-columns:1fr}.moonology-page .moon-event{align-items:flex-start}.moonology-page .moon-intro h1,.moonology-page .moon-month-title{text-align:right}}
 @media(prefers-reduced-transparency:reduce){.moonology-page .moon-panel{background:rgba(15,14,25,.9);backdrop-filter:none;-webkit-backdrop-filter:none}}
@@ -136,7 +138,7 @@ body.moonology-page::after {
 
 /* V24 layout restoration: keep Moonology's atmosphere above the page canvas,
    below its content, and independent of legacy realm/theme paint. */
-.moonology-page .moon-intro .moon-now{display:flex;align-items:center;gap:14px;width:max-content;max-width:min(490px,100%);margin:22px auto 0 0;padding:14px 16px;border:1px solid rgba(215,182,240,.18);border-radius:16px;background:rgba(8,8,15,.28);box-shadow:none;text-align:left}
+.moonology-page .moon-intro .moon-now{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;max-width:100%;margin:24px auto 0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;text-align:center}
 .moonology-page .moon-event-detail-list{display:grid;gap:18px}
 .moonology-page .moon-event-detail{display:block;min-width:0;margin:0;padding:clamp(20px,3.8vw,34px);border:1px solid rgba(211,190,232,.22);border-radius:20px;background:rgba(15,14,25,.37);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 20px 60px rgba(0,0,0,.34)}
 .moonology-page .moon-event-detail:first-child{border-top:1px solid rgba(211,190,232,.22)}
@@ -151,8 +153,8 @@ body.moonology-page::after {
 
 /* V24 hero and study-section structure. */
 .moonology-page .moon-intro-copy{max-width:62ch;margin:1.1rem 0 0;color:#c2b7cc;text-align:left}
-.moonology-page .moon-now .moon-hero-icon{width:auto;height:auto;min-width:0;font-size:2.1rem;line-height:1;color:#fff;filter:brightness(1.3) saturate(.35) drop-shadow(0 0 9px rgba(244,241,255,.62)) drop-shadow(0 0 20px rgba(205,194,255,.34))}
-.moonology-page .moon-now .moon-eyebrow,.moonology-page .moon-now .moon-phase-name,.moonology-page .moon-now .moon-muted{text-align:left}
+.moonology-page .moon-now .moon-hero-icon{width:auto;height:auto;min-width:0;font-size:clamp(3.5rem,8vw,4.5rem);line-height:1;color:#fff;filter:brightness(1.3) saturate(.35) drop-shadow(0 0 9px rgba(244,241,255,.62)) drop-shadow(0 0 20px rgba(205,194,255,.34))}
+.moonology-page .moon-now .moon-eyebrow,.moonology-page .moon-now .moon-phase-name,.moonology-page .moon-now .moon-muted{text-align:center}
 .moonology-page .moon-now .moon-eyebrow{margin:0 0 3px}
 .moonology-page .moon-now .moon-phase-name{margin:0}
 .moonology-page .moon-now .moon-muted{margin:3px 0 0}
@@ -165,7 +167,7 @@ body.moonology-page::after {
 .moonology-page .moon-foundations-details>summary::after{content:"＋";color:#d7b6f0}
 .moonology-page .moon-foundations-details[open]>summary::after{content:"−"}
 .moonology-page .moon-foundations-details>summary h2{margin:0}
-.moonology-page .moon-foundations-details>summary small{display:block;margin-top:4px;color:#a99bb7;font-size:.68rem;letter-spacing:.13em;text-transform:uppercase}
+.moonology-page .moon-foundations-details>summary small,.moonology-page .moon-cosmic-details>summary small{display:block;margin-top:4px;color:#a99bb7;font-size:.9rem;letter-spacing:normal;text-transform:none;line-height:1.45}
 .moonology-page .moon-foundations-content{padding-top:18px}
 .moonology-page .moon-journal-demo{margin-top:12px;padding:11px 14px;border:0;border-left:1px solid rgba(215,182,240,.2);border-radius:0;background:rgba(7,7,13,.16)}
 .moonology-page .moon-event-reflection .moon-journal-demo{margin-top:12px}
@@ -194,7 +196,7 @@ body.moonology-page::after {
 .moonology-page .moon-guidance-shell .moon-lens-toggle input:focus-visible+.moon-switch-track{outline:2px solid #d7b6f0;outline-offset:3px}
 .moonology-page .moon-guidance-shell .moon-toggle-label{color:#a99bb7;font-weight:400}
 .moonology-page .moon-rising-copy{margin:0 0 12px;color:#c2b7cc;font-size:.84rem;line-height:1.7}
-.moonology-page #moon-lens-controls{max-width:520px;padding-top:16px}
+.moonology-page #moon-lens-controls{max-width:720px;padding-top:16px}
 .moonology-page .moon-phase-icon{display:block;margin-bottom:.45rem;font-size:1.15rem;line-height:1}
 .moonology-page .moon-phase-card h3{margin:0 0 .5rem;color:#e9dff1;font-family:"Cormorant Garamond",Georgia,serif;font-size:.95rem;font-weight:600}
 @media(max-width:640px){.moonology-page .moon-guide{grid-template-columns:1fr}}
@@ -205,13 +207,13 @@ body.moonology-page::after {
 .moonology-page .kf-section-back a{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:.55rem .9rem;border:1px solid rgba(215,182,240,.3);border-radius:9px;background:rgba(8,8,15,.62);color:#f4eff8;font-size:.9rem;letter-spacing:.02em;text-decoration:none;text-shadow:0 1px 5px rgba(0,0,0,.75);box-shadow:0 8px 24px rgba(0,0,0,.28);transition:background .18s ease,border-color .18s ease,transform .18s ease}
 .moonology-page .kf-section-back a:hover{border-color:rgba(215,182,240,.58);background:rgba(31,23,43,.84);transform:translateY(-1px)}
 .moonology-page .moon-intro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
-.moonology-page .moon-intro-actions .moon-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:.62rem .95rem;border:1px solid rgba(215,182,240,.34);border-radius:9px;background:linear-gradient(135deg,rgba(35,27,48,.88),rgba(12,11,20,.9));color:#f4eff8;font-size:.92rem;letter-spacing:.025em;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+.moonology-page .moon-intro-actions .moon-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:.7rem 1.15rem;border:1px solid rgba(215,182,240,.48);border-radius:8px;background:linear-gradient(135deg,rgba(58,39,75,.94),rgba(15,13,24,.96));color:#f8f1fb;font-size:1rem;letter-spacing:.025em;text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.5);box-shadow:0 9px 24px rgba(0,0,0,.34);transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 .moonology-page .moon-intro-actions .moon-button:hover{border-color:rgba(215,182,240,.7);background:linear-gradient(135deg,rgba(62,43,78,.94),rgba(17,14,27,.96));transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,0,0,.4)}
 .moonology-page .moon-reflections{scroll-margin-top:calc(var(--kf-header-height,90px) + 18px)}
-.moonology-page .moon-reflections-heading{margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid rgba(215,182,240,.2)}
+.moonology-page .moon-reflections-heading{margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid rgba(215,182,240,.2);text-align:center}
 .moonology-page .moon-reflections-heading>.moon-eyebrow{margin:0 0 5px;color:#d7b6f0;font-size:.68rem;letter-spacing:.18em}
-.moonology-page .moon-reflections-heading h2{margin:0;color:#f4eff8;font-size:clamp(1.8rem,4vw,2.35rem);font-weight:400;line-height:1.12;text-shadow:0 2px 12px rgba(0,0,0,.72)}
-.moonology-page .moon-reflections-intro{max-width:66ch;margin:.5rem 0 0;color:#c2b7cc;font-size:.94rem;line-height:1.6}
+.moonology-page .moon-reflections-heading h2{margin:0;color:#f4eff8;font-size:clamp(2rem,4.4vw,2.65rem);font-weight:400;line-height:1.12;text-shadow:0 2px 12px rgba(0,0,0,.72)}
+.moonology-page .moon-reflections-intro{max-width:66ch;margin:.5rem auto 0;color:#c2b7cc;font-size:.94rem;line-height:1.6}
 .moonology-page .moon-resources{padding:clamp(14px,2.4vw,22px);background:rgba(15,14,25,.28)}
 .moonology-page .moon-resources h2{margin:0;font-size:1.28rem}
 .moonology-page .moon-resources ul{display:grid;gap:.28rem;margin:.5rem 0 0;padding-inline-start:1.1rem;color:#b9adbf;font-size:.84rem;line-height:1.5}
@@ -225,4 +227,25 @@ body.moonology-page::after {
 }
 @media(prefers-reduced-motion:reduce){
  .moonology-page .kf-section-back a,.moonology-page .moon-intro-actions .moon-button{transition:none}
+}
+
+/* Moonology V26: consistent study labels and Rising Sign house-placement proof. */
+.moonology-page .moon-foundations-details>summary h2,.moonology-page .moon-cosmic-details>summary h2{margin:0;color:#f4eff8;font-size:clamp(1.4rem,3vw,1.9rem);font-weight:400;letter-spacing:normal;text-transform:none;font-variant:normal}
+.moonology-page .moon-rising-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.moonology-page .moon-rising-option{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:46px;padding:.5rem .4rem;border:1px solid rgba(215,182,240,.27);border-radius:9px;background:rgba(8,8,15,.38);color:#e9dff1;font-size:.9rem;cursor:pointer;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease}
+.moonology-page .moon-rising-option:hover{border-color:rgba(215,182,240,.66);background:rgba(55,37,68,.7)}
+.moonology-page .moon-rising-option[aria-pressed="true"]{border-color:#d7b6f0;background:linear-gradient(135deg,rgba(86,58,105,.88),rgba(27,21,39,.94));color:#fff;box-shadow:0 0 0 1px rgba(215,182,240,.24),0 7px 20px rgba(0,0,0,.22)}
+.moonology-page .moon-zodiac-glyph{display:inline-block;margin-inline:.12em;font-family:"Noto Sans Symbols 2","Segoe UI Symbol","DejaVu Sans",serif;font-size:1.05em;line-height:1;color:#e8c9f4;font-variant:normal}
+.moonology-page .moon-lens-results-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.moonology-page .moon-lens-result-card{display:grid;gap:4px;padding:11px 13px;border:1px solid rgba(215,182,240,.22);border-radius:10px;background:rgba(8,8,15,.3)}
+.moonology-page .moon-lens-result-card small,.moonology-page .moon-event-lens-insight small{color:#d7b6f0;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.moonology-page .moon-lens-result-card strong{color:#f8efff;font-size:1.22rem;font-weight:500}
+.moonology-page .moon-lens-result-card span{color:#b9adbf;font-size:.82rem}
+.moonology-page .moon-event-lens-insight{margin:16px 0 4px;padding:10px 14px;border-left:2px solid #d7b6f0;border-radius:0 9px 9px 0;background:rgba(21,15,31,.42)}
+.moonology-page .moon-event-lens-insight p{margin:3px 0 0;color:#f3e5f7;font-size:1rem}
+.moonology-page .moon-event-lens-insight-full{border-left-color:#e9b8d1}
+.moonology-page .moon-event-lens-insight-full small{color:#e9b8d1}
+@media(max-width:680px){
+ .moonology-page .moon-rising-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .moonology-page .moon-lens-results-list{grid-template-columns:1fr}
 }

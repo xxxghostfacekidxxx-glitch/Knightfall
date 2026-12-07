@@ -16,6 +16,7 @@ const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 let astronomy;
 let selectedDay = dateKey(new Date());
 let eventPrompt = '';
+let eventPromptDay = '';
 
 function updateSky() {
   const now = new Date();
@@ -94,8 +95,8 @@ const journal = mountDateJournal({
     const time = localNoon(day);
     const index = entry?.phase_index ?? (astronomy && dateKey(time) === day ? lunarSnapshot(astronomy, time).index : null);
     const phase = phases[index];
-    const prompt = eventPrompt;
-    eventPrompt = '';
+    const prompt = day === eventPromptDay ? eventPrompt : '';
+    if (day !== eventPromptDay) { eventPrompt = ''; eventPromptDay = ''; }
     byId('moon-journal-prompt').textContent = prompt || (phase ? phase.name + ' · ' + phase.prompt : '');
   },
   historyLabel: item => phases[item.phase_index]?.name,
@@ -108,28 +109,64 @@ const journal = mountDateJournal({
     return {phase_at: date.toISOString(), time_zone: timeZone};
   }
 });
-byId('moon-write-date').addEventListener('click', () => { eventPrompt = ''; journal.openDay(selectedDay); });
+byId('moon-write-date').addEventListener('click', () => { eventPrompt = ''; eventPromptDay = ''; journal.openDay(selectedDay); });
 for (const button of document.querySelectorAll('[data-journal-day]')) {
   button.addEventListener('click', () => {
     eventPrompt = button.dataset.journalPrompt || '';
+    eventPromptDay = button.dataset.journalDay;
     journal.openDay(button.dataset.journalDay);
     byId('journal').scrollIntoView({behavior:'smooth', block:'start'});
   });
 }
 const lensToggle = byId('moon-lens-enabled');
 const lensControls = byId('moon-lens-controls');
-const lensSign = byId('moon-rising-sign');
-const lensResult = byId('moon-lens-result');
+const lensSignButtons = [...document.querySelectorAll('[data-rising-sign]')];
+const lensHelp = byId('moon-lens-help');
+const lensResultsList = byId('moon-lens-results-list');
+const newHouseResult = byId('moon-new-house-result');
+const fullHouseResult = byId('moon-full-house-result');
+const newRisingResult = byId('moon-new-rising-result');
+const fullRisingResult = byId('moon-full-rising-result');
+const newHouseInsight = byId('moon-new-house-insight');
+const fullHouseInsight = byId('moon-full-house-insight');
+const newHouseInsightText = byId('moon-new-house-insight-text');
+const fullHouseInsightText = byId('moon-full-house-insight-text');
 const zodiacSigns = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+let selectedRisingSign = '';
+
+function houseForSign(risingSign, moonSign) {
+  const risingIndex = zodiacSigns.indexOf(risingSign);
+  const moonIndex = zodiacSigns.indexOf(moonSign);
+  if (risingIndex < 0 || moonIndex < 0) return null;
+  return ((moonIndex - risingIndex + 12) % 12) + 1;
+}
+const ordinal = number => number + (number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[number % 10] || 'th'));
+
 function updateRisingLens() {
   lensControls.hidden = !lensToggle.checked;
-  const rising = zodiacSigns.indexOf(lensSign.value);
-  if (rising < 0) { lensResult.textContent = 'Choose a rising sign to preview the Whole Sign house sequence.'; return; }
-  const ordinal = number => number + (number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[number % 10] || 'th'));
-  lensResult.textContent = 'In this illustrative Whole Sign sequence, Sagittarius is the ' + ordinal(((8 - rising + 12) % 12) + 1) + ' house from ' + lensSign.value + ' rising, and Cancer is the ' + ordinal(((3 - rising + 12) % 12) + 1) + ' house.';
+  const active = lensToggle.checked && selectedRisingSign !== '';
+  lensHelp.hidden = active;
+  lensResultsList.hidden = !active;
+  newHouseInsight.hidden = !active;
+  fullHouseInsight.hidden = !active;
+  if (!active) return;
+  const newHouse = houseForSign(selectedRisingSign, 'Sagittarius');
+  const fullHouse = houseForSign(selectedRisingSign, 'Cancer');
+  newHouseResult.textContent = ordinal(newHouse) + ' House';
+  fullHouseResult.textContent = ordinal(fullHouse) + ' House';
+  newRisingResult.textContent = selectedRisingSign + ' Rising';
+  fullRisingResult.textContent = selectedRisingSign + ' Rising';
+  newHouseInsightText.textContent = selectedRisingSign + ' Rising · Sagittarius in your ' + ordinal(newHouse) + ' House';
+  fullHouseInsightText.textContent = selectedRisingSign + ' Rising · Cancer in your ' + ordinal(fullHouse) + ' House';
+}
+for (const button of lensSignButtons) {
+  button.addEventListener('click', () => {
+    selectedRisingSign = button.dataset.risingSign || '';
+    for (const option of lensSignButtons) option.setAttribute('aria-pressed', String(option === button));
+    updateRisingLens();
+  });
 }
 lensToggle.addEventListener('change', updateRisingLens);
-lensSign.addEventListener('change', updateRisingLens);
 byId('moon-month').addEventListener('change', renderCalendar);
 
 const phasePresentation = [
