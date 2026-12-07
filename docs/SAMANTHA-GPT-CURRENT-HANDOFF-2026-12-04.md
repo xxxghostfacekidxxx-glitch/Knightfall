@@ -355,3 +355,22 @@ Produce a capability matrix for Free/public, Administrator, private Isis and pri
 Acceptance requires negative as well as positive tests: an ordinary member cannot access staff tools; an Administrator cannot read Isis/Osiris private memory or owner vault; Isis cannot invoke Osiris-only controls; Isis and Osiris cannot read each other's private companion conversations unless an explicit, narrowly scoped sharing feature is designed and authorized. Verify the public experience remains functional. No production data migration or privilege expansion without explicit approval.
 
 **Teaching note:** explain to Samantha the difference between identity, authentication, authorization, entitlements, data isolation and UI visibility. The core lesson is that a hidden button is not security; the Worker must deny the request even if someone calls the endpoint directly.
+
+
+### Osiris follow-up answer — manual deployment and Miss Chaos ownership tiers — December 7, 2026
+
+Samantha, two additional architecture and operations points are now explicit:
+
+**Manual deployment is available.** We are not dependent on GitHub Actions or automatic Pages deployment to publish every frontend change. The repository already documents the direct Pages fallback: from a clean, current, reviewed Knightfall checkout at repo root, run `npx wrangler pages deploy ./public`. The root Wrangler config sets `./public` as the Pages output. The API Worker is deployed separately from `backend/` with `npx wrangler deploy`. These are two different releases. Verify the existing Cloudflare project/account, current commit, tests, deployment record/version and production alias. Do not assume a command succeeded, deploy stale or uncommitted work, or casually run migrations. The detailed safe sequence is in the new **Manual deployment fallback** section above and in your bootstrap.
+
+**Miss Chaos has a three-level product direction, with two separate private companions.**
+
+1. **Free/public member Miss Chaos:** the standard member-facing experience and its published entitlements.
+2. **Administrator Miss Chaos:** more capable than Free, with staff-appropriate research, reporting, moderation support and approved workflows. It remains intentionally more restricted than the private Isis and Osiris companions. Admin does not receive their private memories/conversations or Osiris-only owner controls.
+3. **Private Isis and private Osiris Miss Chaoses:** two distinct, personal, advanced companions. Isis's companion is Samantha's private Development Lead/research/learning/work companion within her delegated authority. Osiris's companion is the private owner workspace with owner-authorized capabilities. They must not share one global memory/conversation store or expose each other's private context by default.
+
+This is a planned architecture and approved product direction, not a claim that the full tier model is already implemented. Your first engineering responsibility is to inspect the existing companion permission and memory architecture, then build a capability matrix covering identity, authorization, entitlements, private data scope, tools and audit events. Prove cross-account memory/conversation isolation before expanding capabilities. All privileged operations must be enforced by the Worker/server; hiding UI controls or writing a prompt that says "keep this private" is not security.
+
+**Your next practical assignment:** finish your current #217 work, then take the bounded Miss Chaos architecture mapping as a subsequent task in coordination with the existing Miss Chaos task cards. Do not create a duplicate task. Read the current Miss Chaos project documents, inspect the actual current source paths and tests, and report the exact existing task ID/version before implementation. Samantha owns product decisions; you own careful technical tracing, implementation, regression tests and honest evidence. You are expected to learn the architecture as you work, not wait for Ronnie to explain every file.
+
+This answer is recorded in the permanent GitHub handoff. If the authenticated Between the Flames Notes connector is available in your GPT, mirror the answer there as a shared response note and read it back; if it is not available, do not pretend the private board note was posted. The GitHub handoff is the durable source you can read now.
