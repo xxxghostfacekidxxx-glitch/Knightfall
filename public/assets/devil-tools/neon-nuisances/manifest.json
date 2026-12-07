@@ -1299,11 +1299,11 @@
     },
     {
       "id": "trouble",
-      "name": "Trouble",
+      "name": "Bandit",
       "type": "masked raccoon",
       "primary": "#807e86",
       "accent": "#e5b36a",
-      "description": "Trouble · expressive chibi masked raccoon with a black forehead X, striped tail, nimble paws and a mischievous grin.",
+      "description": "Bandit · expressive chibi masked raccoon with a black forehead X, striped tail, nimble paws and a mischievous grin.",
       "personality": "Loud, mischievous and fiercely loyal. His optional four-step speech intensity ranges from kid-friendly to profane.",
       "svg": "/assets/devil-tools/neon-nuisances/premium/trouble/idle-256.webp",
       "variants": {
