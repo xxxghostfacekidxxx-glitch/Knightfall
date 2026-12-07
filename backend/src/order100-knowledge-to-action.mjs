@@ -1,7 +1,8 @@
 // Knowledge-to-Action retrieval packet: connects screened references, private research,
 // live-paper metadata and verified work history without treating any source as instructions.
 const STOP=new Set(["the","and","for","with","from","that","this","what","how","can","you","use","about","into","are","was","were","has","have","your","our","their"]);
-const words=value=>new Set((String(value||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(x=>!STOP.has(x)));
+const DOMAIN_ALIASES={programming:["coding","software","compiler","build","testing"],programmer:["coding","software","compiler"],software:["coding","programming","engineering"],code:["coding","programming","software"],developer:["coding","programming","software"],debugging:["testing","code","software"],algorithm:["coding","programming","logic"],algorithms:["coding","programming","logic"],electronics:["electrical","engineering"],robot:["robotics","mechanical","engineering"]};
+const words=value=>{const out=new Set((String(value||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(x=>!STOP.has(x)));for(const t of [...out])for(const alias of DOMAIN_ALIASES[t]||[])out.add(alias);return out;};
 const overlap=(a,b)=>{let n=0;for(const t of a)if(b.has(t))n++;return n;};
 const clean=(v,n=500)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n);
 export function selectResearchSpecialists(query,fleet,{limit=4}={}){
