@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {stat,readFile,readdir} from "node:fs/promises";
+import {stat,readFile} from "node:fs/promises";
 import {readFileSync} from "node:fs";
 import path from "node:path";
 const root=process.cwd();
