@@ -116,7 +116,7 @@ test("all seven moods have large shuffled packs with no repeats until exhausted;
  const all=new Set();
  for(const mood of moods)for(const level of [0,1,2,3]){
   assert.equal(h.api.setSpice(level),level);
-  const size=level===3?24:5,lines=Array.from({length:size},()=>voice.next(mood));
+  const size=level===3?44:5,lines=Array.from({length:size},()=>voice.next(mood));
   assert.equal(new Set(lines).size,size,mood+" / "+level+" should not repeat before the deck is exhausted");
   assert.notEqual(voice.next(mood),lines.at(-1),mood+" / "+level+" must avoid repeating at the shuffle boundary");
   if(level>=2)assert.ok(lines.filter(line=>profanity.test(line)).length>=3,mood+" / "+level+" should contain opt-in profanity");
@@ -125,7 +125,7 @@ test("all seven moods have large shuffled packs with no repeats until exhausted;
    if(level<=1)assert.doesNotMatch(line,profanity);
   }
  }
- assert.equal(all.size,273);
+ assert.equal(all.size,413);
  for(const bad of ["3cats","3.1","Infinity","-1","04",undefined]){
   assert.equal(h.api.setSpice(bad),0);assert.doesNotMatch(voice.next("wake"),profanity);
  }
