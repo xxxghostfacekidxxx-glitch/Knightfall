@@ -1532,11 +1532,8 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{localComposition=await runLocalComposition(env,batch,slot);}catch{console.warn("order150_local_composition_unavailable");}
  let typedPractice=null;
  if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{typedPractice=await runTypedPractice(env,slot);}catch{console.warn("order150_typed_practice_unavailable");}
- const [candidateTotal,toolTotal]=await Promise.all([
-  env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_candidates").first(),
-  env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_tools").first()
- ]);
- let count=Number(candidateTotal?.n||0),toolCount=Number(toolTotal?.n||0);
+ const totals=await env.DB.prepare("SELECT candidates,tools FROM chaos_knowledge_counts WHERE id=1").first();
+ let count=Number(totals?.candidates||0),toolCount=Number(totals?.tools||0);
  let completed=0,failed=0,peerLessons=0,peerFailures=0,uniqueDiscoveries=0,returnedRecords=0,codingPractices=0,codingPracticeFailures=0;
  const pending=[];
  for(const a of batch){
