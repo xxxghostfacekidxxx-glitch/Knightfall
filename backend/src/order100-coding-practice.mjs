@@ -16,6 +16,21 @@ export async function recordCodingPractice(env,a){
  const experience=await recordExperience(env,{agentKey:key,eventKey:"coding:"+COURSE_VERSION+":"+key+":"+a.hour,task:"Complete assigned peer coding exercise and independent specialist validation",approach:"Use rotating peer curriculum and validate generated programs against teacher and learner oracle cases",outcome:result.verified?"All seven validation cases passed for both peer and learner exercises.":"Coding exercise did not pass every required validation case.",verified:result.verified,quality:result.verified?95:0,createdAt:stamp,evidence:{teacher:result.teacher,tests:result.tests,passed:result.passed,ownVerified:result.ownVerified,verified:result.verified,course:COURSE_VERSION,slot:a.hour}}).catch(()=>({recorded:0,unavailable:true}));
  return {recorded:Number(r.meta?.changes||0),verified:result.verified,taught,experience};
 }
+export async function backfillCodingPracticeExperiences(env,{limit=100}={}){
+ const cap=Math.max(1,Math.min(250,Number.isSafeInteger(limit)?limit:100));
+ const rows=(await env.DB.prepare("SELECT p.agent_key,p.course,p.slot,p.teacher_key,p.receipt_json FROM chaos_coding_practice p WHERE p.course=? AND p.verified=1 AND NOT EXISTS(SELECT 1 FROM chaos_order100_experiences e WHERE e.event_key='coding:'||p.course||':'||p.agent_key||':'||p.slot) ORDER BY p.updated_at ASC,p.agent_key LIMIT ?").bind(COURSE_VERSION,cap).all()).results||[];
+ let recorded=0,verified=0,failed=0;
+ for(const row of rows){
+  const receipt=validReceipt({agent_key:row.agent_key,teacher_key:row.teacher_key,first_slot:row.slot,receipt_json:row.receipt_json});
+  if(!receipt){failed++;continue;}
+  try{
+   const result=await recordExperience(env,{agentKey:row.agent_key,eventKey:"coding:"+row.course+":"+row.agent_key+":"+row.slot,task:"Complete assigned peer coding exercise and independent specialist validation",approach:"Use rotating peer curriculum and validate generated programs against teacher and learner oracle cases",outcome:"All seven validation cases passed for both peer and learner exercises.",verified:true,quality:95,createdAt:new Date().toISOString(),evidence:{teacher:receipt.teacher,tests:receipt.tests,passed:receipt.passed,ownVerified:receipt.ownVerified,verified:receipt.verified,course:receipt.course,slot:receipt.slot}});
+   recorded+=Number(result.recorded||0);verified+=Number(result.verified===true);
+  }catch{failed++;}
+ }
+ return {scanned:rows.length,recorded,verified,failed};
+}
+
 function validReceipt(row){
  try{const r=JSON.parse(row.receipt_json);if(r.course!==COURSE_VERSION||r.learner!==row.agent_key||r.teacher!==row.teacher_key||r.teacher===r.learner||r.slot!==row.slot||!r.verified||!r.ownVerified||r.tests!==7||r.passed!==r.tests)return null;
  if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(r.learner)||!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(r.teacher))return null;
