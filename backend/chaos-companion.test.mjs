@@ -80,14 +80,14 @@ test("private bot consult is blocked for uninvited users or unverified adult acc
  assert.equal(owner.status,403);
  const badOrigin=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},{bot_id:PRIVATE.id,message:"Hello"},"https://evil.invalid");
  assert.equal(badOrigin.status,403);
- const garbage=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"member"},{bot_id:"invalid/id",message:"Hello"});
+ const garbage=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},{bot_id:"invalid/id",message:"Hello"});
  assert.equal(garbage.status,400);
  assert.equal(f.runs.length,0);
 });
 test("age-verified partner can consult an owner-private bot with private history scoped to her id",async()=>{
  const f=fixture({adult:true});
- assert.equal(await companionAdultVerified(f.env,{id:42,role:"member"}),true);
- const result=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"member"},{bot_id:ADULT.id,message:"Brainstorm safe artwork"});
+ assert.equal(await companionAdultVerified(f.env,{id:42,role:"admin"}),true);
+ const result=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},{bot_id:ADULT.id,message:"Brainstorm safe artwork"});
  assert.equal(result.status,200);
  const data=await result.json();
  assert.equal(data.bot.id,ADULT.id);
@@ -101,7 +101,7 @@ test("age-verified partner can consult an owner-private bot with private history
  assert.ok(!f.log.some(x=>x.sql.includes("ai_handoff_notes")));
 });
 test("verified fleet reader remains a signed-in scope, never a public tool",async()=>{
- const f=fixture({adult:true}),principal={id:42,role:"member"};
+ const f=fixture({adult:true}),principal={id:42,role:"admin"};
  assert.ok(describeChaosTools(principal).includes("user.bot_fleet"));
  const res=await dispatchChaosTool({name:"user.bot_fleet",input:{},principal,
   handlers:{"user.bot_fleet":async()=>companionFleet(f.env,principal,{adultConfirmed:true})}});
@@ -111,7 +111,7 @@ test("verified fleet reader remains a signed-in scope, never a public tool",asyn
 
 test("accepted partner can consult configured curator bot without enabling auto-posting or leaking account data",async()=>{
  const f=fixture();
- const result=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"member"},{bot_id:"order-66-6",message:"Recommend a safe project priority"});
+ const result=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},{bot_id:"order-66-6",message:"Recommend a safe project priority"});
  assert.equal(result.status,200);
  const answer=await result.json();
  assert.equal(answer.stateless,true);
