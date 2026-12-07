@@ -56,3 +56,35 @@ test("expanded local research dossiers and AI study notes remain discoverable",(
  assert.match(dossier[0].url,/AI-LEARNING-RESEARCH-DOSSIER-2026-12-05\.md$/);
  assert.ok(relevantMindResearch("artificial intelligence research").length<=8);
 });
+
+
+test("human history collections are indexed, searchable, and shared with specialist retrieval",()=>{
+ const expected=[
+  ["human-brainwashing-review","brainwashing"],
+  ["human-brainwashing-introvigne","thought reform"],
+  ["human-coercive-persuasion","coercive persuasion"],
+  ["human-mafia-paoli","mafia interrogation"],
+  ["human-mafia-omerta","omerta"],
+  ["human-genocide-convention","genocide"],
+  ["human-genocide-definitions","crimes against humanity"],
+  ["human-icc-rome-statute","war crimes"],
+  ["human-atrocity-atlas","atrocities"],
+  ["human-cults-framework","high control group"],
+  ["human-mafia-framework","mafia techniques"]
+ ];
+ for(const [id,query] of expected){
+  const row=mindResearch.find(x=>x.id===id);
+  assert.ok(row,id);
+  assert.equal(row.category,"Human history research",id);
+  assert.ok(row.url.startsWith("https://"),id);
+  assert.ok(row.description.length>100,id);
+  assert.ok(sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(searchMindResearch(query,"Human history research").some(x=>x.id===id),query);
+ }
+ for(const query of ["brainwashing and cult history","mafia interrogation","atrocities genocide crimes against humanity"]){
+  const results=relevantMindResearch(query);
+  assert.ok(results.length>0,query);
+  assert.ok(results.length<=8,query);
+  assert.ok(results.some(x=>x.category==="Human history research"),query);
+ }
+});
