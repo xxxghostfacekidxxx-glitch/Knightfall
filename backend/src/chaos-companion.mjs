@@ -71,7 +71,7 @@ export async function companionFleet(env,user,{adultConfirmed=false}={}){
  const own=await env.DB.prepare("SELECT id,name,description,is_public,is_nsfw,updated_at FROM personal_bots WHERE owner_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 35").bind(user.id).all();
  const own_bots=(own?.results||[]).filter(b=>validId(b.id)).map(b=>summary(b,false));
  let shared_owner_public_bots=[],shared_owner_private_bots=[],project_service_bots=[];
- if(scope.role==="partner"){
+ if(scope.role==="partner"&&user.role==="admin"){
   // Partner acceptance is the grant. The owner can revoke it at any time.
   // Never SELECT system_prompt, bot memories or anybody else's chat archive.
   const data=await env.DB.prepare(
