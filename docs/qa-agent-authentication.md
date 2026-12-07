@@ -3,16 +3,22 @@
 ## Purpose
 This provides short-lived, revocable QA API sessions for **Osiris** and **verified Isis**. It does not share their Knightfall passwords and does not create a public email-verification bypass.
 
-## Create a session
-1. Sign in to Knightfall in a browser as Osiris or verified Isis.
-2. Send an authenticated POST request to `https://api.ash-fall.com/api/admin/qa-sessions` with JSON:
-   ```json
-   {"label":"Isis QA GPT","expires_in_seconds":3600}
-   ```
-   The endpoint requires the normal `knightfall_session` secure browser cookie. TTL is clamped to 15 minutes through 4 hours.
-3. Save the returned `access_token` immediately. It is shown once.
-4. In the custom GPT editor, open **Configure → Actions → Authentication** and select **API Key**, **Bearer**. Paste the token into the authentication secret field. Do not put it in GPT instructions, knowledge files, or a chat message.
-5. Import `knightfall-qa-agent.openapi.yaml` as the GPT Action schema. The Action sends the bearer token in the Authorization header automatically.
+## Create and install a GPT session
+
+**The setup order matters:** first Samantha installs the restricted GPT Action schema, then she creates a session, then she saves the token in the Action's private authentication settings. The GPT cannot edit its own Builder configuration.
+
+1. In Samantha's GPT editor, open **Configure → Actions → Create new action**.
+2. Import the canonical `docs/knightfall-qa-agent.openapi.yaml` schema from [the raw GitHub schema](https://raw.githubusercontent.com/xxxghostfacekidxxx-glitch/Knightfall/main/docs/knightfall-qa-agent.openapi.yaml). Confirm the server is `https://api.ash-fall.com`.
+3. Open the Action's **Authentication** settings. Select **API Key** and **Bearer**. Leave the secret empty for now and save the Action.
+4. Samantha signs in to Knightfall in a browser as **verified Isis** (or Osiris for his own separate GPT session).
+5. Open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console). In **GPT Agent Sessions**, enter the label `Isis — Samantha GPT`, choose 3600 seconds (one hour; maximum four hours), and select **Create GPT session**.
+6. The console creates the session through the authenticated `POST /api/admin/qa-sessions` endpoint. That endpoint requires the normal `knightfall_session` secure browser cookie. The token is displayed once.
+7. Copy the token once. Return to **Configure → Actions → Authentication** for the Knightfall QA Action and paste it into the private Bearer/API-key secret field. Save/update the GPT.
+8. Verify by invoking `listQaAccounts` through the Action. Do not call any account mutation until the list request succeeds.
+
+The raw session endpoint accepts JSON like `{"label":"Isis — Samantha GPT","expires_in_seconds":3600}`; the console is the recommended interface because it handles the authenticated browser request and displays the one-time token. TTL is clamped to 15 minutes through four hours.
+
+Never paste the token into a GPT prompt, instruction, knowledge file, task-board note, screenshot, source file or ordinary chat message. Never ask Samantha to send it to the GPT in chat.
 
 ## Scope and safeguards
 - The token is bound to the Osiris or Isis account that issued it.
