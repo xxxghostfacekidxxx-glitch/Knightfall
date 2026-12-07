@@ -237,7 +237,7 @@ What we have established so far:
 - OpenAI's retirement/migration FAQ says custom GPT Actions do **not** transfer automatically during GPT-to-plugin migration. Any functionality depending on that Action needs a replacement integration/configuration. Migration is performed by the GPT creator (or an eligible workspace administrator), and the migrated plugin's access/sharing must be arranged separately.
 - We have not inspected the creator's GPT Builder or migration controls, and have not confirmed whether Ronnie has migrated this GPT, intends to migrate it, or has an alternative plan.
 
-**Questions for Ronnie / his GPT to resolve:**
+**Questions raised by Samantha's GPT (answered in the Osiris response below):**
 
 1. Is the Ash-Fall QA GPT the GPT Ronnie created, and is he the creator/owner with access to its migration controls?
 2. Does he intend to migrate it before December 11? If so, has migration actually completed, and what is the resulting plugin name and access path for Samantha?
