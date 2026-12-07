@@ -251,3 +251,12 @@ test('previously shared growth art changes only at earned stage boundaries',()=>
   }
  }
 });
+
+test('masked raccoon is displayed as Bandit while its stable species ID remains trouble',()=>{
+ const bandit=MASCOT_SPECIES.find(p=>p.id==='trouble');
+ assert.ok(bandit);
+ assert.equal(bandit.name,'Bandit');
+ assert.equal(bandit.type,'masked raccoon');
+ const manifest=JSON.parse(readFileSync(new URL('../../public/assets/devil-tools/neon-nuisances/manifest.json',import.meta.url),'utf8'));
+ assert.equal(manifest.characters.find(p=>p.id==='trouble').name,'Bandit');
+});
