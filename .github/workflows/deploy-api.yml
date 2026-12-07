@@ -1,46 +1,7 @@
 name: Deploy Knightfall API
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'backend/src/**'
-      - 'scripts/role-visibility.test.mjs'
-      - 'backend/chaos-*.mjs'
-      - 'backend/chaos-*.test.mjs'
-      - 'training/order66-peer-core.mjs'
-      - 'training/checkpoints/order66-peer-002.json'
-      - 'backend/package.json'
-      - 'backend/order100-code-*.mjs'
-      - 'scripts/order100-code-fleet-audit.mjs'
-      - 'backend/migrations/**'
-      - 'backend/src/profile-wall.test.mjs'
-      - 'scripts/profile-wall-ui.test.mjs'
-      - 'scripts/ai-handoff-master.test.mjs'
-      - 'scripts/account-deletion-audit.mjs'
-      - 'scripts/account-deletion-inventory.mjs'
-      - 'scripts/account-deletion-preview.mjs'
-      - 'scripts/account-deletion-preview.test.mjs'
-      - 'scripts/account-deletion-candidates.json'
-      - 'docs/ACCOUNT-DELETION-PRODUCTION-INVENTORY-2026-12-04.md'
-      - 'docs/ACCOUNT-DELETION-ERASURE-MATRIX-2026-11-15.md'
-      - 'scripts/miss-chaos-memo.test.mjs'
-      - 'scripts/message-realtime-client.test.mjs'
-      - 'scripts/messaging-history-deeplink.test.mjs'
-      - 'scripts/messaging-repeat-send.test.mjs'
-      - 'backend/wrangler.jsonc'
-      - 'public/index.html'
-      - 'public/arcade/catalog.json'
-      - 'public/arcade/hosted/cards-against-chaos/base-deck.js'
-      - 'public/arcade/hosted/cards-against-chaos/expansion-packs.js'
-      - 'scripts/chaos-deck-variety.test.mjs'
-      - 'public/lunar-phases.mjs'
-      - 'public/shadow-prompts.mjs'
-      - 'scripts/registration-release.test.mjs'
-      - 'scripts/turnstile.test.mjs'
-      - 'scripts/turnstile-ui.test.mjs'
-      - 'scripts/profile-wall-ui.test.mjs'
-      - '.github/workflows/deploy-api.yml'
+  # Production deployment is a deliberate, manually dispatched release only.
   workflow_dispatch:
 
 permissions:
@@ -52,9 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Use [skip-prod] on QA-only or private-archive commits to keep isolated changes out of production.
   deploy:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message || '', '[skip-prod]')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
