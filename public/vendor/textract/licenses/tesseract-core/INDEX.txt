@@ -1,7 +1,6 @@
 tesseract-core/giflib/COPYING
 tesseract-core/leptonica/leptonica-license.txt
 tesseract-core/leptonica/prog/leptonica-license.txt
-tesseract-core/leptonica/prog/patent.png
 tesseract-core/leptonica/src/leptonica-license.txt
 tesseract-core/libjpeg/IJG-LICENSE.txt
 tesseract-core/libpng/LICENSE
@@ -17,3 +16,4 @@ tesseract-core/tesseract/test/LICENSE
 tesseract-core/tesseract/unittest/third_party/googletest/LICENSE
 tesseract-core/tesseract/unittest/third_party/googletest/googlemock/scripts/generator/LICENSE
 tesseract-core/zlib/contrib/dotzlib/LICENSE_1_0.txt
+tesseract-core/zlib/zlib-LICENSE.txt

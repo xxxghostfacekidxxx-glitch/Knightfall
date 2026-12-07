@@ -16,7 +16,7 @@ Generated from package-lock.json. Package license expressions are reproduced fro
 - lie@3.3.0 — MIT — npm-dependencies/lie/license.md
 - node-fetch@2.7.0 — MIT — npm-dependencies/node-fetch/LICENSE.md
 - opencollective-postinstall@2.0.3 — MIT — npm-dependencies/opencollective-postinstall/LICENSE
-- pako@1.0.11 — (MIT AND Zlib) — npm-dependencies/pako/LICENSE
+- pako@1.0.11 — (MIT AND Zlib) — npm-dependencies/pako/LICENSE, npm-dependencies/pako/zlib-LICENSE.txt
 - pdfjs-dist@4.10.38 — Apache-2.0 — npm-dependencies/pdfjs-dist/LICENSE
 - process-nextick-args@2.0.1 — MIT — npm-dependencies/process-nextick-args/license.md
 - readable-stream@2.3.8 — MIT — npm-dependencies/readable-stream/LICENSE
