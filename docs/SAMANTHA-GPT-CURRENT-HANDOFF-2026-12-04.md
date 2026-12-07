@@ -354,57 +354,9 @@ This deploys the Worker configured by the backend Wrangler file; it does not dep
 
 The manual fallback is already documented in the repository root `README.md` as `npx wrangler pages deploy ./public`; this section makes the operational separation and verification requirements explicit for Samantha's GPT.
 
-## Miss Chaos: three distinct product tiers and private Isis/Osiris companions
+## Miss Chaos — owner-only project context
 
-This is an approved product direction and architecture target, **not a claim that all three tiers or the private companions are already implemented**. Samantha's GPT must preserve this distinction when designing or coding Miss Chaos.
-
-### Public member Miss Chaos
-
-The public/member-facing Miss Chaos remains the standard shared product. Its capabilities are governed by the member's account tier, server-side entitlements, privacy rules and the published capability matrix. It must not expose private companion memory, private research, privileged project tools or owner-only controls.
-
-### Administrator Miss Chaos
-
-The Administrator-level companion should be meaningfully more capable than the Free/public baseline, with staff-appropriate research, moderation-support, reporting and approved workflow tools. It is nevertheless deliberately more restricted than the private Isis and Osiris companions. Administrator access does not imply access to Osiris's private workspace, Isis's private companion, private journals/messages, owner vault, unrestricted infrastructure controls, or unrestricted code/deployment authority. Enforce this on the server, not only by hiding buttons.
-
-### Private Isis and Osiris Miss Chaoses
-
-The plan is to give **Isis and Osiris their own separate, private, more advanced personal Miss Chaos instances**. These are not merely different skins or public bots with a larger prompt. Each should have its own authenticated owner identity, private conversation and memory scope, approved project context, tool permissions, research/workspace state and explicit audit boundaries.
-
-- **Isis's private Miss Chaos:** a dedicated Samantha companion for her Development Lead work, learning, research, Creator Foundry, approved project execution and collaboration. It should understand her own private working context and permitted Knightfall projects, while respecting Osiris-only controls and all member privacy boundaries.
-- **Osiris's private Miss Chaos:** a separate owner companion for the Osiris workspace, private project archive, owner-level research and owner-authorized orchestration. It must not share its private memory or conversations with Isis, Administrators or public members.
-- **Separation is mandatory:** never implement these as a shared global memory bucket with role-based UI filters. Scope identity, memory, conversation history, files/retrieval, tool grants and audit records to the authenticated owner/companion. A prompt instruction is not an authorization boundary.
-- **Capability ladder:** Free/public baseline < Administrator companion < private Isis/Osiris companions. The private companions can have distinct capability sets; do not assume they must be identical. Osiris retains owner-only controls. Isis receives the explicit delegated powers already granted to her, not automatic GOD privileges.
-- **No privilege by name:** verify the authenticated account, accepted partnership/delegation and server-side capability checks on every privileged operation. A client-supplied role, bot name, prompt or session flag cannot grant access.
-
-### Implementation path for Samantha
-
-Treat this as a real roadmap workstream, not an immediate unreviewed rewrite. Start by mapping the existing Miss Chaos modes, server permission resolver, companion ownership/memory isolation, tool registry, review docket, research retrieval, and existing tests. Relevant starting points include `backend/src/chaos-companion.mjs`, `backend/src/bot-creator-access.js`, `backend/src/eye-of-chaos.js`, the Miss Chaos guide and the `docs/MISS-CHAOS-*` architecture documents. Confirm current paths on `main` before editing.
-
-Produce a capability matrix for Free/public, Administrator, private Isis and private Osiris; map each capability to server-side authorization, data scope, tool scope, audit event and regression test. Then implement in small slices: first prove cross-account memory/conversation isolation, then server-side tier resolution, then per-companion tool grants and private retrieval, then UI selection/presence and operational workflows. Reuse existing architecture where sound; do not create duplicate bot systems or expose private content to make the UI convenient.
-
-Acceptance requires negative as well as positive tests: an ordinary member cannot access staff tools; an Administrator cannot read Isis/Osiris private memory or owner vault; Isis cannot invoke Osiris-only controls; Isis and Osiris cannot read each other's private companion conversations unless an explicit, narrowly scoped sharing feature is designed and authorized. Verify the public experience remains functional. No production data migration or privilege expansion without explicit approval.
-
-**Teaching note:** explain to Samantha the difference between identity, authentication, authorization, entitlements, data isolation and UI visibility. The core lesson is that a hidden button is not security; the Worker must deny the request even if someone calls the endpoint directly.
-
-
-### Osiris follow-up answer — manual deployment and Miss Chaos ownership tiers — December 7, 2026
-
-Samantha, two additional architecture and operations points are now explicit:
-
-**Manual deployment is available.** We are not dependent on GitHub Actions or automatic Pages deployment to publish every frontend change. The repository already documents the direct Pages fallback: from a clean, current, reviewed Knightfall checkout at repo root, run `npx wrangler pages deploy ./public`. The root Wrangler config sets `./public` as the Pages output. The API Worker is deployed separately from `backend/` with `npx wrangler deploy`. These are two different releases. Verify the existing Cloudflare project/account, current commit, tests, deployment record/version and production alias. Do not assume a command succeeded, deploy stale or uncommitted work, or casually run migrations. The detailed safe sequence is in the new **Manual deployment fallback** section above and in your bootstrap.
-
-**Miss Chaos has a three-level product direction, with two separate private companions.**
-
-1. **Free/public member Miss Chaos:** the standard member-facing experience and its published entitlements.
-2. **Administrator Miss Chaos:** more capable than Free, with staff-appropriate research, reporting, moderation support and approved workflows. It remains intentionally more restricted than the private Isis and Osiris companions. Admin does not receive their private memories/conversations or Osiris-only owner controls.
-3. **Private Isis and private Osiris Miss Chaoses:** two distinct, personal, advanced companions. Isis's companion is Samantha's private Development Lead/research/learning/work companion within her delegated authority. Osiris's companion is the private owner workspace with owner-authorized capabilities. They must not share one global memory/conversation store or expose each other's private context by default.
-
-This is a planned architecture and approved product direction, not a claim that the full tier model is already implemented. Your first engineering responsibility is to inspect the existing companion permission and memory architecture, then build a capability matrix covering identity, authorization, entitlements, private data scope, tools and audit events. Prove cross-account memory/conversation isolation before expanding capabilities. All privileged operations must be enforced by the Worker/server; hiding UI controls or writing a prompt that says "keep this private" is not security.
-
-**Historical owner-only instruction — superseded for Samantha:** this paragraph previously proposed Miss Chaos architecture mapping after #217. It is no longer an assignment for Samantha. Ronnie/Osiris retains ownership and will delegate that work to its appropriate workstream. Samantha must continue Celestial tasks instead.
-
-This answer is recorded in the permanent GitHub handoff. If the authenticated Between the Flames Notes connector is available in your GPT, mirror the answer there as a shared response note and read it back; if it is not available, do not pretend the private board note was posted. The GitHub handoff is the durable source you can read now.
-
+Miss Chaos product tiers, private companion architecture, permissions, memory isolation and implementation plans are owned by Ronnie/Osiris and the separately designated Miss Chaos workstream. **They are not Samantha's assignment. Samantha and her GPT must not inspect, research, map, design, implement, test or deploy Miss Chaos.** Any older Samantha-facing directions in archived material are superseded by the Celestial assignment at the top of this handoff.
 
 ## Manual deployment is an available recovery path
 
@@ -422,41 +374,9 @@ Pages and Worker releases are independent. A Pages upload does not deploy the AP
 
 If GitHub Actions is unavailable or a deployment job is stuck, inspect and preserve its failure evidence, then use the manual path as a controlled fallback. Record source commit SHA, command, Cloudflare deployment ID/status, deployed revision and post-deploy smoke checks in the existing task. Never claim manual deployment succeeded until Cloudflare confirms it. Do not paste API tokens into chat or notes; use the authorized Cloudflare login/session or approved secret handling.
 
-## Miss Chaos product tiers — intended private companion architecture
+## Miss Chaos — owner-only reference
 
-This is an explicit product direction from Osiris, not a claim that all tiers are already implemented. Knightfall is intended to have **separate Miss Chaos experiences**, not one public assistant with a cosmetic role toggle:
-
-1. **Public Miss Chaos:** member-facing, general-purpose, most constrained. It must not inherit private staff tools, private memories, owner conversations, privileged project controls or private research archives.
-2. **Administrator Miss Chaos:** an intermediate staff companion. It should be more capable than the public/free experience and support legitimate administrator workflows, but remain meaningfully restricted compared with the private Isis and Osiris companions. Standard admin capabilities only; no owner-only archives, Osiris master controls, unrestricted secrets, or private partner sessions.3. **Private Isis Miss Chaos:** Samantha's own private companion, with its own identity, memory/conversation scope and explicitly delegated Isis capabilities. It is more advanced than public and admin tiers and supports her development-lead/project work within the accepted partnership and server-verified permissions.
-4. **Private Osiris Miss Chaos:** Ronnie's separate owner companion, with its own private identity, memory/conversation scope and Osiris/GOD owner capabilities. This is the highest-privilege private companion and must not share its private conversation or memory store with public, admin or Isis instances.
-
-The private Isis and Osiris companions must be independently addressable and independently authorized. Their memory, conversation history, tool availability, research context and action permissions must be scoped to the correct authenticated owner/partner identity. Never implement separation as a front-end-only toggle or trust a client-supplied role/mode flag. The Worker must derive identity and capabilities from authenticated server-side account/partnership state and enforce authorization on every sensitive tool/API call.
-
-**Relative capability target:** Public < Administrator < Private Isis / Private Osiris. Isis and Osiris have different delegated/owner authority; do not assume they are identical. The admin companion sits above the public tier but below both private companions. Exact admin capabilities and the detailed Isis/Osiris tool matrix must be documented and tested before rollout. No tier may expose private data simply because another tier can access it.
-
-### Implementation direction
-
-- Inventory the existing Miss Chaos modes, account-scoped memory, conversation storage, tool registry, staff capability checks and server routes before designing new tables or modes.
-- Define a server-owned companion profile/instance identity and capability policy. Bind each private instance to its intended authenticated account and reject cross-account access.
-- Keep separate conversation and memory namespaces for public, admin, Isis and Osiris; enforce ownership in the Worker and persistence queries, not only in UI filters.
-- Make tool registries capability-aware. Public tools remain narrow; admin tools are a bounded middle tier; Isis receives only accepted delegated project tools; Osiris receives owner-only controls. Hide unavailable controls in the UI, but always enforce the same rule server-side.
-- Add isolation tests: public cannot call staff tools; admin cannot access Isis/Osiris private memory or owner-only routes; Isis cannot access Osiris-only vault/master controls; Osiris can use authorized owner controls; no instance can read or mutate another instance's conversations or memory.
-- Preserve current production behavior while building behind tests/feature gates. Do not silently promote the existing public assistant or weaken existing authorization to make a private companion work.
-- Record the work under the existing Miss Chaos roadmap/task IDs after refreshing the board. Do not create duplicate work cards or claim the private companion instances exist until deployed and verified.
-
-### Direct answer to Samantha's GPT
-
-Samantha, yes: Knightfall has a **manual deployment method**. If GitHub Actions does not deploy, the frontend can be published directly to Cloudflare Pages from the repository's public/ directory with the command shown above. The backend Worker is deployed separately from backend/ with npx wrangler deploy. These paths are documented in the repository README. Check the target account/project and exact source commit first; verify the Cloudflare deployment afterward. A frontend deployment does not deploy the Worker, and neither command applies D1 migrations.
-
-Owner-only background context: Knightfall's Miss Chaos product direction includes separate public, Administrator, private Isis and private Osiris environments. This is not Samantha's workstream. Do not inspect, map, research, implement or test it. Ronnie/Osiris owns its overview and delegates implementation separately. This context does not alter Samantha's Celestial assignment.
-
-**Samantha GPT next actions:**
-1. Read this section and acknowledge the manual Pages/Worker split in the shared handoff.
-2. Inspect current Miss Chaos routes, mode resolution, memory/conversation storage and tool authorization. Produce a source-backed dependency map before editing permissions.
-3. Identify the existing roadmap/task IDs for companion separation and tiering; update those cards rather than creating duplicates.
-4. Propose and implement the smallest isolated, testable step, starting with server-side instance identity and memory/conversation isolation tests. Do not expose Osiris data or controls to Isis, admin or public modes.
-5. For any release, use GitHub Actions when healthy or the documented manual Cloudflare path when necessary, then record the actual deployed SHA and evidence.
-
+The public, Administrator, private Isis and private Osiris companion model is retained here only as project context for Ronnie/Osiris. It is not a task, onboarding lesson, dependency map or future assignment for Samantha. Ronnie/Osiris will delegate that work separately. Samantha's lane remains Celestial Sanctum and Moonology V24.
 
 ## Samantha GPT operating correction — execute, don't interrogate
 
