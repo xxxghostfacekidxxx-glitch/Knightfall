@@ -242,11 +242,26 @@ export function parseArxivFeed(xml){
  }
  return results;
 }
+const ARXIV_REDIRECT_HOSTS=new Set(["rss.arxiv.org","arxiv.org","export.arxiv.org"]);
 async function fetchFeed(fetcher){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);
  try{
-  const r=await fetcher(ARXIV_FEED,{signal:ctl.signal,redirect:"error",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});
-  if(!r.ok||!/(?:rss\+xml|application\/xml|text\/xml)/i.test(r.headers.get("content-type")||""))throw Error("Feed unavailable");
+  let target=new URL(ARXIV_FEED),r;
+  for(let redirects=0;redirects<=2;redirects++){
+   r=await fetcher(target.href,{signal:ctl.signal,redirect:"manual",headers:{Accept:"application/rss+xml, application/xml, text/xml"}});
+   if(!r||typeof r.status!=="number"||!r.headers||typeof r.headers.get!=="function")throw Error("Feed response invalid");
+   if(r.status>=300&&r.status<400){
+    if(redirects===2)throw Error("Feed redirect limit");
+    const location=r.headers.get("location");
+    if(!location)throw Error("Feed redirect missing location");
+    const next=new URL(location,target);
+    if(next.protocol!=="https:"||!ARXIV_REDIRECT_HOSTS.has(next.hostname))throw Error("Feed redirect host denied");
+    target=next;
+    continue;
+   }
+   break;
+  }
+  if(!r||!r.ok||!/(?:rss\+xml|application\/xml|text\/xml)/i.test(r.headers.get("content-type")||""))throw Error("Feed unavailable");
   if(Number(r.headers.get("content-length"))>MAX_FEED_BYTES)throw Error("Feed exceeds limit");
   const reader=r.body?.getReader();if(!reader)throw Error("Feed body missing");
   let size=0,xml="";const decoder=new TextDecoder("utf-8",{fatal:true});

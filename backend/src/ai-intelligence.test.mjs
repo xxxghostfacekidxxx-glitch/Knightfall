@@ -28,9 +28,25 @@ test("feed parser restricts canonical URLs, deduplicates versions, excludes abst
  assert.throws(()=>parseArxivFeed("x".repeat(1024*1024+1)));
 });
 test("on-demand feed uses fixed URL, local filtering and fails closed",async()=>{
- let calls=0;const fetcher=async(url,opts)=>{calls++;assert.equal(url,ARXIV_FEED);assert.equal(opts.redirect,"error");return new Response(rss(item("2612.12345"),item("2612.54321","Robotics research")),{headers:{"content-type":"application/rss+xml"}});};
+ let calls=0;const fetcher=async(url,opts)=>{calls++;assert.equal(url,ARXIV_FEED);assert.equal(opts.redirect,"manual");return new Response(rss(item("2612.12345"),item("2612.54321","Robotics research")),{headers:{"content-type":"application/rss+xml"}});};
  const r=await liveArxivPapers("tokenizer",{fetcher});assert.equal(calls,1);assert.equal(r.items.length,1);assert.equal(r.items[0].id,"intel-arxiv-2612.12345");
  for(const fn of [async()=>new Response("not rss",{headers:{"content-type":"text/html"}}),async()=>new Response(null,{status:503}),async()=>{throw Error("private error");},async()=>new Response("a".repeat(1024*1024+1),{headers:{"content-type":"text/xml"}})]){
   const r=await liveArxivPapers("",{fetcher:fn});assert.equal(r.unavailable,true);assert.deepEqual(r.items,[]);assert.doesNotMatch(r.mode,/private error/);
  }
+});
+
+test("live arXiv feed follows only HTTPS redirects within trusted arXiv hosts",async()=>{
+ let calls=0;
+ const result=await liveArxivPapers("tokenizer",{fetcher:async(url,opts)=>{
+  calls++;assert.equal(opts.redirect,"manual");
+  if(calls===1)return new Response(null,{status:302,headers:{location:"https://arxiv.org/rss/cs.CL"}});
+  return new Response(rss(item("2612.12345")),{headers:{"content-type":"application/rss+xml"}});
+ }});
+ assert.equal(calls,2);
+ assert.equal(result.items.length,1);
+});
+test("live arXiv feed rejects redirects outside the trusted HTTPS allowlist",async()=>{
+ const result=await liveArxivPapers("",{fetcher:async()=>new Response(null,{status:302,headers:{location:"https://evil.example/feed"}})});
+ assert.equal(result.unavailable,true);
+ assert.deepEqual(result.items,[]);
 });
