@@ -8,6 +8,12 @@ on:
     workflows: ["Deploy Knightfall QA API"]
     types: [completed]
     branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ownership-audit.mjs"
+      - "scripts/qa-oidc-session.mjs"
+      - ".github/workflows/ownership-audit.yml"
 
 permissions:
   contents: read
