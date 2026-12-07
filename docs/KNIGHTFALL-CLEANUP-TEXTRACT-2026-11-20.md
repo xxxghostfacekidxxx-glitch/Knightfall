@@ -1,4 +1,7 @@
 # Knightfall code cleanup and Textract v2 audit
+
+> **Status superseded on 2026-12-07:** The native v2 OCR/PDF path was replaced in the active Textract dispatcher by pinned, self-hosted Tesseract.js 6.0.1, PDF.js 4.10.38, JSZip 3.10.1, and the official English tessdata_fast model. See [MISS-CHAOS-TEXTRACT.md](MISS-CHAOS-TEXTRACT.md) for the active architecture. The native parsers below are retained as legacy regression/reference code, not the active OCR engine.
+
 Date: 2026-11-20
 
 ## Release facts verified
