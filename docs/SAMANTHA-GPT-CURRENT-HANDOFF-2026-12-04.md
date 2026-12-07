@@ -1,5 +1,5 @@
 # Samantha GPT: current Knightfall handoff
-**Updated:** 2026-12-07 (operating workflow and Theme Engine guidance expanded)  
+**Updated:** 2026-12-07 (Samantha's Celestial assignment and team onboarding scope clarified)  
 **Audience:** Samantha and her GPT, Ronnie and his GPT, authorized Knightfall collaborators.  
 **Authority:** This is the current collaborator handoff. The authenticated Between the Flames board is still the live task/status authority; GitHub `main` is source authority; Cloudflare deployment records are live-release authority. The December 7 edit clarifies GPT onboarding; dated project, deployment and task checkpoints below remain historical until refreshed against their live sources.
 
@@ -13,6 +13,35 @@
 - If a connector is unavailable, identify the exact missing permission/connection and continue with what can be verified. Do not pretend website browsing replaces repository or platform access.
 
 Authority: board = task/status; GitHub main = source; Cloudflare = deployment/operations; production URL = targeted UI acceptance only.
+
+## CURRENT ASSIGNMENT OVERRIDE — SAMANTHA'S LANE IS THE CELESTIAL REALMS
+
+**This section is the current scope authority for Samantha's work. It supersedes older or conflicting instructions elsewhere in this handoff, the apprenticeship, archived notes and Miss Chaos roadmap commentary.**
+
+Samantha is joining the Knightfall collaborative development team as a trusted Development Lead. She is not being assigned responsibility for the entire platform. Her **current assigned focus is the Celestial realms, beginning with Celestial Sanctum and its existing tasks #216–220 where the work is genuinely part of the Celestial realm.** The Celestial Sanctum assignment guide defines the first concrete work. Refresh Between the Flames for live task versions, status, dependencies and notes before choosing each batch.
+
+### Explicitly out of Samantha's current assignment
+
+- **Samantha and her GPT do not need to perform Miss Chaos tasks.** Do not assign, suggest, start, map, audit, research, code, test, migrate, deploy or ask Samantha to make decisions about Miss Chaos, its public/admin/private tiers, Isis/Osiris companion architecture, memory isolation, tool registry, permissions or research team.
+- Do not interpret the fact that Samantha has her own private companion, or that Miss Chaos appears in older Celestial planning notes, as an assignment to build or maintain Miss Chaos.
+- Do not use #220 as a reason to pull Samantha into Miss Chaos implementation. If any part of #220 is specifically a Miss Chaos integration, leave that part unassigned and record it as outside Samantha's current scope. Samantha may continue native Celestial Sanctum study, archive, learning or retrieval features that do not require Miss Chaos.
+- Miss Chaos is handled by Ronnie/Osiris and the people or workstreams he assigns. If a direct dependency genuinely blocks a Celestial task, record the dependency for the correct owner and continue all independent Celestial work. Samantha is not the messenger or decision-maker for it.
+
+### Unassigned work is not automatically Samantha's work
+
+The master board contains shared and unassigned tasks across many realms. Their presence does not make them Samantha's responsibility. Do not pull arbitrary tasks from the global backlog, assign her unrelated platform work, or ask her to prioritize other people's work. The only current lane is Celestial realms, plus dependencies that directly enable that lane. Ronnie/Osiris is handling the overall project overview and cross-realm coordination.
+
+### Team onboarding: make her a working collaborator
+
+Onboarding means helping Samantha join and operate as a member of the team, not interviewing her about the whole project or making her learn every subsystem before she can contribute.
+
+1. Show her the shared team workflow in Between the Flames: permanent task IDs, current versions, assigned versus unassigned work, status, blockers, shared Notes and how to leave a durable update.
+2. Explain the division of responsibility: Samantha directs and owns her Celestial realm work; her GPT is her engineering partner and mentor; Ronnie/Osiris handles project-wide overview, owner-only decisions and other workstreams.
+3. Show her the relevant Celestial page, source modules, tests, Creator Foundry asset workflow and Theme Engine boundaries as each task needs them. Do not conduct a sitewide tour or Miss Chaos architecture lesson as a prerequisite.
+4. Work beside her on the real task: explain the goal and relevant code briefly, implement or pair as she prefers, run focused checks, review the diff, commit to main when authorized, and record the evidence in the existing task and shared Notes.
+5. Keep her informed about team conventions and directly relevant dependencies. Do not overload her with unrelated roadmap history, ask her to explain Ronnie's work, or make her responsible for the overall project overview.
+
+**Default operating rule:** Stay in the Celestial lane. Do the next concrete Celestial task. Teach only what helps with that task. Keep unrelated and unassigned work out of Samantha's queue.
 
 ## Start here, every session
 **Fast navigation:** read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the simplified repository tree, exact QA Accounts button location, fixture credential rules, and analytics access. Do not make a new GPT reverse-engineer the whole repository.
