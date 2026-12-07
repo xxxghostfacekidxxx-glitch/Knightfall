@@ -3,6 +3,11 @@ import {infrastructureDiagnostics} from "./chaos-infrastructure-diagnostics.mjs"
 import {handleEyeToolReview} from "./eye-tool-review.mjs";
 import { founderRoundtable } from "./founder-roundtable.mjs";
 import { canAccessEyeOfHorus } from "./staff-capabilities.js";
+import {createReadCache} from "./short-lived-read-cache.mjs";
+
+// Global research aggregates are identical for every authorized God-console viewer.
+// Cache only the data snapshot, after request authorization, and coalesce concurrent reads.
+const readRoundtableProgress=createReadCache(60_000);
 
 // The God console is a privileged, read-only browser. It uses the normal,
 // authenticated God session. It does not require review reasons or generate
@@ -76,17 +81,21 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
  if(url.pathname===prefix+"/infrastructure"){try{return respond(await infrastructureDiagnostics(env));}catch{return respond({error:"Infrastructure diagnostics unavailable."},503);}}
  if(url.pathname===prefix+"/roundtable")return respond(founderRoundtable());
  if(url.pathname===prefix+"/roundtable/progress"){
-  try{const [runs,tools,knowledge,lessons,control,recent,practice,exchanges,teachers]=await Promise.all([
-   env.DB.prepare("SELECT status,COUNT(*) AS n FROM chaos_knowledge_runs WHERE agent_key LIKE 'mc-%' GROUP BY status").all(),
-   env.DB.prepare("SELECT CASE WHEN agent_key='manual-curation' THEN 'manual' ELSE 'other' END AS provenance,COUNT(*) AS n FROM chaos_knowledge_tools GROUP BY provenance").all(),
-   env.DB.prepare("SELECT review_status,COUNT(*) AS n FROM chaos_knowledge_candidates GROUP BY review_status").all(),
-   env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_lessons").first(),
-   env.DB.prepare("SELECT k.enabled,e.paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first(),
-   env.DB.prepare("SELECT status,COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY status").bind(Math.floor(Date.now()/300000)-287,Math.floor(Date.now()/300000)).all(),
-   env.DB.prepare("SELECT COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null),
-   env.DB.prepare("SELECT peer_history_count AS n FROM chaos_knowledge_metrics WHERE id=1").first().catch(()=>null),
-   env.DB.prepare("SELECT COUNT(DISTINCT teacher_key) AS teachers FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null)]);
-   return respond({kind:"research-aggregate",as_of:new Date().toISOString(),runs:runs.results||[],tools:tools.results||[],knowledge:knowledge.results||[],lessons:Number(lessons?.n||0),recent:recent.results||[],verifiedPractice:practice?.n??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.n??null,distinctTeachers:teachers?.teachers??null,enabled:Number(control?.enabled)===1&&Number(control?.paused)===0});
+  try{
+   const snapshot=await readRoundtableProgress(async()=>{
+    const [runs,tools,knowledge,lessons,control,recent,practice,exchanges,teachers]=await Promise.all([
+     env.DB.prepare("SELECT status,COUNT(*) AS n FROM chaos_knowledge_runs WHERE agent_key LIKE 'mc-%' GROUP BY status").all(),
+     env.DB.prepare("SELECT CASE WHEN agent_key='manual-curation' THEN 'manual' ELSE 'other' END AS provenance,COUNT(*) AS n FROM chaos_knowledge_tools GROUP BY provenance").all(),
+     env.DB.prepare("SELECT review_status,COUNT(*) AS n FROM chaos_knowledge_candidates GROUP BY review_status").all(),
+     env.DB.prepare("SELECT COUNT(*) AS n FROM chaos_knowledge_lessons").first(),
+     env.DB.prepare("SELECT k.enabled,e.paused FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").first(),
+     env.DB.prepare("SELECT status,COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY status").bind(Math.floor(Date.now()/300000)-287,Math.floor(Date.now()/300000)).all(),
+     env.DB.prepare("SELECT COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null),
+     env.DB.prepare("SELECT peer_history_count AS n FROM chaos_knowledge_metrics WHERE id=1").first().catch(()=>null),
+     env.DB.prepare("SELECT COUNT(DISTINCT teacher_key) AS teachers FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null)]);
+    return {kind:"research-aggregate",as_of:new Date().toISOString(),runs:runs.results||[],tools:tools.results||[],knowledge:knowledge.results||[],lessons:Number(lessons?.n||0),recent:recent.results||[],verifiedPractice:practice?.n??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.n??null,distinctTeachers:teachers?.teachers??null,enabled:Number(control?.enabled)===1&&Number(control?.paused)===0};
+   });
+   return respond(snapshot);
   }catch{return respond({error:"Research evidence unavailable."},503);}
  }
  if(url.pathname===prefix+"/status")return respond({god:true,unlocked:true,datasets:Object.entries(EYE_DATASETS).map(([id,d])=>({id,label:d.name}))});
