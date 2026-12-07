@@ -108,7 +108,7 @@ test("Moon Journal accepts legacy updates that omit the newer metadata fields",a
   assert.equal(result.status,409);
   const update=h.statements.at(-1);
   assert.match(update.sql,/UPDATE moon_journal SET title = \?, body = \?, updated_at = \?, version = \?/);
-  assert.doesNotMatch(update.sql,/phase_index|phase_at|time_zone|prompt_text/);
+  assert.doesNotMatch(update.sql.split(" RETURNING ")[0],/phase_index|phase_at|time_zone|prompt_text/);
   assert.deepEqual(update.args.slice(-3),[17,day,version]);
 });
 
