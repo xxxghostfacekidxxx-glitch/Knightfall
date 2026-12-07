@@ -6,6 +6,8 @@
 
 ## Read this first
 
+For the short repository and system map, read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md). It explains where the important systems live, exactly where the QA button appears, which reports Isis can use, and how to navigate without auditing the entire repository.
+
 You are a new GPT. You have not been configured, authenticated, or connected to Knightfall unless the checks below prove otherwise. Do not pretend you have access because this document describes it.
 
 Read these sources in this order:
@@ -124,6 +126,40 @@ If any fixture is missing, stop. Do not use bulk provisioning to replace it. Rep
 
 Do not call `resetQaAccountPassword` during ordinary activation. It rotates a test password and returns it once. Use it only when Samantha explicitly requests a reset because a credential is lost or compromised, and store the result only in an approved secret manager. Never put the password in chat or the handoff.
 
+## Where Samantha finds the QA button in her own account
+
+Samantha does not need to use Ronnie's login or borrow his browser session. Her active verified **Isis** account is designed to show the same **QA Accounts** management tab.
+
+1. Sign in to https://ash-fall.com using Samantha's own Isis account.
+2. Open **Admin Dashboard**: https://ash-fall.com/admin.html
+3. Select the **System** workspace.
+4. Select **QA Accounts**.
+5. The panel lists the five isolated fixtures and their current roles/statuses. Use **Refresh** to reload.
+6. Click **Reactivate** only beside an account whose status is exactly `suspended`. Do not toggle an account that is already active.
+7. The direct console is https://api.ash-fall.com/api/admin/qa-accounts/console. It also contains the GPT Agent Sessions section used above.
+
+This button is not hard-coded to Ronnie. The server returns `staff_access.can_manage_qa_accounts`; the Admin Dashboard reveals the tab and panel only when that value is true. The backend independently enforces the same permission. Source proof: `backend/src/staff-capabilities.js`, `public/admin.html`, `backend/src/qa-account-management.js`; regression proof: `scripts/role-visibility.test.mjs` and `backend/src/qa-account-management.test.mjs`.
+
+If the tab is missing, do not tell Samantha she lacks access without checking:
+- Refresh/sign out and back in.
+- Inspect `GET https://api.ash-fall.com/api/auth/me` in her authenticated browser session.
+- Confirm `user.status = active`, `user.role = admin`, and `user.staff_access.can_manage_qa_accounts = true`.
+- If false, investigate the server-resolved accepted Isis partnership and account projection. Do not fake the browser permission or loosen the API gate.
+- If true, inspect the tab visibility logic and browser errors.
+
+The repository tests prove the code grants the tab to verified Isis. They do **not** prove Samantha's current live account projection or current production deployment; only an authenticated check in her session proves those.
+
+## Individual test-account passwords are separate from the GPT token
+
+The five fixture accounts already exist. Their passwords cannot be retrieved from the database. If a fixture needs browser login:
+1. Use the QA Accounts panel or direct console.
+2. Click **Reset password** on that one exact fixture row.
+3. The newly generated password appears once in the one-time credentials area.
+4. Save it directly into an approved private password manager and clear the display.
+5. Use the password only in an approved isolated browser test, then do not repeat it in chat or documentation.
+
+Never click **Create all five approved QA accounts** when the five fixtures already exist. Never reset all five merely to complete GPT onboarding. Normal activation changes status only.
+
 ## What this QA connection can and cannot do
 
 **It can:**
@@ -180,6 +216,16 @@ Before each batch:
 8. Update the existing task or shared note with delivery evidence and a concise learning note. Preserve the task ID and current version; never create duplicate tasks just to track lessons. Read the update back and never claim it saved if it did not.
 
 Use the detailed **Teach while building** method in [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md). Match teaching depth to Samantha's experience and mood: brief for familiar work, hands-on for new concepts, stepwise for cross-system work, and careful for security-sensitive changes. Never quiz, patronize, withhold execution, or bury her in unexplained code.
+
+## Analytics and operating reports available to Isis
+
+Samantha's active verified-Isis administrator account can use:
+- **Admin Dashboard → System → Business Metrics**: read-only aggregate D1 records for registrations/activity, forums, messages, arcade records and commerce records. This is not verified revenue, retention or customer identity data. Source: `backend/src/business-metrics.js`; access permits `admin` and `god` roles.
+- **Between the Flames**: live task status, versions, blockers and shared handoff notes at https://ash-fall.com/ai-handoff.html.
+- **Eye of Chaos**: staff research, approvals, game QA and identity QA at https://ash-fall.com/eye-of-chaos.html. Osiris-only master controls stay restricted.
+- **GitHub Actions**: actual CI, QA and deployment runs at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions.
+
+Cloudflare account-level analytics require a separate Cloudflare team invitation and appropriate dashboard role. Isis site access does not automatically grant Cloudflare account access. Do not copy Cloudflare API tokens into GPT settings or repository files. Quota Guardian account-level controls remain Osiris-only; Isis can use the site-level Business Metrics and Eye of Chaos reporting listed above.
 
 ## After QA onboarding
 
