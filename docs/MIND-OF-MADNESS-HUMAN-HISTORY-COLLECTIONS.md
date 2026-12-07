@@ -419,3 +419,50 @@ Primary-source record: United Nations Digital Library, “From madness to hope: 
 Primary-source archive: South African Department of Justice, TRC Final Report. https://justice.gov.za/trc/report/
 
 **Comparative method.** Truth commissions differ in legal mandate, evidentiary powers, time period, access to archives, victim participation, publication practices and relationship to criminal prosecution. Record what each commission could and could not establish. Distinguish its mandate, verified findings, recommendations, amnesty decisions, later court judgments and unresolved cases. A commission report is an essential historical source, not a substitute for every later legal or historical inquiry.
+
+
+## VII. Further expansion — 7 December 2026
+
+### False confessions — polygraph claims and documented exonerations
+
+A 2026 peer-reviewed study by Ben Denkinger, Jeremy Harper, Henry Yoon and William Iacono reviewed original-source material in 56 National Registry of Exonerations cases involving false confessions and polygraph administration. Among the 36 cases in which examiner decisions were reported, the authors classified only eight decisions as accurate; in all but one case, suspects were told that the result indicated deception, including when the result was inconclusive or exculpatory. The authors describe a “Polygraph Self-Incrimination Ploy.”
+
+**Interpretation limits:** this is a selected documentary case series of people later exonerated after false confessions, not a representative sample of every polygraph examination or every interrogation. It cannot establish a general polygraph error rate. Its importance for this archive is narrower: it documents how an asserted test result can become part of an interrogation narrative and how that narrative can affect a vulnerable suspect. Preserve the difference between the instrument's recorded output, the examiner's interpretation, what the suspect was told, what investigators believed, and what later evidence established.
+
+Source: Denkinger, Harper, Yoon & Iacono, “Polygraph testing abuses in National Registry of Exonerations false confession cases,” *Legal and Criminological Psychology* (first published 8 March 2026). https://doi.org/10.1111/lcrp.70027
+
+### Organized crime — the Maxi Trial, Falcone and international cooperation
+
+The UN Office on Drugs and Crime's education materials present Giovanni Falcone as a case study in prosecuting organized crime and protecting justice collaborators. The account links the Sicilian Maxi Trial, Tommaso Buscetta's testimony, witness-protection legislation and later institutional developments. The FBI's historical account describes the cooperation between Italian and American investigators around the Pizza Connection investigation and Falcone's international approach.
+
+Study the Maxi Trial through court records and legal scholarship wherever available. Track how testimony was corroborated, how financial and organizational evidence was used, what procedural protections applied, and how cross-border cooperation developed. Do not treat a collaborator's testimony as self-authenticating; record corroboration, incentives, contradictions, judicial findings and appeals.
+
+Sources:
+- UNODC, Education for Justice, “Organized Crime Module 14: Case Studies.” https://www.unodc.org/e4j/en/organized-crime/module-14/exercises/case-studies.html
+- FBI, “Remembering Giovanni Falcone” (18 May 2012). https://www.fbi.gov/news/stories/remembering-giovanni-falcone
+
+### New religious movements — archival evidence and comparative case analysis
+
+**San Diego State University: James T. Richardson New Religious Movements Collection.** The finding aid describes research papers, organizational publications, government records, legal materials, periodicals, photographs, audio/video and interviews. It includes records related to the Rajneeshees, Aum Shinrikyo, Peoples Temple, Branch Davidians, Hare Krishna/ISKCON, Family International and other movements, as well as materials from anti-cult and religious-freedom organizations. Its value is the variety of provenance and perspectives, not the presumption that every claim in every document is true.
+
+Archival source: San Diego State University Special Collections & University Archives, MS-0563. https://archives.sdsu.edu/repositories/2/resources/99
+
+**Heaven's Gate.** Benjamin E. Zeller's article uses primary materials and prior scholarship to analyze the group's beliefs, symbolism of the body, leadership and collective action. Treat it as one scholarly interpretation of one case. Compare the group's own materials with contemporaneous reporting, family accounts and later research; distinguish member belief, leadership claims, organizational conduct and external interpretation.
+
+Source: Benjamin E. Zeller, “Reconceptualising the human body: Heaven's Gate and the quest for divine transformation,” *Religion* 35(2) (2005). https://doi.org/10.1016/j.religion.2005.06.003
+
+**Order of the Solar Temple.** Henrik Bogdan's chapter surveys several explanations for the group's violence, including charismatic authority, apocalyptic expectations, internal dissent and external opposition. It is a map of competing hypotheses, not a definitive single-cause account. Compare scholarship with judicial and investigative records from Switzerland, France and Canada, and distinguish findings about murder, suicide, coercion and unresolved circumstances.
+
+Source: Henrik Bogdan, “Explaining the Murder-Suicides of the Order of the Solar Temple: A Survey of Hypotheses,” in *Violence and New Religious Movements* (2011). https://doi.org/10.1093/acprof:oso/9780199735631.003.0006
+
+**Rajneeshpuram.** Recent scholarship re-examines the 1980s Oregon community by weighing internal group dynamics alongside external conflict and cultural opposition. A related study of de-escalation emphasizes continued outside relationships and law enforcement committed to due process. Read these arguments comparatively. Do not excuse documented criminal conduct, but do not treat all members as responsible for the acts of leaders or particular individuals, and do not mistake public hostility for proof of group guilt.
+
+Sources:
+- Stuart A. Wright, “Re-Examining Collective Religious Violence at Rajneeshpuram: A Cultural Opposition Model Analysis,” *Journal for the Scientific Study of Religion* 63(2) (2024). https://doi.org/10.1111/jssr.12903
+- Marion S. Goldman, “Averting Apocalypse at Rajneeshpuram,” *Sociology of Religion* 70(3) (2009). https://doi.org/10.1093/socrel/srp036
+
+### Archive quality controls
+
+For each new entry, store: stable ID; title; source creator; publication or record date; source type; canonical URL; concise authored summary; search tags; jurisdiction and period; evidentiary limitations; and legal status where relevant. When a source is an archival finding aid, label it as a route to records rather than as a substantive finding. When a source is a scholarly interpretation, label it as such. When a source is a court judgment or truth-commission report, preserve the exact institution, case or document identifier.
+
+Do not promote a record to “corroborated” merely because two sources repeat the same claim. Check whether the sources are independent or whether one cites the other. Record disagreements explicitly.
