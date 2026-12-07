@@ -70,10 +70,10 @@ for(const component of coreComponents){
  let count=await collectLegalFiles(source,path.join(out,"licenses/tesseract-core",component));
  if(count===0&&component==="libjpeg"&&await exists(path.join(source,"README"))){
   const readme=await readFile(path.join(source,"README"),"utf8");
-  const start=readme.indexOf("LEGAL ISSUES\\n");
-  const end=readme.indexOf("REFERENCES\\n",start+1);
+  const start=readme.indexOf("LEGAL ISSUES\n");
+  const end=readme.indexOf("REFERENCES\n",start+1);
   if(start<0||end<0)throw new Error("Could not isolate the Independent JPEG Group license terms from the pinned libjpeg README");
-  const legalText=readme.slice(start,end).trim()+"\\n";
+  const legalText=readme.slice(start,end).trim()+"\n";
   const destination=path.join(out,"licenses/tesseract-core/libjpeg/IJG-LICENSE.txt");
   await mkdir(path.dirname(destination),{recursive:true});
   await writeFile(destination,legalText,"utf8");
