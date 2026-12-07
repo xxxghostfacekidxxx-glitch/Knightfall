@@ -16,7 +16,9 @@ permissions:
 
 concurrency:
   group: deploy-knightfall-qa-api
-  cancel-in-progress: false
+  # Staging should converge on the newest main revision, not deploy every
+  # intermediate commit in a rapid batch. Production deployment is unchanged.
+  cancel-in-progress: true
 
 jobs:
   deploy:
