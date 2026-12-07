@@ -2,7 +2,8 @@
 // Retrieval is advisory context; only independently verified records are reusable lessons.
 const keyPattern=/^mc-(?:0[1-9]|[1-9][0-9]|100)$/;
 const clean=(v,n)=>String(v??"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n);
-const tokens=s=>new Set((String(s||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(x=>!["the","and","for","with","from","that","this","was","were","has","have"].includes(x)));
+const aliases={programming:["coding","software","compiler","testing"],programmer:["coding","software","compiler"],software:["coding","programming","engineering"],code:["coding","programming","software"],developer:["coding","programming","software"],debugging:["testing","code","software"],algorithm:["coding","programming","logic"],algorithms:["coding","programming","logic"]};
+const tokens=s=>{const out=new Set((String(s||"").toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(x=>!["the","and","for","with","from","that","this","was","were","has","have"].includes(x)));for(const t of [...out])for(const alias of aliases[t]||[])out.add(alias);return out;};
 export async function recordExperience(env,entry){
  if(!keyPattern.test(entry?.agentKey)||!entry?.eventKey||!/^[-a-z0-9:._]{8,180}$/i.test(entry.eventKey))return {recorded:0};
  const task=clean(entry.task,1200),approach=clean(entry.approach,1200),outcome=clean(entry.outcome,1200);
