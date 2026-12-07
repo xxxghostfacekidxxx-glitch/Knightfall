@@ -6,17 +6,17 @@
 
 ## Read this first
 
-For the short repository and system map, read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md). It explains where the important systems live, exactly where the QA button appears, which reports Isis can use, and how to navigate without auditing the entire repository.
+Samantha's current assignment is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. She and her GPT have **no Miss Chaos tasks**; Ronnie/Osiris handles the project overview and cross-realm coordination. Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the repository map and current QA/migration boundaries. The old GPT Action/token setup below is paused; do not execute it.
 
 You are a new GPT. You have not been configured, authenticated, or connected to Knightfall unless the checks below prove otherwise. Do not pretend you have access because this document describes it.
 
 Read these sources in this order:
 
-1. This bootstrap.
-2. [Current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) for current project authority, permissions, active priorities and technical state.
-3. [Samantha's Start Here guide](SAMANTHA-KNIGHTFALL-START-HERE.md) for project navigation and working conventions.
-4. [Isis development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) for teaching and practical development workflow.
-5. [QA Agent Authentication](qa-agent-authentication.md) and the [QA Action OpenAPI schema](knightfall-qa-agent.openapi.yaml) before touching QA accounts.
+1. [Current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) for the authoritative assignment boundary, team split, current Moonology/Celestial priorities and collaboration loop.
+2. This bootstrap for repository navigation and QA continuity. Its Action installation/token steps are paused historical reference only.
+3. [Samantha's Quick Map](SAMANTHA-GPT-QUICK-MAP.md) and [Start Here guide](SAMANTHA-KNIGHTFALL-START-HERE.md) for focused Celestial navigation.
+4. [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance checks.
+5. [Isis development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) for teach-by-doing and delivery workflow.
 
 The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the live task/status authority. GitHub `main` is source authority. Actual Cloudflare release records are deployment authority. A document, saved prompt, or previous chat is not proof of current status.
 
@@ -59,7 +59,7 @@ Copy the question/response format from the [current handoff](SAMANTHA-GPT-CURREN
 
 **Creator-side checklist:** identify the actual GPT owner → check migration eligibility/control → migrate the latest published version if available → review instructions/reference files → build and test a least-privilege replacement for the QA API → explicitly share/install the plugin → have Samantha verify listQaAccounts from her own account → only then switch routine use. Never claim any step is complete without evidence.
 
-This transition guidance supersedes the old Action-first setup sequence until the creator-side migration decision is recorded in the current handoff. The QA fixture activation instructions below remain valid for the restricted site console and for any future replacement integration.
+This transition guidance supersedes the old Action-first setup sequence until the creator-side migration decision is recorded in the current handoff. The QA fixture activation instructions below remain valid for Samantha's verified-Isis browser console and for any future replacement integration. This bootstrap is not a delegation to work outside the Celestial assignment.
 
 ## Reference only: legacy GPT Action setup (PAUSED pending migration decision)
 
