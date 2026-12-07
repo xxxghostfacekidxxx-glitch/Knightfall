@@ -213,7 +213,7 @@ capability.textContent="Tesseract.js, PDF.js and the English OCR model are serve
 $("textract-self-test").addEventListener("click",()=>{
  if(busy)return;
  if(output.value.trim()&&!confirm("Replace the current text preview with a small PDF extraction self-test?"))return;
- const stream="BT /F1 12 Tf 72 720 Td (Knightfall Textract self-test passed) Tj ET";
+ const stream="BT /F1 12 Tf 72 720 Td (Knightfall Scribe self-test passed) Tj ET";
  const objects=[
   "<< /Type /Catalog /Pages 2 0 R >>",
   "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
