@@ -89,13 +89,15 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-maxitrial","maxi trial omerta"],
   ["human-case-congo-free-state","congo free state mass violence"],
   ["human-case-herero-nama","herero nama genocide"],
+  ["human-case-holocaust","holocaust nazi germany"],
+  ["human-case-nanjing","nanjing massacre survivor testimony"],
   ["human-case-partition","partition south asia oral history"],
   ["human-case-bangladesh","bangladesh liberation war"],
   ["human-case-rwanda","rwanda genocide ictr"],
   ["human-case-bosnia","bosnia herzegovina genocide"],
   ["human-case-ukraine","ukraine icc investigation"],
  ];;
- assert.equal(expected.length,34,"the private human-history register should contain 34 unique curated records");
+ assert.equal(expected.length,36,"the private human-history register should contain 36 unique curated records");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
