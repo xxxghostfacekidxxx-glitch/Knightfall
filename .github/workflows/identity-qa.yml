@@ -43,22 +43,15 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Verify dedicated accounts without content writes
+      - name: Verify dedicated accounts without content writes (ephemeral OIDC)
         env:
           KNIGHTFALL_QA_API_BASE_URL: https://knightfall-api-qa.knightfall-450.workers.dev
-          QA_ROGUE_LEADER_USERNAME: ${{ secrets.QA_ROGUE_LEADER_USERNAME }}
-          QA_ROGUE_LEADER_PASSWORD: ${{ secrets.QA_ROGUE_LEADER_PASSWORD }}
-          QA_GHOST_SQUADRON_USERNAME: ${{ secrets.QA_GHOST_SQUADRON_USERNAME }}
-          QA_GHOST_SQUADRON_PASSWORD: ${{ secrets.QA_GHOST_SQUADRON_PASSWORD }}
-          QA_SHADOW_RUNNER_USERNAME: ${{ secrets.QA_SHADOW_RUNNER_USERNAME }}
-          QA_SHADOW_RUNNER_PASSWORD: ${{ secrets.QA_SHADOW_RUNNER_PASSWORD }}
-          QA_NIGHT_STALKER_USERNAME: ${{ secrets.QA_NIGHT_STALKER_USERNAME }}
-          QA_NIGHT_STALKER_PASSWORD: ${{ secrets.QA_NIGHT_STALKER_PASSWORD }}
-          QA_SHADOW_COMMAND_USERNAME: ${{ secrets.QA_SHADOW_COMMAND_USERNAME }}
-          QA_SHADOW_COMMAND_PASSWORD: ${{ secrets.QA_SHADOW_COMMAND_PASSWORD }}
         run: node scripts/identity-qa-live.mjs
