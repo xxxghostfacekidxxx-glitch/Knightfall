@@ -113,7 +113,7 @@ const SPECIES = [
  ['lydibug','Lydibug','starlight beetle'],['sootsnoot','Sootsnoot','ember badger'],
  ['rumblefluff','Rumblefluff','storm lamb'],['glittergob','Glittergob','crystal goblin'],
  ['craggle','Craggle','moonstone gargoyle'],['prismare','Prismare','prism jelly'],
- ['butters','Butters','cream ferret'],['trouble','Trouble','masked raccoon'],
+ ['butters','Butters','cream ferret'],['trouble','Bandit','masked raccoon'],
  ['crush','Crush','surfer sea turtle'],
  ['skunk-riot','Skunk Riot','punk skunk'],
  ['boogie','Boogie','goth mouse-fox'],
