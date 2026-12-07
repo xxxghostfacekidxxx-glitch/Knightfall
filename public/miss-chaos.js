@@ -3,8 +3,10 @@
   const API = "https://api.ash-fall.com";
   const partnerCompanion = document.body.dataset.chaosCompanion === "partner";
   // The URL selects a UI workspace, NOT an authorization level. The Worker verifies GOD.
-  const ownerCompanion = !partnerCompanion && new URLSearchParams(location.search).get("companion") === "owner";
-  const companionVariant = partnerCompanion ? "partner" : ownerCompanion ? "owner" : undefined;
+  const requestedCompanion = new URLSearchParams(location.search).get("companion");
+  const ownerCompanion = !partnerCompanion && requestedCompanion === "owner";
+  const adminCompanion = !partnerCompanion && requestedCompanion === "admin";
+  const companionVariant = partnerCompanion ? "partner" : ownerCompanion ? "owner" : adminCompanion ? "admin" : undefined;
   const $ = (selector) => document.querySelector(selector);
   const messagesEl = $("#chat-messages"), listEl = $("#conversation-list");
   const form = $("#chat-form"), input = $("#message-input"), sendButton = $("#send-button");
@@ -491,13 +493,13 @@
       statusEl.textContent = "Checking connection…";
       const me = window.KnightfallIdentity?.available===true ? await window.KnightfallIdentity.initial() : await request("/api/auth/me");
       if (!me?.user) { location.href = "/auth.html?next=" + encodeURIComponent(location.pathname+location.search); return; }
-       if(ownerCompanion){
+       if(ownerCompanion||adminCompanion){
          const scope=await request("/api/chaos/companion");
-         if(scope.role!=="owner"){location.replace("/miss-chaos.html");return;}
-         document.title="Osiris · Private Miss Chaos | Knightfall";
+         if(ownerCompanion&&scope.role!=="owner"||adminCompanion&&(scope.role!=="admin"||me.user.role!=="admin")){location.replace("/miss-chaos.html");return;}
+         document.title=ownerCompanion?"Osiris · Private Miss Chaos | Knightfall":"Administrator · Private Miss Chaos | Knightfall";
          const heading=$(".chaos-identity h1"),eyebrow=$(".chaos-identity .eyebrow");
-         if(heading)heading.textContent="Osiris · Private Miss Chaos";
-         if(eyebrow)eyebrow.textContent="𓂀 OSIRIS · VERIFIED OWNER WORKSPACE";
+         if(heading)heading.textContent=ownerCompanion?"Osiris · Private Miss Chaos":"Administrator · Private Miss Chaos";
+         if(eyebrow)eyebrow.textContent=ownerCompanion?"𓂀 OSIRIS · VERIFIED OWNER WORKSPACE":"⚙ ADMINISTRATOR · VERIFIED STAFF WORKSPACE";
        }
       isAdmin = ["admin", "god"].includes(me.user.role);
       if(isAdmin&&!advancedBar.querySelector("[data-staff-source]")){
