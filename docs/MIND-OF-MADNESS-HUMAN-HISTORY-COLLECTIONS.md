@@ -248,24 +248,35 @@ These are starting points for source-led dossiers, not a ranked list. Use broad 
 - Evidence: court records, prosecutorial histories, financial investigations and scholarship on transnational organized crime.
 - Caution: keep the focus on institutional history and the protection of witnesses, not the practical mechanics of intimidation or evading investigation.
 
-### Global atrocity case-study sequence
+### Global atrocity case-study sequence — chronological eras
 
-Each case should be developed as a separate evidence-ranked dossier. The examples below are an initial geographic and chronological spread, not an exhaustive list.
+Develop each case as a separate evidence-ranked dossier. Within each era, subdivide by region and distinguish legal findings from allegations, historical estimates and contested interpretations. This is a research sequence, not a ranking.
 
+#### Late nineteenth century — Central Africa
+- **Congo Free State — Central Africa, 1885–1908:** examine forced labor, extraction, colonial administration, violence, international reform campaigns and the evidentiary limits of contemporary reporting.
+
+#### Early twentieth century — Southern Africa, Anatolia and East Asia
+- **Herero and Nama genocide — German colonial rule in south-western Africa, 1904–1908:** examine colonial command responsibility, land seizure, forced displacement, racial ideology, reparations debates and the long-term consequences for affected communities.
 - **Armenian genocide — Ottoman Empire, 1915–1917:** examine state policy, deportation, mass violence, survivor testimony, diplomatic records, archival debate and the development of genocide scholarship. Separate historical consensus from denialist claims.
-- **Herero and Nama genocide — German colonial rule in south-western Africa, early twentieth century:** examine colonial command responsibility, land seizure, forced displacement, racial ideology, reparations debates and the long-term consequences for affected communities.
-- **Congo Free State — late nineteenth and early twentieth centuries:** examine forced labor, extraction, colonial administration, violence, international reform campaigns and the evidentiary limits of contemporary reporting.
-- **The Holocaust — Nazi Germany and occupied Europe, 1933–1945:** examine escalating persecution, state institutions, collaboration, resistance, survivor testimony, documentary evidence, postwar trials and the continuing work of Holocaust denial prevention. Use the United States Holocaust Memorial Museum as a core research gateway: https://encyclopedia.ushmm.org/.
 - **Nanjing Massacre — China, 1937–1938:** examine military occupation, civilian victimization, survivor and foreign-witness records, documentary archives, historical denial and the development of war-crimes accountability.
+
+#### 1933–1945 — Europe and the Second World War
+- **The Holocaust — Nazi Germany and occupied Europe, 1933–1945:** examine escalating persecution, state institutions, collaboration, resistance, survivor testimony, documentary evidence, postwar trials and the continuing work of Holocaust denial prevention. Use the United States Holocaust Memorial Museum as a core research gateway: https://encyclopedia.ushmm.org/.
+
+#### 1945–1991 — South Asia and Southeast Asia
 - **Partition violence in South Asia — 1947 and its aftermath:** examine mass displacement, communal violence, gendered harm, state formation, oral history and the limits of retrospective population estimates.
-- **Cambodia under Democratic Kampuchea — 1975–1979:** examine forced displacement, prisons, executions, starvation, forced labor, cultural destruction and the Extraordinary Chambers in the Courts of Cambodia. Separate court findings from broader historical estimates.
 - **Bangladesh Liberation War — 1971:** examine attacks on civilians, sexual violence, forced displacement, political responsibility, survivor testimony and contested national memory. Track differences among historical research, domestic proceedings and international legal classifications.
-- **Genocide against the Tutsi in Rwanda — 1994:** examine extremist political mobilization, state and militia structures, local participation and resistance, survivor testimony, the ICTR record and post-genocide justice.
+- **Cambodia under Democratic Kampuchea — 1975–1979:** examine forced displacement, prisons, executions, starvation, forced labor, cultural destruction and the Extraordinary Chambers in the Courts of Cambodia. Separate court findings from broader historical estimates.
+
+#### 1991–2001 — Europe and Central Africa
 - **Bosnia and Herzegovina — 1992–1995:** examine ethnic cleansing, detention, sexual violence, siege warfare, the Srebrenica genocide judgment, ICTY/ICJ jurisprudence, denial and memorialization.
+- **Genocide against the Tutsi in Rwanda — 1994:** examine extremist political mobilization, state and militia structures, local participation and resistance, survivor testimony, the ICTR record and post-genocide justice.
+
+#### 2001–present — Africa, Middle East, South and East Asia, and Europe
 - **Darfur — 2000s onward:** examine attacks on civilian populations, displacement, state and militia responsibility, the ICC process and the distinction between allegations, warrants and final judicial findings.
 - **Yazidi communities under ISIS — 2014 onward:** examine genocide recognition, enslavement, sexual violence, forced displacement, survivor-led documentation and UN investigative work.
-- **Rohingya communities in Myanmar — 2016 onward:** examine state persecution, forced displacement, destruction of communities, survivor testimony, the ICJ proceedings and the difference between provisional measures and a final merits judgment.
 - **Ukraine — 2014 onward, especially the full-scale war period:** examine alleged war crimes, unlawful deportation and transfer, attacks affecting civilians, cultural destruction, investigations and the procedural status of international warrants and cases. Update legal status from primary court and UN records before each revision.
+- **Rohingya communities in Myanmar — 2016 onward:** examine state persecution, forced displacement, destruction of communities, survivor testimony, the ICJ proceedings and the difference between provisional measures and a final merits judgment.
 
 ### Comparative questions across the case files
 
