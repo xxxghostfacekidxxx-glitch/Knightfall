@@ -171,6 +171,39 @@ The initial stale-cache correction was hardened for non-OK and invalid API respo
 GitHub Actions for the latest `c03a9f4` push were queued at the time this note was written. Earlier runs were cancelled by newer commits. Wait for the latest Pages Preflight, smoke/regression, runtime smoke, identity QA and deployment workflows; inspect their exact head SHA before reporting a pass. No mobile device acceptance has been performed in this session.
 
 
+## Two-way Samantha GPT ↔ Osiris handoff: questions, answers and decisions
+
+**This is the shared inbox. Use it instead of leaving questions buried in a separate GPT chat.** Samantha's GPT must put its questions, blockers and decision requests into the authenticated Between the Flames shared Notes, where Ronnie/Osiris and the receiving GPT can read them. The receiving GPT must read the newest notes at the start of every resumed session and answer there so Samantha can see the response in the same place.
+
+### When Samantha's GPT needs an answer
+1. First read this handoff, the live task and the newest shared notes. Do not ask again if the answer is already recorded.
+2. If the answer is genuinely missing, call the connected handoff Action's postHandoffNote (or use the board's Add Note control) to create a note. Use category **question** when available; otherwise use the closest supported note category and prefix the body with QUESTION FOR OSIRIS, BLOCKER, or DECISION REQUEST.
+3. Include: related task ID and current version; what was inspected (exact file/route/tool); the exact question; options considered; the GPT's recommended option and why; what is blocked until answered; and the smallest next action. Ask one clear question per note when possible.
+4. Do not stop all unrelated safe work while waiting. Continue reversible work that does not depend on the answer and record the dependency accurately.
+5. Never put passwords, bearer tokens, API keys, private messages, sensitive member data or other secrets in a note.
+
+### When Ronnie/Osiris or the receiving GPT responds
+1. Read the latest shared notes before acting. Match the question by its note ID and task ID.
+2. Post a new note prefixed RESPONSE TO NOTE #<id>. Answer directly, explain the decision and any boundaries, and state the next executable action.
+3. If the question needs investigation, say what was verified and what remains unknown. Do not invent a decision or imply a message was sent privately.
+4. Samantha's GPT must refresh the board after the response and continue from it. Do not overwrite or delete the original question; the append-only question/response trail is the shared record.
+
+### Copyable question format
+```text
+QUESTION FOR OSIRIS
+Task: #<id> · version <version>
+Area: <feature / system>
+Inspected: <exact files, route, connector or tool>
+Question: <one precise question>
+Options: <brief alternatives>
+Recommendation: <preferred option and reason>
+Blocked action: <what cannot safely proceed>
+Can continue meanwhile: <safe next action>
+Evidence: <commit, test, error or source link; no secrets>
+```
+
+**Current-session rule:** On every session start, both GPTs check the newest board notes, answer unresolved questions that fall within their authority, and leave a visible response note. GitHub source changes still belong in main; this shared notes inbox is for coordination and decisions, not a substitute for code commits or deployment evidence.
+
 ## Immediate assignment: stop onboarding loops and deliver code
 
 Samantha's GPT must now execute the first 72-hour sprint in [ISIS-DEVELOPMENT-APPRENTICESHIP.md](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). Start with the live #217 Celestial Sanctum citation gap in [CELESTIAL-SANCTUM-ISIS-START.md](CELESTIAL-SANCTUM-ISIS-START.md). T+30m confirm tools and claim scope; T+24h deliver the first source-backed code/test/commit contribution; T+48h verify board read-back and Cloudflare deployment plus a second bounded review batch; T+72h produce the #220 dependency map and a tested slice if supported. At each task explain which UI, JS module, API/Worker, data store, tests and deployment path connect. Samantha should make a real decision or safe edit/review during each batch when present. GPT executes requested work, does not lecture endlessly, and reports exactly what each person did. Check overdue work on every resumed session; never invent completion. ChatGPT does not run in the background.
