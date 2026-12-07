@@ -70,8 +70,15 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
    notify("Reading PDF page "+n+" of "+pages+"…");
    const page=await pdf.getPage(n);
    const content=await page.getTextContent();
-   const selectable=content.items.filter(x=>typeof x.str==="string"&&x.str.trim())
-    .map(x=>x.str).join(" ").replace(/[ \t]+/g," ").trim();
+   let selectable="",lastY=null;
+   for(const item of content.items){
+    if(typeof item.str!=="string"||!item.str.trim())continue;
+    const y=Number.isFinite(item.transform?.[5])?item.transform[5]:null;
+    if(selectable)selectable+=y!==null&&lastY!==null&&Math.abs(y-lastY)>3?"\\n":" ";
+    selectable+=item.str.trim();
+    if(y!==null)lastY=y;
+   }
+   selectable=selectable.replace(/[ \t]+\\n/g,"\\n").trim();
    if(selectable.length>=12){
     parts.push("Page "+n+"\n"+selectable);
     continue;
