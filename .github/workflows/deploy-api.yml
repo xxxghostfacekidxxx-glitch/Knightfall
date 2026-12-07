@@ -51,7 +51,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Use [skip-prod] on QA-only commits to keep isolated test changes out of production.
+  # Use [skip-prod] on QA-only or private-archive commits to keep isolated changes out of production.
   deploy:
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message || '', '[skip-prod]')
     runs-on: ubuntu-latest
