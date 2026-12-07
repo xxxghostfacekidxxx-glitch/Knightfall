@@ -1627,7 +1627,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  let learning=null;
  if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{learning=await advanceLearningCheckpoint(env,slot);}catch{console.warn("order100_learning_checkpoint_unavailable");}
  let support=null;if(slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{support=await runSupportCycle(env,slot,()=>learningCheckpointStatus(env),{fetcher});}catch{console.warn("order150_support_unavailable");}
- return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,archive,liveResearch,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission,knowledgeBroadcast};
+ return {completed,failed,peerLessons,peerFailures,softwareBroadcasts,uniqueDiscoveries,returnedRecords,duplicates:returnedRecords-uniqueDiscoveries,codingPractices,codingPracticeFailures,experienceBackfill,archive,liveResearch,learning,review,military,support,localComposition,typedPractice,knowledgeAdmission,knowledgeBroadcast};
 }
 const loadKnowledgeStatus=async function(env){
  const current=Math.floor(Date.now()/RESEARCH_SLOT_MS);
