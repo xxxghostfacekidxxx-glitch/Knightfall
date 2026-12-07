@@ -79,8 +79,8 @@ export async function readD1Traffic(env,now=Date.now(),fetcher=fetch){
  d1Pending={key,promise};
  try{return await promise}finally{if(d1Pending?.promise===promise)d1Pending=null}
 }
-// Preserve at least 25% of the free-plan allowance for interactive requests.
-// Analytics are delayed estimates: this is a soft guard, not a hard quota guarantee.
+// Stop optional background work at 50%, reserving half of the free-plan allowance for user traffic.
+// Analytics are delayed estimates: this is a conservative soft guard, not a hard quota guarantee.
 export function d1BackgroundPolicy(usage,strict=false){
  if(!usage?.available)return {mode:"unknown",allow:!strict};
  if(![usage.rows_read,usage.rows_written].every(v=>typeof v==="number"&&Number.isFinite(v)&&v>=0))return {mode:"unknown",allow:!strict};
