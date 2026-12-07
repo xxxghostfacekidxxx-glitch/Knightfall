@@ -21,7 +21,7 @@ const characters=[
 ['lydibug','echo','Lydibug Starlight Sequence','#c6ff45'],['sootsnoot','hunt','Sootsnoot Ash Hunt','#ff55d8'],
 ['rumblefluff','echo','Rumblefluff Thunder Choir','#79ffe7'],['glittergob','pairs','Glittergob Gems','#ff55d8'],
 ['craggle','circuit','Craggle Moonstone Switch','#c6ff45'],['prismare','pairs','Prismare Color Twins','#79ffe7'],
-['butters','pairs','Butters Cozy Scarf Pairs','#b78cff'],['trouble','hunt','Trouble Moonlit Loot','#c6ff45'],
+['butters','pairs','Butters Cozy Scarf Pairs','#b78cff'],['trouble','hunt','Bandit Moonlit Loot','#c6ff45'],
 ['crush','echo','Crush Swell Rhythm','#64e6ce'],
 ['skunk-riot','hunt','Skunk Riot Stage Dive','#ff55d8']
 ];
