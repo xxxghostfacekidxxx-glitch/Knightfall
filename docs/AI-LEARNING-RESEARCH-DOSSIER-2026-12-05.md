@@ -188,3 +188,18 @@ The earlier verification note above is superseded by this read-back:
 - The production migration workflow .github/workflows/apply-d1-migrations.yml requires the explicit confirm_production=true input and the dedicated CLOUDFLARE_D1_MIGRATION_TOKEN. Routine Worker deployment deliberately does not apply migrations.
 
 **Current status:** source implementation and the relevant CI suites are verified; production activation is not. The remaining release sequence is explicit approval of the reviewed D1 migration, application and read-back of the new table, manual production Worker deployment, then authenticated Osiris/Admin/Isis acceptance proving the shared/private evidence boundary. No neural checkpoint or model weights were changed by the Knowledge-to-Action work.
+
+
+## 7 December 2026 production activation read-back
+
+A fresh production read-only check was performed after the Knowledge-to-Action source and regression updates.
+
+- The production D1 database `knightfall-forum` does **not** yet contain `chaos_order100_experiences`. The existing `chaos_knowledge_66_control` and `eye_chaos_controls` tables are present.
+- The current `knightfall-api` Worker production version remains version **2067**, ID `40a6d717-d15f-4fe9-ab18-963e056ce6c9`, created `2026-12-07T10:33:45Z`. This is not evidence that the newer episodic-memory integration has been deployed.
+- The reviewed migration is committed at `backend/migrations/20261207_order100_experience_memory.sql`. It creates the bounded per-specialist experience table and two retrieval/retention indexes.
+- The protected workflow is `.github/workflows/apply-d1-migrations.yml`. It requires an explicit `confirm_production=true` workflow-dispatch input and dedicated Actions secrets `CLOUDFLARE_D1_MIGRATION_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. It applies migrations through Wrangler's remote D1 migration mechanism.
+- The available GitHub connection can inspect repository files and workflow runs, but does not expose the GitHub Actions workflow-dispatch operation. No direct SQL write or alternate deployment path was used to bypass the protected migration workflow.
+
+**Activation status: source and CI ready; production migration pending; Worker deployment pending; role-by-role production verification pending.** The user's approval to proceed with the migration has already been given. The remaining manual gate is to run the protected workflow in GitHub Actions with `confirm_production=true`. Once it succeeds, verify the table and indexes in production, deploy the Worker through the repository's supported deployment path, and test the Osiris, Isis, Admin and public experiences independently.
+
+Do not describe episodic retrieval as neural weight training. The feature stores bounded, verified experiences in D1 and retrieves them as context; it does not update the model's parameters.
