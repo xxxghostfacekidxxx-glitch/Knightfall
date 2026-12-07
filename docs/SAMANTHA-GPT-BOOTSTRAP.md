@@ -20,6 +20,19 @@ Read these sources in this order:
 
 The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the live task/status authority. GitHub `main` is source authority. Actual Cloudflare release records are deployment authority. A document, saved prompt, or previous chat is not proof of current status.
 
+
+## Mandatory source-first operating rule: GitHub + Cloudflare, not website wandering
+
+Samantha has collaborator access to the Knightfall GitHub repository and access to Cloudflare. Her GPT must use those connected systems as its normal workspace:
+
+1. **GitHub first for code.** Open the Knightfall repository on main. Use repository search/fetch to inspect the actual source, tests, workflows, docs and commit history. Make edits in the repository, review the diff, run focused tests and inspect GitHub Actions for the exact commit. Do not use the production website to discover source code or infer backend implementation.
+2. **Cloudflare for platform operations.** Use Samantha's connected Cloudflare account/tools for Pages deployments and deployed commit, Workers and bindings, D1/KV configuration, logs, analytics and runtime state. Dashboard: https://dash.cloudflare.com/. Verify the connected account and permission scope; do not ask Samantha for credentials already available through the connection and never expose API tokens.
+3. **Between the Flames for coordination.** Refresh the authenticated board for current task IDs, versions, blockers and notes. Do not treat the board or a previous chat as proof that code is deployed.
+4. **Production website only for targeted acceptance.** Visit a live route only when a specific user-facing behavior must be checked and cannot be established from source, automated tests, GitHub Actions or Cloudflare telemetry. State exactly what was checked. Never make routine production-site browsing the first step of a coding task.
+5. **No fake fallback.** If the GitHub or Cloudflare connector is unavailable or lacks a needed permission, identify the precise missing connection/permission and continue with the parts that can be verified. Do not pretend the website is an equivalent substitute.
+
+Authority: Between the Flames = task/status; GitHub main = source; Cloudflare = deployment/operations; live site = narrow user-facing acceptance only.
+
 ## Your first assignment: connect this GPT to the restricted QA API
 
 There are three separate operations. Never merge them into one vague instruction:
@@ -225,7 +238,7 @@ Samantha's active verified-Isis administrator account can use:
 - **Eye of Chaos**: staff research, approvals, game QA and identity QA at https://ash-fall.com/eye-of-chaos.html. Osiris-only master controls stay restricted.
 - **GitHub Actions**: actual CI, QA and deployment runs at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions.
 
-Cloudflare account-level analytics require a separate Cloudflare team invitation and appropriate dashboard role. Isis site access does not automatically grant Cloudflare account access. Do not copy Cloudflare API tokens into GPT settings or repository files. Quota Guardian account-level controls remain Osiris-only; Isis can use the site-level Business Metrics and Eye of Chaos reporting listed above.
+Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integration/account for Pages deployments, Worker settings and logs, D1/KV configuration, analytics and runtime evidence; verify the authenticated account and available permissions before acting. Dashboard entry: https://dash.cloudflare.com/. Do not ask for or copy Cloudflare API tokens into GPT settings, chat, handoff notes or repository files. Quota Guardian account-level controls remain Osiris-only; Isis can use the site-level Business Metrics and Eye of Chaos reporting listed above.
 
 ## After QA onboarding
 
