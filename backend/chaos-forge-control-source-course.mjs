@@ -1,3 +1,4 @@
+import {createReadCache} from "./src/short-lived-read-cache.mjs";
 // Cross-language peer exercises: compile equivalent authored Python and JavaScript functions.
 import {verifyPython} from "./chaos-forge-python.mjs";
 import {verifyControlJavaScript} from "./chaos-forge-javascript-control.mjs";
@@ -25,7 +26,10 @@ export async function recordControlSourcePractice(env,a){
  if(r.verified)await env.DB.prepare("INSERT OR IGNORE INTO chaos_coding_peer_history(course,learner_key,teacher_key,first_slot,receipt_json,learned_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(CONTROL_COURSE,r.learner,r.teacher,a.hour,JSON.stringify(row),stamp).run();
  return Number(w.meta?.changes||0);
 }
+const readControlSourceCoverage=createReadCache(60_000);
 export async function controlSourceCoverage(env){
+ return readControlSourceCoverage(async()=>{
  const r=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT learner_key) AS learners,count(DISTINCT teacher_key) AS teachers,sum(json_extract(receipt_json,'$.passed')) AS passed FROM chaos_coding_peer_history WHERE course=?").bind(CONTROL_COURSE).first();
- return {course:CONTROL_COURSE,exchanges:Number(r?.exchanges||0),learners:Number(r?.learners||0),teachers:Number(r?.teachers||0),passed:Number(r?.passed||0),method:"Deterministic cross-language compiler practice, not neural training."};
+  return {course:CONTROL_COURSE,exchanges:Number(r?.exchanges||0),learners:Number(r?.learners||0),teachers:Number(r?.teachers||0),passed:Number(r?.passed||0),method:"Deterministic cross-language compiler practice, not neural training."};
+ });
 }
