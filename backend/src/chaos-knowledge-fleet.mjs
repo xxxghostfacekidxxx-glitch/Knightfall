@@ -1402,7 +1402,7 @@ export const RESEARCH_FLEET=Object.freeze([
     ]
   }
 ].map(x=>Object.freeze({...x,topics:Object.freeze(x.topics),sources:Object.freeze(x.sources)})));
-export const KNOWLEDGE_CRON="*/5 * * * *";
+export const KNOWLEDGE_CRON="0 * * * *";
 export const RESEARCH_SLOT_MS=300000, RESEARCH_BATCH_SIZE=5;
 // One bounded discovery batch per hour. The five-minute trigger remains as a
 // cheap scheduler heartbeat, but 11 of 12 slots do no background research.
