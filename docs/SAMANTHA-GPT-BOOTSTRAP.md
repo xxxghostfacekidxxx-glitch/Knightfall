@@ -45,7 +45,23 @@ Between the Flames is a two-way handoff, not just a task list. You must use its 
 
 Copy the question/response format from the [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md#two-way-samantha-gpt--osiris-handoff-questions-answers-and-decisions). The shared note is the durable coordination record; GitHub main remains the code record and Cloudflare remains the deployment record.
 
-## Your first assignment: connect this GPT to the restricted QA API
+
+## Urgent platform transition: custom GPT retirement and QA continuity
+
+**Read this before configuring the old QA GPT Action.** OpenAI's current [Custom GPT retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq) schedules standard custom-GPT retirement for **December 11, 2026**. The exact timeline and migration controls depend on the account/workspace that created the GPT.
+
+- Samantha's My GPTs page showed **“No GPTs here yet.”** She should treat herself as a user/collaborator, not assume she owns the GPT or can migrate it. Only the creator, or an eligible Enterprise workspace administrator, can migrate it. The GPT creator must verify ownership in the account/workspace where it was made.
+- A migration uses the latest **published** GPT version. After migration the original becomes read-only. The replacement plugin starts private; it does not automatically inherit the old GPT's sharing audience or install itself for Samantha. Review and test it, explicitly share it, and have Samantha install/access it before switching.
+- **Custom GPT Actions do not transfer.** The QA Action based on docs/knightfall-qa-agent.openapi.yaml must be rebuilt separately as a supported integration if that capability is still required. Do not assume an OpenAPI Action schema or its bearer secret will carry over.
+- **Do not spend time installing/configuring the old Action or issuing a new GPT Action bearer token until the creator confirms the migration/replacement path.** Do not paste credentials into chat or the handoff.
+- QA is not shut down by the GPT retirement. Samantha can continue through her verified Isis account: **Admin Dashboard → System → QA Accounts**, or the restricted QA console at https://api.ash-fall.com/api/admin/qa-accounts/console. This site authorization is separate from ChatGPT Action authentication.
+- Continue independent Knightfall development. The only blocked part is GPT-mediated QA automation until a replacement integration is tested.
+
+**Creator-side checklist:** identify the actual GPT owner → check migration eligibility/control → migrate the latest published version if available → review instructions/reference files → build and test a least-privilege replacement for the QA API → explicitly share/install the plugin → have Samantha verify listQaAccounts from her own account → only then switch routine use. Never claim any step is complete without evidence.
+
+This transition guidance supersedes the old Action-first setup sequence until the creator-side migration decision is recorded in the current handoff. The QA fixture activation instructions below remain valid for the restricted site console and for any future replacement integration.
+
+## Your first assignment: connect this GPT to the restricted QA API (PAUSED pending migration decision)
 
 There are three separate operations. Never merge them into one vague instruction:
 
