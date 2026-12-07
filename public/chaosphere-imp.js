@@ -45,6 +45,7 @@ const captions=Object.freeze({
    "I'M READY TO RUIN A PERFECTLY NORMAL AFTERNOON.",
    "MY PATIENCE IS DEAD. PLEASE RESPECT ITS PRIVACY.",
    "I'M THE REASON THE WARNING LABEL HAS A WARNING LABEL."],
+ ],
  incoming:[
   ["Knock, knock. New message.","One fresh message, delivered without crumbs.","Something new in the inbox. I didn't peek.","The inbox bell rang!","There's a new note waiting for you."],
   ["Fresh mail. I was not expecting productivity.","Ding. Your inbox has a social life.","A new note. I'll be over here, minding my business badly.","Something arrived. No, I did not shake the envelope.","You have mail. I have questions. I'm keeping them to myself."],
@@ -69,6 +70,7 @@ const captions=Object.freeze({
    "YOUR SOCIAL LIFE HAS EMITTED A PING.",
    "MAIL! THE LITTLE RECTANGLE OF UNFINISHED BUSINESS.",
    "ANOTHER PING. THIS INBOX NEEDS A HOBBY."],
+ ],
  sending:[
   ["Packing those words for the trip.","Sending. Hold on a little longer.","The note is on its way out.","Tiny courier is tying its shoes.","Words in the chute. Waiting for the bell."],
   ["The courier has the note. Try not to heckle.","I'm pretending the mail chute is a launchpad.","Sending. My clipboard says wait.","The note is in transit. The goblin is pacing.","Outbound mail in progress. Please hold your applause."],
@@ -93,6 +95,7 @@ const captions=Object.freeze({
    "TRANSMITTING THIS HOT LITTLE PACKAGE OF TEXTUAL NONSENSE.",
    "THE COURIER HAS A MAP, A DREAM, AND ABSOLUTELY NO INSURANCE.",
    "WORDS AWAY! MAY THEY FIND THEIR DESTINATION AND A BETTER LIFE."],
+ ],
  sent:[
   ["Sent! That's one for the tiny courier.","It made it out. High paw!","Your message got through.","Done! Time to put the stamp away.","Sent. The inbox is in good hands. Paws."],
   ["Sent. Stamp my magnificent paperwork.","It went through. The courier wants a medal.","A successful delivery. I'll add it to my brag sheet.","Sent. Go ahead and admire the stamp.","Flawless delivery. I will accept snacks instead of applause."],
@@ -117,6 +120,7 @@ const captions=Object.freeze({
    "DELIVERED. I SHALL ADD THIS TO MY LEGENDARY LIST OF ACCIDENTS.",
    "THE MESSAGE IS GONE. THE CRUMBS REMAIN.",
    "WE DID IT. I WILL BE ACCEPTING PRAISE IN THE FORM OF CHEDDAR."],
+ ],
  failed:[
   ["That didn't send. Take a breath and check the chat.","The delivery bell didn't ring this time.","I didn't get a delivery confirmation. Check the conversation.","That didn't go as planned. Let's see where the note ended up.","No victory dance yet. Take a look before trying again."],
   ["The courier came back with no receipt. Check the chat first.","Well, that was a crooked stamp.","Plot twist: no confirmation. Check before sending again.","An unglamorous delivery hiccup. Take a look at the thread.","The chute went quiet. No guesses; check the chat."],
@@ -141,6 +145,7 @@ const captions=Object.freeze({
    "THE SERVER SHRUGGED. I AM PERSONALLY OFFENDED.",
    "THE INTERNET NEEDS A NAP AND A SERIOUS TALK.",
    "THIS DELIVERY IS CURRENTLY A MYSTERY WRAPPED IN A FUCKING ERROR."],
+ ],
  invite:[
   ["An invitation! I'll set out snacks.","Game call. Bring your best paw.","An invite popped up. Save me a seat?","There's an invitation waiting. No hurry.","Something to join! I'll keep score with crackers."],
   ["An invitation. Finally, a use for my fancy collar.","Game invite. I call the good chair.","The party needs a tiny goblin consultant.","I can supervise the snacks from the sidelines.","An invite! I'm bringing strategy and an unreasonable amount of cheese."],
@@ -165,6 +170,7 @@ const captions=Object.freeze({
    "LET'S SHOW UP LIKE A GLITCH IN THE UNIVERSE.",
    "THE PARTY NEEDS A MASCOT. UNFORTUNATELY, I'M AVAILABLE.",
    "THE GAMES HAVE BEGUN. MY DIGNITY HAS LEFT THE CHAT."],
+ ],
  roaming:[
   ["This corner has excellent crumbs.","I found a shiny button. It was attached to something.","Patrol report: still small, still nosy.","My tail is doing its best work today.","I'm counting footsteps, not messages."],
   ["Official patrol. I invented the badge.","I don't snoop. I perform aggressive curiosity.","My route is secret because I forgot it.","I'm not wandering. This is a strategic zigzag.","I'm conducting a snack audit. The figures aren't good."],
@@ -189,6 +195,7 @@ const captions=Object.freeze({
    "THE AMBIENCE IS WEIRD. FINALLY, SOME CULTURE.",
    "I HAVE DETECTED A SHINY THING. OPERATION DISTRACTION IS GO.",
    "I'M ON PATROL. THE THREAT LEVEL IS MOSTLY CHEESE."]
+ ],
 });
 const spiceLevels=Object.freeze(["Sweet","Sassy","Spicy","Unhinged"]);
 const spiceKey="kf:trouble-spice";
