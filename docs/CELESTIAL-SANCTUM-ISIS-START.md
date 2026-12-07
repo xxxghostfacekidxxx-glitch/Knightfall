@@ -24,8 +24,8 @@ II: full 78-card deck, zodiac wheel, transits.
 III: 33 archive entries, runes, sacred geometry, lunar/calendar studies.
 IV: sixteen deity profiles, zodiac/houses, metals, alchemy and original vector artwork.
 V: minor arcana artwork, constellation navigation, synastry and 98-asset manifest.
-VI: ten mythology/Hermetic lessons, planetary hours, four study circles and Miss Chaos entry.
-Recommended continuation VII: specialized source-aware Miss Chaos study retrieval (#220). VIII: release/refinement (#219), with baseline and regression checks throughout every phase. These continuation labels are a proposed organizing sequence, not historical claims of completed phases.
+VI: ten mythology/Hermetic lessons, planetary hours and four study circles. Any Miss Chaos entry or integration is outside Samantha's current assignment and belongs to its separately assigned owner.
+Continue native Celestial Sanctum archive, learning and source-aware study features under existing #216–220 records only where they do not require Miss Chaos. #219 remains the release/refinement record, with baseline and regression checks throughout. These continuation labels are a proposed organizing sequence, not historical claims of completed phases.
 Keep historical context and modern symbolic interpretation distinct; astronomy calculations are not astrological prediction evidence.
 
 ## Exact source map
@@ -56,11 +56,11 @@ Source inspection on 2026-11-27 confirms the first nine entries in the exported 
 #216: validate the 15 chambers and tool behavior, including UTC and invalid inputs; keep sensitive calculation input local.
 #217: continue citations and artwork provenance/manifest review in small reviewed batches.
 #218: verify four named forum links, migration state and moderation with authorized test accounts; no unnecessary production writes.
-#220: design bounded source-aware study assistance after baseline; distinguish tradition from science, no private journal or birth data exposure; inspect existing Miss Chaos permissions and retrieval.
+#220: work only on native Celestial Sanctum study assistance that fits its current acceptance criteria; distinguish tradition from science and protect private journal/birth data. Any Miss Chaos integration or architecture is outside Samantha's scope and remains with its separately assigned owner.
 #219: record actual CI, Pages and Worker revision, migration status, accessibility, desktop and Android/iOS evidence. No claim of live deployment or device acceptance from a commit alone.
 
 ## First session handoff
-Report project and task #217, connection status, what Samantha learned, source URL and why relevant, exact files/diff, test output or blocker, commit SHA if any, remaining work and next task. Acknowledge receipt of this assignment in Between the Flames. If access is unavailable, give Samantha the exact note to post manually.
+Report project and task #217, connection status, what Samantha learned, source URL and why relevant, exact files/diff, test output or blocker, commit SHA if any, remaining work and next Celestial task. Do not add a Miss Chaos follow-up. Acknowledge receipt of this assignment in Between the Flames. If access is unavailable, give Samantha the exact note to post manually.
 
 
 ## Delivery deadline for Samantha's first contribution
