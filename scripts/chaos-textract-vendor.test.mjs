@@ -26,6 +26,7 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  await required("THIRD-PARTY-NOTICES.md",100);
  await required("lang/MODEL-PROVENANCE.txt",100);
  await required("licenses/tesseract-core/INDEX.txt",100);
+ await required("licenses/tesseract-core/PROVENANCE.txt",100);
  await required("licenses/tesseract-core/zlib/zlib-LICENSE.txt",500);
  await required("licenses/npm-dependencies/pako/zlib-LICENSE.txt",500);
  await required("licenses/emscripten-LICENSE",1000);
@@ -36,6 +37,12 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  const provenance=await readFile(asset("lang/MODEL-PROVENANCE.txt"),"utf8");
  assert.match(provenance,/87416418657359cb625c412a48b6e1d6d41c29bd/);
  assert.match(provenance,/SHA-256: [a-f0-9]{64}/);
+ const coreProvenance=await readFile(asset("licenses/tesseract-core/PROVENANCE.txt"),"utf8");
+ assert.match(coreProvenance,/Core commit: [a-f0-9]{40}/);
+ assert.match(coreProvenance,/Submodule revisions:/);
+ for(const component of ["leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","tesseract","openlibm"]){
+  assert.match(coreProvenance,new RegExp("third_party/"+component));
+ }
  const index=await readFile(asset("licenses/tesseract-core/INDEX.txt"),"utf8");
  for(const component of ["leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","tesseract","openlibm"]){
   assert.match(index,new RegExp("tesseract-core/"+component+"/"),"missing legal files for "+component);
