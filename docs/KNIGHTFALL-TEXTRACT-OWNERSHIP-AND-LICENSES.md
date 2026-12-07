@@ -14,15 +14,15 @@ Textract redistributes these separately licensed components. Their names are use
 |---|---:|---|---|
 | Tesseract.js | 6.0.1 | Apache-2.0 | https://github.com/naptha/tesseract.js |
 | tesseract.js-core | 6.0.0 | Apache-2.0 for its source package; see compiled-core notes below | https://github.com/naptha/tesseract.js-core |
-| Tesseract English `tessdata_fast` model | fetched from upstream `main` by the vendor workflow | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast |
+| Tesseract English `tessdata_fast` model | commit `87416418657359cb625c412a48b6e1d6d41c29bd` | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast |
 | PDF.js (`pdfjs-dist`) | 4.10.38 | Apache-2.0 | https://github.com/mozilla/pdf.js |
 | JSZip | 3.10.1 | MIT | https://github.com/Stuk/jszip |
 
-The versions above describe the pinned JavaScript packages. The English traineddata workflow currently fetches the upstream `main` model rather than a commit-pinned model snapshot. The model's source and license are identified in the generated vendor notice; for a fully reproducible model supply chain, the next hardening step is to pin the exact upstream model commit and record its checksum.
+The JavaScript packages, the `tessdata_fast` model, and the Tesseract.js Core source tag are pinned. The vendor build records the exact model commit and SHA-256 in `public/vendor/textract/lang/MODEL-PROVENANCE.txt`.
 
 ## Compiled WebAssembly notices
 
-The Tesseract.js Core WebAssembly builds contain compiled upstream components in addition to the JavaScript package's own source. Upstream maintainers have identified components including Tesseract (Apache-2.0), Leptonica (BSD-2-Clause), libwebp (BSD-3-Clause), giflib (MIT), and zlib (zlib license). These are not Knightfall-authored libraries. Preserve their notices when redistributing the compiled core and review the upstream core package's current attribution before changing core versions.
+The Tesseract.js Core v6.0.0 source declares these build dependencies in `.gitmodules` and says they are included in the core build: Tesseract fork (Apache-2.0), Leptonica (BSD-2-Clause), IJG libjpeg (Independent JPEG Group license), giflib (MIT), libpng (PNG Reference Library License), libtiff (Sam Leffler / Silicon Graphics permissive license), libwebp (BSD-3-Clause), zlib (zlib license), and OpenLibm (mixed MIT / ISC / BSD-derived notices). The vendor workflow checks out the exact v6.0.0 source tree and its pinned submodule gitlinks recursively, then copies the legal/notice files found in each component into `public/vendor/textract/licenses/tesseract-core/`. The generated `INDEX.txt` records the files included. The upstream core README documents modifications to its Tesseract fork; Knightfall redistributes the published core package unchanged and does not claim those upstream modifications.
 
 ## What Knightfall may claim
 
