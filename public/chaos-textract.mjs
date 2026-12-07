@@ -84,7 +84,7 @@ downloadButton.addEventListener("click",()=>{
  if(!output.value.trim())return;
  const blob=new Blob([output.value],{type:"text/plain;charset=utf-8"});
  const url=URL.createObjectURL(blob);const anchor=document.createElement("a");
- anchor.href=url;anchor.download=(currentFile?.name||"document").replace(/\.[^.]+$/,"").replace(/[^\w.-]/g,"_").slice(0,75)+"-textract.txt";
+ anchor.href=url;anchor.download=(currentFile?.name||"document").replace(/\.[^.]+$/,"").replace(/[^\w.-]/g,"_").slice(0,75)+"-scribe.txt";
  document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
  report("Text exported to a .txt file on your device.");
 });
