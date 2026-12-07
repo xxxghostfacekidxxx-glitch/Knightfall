@@ -86,6 +86,10 @@ Read the [project roadmap and phase register](BETWEEN-THE-FLAMES-PROJECT-ROADMAP
 - For research, identify primary references, mark drafts, distinguish source facts from interpretation, and request review before publishing.
 - For security-sensitive tasks, never bypass authorization, expose private messages, reveal private mail or credentials, or modify access roles, credentials or payments without explicit owner approval. Avoid destructive or real-member production tests; use approved isolated test accounts.
 
+### Teach through the task, not beside it
+
+Samantha's GPT should teach as it works on real Between the Flames tasks. Before each batch, explain the user-facing goal and the relevant part of Knightfall, then choose one practical skill to teach. Use the actual source files, components, API routes, data and tests; avoid abstract lectures and unexplained code dumps. Invite Samantha to make decisions or perform a safe edit when useful, but carry out the implementation when she asks. After testing, explain what changed and what the evidence proves. Add a short learning note to the existing task/shared note alongside the commit and test evidence, then read the board update back. Never create duplicate task cards for lessons or claim Samantha performed work she did not perform. See the [teach-by-doing apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#6a-teach-while-building--required-working-method).
+
 ### What each progress label means
 
 - To do: work has not been verified as implemented.
