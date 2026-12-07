@@ -1,17 +1,10 @@
+import { getQaFixtureCookies } from "./qa-oidc-session.mjs";
 const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
 const configuredApi = new URL(process.env.KNIGHTFALL_QA_API_BASE_URL || "https://" + QA_HOST);
 if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST || configuredApi.pathname !== "/" || configuredApi.search || configuredApi.hash) {
   throw new Error("Authorization audit is restricted to the isolated Knightfall QA Worker.");
 }
 const API = configuredApi.origin;
-const roles = {
-  member: { username: process.env.QA_ROGUE_LEADER_USERNAME, password: process.env.QA_ROGUE_LEADER_PASSWORD },
-  premium: { username: process.env.QA_GHOST_SQUADRON_USERNAME, password: process.env.QA_GHOST_SQUADRON_PASSWORD },
-  creator: { username: process.env.QA_SHADOW_RUNNER_USERNAME, password: process.env.QA_SHADOW_RUNNER_PASSWORD },
-  moderator: { username: process.env.QA_NIGHT_STALKER_USERNAME, password: process.env.QA_NIGHT_STALKER_PASSWORD },
-  admin: { username: process.env.QA_SHADOW_COMMAND_USERNAME, password: process.env.QA_SHADOW_COMMAND_PASSWORD },
-};
-
 const adminRoutes = [
   ["/api/admin/overview", "GET"],
   ["/api/admin/health", "GET"],
@@ -76,29 +69,19 @@ async function request(path, cookie, method = "GET") {
   return { status: res.status, body: await res.text() };
 }
 
-async function login(creds) {
-  if (!creds?.username || !creds?.password) throw new Error("Missing isolated QA fixture credentials in GitHub Actions secrets.");
-  const res = await fetch(API + "/api/auth/login", {
-    method: "POST",
-    redirect: "error",
-    signal: AbortSignal.timeout(15000),
-    headers: { Origin: "https://ash-fall.com", "content-type": "application/json" },
-    body: JSON.stringify({ identifier: creds.username, password: creds.password }),
-  });
-  const body = await res.text();
-  if (!res.ok) throw new Error(`Login failed for ${creds.username}: HTTP ${res.status} ${body.slice(0,160)}`);
-  const cookie = res.headers.get("set-cookie");
-  if (!cookie) throw new Error(`Login for ${creds.username} returned no session cookie.`);
-  return cookie.split(";")[0];
-}
-
 function assertStatus(actual, expected, label) {
   if (!expected.includes(actual)) throw new Error(`${label}: expected ${expected.join("/")} got ${actual}`);
   console.log(`PASS ${label} -> ${actual}`);
 }
 
-const cookies = {};
-for (const role of Object.keys(roles)) cookies[role] = await login(roles[role]);
+const fixtureCookies = await getQaFixtureCookies();
+const cookies = {
+  member: fixtureCookies.rogue_leader,
+  premium: fixtureCookies.ghost_squadron,
+  creator: fixtureCookies.shadow_runner,
+  moderator: fixtureCookies.night_stalker,
+  admin: fixtureCookies.shadow_command,
+};
 
 for (const [route, method] of adminRoutes) {
   const unauth = await request(route, null, method);
