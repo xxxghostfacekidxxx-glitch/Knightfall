@@ -157,3 +157,10 @@ Samantha's active verified-Isis admin account can use the following existing rep
 ## Samantha's first required coding sprint
 
 The GPT must follow the [72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint) and the exact [Celestial Sanctum #217 assignment](CELESTIAL-SANCTUM-ISIS-START.md). T+30m: access and claim #217; T+24h: first source-verified code/test/commit contribution; T+48h: board read-back, Cloudflare deployment proof and next bounded batch; T+72h: #220 dependency map and a tested slice if justified. This is an execution deadline, not optional reading. Teach through the real files and dependencies, and record what Samantha actually handled. No fake completion. GPT cannot run in the background, so check elapsed deadlines on each resumed session.
+
+
+## Manual deployment and Miss Chaos direction
+
+**Manual frontend deployment exists:** from a current reviewed Knightfall checkout at repo root, `npx wrangler pages deploy ./public` publishes the static Pages output configured in root `wrangler.jsonc`. Confirm the existing Cloudflare Pages project, authenticated account, deployment record, commit/artifact and production alias. API Worker deployment is separate: `cd backend && npx wrangler deploy`. Never confuse the two, skip tests, run production migrations casually, or expose tokens. See the current handoff for the full safe sequence and evidence checklist.
+
+Miss Chaos's intended capability ladder is Free/public member, Administrator (more capable than Free but still restricted), then separate private advanced companions for Isis and Osiris. Private means separate owner-scoped memories, conversations, retrieval/files and tool permissions, enforced server-side. Isis gets delegated Development Lead capabilities; Osiris retains owner-only controls. This is an approved direction for future implementation, not a claim that it is already deployed.
