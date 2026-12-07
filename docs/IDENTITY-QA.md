@@ -28,7 +28,7 @@ The authorization, ownership and scheduled identity audits no longer require ten
 
 1. The authorized GitHub Actions job requests a short-lived OIDC identity token from GitHub with audience `knightfall-qa-audit`.
 2. The QA Worker validates the token signature against GitHub's published signing keys.
-3. The Worker enforces an exact trust policy: repository `xxxghostfacekidxxx-glitch/Knightfall`, stable GitHub repository ID `1301740258`, owner ID `252952996`, the default `sub` claim for `refs/heads/main`, and only the named authorization, ownership or identity workflow files. Pull-request workflows, renamed/recreated repositories, other owners and other branches are rejected.
+3. The Worker enforces an exact trust policy: repository `xxxghostfacekidxxx-glitch/Knightfall`, stable GitHub repository ID `1301740258`, owner ID `252952996`, the exact legacy or immutable `sub` claim for `refs/heads/main`, and only the named authorization, ownership or identity workflow files. Pull-request workflows, renamed/recreated repositories, other owners and other branches are rejected.
 4. The Worker checks that all five fixture records exist, are active, and still have their approved roles.
 5. It issues five ordinary QA session cookies with a ten-minute expiry. The session values are returned only to the authenticated CI job and are never written to logs or artifacts.
 6. Session records expire automatically in the isolated QA session namespace. The existing QA accounts are not reset and their passwords are not needed by CI.
