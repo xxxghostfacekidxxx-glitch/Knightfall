@@ -1,5 +1,5 @@
 /**
- * Knightfall Textract uses locally hosted upstream OCR/PDF engines.
+ * Knightfall Scribe uses locally hosted upstream OCR/PDF engines.
  * Office structure extraction remains first-party and bounded.
  */
 import {readKnightfallUpstreamImage,readKnightfallUpstreamPdf,readKnightfallUpstreamOffice} from "./chaos-textract-upstream.mjs";
