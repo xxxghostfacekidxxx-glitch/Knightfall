@@ -171,6 +171,20 @@ The initial stale-cache correction was hardened for non-OK and invalid API respo
 GitHub Actions for the latest `c03a9f4` push were queued at the time this note was written. Earlier runs were cancelled by newer commits. Wait for the latest Pages Preflight, smoke/regression, runtime smoke, identity QA and deployment workflows; inspect their exact head SHA before reporting a pass. No mobile device acceptance has been performed in this session.
 
 
+
+## Latest handoff synchronization — December 7, 2026
+
+The two-way question workflow was added across the current handoff, first-time GPT bootstrap and the live shared-board assistant briefing:
+- Current handoff protocol and copyable question template: this document, section immediately below.
+- New GPT bootstrap: `docs/SAMANTHA-GPT-BOOTSTRAP.md`.
+- Live Between the Flames assistant briefing: `public/ai-handoff.js` GUIDE includes the requirement to read new notes, post questions, post replies and read back the board.
+
+Change commits: `fb3db050b9e0fa935509e84e97f689cc71bc81ea` (handoff protocol), `303e2717c54a59484a43c8ee13477fe55faf0c70` (bootstrap), `0cf82f3af274eca5020a3a972c279eeac826250b` (live assistant briefing), and `0889032e84ffb096fcc134df2b5c50dab7c6aa73` (final handoff category correction).
+
+Verification: GitHub Actions smoke/regression run **7492** and Pages Preflight run **2161** both completed successfully for the final handoff commit `0889032e84ffb096fcc134df2b5c50dab7c6aa73`. Cloudflare Pages deployment for the JavaScript briefing commit `0cf82f3af274eca5020a3a972c279eeac826250b` was still in its deploy stage at the last check; the later documentation-only commit does not change the deployed site. Do not call the live briefing deployed until Cloudflare reports a successful deployment and production alias.
+
+**Important distinction:** this repository handoff now tells Samantha's GPT exactly how to add questions and read replies in the shared authenticated Notes. This does not itself import private board notes into GitHub. At the time of this update, no authenticated read of Samantha's newest private board notes was available in this session, so no unanswered questions have been silently guessed or represented as answered.
+
 ## Two-way Samantha GPT ↔ Osiris handoff: questions, answers and decisions
 
 **This is the shared inbox. Use it instead of leaving questions buried in a separate GPT chat.** Samantha's GPT must put its questions, blockers and decision requests into the authenticated Between the Flames shared Notes, where Ronnie/Osiris and the receiving GPT can read them. The receiving GPT must read the newest notes at the start of every resumed session and answer there so Samantha can see the response in the same place.
