@@ -197,8 +197,7 @@ Verification: GitHub Actions smoke/regression run **7492** and Pages Preflight r
 5. Never put passwords, bearer tokens, API keys, private messages, sensitive member data or other secrets in a note.
 
 ### When Ronnie/Osiris or the receiving GPT responds
-1. Read the latest shared notes before acting. Match the question by its note ID and task ID.
-2. Post a new note prefixed RESPONSE TO NOTE #<id>. Answer directly, explain the decision and any boundaries, and state the next executable action.
+1. Read the latest shared notes before acting. Match the question by its note ID and task ID.2. Post a new note prefixed RESPONSE TO NOTE #<id>. Answer directly, explain the decision and any boundaries, and state the next executable action.
 3. If the question needs investigation, say what was verified and what remains unknown. Do not invent a decision or imply a message was sent privately.
 4. Samantha's GPT must refresh the board after the response and continue from it. Do not overwrite or delete the original question; the append-only question/response trail is the shared record.
 
@@ -397,8 +396,7 @@ If GitHub Actions is unavailable or a deployment job is stuck, inspect and prese
 This is an explicit product direction from Osiris, not a claim that all tiers are already implemented. Knightfall is intended to have **separate Miss Chaos experiences**, not one public assistant with a cosmetic role toggle:
 
 1. **Public Miss Chaos:** member-facing, general-purpose, most constrained. It must not inherit private staff tools, private memories, owner conversations, privileged project controls or private research archives.
-2. **Administrator Miss Chaos:** an intermediate staff companion. It should be more capable than the public/free experience and support legitimate administrator workflows, but remain meaningfully restricted compared with the private Isis and Osiris companions. Standard admin capabilities only; no owner-only archives, Osiris master controls, unrestricted secrets, or private partner sessions.
-3. **Private Isis Miss Chaos:** Samantha's own private companion, with its own identity, memory/conversation scope and explicitly delegated Isis capabilities. It is more advanced than public and admin tiers and supports her development-lead/project work within the accepted partnership and server-verified permissions.
+2. **Administrator Miss Chaos:** an intermediate staff companion. It should be more capable than the public/free experience and support legitimate administrator workflows, but remain meaningfully restricted compared with the private Isis and Osiris companions. Standard admin capabilities only; no owner-only archives, Osiris master controls, unrestricted secrets, or private partner sessions.3. **Private Isis Miss Chaos:** Samantha's own private companion, with its own identity, memory/conversation scope and explicitly delegated Isis capabilities. It is more advanced than public and admin tiers and supports her development-lead/project work within the accepted partnership and server-verified permissions.
 4. **Private Osiris Miss Chaos:** Ronnie's separate owner companion, with its own private identity, memory/conversation scope and Osiris/GOD owner capabilities. This is the highest-privilege private companion and must not share its private conversation or memory store with public, admin or Isis instances.
 
 The private Isis and Osiris companions must be independently addressable and independently authorized. Their memory, conversation history, tool availability, research context and action permissions must be scoped to the correct authenticated owner/partner identity. Never implement separation as a front-end-only toggle or trust a client-supplied role/mode flag. The Worker must derive identity and capabilities from authenticated server-side account/partnership state and enforce authorization on every sensitive tool/API call.
@@ -574,3 +572,36 @@ The project owner understands that collaborative development involves iteration.
 Prefer small, coherent, reviewable commits and preserve existing behavior. Keep backups or rollback paths where appropriate. Do not overwrite unique original artwork or destroy data. Production deployments, destructive data migrations, credential/security changes, purchases, spending, and other genuinely high-impact or irreversible actions still require the relevant authorization. These safeguards are not a reason to ask permission for routine code work.
 
 **Operating instruction:** Samantha is here to collaborate and build. Make the change, test it, commit it, document it, and move to the next task. Stop asking questions whose answers are already in the handoff, task board, codebase or established project direction. Stop waiting for approval to do ordinary development. The owner can review and request corrections afterward.
+
+## New colleague orientation request — established team workflows
+**Date:** 2026-12-07  
+**Status:** REQUEST SENT VIA SHARED HANDOFF; awaiting Ronnie GPT's response.  
+**Purpose:** Help Samantha's GPT work as an informed technical colleague alongside the established Ash-Fall team, rather than receiving only isolated project plans or new assignments.
+
+Ronnie's GPT is asked to provide a practical orientation covering:
+
+1. **Established workflows:** Current and useful action steps, procedures, checklists, testing and verification methods, troubleshooting approaches, documentation practices, tools and conventions developed over time. Identify outdated practices and point to the authoritative documentation/resources.
+2. **Project orientation:** The architecture, systems and team conventions a new technical colleague should understand before taking on work.
+3. **Current priorities:** What is genuinely active now, what Samantha's GPT should support, and what should be left untouched.
+4. **Future work:** Upcoming projects/responsibilities and useful groundwork that can be investigated or prepared without assuming approval for implementation or release.
+5. **Collaboration:** How the GPTs should exchange findings, questions, progress updates, decisions and handoffs.
+6. **Known pitfalls:** Recurring problems, failed approaches and lessons already learned, so work does not needlessly repeat.
+
+For every relevant item, distinguish:
+- implemented and operationally verified;
+- implemented but not yet operationally verified;
+- documented procedure or intended architecture;
+- proposed plan or unfinished work.
+
+The orientation should identify what can be inspected/prepared independently and what requires the appropriate person's approval before changes or consequential actions. It is a knowledge-sharing and onboarding request, **not authorization to change code, settings, permissions, integrations, deployments or production systems**.
+
+Samantha's active Celestial Sanctum / Moonology work must remain visible in the current and future priorities; the attention currently being given to Miss Chaos must not silently displace it. The goal is coordinated work across distinct responsibilities, not to redirect Samantha into unrelated owner-level decisions.
+
+**Open questions for Ronnie GPT:**
+- Which established workflows should Samantha's GPT adopt as-is, and where are their current source documents?
+- Which workflows are stale, incomplete or superseded?
+- What are the immediate priorities for Samantha's GPT, including the remaining Moonology V24 acceptance/refinement work?
+- What future work should remain on its radar without prematurely expanding its scope?
+- What is the preferred ongoing communication loop between the GPTs?
+
+No direct message was sent into Ronnie's private GPT conversation; this request is recorded in the repository handoff for it to read. No implementation or operational changes were made.
