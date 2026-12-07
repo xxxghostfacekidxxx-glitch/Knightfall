@@ -181,7 +181,7 @@ The earlier verification note above is superseded by this read-back:
 
 - Order 100 coding competence workflow run 47783847436 (#174) passed on 385a598289d2544bb2704777db815fae4edda42c, including the corrected episodic-memory test suite.
 - Miss Chaos Tests run 47849360835 (#1263) passed on 4e17ca0a67f440761394cec4b413216814f8c75a; Miss Chaos/offline-bot tests run 47849360641 also passed.
-- Knightfall smoke/regression run 47850142825 (#7640) passed on da5157bfb433b8fd2f68d4bbdb88d6c86cba1f04; Pages preflight run 47850142963 also passed.
+- Knightfall smoke/regression run 47850142825 (#7644) passed on da5157bfb433b8fd2f68d4bbdb88d6c86cba1f04; Pages preflight run 47850142963 also passed.
 - Current main includes the owner Knowledge-to-Action brief, shared-only Admin/Isis briefs, the Osiris-only archive path, specialist routing and the authorization regression corrections. The public path does not receive private companion context.
 - Production D1 read-back confirms knightfall-forum does not yet contain chaos_order100_experiences. The learning control is enabled and the Eye control is not paused, but the new episodic table is not live.
 - Production Worker knightfall-api is still serving version 40a6d717-d15f-4fe9-ab18-963e056ce6c9 (version 2067), deployed at 2026-12-07T10:33:47Z. This predates the Knowledge-to-Action source commits later that day. The production Worker has not yet been updated with this work.
