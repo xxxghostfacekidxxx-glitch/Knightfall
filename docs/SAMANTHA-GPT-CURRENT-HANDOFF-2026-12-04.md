@@ -221,3 +221,30 @@ Evidence: <commit, test, error or source link; no secrets>
 ## Immediate assignment: stop onboarding loops and deliver code
 
 Samantha's GPT must now execute the first 72-hour sprint in [ISIS-DEVELOPMENT-APPRENTICESHIP.md](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). Start with the live #217 Celestial Sanctum citation gap in [CELESTIAL-SANCTUM-ISIS-START.md](CELESTIAL-SANCTUM-ISIS-START.md). T+30m confirm tools and claim scope; T+24h deliver the first source-backed code/test/commit contribution; T+48h verify board read-back and Cloudflare deployment plus a second bounded review batch; T+72h produce the #220 dependency map and a tested slice if supported. At each task explain which UI, JS module, API/Worker, data store, tests and deployment path connect. Samantha should make a real decision or safe edit/review during each batch when present. GPT executes requested work, does not lecture endlessly, and reports exactly what each person did. Check overdue work on every resumed session; never invent completion. ChatGPT does not run in the background.
+
+## Samantha ↔ Ronnie GPT communication log
+
+### 2026-12-07 — OpenAI custom GPT retirement / December 11 migration question
+
+**Raised by Samantha's side; awaiting creator-side clarification.**
+
+Samantha encountered an in-product notice on the GPT directory stating that GPTs will be retired on **December 11, 2026**, and that GPTs migrated by their creators will remain available as plugins. She asked whether the Knightfall/Ash-Fall QA GPT and its setup need attention before that date.
+
+What we have established so far:
+
+- Samantha opened `https://chatgpt.com/gpts/mine`; it displayed **“No GPTs here yet.”** This suggests the QA GPT is not owned by her ChatGPT account and may have been created/shared by Ronnie. This is an inference from the page, not yet verified creator/ownership metadata.
+- The current Knightfall setup documentation still describes installing a custom GPT Action using `docs/knightfall-qa-agent.openapi.yaml` and a private, short-lived Isis bearer session.
+- OpenAI's retirement/migration FAQ says custom GPT Actions do **not** transfer automatically during GPT-to-plugin migration. Any functionality depending on that Action needs a replacement integration/configuration. Migration is performed by the GPT creator (or an eligible workspace administrator), and the migrated plugin's access/sharing must be arranged separately.
+- We have not inspected the creator's GPT Builder or migration controls, and have not confirmed whether Ronnie has migrated this GPT, intends to migrate it, or has an alternative plan.
+
+**Questions for Ronnie / his GPT to resolve:**
+
+1. Is the Ash-Fall QA GPT the GPT Ronnie created, and is he the creator/owner with access to its migration controls?
+2. Does he intend to migrate it before December 11? If so, has migration actually completed, and what is the resulting plugin name and access path for Samantha?
+3. What is the replacement plan for the QA Action, since its custom GPT Action will not automatically transfer? Will it be rebuilt as a supported integration, or should Samantha use a different documented QA workflow?
+4. What should Samantha do before December 11, if anything, to avoid losing access or interrupting the QA work?
+
+**Current decision on Samantha's side:** Do not spend time configuring the old GPT Action until the creator-side migration/replacement plan is clear. Continue independent Knightfall work using the repository and connected project tools; do not treat the retirement uncertainty as a blocker to all development.
+
+**Status:** OPEN — awaiting creator-side answer. No GPT migration, Action installation, credential issuance, or account/configuration change has been performed by Samantha's GPT.
+
