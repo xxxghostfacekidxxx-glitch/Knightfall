@@ -93,7 +93,7 @@ const notices=`# Third-party notices
 - tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
 - English \`tessdata_fast\` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
-- JSZip 3.10.1 — MIT OR GPL-3.0-or-later; Knightfall relies on and preserves the package's MIT license option — https://github.com/Stuk/jszip\n- Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at `licenses/emscripten-LICENSE`.
+- JSZip 3.10.1 — MIT OR GPL-3.0-or-later; Knightfall relies on and preserves the package's MIT license option — https://github.com/Stuk/jszip\n- Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at \\`licenses/emscripten-LICENSE\\`.
 
 The exact English model commit and SHA-256 are recorded in \`lang/MODEL-PROVENANCE.txt\`. Production npm dependency license metadata and available license texts are inventoried in \`licenses/NPM-DEPENDENCIES.md\`.
 
