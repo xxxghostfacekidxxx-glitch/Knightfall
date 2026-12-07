@@ -30,6 +30,8 @@ test("account D1 quota is measured without D1 calls, shared within the UTC day, 
  const first=await Promise.all([readD1Traffic(env,now,fetcher),readD1Traffic(env,now,fetcher)]);
  assert.equal(calls,1);assert.equal(first[0].rows_read,3750000);assert.equal(d1BackgroundPolicy(first[0]).allow,false);
  await readD1Traffic(env,now+60000,fetcher);assert.equal(calls,2);
+ assert.equal(d1BackgroundPolicy({available:true,rows_read:2500000,rows_written:1}).allow,false);
+ assert.equal(d1BackgroundPolicy({available:true,rows_read:2000000,rows_written:1}).allow,true);
  assert.equal(d1BackgroundPolicy({available:true,rows_read:1,rows_written:75000}).allow,false);
  assert.equal(d1BackgroundPolicy({available:true,rows_read:1,rows_written:1}).allow,true);
  assert.equal(d1BackgroundPolicy({available:false}).mode,"unknown");
