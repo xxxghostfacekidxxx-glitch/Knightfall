@@ -1,4 +1,6 @@
-# Knightfall Textract · Self-hosted upstream engines (December 2026)
+# Knightfall Textract · Product and self-hosted engines (December 2026)
+
+**Product ownership boundary:** Knightfall owns the Textract workbench, interface, document workflow, local integration, extraction orchestration, tests, and Knightfall-specific features. Tesseract.js, tesseract.js-core, PDF.js, JSZip, and the English OCR model remain upstream components under their own licenses. See [Knightfall Textract ownership and licenses](KNIGHTFALL-TEXTRACT-OWNERSHIP-AND-LICENSES.md) and the generated [third-party notices](/vendor/textract/THIRD-PARTY-NOTICES.md). Do not remove upstream copyright/license notices or present those engines as Knightfall-authored.
 
 ## Active engine
 
@@ -35,7 +37,7 @@ JSZip validates the Office package, while Knightfall's existing bounded OOXML re
 
 ## Build and verification
 
-The vendor workflow is triggered by changes to `package.json`, `package-lock.json`, the vendor builder, or its workflow. It runs `npm install`, fetches the official `tessdata_fast` repository, builds local assets, and commits them to `main`. The Pages release guard checks the Textract dispatch, module syntax, and regression tests.
+The vendor workflow is triggered by changes to `package.json`, `package-lock.json`, the vendor builder, or its workflow. It runs `npm install`, fetches the official English `tessdata_fast` model, builds local assets, preserves upstream license texts, generates a third-party notice, and commits them to `main`. The model currently tracks upstream `main`; record and pin a model commit plus checksum before treating the model build as fully reproducible. The Pages release guard checks the Textract dispatch, module syntax, and regression tests.
 
 Required device acceptance remains:
 1. Open Textract on Android Chrome and confirm all vendor requests resolve from `ash-fall.com/vendor/textract/`, with no third-party requests.
