@@ -1,6 +1,9 @@
 tesseract-core/giflib/COPYING
+tesseract-core/leptonica/leptonica-license.txt
+tesseract-core/leptonica/prog/leptonica-license.txt
 tesseract-core/leptonica/prog/patent.png
-tesseract-core/libjpeg/UPSTREAM-README.txt
+tesseract-core/leptonica/src/leptonica-license.txt
+tesseract-core/libjpeg/IJG-LICENSE.txt
 tesseract-core/libpng/LICENSE
 tesseract-core/libpng/contrib/gregbook/COPYING
 tesseract-core/libpng/contrib/gregbook/LICENSE
