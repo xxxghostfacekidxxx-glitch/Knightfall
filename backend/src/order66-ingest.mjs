@@ -3,12 +3,13 @@ import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";
 import {normalizeMilitaryOutcome} from "./military-public-library.mjs";
 import {archiveAssignment,normalizeArchiveOutcome} from "./chaos-internet-archive.mjs";
 import {assignments,normalizeCandidates,toolCandidates,runKnowledgeResearch,RESEARCH_SLOT_MS,RESEARCH_BATCH_SIZE,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";
-import {readD1Traffic,d1BackgroundPolicy} from "./quota-telemetry.js";
+import {readD1Traffic,d1BackgroundPolicy,readWorkerTraffic,workerBackgroundPolicy} from "./quota-telemetry.js";
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
 const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|type_error_no_cause|econnreset|econnrefused|enotfound|eai_again|etimedout|und_err_connect_timeout|und_err_socket|cert_has_expired|unable_to_verify_leaf_signature|response_limit|invalid_source|request_or_storage_error)$/;
 // Recover missed runner slots without unbounded replay or accepting arbitrary assignments.
 export const RESEARCH_REPLAY_SLOTS=72, RESEARCH_BACKLOG_PER_RUN=4;
 export function validResearchSlot(hour,now){const current=Math.floor(now/RESEARCH_SLOT_MS);return Number.isSafeInteger(hour)&&hour>=0&&hour<=current&&hour>=current-RESEARCH_REPLAY_SLOTS+1;}
+export function hourlyResearchSlot(now=Date.now()){const current=Math.floor(now/RESEARCH_SLOT_MS);return Math.floor(current/12)*12;}
 function failureValue(x){if(x==null)return null;if(typeof x!=="string"||!failure.test(x))throw Error("Invalid diagnostic");return x;}
 export function normalizeResearchUpload(payload,now=Date.now()){
  if(!payload||!Number.isSafeInteger(payload.runId)||payload.runId<1||!/^\d{1,12}$/.test(String(payload.hour))||!Number.isSafeInteger(payload.hour)||! /^[a-f0-9]{40}$/.test(payload.sha||""))throw Error("Invalid provenance");
@@ -41,11 +42,13 @@ export async function ingestResearch({env,body,token,now=Date.now(),verify=verif
 }
 
 // The runner checks the shared budget BEFORE making upstream requests. No writes or data disclosure.
-export async function researchPreflight({env,token,hour,runId,sha,now=Date.now(),verify=verifyGitHubAuditToken}){
+export async function researchPreflight({env,token,hour,runId,sha,now=Date.now(),verify=verifyGitHubAuditToken,fetcher=fetch}){
  const current=Math.floor(now/RESEARCH_SLOT_MS);
  if(!validResearchSlot(hour,now)||!Number.isSafeInteger(runId)||runId<1||! /^[a-f0-9]{40}$/.test(sha||""))return {status:400};
  if(!await verify({token,runId,sha,now,purpose:"order66"}))return {status:401};
- if(!d1BackgroundPolicy(await readD1Traffic(env,now),Boolean(env.CLOUDFLARE_ACCOUNT_ID)).allow)return {status:200,result:{collect:false,reason:"d1_budget_reserve",backlog:[]}};
+ const [d1Usage,workerUsage]=await Promise.all([readD1Traffic(env,now,fetcher),readWorkerTraffic(env,now,fetcher)]);
+ if(!d1BackgroundPolicy(d1Usage,Boolean(env.CLOUDFLARE_ACCOUNT_ID)).allow)return {status:200,result:{collect:false,reason:"d1_budget_reserve",backlog:[]}};
+ if(!workerBackgroundPolicy(workerUsage,Boolean(env.CLOUDFLARE_ACCOUNT_ID)).allow)return {status:200,result:{collect:false,reason:"worker_budget_reserve",backlog:[]}};
  const state=await env.DB.prepare("SELECT k.enabled,e.paused,EXISTS(SELECT 1 FROM site_settings WHERE key=?) AS accepted FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1").bind("order66_ingest:"+hour).first();
  if(!state||Number(state.enabled)!==1||Number(state.paused)!==0)return {status:200,result:{collect:false,reason:"paused"}};
  // Replay failed slots and leases abandoned by terminated Workers. Never

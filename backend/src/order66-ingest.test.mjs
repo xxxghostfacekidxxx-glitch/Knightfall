@@ -1,5 +1,26 @@
-import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";import {normalizeResearchUpload,ingestResearch,researchPreflight,validResearchSlot,RESEARCH_REPLAY_SLOTS} from "./order66-ingest.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_LEASE_TIMEOUT_MS} from "./chaos-knowledge-fleet.mjs";import {DISCIPLINE_START_SLOT} from "./order150-disciplines.mjs";import {normalizeResearchUpload,ingestResearch,researchPreflight,validResearchSlot,hourlyResearchSlot,RESEARCH_REPLAY_SLOTS} from "./order66-ingest.mjs";
 const now=Date.now(),hour=Math.floor(now/300000);const payload={runId:42,sha:"a".repeat(40),hour,results:assignments(hour*300000).map(a=>({key:a.key,source:a.source,records:[],primaryFailure:null,error:null}))};
+test("hourly fallback targets the same canonical slot as the Worker run",()=>{
+ const hourStart=Math.floor(now/3600000)*3600000;
+ assert.equal(hourlyResearchSlot(hourStart+42*60000),Math.floor(hourStart/RESEARCH_SLOT_MS));
+ assert.equal(hourlyResearchSlot(hourStart+58*60000),Math.floor(hourStart/RESEARCH_SLOT_MS));
+ assert.equal(hourlyResearchSlot(hourStart+60*60000),Math.floor((hourStart+3600000)/RESEARCH_SLOT_MS));
+});
+test("preflight blocks fallback when account-wide Worker request reserve is reached",async()=>{
+ const testNow=now+10*60*1000,sqls=[];
+ const env={CLOUDFLARE_ACCOUNT_ID:"fixture-account",CLOUDFLARE_ANALYTICS_TOKEN:"fixture",DB:{prepare(sql){sqls.push(sql);throw Error("D1 must not be touched when the Worker reserve is reached");}}};
+ const fetcher=async(_url,options)=>{
+  const query=JSON.parse(options.body).query;
+  const data=query.includes("d1AnalyticsAdaptiveGroups")
+   ?{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:0,rowsWritten:0}}]}]}}
+   :{viewer:{accounts:[{workersInvocationsAdaptive:[{sum:{requests:50000,errors:0,subrequests:0}}]}]}};
+  return new Response(JSON.stringify({data}),{status:200,headers:{"content-type":"application/json"}});
+ };
+ const out=await researchPreflight({env,token:"fixture",hour:Math.floor(testNow/RESEARCH_SLOT_MS),runId:42,sha:"a".repeat(40),now:testNow,verify:async()=>true,fetcher});
+ assert.equal(out.result.collect,false);
+ assert.equal(out.result.reason,"worker_budget_reserve");
+ assert.equal(sqls.length,0);
+});
 test("exact current scheduled identities and canonicalized sources",()=>{const p=structuredClone(payload);const a=p.results[0];a.records=a.source==="wikidata"?[{id:"Q42",title:"Compiler",description:"Sample",url:"https://evil.invalid"}]:a.source==="github"?[{title:"example/project",license:"MIT",url:"https://evil.invalid"}]:a.source==="gitlab"?[{id:"gitlab:5",title:"example/project",url:"https://evil.invalid"}]:[{title:"example",url:"https://evil.invalid"}];const out=normalizeResearchUpload(p,now);assert.equal(out.results.size,5);assert.doesNotMatch(JSON.stringify([...out.results.values()]),/evil.invalid/);assert.throws(()=>normalizeResearchUpload({...p,hour:hour-RESEARCH_REPLAY_SLOTS},now));p.results[0].source="private";assert.throws(()=>normalizeResearchUpload(p,now));});
 test("allowlisted transport diagnostics survive intake while raw error text is rejected",()=>{
  const p=structuredClone(payload);

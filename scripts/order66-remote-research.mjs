@@ -5,6 +5,7 @@ import {collectMilitaryOutcome} from "../backend/src/military-public-library.mjs
 import {archiveAssignment,collectArchiveOutcome} from "../backend/src/chaos-internet-archive.mjs";
 // Only predetermined public software research; no Cloudflare credentials or SQL access.
 import {assignments,collectAssignment,RESEARCH_SLOT_MS} from "../backend/src/chaos-knowledge-fleet.mjs";
+import {hourlyResearchSlot} from "../backend/src/order66-ingest.mjs";
 import {verifyGitHubAuditToken} from "../backend/src/developer-audit-oidc.js";
 // Emit only a fixed allowlisted transport code. Never log URLs, headers, response bodies,
 // credentials, request payloads, or arbitrary exception messages.
@@ -15,7 +16,7 @@ function reportTransportFailure(error){
  console.error("source_transport_diagnostic:"+code);
 }
 const diagnosticFetch=(...args)=>fetch(...args).catch(error=>{reportTransportFailure(error);throw error;});
-const endpoint="https://api.ash-fall.com/api/internal/order66-research",hour=Math.floor(Date.now()/RESEARCH_SLOT_MS),runId=Number(process.env.GITHUB_RUN_ID),sha=process.env.GITHUB_SHA;
+const endpoint="https://api.ash-fall.com/api/internal/order66-research",hour=hourlyResearchSlot(Date.now()),runId=Number(process.env.GITHUB_RUN_ID),sha=process.env.GITHUB_SHA;
 if(process.env.GITHUB_REF!=="refs/heads/main"||!Number.isSafeInteger(runId)||runId<1||! /^[a-f0-9]{40}$/.test(sha||""))throw Error("Invalid CI identity");
 const issue=new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);issue.searchParams.set("audience",endpoint);
 const response=await fetch(issue,{headers:{authorization:"Bearer "+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:"error",signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error("OIDC issue failed: "+response.status);
