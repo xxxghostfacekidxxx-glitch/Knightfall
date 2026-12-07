@@ -118,6 +118,7 @@ jobs:
           node --test backend/src/message-conversation-summary.test.mjs scripts/messaging-history-deeplink.test.mjs
           node --test backend/src/date-journal.test.mjs
           node --test backend/src/mind-of-madness.test.mjs
+          node --test backend/src/quota-telemetry.test.mjs backend/src/order150-support.test.mjs backend/src/chaos-infrastructure-diagnostics.test.mjs backend/src/chaos-knowledge-fleet.test.mjs
           node --test scripts/eye-tool-review.test.mjs
           node --test scripts/privacy-assistance.test.mjs
           node --test scripts/bot-creator-access.test.mjs backend/src/home-activity-feed.test.mjs backend/src/staff-capabilities.test.mjs backend/src/eye-of-horus.test.mjs backend/src/god-trash.test.mjs
