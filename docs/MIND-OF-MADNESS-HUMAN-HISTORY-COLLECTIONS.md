@@ -496,3 +496,23 @@ Sources:
 - Richard A. Leo and Deborah Davis, “From False Confession to Wrongful Conviction: Seven Psychological Processes”: https://doi.org/10.1177/009318531003800103
 
 **Interpretive safeguard:** distinguish a framework's descriptive usefulness from validated causal claims. Do not diagnose a group or person from a checklist, and do not equate unfamiliar belief, voluntary commitment, or intense community life with coercion. Document specific conduct, credible evidence, power relations, ability to leave, threats, exploitation and legal findings.
+
+
+### New religious movements — primary records for Peoples Temple, Waco and Aum
+
+**Peoples Temple / Jonestown.** San Diego State University's Peoples Temple Collection (MS-0183) preserves organizational documents, recordings and transcripts, government records, investigation files, legal material and documents relating to survivors and relatives. The collection includes materials created by members, public agencies and families. Its finding aid is a guide to diverse sources, not a unified verdict. Compare recordings and contemporaneous documents with survivor accounts, family records, court records and later scholarship. Record the creator and provenance of each item, and treat redactions and transcript gaps as evidentiary limitations.
+
+Primary archive: San Diego State University Special Collections, Peoples Temple Collection. https://archives.sdsu.edu/repositories/2/resources/145
+
+**Branch Davidians / Waco.** The U.S. Department of Justice's 1993 report documents the government's account of agency responsibilities, negotiations, decisions and internal review. A separate DOJ evaluation and later congressional oversight records provide additional institutional perspectives. These are important primary government sources, but they have defined scopes and institutional standpoints. Compare them with survivor testimony, court records, independent scholarship and records of the broader public inquiry. Preserve disagreement and uncertainty rather than treating one report as a complete account.
+
+Primary government records:
+- U.S. Department of Justice, *Report to the Deputy Attorney General on the Events at Waco, Texas* (1993): https://www.justice.gov/archives/publications/waco/report-deputy-attorney-general-events-waco-texas
+- U.S. Department of Justice, *Evaluation of the Handling of the Branch Davidian Stand-Off* (1993): https://www.justice.gov/archives/publications/waco/evaluation-handling-branch-davidian-stand-waco-texas
+- U.S. House of Representatives, Waco investigation report (1996): https://www.govinfo.gov/content/pkg/CRPT-104hrpt749/pdf/CRPT-104hrpt749.pdf
+
+**Aum Shinrikyo.** Japan's Public Security Intelligence Agency has published a retrospective on the group's violent crimes, later organizational status and the continuing effects on victims, families and bereaved people. Use this as a government source for the agency's perspective on organizational continuity and public safety. Cross-check with court judgments, survivor and family accounts, independent scholarship and other public records. Do not collapse the experiences and responsibility of all members into one category, and do not allow a security-agency narrative to replace victim testimony.
+
+Institutional source: Japan Public Security Intelligence Agency, “25 Years After the Tokyo Subway Sarin Gas Attacks.” https://www.moj.go.jp/psia/25years_after_the_tokyo_subway_sarin_gas_attacks
+
+**Case-study standard:** these records support historical research into leadership, belief, institutional response, group dynamics, due process and victim support. They are not operational manuals. Avoid reproducing attack mechanics, sensational imagery or graphic detail. Give priority to the names, testimony, rights and continuing needs of people harmed.
