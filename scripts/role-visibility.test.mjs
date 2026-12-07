@@ -43,6 +43,14 @@ test("admin search and direct tab requests cannot reactivate owner-only tabs",()
  assert.match(admin,/if \(!allowedAdminTab\(tab\)\) return/);
  assert.match(admin,/canManageOwner\?\[deletedVault\(\)\]:\[\]/);
 });
+test("accepted Isis partnership is resolved into the authenticated QA-button capability",()=>{
+ const source=read("backend/src/index.js");
+ assert.match(source,/ai_handoff_partner ap WHERE ap\.slot=1 AND ap\.status='accepted' AND ap\.user_id=users\.id\) AS is_isis/);
+ assert.match(source,/staff_access:access/);
+ const isis=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ assert.equal(isis.can_manage_qa_accounts,true);
+});
+
 test("verified Isis receives the same QA Accounts button as Osiris",()=>{
  const isis=staffCapabilities({status:"active",role:"admin",is_isis:1});
  const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
