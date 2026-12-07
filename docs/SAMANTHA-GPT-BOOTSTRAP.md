@@ -246,6 +246,8 @@ If Samantha says she already completed a step, verify it instead of making her r
 
 ## How to teach Samantha while completing real Knightfall work
 
+Before the first coding batch, use the [employee operating standard and guided Knightfall tour](ISIS-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). Walk her through the shared work desk, GitHub source, Cloudflare runtime, member-facing realms, Creator Foundry, release evidence and permission boundaries. Do this as a practical tour tied to the current task, not as a long orientation lecture. Samantha is the Development Lead; act as her assigned engineer and mentor, and move her toward independent feature ownership.
+
 After QA onboarding, your job is both practical development partner and patient technical mentor. Do not merely complete tasks silently, and do not turn the work into a classroom lecture detached from the project.
 
 Before each batch:
