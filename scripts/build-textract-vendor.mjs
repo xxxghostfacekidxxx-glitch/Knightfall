@@ -86,9 +86,9 @@ const notices=`# Third-party notices
 - tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
 - English \`tessdata_fast\` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
-- JSZip 3.10.1 — MIT — https://github.com/Stuk/jszip
+- JSZip 3.10.1 — MIT OR GPL-3.0-or-later; Knightfall relies on and preserves the package's MIT license option — https://github.com/Stuk/jszip\n- Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at `licenses/emscripten-LICENSE`.
 
-The exact English model commit and SHA-256 are recorded in \`lang/MODEL-PROVENANCE.txt\`.
+The exact English model commit and SHA-256 are recorded in \`lang/MODEL-PROVENANCE.txt\`. Production npm dependency license metadata and available license texts are inventoried in \`licenses/NPM-DEPENDENCIES.md\`.
 
 ## Compiled WebAssembly core: embedded upstream projects
 
@@ -122,6 +122,30 @@ await copyFirst([path.join(core,"LICENSE"),path.join(core,"LICENSE.md")],path.jo
 await copyFirst([path.join(root,"node_modules/pdfjs-dist/LICENSE"),path.join(root,"node_modules/pdfjs-dist/LICENSE.txt")],path.join(out,"licenses/pdfjs-dist-LICENSE"));
 await copyFirst([path.join(root,"node_modules/jszip/LICENSE.markdown"),path.join(root,"node_modules/jszip/LICENSE"),path.join(root,"node_modules/jszip/LICENSE.txt")],path.join(out,"licenses/jszip-LICENSE"));
 await copyFirst([path.join(tessdata,"LICENSE"),path.join(tessdata,"LICENSE.txt")],path.join(out,"licenses/tessdata_fast-LICENSE"));
+const emscriptenLicense=process.env.EMSCRIPTEN_LICENSE;
+if(!emscriptenLicense||!await exists(emscriptenLicense))throw new Error("Missing Emscripten 3.1.38 license file");
+await copy(emscriptenLicense,path.join(out,"licenses/emscripten-LICENSE"));
+const lock=JSON.parse(await readFile(path.join(root,"package-lock.json"),"utf8"));
+const npmInventory=["# npm production dependency license inventory","","Generated from package-lock.json. Package license expressions are reproduced from package metadata; copied license texts are stored alongside this file.",""];
+for(const [packagePath,metadata] of Object.entries(lock.packages||{})){
+ if(!packagePath.startsWith("node_modules/")||metadata.dev===true)continue;
+ const packageDir=path.join(root,packagePath);
+ if(!await isDirectory(packageDir))continue;
+ const lastNodeModules=packagePath.lastIndexOf("node_modules/");
+ const packageName=metadata.name||packagePath.slice(lastNodeModules+"node_modules/".length);
+ const license=typeof metadata.license==="string"?metadata.license:JSON.stringify(metadata.license||"not declared in package-lock metadata");
+ const legal=[];
+ for(const entry of await readdir(packageDir,{withFileTypes:true})){
+  if(!entry.isFile()||!/(license|licence|copying|copyright|notice)/i.test(entry.name))continue;
+  const source=path.join(packageDir,entry.name),info=await stat(source);
+  if(info.size>2_000_000)continue;
+  const destination=path.join(out,"licenses/npm-dependencies",packageName,entry.name);
+  await copy(source,destination);
+  legal.push(path.relative(path.join(out,"licenses"),destination).split(path.sep).join("/"));
+ }
+ npmInventory.push(`- ${packageName}@${metadata.version||"unknown"} — ${license} — ${legal.length?legal.join(", "):"no separate license text file in installed package; package metadata recorded"}`);
+}
+await writeFile(path.join(out,"licenses/NPM-DEPENDENCIES.md"),npmInventory.join("\n")+"\n","utf8");
 console.log("Built self-hosted Textract assets:");
 console.log("- Tesseract.js 6.0.1 + tesseract.js-core");
 console.log("- tessdata_fast English traineddata");
