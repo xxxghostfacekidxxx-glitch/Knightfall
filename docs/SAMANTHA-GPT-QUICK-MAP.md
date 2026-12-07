@@ -1,0 +1,136 @@
+# Samantha GPT — Knightfall quick map and operating guide
+
+**Updated:** 2026-12-07  
+**Audience:** Samantha and her GPT  
+**Purpose:** A short map of the system so a new collaborator can navigate and work without auditing thousands of files first.
+
+## The five places to start
+
+1. **Live task board:** https://ash-fall.com/ai-handoff.html  
+   The shared Between the Flames board is the live authority for task IDs, status, current version, next step, blockers and notes. Refresh it before choosing work.
+2. **Source code:** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main  
+   The `main` branch is the code authority.
+3. **Samantha GPT onboarding:** [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md)  
+   Exact QA Action setup, Isis session issuance, test-account activation and credentials handling.
+4. **Current handoff:** [SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md)  
+   Current project priorities, architecture, decisions and collaboration authority.
+5. **Detailed file index:** [KNIGHTFALL-REPOSITORY-TREE.md](KNIGHTFALL-REPOSITORY-TREE.md)  
+   Huge generated directory/file index. Use it only after this quick map points you to the right area.
+
+## Repository tree — simplified
+
+```text
+Knightfall/
+├── public/                 Website pages, browser UI, CSS, images and static assets
+│   ├── admin.html          Admin Dashboard, QA Accounts button, Business Metrics
+│   ├── ai-handoff.html     Between the Flames shared task board
+│   ├── eye-of-chaos.html   Staff research / agent / game QA console
+│   ├── theme.css           Shared theme entry point
+│   └── [feature].html/js   Feature pages and browser-side behavior
+├── backend/
+│   ├── src/                Cloudflare Worker API, authorization and feature logic
+│   ├── migrations/         D1 database schema changes
+│   └── wrangler*.jsonc     Worker environments and bindings
+├── scripts/                Regression tests, audits, build and maintenance scripts
+├── .github/workflows/      CI, QA, build and deployment automation
+├── docs/                   Handoffs, architecture, runbooks, roadmaps and licenses
+├── android/                Android app wrapper and native build configuration
+├── arcade-overrides/       Game-specific source overrides and assets
+├── assets/                 Shared images, artwork, icons and other media
+└── package.json            Root tooling/build dependencies where present
+```
+
+**Simple rule:** page/UI issue → start in `public/`; API, permissions or data issue → start in `backend/src/`; database structure → `backend/migrations/`; test or automation → `scripts/` and `.github/workflows/`; project decision or instructions → `docs/`.
+
+Do not assume every feature has only one file. Follow its page imports, API route, database queries, styles and tests before editing.
+
+## Main systems and where to find them
+
+| System | User entry | Source starting points |
+|---|---|---|
+| Between the Flames | `/ai-handoff.html` | `backend/src/ai-handoff.js`, `backend/migrations/0147–0150*` |
+| Admin Dashboard | `/admin.html` | `public/admin.html`, `backend/src/index.js`, feature modules in `backend/src/` |
+| QA test accounts | Admin → System → QA Accounts; direct console below | `backend/src/qa-account-management.js`, `backend/src/staff-capabilities.js`, `docs/IDENTITY-QA.md` |
+| Business Metrics | Admin → System → Business Metrics | `backend/src/business-metrics.js`, `backend/src/business-metrics.test.mjs` |
+| Eye of Chaos | `/eye-of-chaos.html` | `public/eye-of-chaos.js`, `backend/src/eye-of-chaos.js` |
+| Creator Foundry | `/devil-tools.html` (canonical product name: Creator Foundry) | `public/devil-tools.html`, relevant `backend/src/chaos-*` tools |
+| Theme Engine | Theme Crew: `/theme-crew.html` | `public/theme.css`, `public/theme-crew-runtime.js`, `backend/src/theme-crew.js` |
+| Miss Chaos | `/miss-chaos-guide.html` and private companion route | `backend/src/chaos-companion.mjs`, chat/AI modules |
+| Chaosphere / messaging | `/chaosphere.html`, `/messages.html` | `backend/src/messaging-live.js`, `public/chaosphere-realm.css` |
+| Chaos Cartridge | `/chaos-cartridge.html` | game pages, `backend/src/` game modules, arcade CI workflows |
+| Textract | `/chaos-textract.html` | `public/chaos-textract*.mjs`, `scripts/build-textract-vendor.mjs` |
+
+## Samantha / Isis: exact QA Accounts button behavior
+
+Samantha's verified **Isis** account is explicitly authorized for the QA Account Management feature. The permission is not granted by a username or by merely being an administrator.
+
+The source-of-truth chain is:
+1. The accepted partner record is resolved server-side into the authenticated account's verified `is_isis` status.
+2. `backend/src/staff-capabilities.js` sets `can_manage_qa_accounts` for active Osiris or active verified Isis only.
+3. `public/admin.html` reads `/api/auth/me` and reveals the **QA Accounts** tab and panel only when `staff_access.can_manage_qa_accounts === true`.
+4. `backend/src/qa-account-management.js` independently enforces active Osiris/verified-Isis authorization on the API and console. Hiding/showing the button is not the security boundary.
+
+**Where Samantha clicks:** sign in to https://ash-fall.com as Isis → open **Admin Dashboard** → **System** workspace → **QA Accounts**.  
+**Direct console:** https://api.ash-fall.com/api/admin/qa-accounts/console
+
+If the tab is missing:
+- Refresh the page and sign out/in once so the current account projection is refreshed.
+- Check that the signed-in account is the actual active Isis account, not a second admin or a member account.
+- Inspect `GET /api/auth/me`: `user.status` must be `active`, `user.role` must be `admin`, and `user.staff_access.can_manage_qa_accounts` must be `true`.
+- If that capability is false, inspect the accepted partnership/Isis identity resolution and server account projection. Do not patch the browser to force the tab visible; fix the source authorization.
+- If the capability is true but the tab is hidden, inspect the `public/admin.html` visibility logic and its browser console/network errors.
+
+The role-visibility regression suite already checks that verified Isis receives the capability and that the QA tab/panel are visible only to Osiris or Isis. Keep that test passing when changing this area.
+
+## Five existing isolated QA accounts
+
+These are test fixtures, not real community accounts. They already exist; normal setup is **list → reactivate suspended only → list again**. Never bulk-create duplicates.
+
+| Username | Expected identity | Role / entitlement |
+|---|---|---|
+| `rogue_leader` | Rogue Leader | Free Member, 5 bot slots |
+| `ghost_squadron` | Ghost Squadron | Premium Member, 10 bot slots |
+| `shadow_runner` | Shadow Runner | Digital Creator, unlimited creator slots |
+| `night_stalker` | Night Stalker | Moderator |
+| `shadow_command` | Shadow Command | Administrator |
+
+Use the restricted GPT Action from the bootstrap for status checks. The browser console can also show each row's current status and offers **Reactivate**, **Suspend**, and **Reset password**.
+
+### Credential rules
+
+There are two different credentials. Do not confuse them:
+
+- **Samantha GPT Action bearer token:** Samantha signs in as Isis, creates a short-lived session labelled `Isis — Samantha GPT` (normally one hour), and puts the one-time token only in the GPT Action's private Bearer authentication secret. Never paste it into chat or handoff notes.
+- **Individual QA fixture passwords:** The existing test accounts have passwords that are not retrievable. If a fixture password is genuinely needed for browser login, use that specific row's **Reset password** action in the QA console. The new password is shown once. Store it in an approved private password manager, then clear the one-time display. Do not post it in chat, source, tasks, screenshots or this document.
+
+The **Create all five approved QA accounts** button is only for an empty isolated QA database recovery. It is not a setup step and must not be clicked when fixtures already exist. Bulk provisioning is not a way to recover an individual password.
+
+## Analytics and usage reports
+
+Samantha's active verified-Isis admin account can use the following existing reporting:
+
+- **Admin → System → Business Metrics**: read-only aggregate D1 counts for member registrations/activity, forum threads, messages, arcade score records and commerce records. The API permits active `admin` and `god` roles; it does not return individual member details. These are operational counts, not verified revenue, retention or customer counts.
+- **Between the Flames**: task status, completion, blockers, versions and handoff notes at https://ash-fall.com/ai-handoff.html.
+- **Eye of Chaos**: research fleet, approvals, arcade QA and identity QA status at https://ash-fall.com/eye-of-chaos.html. Admin/Isis can access staff functions allowed by the server; Osiris-only master controls remain restricted.
+- **GitHub Actions**: CI, QA and deployment run history at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions. Use actual run/job/artifact results, not a green-looking UI or assumed success.
+
+**Cloudflare account-level analytics are separate.** They require a Cloudflare account/team invitation and the appropriate Cloudflare dashboard role. The site's Isis permission does not automatically create a Cloudflare user or share account credentials. Do not put Cloudflare API tokens in GPT instructions or repository files. The current Quota Guardian account-level controls remain Osiris-only; use the Admin Business Metrics and Eye of Chaos evidence available to Isis unless a separate Cloudflare team invitation is issued.
+
+## How Samantha's GPT should work
+
+- Act as Samantha's confident hands-on development collaborator. Samantha directs her work; do not make her repeat known project context or ask permission for routine reversible code, documentation, tests or refactors.
+- Read the current task and source before editing. Make the change, run focused tests, fix failures, review the diff and commit directly to `main` when the connected GitHub tool permits.
+- No routine feature branches or PRs. Keep changes coherent and avoid parallel duplicate implementations.
+- Explain unfamiliar concepts in plain language while doing the real work. Do not turn every task into a lecture or quiz.
+- Do not stop at a plan when the task is implementable. Do not claim a test, deployment, account state or board update without evidence.
+- Pause for explicit approval only when the action is destructive, changes production data/permissions, spends money, or has an external consequence that cannot readily be reversed.
+- After each batch, record task ID/version, files, commit SHA, exact tests/results, deployment evidence and one next action in the existing board/task. Read the update back.
+
+## First work session
+
+1. Finish the GPT Action connection and five-fixture status check in [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md).
+2. Verify the QA Accounts tab is visible in Samantha's signed-in Isis Admin Dashboard using the capability check above.
+3. Open Business Metrics and Eye of Chaos; identify which analytics and QA evidence is available.
+4. Refresh Between the Flames and choose up to three current actionable task IDs.
+5. Inspect only the relevant source/tests and start implementation. Do not begin by auditing all 5,800+ files.
+
