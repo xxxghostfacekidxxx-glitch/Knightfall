@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readWorkerTraffic, readD1Traffic, d1BackgroundPolicy, workerBackgroundPolicy } from "./quota-telemetry.js";
+import { readWorkerTraffic, readD1Traffic, readKvTraffic, d1BackgroundPolicy, workerBackgroundPolicy } from "./quota-telemetry.js";
 
 test("unconfigured analytics never calls provider", async () => {
  const r = await readWorkerTraffic({}, Date.now(), () => { throw Error("unexpected request"); });
@@ -61,7 +61,6 @@ test("reports only bounded D1 access diagnostics and still fails closed", async(
   assert.doesNotMatch(JSON.stringify(r),/test-token|test-/);
  }
 });
-
 test("partial, empty, or malformed account analytics never release background work",async()=>{
  const good={sum:{rowsRead:2000,rowsWritten:4}};
  const samples=[{errors:[{message:"temporary failure"}],data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[good]}]}}},
@@ -73,4 +72,42 @@ test("partial, empty, or malformed account analytics never release background wo
   assert.equal(r.code,"invalid-response");
   assert.equal(d1BackgroundPolicy(r,true).allow,false);
  }
+});
+
+test("unconfigured KV analytics never calls provider",async()=>{
+ const r=await readKvTraffic({},Date.UTC(2026,11,7),()=>{throw Error("unexpected request");});
+ assert.equal(r.available,false);
+});
+test("KV analytics reports adaptive-sampled namespace totals for the UTC day",async()=>{
+ const env={CLOUDFLARE_ANALYTICS_TOKEN:"private-kv-token",CLOUDFLARE_ACCOUNT_ID:"kv-test"};
+ let request;
+ const now=Date.UTC(2026,11,7,8,0);
+ const r=await readKvTraffic(env,now,async(url,options)=>{
+  request={url,options};
+  return {ok:true,json:async()=>({data:[
+   {namespaceId:"namespace-a",actionType:"read",result:"hot_read",httpStatus:"200",samples:"10",estimatedOperations:"100"},
+   {namespaceId:"namespace-a",actionType:"write",result:"uploaded",httpStatus:"200",samples:"2",estimatedOperations:"3"},
+   {namespaceId:"namespace-b",actionType:"delete",result:"error",httpStatus:"500",samples:"1",estimatedOperations:"1"},
+   {namespaceId:"namespace-b",actionType:"list",result:"cold_read",httpStatus:"200",samples:"4",estimatedOperations:"4"}
+  ]})};
+ });
+ assert.equal(r.available,true);
+ assert.equal(r.day,"2026-12-07");
+ assert.equal(r.reads,100);assert.equal(r.writes,3);assert.equal(r.deletes,1);assert.equal(r.lists,4);
+ assert.equal(r.failed_operations,1);
+ assert.equal(r.namespaces.length,2);
+ assert.equal(r.sampled,true);
+ assert.equal(request.options.headers.Authorization,"Bearer private-kv-token");
+ assert.match(decodeURIComponent(request.url),/timestamp >= toDateTime\('2026-12-07 00:00:00'\)/);
+ assert.doesNotMatch(JSON.stringify(r),/private-kv-token|kv-test/);
+});
+test("KV analytics cache coalesces same-day requests and never treats rejected data as zero",async()=>{
+ const env={CLOUDFLARE_ANALYTICS_TOKEN:"private",CLOUDFLARE_ACCOUNT_ID:"kv-cache-test"};
+ const now=Date.UTC(2026,11,6,12);
+ let calls=0;
+ const fetcher=async()=>{calls++;return {ok:true,json:async()=>({data:[]})};};
+ const results=await Promise.all([readKvTraffic(env,now,fetcher),readKvTraffic(env,now,fetcher)]);
+ assert.equal(calls,1);assert.equal(results[0].available,true);assert.equal(results[0].reads,0);
+ const invalid=await readKvTraffic({CLOUDFLARE_ANALYTICS_TOKEN:"private",CLOUDFLARE_ACCOUNT_ID:"kv-invalid-test"},now,async()=>({ok:true,json:async()=>({success:false,result:[]})}));
+ assert.equal(invalid.available,false);assert.equal(invalid.reads,undefined);
 });
