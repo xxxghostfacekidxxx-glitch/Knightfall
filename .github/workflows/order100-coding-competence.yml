@@ -22,6 +22,11 @@ on:
       - 'backend/src/order150-typed-practice.mjs'
       - 'backend/src/order150-disciplines.mjs'
       - 'backend/src/order100-coding-practice.mjs'
+      - 'backend/src/order100-peer-assessments.mjs'
+      - 'backend/src/order100-experience-memory.mjs'
+      - 'backend/src/order100-experience-memory.test.mjs'
+      - 'backend/src/eye-tool-review.mjs'
+      - 'backend/migrations/20261207_order100_experience_memory.sql'
       - 'backend/src/order100-learning-checkpoint*'
       - 'backend/chaos-order100-council.mjs'
       - 'scripts/order100-code-*.mjs'
@@ -47,7 +52,7 @@ jobs:
         with:
           node-version: '22'
       - name: Execute generated source and peer practice regression tests
-        run: node --test scripts/order100-code-synthesis.test.mjs backend/src/order100-learning-checkpoint.test.mjs
+        run: node --test scripts/order100-code-synthesis.test.mjs backend/src/order100-learning-checkpoint.test.mjs backend/src/order100-experience-memory.test.mjs
       - name: Install pinned parser dependencies
         run: npm install --prefix backend --ignore-scripts --no-package-lock --no-audit --no-fund
       - name: Verify independent applet, native compiler and reverse engineering
