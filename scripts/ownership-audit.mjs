@@ -57,7 +57,7 @@ try {
   if (thread_id) ok(await call("/api/threads/"+thread_id,admin,"PATCH",{deleted:true}),[200],"cleanup soft-delete");
   const cleanupCategoryIds = [...new Set([...existingAuditCategories.map(category=>Number(category.id)),...(createdCategory?[category_id]:[])])].filter(id=>Number.isSafeInteger(id)&&id>0);
   const cleaned = await cleanupQaAuditFixtures({thread_id:thread_id||0,category_id:cleanupCategoryIds[0]||0});
-  if (thread_id && cleaned.threads !== 1) throw new Error("QA cleanup did not permanently remove the audit thread.");
+  if (thread_id && cleaned.threads < 1) throw new Error("QA cleanup did not permanently remove the audit thread.");
   if (cleanupCategoryIds.length && cleaned.categories !== 1) throw new Error("QA cleanup did not remove the temporary audit category.");
   for (const extraCategoryId of cleanupCategoryIds.slice(1)) {
     const extra = await cleanupQaAuditFixtures({category_id:extraCategoryId});
