@@ -1633,7 +1633,7 @@ const loadKnowledgeStatus=async function(env){
   env.DB.prepare("SELECT count(*) AS count FROM chaos_knowledge_lessons").first(),
   env.DB.prepare("SELECT status,count(*) AS count,count(DISTINCT agent_key) AS agents FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY status").bind(current-287,current).all(),
   env.DB.prepare("SELECT count(*) AS records,count(DISTINCT agent_key) AS agents FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null),
-  env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history").first().catch(()=>null),
+  env.DB.prepare("SELECT m.peer_history_count AS exchanges,(SELECT COUNT(DISTINCT agent_key) FROM chaos_coding_practice WHERE verified=1) AS teachers FROM chaos_knowledge_metrics m WHERE m.id=1").first().catch(()=>null),
   archiveStatus(env).catch(()=>null),
   env.DB.prepare("SELECT agent_key,COUNT(*) AS attempts,SUM(CASE WHEN status='complete' THEN 1 ELSE 0 END) AS completed,MAX(hour) AS last_slot,SUM(CASE WHEN hour>=? THEN 1 ELSE 0 END) AS discipline_attempts,SUM(CASE WHEN hour>=? AND status='complete' THEN 1 ELSE 0 END) AS discipline_completed,SUM(CASE WHEN hour>=? AND status='failed' THEN 1 ELSE 0 END) AS discipline_failed FROM chaos_knowledge_runs WHERE hour BETWEEN ? AND ? GROUP BY agent_key").bind(DISCIPLINE_START_SLOT,DISCIPLINE_START_SLOT,DISCIPLINE_START_SLOT,current-287,current).all().catch(()=>null),
   learningCheckpointStatus(env).catch(()=>null),
