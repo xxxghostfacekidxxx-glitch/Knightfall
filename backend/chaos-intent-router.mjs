@@ -28,7 +28,7 @@ export function explicitChaosMemberCall(message){
  if(/\b(?:bot\s+fleet|bot\s+roster|my\s+bots|our\s+bots|published\s+bots|personal\s+bots)\b/i.test(text))return lookup("user.bot_fleet");
  if(/\b(?:notifications?|unread\s+alerts?|alerts?)\b/i.test(text))return lookup("user.notifications");
  if(/\b(?:profile)\b/i.test(text))return lookup("user.profile");
- if(/\b(?:inbox|conversations?|dms?|direct\s+messages?|chaosphere\s+chats?|chats?)\b/i.test(text))return lookup("user.inbox");
+ if(/\b(?:inbox|messages?|conversations?|dms?|direct\s+messages?|chaosphere\s+chats?|chats?)\b/i.test(text))return lookup("user.inbox");
  return null;
 }
 const sources=[
