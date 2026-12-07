@@ -279,7 +279,7 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.ok(html.includes('<details class="moon-phase-cycle">'));
  assert.ok(html.includes("Optional · A year-round guide to the Moon&#39;s eight phases and their rhythms."));
  assert.ok(html.includes("Optional · Explore this month&#39;s wider astrological themes and events."));
- assert.ok(html.includes("Moon Phase Journaling Reflections"));
+ assert.ok(html.includes("Moon Phase Journal Reflections"));
  assert.ok(html.includes('id="moon-new-house-insight"'));
  assert.ok(html.includes('id="moon-full-house-insight"'));
  assert.ok(html.includes('id="moon-journal-question"'));
