@@ -136,6 +136,19 @@ Start with the live Between the Flames board and current `main`; continue existi
 5. In Samantha's GPT editor, return to **Configure → Actions → Authentication** and place the token in the Bearer/API-key secret field. Save/update the GPT. The Action runtime attaches it as `Authorization: Bearer …` on QA endpoint calls.
 6. Test by asking the GPT to list QA accounts through its Action. It should see the five QA fixtures. If it receives 401, issue a fresh session and replace the secret; if 403, verify the issuing account is active and still has Isis/Osiris QA-management permission.
 
+### Activate and manage the five existing QA test accounts
+
+**The five fixtures are already provisioned. Do not click “Create all five approved QA accounts” and do not call the bulk /provision endpoint again.** Bulk creation is a one-time operation and correctly returns a conflict when fixtures already exist.
+
+1. Sign in to Knightfall in the browser as **verified Isis** (Samantha) or **Osiris** (Ronnie). The browser login is what authorizes the management console; a GPT Action bearer token does not create a browser login.
+2. Open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console). The page loads the isolated QA registry and displays each fixture's current status.
+3. Find the intended row. If its status is **suspended**, click **Reactivate** and confirm. If its status is already **active**, leave it alone; it is already enabled. The page refreshes the registry after the change.
+4. Repeat only for rows that actually show **suspended**. The five expected fixtures are rogue_leader (Free Member, 5 bot slots), ghost_squadron (Premium Member, 10 bot slots), shadow_runner (Digital Creator, unlimited creator slots), night_stalker (Moderator), and shadow_command (Administrator).
+5. To do the same through the restricted GPT Action, first list accounts with GET /api/admin/qa-accounts, take the returned numeric id for the exact username, then call POST /api/admin/qa-accounts/{id}/status with JSON {"status":"active"}. Never guess or hardcode IDs. Verify by listing again and confirming status: "active".
+6. If a fixture is missing, stop. Do not bulk-provision a replacement or touch production. Investigate the isolated QA D1 binding and record the discrepancy for Osiris.
+
+**Current known state:** the December 5 QA verification reported all five fixtures present and active. Recheck the live console before claiming current status; do not change accounts that already show active.
+
 ### What the locker does and does not do
 - The token is bound to the active Osiris or verified-Isis identity that created it.
 - It is limited to `/api/admin/qa-accounts` operations: list QA fixtures, suspend/reactivate a fixture and reset a fixture password when explicitly needed. Provisioning is exposed in the schema but must not be used while the five existing fixtures are present.
