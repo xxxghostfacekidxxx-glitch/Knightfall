@@ -58,7 +58,9 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
  const pdfjs=await import(BASE+"/pdfjs/pdf.mjs");
  pdfjs.GlobalWorkerOptions.workerSrc=BASE+"/pdfjs/pdf.worker.mjs";
  const bytes=new Uint8Array(await file.arrayBuffer());
- const loading=pdfjs.getDocument({data:bytes,useSystemFonts:true,isEvalSupported:false});
+ const loading=pdfjs.getDocument({data:bytes,useSystemFonts:true,isEvalSupported:false,
+  cMapUrl:BASE+"/pdfjs/cmaps/",cMapPacked:true,
+  standardFontDataUrl:BASE+"/pdfjs/standard_fonts/",wasmUrl:BASE+"/pdfjs/wasm/"});
  const pdf=await loading.promise;
  const pages=Math.min(pdf.numPages,maxPages),parts=[];
  try{
