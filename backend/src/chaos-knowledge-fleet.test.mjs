@@ -1,4 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_FLEET,normalizeCandidates,discover,toolCandidates,discoverTools,searchReviewedKnowledge,collectAssignment,failureCode,sharePeerEvidence,runKnowledgeResearch} from "./chaos-knowledge-fleet.mjs";
+import {codingKnowledge} from "./order100-coding-practice.mjs";
 test("transport failures retain safe allowlisted diagnostics",()=>{
  assert.equal(failureCode(Object.assign(new TypeError("fetch failed"),{cause:{code:"ECONNRESET"}})),"econnreset");
  assert.equal(failureCode(Object.assign(new TypeError("fetch failed"),{cause:{code:"UND_ERR_CONNECT_TIMEOUT"}})),"und_err_connect_timeout");
