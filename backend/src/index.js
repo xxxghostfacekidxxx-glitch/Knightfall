@@ -286,11 +286,32 @@ const CHAOS_PERSONALITY_KEYS = ["chaos_wit","chaos_sarcasm","chaos_darkness","ch
 const OWNER_ONLY_SETTING_KEYS = new Set([...CHAOS_PERSONALITY_KEYS,"chaos_behavior_config","chaos_behavior_versions","chaos_admin_lab_config"]);
 function settingValue(row) { if (!row) return null; return row.value; }
 async function getSetting(env, key) { const row = await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(key).first(); return settingValue(row) ?? SETTING_DEFAULTS[key] ?? null; }
+// The shared settings bundle is read on many public requests. Coalesce identical
+// lookups and keep a tiny per-isolate cache to avoid repeatedly scanning the same
+// 10-12 settings rows. Writes become visible within at most two seconds.
+const SETTINGS_CACHE_TTL_MS=2000;
+const settingsReadCache=new Map(),settingsReadPending=new Map();
 async function getSettings(env, keys) {
   if(!keys.length)return {};
-  const {results}=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ("+keys.map(()=>"?").join(",")+")").bind(...keys).all();
-  const stored=new Map((results||[]).map(row=>[row.key,row.value]));
-  return Object.fromEntries(keys.map(key=>[key,stored.get(key)??SETTING_DEFAULTS[key]??null]));
+  const normalized=[...new Set(keys)].sort(),cacheKey=normalized.join("\\0"),now=Date.now();
+  const cached=settingsReadCache.get(cacheKey);
+  if(cached&&now<cached.expiresAt)return Object.fromEntries(keys.map(key=>[key,cached.value[key]??SETTING_DEFAULTS[key]??null]));
+  if(settingsReadPending.has(cacheKey)){
+    const value=await settingsReadPending.get(cacheKey);
+    return Object.fromEntries(keys.map(key=>[key,value[key]??SETTING_DEFAULTS[key]??null]));
+  }
+  const request=(async()=>{
+    const {results}=await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ("+normalized.map(()=>"?").join(",")+")").bind(...normalized).all();
+    const stored=new Map((results||[]).map(row=>[row.key,row.value]));
+    return Object.fromEntries(normalized.map(key=>[key,stored.get(key)??SETTING_DEFAULTS[key]??null]));
+  })();
+  settingsReadPending.set(cacheKey,request);
+  try{
+    const value=await request;
+    settingsReadCache.set(cacheKey,{value,expiresAt:Date.now()+SETTINGS_CACHE_TTL_MS});
+    if(settingsReadCache.size>100){const oldest=settingsReadCache.keys().next().value;settingsReadCache.delete(oldest);}
+    return Object.fromEntries(keys.map(key=>[key,value[key]??SETTING_DEFAULTS[key]??null]));
+  }finally{if(settingsReadPending.get(cacheKey)===request)settingsReadPending.delete(cacheKey);}
 }
 function slugify(value) { const base=value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80); return base||"thread"; }
 async function uniqueSlug(title, env) { const base=slugify(title); let slug=base; for(let i=2;i<100;i++){const exists=await env.DB.prepare("SELECT id FROM threads WHERE slug=?").bind(slug).first(); if(!exists)return slug; slug=`${base}-${i}`;} return `${base}-${randomToken(4)}`; }
