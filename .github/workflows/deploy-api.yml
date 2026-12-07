@@ -1,7 +1,12 @@
 name: Deploy Knightfall API
 
 on:
-  # Production deployment is a deliberate, manually dispatched release only.
+  # Deploy reviewed backend changes from main after the full validation suite.
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
 permissions:
