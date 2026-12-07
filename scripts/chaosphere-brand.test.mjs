@@ -38,7 +38,7 @@ test("Original mascot ships as accessible SVG without remote assets",()=>{
  assert.match(voice,/MY INNER MONOLOGUE JUST GOT EVICTED/);
  assert.match(voice,/THE MESSAGE PIGEON ARRIVED/);
  assert.match(voice,/NOPE\. THAT MESSAGE HIT A WALL/);
- assert.match(read("messages.html"),/chaosphere-imp\.js\?v=20261207-unhinged1/);
+ assert.match(read("messages.html"),/chaosphere-imp\.js\?v=[a-f0-9]{16}/);
  assert.match(read("chaosphere.html"),/icons\/chaosphere\.svg/);
 });
 test("Legacy installed messenger identities remain stable, with no new message database",()=>{
