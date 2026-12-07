@@ -25,43 +25,71 @@ const captions=Object.freeze({
   ["Trouble reporting for snack duty.","You rang? I was sorting my shiny things.","Hello! I brought one joke and zero plans.","Present! Is this a meeting or a snack break?","My ears are up. What are we getting into?"],
   ["You summoned management. I'm management now.","I was busy stealing the good chair.","Back by popular demand. Mine.","You woke me for this? Excellent.","I've cleared my schedule of doing absolutely nothing."],
   ["Well, shit. I'm awake now.","Who disturbed my damn snack break?","Hell yes. Trouble is back on the clock.","Give me a second. I had crumbs in my damn eyes.","I was napping. What the hell did I miss?"],
-  ["YOU WOKE THE FUCKING SNACK GOBLIN.","Oh, fuck yes. My shift starts with drama.","I'M BACK. WHO TOUCHED MY DAMN CHAIR?","WHAT THE FUCK? Oh, it's you. Hi.","I'VE HAD THREE CRACKERS. I'M UNSTOPPABLE AS FUCK."]
+  ["YOU WOKE THE FUCKING SNACK GOBLIN.","Oh, fuck yes. My shift starts with drama.","I'M BACK. WHO TOUCHED MY DAMN CHAIR?","WHAT THE FUCK? Oh, it's you. Hi.","I'VE HAD THREE CRACKERS. I'M UNSTOPPABLE AS FUCK."],
+  "I HAVE THE CONFIDENCE OF A GOD AND THE STRATEGIC PLANNING OF A TOASTER.",
+  "WHOEVER DESIGNED THIS INBOX OWES ME A SNACK AND A FUCKING EXPLANATION.",
+  "I WOULD CALL THIS A CLUSTERFUCK, BUT CLUSTERS HAVE STRUCTURE.",
+  "MY LAST BRAIN CELL JUST FILED A FORMAL COMPLAINT."
  ],
  incoming:[
   ["Knock, knock. New message.","One fresh message, delivered without crumbs.","Something new in the inbox. I didn't peek.","The inbox bell rang!","There's a new note waiting for you."],
   ["Fresh mail. I was not expecting productivity.","Ding. Your inbox has a social life.","A new note. I'll be over here, minding my business badly.","Something arrived. No, I did not shake the envelope.","You have mail. I have questions. I'm keeping them to myself."],
   ["Well, shit, the inbox rang.","A new damn message. There goes the quiet.","Hell yes, the mail came through.","Someone brought fresh mail. About damn time.","Inbox check: there's a new note in that pile of shit."],
-  ["HOLY SHIT, THE MAIL SLOT JUST MOVED.","NEW MESSAGE! I DIDN'T FUCKING PEEK.","WHO RANG THE FUCKING INBOX BELL?","FRESH MAIL. DON'T LOOK AT ME, I DELIVERED NOTHING.","THE INBOX IS AWAKE AGAIN. GODDAMN BUSY LITTLE BOX."]
+  ["HOLY SHIT, THE MAIL SLOT JUST MOVED.","NEW MESSAGE! I DIDN'T FUCKING PEEK.","WHO RANG THE FUCKING INBOX BELL?","FRESH MAIL. DON'T LOOK AT ME, I DELIVERED NOTHING.","THE INBOX IS AWAKE AGAIN. GODDAMN BUSY LITTLE BOX."],
+  "YOUR INBOX IS A DUMPSTER FIRE IN A TUXEDO. I RESPECT THE COMMITMENT.",
+  "SOMEONE SENT YOU A MESSAGE. TRY NOT TO SHIT YOURSELF WITH EXCITEMENT.",
+  "THIS NOTIFICATION HAS MORE PURPOSE THAN HALF THE PEOPLE IN THAT GROUP CHAT.",
+  "I HAVE SEEN A BROKEN ROomba SHOW MORE ORGANIZATION THAN THIS THREAD."
  ],
  sending:[
   ["Packing those words for the trip.","Sending. Hold on a little longer.","The note is on its way out.","Tiny courier is tying its shoes.","Words in the chute. Waiting for the bell."],
   ["The courier has the note. Try not to heckle.","I'm pretending the mail chute is a launchpad.","Sending. My clipboard says wait.","The note is in transit. The goblin is pacing.","Outbound mail in progress. Please hold your applause."],
   ["Sending this damn thing. One moment.","Well, shit, now we wait.","The mail chute can take it from here, damn it.","That note is getting the hell out of here.","I'm holding my breath. This is a terrible damn plan."],
-  ["THE NOTE'S IN THE FUCKING CHUTE. HOLD.","SENDING THIS SHIT. NO VICTORY LAP YET.","WORDS ARE IN TRANSIT. DON'T SHAKE THE DAMN MACHINE.","THIS IS THE WAITING PART. I FUCKING HATE THE WAITING PART.","MAIL GOES OUT. THE FUCKING GOBLIN PACES."]
+  ["THE NOTE'S IN THE FUCKING CHUTE. HOLD.","SENDING THIS SHIT. NO VICTORY LAP YET.","WORDS ARE IN TRANSIT. DON'T SHAKE THE DAMN MACHINE.","THIS IS THE WAITING PART. I FUCKING HATE THE WAITING PART.","MAIL GOES OUT. THE FUCKING GOBLIN PACES."],
+  "MOVE, WORDS, MOVE! I DIDN'T BUILD THIS TINY MAIL EMPIRE TO WATCH YOU FUCK ABOUT.",
+  "THIS SEND BUTTON IS GETTING ONE MORE CHANCE BEFORE I EAT THE DAMN ROUTER.",
+  "I AM HOLDING THIS OPERATION TOGETHER WITH SPITE AND A CRACKER.",
+  "HURRY THE HELL UP. MY PATIENCE HAS THE LIFESPAN OF A WET MATCH."
  ],
  sent:[
   ["Sent! That's one for the tiny courier.","It made it out. High paw!","Your message got through.","Done! Time to put the stamp away.","Sent. The inbox is in good hands. Paws."],
   ["Sent. Stamp my magnificent paperwork.","It went through. The courier wants a medal.","A successful delivery. I'll add it to my brag sheet.","Sent. Go ahead and admire the stamp.","Flawless delivery. I will accept snacks instead of applause."],
   ["Hell yes, it sent.","Sent. A damn fine delivery.","Well, shit, it worked on the first stamp.","That message made it through the damn chute.","Sent. I did not screw up the paperwork this time."],
-  ["FUCK YES, IT SENT.","GODDAMN, THE COURIER EARNED A SNACK.","MESSAGE SENT. WHO GETS THE FUCKING STAMP? ME.","IT WENT THROUGH! THE DAMN CHUTE WORKS.","SENT. THERE'S MY FUCKING VICTORY LAP."]
+  ["FUCK YES, IT SENT.","GODDAMN, THE COURIER EARNED A SNACK.","MESSAGE SENT. WHO GETS THE FUCKING STAMP? ME.","IT WENT THROUGH! THE DAMN CHUTE WORKS.","SENT. THERE'S MY FUCKING VICTORY LAP."],
+  "IT WORKED! QUICK, WRITE DOWN THE DATE. THE UNIVERSE JUST DID SOMETHING USEFUL.",
+  "DELIVERED, MOTHERFUCKERS. THE TINY COURIER REMAINS EMPLOYED.",
+  "I HAVE DEFEATED THE MAIL CHUTE. SOMEBODY CARVE MY NAME INTO A CHEESE WHEEL.",
+  "THAT MESSAGE GOT THROUGH WITH LESS DRAMA THAN YOUR AVERAGE GROUP CHAT. EMBARRASSING."
  ],
  failed:[
   ["That didn't send. Take a breath and check the chat.","The delivery bell didn't ring this time.","I didn't get a delivery confirmation. Check the conversation.","That didn't go as planned. Let's see where the note ended up.","No victory dance yet. Take a look before trying again."],
   ["The courier came back with no receipt. Check the chat first.","Well, that was a crooked stamp.","Plot twist: no confirmation. Check before sending again.","An unglamorous delivery hiccup. Take a look at the thread.","The chute went quiet. No guesses; check the chat."],
   ["Well, shit. No delivery confirmation. Check the thread first.","The damn courier lost its receipt.","Damn, that didn't go to plan. Have a look before retrying.","No confirmation. The damned chute is keeping secrets.","Oh, hell. Check the chat before trying again."],
-  ["NO FUCKING CONFIRMATION. CHECK THE THREAD FIRST.","WELL, SHIT. THE COURIER CAME BACK WITH NO RECEIPT.","THE DAMN CHUTE WENT QUIET. LOOK BEFORE YOU RETRY.","THAT GOT WEIRD AS FUCK. CHECK THE CONVERSATION.","GODDAMN IT, NO RECEIPT. NO GUESSING WHAT HAPPENED."]
+  ["NO FUCKING CONFIRMATION. CHECK THE THREAD FIRST.","WELL, SHIT. THE COURIER CAME BACK WITH NO RECEIPT.","THE DAMN CHUTE WENT QUIET. LOOK BEFORE YOU RETRY.","THAT GOT WEIRD AS FUCK. CHECK THE CONVERSATION.","GODDAMN IT, NO RECEIPT. NO GUESSING WHAT HAPPENED."],
+  "THE SEND FAILED. DO NOT DOUBLE-TAP LIKE A PANICKED RACCOON. CHECK THE THREAD FIRST.",
+  "WELL, FUCK A DUCK. NO RECEIPT. CHECK BEFORE YOU LAUNCH THAT MESSAGE AGAIN.",
+  "THE MAIL CHUTE HAS SHIT THE BED. CHECK THE THREAD, THEN WE PLAN OUR REVENGE.",
+  "I AM NOT TAKING THE BLAME FOR THIS TECHNOLOGICAL CIRCUS. CHECK THE CONVERSATION."
  ],
  invite:[
   ["An invitation! I'll set out snacks.","Game call. Bring your best paw.","An invite popped up. Save me a seat?","There's an invitation waiting. No hurry.","Something to join! I'll keep score with crackers."],
   ["An invitation. Finally, a use for my fancy collar.","Game invite. I call the good chair.","The party needs a tiny goblin consultant.","I can supervise the snacks from the sidelines.","An invite! I'm bringing strategy and an unreasonable amount of cheese."],
   ["Hell yes, an invite. Get the snacks.","Who ordered the damn party?","A new invite. I'm claiming the damn corner seat.","An invite? Hell, I might wear my fancy collar.","Damn, we may need more crackers for this."],
-  ["AN INVITE! SOMEBODY GET THE FUCKING SNACKS.","HELL YES, GAME TIME. I CALL THE DAMN CHAIR.","THE FUCKING GAME BELL RANG. NO PRESSURE.","PARTY CALL! EVEN THE DAMN SNACK BOWL IS READY.","WE HAVE AN INVITE. ORGANIZE THE FUCKING CRACKERS."]
+  ["AN INVITE! SOMEBODY GET THE FUCKING SNACKS.","HELL YES, GAME TIME. I CALL THE DAMN CHAIR.","THE FUCKING GAME BELL RANG. NO PRESSURE.","PARTY CALL! EVEN THE DAMN SNACK BOWL IS READY.","WE HAVE AN INVITE. ORGANIZE THE FUCKING CRACKERS."],
+  "A PARTY? FINALLY, A ROOM FULL OF PEOPLE MAKING QUESTIONABLE DECISIONS ON PURPOSE.",
+  "I CALL THE CHAIR, THE SNACKS, AND ABSOLUTELY NONE OF THE RESPONSIBILITY.",
+  "GET IN THERE AND CAUSE A REASONABLE AMOUNT OF CHAOS. I SAID REASONABLE. I AM LYING.",
+  "THIS GAME NIGHT IS ABOUT TO HAVE THE TACTICAL SUBTLETY OF A BRICK THROUGH A DRUM KIT."
  ],
  roaming:[
   ["This corner has excellent crumbs.","I found a shiny button. It was attached to something.","Patrol report: still small, still nosy.","My tail is doing its best work today.","I'm counting footsteps, not messages."],
   ["Official patrol. I invented the badge.","I don't snoop. I perform aggressive curiosity.","My route is secret because I forgot it.","I'm not wandering. This is a strategic zigzag.","I'm conducting a snack audit. The figures aren't good."],
   ["Hell, I forgot what I came over here for.","The hell with laps. Where are the snacks?","Patrol report: the floor has one damn good crumb.","I'm small and complicated as shit.","My damn tail is doing all the work."],
-  ["I'M PATROLLING THE FUCKING CRUMB DISTRICT.","SHIT, I WALKED RIGHT PAST MY SNACK.","WHO LEFT A FUCKING GOBLIN IN CHARGE?","THE DAMN FLOOR PLAN HAS TOO MANY CORNERS.","I'M UNSUPERVISED AND I FUCKING KNOW IT."]
+  ["I'M PATROLLING THE FUCKING CRUMB DISTRICT.","SHIT, I WALKED RIGHT PAST MY SNACK.","WHO LEFT A FUCKING GOBLIN IN CHARGE?","THE DAMN FLOOR PLAN HAS TOO MANY CORNERS.","I'M UNSUPERVISED AND I FUCKING KNOW IT."],
+  "I HAVE BEEN UNSUPERVISED FOR ELEVEN SECONDS AND ALREADY THE BUILDING HAS QUESTIONS.",
+  "YOUR ORGANIZATION SYSTEM LOOKS LIKE A RACCOON LOST A FIGHT WITH A PAPER SHREDDER.",
+  "I AM NOT A MENACE. I AM A PUBLIC SERVICE ANNOUNCEMENT WITH TEETH.",
+  "IF BAD IDEAS WERE CURRENCY, I WOULD OWN THIS ENTIRE DAMN WEBSITE."
  ]
 });
 const spiceLevels=Object.freeze(["Sweet","Sassy","Spicy","Unhinged"]);
