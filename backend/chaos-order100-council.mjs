@@ -42,7 +42,7 @@ export function peerCurriculum(key,livePapers=[]){
  });
  // Fresh arXiv citations are retrieval references only, not papers the specialist has read or lessons it has verified.
  const fresh=Array.isArray(livePapers)?livePapers.slice(0,3).flatMap(item=>{
-  if(!item||typeof item.id!=="string"||!/^intel-arxiv-\\d{4}\\.\\d{4,5}$/.test(item.id)||typeof item.url!=="string"||!item.url.startsWith("https://arxiv.org/abs/"))return [];
+  if(!item||typeof item.id!=="string"||!/^intel-arxiv-\d{4}\.\d{4,5}$/.test(item.id)||typeof item.url!=="string"||!item.url.startsWith("https://arxiv.org/abs/"))return [];
   if(research.some(x=>x.id===item.id))return [];
   return [{id:item.id,title:String(item.title||"").slice(0,240),source:"arXiv cs.CL",url:item.url,type:"Preprint feed entry",summary:"Citation metadata only. Read and evaluate the paper before reuse; preprints are not necessarily peer-reviewed.",tags:["continual-learning","agent-research"],role:"reference-only",freshness:"live-metadata",publicationDate:item.publicationDate??null,retrievedAt:item.retrievedAt??null}];
  }):[];
