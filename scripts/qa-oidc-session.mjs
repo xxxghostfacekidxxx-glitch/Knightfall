@@ -1,0 +1,31 @@
+const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
+const API = "https://" + QA_HOST;
+
+export async function getQaFixtureCookies() {
+  const requestUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  const requestToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!requestUrl || !requestToken) throw new Error("GitHub Actions OIDC identity is unavailable; enable id-token: write for this job.");
+  const oidcUrl = new URL(requestUrl);
+  oidcUrl.searchParams.set("audience", "knightfall-qa-audit");
+  const oidcResponse = await fetch(oidcUrl, {
+    headers: { Authorization: "Bearer " + requestToken, accept: "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!oidcResponse.ok) throw new Error("GitHub OIDC token request failed: HTTP " + oidcResponse.status);
+  const oidcBody = await oidcResponse.json();
+  if (typeof oidcBody.value !== "string" || !oidcBody.value) throw new Error("GitHub OIDC response did not contain a token.");
+  const exchange = await fetch(API + "/api/qa-audit/sessions", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+    headers: { Authorization: "Bearer " + oidcBody.value, "content-type": "application/json" },
+    body: "{}"
+  });
+  const body = await exchange.json().catch(() => ({}));
+  if (!exchange.ok) throw new Error("QA Worker rejected workload identity: HTTP " + exchange.status + " " + String(body.error || "").slice(0, 160));
+  if (!body.sessions || typeof body.sessions !== "object") throw new Error("QA Worker did not issue fixture sessions.");
+  const expected = ["rogue_leader", "ghost_squadron", "shadow_runner", "night_stalker", "shadow_command"];
+  for (const username of expected) if (typeof body.sessions[username] !== "string" || !/^[a-f0-9]{64}$/.test(body.sessions[username])) throw new Error("QA Worker omitted a valid session for " + username + ".");
+  return Object.fromEntries(expected.map(username => [username, "knightfall_session=" + body.sessions[username]]));
+}
