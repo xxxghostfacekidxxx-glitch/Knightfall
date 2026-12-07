@@ -19,8 +19,9 @@ motionPreference?.addEventListener?.("change",()=>{
  for(const image of document.querySelectorAll("[data-kf-imp-pose]"))setPose(image,image.getAttribute("data-kf-imp-pose"));
 });
 const captions=Object.freeze({
- // Each event has four independent voice packs. Themes and message contents
- // are deliberately not inputs to captions.
+ // Each event has four independent voice packs. The Unhinged tier has 44
+ // shuffled lines per mood; lower tiers stay concise. Message bodies and usernames
+ // are deliberately never inputs to captions.
  wake:[
   ["Trouble reporting for snack duty.","You rang? I was sorting my shiny things.","Hello! I brought one joke and zero plans.","Present! Is this a meeting or a snack break?","My ears are up. What are we getting into?"],
   ["You summoned management. I'm management now.","I was busy stealing the good chair.","Back by popular demand. Mine.","You woke me for this? Excellent.","I've cleared my schedule of doing absolutely nothing."],
