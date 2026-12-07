@@ -322,3 +322,41 @@ The GPT should lead with what Samantha needs to do next, explain why and what sh
 
 ## Samantha's starting workstream
 Celestial Sanctum is Samantha's first guided project. Its assignment guide and existing #216–220 tasks provide a starting point, not a limit on scope. Samantha may direct broader improvements whenever she wants. Follow her instructions, implement, test and record actual results.
+
+
+## 10. Manual deployment: know the recovery route
+
+Automatic deployment is not the only release path. The repository's root `wrangler.jsonc` points Cloudflare Pages at `./public`; from a current, reviewed checkout at repo root, the manual Pages fallback is:
+
+```bash
+git status --short --branch
+git fetch origin main
+git pull --ff-only origin main
+npx wrangler pages deploy ./public
+```
+
+Wrangler must be authenticated to the existing Cloudflare account/project. Verify the project in Cloudflare rather than guessing or creating another. Then read the deployment record, confirm commit/artifact and production alias, and run a targeted acceptance check.
+
+The API Worker is separate. Its config is `backend/wrangler.jsonc`; from the repository root:
+
+```bash
+cd backend
+npx wrangler deploy
+```
+
+Pages deployment does not publish the Worker; Worker deployment does not publish Pages. Verify each independently. Do not run migrations or change bindings/secrets as a casual part of a manual deploy. Record commit SHA, command, Cloudflare deployment/version, alias, test and acceptance evidence. Never claim a release based only on a command being issued. Never expose Cloudflare tokens.
+
+## 11. Miss Chaos product architecture: public, Administrator and private companions
+
+The intended capability ladder is Free/public member Miss Chaos, a more capable but deliberately restricted Administrator Miss Chaos, and separate private advanced companions for Isis and Osiris. This is a roadmap/approved direction, not a statement that all tiers already exist.
+
+- Public/member Miss Chaos follows published member entitlements. No access to staff/private companion memories, private journals/messages, owner vault or privileged project controls.
+- Administrator Miss Chaos is more capable than Free: staff-appropriate research, reporting, moderation support and approved workflows. It remains below private Isis/Osiris companions and cannot access their private context or Osiris-only owner controls.
+- Private Isis and private Osiris companions must be separate owner-scoped instances, not a shared memory store hidden behind different prompts. Separate identity binding, conversations, memories, files/retrieval, tool grants and audit trails.
+- Isis's companion supports Samantha's delegated Development Lead work, learning, research and approved project execution. It must respect Osiris-only powers.
+- Osiris's companion supports the private owner workspace and owner-authorized tools. Its private memory and conversations are not visible to Isis, Administrators or public members.
+- Capability checks must be enforced server-side for every operation. UI visibility and system prompts are not authorization. Verify identity, partnership/delegation and entitlement at the API boundary.
+
+Teach the architecture as five distinct concepts: authentication (who is signed in), authorization (what that identity may do), entitlements (which product tier applies), data isolation (whose memories/conversations/files are in scope), and UI visibility (what controls are shown). Never collapse them into one role string.
+
+Suggested delivery order: inventory current companion modes and tests; write the capability/data-scope matrix; prove cross-account memory and conversation isolation; implement server-side tier resolution; grant tools by capability; connect private retrieval/workspaces; add UI/presence; test both allowed and denied access. Samantha may direct creative and product decisions; the GPT owns technical tracing, implementation, regression tests and evidence. No production privilege expansion or private-data migration without approval.
