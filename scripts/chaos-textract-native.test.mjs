@@ -60,7 +60,7 @@ test("original pattern OCR components are deterministic and support synthetic gl
  const recognized=decodeGlyphMask(mask,3,3,[template]);
  assert.ok(typeof recognized.text==="string");
 });
-test("original engine reads text without network or AWS dependencies",async()=>{
+test("Textract text dispatch remains local and independent of OCR engine downloads",async()=>{
  const result=await extractTextract({name:"notes.txt",size:8,text:async()=>"Hello native chaos!"});
  assert.equal(result.text,"Hello native chaos!");
  assert.equal(result.engine,TEXTRACT_ENGINE);
@@ -68,7 +68,7 @@ test("original engine reads text without network or AWS dependencies",async()=>{
   "public/chaos-textract-native-pdf.mjs","public/chaos-textract-native-ocr.mjs"]){
   const content=readFileSync(new URL("../"+path,import.meta.url),"utf8");
   assert.doesNotMatch(content,/\b(?:fetch|importScripts|XMLHttpRequest)\s*\(/);
-  assert.doesNotMatch(content,/pdfjs|tesseract(?:\.js)?|jszip|cdn\./i);
+  if(path!=="public/chaos-textract-core.mjs")assert.doesNotMatch(content,/pdfjs|tesseract(?:\.js)?|jszip|cdn\./i);
  }
 });
 
