@@ -31,3 +31,8 @@ test("knowledge brief separates verified experience from metadata and exposes ev
  assert.ok(brief.gaps.some(x=>x.includes("citation metadata only")));
  assert.match(brief.mode,/not autonomous factual verification/);
 });
+
+test("programming language routes to relevant engineering specialists",()=>{
+ const selected=selectResearchSpecialists("programming and software debugging",fleet);
+ assert.ok(selected.some(x=>x.key==="mc-18"));
+});
