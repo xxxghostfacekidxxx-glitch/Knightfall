@@ -80,3 +80,14 @@ test("coding knowledge reads a bounded recent sample per learner instead of rank
  assert.doesNotMatch(historySql,/ROW_NUMBER\(\) OVER/);
  assert.equal(result.verifiedExchanges,0);
 });
+
+test("coding knowledge aggregates coalesce concurrent reads and cache for five minutes",async()=>{
+ let reads=0;
+ const db={prepare(){reads++;return{bind(){return this;},async all(){return{results:[]};},async first(){return{exchanges:0,teachers:0};}}}};
+ const env={DB:db};
+ const [first,second]=await Promise.all([codingKnowledge(env),codingKnowledge(env)]);
+ assert.equal(first,second);
+ const after=reads;
+ await codingKnowledge(env);
+ assert.equal(reads,after);
+});
