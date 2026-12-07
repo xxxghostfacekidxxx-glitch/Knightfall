@@ -37,7 +37,7 @@ jobs:
           node --check scripts/authorization-audit.mjs
           node --check scripts/ownership-audit.mjs
           node --check scripts/identity-qa-live.mjs
-          node --test scripts/role-visibility.test.mjs backend/src/qa-account-management.test.mjs backend/src/qa-oidc-auth.test.mjs backend/src/mind-of-madness.test.mjs
+          node --test scripts/role-visibility.test.mjs backend/src/qa-account-management.test.mjs backend/src/qa-oidc-auth.test.mjs backend/src/mind-of-madness.test.mjs backend/src/eye-tool-review-access.test.mjs
 
       - name: Install Worker dependencies
         run: npm install --prefix backend --no-audit --no-fund
