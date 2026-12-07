@@ -41,5 +41,6 @@ jobs:
             echo "Vendor assets already current."
           else
             git commit -m "Vendor self-hosted Textract OCR and PDF engines"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
