@@ -5,7 +5,8 @@ test("transport failures retain safe allowlisted diagnostics",()=>{
  assert.equal(failureCode(Object.assign(new TypeError("fetch failed"),{cause:{code:"UND_ERR_CONNECT_TIMEOUT"}})),"und_err_connect_timeout");
  assert.equal(failureCode(Object.assign(new Error("upstream unavailable"),{sourceStatus:503})),"http_503");
  assert.equal(failureCode(Object.assign(new Error("aborted"),{name:"AbortError"})),"timeout");
- assert.equal(failureCode(new TypeError("fetch failed")),"type_error_no_cause");
+ assert.equal(failureCode(new TypeError("fetch failed")),"type_error_fetch_failed");
+ assert.equal(failureCode(new TypeError("Failed to parse URL from https://api.github.com/search?q=x&token=SECRET")),"type_error_failed_to_parse_url_from_url");
  assert.equal(failureCode(new Error("unexpected")), "request_or_storage_error");
 });
 test("Wikidata source ids validated",()=>{assert.deepEqual(normalizeCandidates({search:[{id:"Q42",label:"Topic",description:"Public metadata",url:"https://evil.invalid"},{id:"bad",label:"bad",description:"bad"}]}),[{id:"Q42",title:"Topic",description:"Public metadata",url:"https://www.wikidata.org/wiki/Q42",license:"CC0-1.0"}]);assert.throws(()=>normalizeCandidates({error:{code:"maxlag"}}));});
@@ -21,7 +22,8 @@ test("temporary knowledge outage may use separate public software catalog; denia
 
 test("peer exchange continues when discovery archive is full",async()=>{let lessons=0;const env={DB:{prepare(sql){return{bind(){return this;},async first(){if(sql.includes("JOIN eye_chaos_controls"))return{enabled:1,paused:0};if(sql.includes("chaos_knowledge_counts"))return{candidates:25000,tools:25000};if(sql.includes("SELECT c.entity_id"))return{entity_id:"Q42",agent_key:"mc-66"};throw Error(sql);},async run(){if(!sql.includes("INSERT OR IGNORE INTO chaos_knowledge_lessons"))throw Error(sql);lessons+=2;return{meta:{changes:2}};}};}}};const result=await runKnowledgeResearch(env,0,{fetcher:async()=>{throw Error("network should not run");}});assert.equal(result.peerLessons,10);assert.equal(lessons,10);assert.equal(result.completed,0);});
 
-test("portable timeout signal and bounded network failure diagnostics",async()=>{await discover("compiler",async(url,opts)=>{assert.ok(opts.signal instanceof AbortSignal);assert.equal(opts.signal.aborted,false);return new Response(JSON.stringify({search:[]}));});assert.equal(failureCode(new TypeError("private detail")),"type_error_no_cause");});
+test("portable timeout signal and bounded network failure diagnostics",async()=>{await discover("compiler",async(url,opts)=>{assert.ok(opts.signal instanceof AbortSignal);assert.equal(opts.signal.aborted,false);return new Response(JSON.stringify({search:[]}));});assert.equal(failureCode(new TypeError("private detail")),"type_error_private_detail");
+ assert.doesNotMatch(failureCode(new TypeError("Failed to parse URL from https://api.github.com/search?q=x&token=SECRET")),/secret|github|token/i);});
 
 
 test("100 distinct specialists rotate every 100 minutes with five assignments per slot",()=>{const slots=Array.from({length:20},(_,i)=>assignments(i*300000)).flat();assert.equal(RESEARCH_FLEET.length,100);assert.equal(new Set(slots.map(x=>x.key)).size,100);assert.equal(new Set(slots.map(x=>x.query)).size,100);assert.equal(new Set(slots.map(x=>x.division)).size,6);assert.ok(slots.some(x=>x.key==="mc-100"));assert.ok(Array.from({length:20},(_,i)=>assignments(i*300000)).every(a=>a.length===5));});

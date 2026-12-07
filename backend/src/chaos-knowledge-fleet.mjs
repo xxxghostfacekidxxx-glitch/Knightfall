@@ -1429,7 +1429,14 @@ function transportDiagnosticCode(error){
  if(error?.name==="AbortError"||error?.name==="TimeoutError")return "TIMEOUT";
  const code=error?.code||error?.cause?.code;
  if(typeof code==="string"&&SAFE_TRANSPORT_CODES.has(code))return code;
- if(error?.name==="TypeError")return "TYPE_ERROR_NO_CAUSE";
+ if(error?.name==="TypeError"){
+  const hint=String(error?.message||"").toLowerCase()
+   .replace(/https?:\/\/[^\s"'<>]+/gi,"[url]")
+   .replace(/(authorization|token|secret|api[_-]?key)\s*[:=]\s*[^\s&]+/gi,"$1=[redacted]")
+   .replace(/[\r\n\t]+/g," ")
+   .replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,48);
+  return hint?"TYPE_ERROR_"+hint.toUpperCase():"TYPE_ERROR_NO_CAUSE";
+ }
  return "OTHER";
 }
 async function researchResponse(url,headers,fetcher){
@@ -1441,7 +1448,7 @@ async function researchResponse(url,headers,fetcher){
    if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");
    return await readLimited(response);
   }catch(error){
-   // Log only a fixed allowlisted transport code; never log URLs, headers, payloads, or raw errors.
+   // Log only an error class and a redacted message category; never log URLs, headers, payloads, or raw errors.
    console.warn("chaos_knowledge_source_transport:"+transportDiagnosticCode(error));
    const transient=error?.name==="TypeError"||error?.name==="AbortError";
    if(attempt++===0&&transient){await new Promise(resolve=>setTimeout(resolve,200));continue;}
@@ -1486,7 +1493,7 @@ export function failureCode(error){
  if(error?.name==="TimeoutError"||error?.name==="AbortError")return "timeout";
  const transport=error?.code||error?.cause?.code;
  if(typeof transport==="string"&&SAFE_TRANSPORT_CODES.has(transport))return transport.toLowerCase();
- if(error?.name==="TypeError")return "type_error_no_cause";
+ if(error?.name==="TypeError")return transportDiagnosticCode(error).toLowerCase();
  if(error?.message==="source too large")return "response_limit";
  if(error?.message==="invalid source JSON"||error?.message==="invalid tool response"||error?.message==="source error")return "invalid_source";
  return "request_or_storage_error";
