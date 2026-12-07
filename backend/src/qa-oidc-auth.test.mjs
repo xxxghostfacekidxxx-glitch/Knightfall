@@ -16,7 +16,7 @@ test("QA OIDC trust policy is restricted to exact Knightfall main-branch workflo
   const now = 1800000000000;
   const baseClaims = {
     iss: "https://token.actions.githubusercontent.com", aud: "knightfall-qa-audit",
-    repository: "xxxghostfacekidxxx-glitch/Knightfall", ref: "refs/heads/main",
+    repository: "xxxghostfacekidxxx-glitch/Knightfall", repository_id: "1301740258", repository_owner_id: "252952996", sub: "repo:xxxghostfacekidxxx-glitch/Knightfall:ref:refs/heads/main", ref: "refs/heads/main",
     workflow_ref: "xxxghostfacekidxxx-glitch/Knightfall/.github/workflows/authorization-audit.yml@refs/heads/main",
     event_name: "workflow_dispatch", iat: Math.floor(now / 1000) - 5, exp: Math.floor(now / 1000) + 240
   };
@@ -32,6 +32,9 @@ test("QA OIDC trust policy is restricted to exact Knightfall main-branch workflo
   assert.equal(accepted.repository,baseClaims.repository);
   for(const claims of [
     {...baseClaims,repository:"attacker/other"},
+    {...baseClaims,repository_id:"999999"},
+    {...baseClaims,repository_owner_id:"999999"},
+    {...baseClaims,sub:"repo:attacker/other:ref:refs/heads/main"},
     {...baseClaims,ref:"refs/heads/feature"},
     {...baseClaims,workflow_ref:baseClaims.workflow_ref.replace("authorization-audit","deploy-api")},
     {...baseClaims,event_name:"pull_request"},
