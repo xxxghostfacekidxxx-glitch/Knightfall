@@ -6,6 +6,7 @@ on:
       - 'public/**'
       - 'backend/src/**'
       - 'scripts/identity-qa*'
+      - 'scripts/qa-oidc-session.mjs'
       - 'scripts/role-visibility.test.mjs'
       - '.github/workflows/identity-qa.yml'
   workflow_dispatch:
