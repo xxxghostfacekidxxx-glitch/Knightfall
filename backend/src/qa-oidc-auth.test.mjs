@@ -37,5 +37,5 @@ test("QA OIDC trust policy is restricted to exact Knightfall main-branch workflo
     {...baseClaims,event_name:"pull_request"},
     {...baseClaims,aud:"wrong-audience"},
     {...baseClaims,exp:Math.floor(now/1000)-1}
-  ]) await assert.rejects(()=>verifyGitHubActionsQaToken(await sign(claims),{fetchImpl,now}));
+  ]) { const token=await sign(claims); await assert.rejects(()=>verifyGitHubActionsQaToken(token,{fetchImpl,now})); }
 });
