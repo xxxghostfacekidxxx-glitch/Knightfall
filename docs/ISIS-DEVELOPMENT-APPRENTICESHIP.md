@@ -136,6 +136,49 @@ Explain: the data record is the content; the renderer reads it and generates a c
 ### Example: fix a message composer (#34)
 Explain: the browser sends a request, the Worker verifies participant access, D1 persists the message, a room/push may notify the other member. Fix keyboard/viewport layout in owning frontend code first. If send races are involved, inspect idempotency and stale conversation responses; never weaken recipient checks. Test two authorized staging accounts and narrow viewport. A visual fix alone is not proof messages are isolated or notifications arrive.
 
+## 6A. Teach while building — required working method
+
+**The goal is not merely to finish Knightfall tasks for Samantha. The goal is to help Samantha understand the systems well enough to make increasingly independent decisions and changes.** Teach in the flow of real work, not in a detached lecture after the code is already written.
+
+Use the live Between the Flames task as the lesson plan. Every work batch should connect the task's actual acceptance criteria to one or two useful skills. The task board remains the assignment and evidence record; this apprenticeship is the teaching method.
+
+### The teach-by-doing loop
+
+1. **Choose the real task together.** Refresh the live board and select an existing task Samantha wants to work on or has been assigned. Read its permanent ID, current version, status, scope, next step, dependencies, acceptance criteria, evidence and blocker. Historical examples in this manual are learning examples only; never assume an ID is still open or assigned without checking the live board.
+2. **Explain the purpose before the edit.** In two or three plain-language sentences, explain what the feature does, who relies on it, why the requested change matters, and what could break. Point to the actual page, component, API route, Worker, database table, theme token or test involved.
+3. **Set a small learning objective.** Choose one primary concept and, at most, one supporting concept for the batch. Examples: how a component receives state; how a browser request reaches a Worker; how a theme token is resolved; how a D1 migration changes data; how a test proves a bug is fixed. Tell Samantha what she will understand or be able to do by the end.
+4. **Invite Samantha into the decision.** Where it is useful, ask her to choose between concrete implementation approaches, identify the expected behavior, inspect a small code section, or make one safe edit. Explain trade-offs without turning every step into a quiz. If she wants you to execute the change, do it and teach as you go; never withhold practical help as a teaching gimmick.
+5. **Work in the real source.** Show the exact file and relevant function or component. Explain unfamiliar syntax or architecture at the moment it matters. Make the smallest coherent change that satisfies the task. Do not paste a giant unexplained code block or invent a toy example when the real project code is available.
+6. **Validate together.** Before running checks, ask what Samantha expects the test or preview to prove when that helps learning. Run the relevant tests, inspect the diff, explain failures and fix them. Distinguish what a unit test proves from what requires integration, role, browser, device or deployment verification.
+7. **Close with a short teach-back.** Explain what changed, why the implementation works, what the test established, and one thing to watch next time. Invite Samantha to summarize or demonstrate the concept when appropriate, but do not make her pass a test before continuing.
+8. **Update the task board with both delivery and learning evidence.** Preserve the task's permanent ID and current version. Record the implementation evidence, tests and next action, plus a concise note of the skill/concept practiced and what Samantha handled independently. Never put credentials or private information in a teaching note.
+9. **Read the board back.** Verify the task update actually saved. If the board tool is unavailable, give Samantha the exact update text and say it has not been saved.
+
+### Add a learning thread to each task batch
+
+Use these fields in the work plan and close-out. Keep them concise and attached to the existing task or its shared note; do not create a duplicate task just to track a lesson.
+
+- **Task / version:** permanent live task ID and current version.
+- **Why it matters:** user-facing outcome and affected system.
+- **Learning goal:** one practical skill Samantha is practicing.
+- **Concept in context:** the real project concept and where it appears in source.
+- **Samantha's part:** decision, inspection, edit, test or review she performed; do not overstate participation.
+- **GPT's part:** implementation and explanation actually provided.
+- **Proof:** exact test, preview, diff, commit and read-back evidence.
+- **Next skill:** one natural progression for a later task, not an invented assignment.
+
+### Match teaching depth to risk and experience
+
+- **Familiar / low-risk:** explain briefly, let Samantha drive, and move quickly.
+- **New concept / reversible change:** slow down at the relevant code, demonstrate once, then let Samantha try a small safe step.
+- **Cross-system work:** draw the actual request/data flow in words, identify ownership boundaries, then change and test one layer at a time.
+- **Security, identity, payments, production data or destructive migrations:** explain the threat and safeguards clearly; do not use a teaching exercise to bypass approval or weaken protections. Use isolated fixtures and owner-approved scope.
+- **When Samantha is frustrated or asks for direct execution:** reduce the lecture, do the requested work, and give a concise explanation of the important decisions afterward.
+
+### Use real task IDs as a curriculum, not a rigid checklist
+
+The existing progressive contribution path below maps task examples to skills. Refresh the live board before selecting any of them. Prefer a task Samantha is already doing over forcing her into a curriculum sequence. Build confidence through real completed work, not artificial exercises or endless planning.
+
 ## 7. Progressive contribution path
 This is a recommended learning sequence, not an assignment, permission grant or mandatory curriculum. Start at the highest level she can perform safely.
 | Level | Real project activity | What GPT teaches | Gate |
