@@ -7,7 +7,11 @@ export async function recordExperience(env,entry){
  if(!keyPattern.test(entry?.agentKey)||!entry?.eventKey||!/^[-a-z0-9:._]{8,180}$/i.test(entry.eventKey))return {recorded:0};
  const task=clean(entry.task,1200),approach=clean(entry.approach,1200),outcome=clean(entry.outcome,1200);
  if(!task||!approach||!outcome)return {recorded:0};
- const verified=entry.verified===true,quality=verified?Math.max(70,Math.min(100,Number.isSafeInteger(entry.quality)?entry.quality:80)):0;
+ // A caller flag alone is never proof. The only current promotion contract is the
+ // independent teacher + learner oracle receipt emitted by coding practice.
+ const proof=entry.evidence&&typeof entry.evidence==="object"?entry.evidence:{};
+ const verified=entry.verified===true&&proof.verified===true&&proof.ownVerified===true&&proof.tests===7&&proof.passed===7&&keyPattern.test(proof.teacher||"")&&proof.teacher!==entry.agentKey&&typeof proof.course==="string"&&proof.course.length>0&&Number.isSafeInteger(proof.slot)&&proof.slot>=0;
+ const quality=verified?Math.max(70,Math.min(100,Number.isSafeInteger(entry.quality)?entry.quality:80)):0;
  const evidence=JSON.stringify(entry.evidence??{}).slice(0,6000),createdAt=clean(entry.createdAt||new Date().toISOString(),40);
  const r=await env.DB.prepare("INSERT OR IGNORE INTO chaos_order100_experiences(agent_key,event_key,task_text,approach,outcome,evidence_json,verified,quality,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(entry.agentKey,clean(entry.eventKey,180),task,approach,outcome,evidence,Number(verified),quality,createdAt).run();
  await env.DB.prepare("DELETE FROM chaos_order100_experiences WHERE agent_key=? AND id NOT IN (SELECT id FROM chaos_order100_experiences WHERE agent_key=? ORDER BY created_at DESC,id DESC LIMIT 30)").bind(entry.agentKey,entry.agentKey).run();
