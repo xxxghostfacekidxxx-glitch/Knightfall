@@ -140,6 +140,7 @@ The next layer is now implemented in the Knightfall codebase and wired into the 
 - Successful coding practice now writes an episode only when the existing independent peer and learner oracle checks pass. The receipt retains teacher identity, test counts, pass counts, course and slot.
 - Failed coding attempts can be recorded as unverified experiences but are never returned as reusable lessons.
 - Peer metadata assessments are recorded as explicitly unverified advisory episodes. They are not promoted into verified knowledge.
+- Scheduled research assignments now also record the task query, collection approach, outcome, source, discovered-record count and failure diagnostics. These remain unverified collection histories until an independent reviewer and evidence gate confirm the underlying claims.
 - The Osiris-only specialist learning response now returns relevant verified episodes using the optional `q` query parameter. The learning overview reports episode totals, verified totals, specialist coverage and latest timestamp.
 - The Order 100 CI workflow now includes the episodic-memory regression tests and watches the new module, migration, peer-assessment integration and learning route.
 - Storage writes are fail-soft while the separately approved production D1 migration is pending; existing coding practice and peer-assessment writes do not fail just because the new table has not yet been applied.
@@ -154,6 +155,7 @@ Implementation files:
 - `backend/src/order100-experience-memory.test.mjs`
 - `backend/src/order100-coding-practice.mjs`
 - `backend/src/order100-peer-assessments.mjs`
+- `backend/src/chaos-knowledge-fleet.mjs`
 - `backend/src/eye-tool-review.mjs`
 - `.github/workflows/order100-coding-competence.yml`
 
@@ -164,6 +166,8 @@ Commits:
 - `94f6228665c1ec869d95849f3b9b69df473819a5` — peer assessment integration.
 - `173f02a8ee26362df309cb6600cbe41a5a99fdf6` — Osiris learning endpoint and status.
 - `2d9150c966195802a8d62f4ebf8c167bbc711d1f` and `2e8d1b5f7f5eb2c971e6967ed7e1ce9c5b0617e5` — fail-soft writes until migration.
-- `332abfe3fcef8a80292af956a39843939ce40cf9` — CI coverage.
+- `332abfe3fcef8a80292af956a39843939ce40cf9` — initial CI coverage.
+- `e875e77a916d051eaa1bd7d483b846a4404113e3` — capture scheduled research outcomes.
+- `4ee5c53b544c613df4c4a958cb091acf91d5f3ae` — include research outcome integration in CI.
 
 **Verification status:** CI has been triggered by the main-branch changes. Do not call the feature production-active until the episodic test suite passes, the approved D1 migration is applied, and the Osiris learning endpoint returns stored records.
