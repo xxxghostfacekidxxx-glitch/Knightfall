@@ -1,4 +1,4 @@
-import { getQaFixtureCookies } from "./qa-oidc-session.mjs";
+import { getQaFixtureCookies, cleanupQaAuditFixtures } from "./qa-oidc-session.mjs";
 const QA_HOST = "knightfall-api-qa.knightfall-450.workers.dev";
 const configuredApi = new URL(process.env.KNIGHTFALL_QA_API_BASE_URL || "https://" + QA_HOST);
 if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST || configuredApi.pathname !== "/" || configuredApi.search || configuredApi.hash) {
@@ -53,14 +53,11 @@ try {
   ok(await call("/api/posts/"+post_id,moderator,"PATCH",{body:"Changed"}),[403],"post boundary");
   ok(await call("/api/posts/"+post_id,moderator,"DELETE"),[403],"post delete boundary");
 } finally {
-  try {
-    if (thread_id) {
-      ok(await call("/api/threads/"+thread_id,admin,"PATCH",{deleted:true}),[200],"cleanup soft-delete");
-      ok(await call("/api/admin/content/threads/"+thread_id,admin,"PATCH",{action:"purge"}),[200],"cleanup permanent purge");
-    }
-  } finally {
-    if (createdCategory) ok(await call("/api/admin/categories/"+category_id,admin,"DELETE"),[200],"cleanup temporary QA category");
-  }
+  if (thread_id) ok(await call("/api/threads/"+thread_id,admin,"PATCH",{deleted:true}),[200],"cleanup soft-delete");
+  const cleaned = await cleanupQaAuditFixtures({thread_id:thread_id||0,category_id});
+  if (thread_id && cleaned.threads !== 1) throw new Error("QA cleanup did not permanently remove the audit thread.");
+  if (createdCategory && cleaned.categories !== 1) throw new Error("QA cleanup did not remove the temporary audit category.");
+  console.log("PASS OIDC QA cleanup",JSON.stringify(cleaned));
 }
 
 // Verify the Die-ary is isolated by account and clean up the test entry even if an assertion fails.
@@ -79,7 +76,12 @@ try {
   ok(await call("/api/die-ary/entries/" + diaryId, moderator, "DELETE"), [404], "other account denied Die-ary delete");
   console.log("PASS Die-ary entries are isolated by account.");
 } finally {
-  if (diaryId) ok(await call("/api/die-ary/entries/" + diaryId, member, "DELETE"), [200,404], "Die-ary privacy test cleanup");
+  if (diaryId) {
+    ok(await call("/api/die-ary/entries/" + diaryId, member, "DELETE"), [200,404], "Die-ary privacy test soft-delete");
+    const cleaned = await cleanupQaAuditFixtures({diary_id:diaryId});
+    if (cleaned.diary_entries !== 1) throw new Error("QA cleanup did not permanently remove the audit Die-ary entry.");
+    console.log("PASS OIDC Die-ary cleanup",JSON.stringify(cleaned));
+  }
 }
 
 console.log("Isolated QA ownership audit completed; temporary thread, category and diary fixtures were removed from QA only.");
