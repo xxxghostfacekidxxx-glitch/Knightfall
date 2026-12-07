@@ -23,6 +23,7 @@ on:
       - 'backend/src/order150-disciplines.mjs'
       - 'backend/src/order100-coding-practice.mjs'
       - 'backend/src/order100-peer-assessments.mjs'
+      - 'backend/src/chaos-knowledge-fleet.mjs'
       - 'backend/src/order100-experience-memory.mjs'
       - 'backend/src/order100-experience-memory.test.mjs'
       - 'backend/src/eye-tool-review.mjs'
