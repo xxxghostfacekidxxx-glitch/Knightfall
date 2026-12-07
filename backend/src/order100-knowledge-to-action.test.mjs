@@ -31,6 +31,9 @@ test("knowledge brief separates verified experience from metadata and exposes ev
  assert.equal(brief.evidenceCounts.livePaperMetadata,1);
  assert.ok(brief.gaps.some(x=>x.includes("citation metadata only")));
  assert.match(brief.mode,/not autonomous factual verification/);
+ assert.equal(brief.actionProtocol.stages.length,8);
+ assert.match(brief.actionProtocol.completionRule,/plan is not an action/);
+ assert.match(brief.actionProtocol.safety,/role boundaries/);
 });
 
 test("programming language routes to relevant engineering specialists",()=>{
