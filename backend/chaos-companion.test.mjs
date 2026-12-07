@@ -41,11 +41,11 @@ function run(path,env,user,body,origin="https://ash-fall.com"){
 }
 test("companion session is partner-only, no copied owner sessions or admin escalation",async()=>{
  const {env}=fixture();
- assert.equal((await companionScope(env,{id:42,role:"member"})).role,"partner");
+ assert.equal((await companionScope(env,{id:42,role:"admin"})).role,"partner");
  assert.equal((await companionScope(env,{id:1,role:"god"})).role,"owner");
  assert.equal((await companionScope(env,{id:99,role:"member"})).accepted,false);
  assert.equal((await companionScope(fixture({invite:{user_id:42,invited_by:1,status:"pending"}}).env,{id:42,role:"member"})).accepted,false);
- const result=await run("/api/chaos/companion",env,{id:42,role:"member"});
+ const result=await run("/api/chaos/companion",env,{id:42,role:"admin"});
  assert.equal(result.status,200);assert.equal(result.headers.get("cache-control"),"private, no-store");
  assert.equal((await result.json()).private_memories,true);
  assert.equal((await run("/api/chaos/companion",env,{id:99,role:"member"})).status,403);
@@ -54,7 +54,7 @@ test("companion session is partner-only, no copied owner sessions or admin escal
 });
 test("fleet hides adult-only private bot until the partner's own verification",async()=>{
  const {env,log}=fixture();
- let r=await companionFleet(env,{id:42,role:"member"});
+ let r=await companionFleet(env,{id:42,role:"admin"});
  assert.equal(r.own_count,2);
  assert.equal(r.shared_count,2);
  assert.equal(r.shared_owner_private_bots[0].name,"Private Helper");
@@ -62,7 +62,7 @@ test("fleet hides adult-only private bot until the partner's own verification",a
  assert.ok(!JSON.stringify(r).includes("Restricted Imp"));
  assert.ok(!JSON.stringify(r).includes("INTERNAL_PROMPT_DO_NOT_LEAK"));
  assert.ok(log.some(x=>x.sql.includes("JOIN users u")&&x.args[0]===1));
- r=await companionFleet(fixture({adult:true}).env,{id:42,role:"member"},{adultConfirmed:true});
+ r=await companionFleet(fixture({adult:true}).env,{id:42,role:"admin"},{adultConfirmed:true});
  assert.equal(r.shared_count,3);
  assert.equal(r.shared_owner_private_bots.length,2);
  assert.equal((await companionFleet(env,{id:99,role:"member"})).shared_count,0);
@@ -70,7 +70,7 @@ test("fleet hides adult-only private bot until the partner's own verification",a
 test("private bot consult is blocked for uninvited users or unverified adult access",async()=>{
  const f=fixture();
  const body={bot_id:ADULT.id,message:"Help plan the site"};
- const denied=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"member"},body);
+ const denied=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},body);
  assert.equal(denied.status,403);
  assert.equal((await denied.json()).adult_gate,true);
  assert.equal(f.runs.length,0);
@@ -78,7 +78,7 @@ test("private bot consult is blocked for uninvited users or unverified adult acc
  assert.equal(intruder.status,403);
  const owner=await run("/api/chaos/fleet/partner-chat",f.env,{id:1,role:"god"},{bot_id:PRIVATE.id,message:"Hello"});
  assert.equal(owner.status,403);
- const badOrigin=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"member"},{bot_id:PRIVATE.id,message:"Hello"},"https://evil.invalid");
+ const badOrigin=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},{bot_id:PRIVATE.id,message:"Hello"},"https://evil.invalid");
  assert.equal(badOrigin.status,403);
  const garbage=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"member"},{bot_id:"invalid/id",message:"Hello"});
  assert.equal(garbage.status,400);
@@ -127,17 +127,17 @@ test("accepted partner can consult configured curator bot without enabling auto-
 
 test("floating private mode catalog comes only from the accepted invitation and verified GOD owner",async()=>{
  const invited=fixture();
- const partner={id:42,role:"member"},owner={id:1,role:"god"};
+ const partner={id:42,role:"admin"},owner={id:1,role:"god"};
  const partnerScope=await companionScope(invited.env,partner);
  const ownerScope=await companionScope(invited.env,owner);
- assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),["standard","partner"]);
+ assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),["standard","admin","partner"]);
  assert.deepEqual(companionModeList(ownerScope).map(m=>m.id),["standard","owner"]);
  assert.deepEqual(companionModeList({role:"member",accepted:false}).map(m=>m.id),["standard"]);
  assert.deepEqual(companionModeList({role:"admin",accepted:false}).map(m=>m.id),["standard","admin"]);
  const partnerModes=await run("/api/chaos/modes",invited.env,partner);
  assert.equal(partnerModes.status,200);
  assert.equal(partnerModes.headers.get("cache-control"),"private, no-store");
- assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),["standard","partner"]);
+ assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),["standard","admin","partner"]);
  const ownerModes=await run("/api/chaos/modes",invited.env,owner);
  assert.deepEqual((await ownerModes.json()).modes.map(m=>m.id),["standard","owner"]);
  const adminModes=await run("/api/chaos/modes",invited.env,{id:77,role:"admin"});
