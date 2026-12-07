@@ -203,3 +203,24 @@ A fresh production read-only check was performed after the Knowledge-to-Action s
 **Activation status: source and CI ready; production migration pending; Worker deployment pending; role-by-role production verification pending.** The user's approval to proceed with the migration has already been given. The remaining manual gate is to run the protected workflow in GitHub Actions with `confirm_production=true`. Once it succeeds, verify the table and indexes in production, deploy the Worker through the repository's supported deployment path, and test the Osiris, Isis, Admin and public experiences independently.
 
 Do not describe episodic retrieval as neural weight training. The feature stores bounded, verified experiences in D1 and retrieves them as context; it does not update the model's parameters.
+
+
+## 7 December 2026 — verification-proof hardening
+
+A code review found that the episodic-memory writer previously treated a caller-supplied `verified: true` flag as sufficient to promote a lesson. Current callers were controlled, but the memory boundary itself did not enforce the independent proof contract. That is now hardened:
+
+- `backend/src/order100-experience-memory.mjs` now promotes an episode only when the caller flag is accompanied by a complete coding receipt: `verified=true`, `ownVerified=true`, all seven oracle tests passed, a valid distinct teacher specialist, a nonempty course identifier and a nonnegative integer slot.
+- Unproven claims remain stored as unverified with quality zero and are excluded from retrieval.
+- `backend/src/order100-experience-memory.test.mjs` now includes a forged-success case proving that a boolean plus incomplete test counts cannot create a verified lesson.
+
+Commits: `af4e23dfe9a1eaa430e9a4bbebf1451487a7f17c` (implementation) and `e41bbc040159b59f8d21ca59b1aac2fd23ef5264` (regression test).
+
+**CI read-back on the test commit `e41bbc0`:**
+- Order 100 coding competence run **#177** / `47860198278`: passed. The dedicated step “Execute generated source, peer practice and episodic memory regression tests” passed; the full 100-specialist release audit, coding benchmark, typed synthesis report and standalone candidate comparison also completed successfully.
+- Knightfall smoke/regression run **#7650** / `47860197931`: passed.
+- Pages preflight run **#2319** / `47860197945`: passed.
+- Isolated QA API deployment run **#230** / `47860197777`: passed. This is the QA Worker, not the production `knightfall-api`.
+- Identity QA run **#1015** / `47860198063`: capability-matrix job passed; browser visibility job was still completing at this read-back. Live-authentication job was skipped.
+- Runtime smoke run `47860198036` was pending at this read-back.
+
+The production database still lacks `chaos_order100_experiences`, and production Worker version 2067 remains unchanged. Therefore this hardening is committed and CI-verified, but it is not yet running in production. The protected D1 migration and production Worker release remain the explicit activation gates.
