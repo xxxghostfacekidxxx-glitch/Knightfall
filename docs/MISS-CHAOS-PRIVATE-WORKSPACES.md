@@ -1,6 +1,6 @@
 # Knightfall private Miss Chaos workspaces
 
-Updated November 19, 2026. This documents the actual verified permissions, not aspirational autonomous-agent privileges.
+Updated December 7, 2026. This distinguishes implemented authorization from remaining storage and acceptance work.
 
 ## Target workspace tiers
 
@@ -11,7 +11,7 @@ The approved capability ladder is **Public < Administrator < Private Isis / Priv
 - **Private Isis Miss Chaos:** Only the signed-in account recorded as the accepted `ai_handoff_partner` and independently verified as an active administrator may select the Isis private workspace. Uses Samantha's own private conversations/memories and her explicitly delegated Development Lead tools, including authorized Between the Flames access. Partnership and admin checks are both required; neither alone is sufficient.
 - **Private Osiris Miss Chaos:** Only the signed-in GOD owner who is the recorded `invited_by` account of Between the Flames may select the owner workspace. Offers owner-specific guidance, authorized owner diagnostics and owner tools. It must not expose owner secrets or retained data through any other tier.
 
-The existing route `/samantha-chaos.html` and `companion=partner` are currently the Private Partner/Isis path. The Admin workspace needs its own verified mode and entry point; do not silently treat every administrator as Isis or reuse the partner mode.
+The existing route `/samantha-chaos.html` and `companion=partner` are currently the Private Partner/Isis path. The Admin workspace now has its own server-verified `admin` mode and `/miss-chaos.html?companion=admin` entry point. It is granted to active accounts whose verified role is `admin`; it is not the Isis partner mode.
 
 **Between the Flames is a hard boundary:** only the authenticated Osiris owner and accepted Isis partner may read or write its tasks, private notes, handoffs, versions and evidence. Other administrators receive no board access, even through Miss Chaos, Eye of Chaos, staff APIs, alternate URLs or client-supplied IDs.
 
@@ -21,7 +21,7 @@ The existing route `/samantha-chaos.html` and `companion=partner` are currently 
 
 Choosing a mode changes the conversation pointer and draft under distinct **account + mode** session-storage keys, updates the visual header, and provides a matching full-chat shortcut. Older messages are loaded only through the existing owner-scoped authenticated conversation endpoint. The server independently validates the mode again on every `POST /api/chaos/chat` request.
 
-**Storage limitation:** Per-user conversations are still in the same account-bound D1 table. The floating widget uses distinct mode pointers/drafts, but the full conversation history is not yet split into permanent mode-specific database partitions. Private here means **private to the signed-in owner**, not hidden from Knightfall's existing audited administrative access policies. Introducing durable mode-specific history requires an additive, deployed migration with end-to-end access tests.
+**Storage limitation:** Per-user conversations are still in the same account-bound D1 table. The floating widget uses distinct account + mode conversation pointers and drafts. However, the current `chaos_conversations` schema still scopes records by account rather than a durable companion-mode column, so a user who deliberately reuses a conversation ID may cross mode context. A guarded additive migration and endpoint-level mode binding remain required before claiming durable mode isolation. Private here means **private to the signed-in owner**, not hidden from Knightfall's existing audited administrative access policies. Introducing durable mode-specific history requires an additive, deployed migration with end-to-end access tests.
 
 ## Security invariants
 - The companion role is never taken from query parameters, browser storage, a display name or an email address. It derives from the verified session ID, D1 invitation and active server-side site role.
@@ -38,12 +38,12 @@ Choosing a mode changes the conversation pointer and draft under distinct **acco
 
 ## How to verify
 1. Sign in as GOD owner; selector shows Standard and Private Osiris only when owner verification passes. Owner tools remain server-gated.
-2. Sign in as an ordinary active admin who is **not** the accepted partner; selector shows Standard and Administrator Miss Chaos only. Verify expanded staff tools work, but Between the Flames, Isis/Osiris memories and owner-only controls all return 403.
+2. Sign in as an ordinary active admin who is **not** the accepted partner; selector shows Standard and Administrator Miss Chaos only. Verify the Admin full-chat route and chat POST work, but Between the Flames, Isis/Osiris memories and owner-only controls all return 403.
 3. Sign in as the accepted admin partner; selector shows Standard, Administrator and Private Isis. Isis mode exposes only her delegated tools and authorized Between the Flames access; it does not expose GOD-only data.
 4. Sign in as an ordinary member; selector shows Standard only and every admin/Isis/Osiris endpoint denies access.
-3. Sign in as any unrelated member; no private choices appear. Sending `companion:owner` or `companion:partner` directly must return HTTP 403.
-4. Revoke the partner invitation; a browser refresh removes Private Partner, and any stale private chat request is denied.
-5. Switch modes with unfinished drafts, sign out and sign in to a second account; confirm no cross-mode or cross-account draft/conversation pointer leaks.
+5. Sign in as any unrelated member; no private choices appear. Sending `companion:admin`, `companion:owner` or `companion:partner` directly must return HTTP 403.
+6. Revoke the partner invitation; a browser refresh removes Private Isis, and any stale private chat request is denied.
+7. Switch modes with unfinished drafts, sign out and sign in to a second account; confirm no cross-mode or cross-account draft/conversation pointer leaks. Verify durable server-side mode binding after its migration is deployed.
 
 Run `node --test backend/chaos-companion.test.mjs` from an environment with backend dependencies installed, plus `node --test scripts/samantha-chaos-ui.test.mjs scripts/miss-chaos-private-switch.test.mjs`. The main CI workflows perform those checks.
 
