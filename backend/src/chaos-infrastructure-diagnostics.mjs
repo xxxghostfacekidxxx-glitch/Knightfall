@@ -1,9 +1,19 @@
 import {readWorkerTraffic} from "./quota-telemetry.js";
 // Fixed account read-only endpoints; no arbitrary REST paths, secret disclosure or account mutations.
 const safeNumber=x=>Number.isFinite(Number(x))&&Number(x)>=0?Number(x):null;
+const storageCache=new WeakMap();
+async function readStorage(env,now){
+ const db=env.DB;
+ if(!db||typeof db!=="object")return null;
+ const cached=storageCache.get(db);
+ if(cached&&now<cached.until)return cached.value;
+ const value=await db.prepare("SELECT c.candidates AS knowledge,c.tools AS software,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;') AS reviews,(SELECT count(*) FROM site_settings WHERE key>='military_public:' AND key<'military_public;') AS military FROM chaos_knowledge_counts c WHERE c.id=1").first().catch(()=>null);
+ storageCache.set(db,{value,until:now+60000});
+ return value;
+}
 export async function infrastructureDiagnostics(env,{fetcher=fetch,now=Date.now()}={}){
  const [storage,traffic]=await Promise.all([
-  env.DB.prepare("SELECT (SELECT count(*) FROM chaos_knowledge_candidates) AS knowledge,(SELECT count(*) FROM chaos_knowledge_tools) AS software,(SELECT count(*) FROM site_settings WHERE key>='order100_review:' AND key<'order100_review;') AS reviews,(SELECT count(*) FROM site_settings WHERE key>='military_public:' AND key<'military_public;') AS military").first().catch(()=>null),
+  readStorage(env,now),
   readWorkerTraffic(env,now,fetcher).catch(()=>({available:false,reason:"Analytics unavailable"}))
  ]);
  let account={available:false,reason:"Optional read-only Cloudflare inventory token not configured."};
