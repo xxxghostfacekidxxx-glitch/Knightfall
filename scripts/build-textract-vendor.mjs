@@ -115,11 +115,11 @@ Do not assume the core's Apache license replaces these embedded components' noti
 
 ## PDF.js bundled fonts and CMaps
 
-The copied PDF.js \\`standard_fonts/\\` folder includes \\`LICENSE_LIBERATION\\` (SIL Open Font License 1.1) and \\`LICENSE_FOXIT\\` (BSD-style). The copied \\`cmaps/\\` folder includes Adobe's CMap license. These files remain beside the assets. Any license files shipped in the copied PDF.js \\`wasm/\\` directory are also retained.
+The copied PDF.js \`standard_fonts/\` folder includes \`LICENSE_LIBERATION\` (SIL Open Font License 1.1) and \`LICENSE_FOXIT\` (BSD-style). The copied \`cmaps/\` folder includes Adobe's CMap license. These files remain beside the assets. Any license files shipped in the copied PDF.js \`wasm/\` directory are also retained.
 
 ## License texts
 
-This distribution includes the package license files, Emscripten's dual-license text, PDF.js font/CMap notices, the npm dependency inventory, and the submodule legal files listed in \\`licenses/tesseract-core/INDEX.txt\\`. Keep this notice and the complete license files with the vendor assets. This summary is not a substitute for the actual license texts.
+This distribution includes the package license files, Emscripten's dual-license text, PDF.js font/CMap notices, the npm dependency inventory, and the submodule legal files listed in \`licenses/tesseract-core/INDEX.txt\`. Keep this notice and the complete license files with the vendor assets. This summary is not a substitute for the actual license texts.
 
 Knightfall's original interface, orchestration, extraction workflow, tests, and documentation are separate from these upstream engines. No upstream project name, copyright, or exclusive ownership is claimed by Knightfall.
 `;
