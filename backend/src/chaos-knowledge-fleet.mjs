@@ -14,7 +14,7 @@ import {recordControlSourcePractice} from "../chaos-forge-control-source-course.
 import {recordJavaScriptPractice} from "../chaos-forge-javascript-course.mjs";
 import {recordDataPractice} from "../chaos-forge-data-course.mjs";
 import {recordLogicPractice} from "../chaos-forge-logic-course.mjs";
-import {recordCodingPractice} from "./order100-coding-practice.mjs";
+import {recordCodingPractice,backfillCodingPracticeExperiences} from "./order100-coding-practice.mjs";
 import {recordPeerAssessment} from "./order100-peer-assessments.mjs";
 import {recordExperience} from "./order100-experience-memory.mjs";
 import {shareSoftwareReferences} from "./order66-software-sharing.mjs";
@@ -1560,6 +1560,7 @@ export async function runKnowledgeResearch(env,time,{fetcher=runtimeFetch,retryF
  if(!await enabled(env))return {reason:"paused",completed:0};
  const batch=assignments(time),slot=Math.floor(time/RESEARCH_SLOT_MS);
  if(!retryFailed&&!isResearchWindow(time))return {reason:"hourly_interval",completed:0,next_slot:Math.ceil(slot/RESEARCH_INTERVAL_SLOTS)*RESEARCH_INTERVAL_SLOTS};
+ let experienceBackfill={scanned:0,recorded:0,verified:0,failed:0};try{experienceBackfill=await backfillCodingPracticeExperiences(env,{limit:250});}catch{console.warn("order100_experience_backfill_unavailable");}
  let localComposition=null;
  if(!retryFailed&&slot===Math.floor(Date.now()/RESEARCH_SLOT_MS))try{localComposition=await runLocalComposition(env,batch,slot);}catch{console.warn("order150_local_composition_unavailable");}
  let typedPractice=null;
