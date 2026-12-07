@@ -110,32 +110,33 @@ test("tapping the inbox mascot cycles captions, no API or auto-send",()=>{
 });
 
 const profanity=/\b(?:fuck(?:ing)?|shit|goddamn|damn(?:ed)?|hell)\b/i;
-test("all seven moods have four distinct, rotating packs; profanity requires explicit higher spice",()=>{
+test("all seven moods have large shuffled packs with no repeats until exhausted; profanity requires explicit higher spice",()=>{
  const h=harness(),voice=h.api.createVoice();
  const moods=["wake","incoming","sending","sent","failed","invite","roaming"];
  const all=new Set();
  for(const mood of moods)for(const level of [0,1,2,3]){
   assert.equal(h.api.setSpice(level),level);
-  const lines=Array.from({length:5},()=>voice.next(mood));
-  assert.equal(new Set(lines).size,5,mood+" / "+level);
-  assert.equal(voice.next(mood),lines[0],mood+" wraps only after the full pack");
-  if(level>=2)assert.ok(lines.filter(line=>profanity.test(line)).length>=3);
+  const size=level===3?24:5,lines=Array.from({length:size},()=>voice.next(mood));
+  assert.equal(new Set(lines).size,size,mood+" / "+level+" should not repeat before the deck is exhausted");
+  assert.notEqual(voice.next(mood),lines.at(-1),mood+" / "+level+" must avoid repeating at the shuffle boundary");
+  if(level>=2)assert.ok(lines.filter(line=>profanity.test(line)).length>=3,mood+" / "+level+" should contain opt-in profanity");
   for(const line of lines){
    assert.ok(line.trim().length>6);assert.ok(!all.has(line));all.add(line);
    if(level<=1)assert.doesNotMatch(line,profanity);
   }
  }
- assert.equal(all.size,140);
+ assert.equal(all.size,273);
  for(const bad of ["3cats","3.1","Infinity","-1","04",undefined]){
   assert.equal(h.api.setSpice(bad),0);assert.doesNotMatch(voice.next("wake"),profanity);
  }
  h.stored.set("kf:trouble-spice","3.5");assert.equal(h.api.getSpice(),0);
 });
-test("roaming uses the same opt-in preference and does not steal another context's first caption",()=>{
- const h=harness(),voice=h.api.createVoice(),control=h.api.createVoice();
- const firstSend=control.next("sending");
- for(let count=0;count<4;count++)assert.match(voice.next("roaming"),/crumb|button|paw|tail|patrol|steps|messages/i);
- assert.equal(voice.next("sending"),firstSend);
+test("roaming uses its own no-repeat deck and respects the global voice preference",()=>{
+ const h=harness(),voice=h.api.createVoice();
+ const roaming=Array.from({length:24},()=>voice.next("roaming"));
+ assert.equal(new Set(roaming).size,24);
+ const sending=Array.from({length:5},()=>voice.next("sending"));
+ assert.equal(new Set(sending).size,5,"roaming must not consume the sending deck");
  assert.equal(voice.next("constructor"),null);
  assert.equal(voice.next({kind:"incoming",message:"do not echo this"}),null);
  h.stored.set("knightfall-chaosphere-imp-voice","off");
