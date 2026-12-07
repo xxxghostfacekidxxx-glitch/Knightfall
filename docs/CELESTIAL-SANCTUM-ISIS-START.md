@@ -42,8 +42,8 @@ Keep historical context and modern symbolic interpretation distinct; astronomy c
 | backend/migrations/20261126_celestial_handoff.sql | Existing task registration |
 | scripts/celestial-sanctum.test.mjs | Regression assertions for dates, deck, assets, calculations, navigation and studies |
 
-## First real coding assignment: #217 archive citation improvement
-Source inspection on 2026-11-27 confirms the first nine entries in the exported studies array in celestial-core.mjs each have four fields (tradition, title, description, reflection prompt); subsequent entries can include a fifth source URL. Begin with the first archive entry. This is a verified small source metadata gap, not proof that its existing content is inaccurate.
+## Example bounded Celestial contribution: #217 archive citation improvement (only if still the live next step)
+Historical source inspection on 2026-11-27 confirmed the first nine entries in the exported studies array in celestial-core.mjs each had four fields (tradition, title, description, reflection prompt); subsequent entries could include a fifth source URL. Re-check the current source and live #217 card before treating this as an open gap. This is an example contribution, not an automatic first task or a reason to displace Moonology V24 acceptance work.
 - Explain what an array, module export and optional fifth field mean. Find the existing renderer in celestial-sanctum.mjs and verify how the optional source is displayed before editing.
 - Find a reputable directly relevant museum, university or primary-text edition source supporting the existing entry. Open and evaluate it; do not use a generic unrelated homepage or invent a URL. Keep original text unless a factual correction is supported.
 - Add the verified source URL as the fifth field to the existing record. If the renderer already handles it, do not change the renderer. Preserve the count of 33 archive records, original IDs/labels and existing styling.
@@ -52,15 +52,16 @@ Source inspection on 2026-11-27 confirms the first nine entries in the exported 
 - Review the exact diff; with authorized write access and suitable tests, commit only the intended files to main. No PR/branch, no force push, no secrets. Otherwise provide a reviewable patch and test plan.
 - Update #217 with current version, evidence, next action and one shared note. Do not mark #217 done after one source link: remaining archive/deity/lesson/asset review remains open.
 
-## After the first contribution
-#216: validate the 15 chambers and tool behavior, including UTC and invalid inputs; keep sensitive calculation input local.
-#217: continue citations and artwork provenance/manifest review in small reviewed batches.
-#218: verify four named forum links, migration state and moderation with authorized test accounts; no unnecessary production writes.
-#220: work only on native Celestial Sanctum study assistance that fits its current acceptance criteria; distinguish tradition from science and protect private journal/birth data. Any Miss Chaos integration or architecture is outside Samantha's scope and remains with its separately assigned owner.
-#219: record actual CI, Pages and Worker revision, migration status, accessibility, desktop and Android/iOS evidence. No claim of live deployment or device acceptance from a commit alone.
+## Existing Celestial work map — not a fixed sequence
+The existing #216–220 records describe related Celestial work, but their current board status/version determines what is actually next. Do not treat this list as a sequence or claim an ID without refreshing the live card.
+- #216: validate the 15 chambers and tool behavior, including UTC and invalid inputs; keep sensitive calculation input local.
+- #217: citations and artwork provenance/manifest review in small reviewed batches, only while the live card remains actionable.
+- #218: verify four named forum links, migration state and moderation with authorized test accounts; no unnecessary production writes.
+- #219: record actual CI, Pages and Worker revision, migration status, accessibility, desktop and Android/iOS evidence. No claim of live deployment or device acceptance from a commit alone.
+- #220: native Celestial Sanctum study assistance only when its current acceptance criteria call for it; distinguish tradition from science and protect private journal/birth data. Any Miss Chaos integration remains with Ronnie/Osiris or its separately assigned owner.
 
 ## First session handoff
-Report project and task #217, connection status, what Samantha learned, source URL and why relevant, exact files/diff, test output or blocker, commit SHA if any, remaining work and next Celestial task. Do not add a Miss Chaos follow-up. Acknowledge receipt of this assignment in Between the Flames. If access is unavailable, give Samantha the exact note to post manually.
+Report the actual current Celestial task ID/version, connection status, what Samantha learned, source URL and why relevant, exact files/diff, test output or blocker, commit SHA if any, remaining work and next assigned Celestial task. Do not add a Miss Chaos follow-up. Acknowledge receipt of this assignment in Between the Flames. If access is unavailable, give Samantha the exact note to post manually.
 
 
 ## Delivery deadline for Samantha's first contribution
