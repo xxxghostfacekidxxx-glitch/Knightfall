@@ -1,6 +1,9 @@
 # Knightfall repository path index
 
-Snapshot of main at 9e07ac9b7d72470b4f4a4be4f0b31e259c5d6a2a. 5803 files; 610 directories. GitHub tree truncated: false. This is a generated navigation reference, not a live status report. Refresh with git ls-tree -r --name-only HEAD or GitHub tree API. File names are grouped by directory; join directory and name for full paths. No file contents or credentials included.
+> **New collaborator?** Do not start with this giant generated inventory. Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) first for the simplified tree, system entry points, QA Accounts button, credentials and analytics. This file is the deep file index only.
+
+
+Snapshot of main at 9e07ac9b7d72470b4f4a4be4f0b31e259c5d6a2a. 5803 files; 610 directories. This inventory is an older snapshot and may not include recent additions; use the current GitHub tree for exact current paths. GitHub tree truncated: false. This is a generated navigation reference, not a live status report. Refresh with git ls-tree -r --name-only HEAD or GitHub tree API. File names are grouped by directory; join directory and name for full paths. No file contents or credentials included.
 
 ```text
 ./
