@@ -14,7 +14,7 @@ const imageModule=load("public/chaos-chat-image-picker.mjs");
 test("dock has a verified Osiris/Isis mode switch, distinct per-mode draft and conversation state",()=>{
  assert.match(popup,/id="mc-private-switch"/);
  assert.match(popup,/privateToggle\.addEventListener\("click"/);
- assert.match(popup,/availableModes\.find\(m=>m\.id==="owner"\|\|m\.id==="partner"\)/);
+ assert.match(popup,/availableModes\.find\(m=>m\.id!=="standard"\)/);
  assert.match(popup,/await ensureAccount\(true\)/);
  assert.match(popup,/modeLabel\.hidden=availableModes\.length<2/);
  assert.match(popup,/privateToggle\.hidden=!privateMode/);
