@@ -96,9 +96,12 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-rwanda","rwanda genocide ictr"],
   ["human-case-bosnia","bosnia herzegovina genocide"],
   ["human-case-ukraine","ukraine icc investigation"],
+  ["human-case-guatemala","guatemala memory of silence mayan genocide"],
+  ["human-case-east-timor","east timor indonesia occupation chega"],
+  ["human-case-indonesia-1965","indonesia 1965 1966 killings"],
  ];;
- assert.equal(expected.length,36,"the private human-history register should contain 36 unique curated records");
- assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,36,"all owner-private records must remain in the owner archive");
+ assert.equal(expected.length,39,"the private human-history register should contain 39 unique curated records");
+ assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,39,"all owner-private records must remain in the owner archive");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
