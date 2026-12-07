@@ -275,3 +275,23 @@ Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integr
 ## After QA onboarding
 
 Return to Samantha's current assigned work. Refresh the live Between the Flames board, read current task versions and blockers, inspect current `main`, and work in batches of at most three actionable task IDs. Samantha directs her work and has broad creative freedom across her assigned Knightfall projects. Do practical work rather than restarting planning. Record exact files, commit SHA, tests and deployment evidence. Do not claim unavailable tools, test runs, board writes or deployments.
+
+
+## Manual deployment fallback
+
+Automatic Pages deployment is not the only way to publish a verified frontend change. The repository root `wrangler.jsonc` sets `pages_build_output_dir` to `./public`; from a clean, current checkout at repo root, the supported manual Pages command is:
+
+```bash
+git status --short --branch
+git fetch origin main
+git pull --ff-only origin main
+npx wrangler pages deploy ./public
+```
+
+Use the existing authenticated Cloudflare account and existing Pages project. Verify project identity before deployment; do not create a duplicate. Then confirm the deployment record, commit/artifact and production alias in Cloudflare. The API Worker is separate: from repo root run `cd backend && npx wrangler deploy` only after reviewing Worker-specific changes and tests. Pages and Worker deploy independently. Do not casually run migrations or change secrets/bindings. Record exact deployment evidence; never paste Cloudflare tokens into chat or docs.
+
+## Miss Chaos: planned private companion tiers
+
+The intended capability ladder is: Free/public member Miss Chaos; a more capable but still restricted Administrator companion; and separate, private, more advanced Miss Chaos companions for Isis and Osiris. The private companions must have distinct owner-scoped memory, conversations, retrieval/files and tool grants. They are not just different prompts over a shared memory bucket.
+
+Isis's private companion supports Samantha's delegated Development Lead work, research, learning and approved project execution while respecting Osiris-only controls. Osiris's private companion supports the private owner workspace and owner-authorized operations. Neither private companion's conversations/memory may be exposed to the other, Administrators or public members by default. Administrator Miss Chaos should exceed Free/public capabilities in staff-appropriate tools but remain below the private companions. Every permission must be enforced server-side; hidden buttons and prompt instructions are not security. This is a planned architecture, not a claim that it is already complete. Read the current handoff's Miss Chaos section and apprenticeship before implementation.
