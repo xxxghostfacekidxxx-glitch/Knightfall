@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mindResearch,searchMindResearch,relevantMindResearch,sharedScienceReferences} from "./mind-of-madness.mjs";
+import {mindResearch,searchMindResearch,relevantMindResearch,relevantOsirisResearch,sharedScienceReferences} from "./mind-of-madness.mjs";
 test("unique, secure canonical reference entries",()=>{assert.equal(new Set(mindResearch.map(x=>x.id)).size,mindResearch.length);for(const x of mindResearch){assert.equal(new URL(x.url).protocol,"https:");assert.ok(x.description&&x.source&&x.type);}});
 test("search, category and no matches",()=>{assert.ok(searchMindResearch("double slit","Quantum physics").some(x=>x.id==="electron-double-slit"));assert.equal(searchMindResearch("double slit","Cosmology").length,0);assert.deepEqual(searchMindResearch("nonsensezz"),[]);});
 test("relevant science is bounded and excludes military references",()=>{const r=relevantMindResearch("Explain the double-slit experiment");assert.ok(r.some(x=>x.id==="electron-double-slit"));assert.ok(r.length<=8&&r.every(x=>x.category!=="Military history"));assert.deepEqual(relevantMindResearch("ordinary greeting"),[]);});
@@ -102,10 +102,17 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-cambodia-eccc","cambodia khmer rouge eccc genocide"],
   ["human-case-armenian-genocide","armenian genocide ottoman empire 1915"],
   ["human-case-argentina-dirty-war","argentina dictatorship conadep nunca mas esma"],
+  ["human-interrogation-systematic-review-2024","interrogation false confession systematic review 2024"],
+  ["human-mafia-reform-schneider-2018","mafia anti mafia reform corruption Sicily"],
+  ["human-mafia-pentiti-1930s","mafia pentiti informants Sicily 1930s"],
+  ["human-mafia-pentitismo-social-life","mafia pentiti witness protection omerta"],
+  ["human-nrm-abuse-harvey-2025","new religious movements abuse charismatic authority"],
+  ["human-nrm-violence-theories-2016","new religious movements cult violence Jonestown Waco"],
+  ["human-survivor-testimony-visual-history","genocide survivor testimony oral history Rwanda"],
 
  ];;
- assert.equal(expected.length,42,"the private human-history register should contain 42 unique curated records");
- assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,42,"all owner-private records must remain in the owner archive");
+ assert.equal(expected.length,49,"the private human-history register should contain 49 unique curated records");
+ assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,49,"all owner-private records must remain in the owner archive");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -130,4 +137,23 @@ test("thought-reform research remains owner-private and scientifically qualified
  assert.ok(row.description.includes("civil liberties"));
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
  assert.ok(searchMindResearch("thought reform lifton coercive persuasion scientific debate","Osiris Personal Archive").some(x=>x.id===row.id));
+});
+
+
+test("Osiris research retrieval ranks private archive material without sharing it",()=>{
+ const mafia=relevantOsirisResearch("Mafia history, pentiti, witness protection and anti-mafia reform");
+ assert.ok(mafia.some(x=>x.id==="human-mafia-reform-schneider-2018"));
+ assert.ok(mafia.some(x=>x.id==="human-mafia-pentitismo-social-life"));
+ const cults=relevantOsirisResearch("Cult abuse and new religious movements, coercive control and survivor testimony");
+ assert.ok(cults.some(x=>x.id==="human-nrm-abuse-harvey-2025"));
+ const confessions=relevantOsirisResearch("Interrogation research false confessions and information gathering");
+ assert.ok(confessions.some(x=>x.id==="human-interrogation-systematic-review-2024"));
+ const atrocities=relevantOsirisResearch("Genocide atrocity survivor oral history testimony");
+ assert.ok(atrocities.some(x=>x.id==="human-survivor-testimony-visual-history"));
+ for(const results of [mafia,cults,confessions,atrocities]){
+  assert.ok(results.length<=8);
+  assert.ok(results.every(x=>x.category==="Osiris Personal Archive"));
+  assert.ok(results.every(x=>!sharedScienceReferences.some(shared=>shared.id===x.id)));
+ }
+ assert.deepEqual(relevantOsirisResearch(""),[]);
 });
