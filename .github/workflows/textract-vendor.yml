@@ -31,6 +31,12 @@ jobs:
           git config --global url."https://github.com/".insteadOf "git@github.com:"
           git clone --branch v6.0.0 --depth 1 https://github.com/naptha/tesseract.js-core.git /tmp/tesseract.js-core
           git -C /tmp/tesseract.js-core submodule update --init --recursive --depth 1
+          {
+            echo "Source: https://github.com/naptha/tesseract.js-core/tree/v6.0.0"
+            echo "Core commit: $(git -C /tmp/tesseract.js-core rev-parse HEAD)"
+            echo "Submodule revisions:"
+            git -C /tmp/tesseract.js-core submodule status --recursive
+          } > /tmp/tesseract.js-core/PROVENANCE.txt
           echo "CORE_SOURCE_DIR=/tmp/tesseract.js-core" >> "$GITHUB_ENV"
       - name: Fetch pinned official English OCR model and license
         run: |
