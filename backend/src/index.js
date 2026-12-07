@@ -2048,7 +2048,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     }
     let reply="";
     try{
-      const result=await (scriptLab?runScriptLab({ai:inference.ai,model:inference.model,intent:scriptLab}):inferWithChaosTools({ai:inference.ai,model:inference.model,messages:aiOptions.messages,principal:{id:user.id,role:user.role},handlers:agentHandlers,max_tokens:aiOptions.max_tokens,temperature:aiOptions.temperature}));
+      const result=await (scriptLab?runScriptLab({ai:inference.ai,model:inference.model,intent:scriptLab}):inferWithChaosTools({ai:inference.ai,model:inference.model,messages:aiOptions.messages,principal:{id:user.id,role:user.role,companionMode},handlers:agentHandlers,max_tokens:aiOptions.max_tokens,temperature:aiOptions.temperature}));
       reply=String(result?.response||"").trim();
       if(!reply)throw new Error("The model returned an empty response.");
     }catch(error){console.error("miss_chaos_inference_failed",error);return json({error:"Miss Chaos couldn't reach her AI engine just now. Your message was not saved. Please try again shortly."},502,origin);}
