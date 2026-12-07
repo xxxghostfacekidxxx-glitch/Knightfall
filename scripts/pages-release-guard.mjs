@@ -81,7 +81,10 @@ for(const [label,args] of jobs){
  if(result.error||result.status!==0){
   const output=[result.stdout||"",result.stderr||""].filter(Boolean).join("\n");
   console.error("\nPAGES RELEASE GUARD FAILURE: "+label);
-  if(output)console.error(output.slice(-6000));
+  if(output){
+   if(label==="Textract local OCR, file safety and exports")console.error(output);
+   else console.error(output.slice(-6000));
+  }
   console.error("PAGES RELEASE BLOCKED: "+label+
    (result.error?": "+String(result.error):" (exit "+result.status+")"));
   process.exitCode=1;
