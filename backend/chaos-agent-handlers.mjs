@@ -9,7 +9,7 @@ import {estimateFabric} from "./chaos-fabric-estimate.mjs";
 import {handleAiHandoff} from "./src/ai-handoff.js";
 import {companionFleet} from "./src/chaos-companion.mjs";
 /** Trusted read-only model tools. Every personal query binds the VERIFIED session id. */
-export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,readGodAuditSummary,adultConfirmed=false}){
+export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,readGodAuditSummary,adultConfirmed=false,principalId=null,companionMode="standard"}){
   const safe=(value,max=160)=>String(value||"").trim().slice(0,max);
   const match=(text,query)=>!query||String(text||"").toLowerCase().includes(query.toLowerCase());
   return {
