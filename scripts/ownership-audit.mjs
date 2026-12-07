@@ -27,7 +27,8 @@ const admin = fixtureCookies.shadow_command;
 // QA databases may start without forum categories. Create a uniquely named, temporary
 // category through the isolated admin route and always remove it after the thread test.
 const cats = JSON.parse((await call("/api/categories",member)).text);
-let category_id = Number(cats.categories?.[0]?.id);
+const existingAuditCategories = (cats.categories||[]).filter(category=>String(category.name||"").startsWith("Ownership Audit "));
+let category_id = Number(existingAuditCategories[0]?.id || cats.categories?.[0]?.id);
 let createdCategory = false;
 if (!Number.isInteger(category_id)) {
   const categoryName = "Ownership Audit " + Date.now();
@@ -54,9 +55,14 @@ try {
   ok(await call("/api/posts/"+post_id,moderator,"DELETE"),[403],"post delete boundary");
 } finally {
   if (thread_id) ok(await call("/api/threads/"+thread_id,admin,"PATCH",{deleted:true}),[200],"cleanup soft-delete");
-  const cleaned = await cleanupQaAuditFixtures({thread_id:thread_id||0,category_id});
+  const cleanupCategoryIds = [...new Set([...existingAuditCategories.map(category=>Number(category.id)),...(createdCategory?[category_id]:[])])].filter(id=>Number.isSafeInteger(id)&&id>0);
+  const cleaned = await cleanupQaAuditFixtures({thread_id:thread_id||0,category_id:cleanupCategoryIds[0]||0});
   if (thread_id && cleaned.threads !== 1) throw new Error("QA cleanup did not permanently remove the audit thread.");
-  if (createdCategory && cleaned.categories !== 1) throw new Error("QA cleanup did not remove the temporary audit category.");
+  if (cleanupCategoryIds.length && cleaned.categories !== 1) throw new Error("QA cleanup did not remove the temporary audit category.");
+  for (const extraCategoryId of cleanupCategoryIds.slice(1)) {
+    const extra = await cleanupQaAuditFixtures({category_id:extraCategoryId});
+    if (extra.categories !== 1) throw new Error("QA cleanup did not remove a leftover audit category.");
+  }
   console.log("PASS OIDC QA cleanup",JSON.stringify(cleaned));
 }
 
