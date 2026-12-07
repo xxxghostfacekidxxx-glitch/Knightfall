@@ -22,8 +22,23 @@ test("temporary knowledge outage may use separate public software catalog; denia
 
 test("peer exchange continues when discovery archive is full",async()=>{let lessons=0;const env={DB:{prepare(sql){return{bind(){return this;},async first(){if(sql.includes("JOIN eye_chaos_controls"))return{enabled:1,paused:0};if(sql.includes("chaos_knowledge_counts"))return{candidates:25000,tools:25000};if(sql.includes("SELECT c.entity_id"))return{entity_id:"Q42",agent_key:"mc-66"};throw Error(sql);},async run(){if(!sql.includes("INSERT OR IGNORE INTO chaos_knowledge_lessons"))throw Error(sql);lessons+=2;return{meta:{changes:2}};}};}}};const result=await runKnowledgeResearch(env,0,{fetcher:async()=>{throw Error("network should not run");}});assert.equal(result.peerLessons,10);assert.equal(lessons,10);assert.equal(result.completed,0);});
 
-test("portable timeout signal and bounded network failure diagnostics",async()=>{await discover("compiler",async(url,opts)=>{assert.ok(opts.signal instanceof AbortSignal);assert.equal(opts.signal.aborted,false);return new Response(JSON.stringify({search:[]}));});assert.equal(failureCode(new TypeError("private detail")),"type_error_private_detail");
+test("portable timeout signal and bounded network failure diagnostics",async()=>{await discover("compiler",async(url,opts)=>{assert.ok(opts.signal instanceof AbortSignal);assert.equal(opts.signal.aborted,false);assert.equal(opts.redirect,"manual");return new Response(JSON.stringify({search:[]}));});assert.equal(failureCode(new TypeError("private detail")),"type_error_private_detail");
  assert.doesNotMatch(failureCode(new TypeError("Failed to parse URL from https://api.github.com/search?q=x&token=SECRET")),/secret|github|token/i);});
+test("research follows only HTTPS redirects to trusted source hosts",async()=>{
+ const seen=[];
+ const result=await discover("compiler",async(url,opts)=>{
+  seen.push({url,redirect:opts.redirect});
+  if(seen.length===1)return new Response(null,{status:302,headers:{location:"https://www.wikidata.org/w/api.php?redirected=1"}});
+  return new Response(JSON.stringify({search:[]}));
+ });
+ assert.deepEqual(result,[]);
+ assert.equal(seen.length,2);
+ assert.equal(seen[0].redirect,"manual");
+ assert.equal(seen[1].url,"https://www.wikidata.org/w/api.php?redirected=1");
+});
+test("research rejects redirects outside the trusted HTTPS host allowlist",async()=>{
+ await assert.rejects(discover("compiler",async()=>new Response(null,{status:302,headers:{location:"https://evil.example/redirect"}})),/source redirect host denied/);
+});
 
 
 test("100 distinct specialists rotate every 100 minutes with five assignments per slot",()=>{const slots=Array.from({length:20},(_,i)=>assignments(i*300000)).flat();assert.equal(RESEARCH_FLEET.length,100);assert.equal(new Set(slots.map(x=>x.key)).size,100);assert.equal(new Set(slots.map(x=>x.query)).size,100);assert.equal(new Set(slots.map(x=>x.division)).size,6);assert.ok(slots.some(x=>x.key==="mc-100"));assert.ok(Array.from({length:20},(_,i)=>assignments(i*300000)).every(a=>a.length===5));});

@@ -1423,6 +1423,7 @@ async function enabled(env){const row=await env.DB.prepare("SELECT k.enabled AS 
 async function readLimited(response){if(!response.ok)throw Object.assign(Error("source unavailable"),{sourceStatus:response.status});if(!response.body)throw Error("source empty");const r=response.body.getReader();let n=0,s="";const d=new TextDecoder();try{while(true){const {done,value}=await r.read();if(done)break;n+=value.byteLength;if(n>32000){await r.cancel();throw Error("source too large");}s+=d.decode(value,{stream:true});}try{return JSON.parse(s+d.decode());}catch{throw Error("invalid source JSON");}}finally{r.releaseLock();}}
 const runtimeFetch=(...args)=>globalThis.fetch(...args);
 const SAFE_TRANSPORT_CODES=new Set(["ECONNRESET","ECONNREFUSED","ENOTFOUND","EAI_AGAIN","ETIMEDOUT","UND_ERR_CONNECT_TIMEOUT","UND_ERR_SOCKET","CERT_HAS_EXPIRED","UNABLE_TO_VERIFY_LEAF_SIGNATURE"]);
+const SAFE_RESEARCH_REDIRECT_HOSTS=new Set(["www.wikidata.org","wikidata.org","api.github.com","github.com","gitlab.com","registry.npmjs.org"]);
 function transportDiagnosticCode(error){
  const status=Number(error?.sourceStatus);
  if(Number.isInteger(status)&&status>=400&&status<=599)return "HTTP_"+status;
@@ -1444,11 +1445,27 @@ async function researchResponse(url,headers,fetcher){
  while(true){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),7000);
   try{
-   const response=await fetcher(url,{redirect:"error",headers,signal:controller.signal});
-   if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");
-   return await readLimited(response);
+   let target=new URL(url);
+   if(target.protocol!=="https:"||!SAFE_RESEARCH_REDIRECT_HOSTS.has(target.hostname))throw Error("source host denied");
+   let response;
+   for(let redirects=0;redirects<=2;redirects++){
+    response=await fetcher(target.href,{redirect:"manual",headers,signal:controller.signal});
+    if(!response||typeof response!=="object"||typeof response.ok!=="boolean"||typeof response.status!=="number"||!response.headers||typeof response.headers.get!=="function")throw Error("invalid source response");
+    if(response.status>=300&&response.status<400){
+     if(redirects===2)throw Error("source redirect limit");
+     const location=response.headers.get("location");
+     if(!location)throw Error("source redirect missing location");
+     const next=new URL(location,target);
+     if(next.protocol!=="https:"||!SAFE_RESEARCH_REDIRECT_HOSTS.has(next.hostname))throw Error("source redirect host denied");
+     target=next;
+     continue;
+    }
+    if(!response.body||typeof response.body.getReader!=="function")throw Error("invalid source response");
+    return await readLimited(response);
+   }
+   throw Error("source redirect limit");
   }catch(error){
-   // Log only an error class and a redacted message category; never log URLs, headers, payloads, or raw errors.
+   // Cloudflare Workers supports manual/follow redirects; manual mode lets us enforce the source host allowlist.
    console.warn("chaos_knowledge_source_transport:"+transportDiagnosticCode(error));
    const transient=error?.name==="TypeError"||error?.name==="AbortError";
    if(attempt++===0&&transient){await new Promise(resolve=>setTimeout(resolve,200));continue;}
