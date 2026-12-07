@@ -293,8 +293,8 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  for(const glyph of ["virgo","sagittarius","pisces","cancer","libra"])assert.ok(html.includes("zf-"+glyph+" moon-zodiac-glyph"),"Missing event zodiac icon "+glyph);
  const newMoon=html.slice(html.indexOf('id="event-new-sagittarius"'),html.indexOf('</article>',html.indexOf('id="event-new-sagittarius"')));
  const fullMoon=html.slice(html.indexOf('id="event-full-cancer"'),html.indexOf('</article>',html.indexOf('id="event-full-cancer"')));
- assert.ok(newMoon.indexOf('moon-new-house-insight')<newMoon.indexOf('moon-event-reflection'));
- assert.ok(fullMoon.indexOf('moon-full-house-insight')<fullMoon.indexOf('moon-event-reflection'));
+ assert.ok(newMoon.indexOf('moon-event-reflection')<newMoon.indexOf('moon-new-house-insight')&&newMoon.indexOf('moon-new-house-insight')<newMoon.indexOf('moon-journal-demo'));
+ assert.ok(fullMoon.indexOf('moon-event-reflection')<fullMoon.indexOf('moon-full-house-insight')&&fullMoon.indexOf('moon-full-house-insight')<fullMoon.indexOf('moon-journal-demo'));
  for(const id of ["event-last-virgo","event-first-pisces","event-last-libra"]){
   const start=html.indexOf('id="'+id+'"'),end=html.indexOf("</article>",start),card=html.slice(start,end);
   assert.equal((card.match(/class="moon-event-prompt"/g)||[]).length,2,id+" should have two reusable quarter questions");
