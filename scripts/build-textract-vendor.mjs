@@ -1,4 +1,4 @@
-import {cp,mkdir,rm,copyFile,stat} from "node:fs/promises";
+import {cp,mkdir,rm,copyFile,stat,writeFile} from "node:fs/promises";
 import path from "node:path";
 const root=process.cwd();
 const out=path.join(root,"public/vendor/textract");
@@ -37,6 +37,15 @@ const tessdata=process.env.TESSDATA_DIR||path.join(root,"toolkit/vendor/tessdata
 const trained=path.join(tessdata,"eng.traineddata");
 if(!await exists(trained))throw new Error("Missing upstream English OCR model: "+trained);
 await copy(trained,path.join(out,"lang/eng.traineddata"));
+const notices=`# Third-party notices\n\nTextract bundles the following upstream projects and data:\n\n- Tesseract.js 6.0.1 and tesseract.js-core: Apache License 2.0. https://github.com/naptha/tesseract.js\n- English traineddata_fast: Apache License 2.0. https://github.com/tesseract-ocr/tessdata_fast\n- PDF.js 4.10.38: Apache License 2.0. https://github.com/mozilla/pdf.js\n- JSZip 3.10.1: MIT License. https://github.com/Stuk/jszip\n\nThe project-specific source remains in the upstream repositories. This notice does not replace the license texts distributed by those projects.\n`;
+await writeFile(path.join(out,"THIRD-PARTY-NOTICES.md"),notices,"utf8");
+for(const [source,target] of [
+ [path.join(tesseract,"LICENSE"),path.join(out,"licenses/tesseract.js-LICENSE")],
+ [path.join(core,"LICENSE"),path.join(out,"licenses/tesseract.js-core-LICENSE")],
+ [path.join(root,"node_modules/pdfjs-dist/LICENSE"),path.join(out,"licenses/pdfjs-dist-LICENSE")],
+ [path.join(root,"node_modules/jszip/LICENSE.markdown"),path.join(out,"licenses/jszip-LICENSE")],
+ [path.join(tessdata,"LICENSE"),path.join(out,"licenses/tessdata_fast-LICENSE")]
+]){try{await copy(source,target);}catch(error){if(error.code!=="ENOENT")throw error;}}
 console.log("Built self-hosted Textract assets:");
 console.log("- Tesseract.js 6.0.1 + tesseract.js-core");
 console.log("- tessdata_fast English traineddata");
