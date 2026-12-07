@@ -150,6 +150,10 @@ test("floating private mode catalog comes only from the accepted invitation and 
  assert.equal(adminData.links.admin,"/admin.html");
  assert.equal(adminData.links.board,undefined);
  assert.equal(adminData.note.includes("Between the Flames"),true);
+ const acceptedNonAdmin=await run("/api/chaos/modes",invited.env,{id:42,role:"member"});
+ assert.deepEqual((await acceptedNonAdmin.json()).modes.map(m=>m.id),["standard"]);
+ assert.equal((await run("/api/chaos/companion",invited.env,{id:42,role:"member"})).status,403);
+ assert.equal((await companionFleet(invited.env,{id:42,role:"member"})).shared_count,0);
  const regularModes=await run("/api/chaos/modes",invited.env,{id:99,role:"member"});
  assert.deepEqual((await regularModes.json()).modes.map(m=>m.id),["standard"]);
  assert.equal((await run("/api/chaos/modes",invited.env,null)).status,401);
