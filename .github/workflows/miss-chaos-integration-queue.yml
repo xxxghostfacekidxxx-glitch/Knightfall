@@ -2,7 +2,7 @@ name: Miss Chaos · Approved integration queue
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/30 * * * *'
 permissions: {}
 concurrency:
   group: miss-chaos-approved-queue
