@@ -1165,10 +1165,16 @@ export default { async queue(batch, env) {
  const qaAccountResponse=await handleQaAccountManagement(request,env,url,{getUser:requireUser,json,origin,hashPassword,randomToken,audit});
  if(qaAccountResponse)return qaAccountResponse;
   if(url.pathname==="/health"&&request.method==="GET"){
-    const check=await env.DB.prepare("SELECT 1 AS ok").first();
-    // A working D1 connection alone does not prove the deletion-request migration exists.
-    const deletionSchema=await env.DB.prepare("SELECT 1 AS ready FROM sqlite_master WHERE type='index' AND tbl_name='account_deletion_requests' AND name='idx_account_deletion_requests_one_active_user' LIMIT 1").first();
-    return json({ok:check?.ok===1,service:"knightfall-api",database:true,deletion_requests_ready:deletionSchema?.ready===1},200,origin);
+    try{
+      const check=await env.DB.prepare("SELECT 1 AS ok").first();
+      // A working D1 connection alone does not prove the deletion-request migration exists.
+      const deletionSchema=await env.DB.prepare("SELECT 1 AS ready FROM sqlite_master WHERE type='index' AND tbl_name='account_deletion_requests' AND name='idx_account_deletion_requests_one_active_user' LIMIT 1").first();
+      const ready=check?.ok===1&&deletionSchema?.ready===1;
+      return json({ok:ready,service:"knightfall-api",database:true,deletion_requests_ready:deletionSchema?.ready===1},ready?200:503,origin);
+    }catch{
+      // Quota exhaustion or a transient D1 outage is a degraded service, not an unhandled 500.
+      return json({ok:false,service:"knightfall-api",database:false,deletion_requests_ready:false,error_code:"database_unavailable"},503,origin);
+    }
   }
   if(url.pathname.startsWith("/api/")&&!url.pathname.startsWith("/api/auth/")&&!url.pathname.startsWith("/api/admin/")&&!url.pathname.startsWith("/api/vault/")&&url.pathname!=="/api/vault"&&url.pathname!=="/api/site-settings"&&url.pathname!=="/api/theme"&&url.pathname!=="/api/privacy/deletion-assistance"&&url.pathname!=="/api/account/deletion-request"&&(await getSetting(env,"maintenance_mode"))==="true"){const user=await requireUser(request,env);if(!isAdmin(user))return json({error:"Knightfall is temporarily offline for maintenance."},503,origin);}
  const cloudflareServiceResponse=await handleCloudflareServices(request,env,url,{getUser:requireUser,json,origin,rateLimit,audit,canAccessCreatorFoundry});
