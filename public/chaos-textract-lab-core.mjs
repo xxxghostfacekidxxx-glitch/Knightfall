@@ -1,4 +1,4 @@
-/* Textract Lab: deterministic, browser-only document inspection, comparison and exports. */
+/* Knightfall Scribe Lab: deterministic, browser-only document inspection, comparison and exports. */
 import {normalizeTextractText} from "./chaos-textract-core.mjs";
 const MAX_RESULT_ROWS=3500;
 const MAX_DIFF_LINES=6000;
@@ -92,7 +92,7 @@ export function makeTextractCsv(text,mode="lines"){
 }
 export function makeTextractJson(filename,text){
  const raw=normalizeTextractText(text),meta=textStats(raw);
- return JSON.stringify({schema:"knightfall.textract.v1",filename:String(filename||"document").slice(0,128),
+ return JSON.stringify({product:"Knightfall Scribe",schema:"knightfall.textract.v1",filename:String(filename||"document").slice(0,128),
   note:"OCR data may contain recognition errors. Check the original.",
   stats:meta,sections:sectionizeTextract(raw),fields:extractKeyValues(raw).map(({section,line,key,value})=>({section,line,key,value}))},null,2);
 }
