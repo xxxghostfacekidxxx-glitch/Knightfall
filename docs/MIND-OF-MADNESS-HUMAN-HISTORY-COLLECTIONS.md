@@ -466,3 +466,33 @@ Sources:
 For each new entry, store: stable ID; title; source creator; publication or record date; source type; canonical URL; concise authored summary; search tags; jurisdiction and period; evidentiary limitations; and legal status where relevant. When a source is an archival finding aid, label it as a route to records rather than as a substantive finding. When a source is a scholarly interpretation, label it as such. When a source is a court judgment or truth-commission report, preserve the exact institution, case or document identifier.
 
 Do not promote a record to “corroborated” merely because two sources repeat the same claim. Check whether the sources are independent or whether one cites the other. Record disagreements explicitly.
+
+
+### Exoneration cohorts and the limits of annual statistics
+
+The National Registry of Exonerations' 2025 annual report records 19 exonerations in its 2025 cohort involving false confessions (20% of that year's exonerations) and reports official misconduct in 70 cases (72%). These are annual exoneration-cohort statistics, not the rate of false confessions among all interrogations, convictions or incarcerated people. They are useful for identifying patterns and case records, not for estimating population prevalence without a suitable denominator and sampling design.
+
+**Research workflow:** select a case from the Registry; retrieve the exoneration narrative and cited sources; locate original trial and appellate records; examine the confession recording or transcript where available; map the disclosure history; compare forensic evidence and witness testimony; record the legal basis for exoneration; and note whether the case involved DNA evidence, new witnesses, recantation, official misconduct or other contributing factors.
+
+Primary source: National Registry of Exonerations, 2025 Annual Report. https://exonerationregistry.org/sites/exonerationregistry.org/files/documents/2025Exonerations.pdf
+
+### False confession to wrongful conviction — seven downstream processes
+
+Richard A. Leo and Deborah Davis's 2010 analysis examines how false confessions can distort later decisions and contribute to wrongful conviction or failures of post-conviction relief. The seven processes include the confession's powerful biasing effect; misleading specialized knowledge; tunnel vision and confirmation bias; motivational bias; emotional influence; institutional influences on evidence production and decision-making; and inadequate or progressively constricted context for evaluating innocence claims.
+
+Use the framework to inspect how a statement moves through the system: initial interview, investigative theory, evidence interpretation, disclosure, charging, trial, appeal and post-conviction review. A confession may contain details that appear independently incriminating but were supplied by investigators, media or other sources. Record the provenance of each crime-specific detail. Do not assume contamination occurred without evidence; test it against recordings, notes, disclosure records and independent case evidence.
+
+Source: Richard A. Leo and Deborah Davis, “From False Confession to Wrongful Conviction: Seven Psychological Processes,” *Journal of Psychiatry & Law* 38(1–2) (2010). https://doi.org/10.1177/009318531003800103
+
+### Brainwashing research — the DIMPAC controversy and evidentiary standards
+
+The history of coercive-persuasion research is contested and should not be reduced to slogans. The APA Board of Social and Ethical Responsibility for Psychology's 11 May 1987 memorandum declined to accept the DIMPAC task-force report, stating that it lacked the scientific rigor and even-handed critical approach required for APA endorsement. The memorandum also stated that the Board did not have sufficient information to take a position on the broader issue. A publicly circulated copy is available in an archival document collection; its provenance should be checked against APA correspondence and contemporaneous legal records.
+
+In *United States v. Fishman*, 743 F. Supp. 713 (N.D. Cal. 1990), the court considered expert testimony about coercive persuasion in a specific criminal case and discussed the state of professional acceptance. This is a judicial evidentiary decision, not a universal scientific referendum on every model of thought reform, nor proof that coercive control cannot occur. Keep the following separate: (1) the existence of coercive behavior in a particular organization; (2) a theoretical model explaining influence; (3) empirical validation of that model; (4) admissibility of a proposed expert opinion in a particular court; and (5) constitutional protections for religious belief and association.
+
+Sources:
+- APA BSERP, memorandum concerning the DIMPAC task-force report (11 May 1987), reproduced with enclosures: https://www.cesnur.org/testi/APA.htm
+- *United States v. Fishman*, 743 F. Supp. 713 (N.D. Cal. 1990): https://law.justia.com/cases/federal/district-courts/FSupp/743/713/2593631/
+- Richard A. Leo and Deborah Davis, “From False Confession to Wrongful Conviction: Seven Psychological Processes”: https://doi.org/10.1177/009318531003800103
+
+**Interpretive safeguard:** distinguish a framework's descriptive usefulness from validated causal claims. Do not diagnose a group or person from a checklist, and do not equate unfamiliar belief, voluntary commitment, or intense community life with coercion. Document specific conduct, credible evidence, power relations, ability to leave, threats, exploitation and legal findings.
