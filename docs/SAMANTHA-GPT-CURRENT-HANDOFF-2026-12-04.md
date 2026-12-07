@@ -177,7 +177,7 @@ GitHub Actions for the latest `c03a9f4` push were queued at the time this note w
 
 ### When Samantha's GPT needs an answer
 1. First read this handoff, the live task and the newest shared notes. Do not ask again if the answer is already recorded.
-2. If the answer is genuinely missing, call the connected handoff Action's postHandoffNote (or use the board's Add Note control) to create a note. Use category **question** when available; otherwise use the closest supported note category and prefix the body with QUESTION FOR OSIRIS, BLOCKER, or DECISION REQUEST.
+2. If the answer is genuinely missing, call the connected handoff Action's postHandoffNote (or use the board's Add Note control) to create a note. Use the supported shared-note category **update** and prefix the body with QUESTION FOR OSIRIS, BLOCKER, or DECISION REQUEST.
 3. Include: related task ID and current version; what was inspected (exact file/route/tool); the exact question; options considered; the GPT's recommended option and why; what is blocked until answered; and the smallest next action. Ask one clear question per note when possible.
 4. Do not stop all unrelated safe work while waiting. Continue reversible work that does not depend on the answer and record the dependency accurately.
 5. Never put passwords, bearer tokens, API keys, private messages, sensitive member data or other secrets in a note.
