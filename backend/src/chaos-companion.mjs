@@ -43,11 +43,11 @@ export async function companionPermissions(env,user){
  * The accepted invitation does not grant administrator/GOD permissions. */
 export function companionModeList(scope){
  const modes=[{id:"standard",label:"Miss Chaos",detail:"My regular account-bound assistant",full_chat:"/miss-chaos.html"}];
- if(scope?.role==="admin")modes.push({id:"admin",label:"Administrator · Private Chaos",detail:"Private staff assistant with expanded administrative tools",full_chat:"/miss-chaos.html?companion=admin"});
+ if(scope?.role==="admin"||scope?.role==="partner"&&scope?.royal_rank==="isis")modes.push({id:"admin",label:"Administrator · Private Chaos",detail:"Private staff assistant with expanded administrative tools",full_chat:"/miss-chaos.html?companion=admin"});
  if(scope?.accepted&&scope.role==="owner")modes.push({
    id:"owner",label:"Osiris · Private Chaos",detail:"Owner-only command workspace and project coordination",full_chat:"/miss-chaos.html?companion=owner"
  });
- if(scope?.accepted&&scope.role==="partner")modes.push({
+ if(scope?.accepted&&scope.role==="partner"&&scope.royal_rank==="isis")modes.push({
    id:"partner",label:scope.royal_rank==="isis"?"Isis · Private Chaos":"Private Partner",detail:"My private assistant, verified collaborator tools and Between the Flames",full_chat:"/samantha-chaos.html"
  });
  return modes;
@@ -105,7 +105,7 @@ async function consultOwnerBot(request,env,user,{rateLimit,respond}){
  if(!await rateLimit(env,request,"chaos-partner-bot-chat",6,60,user.id))
   return respond({error:"Bot consultation limit reached. Try again later."},429);
  const scope=await companionScope(env,user);
- if(scope.role!=="partner")return respond({error:"Accepted partner invitation required."},403);
+ if(scope.role!=="partner"||user.role!=="admin")return respond({error:"Accepted Isis administrator access required."},403);
  if(!env.AI||typeof env.AI.run!=="function")return respond({error:"Existing AI service is unavailable."},503);
  const size=Number(request.headers.get("content-length")||0);
  if(size>4400)return respond({error:"Bot prompt is too large."},413);
@@ -202,7 +202,7 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
   const permissions=permissionsForScope(user,user.role==="admin"&&scope.accepted===true&&scope.role==="partner");
   if(url.pathname==="/api/chaos/modes")return respond({ok:true,role:scope.role,
    staff_role:user.role,permissions,modes:companionModeList(scope),account_bound:true});
-  if(!scope.accepted&&scope.role!=="admin")return respond({error:"This page requires an authorized private companion account."},403);
+  if(!(scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="isis"))return respond({error:"This page requires an authorized private companion account."},403);
   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Isis Miss Chaos":scope.role==="admin"?"Administrator Miss Chaos":"Osiris Miss Chaos",
    account_bound:true,private_chats:true,private_memories:true,
    links:{chat:scope.role==="partner"?"/samantha-chaos.html":scope.role==="admin"?"/miss-chaos.html?companion=admin":"/miss-chaos.html?companion=owner",
