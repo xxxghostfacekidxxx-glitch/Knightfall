@@ -40,10 +40,10 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  for(const component of ["leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","tesseract","openlibm"]){
   assert.match(index,new RegExp("tesseract-core/"+component+"/"),"missing legal files for "+component);
  }
- assert.doesNotMatch(index,/patent\\.png/i);
+ assert.doesNotMatch(index,/patent\.png/i);
  const npmInventory=await readFile(asset("licenses/NPM-DEPENDENCIES.md"),"utf8");
  assert.match(npmInventory,/pako@/);
- assert.match(npmInventory,/npm-dependencies\\/pako\\/zlib-LICENSE\\.txt/);
+ assert.match(npmInventory,/npm-dependencies\/pako\/zlib-LICENSE\.txt/);
  const notice=await readFile(asset("THIRD-PARTY-NOTICES.md"),"utf8");
  for(const component of ["Leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","OpenLibm"]){
   assert.match(notice,new RegExp(component,"i"));
