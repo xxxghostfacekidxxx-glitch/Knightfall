@@ -116,7 +116,7 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-mafia-maxi-trial-falcone","Sicilian mafia Maxi Trial Falcone Buscetta witness protection"],
   ["human-nrm-primary-archive-sdsu","new religious movements primary archive Rajneeshee Aum Peoples Temple"],
   ["human-nrm-heavens-gate-case-study","Heavens Gate group decision making primary sources"],
-  ["human-nrm-solar-temple-review","Solar Temple scholarly review group violence"],
+  ["human-nrm-solar-temple-review","Solar Temple group violence"],
   ["human-nrm-rajneeshpuram-context","Rajneeshpuram cultural opposition due process collective violence"],
   ["human-nre-2025-exonerations","National Registry Exonerations 2025 false confessions official misconduct"],
   ["human-false-confession-seven-processes","false confession wrongful conviction seven psychological processes Leo Davis"],
