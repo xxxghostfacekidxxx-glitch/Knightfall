@@ -1,3 +1,4 @@
+import {createReadCache} from "./src/short-lived-read-cache.mjs";
 // Structured programming course: 100 roles exchange compiled programs and reconstruct source.
 // The learner decompiles the teacher's bytecode, then recompiles and checks a separate authored oracle.
 import {compileLogic,decompileLogic,runLogic} from "./chaos-forge-logic.mjs";
@@ -29,7 +30,10 @@ export async function recordLogicPractice(env,a){
  if(r.verified)await env.DB.prepare("INSERT OR IGNORE INTO chaos_coding_peer_history(course,learner_key,teacher_key,first_slot,receipt_json,learned_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM chaos_knowledge_66_control k JOIN eye_chaos_controls e ON e.id=1 WHERE k.id=1 AND k.enabled=1 AND e.paused=0)").bind(LOGIC_COURSE,r.learner,r.teacher,a.hour,JSON.stringify(row),stamp).run();
  return Number(w.meta?.changes||0);
 }
+const readLogicCoverage=createReadCache(60_000);
 export async function logicCoverage(env){
+ return readLogicCoverage(async()=>{
  const row=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT learner_key) AS learners,count(DISTINCT teacher_key) AS teachers,sum(json_extract(receipt_json,'$.passed')) AS passed FROM chaos_coding_peer_history WHERE course=?").bind(LOGIC_COURSE).first();
- return {course:LOGIC_COURSE,exchanges:Number(row?.exchanges||0),learners:Number(row?.learners||0),teachers:Number(row?.teachers||0),passed:Number(row?.passed||0),method:"decompile, reconstruct and test structured programs; not neural training"};
+  return {course:LOGIC_COURSE,exchanges:Number(row?.exchanges||0),learners:Number(row?.learners||0),teachers:Number(row?.teachers||0),passed:Number(row?.passed||0),method:"decompile, reconstruct and test structured programs; not neural training"};
+ });
 }
