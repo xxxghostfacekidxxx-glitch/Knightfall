@@ -41,3 +41,10 @@ test("retrieval ranks only verified episodes by task overlap",async()=>{
  assert.equal(result[0].quality,95);
  assert.deepEqual(result[0].evidence,{tests:7});
 });
+
+test("programming queries retrieve verified coding-practice episodes",async()=>{
+ const DB=fakeDb([{task_text:"Complete assigned peer coding exercise and independent specialist validation",approach:"Use rotating peer curriculum and validate generated programs against teacher and learner oracle cases",outcome:"All seven validation cases passed for both peer and learner exercises.",evidence_json:'{"tests":7}',verified:1,quality:95,created_at:"2026-12-07"}]);
+ const result=await retrieveExperiences({DB},"mc-07","programming");
+ assert.equal(result.length,1);
+ assert.equal(result[0].verified,1);
+});
