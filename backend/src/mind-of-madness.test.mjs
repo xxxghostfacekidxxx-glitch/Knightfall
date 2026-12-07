@@ -112,10 +112,16 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-chile-rettig","Chile Rettig report truth commission Pinochet dictatorship"],
   ["human-case-el-salvador-truth-commission","El Salvador civil war truth commission United Nations S25500"],
   ["human-case-south-africa-trc","South Africa apartheid truth reconciliation commission amnesty"],
+  ["human-false-confession-polygraph-2026","polygraph false confession exoneration National Registry 2026"],
+  ["human-mafia-maxi-trial-falcone","Sicilian mafia Maxi Trial Falcone Buscetta witness protection"],
+  ["human-nrm-primary-archive-sdsu","new religious movements primary archive Rajneeshee Aum Peoples Temple"],
+  ["human-nrm-heavens-gate-case-study","Heavens Gate group decision making primary sources"],
+  ["human-nrm-solar-temple-review","Solar Temple scholarly review group violence"],
+  ["human-nrm-rajneeshpuram-context","Rajneeshpuram cultural opposition due process collective violence"],
 
  ];;
- assert.equal(expected.length,52,"the private human-history register should contain 52 unique curated records");
- assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,52,"all owner-private records must remain in the owner archive");
+ assert.equal(expected.length,58,"the private human-history register should contain 58 unique curated records");
+ assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,58,"all owner-private records must remain in the owner archive");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -151,6 +157,13 @@ test("Osiris research retrieval ranks private archive material without sharing i
  assert.ok(cults.some(x=>x.id==="human-nrm-abuse-harvey-2025"));
  const confessions=relevantOsirisResearch("Interrogation research false confessions and information gathering");
  assert.ok(confessions.some(x=>x.id==="human-interrogation-systematic-review-2024"));
+ const polygraph=relevantOsirisResearch("False confession cases polygraph interrogation and exonerations");
+ assert.ok(polygraph.some(x=>x.id==="human-false-confession-polygraph-2026"));
+ const mafiaDeepDive=relevantOsirisResearch("Sicilian Mafia Maxi Trial Falcone Buscetta pentiti witness protection");
+ assert.ok(mafiaDeepDive.some(x=>x.id==="human-mafia-maxi-trial-falcone"));
+ const cultArchive=relevantOsirisResearch("New religious movements primary source archives Rajneeshees Aum Peoples Temple");
+ assert.ok(cultArchive.some(x=>x.id==="human-nrm-primary-archive-sdsu"));
+ assert.ok(relevantOsirisResearch("Heaven's Gate Solar Temple Rajneeshpuram cult history").some(x=>x.id==="human-nrm-solar-temple-review"));
  const atrocities=relevantOsirisResearch("Genocide atrocity survivor oral history testimony");
  assert.ok(atrocities.some(x=>x.id==="human-survivor-testimony-visual-history"));
  for(const results of [mafia,cults,confessions,atrocities]){
