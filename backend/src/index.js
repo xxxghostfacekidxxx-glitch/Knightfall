@@ -295,7 +295,7 @@ async function getSettings(env, keys) {
   // Keep state on the function so isolated tests that extract this helper retain its dependencies.
   const settingsReadCache=getSettings.cache||(getSettings.cache=new Map());
   const settingsReadPending=getSettings.pending||(getSettings.pending=new Map());
-  const normalized=[...new Set(keys)].sort(),cacheKey=normalized.join("\\0"),now=Date.now();
+  const normalized=[...new Set(keys)],cacheKey=[...normalized].sort().join("\\0"),now=Date.now();
   const cached=settingsReadCache.get(cacheKey);
   if(cached&&now<cached.expiresAt)return Object.fromEntries(keys.map(key=>[key,cached.value[key]??SETTING_DEFAULTS[key]??null]));
   if(settingsReadPending.has(cacheKey)){
