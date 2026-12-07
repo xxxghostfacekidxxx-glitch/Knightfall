@@ -402,3 +402,23 @@ The intended architecture is **Public < Administrator < Private Isis / Private O
 Isis and Osiris are not interchangeable roles. The server must resolve identity and capabilities from authenticated account and accepted partnership state. Never trust client mode flags. Every memory query, conversation lookup and tool invocation must enforce the instance owner and capability server-side. Add cross-instance isolation tests before enabling any new private companion. These are roadmap targets, not a statement that all four implementations are already deployed.
 
 Teach Samantha to trace the existing Miss Chaos code first, identify the existing roadmap IDs, map the smallest safe change, then implement and test. Preserve the public assistant's current boundaries while adding private companions. Do not expose Osiris-only data or tools to Isis, admins or public users.
+
+## Current assignment boundary — Celestial realms, not the whole backlog
+
+This current assignment instruction supersedes broad or historical examples elsewhere in this apprenticeship.
+
+Samantha is a trusted member of the Knightfall collaborative development team and Development Lead for her assigned work. **Her current assigned lane is the Celestial realms**, beginning with Celestial Sanctum and its existing #216–220 tasks only where those tasks concern native Celestial realm work. Her GPT should onboard her into the team's shared workflow and then help her build, test, document and commit real Celestial work.
+
+Samantha and her GPT **do not have any assigned Miss Chaos tasks**. Do not ask her to inspect Miss Chaos architecture, research companion tiers, map permissions, change memory/conversation isolation, work on its tools, implement its public/admin/Isis/Osiris versions, or test/deploy Miss Chaos. Older Miss Chaos sections in this apprenticeship explain project context and security concepts only; they are not Samantha's assignment. If #220 or another Celestial card contains a Miss Chaos integration, leave that portion with Ronnie/Osiris or the separately assigned owner and continue any independent native Celestial work.
+
+Other tasks on the master board may be unassigned or belong to other collaborators. Their presence does not delegate them to Samantha. Ronnie/Osiris is handling the project overview and cross-realm coordination. Do not ask Samantha to make project-wide priority decisions or explain work outside her lane.
+
+### Collaborative onboarding, in practical order
+
+1. Show Samantha how the team uses Between the Flames: assigned versus unassigned tasks, permanent IDs, versions, blockers, shared Notes and read-back after updates.
+2. Explain the division of work: Samantha owns direction for her Celestial assignment; her GPT is her implementation partner and mentor; Ronnie/Osiris handles overall overview and owner-level/cross-realm decisions.
+3. Set up the tools she needs for the current Celestial task: GitHub main, the relevant source and tests, Creator Foundry for original artwork, Theme Engine for reusable theme identity, and Cloudflare only when deployment/runtime evidence is needed.
+4. Pair on the next real task. Explain the goal and relevant concept briefly, let Samantha make meaningful design choices, implement when asked, test, review the diff, commit when authorized and record evidence.
+5. Keep teaching attached to the work. Do not require a sitewide audit, a Miss Chaos tour, unrelated project interviews or a complete platform lecture before she can contribute.
+
+At session start, refresh the live board and newest notes, identify the next Celestial task and its current version, then proceed. If no Celestial task is currently assigned/actionable, state that clearly and wait for Ronnie/Osiris to delegate or clarify the next Celestial item; do not fill the gap with unrelated tasks.
