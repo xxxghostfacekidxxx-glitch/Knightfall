@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {retrieveExperiences,recordExperience} from "./order100-experience-memory.mjs";
+function fakeDb(rows=[]){const calls=[];return {calls,prepare(sql){return {bind(...args){return {async run(){calls.push({sql,args});return {meta:{changes:1}};},async all(){return {results:rows};}}};}}};}
+test("episodic writes require valid specialist identity and complete task evidence",async()=>{
+ const DB=fakeDb();const env={DB};
+ assert.deepEqual(await recordExperience(env,{agentKey:"mc-101",eventKey:"invalid-key-000",task:"x",approach:"y",outcome:"z"}),{recorded:0});
+ const r=await recordExperience(env,{agentKey:"mc-07",eventKey:"coding:mc-07:slot:20",task:"Build parser",approach:"Validate grammar then test",outcome:"All seven oracle cases passed",verified:true,evidence:{tests:7,passed:7}});
+ assert.equal(r.recorded,1);assert.equal(r.verified,true);assert.match(DB.calls[0].sql,/chaos_order100_experiences/);
+});
+test("retrieval ranks only verified episodes by task overlap",async()=>{
+ const DB=fakeDb([{task_text:"Build parser grammar",approach:"Validate tokens",outcome:"All tests passed",evidence_json:'{"tests":7}',verified:1,quality:95,created_at:"2026-12-07"},{task_text:"Design stained glass theme",approach:"CSS tokens",outcome:"Rendered",evidence_json:"{}",verified:0,quality:0,created_at:"2026-12-06"}]);
+ const result=await retrieveExperiences({DB},"mc-07","parser grammar");
+ assert.equal(result.length,1);assert.equal(result[0].quality,95);assert.deepEqual(result[0].evidence,{tests:7});
+});
