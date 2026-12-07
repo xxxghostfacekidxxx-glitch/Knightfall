@@ -30,6 +30,8 @@ test("QA OIDC trust policy is restricted to exact Knightfall main-branch workflo
   const fetchImpl=async()=>new Response(JSON.stringify({keys:[jwk]}),{status:200,headers:{"content-type":"application/json"}});
   const accepted=await verifyGitHubActionsQaToken(await sign(baseClaims),{fetchImpl,now});
   assert.equal(accepted.repository,baseClaims.repository);
+  const immutable=await verifyGitHubActionsQaToken(await sign({...baseClaims,sub:"repo:xxxghostfacekidxxx-glitch@252952996/Knightfall@1301740258:ref:refs/heads/main"}),{fetchImpl,now});
+  assert.equal(immutable.repository_id,baseClaims.repository_id);
   for(const claims of [
     {...baseClaims,repository:"attacker/other"},
     {...baseClaims,repository_id:"999999"},
