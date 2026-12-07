@@ -73,7 +73,7 @@ Do not assume every feature has only one file. Follow its page imports, API rout
 | Eye of Chaos | `/eye-of-chaos.html` | `public/eye-of-chaos.js`, `backend/src/eye-of-chaos.js` |
 | Creator Foundry | `/devil-tools.html` (canonical product name: Creator Foundry) | `public/devil-tools.html`, relevant `backend/src/chaos-*` tools |
 | Theme Engine | Theme Crew: `/theme-crew.html` | `public/theme.css`, `public/theme-crew-runtime.js`, `backend/src/theme-crew.js` |
-| Miss Chaos | `/miss-chaos-guide.html` and private companion route | `backend/src/chaos-companion.mjs`, chat/AI modules |
+| Miss Chaos (owner-only context; not Samantha's assignment) | `/miss-chaos-guide.html` | Not part of Samantha's current navigation or work queue |
 | Chaosphere / messaging | `/chaosphere.html`, `/messages.html` | `backend/src/messaging-live.js`, `public/chaosphere-realm.css` |
 | Chaos Cartridge | `/chaos-cartridge.html` | game pages, `backend/src/` game modules, arcade CI workflows |
 | Textract | `/chaos-textract.html` | `public/chaos-textract*.mjs`, `scripts/build-textract-vendor.mjs` |
@@ -112,13 +112,13 @@ These are test fixtures, not real community accounts. They already exist; normal
 | `night_stalker` | Night Stalker | Moderator |
 | `shadow_command` | Shadow Command | Administrator |
 
-Use the restricted GPT Action from the bootstrap for status checks. The browser console can also show each row's current status and offers **Reactivate**, **Suspend**, and **Reset password**.
+Use Samantha's verified-Isis browser console for status checks when a Celestial test requires fixtures. The old GPT Action is paused during migration and must not be configured or used.
 
 ### Credential rules
 
 There are two different credentials. Do not confuse them:
 
-- **Samantha GPT Action bearer token:** Samantha signs in as Isis, creates a short-lived session labelled `Isis — Samantha GPT` (normally one hour), and puts the one-time token only in the GPT Action's private Bearer authentication secret. Never paste it into chat or handoff notes.
+- **Legacy GPT Action bearer token:** the old one-hour token workflow is paused during migration. Do not issue a token for the retired Action. If a future supported replacement is approved, its credentials and least-privilege procedure must be documented separately.
 - **Individual QA fixture passwords:** The existing test accounts have passwords that are not retrievable. If a fixture password is genuinely needed for browser login, use that specific row's **Reset password** action in the QA console. The new password is shown once. Store it in an approved private password manager, then clear the one-time display. Do not post it in chat, source, tasks, screenshots or this document.
 
 The **Create all five approved QA accounts** button is only for an empty isolated QA database recovery. It is not a setup step and must not be clicked when fixtures already exist. Bulk provisioning is not a way to recover an individual password.
@@ -156,7 +156,7 @@ Samantha's active verified-Isis admin account can use the following existing rep
 
 ## Samantha's first required coding sprint
 
-The GPT must follow the [72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint) and the exact [Celestial Sanctum #217 assignment](CELESTIAL-SANCTUM-ISIS-START.md). T+30m: access and claim #217; T+24h: first source-verified code/test/commit contribution; T+48h: board read-back, Cloudflare deployment proof and next bounded batch; T+72h: #220 dependency map and a tested slice if justified. This is an execution deadline, not optional reading. Teach through the real files and dependencies, and record what Samantha actually handled. No fake completion. GPT cannot run in the background, so check elapsed deadlines on each resumed session.
+The GPT must follow the [Celestial-focused 72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). T+30m: join the shared workflow and identify the current Celestial task/version plus Moonology V24 acceptance state; T+24h: complete the next assigned Celestial acceptance/refinement slice with focused tests and a reviewed commit when authorized; T+48h: read back evidence, verify the actual deployment and continue the next Celestial batch; T+72h: map native Celestial study assistance only if #220 remains open and its current criteria support it. Do not claim #217 is the next task without checking the live board. No Miss Chaos work. This is an execution target, not a fake timer; GPT cannot run in the background.
 
 
 ## Manual deployment and scope boundary
