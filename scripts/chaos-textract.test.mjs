@@ -44,7 +44,7 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  assert.match(page,/id="textract-self-test"/);
  assert.match(page,/id="textract-ocr-availability"/);
  assert.match(controller,/Knightfall Textract self-test passed/);
- assert.match(controller,/typeof TextDetector==="function"/);
+ assert.match(core,/readKnightfallUpstreamImage/);
  assert.match(controller,/sessionStorage\.setItem\("knightfall:textract-draft"/);
  assert.match(chat,/sessionStorage\.removeItem\("knightfall:textract-draft"/);
  assert.match(controller,/location\.assign\(returnToChat\(\)\)/);
@@ -53,9 +53,17 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
 });
 test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  const core=read("public/chaos-textract-core.mjs");
- for(const module of ["chaos-textract-native-zip.mjs","chaos-textract-native-pdf.mjs","chaos-textract-native-ocr.mjs"])
-  assert.ok(core.includes(module),"missing original parser: "+module);
- assert.match(core,/TEXTRACT_ENGINE="knightfall-native-v2"/);
- assert.match(core,/ocrPages:0/);
- assert.doesNotMatch(core,/tesseract|pdf\.min|jszip|cdn\/|vendor\/textract/i);
+ assert.match(core,/TEXTRACT_ENGINE="tesseract-6-pdfjs-4-jszip-3-local"/);
+ assert.match(core,/readKnightfallUpstreamPdf/);
+ assert.match(core,/readKnightfallUpstreamOffice/);
+ const upstream=read("public/chaos-textract-upstream.mjs");
+ assert.match(upstream,/\/vendor\/textract/);
+ assert.match(upstream,/tesseract\.esm\.min\.js/);
+ assert.match(upstream,/pdfjs\/pdf\.mjs/);
+ assert.match(upstream,/jszip\/jszip\.min\.js/);
+ assert.doesNotMatch(upstream,/https?:\/\/|\bfetch\s*\(/);
+ const manifest=JSON.parse(read("package.json"));
+ assert.equal(manifest.dependencies["tesseract.js"],"6.0.1");
+ assert.equal(manifest.dependencies["pdfjs-dist"],"4.10.38");
+ assert.equal(manifest.dependencies.jszip,"3.10.1");
 });
