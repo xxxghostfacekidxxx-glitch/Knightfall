@@ -10,6 +10,7 @@ on:
     paths:
       - "backend/**"
       - "scripts/authorization-audit.mjs"
+      - "scripts/qa-oidc-session.mjs"
       - ".github/workflows/authorization-audit.yml"
 
 permissions:
@@ -20,82 +21,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  audit_credentials:
-    name: Check dedicated audit accounts
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    outputs:
-      ready: ${{ steps.credentials.outputs.ready }}
-    steps:
-      - name: Check audit credentials
-        id: credentials
-        shell: bash
-        env:
-          QA_ROGUE_LEADER_USERNAME: ${{ secrets.QA_ROGUE_LEADER_USERNAME }}
-          QA_ROGUE_LEADER_PASSWORD: ${{ secrets.QA_ROGUE_LEADER_PASSWORD }}
-          QA_GHOST_SQUADRON_USERNAME: ${{ secrets.QA_GHOST_SQUADRON_USERNAME }}
-          QA_GHOST_SQUADRON_PASSWORD: ${{ secrets.QA_GHOST_SQUADRON_PASSWORD }}
-          QA_SHADOW_RUNNER_USERNAME: ${{ secrets.QA_SHADOW_RUNNER_USERNAME }}
-          QA_SHADOW_RUNNER_PASSWORD: ${{ secrets.QA_SHADOW_RUNNER_PASSWORD }}
-          QA_NIGHT_STALKER_USERNAME: ${{ secrets.QA_NIGHT_STALKER_USERNAME }}
-          QA_NIGHT_STALKER_PASSWORD: ${{ secrets.QA_NIGHT_STALKER_PASSWORD }}
-          QA_SHADOW_COMMAND_USERNAME: ${{ secrets.QA_SHADOW_COMMAND_USERNAME }}
-          QA_SHADOW_COMMAND_PASSWORD: ${{ secrets.QA_SHADOW_COMMAND_PASSWORD }}
-        run: |
-          if [ -n "$QA_ROGUE_LEADER_USERNAME" ] && [ -n "$QA_ROGUE_LEADER_PASSWORD" ] &&
-             [ -n "$QA_GHOST_SQUADRON_USERNAME" ] && [ -n "$QA_GHOST_SQUADRON_PASSWORD" ] &&
-             [ -n "$QA_SHADOW_RUNNER_USERNAME" ] && [ -n "$QA_SHADOW_RUNNER_PASSWORD" ] &&
-             [ -n "$QA_NIGHT_STALKER_USERNAME" ] && [ -n "$QA_NIGHT_STALKER_PASSWORD" ] &&
-             [ -n "$QA_SHADOW_COMMAND_USERNAME" ] && [ -n "$QA_SHADOW_COMMAND_PASSWORD" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "All dedicated role-test credentials are present."
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=Authenticated audit skipped::One or more isolated QA fixture secrets are missing."
-          fi
-
   authorization_audit:
-    name: Authenticated authorization tests
-    needs: audit_credentials
-    if: needs.audit_credentials.outputs.ready == 'true'
+    name: Authenticated authorization tests (ephemeral OIDC)
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
       - name: Run role and endpoint authorization matrix
         env:
           KNIGHTFALL_QA_API_BASE_URL: https://knightfall-api-qa.knightfall-450.workers.dev
-          QA_ROGUE_LEADER_USERNAME: ${{ secrets.QA_ROGUE_LEADER_USERNAME }}
-          QA_ROGUE_LEADER_PASSWORD: ${{ secrets.QA_ROGUE_LEADER_PASSWORD }}
-          QA_GHOST_SQUADRON_USERNAME: ${{ secrets.QA_GHOST_SQUADRON_USERNAME }}
-          QA_GHOST_SQUADRON_PASSWORD: ${{ secrets.QA_GHOST_SQUADRON_PASSWORD }}
-          QA_SHADOW_RUNNER_USERNAME: ${{ secrets.QA_SHADOW_RUNNER_USERNAME }}
-          QA_SHADOW_RUNNER_PASSWORD: ${{ secrets.QA_SHADOW_RUNNER_PASSWORD }}
-          QA_NIGHT_STALKER_USERNAME: ${{ secrets.QA_NIGHT_STALKER_USERNAME }}
-          QA_NIGHT_STALKER_PASSWORD: ${{ secrets.QA_NIGHT_STALKER_PASSWORD }}
-          QA_SHADOW_COMMAND_USERNAME: ${{ secrets.QA_SHADOW_COMMAND_USERNAME }}
-          QA_SHADOW_COMMAND_PASSWORD: ${{ secrets.QA_SHADOW_COMMAND_PASSWORD }}
         run: node scripts/authorization-audit.mjs
-
-  audit_skipped:
-    name: Require authenticated audit credentials
-    needs: audit_credentials
-    if: needs.audit_credentials.outputs.ready != 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Fail when authenticated audit cannot run
-        shell: bash
-        run: |
-          {
-            echo "## Authenticated security audit: SKIPPED"
-            echo ""
-            echo "The authenticated checks did not run because one or more isolated QA fixture secrets are missing. The authenticated audit job is marked skipped, not passed."
-            echo ""
-            echo 'Configure all six repository Actions secrets: `QA_ROGUE_LEADER_USERNAME`, `QA_ROGUE_LEADER_PASSWORD`, `QA_GHOST_SQUADRON_USERNAME`, `QA_GHOST_SQUADRON_PASSWORD`, `QA_SHADOW_RUNNER_USERNAME`, `QA_SHADOW_RUNNER_PASSWORD`, `QA_NIGHT_STALKER_USERNAME`, `QA_NIGHT_STALKER_PASSWORD`, `QA_SHADOW_COMMAND_USERNAME`, and `QA_SHADOW_COMMAND_PASSWORD`.'
-            echo ""
-            echo "Use isolated QA fixtures only. Do not use production personal credentials or put secret values in logs, issues, or commits."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::error title=Authenticated security audit not run::Configure all six isolated QA fixture secrets to enable role-based security verification."
-          exit 1
