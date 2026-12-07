@@ -1,10 +1,10 @@
 # Knightfall Scribe · Product and self-hosted engines (December 2026)
 
-**Product ownership boundary:** Knightfall owns the Scribe workbench, interface, document workflow, local integration, extraction orchestration, tests, and Knightfall-specific features. Tesseract.js, tesseract.js-core, PDF.js, JSZip, Emscripten-generated glue, the PDF.js fonts/CMaps, and the English OCR model remain upstream components under their own licenses. See [Knightfall Textract ownership and licenses](KNIGHTFALL-TEXTRACT-OWNERSHIP-AND-LICENSES.md), the public [Textract ownership page](/textract-ownership.html), and the generated [third-party notices](/vendor/textract/THIRD-PARTY-NOTICES.md). The vendor build pins the English model, records its SHA-256, recursively checks out the exact Tesseract.js Core v6.0.0 submodule revisions, and includes the discovered upstream legal files plus an npm production-dependency license inventory. Do not remove upstream copyright/license notices or present those engines as Knightfall-authored.
+**Product ownership boundary:** Knightfall owns the Scribe workbench, interface, document workflow, local integration, extraction orchestration, tests, and Knightfall-specific features. Tesseract.js, tesseract.js-core, PDF.js, JSZip, Emscripten-generated glue, the PDF.js fonts/CMaps, and the English OCR model remain upstream components under their own licenses. See [Knightfall Scribe ownership and licenses](KNIGHTFALL-TEXTRACT-OWNERSHIP-AND-LICENSES.md), the public [Scribe ownership page](/textract-ownership.html), and the generated [third-party notices](/vendor/textract/THIRD-PARTY-NOTICES.md). The vendor build pins the English model, records its SHA-256, recursively checks out the exact Tesseract.js Core v6.0.0 submodule revisions, and includes the discovered upstream legal files plus an npm production-dependency license inventory. Do not remove upstream copyright/license notices or present those engines as Knightfall-authored.
 
 ## Active engine
 
-The production Textract dispatch uses pinned, self-hosted upstream browser engines:
+The production Scribe dispatch uses pinned, self-hosted upstream browser engines:
 - **Tesseract.js 6.0.1** and its WebAssembly core for local image OCR.
 - **tessdata_fast English traineddata** from the official tesseract-ocr project, stored locally.
 - **PDF.js 4.10.38** for PDF text extraction and rendering scanned pages before OCR.
@@ -37,10 +37,10 @@ JSZip validates the Office package, while Knightfall's existing bounded OOXML re
 
 ## Build and verification
 
-The vendor workflow is triggered by changes to `package.json`, `package-lock.json`, the vendor builder, or its workflow. It runs `npm install`, fetches the official English `tessdata_fast` model, builds local assets, preserves upstream license texts, generates a third-party notice, and commits them to `main`. The model currently tracks upstream `main`; record and pin a model commit plus checksum before treating the model build as fully reproducible. The Pages release guard checks the Textract dispatch, module syntax, and regression tests.
+The vendor workflow is triggered by changes to `package.json`, `package-lock.json`, the vendor builder, or its workflow. It runs `npm install`, fetches the official English `tessdata_fast` model, builds local assets, preserves upstream license texts, generates a third-party notice, and commits them to `main`. The English model is pinned to commit `87416418657359cb625c412a48b6e1d6d41c29bd`; the builder records its SHA-256 in `lang/MODEL-PROVENANCE.txt`. The Pages release guard checks the Textract dispatch, module syntax, and regression tests.
 
 Required device acceptance remains:
-1. Open Textract on Android Chrome and confirm all vendor requests resolve from `ash-fall.com/vendor/textract/`, with no third-party requests.
+1. Open Knightfall Scribe on Android Chrome and confirm all vendor requests resolve from `ash-fall.com/vendor/textract/`, with no third-party requests.
 2. Extract a sharp photographed English page and verify line order, punctuation, and amounts.
 3. Extract a scanned multi-page PDF and a selectable-text PDF; confirm page order and that each scanned page is OCRed locally.
 4. Test DOCX, XLSX, and PPTX and compare the extracted sections with the originals.
