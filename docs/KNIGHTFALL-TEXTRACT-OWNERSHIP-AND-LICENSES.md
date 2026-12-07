@@ -8,7 +8,7 @@ The Knightfall-authored portions include the workbench UI, file intake and safet
 
 ## Third-party engines and bundled data
 
-Textract redistributes these separately licensed components. Their names are used only to identify the software actually included; Knightfall is not affiliated with or endorsed by their maintainers.
+Knightfall Scribe redistributes these separately licensed components. Their names are used only to identify the software actually included; Knightfall is not affiliated with or endorsed by their maintainers.
 
 | Component | Pinned version | License | Upstream |
 |---|---:|---|---|
@@ -16,7 +16,7 @@ Textract redistributes these separately licensed components. Their names are use
 | tesseract.js-core | 6.0.0 | Apache-2.0 for its source package; see compiled-core notes below | https://github.com/naptha/tesseract.js-core |
 | Tesseract English `tessdata_fast` model | commit `87416418657359cb625c412a48b6e1d6d41c29bd` | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast |
 | PDF.js (`pdfjs-dist`) | 4.10.38 | Apache-2.0 | https://github.com/mozilla/pdf.js |
-| JSZip | 3.10.1 | MIT OR GPL-3.0-or-later; Textract relies on the MIT option | https://github.com/Stuk/jszip |
+| JSZip | 3.10.1 | MIT OR GPL-3.0-or-later; Scribe relies on the MIT option | https://github.com/Stuk/jszip |
 | Emscripten generated runtime glue | 3.1.38 | MIT OR University of Illinois/NCSA | https://github.com/emscripten-core/emscripten/tree/3.1.38 |
 
 The JavaScript packages, the `tessdata_fast` model, and the Tesseract.js Core source tag are pinned. The vendor build records the exact model commit and SHA-256 in `public/vendor/textract/lang/MODEL-PROVENANCE.txt`.
@@ -37,7 +37,7 @@ Knightfall must not claim authorship or exclusive ownership of Tesseract, Tesser
 
 ## User-facing disclosure
 
-The Textract workbench should link to the generated third-party notice and make clear that OCR and PDF support are powered by the named upstream projects. This attribution does not need to dominate the product branding; it does need to be accessible.
+The Scribe workbench should link to the generated third-party notice and make clear that OCR and PDF support are powered by the named upstream projects. This attribution does not need to dominate the product branding; it does need to be accessible.
 
 ## License scope
 
