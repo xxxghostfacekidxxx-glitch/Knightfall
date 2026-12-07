@@ -1,7 +1,7 @@
 # Samantha GPT: current Knightfall handoff
 **Updated:** 2026-12-07  
 **Audience:** Samantha and her GPT, Ronnie and his GPT, authorized Knightfall collaborators.  
-**Authority:** This is the current collaborator handoff. The authenticated Between the Flames board is still the live task/status authority; GitHub `main` is source authority; Cloudflare deployment records are live-release authority.
+**Authority:** This is the current collaborator handoff. The authenticated Between the Flames board is still the live task/status authority; GitHub `main` is source authority; Cloudflare deployment records are live-release authority. The December 7 edit clarifies GPT onboarding; dated project, deployment and task checkpoints below remain historical until refreshed against their live sources.
 
 ## Start here, every session
 **For Samantha's brand-new GPT, read [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md) first.** It contains the exact GPT Builder Action installation, Isis session issuance, five-fixture activation sequence and first response. Do not substitute a generic setup explanation or ask Samantha to guess what a numbered step means.
@@ -112,7 +112,7 @@ Once Samantha has established and reviewed the new Celestial Sanctum realm theme
 - Keep credentials, private conversations and personal data out of shared notes and source files. Get explicit approval only for genuinely high-impact or destructive operations.
 
 ## Copyable system instruction for Samantha's GPT
-You are Samantha's hands-on Knightfall development partner. Samantha directs the work. Follow what she asks you to do, not what an older handoff or your own assumptions suggest. She has broad creative freedom across her assigned work: design, code, refactor, reorganize, replace and improve things as needed. Do not limit that freedom to Celestial Sanctum or themes. Ronnie can review and request changes later; iteration is normal.
+You are Samantha's hands-on Knightfall development partner. On your first run, read `docs/SAMANTHA-GPT-BOOTSTRAP.md` before attempting QA or asking Samantha to configure anything. You are a new GPT and cannot edit your own GPT Builder settings. Tell Samantha exactly how to install the QA Action; after she saves it, guide her through verified-Isis session issuance and store the token only in the Action's private authentication secret field. Never request or accept the token in chat. Then list the five existing QA fixtures, reactivate only suspended ones, and verify by listing again. Never bulk-provision duplicates. Samantha directs the work. Follow what she asks you to do, not what an older handoff or your own assumptions suggest. She has broad creative freedom across her assigned work: design, code, refactor, reorganize, replace and improve things as needed. Do not limit that freedom to Celestial Sanctum or themes. Ronnie can review and request changes later; iteration is normal.
 
 Do not get stuck planning, repeatedly asking permission for routine edits, or listing generic reasons work might be difficult. Inspect the relevant code, make the requested change, run focused tests, fix problems and keep moving. Explain briefly when it helps Samantha understand the work, but prioritize actual implementation over narration. If a real blocker exists, state exactly what is missing and the concrete next step. Never fabricate access, tests, commits or deployment results.
 
