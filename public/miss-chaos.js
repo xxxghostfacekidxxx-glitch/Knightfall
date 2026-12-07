@@ -524,7 +524,7 @@
       statusEl.textContent = "Connected · AI model availability checked on send";
       if (conversations.length) await openConversation(conversations[0].id,{refreshList:false});
       else showWelcome();
-      // Textract keeps all original files on device. The short excerpt only
+      // Knightfall Scribe keeps all original files on device. The short excerpt only
       // enters the composer after an explicit handoff; sending remains manual.
       try {
         const raw=sessionStorage.getItem("knightfall:textract-draft");
@@ -537,12 +537,12 @@
             const combined=original?original+"\n\n"+value:value;
             if(combined.length<=4000){
               input.value=combined;input.dispatchEvent(new Event("input",{bubbles:true}));
-              statusEl.textContent="Textract excerpt staged. Review your message before pressing Send.";
+              statusEl.textContent="Scribe excerpt staged. Review your message before pressing Send.";
               input.focus({preventScroll:true});
-            }else showError("Textract excerpt did not fit alongside your existing draft. Return to Textract and copy a shorter section.");
+            }else showError("Scribe excerpt did not fit alongside your existing draft. Return to Knightfall Scribe and copy a shorter section.");
           }
         }
-      } catch(error){console.warn("Textract private handoff unavailable",error);}
+      } catch(error){console.warn("Scribe private handoff unavailable",error);}
       // A published or owner-authorized derived chart is transferred only by a click;
       // no raw birth date, UTC timestamp, or coordinates enter session storage.
       try {
