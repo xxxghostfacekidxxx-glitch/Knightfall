@@ -143,16 +143,17 @@
     $("#mc-form").dataset.companion=assistantMode;
     const actions=$("#mc-private-actions"),dashboard=$("#mc-private-dashboard");
     actions.hidden=assistantMode==="standard";
-    dashboard.href=assistantMode==="owner"?"/eye-of-chaos.html":"/samantha-chaos.html";
-    dashboard.textContent=assistantMode==="owner"?"𓂀 Open Osiris Command":"𓂀 Open Isis Desk";
+    const board=$("#mc-private-board");if(board)board.hidden=assistantMode==="admin";
+    dashboard.href=assistantMode==="owner"?"/eye-of-chaos.html":assistantMode==="admin"?"/admin.html":"/samantha-chaos.html";
+    dashboard.textContent=assistantMode==="owner"?"𓂀 Open Osiris Command":assistantMode==="admin"?"⚙ Open Admin Dashboard":"𓂀 Open Isis Desk";
     $("#mc-private-eye").hidden=assistantMode!=="partner"||
-      verifiedPermissions?.can_admin!==true||verifiedPermissions?.can_eye_of_chaos!==true;
+      assistantMode==="admin"||verifiedPermissions?.can_admin!==true||verifiedPermissions?.can_eye_of_chaos!==true;
     modeSelect.value=assistantMode;
-    const privateMode=availableModes.find(m=>m.id==="owner"||m.id==="partner");
+    const privateMode=availableModes.find(m=>m.id!=="standard");
     privateToggle.hidden=!privateMode;
     privateToggle.disabled=!privateMode||busy;
     privateToggle.textContent=assistantMode==="standard"?
-      (privateMode?.id==="owner"?"𓂀 Osiris":"𓂀 Isis"):"↩ Standard";
+      (privateMode?.id==="owner"?"𓂀 Osiris":privateMode?.id==="admin"?"⚙ Admin":"𓂀 Isis"):"↩ Standard";
     privateToggle.title=assistantMode==="standard"?
       "Switch to "+(privateMode?.label||"private assistant"):"Return to standard Miss Chaos";
     privateToggle.setAttribute("aria-label",privateToggle.title);
@@ -199,8 +200,8 @@
     privateToggle.disabled=true;
     try{
       const ok=await ensureAccount(true);
-      const privateMode=availableModes.find(m=>m.id==="owner"||m.id==="partner");
-      if(!ok||!privateMode){error.textContent="A verified Osiris/Isis account is required for private mode.";return;}
+      const privateMode=availableModes.find(m=>m.id!=="standard");
+      if(!ok||!privateMode){error.textContent="A verified account with an available private workspace is required.";return;}
       await swapMode(assistantMode==="standard"?privateMode.id:"standard");
       if(panel.hidden)open();
     }catch(err){error.textContent=err.message||"Private workspace could not be verified.";}
@@ -310,7 +311,7 @@
       error.textContent="Private workspaces could not be verified. Standard chat is still available.";
     }
     availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"},
-      ...list.filter(m=>["owner","partner"].includes(m.id)&&typeof m.label==="string"&&typeof m.full_chat==="string")];
+      ...list.filter(m=>["owner","partner","admin"].includes(m.id)&&typeof m.label==="string"&&typeof m.full_chat==="string")];
     modeSelect.replaceChildren();
     for(const m of availableModes){
       const option=document.createElement("option");option.value=m.id;
