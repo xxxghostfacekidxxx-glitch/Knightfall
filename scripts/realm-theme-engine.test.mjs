@@ -290,7 +290,7 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.ok(js.includes("journalQuestion.value = day === eventPromptDay ? eventPrompt : '';"));
  assert.ok(js.includes("extraDirty: () => journalQuestion.value !== journalQuestionBaseline"),"A prefilled suggested question alone should not trigger a discard warning");
  assert.ok(js.includes("journalQuestionBaseline = journalQuestion.value"),"The baseline should reset when opening or saving an entry");
- for(const glyph of ["♍","♐","♓","♋","♎"])assert.ok(html.includes(glyph),"Missing event zodiac glyph "+glyph);
+ for(const glyph of ["virgo","sagittarius","pisces","cancer","libra"])assert.ok(html.includes("zf-"+glyph+" moon-zodiac-glyph"),"Missing event zodiac icon "+glyph);
  const newMoon=html.slice(html.indexOf('id="event-new-sagittarius"'),html.indexOf('</article>',html.indexOf('id="event-new-sagittarius"')));
  const fullMoon=html.slice(html.indexOf('id="event-full-cancer"'),html.indexOf('</article>',html.indexOf('id="event-full-cancer"')));
  assert.ok(newMoon.indexOf('moon-new-house-insight')<newMoon.indexOf('moon-event-reflection'));
