@@ -1,67 +1,48 @@
-# 𓂀 Knightfall Textract · Native Extraction v2 (November 2026)
+# Knightfall Textract · Self-hosted upstream engines (December 2026)
 
-## What is original and what is not
-Textract's extraction, local comparison, data-extraction, export, user interface, and Miss Chaos draft-handoff code are written for Knightfall. The project does **not** incorporate or bundle PDF.js, JSZip, Tesseract.js, pre-trained OCR model files, third-party WASM, Amazon Textract, or third-party API calls in this build. The previous CDN vendor builder was removed.
+## Active engine
 
-This does not mean ownership of the PDF, ZIP or Office format specifications, browser APIs, fonts, operating system, or unrelated libraries elsewhere in Knightfall. DecompressionStream, DOMParser, Canvas 2D and createImageBitmap are built-in browser platform APIs. Copyright ownership of contributed software is governed by applicable law and the relevant contributor agreements, not a superficial code rewrite. The implementation was authored anew as a limited parser, not a relabeled copy of an OCR library.
+The production Textract dispatch uses pinned, self-hosted upstream browser engines:
+- **Tesseract.js 6.0.1** and its WebAssembly core for local image OCR.
+- **tessdata_fast English traineddata** from the official tesseract-ocr project, stored locally.
+- **PDF.js 4.10.38** for PDF text extraction and rendering scanned pages before OCR.
+- **JSZip 3.10.1** to validate OOXML ZIP containers before Knightfall's bounded Word/Excel/PowerPoint semantic extraction.
 
-## Modules
-- `public/chaos-textract-core.mjs`: file types, validation, dispatch, privacy-preserving draft handoff.
-- `public/chaos-textract-native-zip.mjs`: ZIP central-directory reader, store/deflate decoding via the browser's built-in DecompressionStream, and simple OOXML Word/Excel/PowerPoint XML parsing.
-- `public/chaos-textract-native-pdf.mjs`: locally written PDF text-layer interpreter with page-tree order, Tj/TJ/spacing commands, common ToUnicode CMaps, compressed object streams, FlateDecode, ASCII85, ASCIIHex and run-length streams; not a complete renderer.
-- `public/chaos-textract-native-ocr.mjs`: browser on-device TextDetector when available; otherwise original experimental Canvas glyph-template comparison. Low-confidence fallback output is rejected instead of accepted as reliable text. Template glyphs use system fonts at runtime; no bundled OCR weights.
+Runtime files are built into `public/vendor/textract/` by `scripts/build-textract-vendor.mjs`. The `.github/workflows/textract-vendor.yml` workflow runs on changes to the pinned manifest or builder, fetches the open-source language model, builds the runtime assets, and commits the generated files directly to `main`. Cloudflare Pages then sees the generated asset commit through the existing Git integration.
+
+All runtime URLs are same-origin. No external CDN, paid OCR API, remote processing endpoint, or automatic upload of a user's document is used. OCR runs in the browser using a Web Worker and WebAssembly. The English model is currently the only bundled language. Add other languages only with their corresponding licensed traineddata files and explicit size/device testing.
+
+## Active modules
+
+- `public/chaos-textract-core.mjs`: validation, dispatch, limits, warnings, and private Miss Chaos handoff.
+- `public/chaos-textract-upstream.mjs`: local Tesseract.js, PDF.js, and JSZip integration.
+- `public/chaos-textract-native-zip.mjs`: bounded OOXML Word/Excel/PowerPoint semantic reader.
+- `public/chaos-textract-native-pdf.mjs`: retained legacy parser for regression/reference tests; no longer the production PDF rendering path.
+- `public/chaos-textract-native-ocr.mjs`: retained experimental Glyph Forge implementation for historical regression/reference tests; no longer the production image OCR path.
 - `public/chaos-textract-lab-core.mjs`: search, word/page counts, line/table/key-value extraction, CSV/JSON exports and text comparison.
-- `public/chaos-textract.mjs` + `public/chaos-textract.html`: responsive workbench, file handling, explicit handoff to Miss Chaos.
+- `public/chaos-textract.mjs` + `public/chaos-textract.html`: responsive workbench, file handling and explicit Miss Chaos draft handoff.
+- `scripts/build-textract-vendor.mjs`: reproducible vendor asset assembly from pinned package versions and the official English model.
 
-## Member experience
-Users can select text documents, images, PDF text-layer documents, and Word/PowerPoint/Excel files on their device, then extract and inspect text. The tool offers text editing, search, structured CSV/JSON download, a second-document text comparison, and a short staged excerpt for Miss Chaos. Only clicking Send in Miss Chaos transmits extracted text to the site backend.
+## Privacy and data flow
 
-## Known limitations (do not advertise capabilities that are not implemented)
-- **OCR is experimental** for small, simple, high-contrast printed Latin characters. It is not reliable on real-world handwriting, handwriting-like fonts, complex page layouts, rotated photos, overlapping glyphs, curved text, or low-contrast receipts. Numbers must be checked visually.
-- **Some scanned PDFs are now OCRed locally**: pages containing a drawn DCTDecode JPEG or bounded FlateDecode 8-bit DeviceGray/DeviceRGB image can reach local OCR. Flate image decoding supports TIFF/PNG scanline predictors. Other encodings (JBIG2, JPX/JPEG2000, CCITT), unsupported color spaces, nested form-wrapped images and encrypted files are not rendered. The reader reports unsupported/partially recognized pages.
-- ZIP Office extraction supports standard OOXML files where the browser supports built-in `deflate-raw`. Memory budgets apply to entries actually read; unrelated embedded photographs no longer exhaust the text budget. Password-protected Office files, macros, charts and formula evaluation are not supported. XLSX reads cached values and labels formulas without cached results.
-- 18 MB input cap; 4 MB per decompressed ZIP document section; 24 pages for PDF; 180,000 output characters.
-- Format conversions are best-effort; unknown text must never be silently invented. Exported tables and extracted key/value pairs should be checked against the original document.
-- The original code is free to use on Knightfall and does not involve per-document OCR API charges. The software does not require external CDN requests when a user opens a file. Its functionality still depends on browser APIs and site hosting.
+Original documents are read from the browser's local File object. PDF.js, Tesseract.js, JSZip, the worker, WASM, and language data are served from Knightfall's own origin. OCR and parsing happen locally. Only the explicit Miss Chaos draft action stages a text excerpt in session storage; the user must review it and press Send before it reaches the chat backend.
 
-## Verification and release
-```sh
-node --test scripts/chaos-textract.test.mjs scripts/chaos-textract-native.test.mjs scripts/chaos-textract-lab.test.mjs scripts/chaos-textract-regression.test.mjs
-node --check public/chaos-textract-native-zip.mjs
-node --check public/chaos-textract-native-pdf.mjs
-node --check public/chaos-textract-native-ocr.mjs
-node --check public/chaos-textract-core.mjs
-node --check public/chaos-textract.mjs
-```
+## Accuracy and limitations
 
-The Cloudflare Pages release guard also runs these checks. Browser-based acceptance testing using representative real files is still required, especially on Android, before promising production-quality OCR.
+Tesseract is a real trained OCR engine, not the former homemade glyph-template matcher. Accuracy still depends on image quality, font, language, layout, rotation, and device resources. The current model is English only. Handwriting, severe blur, perspective distortion, dense tables, unusual scripts, and low contrast can remain inaccurate. PDF.js renders general PDF pages, but very large or malformed documents may still fail. Up to 24 pages and 18 MB are processed per file; output is capped at 180,000 characters. Verify all names, dates, amounts, identifiers, and other important values against the source.
 
-## Device-level diagnostic and validation
+JSZip validates the Office package, while Knightfall's existing bounded OOXML reader extracts document semantics. This is deliberate: a generic ZIP library does not by itself understand Word reading order, Excel shared strings/relationships, or PowerPoint slide structure.
 
-The Textract workbench includes **Run reader self-test**. It creates a tiny synthetic selectable-text PDF entirely in the browser and processes it through the same path as an actual uploaded PDF. Passing this test confirms the page, module imports, file decoding and PDF text operators work on that device; it does **not** prove a specific scanned or encrypted document is supported.
+## Build and verification
 
-Images show whether the browser exposes native TextDetector. On unsupported devices the first-party fallback is limited to high-contrast printed text, and the interface should display an explicit failure when recognition is unreliable.
+The vendor workflow is triggered by changes to `package.json`, `package-lock.json`, the vendor builder, or its workflow. It runs `npm install`, fetches the official `tessdata_fast` repository, builds local assets, and commits them to `main`. The Pages release guard checks the Textract dispatch, module syntax, and regression tests.
 
-Before claiming a real-file bug fixed, reproduce it with a sanitized example from that format and add a regression test. Do not upload members' private files or suggest posting confidential PDFs to issue trackers. Keep all processing local until the user explicitly stages a chat draft.
+Required device acceptance remains:
+1. Open Textract on Android Chrome and confirm all vendor requests resolve from `ash-fall.com/vendor/textract/`, with no third-party requests.
+2. Extract a sharp photographed English page and verify line order, punctuation, and amounts.
+3. Extract a scanned multi-page PDF and a selectable-text PDF; confirm page order and that each scanned page is OCRed locally.
+4. Test DOCX, XLSX, and PPTX and compare the extracted sections with the originals.
+5. Confirm cancellation, the 18 MB limit, 24-page limit, and Miss Chaos handoff still behave correctly.
+6. Test airplane mode after the page and runtime assets have loaded; no document processing should require a remote OCR service.
 
-## November 20 extraction accuracy and maintenance follow-up
-
-- PDF ToUnicode CMap decoding now supports explicit glyph-array ranges in addition to sequential ranges. PDFs with more than 24 pages show a clear notice about omitted pages rather than silently stopping.
-- XLSX worksheets follow `xl/_rels/workbook.xml.rels` so tab titles and order remain correct even when sheet filenames or IDs do not match the displayed tab order. Exported UTF-8, UTF-16LE and UTF-16BE text files honor their byte-order marks.
-- Word field instructions are not included as visible document text. PowerPoint decks over 60 slides and spreadsheets over 25 worksheets announce the unprocessed remainder.
-- Original fallback OCR can evaluate two-way and three-way splits of touching high-contrast printed glyphs. The split search is bounded, chooses only higher-confidence combinations, and improves spacing between words. Synthetic browser checks include `KNIGHTFALL 123`, `HELLO WORLD`, `FAMILY 456`, `WWW MMM` and `TOTAL 12.45`. This is **not** evidence of general photo or handwriting accuracy.
-- Regression tests exercise these cases. The public site still avoids paid extraction APIs, external model bundles and uploading original files without user action.
-
-### Remaining scope
-
-JPEG-backed and some Flate-backed scanned PDF pages may now be OCRed, but the engine remains unable to render arbitrary PDF page graphics. The first-party glyph engine remains an experimental fallback when the browser has no built-in text detector, and real photos can be substantially more difficult than clean generated images. Every release needs real-device checks with non-sensitive representative documents before advertising broader reliability.
-
-## Phone-photo orientation recovery
-
-The Textract image OCR reader can recover **sideways printed text** using bounded local grayscale rotations. Auto mode starts upright, then tests other orientations only when the text is missing, uncertain, or broken into suspicious one-character vertical lines. The tool preserves upright clear results rather than automatically changing every photo. Auto orientation is a heuristic, not a guarantee.
-
-The workbench's **Photo orientation** selector supports Auto, 0°, 90°, 180° and 270° clockwise for individual JPG, PNG, WebP and GIF images. On changing orientation it clears the previous extraction and any stale comparison output, so old text is never labeled as if it came from the new orientation. The selector is hidden for non-image documents, and changing photos resets it to Auto.
-
-The rotation path allocates only bounded browser-local pixel buffers. It does not introduce a cloud OCR endpoint, a downloaded model, or a third-party parser.
-
-Verification: a browser-generated `KNIGHTFALL 123` image was recognized upright, auto-corrected after a 90° clockwise picture rotation, and recognized after explicitly choosing 270°. Pixel-matrix unit tests check all four rotations. These tests do not validate photographic perspective, blurry handwriting or unusual fonts.
+Do not claim the rollout is production-verified until the generated vendor commit, release checks, Pages deployment, and Android device tests have all passed.
