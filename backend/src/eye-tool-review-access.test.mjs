@@ -30,3 +30,29 @@ test("Mind of Madness catalog route denies non-Osiris and serves private records
  assert.ok(body.items.some(row=>row.id==="human-case-jonestown"));
  assert.ok(body.items.every(row=>row.category==="Osiris Personal Archive"));
 });
+
+
+test("Miss Chaos owner-context retrieval returns bounded private citations and never shares them",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context?q=mafia%20pentiti%20witness%20protection&agent=miss-chaos");
+ const req=new Request(url);
+ const denied=await handleEyeToolReview(req,env(7),url,{id:8,status:"active",role:"admin"},respond);
+ assert.equal(denied.status,403);
+ const allowed=await handleEyeToolReview(req,env(7),url,{id:7,status:"active",role:"god"},respond);
+ assert.equal(allowed.status,200);
+ const body=await allowed.json();
+ assert.equal(body.visibility,"Osiris-only");
+ assert.equal(body.agent,"miss-chaos");
+ assert.ok(body.items.length>0&&body.items.length<=8);
+ assert.ok(body.items.every(row=>row.category==="Osiris Personal Archive"));
+ assert.ok(body.items.some(row=>row.id==="human-mafia-pentitismo-social-life"));
+ assert.equal(body.modelWeightsUpdated,false);
+ assert.match(body.notice,/not added to shared specialist learning/);
+});
+
+test("Miss Chaos owner-context retrieval rejects unknown specialists and empty questions",async()=>{
+ const owner={id:7,status:"active",role:"god"};
+ const empty=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context");
+ const badAgent=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context?q=genocide&agent=rogue");
+ assert.equal((await handleEyeToolReview(new Request(empty),env(7),empty,owner,respond)).status,400);
+ assert.equal((await handleEyeToolReview(new Request(badAgent),env(7),badAgent,owner,respond)).status,400);
+});
