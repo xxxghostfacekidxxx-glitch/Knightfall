@@ -76,7 +76,7 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
  if(url.pathname===prefix+"/infrastructure"){try{return respond(await infrastructureDiagnostics(env));}catch{return respond({error:"Infrastructure diagnostics unavailable."},503);}}
  if(url.pathname===prefix+"/roundtable")return respond(founderRoundtable());
  if(url.pathname===prefix+"/roundtable/progress"){
-  try{const [runs,tools,knowledge,lessons,control,recent,practice,exchanges]=await Promise.all([
+  try{const [runs,tools,knowledge,lessons,control,recent,practice,exchanges,teachers]=await Promise.all([
    env.DB.prepare("SELECT status,COUNT(*) AS n FROM chaos_knowledge_runs WHERE agent_key LIKE 'mc-%' GROUP BY status").all(),
    env.DB.prepare("SELECT CASE WHEN agent_key='manual-curation' THEN 'manual' ELSE 'other' END AS provenance,COUNT(*) AS n FROM chaos_knowledge_tools GROUP BY provenance").all(),
    env.DB.prepare("SELECT review_status,COUNT(*) AS n FROM chaos_knowledge_candidates GROUP BY review_status").all(),
