@@ -298,7 +298,7 @@ export function relevantOsirisResearch(message){
  const words=[...new Set(q.replaceAll("-"," ").split(/\s+/).filter(w=>w.length>=4&&!new Set(["this","that","with","from","what","when","where","which","about","into","more","some","than","their","there","they","them","have","were","been","your","research","archive","study"]).has(w)))].slice(0,24);
  if(!words.length)return [];
  return mindResearch.filter(r=>r.category==="Osiris Personal Archive").map(r=>{
-  const hay=[r.title,r.tags,r.description,r.source].join(" ").toLowerCase().replaceAll("-"," ");
+  const hay=[r.title,r.tags,r.description,r.source,r.type,r.category].join(" ").toLowerCase().replaceAll("-"," ");
   const score=words.reduce((n,w)=>n+(hay.includes(w)?(r.title.toLowerCase().includes(w)?4:r.tags.toLowerCase().includes(w)?3:1):0),0);
   return {r,score};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.r.title.localeCompare(b.r.title)).slice(0,8).map(x=>x.r);
