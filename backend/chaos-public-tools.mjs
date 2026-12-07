@@ -19,7 +19,7 @@ export const PUBLIC_PAGES = Object.freeze([
   {title:"Shadow Work",url:"/shadow-work.html",terms:"shadow work reflection journal prompts introspection"},
   {title:"Creator Foundry · Tool Workspaces",url:"/devil-tools.html",terms:"where is creator foundry devil toolkit developer tools coding workshop tool workspace how to use tutorial teach guide art tools pixel studio atlas packer tilemap artwork sprites free opensource"},
   {title:"Legendary Families",url:"/legendary-families.html",terms:"legendary families boogie minion mouse mini villain the eddie bubblemaw specter nox ruckus midnight mayhem tiny tyrants companion art gallery"},
-  {title:"Textract · Miss Chaos Document Reader",url:"/chaos-textract.html",terms:"textract OCR recognize scanned text image document PDF DOCX XLSX PPTX extract words photo copy download file"},
+  {title:"Knightfall Scribe · Miss Chaos Document Reader",url:"/chaos-textract.html",terms:"knightfall scribe textract OCR recognize scanned text image document PDF DOCX XLSX PPTX extract words photo copy download file"},
   {title:"Shop",url:"/cinder-shop.html",terms:"shop merch currency cosmetics purchases"},
   {title:"Account",url:"/account.html",terms:"member account profile settings sign in"},
   {title:"Notifications",url:"/notifications.html",terms:"notification alerts unread push phone Android subscription settings devices"},
@@ -46,7 +46,7 @@ export const FOUNDRY_LESSONS=Object.freeze([
  {name:"Visual Lab",url:"/chaos-visual-lab.html",terms:"visual lab image picture photo resize pixel art tattoo stencil trace",steps:["Open Visual Lab.","Choose an image from your device.","Select one edit, preview the result, then export when ready."]},
  {name:"Code Studio",url:"/chaos-code-studio.html",terms:"code studio programming javascript json format debug diagram",steps:["Open Code Studio.","Paste a short code sample or JSON document.","Choose inspect, format, compare or diagram, then review the output."]},
  {name:"Chaos Forge",url:"/chaos-forge.html",terms:"forge craft sewing pattern fabric 3d material measurements",steps:["Open Chaos Forge.","Choose the project or pattern you want to prototype.","Enter actual measurements and check the estimates before cutting material."]},
- {name:"Textract",url:"/chaos-textract.html",terms:"textract document pdf photo scan ocr extract text",steps:["Open Textract.","Choose a supported photo or document.","Extract text, correct any recognition mistakes, then copy the result."]},
+ {name:"Knightfall Scribe",url:"/chaos-textract.html",terms:"knightfall scribe textract document pdf photo scan ocr extract text",steps:["Open Knightfall Scribe.","Choose a supported photo or document.","Extract text, correct any recognition mistakes, then copy the result."]},
  {name:"The Crucible",url:"/chaos-crucible.html",terms:"crucible idea project brief plan design workspace",steps:["Open The Crucible.","Describe what you want to create.","Review the generated project brief and work through one task at a time."]},
  {name:"Production Lab",url:"/devil-tools.html#production-workbench",terms:"production lab pixel sprite atlas packer tilemap game map",steps:["Open Creator Foundry and select the Production Lab workspace.","Choose Pixel Studio, Atlas Packer or the map editor.","Make a small test asset and export it before starting a large project."]}
 ]);
@@ -56,7 +56,7 @@ export function findFoundryLesson(topic){
   ["Visual Lab",/\b(?:visual\s+lab|image\s+edit(?:or|ing)?|photo\s+edit(?:or|ing)?|tattoo\s+stencil|vector\s+trac(?:e|ing))\b/],
   ["Code Studio",/\b(?:code\s+studio|code\s+edit(?:or|ing)?|javascript|json\s+format|debug\s+code|flowchart)\b/],
   ["Chaos Forge",/\b(?:chaos\s+forge|sewing\s+pattern|fabric\s+estimate|craft\s+pattern|pattern\s+draft)\b/],
-  ["Textract",/\b(?:textract|ocr|extract\s+text|scan\s+document|read\s+pdf)\b/],
+  ["Knightfall Scribe",/\b(?:knightfall\s+scribe|textract|ocr|extract\s+text|scan\s+document|read\s+pdf)\b/],
   ["The Crucible",/\b(?:the\s+crucible|project\s+brief|project\s+builder|creative\s+workbench)\b/],
   ["Production Lab",/\b(?:production\s+lab|pixel\s+studio|atlas\s+packer|tilemap|sprite\s+sheet)\b/]
  ];
@@ -67,7 +67,7 @@ export const FOUNDRY_EXERCISES=Object.freeze({
  "Visual Lab":{task:"Make a 64 by 64 pixel test icon and export it as PNG.",check:"Confirm the exported file opens and is 64 by 64 pixels."},
  "Code Studio":{task:"Paste a tiny JSON object with a name and a color, then run its validator.",check:"Confirm the editor reports valid JSON before copying it."},
  "Chaos Forge":{task:"Draft a simple rectangular pouch using measured dimensions.",check:"Confirm every cut piece has a width, height and seam allowance."},
- "Textract":{task:"Extract text from a short document you have permission to use.",check:"Compare the first and last sentence against the original before copying."},
+ "Knightfall Scribe":{task:"Extract text from a short document you have permission to use.",check:"Compare the first and last sentence against the original before copying."},
  "The Crucible":{task:"Write a three-sentence project brief for a small creative project.",check:"Confirm it states the goal, materials and first action."},
  "Production Lab":{task:"Create a tiny sprite and export it to a local file.",check:"Open the exported asset and check its dimensions and transparency."}
 });
