@@ -80,6 +80,14 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-darfur","darfur"],
   ["human-case-yazidi","yazidi genocide"],
   ["human-case-rohingya-icj","rohingya myanmar"],
+  ["human-case-aum","aum shinrikyo"],
+  ["human-case-branch-davidians","branch davidians waco"],
+  ["human-case-nxivm","nxivm coercive control"],
+  ["human-case-solar-temple","order solar temple"],
+  ["human-mafia-italian-groups","cosa nostra camorra ndrangheta"],
+  ["human-case-holocaust","holocaust nazi germany"],
+  ["human-case-nanjing","nanjing massacre"],
+  ["human-case-bangladesh-1971","bangladesh 1971 east pakistan"],
   ["human-case-maxitrial","maxi trial omerta"]
  ];
  for(const [id,query] of expected){
