@@ -34,7 +34,7 @@ test("Original mascot ships as accessible SVG without remote assets",()=>{
  assert.match(voice,/DUMPSTER FIRE IN A TUXEDO/);
  assert.match(voice,/PUBLIC SERVICE ANNOUNCEMENT WITH TEETH/);
  assert.match(voice,/function createVoice/);
- assert.match(voice,/const bags=new Map/);
+ assert.match(voice,/const voiceBags=new Map/);
  assert.match(voice,/MY INNER MONOLOGUE JUST GOT EVICTED/);
  assert.match(voice,/THE MESSAGE PIGEON ARRIVED/);
  assert.match(voice,/NOPE\. THAT MESSAGE HIT A WALL/);
