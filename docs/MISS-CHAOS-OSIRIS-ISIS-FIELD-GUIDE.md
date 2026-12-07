@@ -13,8 +13,9 @@
 | Identity | Real authorization | Can do / cannot do |
 | --- | --- | --- |
 | **Osiris / Ronnie** | Server-verified GOD account | Top platform ownership, God diagnostics, Eye of Horus data oversight, Eye of Chaos master execution pause, retained owner-only security controls. Explicit review still required for code and risky changes. |
-| **Isis / Samantha** | Her accepted Between the Flames partnership **plus** her independent server-verified admin status | Explicit Development Lead capability; full shared-board task/note access; Admin Dashboard, Eye of Chaos mission/draft management, delegated versioned draft approvals, Theme Crew reviewed preset publishing/rollback, Creator Foundry, moderation and approved project tools. Not Eye of Horus, owner secrets, root-role transfers, or master lock. |
-| **Other administrators** | Verified site admin role | Normal administrator and staff read-only source/CI tools; not automatically granted the Isis-specific delegated approvals. |
+| **Isis / Samantha** | Accepted Between the Flames partnership **plus** independent server-verified admin status | Separate Private Isis Miss Chaos; explicit Development Lead capability; full shared-board task/note access; approved Admin Dashboard, Eye of Chaos, delegated review and Theme Crew workflows. Not Eye of Horus, owner secrets, root-role transfers or master lock. |
+| **Other administrators** | Active, verified site admin role | Separate Administrator Miss Chaos tier with expanded staff tools, moderation/report assistance, approved research and aggregate operational reporting. No Between the Flames, Isis delegation, Osiris private data or owner controls. |
+| **Osiris / Ronnie** | Server-verified GOD account and recorded owner relationship | Separate Private Osiris Miss Chaos with owner-authorized tools and private owner context. |
 | **Digital Creator / Moderator** | Separate Level 1 tracks | Creator Foundry/advanced design tools versus moderation. Neither title grants GOD, site admin, GitHub or Cloudflare rights. |
 | **Member** | Signed-in verified member | Own Miss Chaos conversations/memories, profile, inbox previews and approved personal tools; no cross-user private records. |
 | **AI assistant** | None by default | Only the exact authenticated, allowlisted tool permissions provided by an actual connection. An instruction or nickname is not an access token. |
@@ -23,7 +24,7 @@
 
 ## 3. Miss Chaos capabilities: real versus planned
 **Current repository-wired, restricted tools:**
-- Conversational AI and streamed chat; saved per-user conversations and member memories; Standard/Private Owner/Private Partner companion modes checked server-side. The floating companion switches only among modes the current session is authorized to use. Full history is not yet permanently separated by mode.
+- Conversational AI and streamed chat; saved per-user conversations and member memories; Standard, Administrator, Private Isis and Private Osiris are the approved four-tier target. Current source implements Standard/Owner/Partner mode discovery; the dedicated Admin mode and durable per-mode history isolation remain implementation work. The floating companion must expose only modes verified for the current session. Full history is not yet permanently separated by mode.
 - Member-owned read-only profile, inbox previews, unread notifications, notes, memory recall, authorized shared tasks, and permitted bot-fleet metadata. Account data stays bound to the server-verified session.
 - Site help/search/navigation, public arcade recommendations, lunar phase and shadow-work prompts, arithmetic, standard unit conversions, dates/times and word counts.
 - Public-source retrieval from Wikipedia, Wikidata, the Metropolitan Museum collection, Poly Haven, Open Library, Crossref, and licensed-public-GitHub repository metadata. This is *not* unrestricted web browsing; snippets are not full source verification.
@@ -80,7 +81,7 @@ Technical layout: GitHub `xxxghostfacekidxxx-glitch/Knightfall`, primary `main` 
 
 **P3: Creative community.** Improve pet/avatar artwork and evolution mechanics, Creator Foundry tools, design consistency, profile and messaging UX; coordinate shared shop planning and creator catalog workflows. Artistic aspirations are not evidence that integrations are deployed.
 
-**P4: Bot and community intelligence.** Better searchable public resources, member assistance, bot orchestration with consent, task updates and safe publishing workflows. Keep public Miss Chaos separate from private owner/partner memories.
+**P4: Bot and community intelligence.** Better searchable public resources, member assistance, bot orchestration with consent, task updates and safe publishing workflows. Keep Public, Admin, Private Isis and Private Osiris contexts separate.
 
 ## 7. How to collaborate through Between the Flames
 - On every session, load the live authenticated board; check task **area, priority, status, source_url, next_step, blocker, verification** and newest notes.
@@ -100,7 +101,7 @@ As of a direct Cloudflare Pages inspection on November 19, 2026, `ac1a04a78087c3
 
 **Public announcement, suitable for members:** Miss Chaos is Knightfall's creative AI assistant for conversation, saved user-selected memories, coding help, original art and tattoos, measured craft patterns, optional chat photo analysis, moon-based reflection, arcade navigation, and attributed research from selected public sources. The Crucible provides six project disciplines, editable JSON exports/imports, self-reported milestone trackers, next-step handoffs, and an **opt-in** twelve-project device shelf. The shelf is not encrypted or account-synced; shared-browser users can read it.
 
-**Public handbook:** `/miss-chaos-guide.html` organizes seven real capability areas with copyable examples. A logged-in viewer can check the tool identifiers the server currently offers via `/api/chaos/tools`, and explicitly invoke harmless calculator or word-count examples through `/api/chaos/tools/execute`. The listing is not a guarantee of provider uptime, unrestricted browsing or unlimited Workers AI quota. Any private Osiris/Isis panel requires authenticated `/api/chaos/modes` mode discovery and the separate verified tool list. Never use display names, URL query parameters or saved client flags as staff authorization.
+**Public handbook:** `/miss-chaos-guide.html` organizes seven real capability areas with copyable examples. A logged-in viewer can check the tool identifiers the server currently offers via `/api/chaos/tools`, and explicitly invoke harmless calculator or word-count examples through `/api/chaos/tools/execute`. The listing is not a guarantee of provider uptime, unrestricted browsing or unlimited Workers AI quota. Any Admin/Isis/Osiris panel requires authenticated `/api/chaos/modes` mode discovery and a separate server-verified capability list. Between the Flames is only for Osiris and accepted Isis. Never use display names, URL query parameters or saved client flags as staff authorization.
 
 **Osiris: verified GOD + accepted owner**. Private owner assistant, read-only staff source and GitHub health tools, Eye of Chaos command desk, GOD-only Eye of Horus, owner master execution lock, root diagnostics and approved publication controls. No autonomous code application/deployment from Miss Chaos.
 
