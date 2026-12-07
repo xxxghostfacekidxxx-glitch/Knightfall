@@ -86,7 +86,7 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
    env.DB.prepare("SELECT COUNT(*) AS n,COUNT(DISTINCT agent_key) AS agents FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null),
    env.DB.prepare("SELECT peer_history_count AS n FROM chaos_knowledge_metrics WHERE id=1").first().catch(()=>null),
    env.DB.prepare("SELECT COUNT(DISTINCT teacher_key) AS teachers FROM chaos_coding_practice WHERE verified=1").first().catch(()=>null)]);
-   return respond({kind:"research-aggregate",as_of:new Date().toISOString(),runs:runs.results||[],tools:tools.results||[],knowledge:knowledge.results||[],lessons:Number(lessons?.n||0),recent:recent.results||[],verifiedPractice:practice?.n??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.n??null,distinctTeachers:exchanges?.teachers??null,enabled:Number(control?.enabled)===1&&Number(control?.paused)===0});
+   return respond({kind:"research-aggregate",as_of:new Date().toISOString(),runs:runs.results||[],tools:tools.results||[],knowledge:knowledge.results||[],lessons:Number(lessons?.n||0),recent:recent.results||[],verifiedPractice:practice?.n??null,verifiedSpecialists:practice?.agents??null,peerExchanges:exchanges?.n??null,distinctTeachers:teachers?.teachers??null,enabled:Number(control?.enabled)===1&&Number(control?.paused)===0});
   }catch{return respond({error:"Research evidence unavailable."},503);}
  }
  if(url.pathname===prefix+"/status")return respond({god:true,unlocked:true,datasets:Object.entries(EYE_DATASETS).map(([id,d])=>({id,label:d.name}))});
