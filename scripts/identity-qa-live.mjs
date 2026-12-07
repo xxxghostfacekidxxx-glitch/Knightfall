@@ -1,3 +1,4 @@
+import { getQaFixtureCookies } from "./qa-oidc-session.mjs";
 // Read-only live checks against the isolated QA Worker. No production account is used.
 import assert from "node:assert/strict";
 const API=process.env.KNIGHTFALL_QA_API_BASE_URL||"https://knightfall-api-qa.knightfall-450.workers.dev";
@@ -10,15 +11,15 @@ const cases=[
  ["/api/god/eye/status","can_eye_of_horus"],
  ["/api/vault/summary","can_private_vault"]
 ];
+const fixtureCookies=await getQaFixtureCookies();
 const fixtures=[
- {label:"Rogue Leader",env:"ROGUE_LEADER",role:"member",creator:false,premium:false},
- {label:"Ghost Squadron",env:"GHOST_SQUADRON",role:"member",creator:false,premium:true},
- {label:"Shadow Runner",env:"SHADOW_RUNNER",role:"member",creator:true,premium:false},
- {label:"Night Stalker",env:"NIGHT_STALKER",role:"moderator",creator:false,premium:false},
- {label:"Shadow Command",env:"SHADOW_COMMAND",role:"admin",creator:false,premium:false}
-].map(x=>({...x,username:process.env["QA_"+x.env+"_USERNAME"],password:process.env["QA_"+x.env+"_PASSWORD"]}));
-if(fixtures.some(c=>!c.username||!c.password)){console.error("NOT RUN: QA_ROGUE_LEADER_*, QA_GHOST_SQUADRON_*, QA_SHADOW_RUNNER_*, QA_NIGHT_STALKER_* and QA_SHADOW_COMMAND_* secrets are required.");process.exit(2)}
-if(new Set(fixtures.map(c=>c.username.trim().toLowerCase())).size!==fixtures.length||fixtures.some(c=>["knightfall","knightfallsamantha"].includes(c.username.trim().toLowerCase())))throw Error("Distinct staging fixture usernames required; owner and partner identities are forbidden.");
+ {label:"Rogue Leader",username:"rogue_leader",role:"member",creator:false,premium:false},
+ {label:"Ghost Squadron",username:"ghost_squadron",role:"member",creator:false,premium:true},
+ {label:"Shadow Runner",username:"shadow_runner",role:"member",creator:true,premium:false},
+ {label:"Night Stalker",username:"night_stalker",role:"moderator",creator:false,premium:false},
+ {label:"Shadow Command",username:"shadow_command",role:"admin",creator:false,premium:false}
+];
+if(fixtures.some(c=>!fixtureCookies[c.username]))throw Error("QA Worker did not issue all five isolated fixture sessions.");
 const req=(path,cookie,body)=>fetch(API+path,{method:body===undefined?"GET":"POST",redirect:"error",signal:AbortSignal.timeout(15000),headers:{Origin:"https://ash-fall.com",...(cookie?{Cookie:cookie}:{}),...(body===undefined?{}:{"content-type":"application/json"})},...(body===undefined?{}:{body:JSON.stringify(body)})});
 const expected=(fixture,key)=>{
  if(key==="can_admin")return fixture.role==="admin";
@@ -29,10 +30,9 @@ const expected=(fixture,key)=>{
 };
 for(const [path] of cases){const r=await req(path);assert.ok([401,403].includes(r.status),"anonymous "+path+" HTTP "+r.status);await r.body?.cancel();}
 for(const c of fixtures){
- let cookie;
+ let cookie=fixtureCookies[c.username];
  try{
-  const login=await req("/api/auth/login",null,{identifier:c.username,password:c.password});
-  assert.equal(login.status,200,c.label+" login status");cookie=login.headers.get("set-cookie")?.split(";")[0];assert.ok(cookie,c.label+" session issued");await login.body?.cancel();
+  assert.ok(cookie,c.label+" session issued");
   const me=await req("/api/auth/me",cookie);assert.equal(me.status,200);const {user}=await me.json();
   assert.ok(user&&user.status==="active"&&user.role===c.role&&user.staff_access?.rank_code!=="isis"&&user.staff_access?.can_handoff!==true,c.label+" verified QA identity");
   assert.equal(user.public_title==="Digital Creator",c.creator,c.label+" creator entitlement");
