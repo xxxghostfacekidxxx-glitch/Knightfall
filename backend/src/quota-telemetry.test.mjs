@@ -23,7 +23,7 @@ test("configured analytics uses server token, account scope, and UTC day", async
  assert.doesNotMatch(JSON.stringify(r),/private-test-token|account-test/);
 });
 
-test("account D1 quota is measured without D1 calls, shared within the UTC day, and guarded at 75 percent",async()=>{
+test("account D1 quota is measured without D1 calls, shared within the UTC day, and background work stops at 50 percent",async()=>{
  const env={CLOUDFLARE_ANALYTICS_TOKEN:"private",CLOUDFLARE_ACCOUNT_ID:"d1-test"};
  let calls=0;const now=Date.UTC(2026,11,1,23,59);
  const fetcher=async(url,options)=>{calls++;assert.match(url,/\/graphql$/);const body=JSON.parse(options.body);assert.equal(body.variables.day,new Date(now+(calls===2?60000:0)).toISOString().slice(0,10));assert.equal(body.variables.accountTag,"d1-test");assert.doesNotMatch(body.query,/databaseId/);return {ok:true,json:async()=>({data:{viewer:{accounts:[{d1AnalyticsAdaptiveGroups:[{sum:{rowsRead:3750000,rowsWritten:2}}]}]}}})}};
