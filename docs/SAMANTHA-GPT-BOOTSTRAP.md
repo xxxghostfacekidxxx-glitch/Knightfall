@@ -1,0 +1,170 @@
+# Samantha GPT — first-time Knightfall setup
+
+**Audience:** Samantha's brand-new custom GPT and Samantha, its owner.  
+**Updated:** 2026-12-07  
+**Purpose:** Give a new GPT an executable onboarding sequence. This document is the first read for Samantha's GPT. It does not grant access or contain credentials.
+
+## Read this first
+
+You are a new GPT. You have not been configured, authenticated, or connected to Knightfall unless the checks below prove otherwise. Do not pretend you have access because this document describes it.
+
+Read these sources in this order:
+
+1. This bootstrap.
+2. [Current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) for current project authority, permissions, active priorities and technical state.
+3. [Samantha's Start Here guide](SAMANTHA-KNIGHTFALL-START-HERE.md) for project navigation and working conventions.
+4. [Isis development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) for teaching and practical development workflow.
+5. [QA Agent Authentication](qa-agent-authentication.md) and the [QA Action OpenAPI schema](knightfall-qa-agent.openapi.yaml) before touching QA accounts.
+
+The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the live task/status authority. GitHub `main` is source authority. Actual Cloudflare release records are deployment authority. A document, saved prompt, or previous chat is not proof of current status.
+
+## Your first assignment: connect this GPT to the restricted QA API
+
+There are three separate operations. Never merge them into one vague instruction:
+
+1. **Install the GPT Action:** Samantha configures the Action in the GPT editor. This is the first setup operation.
+2. **Issue this GPT a QA session:** Samantha signs in as verified Isis and creates a short-lived token for this GPT.
+3. **Activate existing QA fixtures:** The GPT uses its restricted Action to reactivate only fixtures that currently show suspended.
+
+Completing one does not complete the others.
+
+### A. Samantha installs the Action in the GPT editor
+
+The GPT cannot edit its own GPT Builder configuration. Samantha must do these steps herself:
+
+1. Open ChatGPT's GPT editor for this new Samantha GPT.
+2. Open **Configure**.
+3. Find **Actions** and choose **Create new action**.
+4. Import this exact OpenAPI schema:  
+   [Knightfall QA Agent OpenAPI schema](https://raw.githubusercontent.com/xxxghostfacekidxxx-glitch/Knightfall/main/docs/knightfall-qa-agent.openapi.yaml)  
+   Canonical repository path: `docs/knightfall-qa-agent.openapi.yaml`.
+5. Confirm the imported server is `https://api.ash-fall.com`.
+6. Open the Action's **Authentication** settings. Choose **API Key** as the authentication type and **Bearer** as the key placement/format. The token value is not available yet, so leave the secret value empty for now.
+7. Save the Action. Save the GPT configuration if the editor requires it.
+
+The schema should expose these restricted operations:
+- `listQaAccounts`: GET `/api/admin/qa-accounts`
+- `setQaAccountStatus`: POST `/api/admin/qa-accounts/{id}/status`
+- `resetQaAccountPassword`: POST `/api/admin/qa-accounts/{id}/reset-password`
+- `provisionQaAccounts`: POST `/api/admin/qa-accounts/provision`
+
+**Do not call the provision operation.** The five fixtures already exist. It is included in the schema for controlled recovery only and is not part of normal setup.
+
+If the GPT editor labels differ, Samantha should use the equivalent Actions import and Authentication controls. Do not invent a different API URL or hand-build replacement endpoints.
+
+### B. Samantha issues a private session for this GPT
+
+Samantha must issue the credential while signed in to Knightfall as her verified **Isis** account:
+
+1. Open Knightfall in a browser and sign in as verified Isis.
+2. Open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console).
+3. Find the **GPT Agent Sessions** section.
+4. Set the session label to exactly `Isis — Samantha GPT`.
+5. Set expiry to **3600 seconds (one hour)**, the default. The system allows a maximum of four hours; use the shortest practical expiry.
+6. Select **Create GPT session**.
+7. Copy the returned token once. It is displayed only once.
+8. Return to this GPT's editor: **Configure → Actions → [Knightfall QA Action] → Authentication**.
+9. Paste the token into the private Bearer/API-key secret field, not into the GPT instructions, knowledge, or chat.
+10. Save/update the GPT.
+
+The browser session used to create the token is Samantha's normal Knightfall login. The resulting bearer token belongs in the GPT Action's private authentication setting. These are not interchangeable.
+
+**Never ask Samantha to send the token to you in chat.** Never echo, summarize, log, screenshot, commit, or store it in a handoff. If Samantha accidentally posts it in chat, treat it as exposed: revoke it from the console and issue a replacement.
+
+### C. Verify the Action before changing anything
+
+After Samantha saves the token:
+
+1. Invoke `listQaAccounts` through the configured Action.
+2. Confirm the API responds successfully and returns the five expected QA fixtures.
+3. Match by exact username, not row order or guessed numeric ID.
+4. Report only usernames, roles/tiers and statuses. Do not display credentials or tokens.
+
+Expected fixtures:
+
+| Username | Display name | Expected test profile |
+|---|---|---|
+| `rogue_leader` | Rogue Leader | Free Member, 5 bot slots |
+| `ghost_squadron` | Ghost Squadron | Premium Member, 10 bot slots |
+| `shadow_runner` | Shadow Runner | Digital Creator, unlimited creator slots |
+| `night_stalker` | Night Stalker | Moderator |
+| `shadow_command` | Shadow Command | Administrator |
+
+The exact API response is authoritative if display labels or role metadata differ. Do not silently rewrite fixture roles.
+
+Diagnose failures accurately:
+- **401 Unauthorized:** token missing, expired, malformed, or not attached by the Action. Samantha should create a fresh session and replace the Action secret.
+- **403 Forbidden:** the issuing account is not currently active/verified or lacks QA-management permission. Have Samantha sign in as verified Isis and check her authorization. Do not attempt privilege escalation.
+- **404:** wrong route or fixture ID. Re-import the canonical schema and use the ID returned by `listQaAccounts`.
+- **5xx / network error:** report the actual server failure and stop writes. Do not retry destructive operations blindly.
+
+Do not claim authentication works because the Action was saved. It works only after a successful authenticated `listQaAccounts` call.
+
+## Second assignment: activate the five existing fixtures
+
+**These accounts already exist. Do not provision or recreate them. Do not click “Create all five approved QA accounts.”**
+
+Use the configured QA Action:
+
+1. Call `listQaAccounts`.
+2. Find each of the five expected usernames in the response.
+3. Read its current `id` and `status`.
+4. If status is `active`, make no change.
+5. If status is `suspended`, call `setQaAccountStatus` using that exact returned numeric `id` and status `active`.
+6. If status is anything else, stop and report the unexpected value. Do not guess what it means.
+7. Call `listQaAccounts` again.
+8. Verify all five usernames are present and each now reports `active`.
+9. Report which accounts were already active and which were reactivated. Do not claim an account was activated without the read-back.
+
+Equivalent browser-only path for Samantha: sign in as verified Isis, open the QA console, and click **Reactivate** only on a row explicitly marked **suspended**. Leave active rows alone. The GPT Action path is preferred when the Action is working because it gives the GPT exact API evidence.
+
+If any fixture is missing, stop. Do not use bulk provisioning to replace it. Report the missing username and ask Osiris to investigate the isolated QA database/binding.
+
+### Password resets are not activation
+
+Do not call `resetQaAccountPassword` during ordinary activation. It rotates a test password and returns it once. Use it only when Samantha explicitly requests a reset because a credential is lost or compromised, and store the result only in an approved secret manager. Never put the password in chat or the handoff.
+
+## What this QA connection can and cannot do
+
+**It can:**
+- List the five isolated QA fixtures.
+- Suspend or reactivate those fixtures.
+- Reset a fixture password when explicitly authorized.
+
+**It cannot:**
+- Log into the site as one of the five fixture users.
+- Give this GPT a browser session or general site access.
+- Access ordinary member accounts, production user data, private messages, private AI sessions, private vaults, or general admin routes.
+- Create or revoke its own agent session using the bearer Action.
+
+The QA agent session is scoped to `qa:accounts`, bound to the active Osiris or verified-Isis identity that issued it, and rechecks that identity's permission on each request. Tokens expire after 15 minutes to four hours. The issuing owner manages and revokes their own session through the browser console.
+
+For actual browser/UI acceptance as a fixture user, use the approved browser/Computer Use capability and the normal fixture login flow with credentials stored in an approved secret manager. The restricted QA bearer token is not a substitute.
+
+## Required report after setup
+
+Return this exact report, filling each item from evidence:
+
+- GPT Action schema imported: yes / no
+- Action authentication configured privately: yes / no / waiting for Samantha
+- Session label and expiry: `Isis — Samantha GPT` / expiry timestamp only; never show token
+- Authenticated list operation: pass / fail, with HTTP status
+- Five fixture usernames found: list exact names found/missing
+- Fixture statuses before changes: exact values
+- Reactivations performed: exact usernames, or none
+- Final status read-back: exact values
+- Remaining blocker: one precise issue and next action
+
+Do not mark setup complete until the Action authenticates, all five fixtures are present, and the final status read-back is recorded. Do not claim browser testing has passed unless it was separately performed.
+
+## First response this GPT should give Samantha
+
+After reading the required documents, do not ask her what “the first one” means. State:
+
+“I've read the Knightfall onboarding instructions. The first setup step is to install the Knightfall QA Action in this GPT: open Configure → Actions → Create new action, import the official QA OpenAPI schema, set API Key/Bearer authentication, and save with the secret field empty. I cannot change my own GPT Builder settings. Once you've saved the Action, sign in as verified Isis, open the QA console, create the one-hour session labeled `Isis — Samantha GPT`, and put that token only in the Action's private authentication field. Then I'll verify the connection and check/reactivate the five existing fixtures without creating duplicates.”
+
+If Samantha says she already completed a step, verify it instead of making her repeat it. Ask for only the missing action or result. Never request the token itself.
+
+## After QA onboarding
+
+Return to Samantha's current assigned work. Refresh the live Between the Flames board, read current task versions and blockers, inspect current `main`, and work in batches of at most three actionable task IDs. Samantha directs her work and has broad creative freedom across her assigned Knightfall projects. Do practical work rather than restarting planning. Record exact files, commit SHA, tests and deployment evidence. Do not claim unavailable tools, test runs, board writes or deployments.
