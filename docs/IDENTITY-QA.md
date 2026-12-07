@@ -6,7 +6,7 @@ All live role and ownership audits run against the dedicated QA Worker:
 
 `https://knightfall-api-qa.knightfall-450.workers.dev`
 
-That Worker binds the isolated `knightfall-qa-accounts` D1 database as `DB` and uses its own session namespace. The QA audit scripts hard-reject the production API hostname. The production API and production D1 data are not used by these audits.
+The Worker binds the isolated `knightfall-qa-accounts` D1 database as `DB` and uses its own session namespace. Audit scripts hard-reject any non-QA API host. The production API and production D1 data are not used by the live audits.
 
 ## Five approved QA fixtures
 
@@ -20,36 +20,45 @@ The isolated QA database contains five role fixtures:
 | Night Stalker | Moderator | Moderator |
 | Shadow Command | Admin | Administrator |
 
-These are QA-only identities, not public community accounts. No Osiris or Isis test account is created. The owner and partner retain their real identities and permissions; the tests verify that non-owner roles cannot cross protected boundaries.
+These are QA-only identities, not public community accounts. No Osiris or Isis test account is created. The owner and partner retain their real identities and permissions.
 
-## Account and credential handling
+## Passwordless CI authentication
 
-Only active Osiris or verified Isis can access **Admin Dashboard → QA Account Command**. The server enforces this permission; ordinary admins and moderators cannot manage QA accounts.
+The authorization, ownership and scheduled identity audits no longer require ten static GitHub Actions username/password secrets.
 
-The console creates or resets QA fixture passwords and displays each password only once. Passwords are stored as hashes in the isolated QA database and cannot be recovered later. If a password is lost, reset that fixture in the QA console and update its GitHub Actions secret.
+1. The authorized GitHub Actions job requests a short-lived OIDC identity token from GitHub with audience `knightfall-qa-audit`.
+2. The QA Worker validates the token signature against GitHub's published signing keys.
+3. The Worker enforces an exact trust policy: repository `xxxghostfacekidxxx-glitch/Knightfall`, branch `refs/heads/main`, and only the named authorization, ownership or identity workflow files. Pull-request workflows and other repositories/branches are rejected.
+4. The Worker checks that all five fixture records exist, are active, and still have their approved roles.
+5. It issues five ordinary QA session cookies with a ten-minute expiry. The session values are returned only to the authenticated CI job and are never written to logs or artifacts.
+6. Session records expire automatically in the isolated QA session namespace. The existing QA accounts are not reset and their passwords are not needed by CI.
 
-Store credentials only in repository **Settings → Secrets and variables → Actions**:
+Only the isolated QA Worker accepts this broker route. The route returns 404 outside `QA_ENVIRONMENT=true`. OIDC signing keys are fetched from GitHub and cached briefly; an unavailable key service fails closed.
 
-- `QA_ROGUE_LEADER_USERNAME` / `QA_ROGUE_LEADER_PASSWORD`
-- `QA_GHOST_SQUADRON_USERNAME` / `QA_GHOST_SQUADRON_PASSWORD`
-- `QA_SHADOW_RUNNER_USERNAME` / `QA_SHADOW_RUNNER_PASSWORD`
-- `QA_NIGHT_STALKER_USERNAME` / `QA_NIGHT_STALKER_PASSWORD`
-- `QA_SHADOW_COMMAND_USERNAME` / `QA_SHADOW_COMMAND_PASSWORD`
+The audits run after a successful QA Worker deployment, avoiding a race where tests could target code that has not yet reached QA.
 
-The live identity workflow and authorization audit use all five fixtures. The ownership audit uses Rogue Leader, Night Stalker, and Shadow Command. Never put passwords or bearer tokens in chat, commits, issues, workflow output, or this document.
+## GPT agent sessions and account management
+
+The separate **Admin Dashboard → QA Account Command** remains restricted server-side to active Osiris or verified Isis. It can list, provision, suspend, reactivate or reset the five QA fixtures through the dedicated QA database. Its existing GPT agent sessions are short-lived, scoped to `qa:accounts`, and are separate from GitHub Actions OIDC sessions.
+
+A GPT agent session is not a production administrator session and cannot access the Osiris message archive. The GitHub OIDC broker does not create or share GPT bearer tokens. Never paste bearer tokens or passwords into chat, commits, issues, workflow output, or this document.
 
 ## What each audit does
 
-- **Null Saint / capability matrix:** offline unit tests for role capabilities, QA account isolation, and access-control rules.
+- **Null Saint / capability matrix:** offline tests for role capabilities, QA account isolation and access-control rules.
 - **Vesper Vile / browser visibility:** mobile and desktop browser checks using simulated identities.
-- **Deadbolt.exe / live authentication:** logs in to all five isolated fixtures, checks server-reported roles and capabilities, verifies read-only protected routes, then logs out and confirms session invalidation.
-- **Ownership audit:** creates temporary forum and private-journal fixtures in the QA database, verifies account isolation, then soft-deletes and permanently purges only those QA fixtures.
-- **Authorization audit:** checks admin and moderator endpoint boundaries in the QA Worker. The full message archive endpoints `/api/admin/messages` and `/api/admin/conversations` must deny all five non-owner fixtures. The audit does not create an Osiris or Isis identity.
+- **Deadbolt.exe / live authentication:** uses ephemeral OIDC-issued fixture sessions to check the five actual QA roles, their server-reported capabilities, protected read-only routes and session invalidation.
+- **Ownership audit:** creates temporary forum and private-journal fixtures, verifies account isolation, then soft-deletes and permanently purges only those QA fixtures.
+- **Authorization audit:** checks admin and moderator endpoint boundaries. The full message archive endpoints `/api/admin/messages` and `/api/admin/conversations` must deny all five non-owner fixtures.
 
 The ownership audit intentionally performs temporary writes, but only in the isolated QA database. It must never be pointed at `https://api.ash-fall.com` or any production host.
 
 ## Run policy
 
-Identity QA's authenticated job runs on manual dispatch and its scheduled check. The ownership and authorization workflows run their role checks against the QA Worker when their configured QA credentials are present. Missing credentials mean the live test did not run; a skipped or missing live test is never a pass.
+- Authenticated authorization and ownership audits run after successful QA Worker deployments, on manual dispatch, and on their scheduled checks.
+- Identity QA's live authentication job runs on manual dispatch and its scheduled check. Its capability and browser jobs run independently.
+- A missing OIDC token, rejected workflow identity, unavailable fixture, or unavailable QA session store is a failure. A skipped live test is never a pass.
+- OIDC permissions are scoped to the individual authenticated CI job, not granted to unrelated workflow jobs.
+- The OIDC trust policy must be reviewed whenever repository names, branches or workflow paths change.
 
-No production D1 migration, production fixture, production account, production permission change, or production deployment is part of this QA workflow.
+No production D1 migration, production fixture, production account, production permission change, or production deployment is part of this QA design.
