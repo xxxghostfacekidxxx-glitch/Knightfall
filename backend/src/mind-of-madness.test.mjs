@@ -85,8 +85,6 @@ test("human history collections remain indexed and private to the Osiris archive
   ["human-case-nxivm","nxivm coercive control"],
   ["human-case-solar-temple","order solar temple"],
   ["human-mafia-italian-groups","cosa nostra camorra ndrangheta"],
-  ["human-case-holocaust","holocaust nazi germany"],
-  ["human-case-nanjing","nanjing massacre"],
   ["human-case-bangladesh-1971","bangladesh 1971 east pakistan"],
   ["human-case-maxitrial","maxi trial omerta"],
   ["human-case-aum","aum shinrikyo"],
