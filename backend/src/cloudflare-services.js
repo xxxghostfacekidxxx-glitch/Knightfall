@@ -69,61 +69,63 @@ export async function handleCloudflareServices(request, env, url, {
 }) {
   const path = url.pathname;
 
+  // Creator Foundry images use the existing private R2 bucket, not billable Cloudflare Images.
+  // Keep uploads below the free R2 storage allowance and serve them only to their owner.
   if(path==="/api/creator/images"&&request.method==="GET"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
-    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
-    const rows=await env.DB.prepare("SELECT image_id,filename,content_type,status,variants_json,created_at FROM cloudflare_image_assets WHERE owner_id=? ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
-    return json({images:(rows.results||[]).map(row=>({id:row.image_id,filename:row.filename,content_type:row.content_type,status:row.status,variants:row.variants_json?JSON.parse(row.variants_json):[],created_at:row.created_at}))},200,origin);
+    const rows=await env.DB.prepare("SELECT image_id,filename,content_type,status,created_at FROM cloudflare_image_assets WHERE owner_id=? AND image_id LIKE 'r2:%' ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
+    return json({images:(rows.results||[]).map(row=>({id:row.image_id,filename:row.filename,content_type:row.content_type,status:row.status,variants:["https://api.ash-fall.com/api/creator/images/"+encodeURIComponent(row.image_id)+"/content"],created_at:row.created_at}))},200,origin);
   }
 
-  if (path === "/api/creator/images/direct-upload" && request.method === "POST") {
-    const user = await getUser(request,env);
-    if (!user) return json({error:"Authentication required."},401,origin);
-    if (!canAccessCreatorFoundry?.(user)) return json({error:"Creator Foundry access required."},403,origin);
-    if (!await cloudflareSchemaReady(env)) return schemaPending(json,origin);
-    if (!env.CLOUDFLARE_API_TOKEN || !env.CLOUDFLARE_ACCOUNT_ID) return unavailable(json,origin,"Cloudflare Images");
-    if (!await rateLimit(env,request,"creator-image-upload",20,60,user.id)) return json({error:"Too many image uploads. Try again shortly."},429,origin);
-    let body; try { body=await request.json(); } catch { return json({error:"Invalid upload request."},400,origin); }
-    const filename=safeName(body?.filename), contentType=String(body?.content_type||"").toLowerCase();
-    if (!IMAGE_TYPES.has(contentType)) return json({error:"Use JPG, PNG, GIF, WebP, or AVIF artwork."},415,origin);
-    try {
-      const result=await cfRequest(env,"/images/v2/direct_upload","POST",{
-        requireSignedURLs:false,
-        metadata:{product:"knightfall-creator-foundry",owner_id:String(user.id),filename}
-      });
-      if (!result?.id || !result?.uploadURL) throw new Error("Cloudflare Images returned an incomplete upload session.");
-      await env.DB.prepare("INSERT INTO cloudflare_image_assets(image_id,owner_id,filename,content_type,status,created_at) VALUES(?,?,?,?, 'pending', ?)").bind(String(result.id),user.id,filename,contentType,new Date().toISOString()).run();
-      await audit?.(env,user,"creator.image.upload_started","cloudflare_image",String(result.id),{content_type:contentType});
-      return json({id:result.id,upload_url:result.uploadURL,expires_in_seconds:900},201,origin);
-    } catch(error) {
-      console.error("cloudflare_images_direct_upload_failed",String(error));
-      return json({error:"Cloudflare Images could not create an upload session."},502,origin);
-    }
-  }
-
-  const imageComplete=path.match(/^\/api\/creator\/images\/([a-f0-9-]{16,64})\/complete$/i);
-  if (imageComplete && request.method === "POST") {
+  if(path==="/api/creator/images/direct-upload"&&request.method==="POST"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
-    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
-    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID)return unavailable(json,origin,"Cloudflare Images");
-    const imageId=imageComplete[1];
-    const row=await env.DB.prepare("SELECT image_id,filename,content_type,status FROM cloudflare_image_assets WHERE image_id=? AND owner_id=?").bind(imageId,user.id).first();
-    if(!row)return json({error:"Creator image upload not found."},404,origin);
-    try {
-      const result=await cfRequest(env,"/images/v1/"+encodeURIComponent(imageId));
-      if(!Array.isArray(result?.variants)||!result.variants.length)return json({error:"Image upload is not complete yet."},409,origin);
-      const variants=result.variants.filter(x=>typeof x==="string"&&x.startsWith("https://imagedelivery.net/"));
-      await env.DB.prepare("UPDATE cloudflare_image_assets SET status='ready',variants_json=?,ready_at=? WHERE image_id=? AND owner_id=?").bind(JSON.stringify(variants),new Date().toISOString(),imageId,user.id).run();
-      await audit?.(env,user,"creator.image.uploaded","cloudflare_image",imageId,{variant_count:variants.length});
-      return json({image:{id:imageId,filename:row.filename,content_type:row.content_type,variants}},200,origin);
-    } catch(error) {
-      console.error("cloudflare_images_finalize_failed",String(error));
-      return json({error:"Cloudflare could not verify the uploaded image."},502,origin);
+    if(!env.CREATOR_MEDIA||typeof env.CREATOR_MEDIA.put!=="function")return unavailable(json,origin,"Private Creator Foundry R2 storage");
+    if(!await rateLimit(env,request,"creator-image-upload",10,60,user.id))return json({error:"Too many image uploads. Try again shortly."},429,origin);
+    let form,file;
+    try{form=await request.formData();file=form.get("file");}catch{return json({error:"Choose a valid image file."},400,origin);}
+    if(!file||typeof file.arrayBuffer!=="function")return json({error:"Choose an image file."},400,origin);
+    const contentType=String(file.type||"").toLowerCase();
+    if(!IMAGE_TYPES.has(contentType))return json({error:"Use JPG, PNG, GIF, WebP, or AVIF artwork."},415,origin);
+    if(file.size<1||file.size>10*1024*1024)return json({error:"Images must be smaller than 10 MB."},413,origin);
+    const usage=await env.DB.prepare("SELECT COALESCE(SUM(CAST(json_extract(variants_json,'$.size_bytes') AS INTEGER)),0) AS bytes FROM cloudflare_image_assets WHERE image_id LIKE 'r2:%' AND status='ready'").first();
+    const totalBytes=Number(usage?.bytes||0);
+    if(totalBytes+file.size>8*1024*1024*1024)return json({error:"Creator image storage has reached its 8 GB safety cap. No upload was made."},507,origin);
+    const id="r2:"+crypto.randomUUID(),filename=safeName(file.name),key="creator-foundry/"+user.id+"/"+id.slice(3);
+    try{
+      await env.CREATOR_MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType,cacheControl:"private, max-age=300"},customMetadata:{owner_id:String(user.id),filename}});
+      await env.DB.prepare("INSERT INTO cloudflare_image_assets(image_id,owner_id,filename,content_type,status,variants_json,created_at,ready_at) VALUES(?,?,?,?, 'ready', ?, ?, ?)").bind(id,user.id,filename,contentType,JSON.stringify({key,size_bytes:file.size}),new Date().toISOString(),new Date().toISOString()).run();
+      await audit?.(env,user,"creator.image.uploaded","r2_creator_image",id,{content_type:contentType,size_bytes:file.size});
+      return json({image:{id,filename,content_type:contentType,variants:["https://api.ash-fall.com/api/creator/images/"+encodeURIComponent(id)+"/content"]}},201,origin);
+    }catch(error){
+      try{await env.CREATOR_MEDIA.delete(key);}catch{}
+      console.error("creator_r2_image_upload_failed",String(error));
+      return json({error:"Private image storage could not save this artwork."},502,origin);
     }
+  }
+
+  const creatorImageContent=path.match(/^\\/api\\/creator\\/images\\/(r2%3A[a-f0-9-]{36}|r2:[a-f0-9-]{36})\\/content$/i);
+  if(creatorImageContent&&request.method==="GET"){
+    const user=await getUser(request,env);
+    if(!user)return json({error:"Authentication required."},401,origin);
+    if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    const imageId=decodeURIComponent(creatorImageContent[1]);
+    const row=await env.DB.prepare("SELECT filename,content_type,variants_json FROM cloudflare_image_assets WHERE image_id=? AND owner_id=? AND status='ready'").bind(imageId,user.id).first();
+    if(!row)return json({error:"Creator image not found."},404,origin);
+    let metadata;try{metadata=JSON.parse(row.variants_json||"{}");}catch{metadata={};}
+    if(!metadata.key||!env.CREATOR_MEDIA)return json({error:"Image storage is unavailable."},503,origin);
+    const object=await env.CREATOR_MEDIA.get(metadata.key);
+    if(!object)return json({error:"Stored image is missing."},404,origin);
+    return new Response(object.body,{status:200,headers:{"content-type":row.content_type,"content-length":String(object.size||metadata.size_bytes||0),"cache-control":"private, max-age=300","content-disposition":"inline; filename*=UTF-8''"+encodeURIComponent(row.filename),"access-control-allow-origin":origin,"access-control-allow-credentials":"true","x-content-type-options":"nosniff","vary":"Origin"}});
+  }
+
+  // Cloudflare Stream is excluded from the free-only deployment. Preserve old records,
+  // but block new uploads and playback so no new metered Stream usage can be created.
+  if(path.startsWith("/api/creator/videos")||path==="/api/creator/live"||path==="/api/creator/live/playback"){
+    return json({error:"Cloudflare Stream is disabled in Knightfall's free-only media setup. Existing Stream assets were not deleted."},410,origin);
   }
 
   if (path === "/api/chaosphere/realtime/conversations" && request.method === "GET") {
