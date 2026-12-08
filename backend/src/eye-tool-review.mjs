@@ -63,7 +63,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(url.pathname===prefix+"/knowledge/action"&&request.method==="POST"){
   const source=request.headers.get("origin");
   if(source!=="https://ash-fall.com"&&source!=="https://www.ash-fall.com")return respond({error:"Invalid request origin."},403);
-  if(!/^application\\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
+  if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
   let input;try{const raw=await request.text();if(raw.length>2500)throw Error("Request too large.");input=JSON.parse(raw);}catch{return respond({error:"Invalid or oversized knowledge-action request."},400);}
   try{
    const proposal=await createKnowledgeActionProposal(env,{ownerId:user.id,query:input?.query,target:input?.target});
