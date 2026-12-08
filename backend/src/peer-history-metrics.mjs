@@ -11,6 +11,7 @@ export async function readPeerCourseMetrics(db, course) {
     "SELECT exchanges,learners,teachers,passed FROM chaos_knowledge_peer_course_metrics WHERE course=?"
   ).bind(course).first().catch(async error => {
     // Keep older deployments functional until the separately approved migration is applied.
+    if (!/no such table/i.test(String(error?.message || error))) throw error;
     const legacy = await db.prepare(
       "SELECT COUNT(*) AS exchanges,COUNT(DISTINCT learner_key) AS learners," +
       "COUNT(DISTINCT teacher_key) AS teachers," +
