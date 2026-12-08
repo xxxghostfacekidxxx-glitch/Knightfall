@@ -8,6 +8,10 @@ on:
       - 'backend/src/quota-telemetry.js'
       - 'scripts/order66-remote-research.mjs'
       - '.github/workflows/order66-research-fallback.yml'
+  workflow_run:
+    workflows: ["Deploy Knightfall API"]
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '42 * * * *'
 permissions:
@@ -18,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   research:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
