@@ -48,7 +48,7 @@ export async function createKnowledgeActionProposal(env,{ownerId,query,target},{
  const livePapers=gathered.flatMap(x=>x.papers);
  const peerLessons=await getPeerLessons(env,agents);
  const brief=buildKnowledgeBrief({query:objective,agents,references:[...references,...peerLessons],privateResearch,livePapers,experiencesByAgent});
- const actionable=brief.evidence.filter(x=>(x.kind==="screened-reference"&&x.url)|| (x.kind==="verified-experience"&&x.verified));
+ const actionable=brief.evidence.filter(x=>(x.kind==="screened-reference"&&x.url&&(x.decision==="review-ready"||x.source==="approved-peer-lesson"))||(x.kind==="verified-experience"&&x.verified));
  if(!actionable.length)throw Error("No relevant screened source or independently verified experience supports a code proposal yet.");
  const source=await readSource({path,start_line:1,line_count:200},{fullReview:true});
  if(!source?.available||source.branch!=="main"||!SHA.test(source.commit_sha||"")||source.long_lines_omitted||source.start_line!==1||source.lines?.length!==source.total_lines||source.total_lines<1||source.total_lines>200)throw Error("Target source is unavailable, stale or too large for supervised review.");
