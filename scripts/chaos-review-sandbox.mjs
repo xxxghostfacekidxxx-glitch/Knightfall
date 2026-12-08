@@ -40,7 +40,7 @@ export function decodeSandboxCandidate(base64,{fullReview=false}={}){
    throw Error("Provide canonical Base64 candidate text, no whitespace, at most "+maxBytes+" decoded bytes.");
  const data=Buffer.from(base64,"base64");
  if(data.toString("base64")!==base64||data.length<1||data.length>maxBytes)
-   throw Error("Candidate is malformed or larger than "+maxBytes+" bytes.");
+   throw Error("Candidate is malformed or larger than "+(fullReview?"16 KB":"5 KB")+".");
  let text;
  try{text=new TextDecoder("utf-8",{fatal:true}).decode(data);}
  catch{throw Error("Candidate must be valid UTF-8 source text.");}
