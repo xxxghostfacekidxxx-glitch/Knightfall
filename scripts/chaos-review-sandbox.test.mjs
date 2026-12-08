@@ -30,6 +30,15 @@ test("canonical Base64 permits UTF-8 and rejects malformed, oversize or invalid 
  assert.throws(()=>decodeSandboxCandidate(encode("a\n".repeat(81))),/80/);
  assert.throws(()=>decodeSandboxCandidate(encode("a".repeat(301))),/300/);
 });
+test("supervised backend recipes accept bounded 1000-character source lines",()=>{
+ const source="export const value = \""+ "x".repeat(800) + "\";\n";
+ assert.equal(decodeSandboxCandidate(encode(source),{fullReview:true}).text,source);
+ assert.throws(()=>decodeSandboxCandidate(encode("x".repeat(1001)),{fullReview:true}),/1000/);
+ assert.throws(()=>decodeSandboxCandidate(encode(source)),/300/);
+ assert.deepEqual(SANDBOX_TEST_RECIPES["backend/src/order100-knowledge-to-action.mjs"],["backend/src/order100-knowledge-to-action.test.mjs"]);
+ assert.deepEqual(SANDBOX_TEST_RECIPES["backend/src/order100-knowledge-action-proposal.mjs"],["backend/src/order100-knowledge-action-proposal.test.mjs"]);
+ assert.deepEqual(SANDBOX_TEST_RECIPES["backend/src/order66-ingest.mjs"],["backend/src/order66-ingest.test.mjs"]);
+});
 test("standalone static check uses a pinned checkout, parses but never executes candidate",()=>{
  const x=fixture("public/example.js");
  try{
