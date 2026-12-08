@@ -7,7 +7,8 @@ import {readD1Traffic,d1BackgroundPolicy,readWorkerTraffic,workerBackgroundPolic
 import {verifyGitHubAuditToken} from "./developer-audit-oidc.js";
 const failure=/^(?:http_[45][0-9]{2}|timeout|fetch_or_runtime_type_error|type_error_no_cause|econnreset|econnrefused|enotfound|eai_again|etimedout|und_err_connect_timeout|und_err_socket|cert_has_expired|unable_to_verify_leaf_signature|response_limit|invalid_source|request_or_storage_error)$/;
 // Recover missed runner slots without unbounded replay or accepting arbitrary assignments.
-export const RESEARCH_REPLAY_SLOTS=72, RESEARCH_BACKLOG_PER_RUN=4;
+// Seven-day bounded replay window: stale leases older than the former six-hour window must remain recoverable.
+export const RESEARCH_REPLAY_SLOTS=2016, RESEARCH_BACKLOG_PER_RUN=4;
 export function validResearchSlot(hour,now){const current=Math.floor(now/RESEARCH_SLOT_MS);return Number.isSafeInteger(hour)&&hour>=0&&hour<=current&&hour>=current-RESEARCH_REPLAY_SLOTS+1;}
 export function hourlyResearchSlot(now=Date.now()){const current=Math.floor(now/RESEARCH_SLOT_MS);return Math.floor(current/12)*12;}
 function failureValue(x){if(x==null)return null;if(typeof x!=="string"||!failure.test(x))throw Error("Invalid diagnostic");return x;}
