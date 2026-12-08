@@ -1,4 +1,5 @@
 import {createReadCache} from "./src/short-lived-read-cache.mjs";
+import {readPeerCourseMetrics} from "./src/peer-history-metrics.mjs";
 // Structured programming course: 100 roles exchange compiled programs and reconstruct source.
 // The learner decompiles the teacher's bytecode, then recompiles and checks a separate authored oracle.
 import {compileLogic,decompileLogic,runLogic} from "./chaos-forge-logic.mjs";
@@ -33,7 +34,7 @@ export async function recordLogicPractice(env,a){
 const readLogicCoverage=createReadCache(60_000);
 export async function logicCoverage(env){
  return readLogicCoverage(async()=>{
- const row=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT learner_key) AS learners,count(DISTINCT teacher_key) AS teachers,sum(json_extract(receipt_json,'$.passed')) AS passed FROM chaos_coding_peer_history WHERE course=?").bind(LOGIC_COURSE).first();
+ const row=await readPeerCourseMetrics(env.DB, LOGIC_COURSE);
   return {course:LOGIC_COURSE,exchanges:Number(row?.exchanges||0),learners:Number(row?.learners||0),teachers:Number(row?.teachers||0),passed:Number(row?.passed||0),method:"decompile, reconstruct and test structured programs; not neural training"};
  });
 }
