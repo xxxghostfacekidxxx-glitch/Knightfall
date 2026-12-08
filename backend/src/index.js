@@ -1954,7 +1954,8 @@ export default { async queue(batch, env) {
     let utilityContext="";
     // The private owner companion is verified above; use only local reviewed public evidence.
     if(companionMode==="owner"){try{utilityContext+=await ownerLearningContext(env,message,user.id);}catch{console.warn("order66_owner_context_unavailable");}}
-    else if(companionMode==="admin"||companionMode==="partner"){try{utilityContext+=await sharedKnowledgeToActionContext(env,message);}catch{console.warn("order66_shared_context_unavailable");}}\n    else if(companionMode==="standard"){try{utilityContext+=publicKnowledgeToActionContext(message);}catch{console.warn("order66_public_context_unavailable");}}
+    else if(companionMode==="admin"||companionMode==="partner"){try{utilityContext+=await sharedKnowledgeToActionContext(env,message);}catch{console.warn("order66_shared_context_unavailable");}}
+    else if(companionMode==="standard"){try{utilityContext+=publicKnowledgeToActionContext(message);}catch{console.warn("order66_public_context_unavailable");}}
     const arithmetic=message.match(/^\s*(?:calculate|what is|what's|solve)\s+([0-9+*/().%\s-]{1,100})\??\s*$/i);
     if(arithmetic){
       try{
