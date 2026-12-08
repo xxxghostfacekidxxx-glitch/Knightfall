@@ -1,4 +1,5 @@
 import {createReadCache} from "./src/short-lived-read-cache.mjs";
+import {readPeerCourseMetrics} from "./src/peer-history-metrics.mjs";
 // Cross-language peer exercises: compile equivalent authored Python and JavaScript functions.
 import {verifyPython} from "./chaos-forge-python.mjs";
 import {verifyControlJavaScript} from "./chaos-forge-javascript-control.mjs";
@@ -29,7 +30,7 @@ export async function recordControlSourcePractice(env,a){
 const readControlSourceCoverage=createReadCache(60_000);
 export async function controlSourceCoverage(env){
  return readControlSourceCoverage(async()=>{
- const r=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT learner_key) AS learners,count(DISTINCT teacher_key) AS teachers,sum(json_extract(receipt_json,'$.passed')) AS passed FROM chaos_coding_peer_history WHERE course=?").bind(CONTROL_COURSE).first();
+ const r=await readPeerCourseMetrics(env.DB, CONTROL_COURSE);
   return {course:CONTROL_COURSE,exchanges:Number(r?.exchanges||0),learners:Number(r?.learners||0),teachers:Number(r?.teachers||0),passed:Number(r?.passed||0),method:"Deterministic cross-language compiler practice, not neural training."};
  });
 }
