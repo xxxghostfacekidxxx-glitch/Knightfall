@@ -72,19 +72,19 @@ export async function handleCloudflareServices(request, env, url, {
   // Creator Foundry images use the existing private R2 bucket, not billable Cloudflare Images.
   // Keep uploads below the free R2 storage allowance and serve them only to their owner.
   if(path==="/api/creator/images"&&request.method==="GET"){
-    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const rows=await env.DB.prepare("SELECT image_id,filename,content_type,status,created_at FROM cloudflare_image_assets WHERE owner_id=? AND image_id LIKE 'r2:%' ORDER BY created_at DESC LIMIT 50").bind(user.id).all();
     return json({images:(rows.results||[]).map(row=>({id:row.image_id,filename:row.filename,content_type:row.content_type,status:row.status,variants:["https://api.ash-fall.com/api/creator/images/"+encodeURIComponent(row.image_id)+"/content"],created_at:row.created_at}))},200,origin);
   }
 
   if(path==="/api/creator/images/direct-upload"&&request.method==="POST"){
-    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     if(!env.CREATOR_MEDIA||typeof env.CREATOR_MEDIA.put!=="function")return unavailable(json,origin,"Private Creator Foundry R2 storage");
     if(!await rateLimit(env,request,"creator-image-upload",10,60,user.id))return json({error:"Too many image uploads. Try again shortly."},429,origin);
     let form,file;
@@ -111,10 +111,10 @@ export async function handleCloudflareServices(request, env, url, {
 
 const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{36}|r2:[a-f0-9-]{36})\/content$/i);
   if(creatorImageContent&&request.method==="GET"){
-    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const imageId=decodeURIComponent(creatorImageContent[1]);
     const row=await env.DB.prepare("SELECT filename,content_type,variants_json FROM cloudflare_image_assets WHERE image_id=? AND owner_id=? AND status='ready'").bind(imageId,user.id).first();
     if(!row)return json({error:"Creator image not found."},404,origin);
