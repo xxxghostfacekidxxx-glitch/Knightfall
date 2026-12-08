@@ -107,7 +107,7 @@ export async function handleCloudflareServices(request, env, url, {
     }
   }
 
-  const creatorImageContent=path.match(/^\\/api\\/creator\\/images\\/(r2%3A[a-f0-9-]{36}|r2:[a-f0-9-]{36})\\/content$/i);
+const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{36}|r2:[a-f0-9-]{36})\/content$/i);
   if(creatorImageContent&&request.method==="GET"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
