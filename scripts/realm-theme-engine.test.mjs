@@ -305,7 +305,11 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.equal((html.match(/class="moon-event moon-event-detail/g)||[]).length,5);
  assert.equal((html.match(/class="moon-event-reflection"/g)||[]).length,5);
  assert.equal((html.match(/data-journal-day=/g)||[]).length,5);
- assert.equal((html.match(/class="moon-event-prompt"/g)||[]).length,8);
+ assert.equal((html.match(/class="moon-event-prompt"/g)||[]).length,6,"The three quarter cards retain two concise reusable prompts each");
+ assert.equal((newMoon.match(/<li>/g)||[]).length,5,"Sagittarius New Moon has five phase-and-sign reflection questions");
+ assert.equal((fullMoon.match(/<li>/g)||[]).length,6,"Cancer Full Moon has six phase-and-sign reflection questions");
+ assert.ok(newMoon.includes("New Moon foundation:")&&newMoon.includes("Sagittarius influence:"));
+ assert.ok(fullMoon.includes("Full Moon foundation:")&&fullMoon.includes("Cancer influence:"));
  assert.ok(js.includes("function houseForSign(risingSign, moonSign)"));
  assert.ok(js.includes("selectedRisingSign"));
  assert.ok(js.includes("moon-new-house-insight-text"));
