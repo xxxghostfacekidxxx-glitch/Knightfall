@@ -37,17 +37,17 @@ export function decodeSandboxCandidate(base64,{fullReview=false}={}){
  const maxBytes=fullReview?16000:MAX_CODE_BYTES,maxLines=fullReview?200:MAX_CODE_LINES,maxLine=fullReview?1000:MAX_LINE_LENGTH;
  if(typeof base64!=="string"||base64.length<4||base64.length>(fullReview?22000:7000)||
     !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64))
-   throw Error("Provide canonical Base64 candidate text, no whitespace, at most 5 KB decoded.");
+   throw Error("Provide canonical Base64 candidate text, no whitespace, at most "+maxBytes+" decoded bytes.");
  const data=Buffer.from(base64,"base64");
  if(data.toString("base64")!==base64||data.length<1||data.length>maxBytes)
-   throw Error("Candidate is malformed or larger than 5 KB.");
+   throw Error("Candidate is malformed or larger than "+maxBytes+" bytes.");
  let text;
  try{text=new TextDecoder("utf-8",{fatal:true}).decode(data);}
  catch{throw Error("Candidate must be valid UTF-8 source text.");}
  if(!text.trim()||text.includes("\r")||text.includes("\0")||
     text.split("\n").length>maxLines||
     text.split("\n").some(line=>line.length>maxLine))
-   throw Error("Candidate must have 1–80 LF-only text lines, none longer than 300 characters.");
+   throw Error("Candidate must have 1–"+maxLines+" LF-only text lines, none longer than "+maxLine+" characters.");
  return {bytes:data,text,sha256:hex(data)};
 }
 export function validateSandboxRequest(input,{checkoutSha,root}={}){
