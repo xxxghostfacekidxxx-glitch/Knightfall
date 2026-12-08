@@ -13,6 +13,7 @@ import {readPeerAssessment} from "./order100-peer-assessments.mjs";
 import {retrieveExperiences,experienceMemoryStatus} from "./order100-experience-memory.mjs";
 import {curatedReferences} from "./order100-review-council.mjs";
 import {buildKnowledgeBrief,selectResearchSpecialists} from "./order100-knowledge-to-action.mjs";
+import {createKnowledgeActionProposal} from "./order100-knowledge-action-proposal.mjs";
 import {peerCurriculum,councilResearch,independentAnswer} from "../chaos-order100-council.mjs";
 import {handleBuildInsight} from "./build-insight.mjs";
 import {parseRepository,inspectRepository,inspectProjectDetails,readAlienCatalog} from "./alien-eyes-core.mjs";
@@ -58,6 +59,16 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   const livePapers=gathered.flatMap(x=>x.papers);
   const brief=buildKnowledgeBrief({query:q,agents,references,privateResearch,livePapers,experiencesByAgent});
   return respond({visibility:"Osiris-only",brief,retrieval:{specialistsQueried:gathered.length,referenceCandidates:references.length,privateArchiveCandidates:privateResearch.length,livePaperCandidates:livePapers.length},modelWeightsUpdated:false,notice:"This endpoint builds an evidence packet for Miss Chaos. It does not train weights, certify facts, or execute code."});
+ }
+ if(url.pathname===prefix+"/knowledge/action"&&request.method==="POST"){
+  const source=request.headers.get("origin");
+  if(source!=="https://ash-fall.com"&&source!=="https://www.ash-fall.com")return respond({error:"Invalid request origin."},403);
+  if(!/^application\\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
+  let input;try{const raw=await request.text();if(raw.length>2500)throw Error("Request too large.");input=JSON.parse(raw);}catch{return respond({error:"Invalid or oversized knowledge-action request."},400);}
+  try{
+   const proposal=await createKnowledgeActionProposal(env,{ownerId:user.id,query:input?.query,target:input?.target});
+   return respond({proposal,notice:"Research-backed candidate saved to the pending Osiris review docket. It is not approved, integrated, deployed or model training."},201);
+  }catch(error){return respond({error:String(error?.message||"Knowledge-action proposal failed.").slice(0,240)},422);}
  }
  if(url.pathname===prefix+"/mind-of-madness/osiris-context"&&request.method==="GET"){
   const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
