@@ -128,7 +128,7 @@ test("fixed recipes refer to existing tests; no arbitrary test path or command i
   assert.match(path,/^(?:public|backend)\//);
   assert.ok(tests.length>0);
   for(const target of tests){
-   assert.match(target,/^scripts\/[a-z0-9-]+\.test\.mjs$/);
+   assert.match(target,/^(?:scripts|backend\/src)\/[a-z0-9-]+\.test\.mjs$/);
    assert.ok(read(target).includes("node:test"));
   }
  }
