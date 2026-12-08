@@ -28,7 +28,10 @@ export const SANDBOX_TEST_RECIPES=Object.freeze({
  "public/chaos-crucible-core.mjs":Object.freeze(["scripts/chaos-crucible.test.mjs","scripts/chaos-crucible-progress.test.mjs"]),
  "public/chaos-crucible-progress.mjs":Object.freeze(["scripts/chaos-crucible-progress.test.mjs"]),
  "public/chaos-crucible-shelf.mjs":Object.freeze(["scripts/chaos-crucible-shelf.test.mjs"]),
- "public/chaos-flow-core.mjs":Object.freeze(["scripts/chaos-flow-core.test.mjs"])
+ "public/chaos-flow-core.mjs":Object.freeze(["scripts/chaos-flow-core.test.mjs"]),
+ "backend/src/order100-knowledge-to-action.mjs":Object.freeze(["backend/src/order100-knowledge-to-action.test.mjs"]),
+ "backend/src/order100-knowledge-action-proposal.mjs":Object.freeze(["backend/src/order100-knowledge-action-proposal.test.mjs"]),
+ "backend/src/order66-ingest.mjs":Object.freeze(["backend/src/order66-ingest.test.mjs"])
 });
 export function decodeSandboxCandidate(base64,{fullReview=false}={}){
  const maxBytes=fullReview?16000:MAX_CODE_BYTES,maxLines=fullReview?200:MAX_CODE_LINES,maxLine=fullReview?600:MAX_LINE_LENGTH;
