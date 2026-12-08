@@ -36,7 +36,13 @@ test("runner query mismatch is rejected",()=>{const p=structuredClone(payload);p
 
 test("preflight checks identity before database and skips already accepted, paused or completed slots",async()=>{const args={token:"fixture",hour,runId:42,sha:"a".repeat(40),now};assert.equal((await researchPreflight({...args,verify:async()=>false,env:{DB:{prepare(){throw Error("unexpected read")}}}})).status,401);for(const [state,rows,reason] of [[{enabled:1,paused:0,accepted:1},[],"already-accepted"],[{enabled:1,paused:1,accepted:0},[],"paused"],[{enabled:1,paused:0,accepted:0},Array.from({length:5},(_,i)=>({status:"complete",started_at:new Date(now-i*1000).toISOString(),n:1})),"worker-complete"],[{enabled:1,paused:0,accepted:0},[],"slot-open"]]){const env={DB:{prepare(){return{bind(){return this;},async first(){return state;},async all(){return {results:rows};}};}}};const out=await researchPreflight({...args,env,verify:async()=>true});assert.equal(out.result.reason,reason);assert.equal(out.result.collect,reason==="slot-open");}});
 
-test("four-day-old stale verification slots remain inside the bounded recovery horizon",()=>{\n const fourDaysOld=hour-4*24*12;\n assert.equal(validResearchSlot(fourDaysOld,now),true);\n assert.equal(validResearchSlot(hour-RESEARCH_REPLAY_SLOTS-1,now),false);\n});\n\ntest("bounded replay permits exact recent assignments but rejects future and expired slots",()=>{
+test("four-day-old stale verification slots remain inside the bounded recovery horizon",()=>{
+ const fourDaysOld=hour-4*24*12;
+ assert.equal(validResearchSlot(fourDaysOld,now),true);
+ assert.equal(validResearchSlot(hour-RESEARCH_REPLAY_SLOTS-1,now),false);
+});
+
+test("bounded replay permits exact recent assignments but rejects future and expired slots",()=>{
  const recent=hour-2,p={...payload,hour:recent,results:assignments(recent*300000).map(a=>({key:a.key,query:a.query,source:a.source,records:[]}))};
  assert.equal(normalizeResearchUpload(p,now).results.size,5);assert.equal(validResearchSlot(hour+1,now),false);assert.equal(validResearchSlot(hour-RESEARCH_REPLAY_SLOTS,now),false);assert.throws(()=>normalizeResearchUpload({...p,hour:hour-RESEARCH_REPLAY_SLOTS},now),/Stale slot/);
 });
