@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_FLEET,normalizeCandidates,discover,toolCandidates,discoverTools,searchReviewedKnowledge,collectAssignment,failureCode,sharePeerEvidence,runKnowledgeResearch} from "./chaos-knowledge-fleet.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {assignments,RESEARCH_FLEET,SPECIALIST_TOPIC_START_SLOT,normalizeCandidates,discover,toolCandidates,discoverTools,searchReviewedKnowledge,collectAssignment,failureCode,sharePeerEvidence,runKnowledgeResearch} from "./chaos-knowledge-fleet.mjs";
 import {codingKnowledge} from "./order100-coding-practice.mjs";
 test("transport failures retain safe allowlisted diagnostics",()=>{
  assert.equal(failureCode(Object.assign(new TypeError("fetch failed"),{cause:{code:"ECONNRESET"}})),"econnreset");
@@ -52,6 +52,18 @@ test("background research runs once per hour, not every five-minute scheduler ti
  assert.equal(isResearchWindow(Number.NaN),false);
 });
 test("100 distinct specialists rotate every 100 minutes with five assignments per slot",()=>{const slots=Array.from({length:20},(_,i)=>assignments(i*300000)).flat();assert.equal(RESEARCH_FLEET.length,100);assert.equal(new Set(slots.map(x=>x.key)).size,100);assert.equal(new Set(slots.map(x=>x.query)).size,100);assert.equal(new Set(slots.map(x=>x.division)).size,6);assert.ok(slots.some(x=>x.key==="mc-100"));assert.ok(Array.from({length:20},(_,i)=>assignments(i*300000)).every(a=>a.length===5));});
+test("new research missions follow each specialist's declared expertise while preserving legacy replay queries",()=>{
+ const legacy=assignments(5987851*RESEARCH_SLOT_MS).find(a=>a.key==="mc-56");
+ assert.equal(legacy.query,"ancient history");
+ const firstSlot=Array.from({length:20},(_,i)=>SPECIALIST_TOPIC_START_SLOT+i).find(slot=>assignments(slot*RESEARCH_SLOT_MS).some(a=>a.key==="mc-56"));
+ assert.ok(firstSlot>=SPECIALIST_TOPIC_START_SLOT);
+ const first=assignments(firstSlot*RESEARCH_SLOT_MS).find(a=>a.key==="mc-56");
+ const second=assignments((firstSlot+20)*RESEARCH_SLOT_MS).find(a=>a.key==="mc-56");
+ assert.equal(first.query,"source criticism");
+ assert.equal(second.query,"fact checking");
+ assert.equal(first.division,"verification");
+ assert.equal(first.source,"wikidata");
+});
 test("four rotations use fixed public providers and alternate queries",()=>{assert.deepEqual(new Set(Array.from({length:80},(_,i)=>assignments(i*300000)).flat().map(x=>x.source)),new Set(["wikidata","github","gitlab","npm"]));assert.notEqual(assignments(0)[0].query,assignments(80*300000)[0].query);});
 
  test("every coding specialist rotates through each public source",()=>{const byAgent=new Map();for(let i=0;i<80;i++)for(const a of assignments(i*300000)){if(!byAgent.has(a.key))byAgent.set(a.key,new Set());byAgent.get(a.key).add(a.source);}assert.equal(byAgent.size,100);for(const sources of byAgent.values())assert.deepEqual(sources,new Set(["wikidata","github","gitlab","npm"]));});
