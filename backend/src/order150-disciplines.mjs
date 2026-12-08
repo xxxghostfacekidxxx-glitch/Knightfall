@@ -14,9 +14,11 @@ const groups=[
 ];
 export const DISCIPLINES=Object.freeze(groups.map(([name,topics])=>Object.freeze({name,count:topics.length})));
 export const MISSIONS=Object.freeze(groups.flatMap(([discipline,topics],i)=>topics.map(topic=>Object.freeze({discipline,topic,technical:i<3}))));
-export function disciplinaryMission(index,cycle,sources){
- const m=MISSIONS[index];if(!m)throw Error("Unknown research specialist");
- // Every specialist has its own topic; alternate conceptual and technical catalog searches.
+export function disciplinaryMission(index,cycle,sources,specialist=null){
+ const topics=Array.isArray(specialist?.topics)?specialist.topics.filter(x=>typeof x==="string"&&x.trim()):[];
+ const m=topics.length?{discipline:specialist.divisionName||specialist.division,topic:topics[((cycle%topics.length)+topics.length)%topics.length],technical:["engineering","intelligence"].includes(specialist.division)}:MISSIONS[index];
+ if(!m)throw Error("Unknown research specialist");
+ // New schedules follow the specialist's declared expertise; legacy slots retain their indexed mission.
  const source=m.technical?sources[(cycle+index)%sources.length]:"wikidata";
  return {discipline:m.discipline,query:m.topic,source,allowToolFallback:m.technical};
 }
