@@ -297,16 +297,26 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.ok(fullMoon.indexOf('moon-event-reflection')<fullMoon.indexOf('moon-full-house-insight')&&fullMoon.indexOf('moon-full-house-insight')<fullMoon.indexOf('moon-journal-demo'));
  for(const id of ["event-last-virgo","event-first-pisces","event-last-libra"]){
   const start=html.indexOf('id="'+id+'"'),end=html.indexOf("</article>",start),card=html.slice(start,end);
-  assert.equal((card.match(/class="moon-event-prompt"/g)||[]).length,2,id+" should have two reusable quarter questions");
   const reflectionStart=card.indexOf('class="moon-event-reflection"');
-  assert.ok(reflectionStart>=0&&card.indexOf('class="moon-event-prompt"')>reflectionStart,id+" questions belong inside Reflection");
-  assert.ok(!card.slice(0,reflectionStart).includes('moon-event-prompt'),id+" must not duplicate prompts above Reflection");
+  assert.ok(reflectionStart>=0,id+" must contain a Reflection section");
+  assert.ok(!card.slice(0,reflectionStart).includes("moon-event-prompt"),id+" must not duplicate prompts above Reflection");
+  const reflection=card.slice(reflectionStart);
+  if(id==="event-last-virgo"){
+   assert.equal((reflection.match(/class="moon-event-prompt"/g)||[]).length,2,id+" retains its two concise reusable prompts");
+  }else{
+   assert.equal((reflection.match(/<li>/g)||[]).length,3,id+" has three distinct phase-and-sign reflection questions");
+   assert.ok(reflection.includes('class="moon-reflection-questions"'),id+" questions use the consistent reflection list");
+  }
  }
  assert.equal((html.match(/class="moon-event moon-event-detail/g)||[]).length,5);
  assert.equal((html.match(/class="moon-event-reflection"/g)||[]).length,5);
  assert.equal((html.match(/data-journal-day=/g)||[]).length,5);
- assert.equal((html.match(/class="moon-event-prompt"/g)||[]).length,6,"The three quarter cards retain two concise reusable prompts each");
- assert.equal((newMoon.match(/<li>/g)||[]).length,5,"Sagittarius New Moon has five phase-and-sign reflection questions");
+ assert.equal((html.match(/class="moon-event-prompt"/g)||[]).length,2,"The Virgo quarter retains two concise prompts; the Pisces and Libra quarters use three-question lists");
+ const newMoonMainList=newMoon.slice(newMoon.indexOf('<ul class="moon-reflection-questions">'),newMoon.indexOf("</ul>")+5);
+ const newMoonExtra=newMoon.slice(newMoon.indexOf('<details class="moon-extra-reflections">'),newMoon.indexOf("</details>")+10);
+ assert.equal((newMoonMainList.match(/<li>/g)||[]).length,4,"Sagittarius New Moon shows four main reflection questions");
+ assert.equal((newMoonExtra.match(/<li>/g)||[]).length,3,"Sagittarius New Moon keeps three additional questions inside its collapsed details");
+ assert.ok(newMoon.includes("Make It Your Intention"),"The New Moon includes its intention practice");
  assert.equal((fullMoon.match(/<li>/g)||[]).length,6,"Cancer Full Moon has six phase-and-sign reflection questions");
  assert.ok(newMoon.includes("New Moon foundation:")&&newMoon.includes("Sagittarius influence:"));
  assert.ok(fullMoon.includes("Full Moon foundation:")&&fullMoon.includes("Cancer influence:"));
@@ -321,6 +331,9 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  assert.ok(css.includes(".moonology-page #journal>h2"));
  assert.ok(css.includes(".moonology-page .moon-intro .moon-now"));
  assert.ok(css.includes(".moonology-page .moon-event-lens-insight"));
+ assert.ok(css.includes(".moonology-page .moon-event-intention"));
+ assert.ok(css.includes(".moonology-page .moon-extra-reflections"));
+ assert.ok(css.includes(".moonology-page .moon-guidance-shell .moon-toggle-label"));
  assert.ok(css.includes(".moonology-page .moon-resources{padding:"));
  assert.ok(!css.includes("#moon-rising-sign"));
  assert.ok(!html.includes('id="moon-rising-sign"'));
