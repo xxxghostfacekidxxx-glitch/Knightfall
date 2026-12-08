@@ -20,7 +20,7 @@ export function parseKnowledgeActionCandidate(raw){
  if(!value||typeof value.candidate!=="string"||typeof value.summary!=="string")throw Error("Candidate generator returned an incomplete result.");
  return {candidate:value.candidate,summary:value.summary.trim()};
 }
-export async function createKnowledgeActionProposal(env,{ownerId,query,target},{readSource=readKnightfallFile,inspect=inspectDevReviewCandidate,generate}={}){
+export async function createKnowledgeActionProposal(env,{ownerId,query,target},{readSource=readKnightfallFile,inspect=inspectDevReviewCandidate,generate,getReferences=curatedReferences,getExperiences=retrieveExperiences,getLivePapers=readLiveResearch,getPrivateResearch=relevantOsirisResearch}={}){
  const author=Number(ownerId),objective=String(query||"").trim(),path=String(target||"");
  if(!Number.isSafeInteger(author)||author<1)throw Error("Verified Osiris owner identity required.");
  if(objective.length<12||objective.length>1000)throw Error("Describe a concrete coding objective in 12–1000 characters.");
@@ -28,13 +28,13 @@ export async function createKnowledgeActionProposal(env,{ownerId,query,target},{
  const agents=selectResearchSpecialists(objective,RESEARCH_FLEET,{limit:4});
  if(!agents.length)throw Error("No research specialists match this coding objective. Refine the objective rather than inventing expertise.");
  const [references,privateResearch]=await Promise.all([
-  curatedReferences(env,objective).catch(()=>[]),
-  Promise.resolve(relevantOsirisResearch(objective))
+  getReferences(env,objective).catch(()=>[]),
+  Promise.resolve(getPrivateResearch(objective))
  ]);
  const gathered=await Promise.all(agents.map(async agent=>{
   const [experiences,papers]=await Promise.all([
-   retrieveExperiences(env,agent.key,objective,{limit:4}).catch(()=>[]),
-   readLiveResearch(env,agent.key).catch(()=>[])
+   getExperiences(env,agent.key,objective,{limit:4}).catch(()=>[]),
+   getLivePapers(env,agent.key).catch(()=>[])
   ]);
   return {agent,experiences,papers};
  }));
