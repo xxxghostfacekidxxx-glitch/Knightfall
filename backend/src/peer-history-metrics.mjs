@@ -9,7 +9,17 @@ export async function readPeerCourseMetrics(db, course) {
   if (hit?.promise) return hit.promise;
   const promise = db.prepare(
     "SELECT exchanges,learners,teachers,passed FROM chaos_knowledge_peer_course_metrics WHERE course=?"
-  ).bind(course).first().then(row => ({
+  ).bind(course).first().catch(async error => {
+    // Keep older deployments functional until the separately approved migration is applied.
+    const legacy = await db.prepare(
+      "SELECT COUNT(*) AS exchanges,COUNT(DISTINCT learner_key) AS learners," +
+      "COUNT(DISTINCT teacher_key) AS teachers," +
+      "COALESCE(SUM(CAST(json_extract(receipt_json,'$.passed') AS INTEGER)),0) AS passed " +
+      "FROM chaos_coding_peer_history WHERE course=?"
+    ).bind(course).first();
+    if (!legacy) throw error;
+    return legacy;
+  }).then(row => ({
     exchanges: Number(row?.exchanges || 0),
     learners: Number(row?.learners || 0),
     teachers: Number(row?.teachers || 0),
