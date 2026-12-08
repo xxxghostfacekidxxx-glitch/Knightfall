@@ -193,3 +193,14 @@
     backdrop-filter: none;
   }
 }
+
+
+/* Moonology December 2026: layered phase/sign context and compact reflection lists. */
+.moonology-page .moon-event-layers{max-width:78ch;margin:.8rem 0 1rem}
+.moonology-page .moon-event-layers p{margin:.55rem 0;color:#d1c6da;line-height:1.72}
+.moonology-page .moon-event-layers strong{color:#e9b8d1;font-weight:600}
+.moonology-page .moon-event-tagline{margin:.25rem 0 .6rem;color:#d1c6da;font-size:.98rem;font-style:italic}
+.moonology-page .moon-reflection-questions{max-width:76ch;margin:.55rem 0 .9rem;padding-inline-start:1.25rem;color:#e8dce9;line-height:1.68}
+.moonology-page .moon-reflection-questions li{margin:.38rem 0;padding-inline-start:.18rem}
+.moonology-page .moon-reflections-intro strong{display:inline-block;color:#eadcf4;font-weight:600}
+@media(max-width:680px){.moonology-page .moon-reflection-questions{padding-inline-start:1.1rem}.moonology-page .moon-reflection-questions li{margin:.48rem 0}}

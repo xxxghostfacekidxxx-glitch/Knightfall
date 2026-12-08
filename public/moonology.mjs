@@ -157,6 +157,49 @@ function houseForSign(risingSign, moonSign) {
 }
 const ordinal = number => number + (number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({1:'st',2:'nd',3:'rd'}[number % 10] || 'th'));
 
+const houseFocus = [
+  'self and identity',
+  'resources and values',
+  'learning and communication',
+  'home and foundations',
+  'creativity and joy',
+  'work and daily routines',
+  'partnerships',
+  'intimacy and shared resources',
+  'beliefs and wider horizons',
+  'career and public direction',
+  'community and future hopes',
+  'inner life and restoration'
+];
+const newMoonHouseGuidance = [
+  'Consider how you want to show up, express yourself, or begin a fresh personal direction.',
+  'Explore skills, values, and practical resources that could give you more choice and independence.',
+  'Follow a question, study something new, or open a conversation that broadens your thinking.',
+  'Revisit what home, family, and belonging mean to you; consider a fresh perspective on your foundations.',
+  'Make room for creative exploration, play, and experiences that let you express yourself more freely.',
+  'Look at work, routines, and wellbeing; a new skill or habit could make daily life more fulfilling.',
+  'Broaden the conversation in close partnerships; explore shared plans while making room for different perspectives.',
+  'Explore trust, intimacy, shared resources, and the beliefs that shape how you navigate them.',
+  'Let curiosity lead through travel, study, philosophy, or an experience that expands your worldview.',
+  'Explore a wider vision for your career, public role, or longer-term direction.',
+  'Connect with communities and people who broaden your perspective, and revisit hopes for the future.',
+  'Make room for inner exploration, spiritual questions, and a quieter kind of growth.'
+];
+const fullMoonHouseGuidance = [
+  'Notice what your feelings, needs, and sense of identity are asking you to acknowledge more openly.',
+  'Consider what gives you a genuine sense of security, from practical resources to self-worth and emotional steadiness.',
+  'Notice the tone of everyday conversations; name a need clearly rather than hoping it will be understood indirectly.',
+  'Bring attention to home, family, chosen family, and the foundations that help you feel rooted.',
+  'Make room for affection, creativity, play, and quality time with the people you love.',
+  'Review the balance between daily responsibilities and the care your time, body, and routines require.',
+  'Look at emotional reciprocity in close relationships; consider where needs, care, or boundaries deserve a conversation.',
+  'Notice what is being shared emotionally or materially; consider what needs honesty, support, or a clearer boundary.',
+  'Reflect on the beliefs, experiences, and wider meaning that shape your sense of belonging.',
+  'Consider how your ambitions and public responsibilities balance with home life, emotional needs, and quality time.',
+  'Notice which friendships and communities feel like chosen family, and where mutual support could use more attention.',
+  'Give private feelings room to surface; consider what you have been carrying quietly and what could help you feel supported.'
+];
+
 function updateRisingLens() {
   lensControls.hidden = !lensToggle.checked;
   const active = lensToggle.checked && selectedRisingSign !== '';
@@ -169,10 +212,10 @@ function updateRisingLens() {
   const fullHouse = houseForSign(selectedRisingSign, 'Cancer');
   newHouseResult.textContent = ordinal(newHouse) + ' House';
   fullHouseResult.textContent = ordinal(fullHouse) + ' House';
-  newRisingResult.textContent = selectedRisingSign + ' Rising';
-  fullRisingResult.textContent = selectedRisingSign + ' Rising';
-  newHouseInsightText.textContent = selectedRisingSign + ' Rising · Sagittarius in your ' + ordinal(newHouse) + ' House';
-  fullHouseInsightText.textContent = selectedRisingSign + ' Rising · Cancer in your ' + ordinal(fullHouse) + ' House';
+  newRisingResult.textContent = selectedRisingSign + ' Rising · ' + houseFocus[newHouse - 1];
+  fullRisingResult.textContent = selectedRisingSign + ' Rising · ' + houseFocus[fullHouse - 1];
+  newHouseInsightText.textContent = selectedRisingSign + ' Rising · Sagittarius in your ' + ordinal(newHouse) + ' House: ' + newMoonHouseGuidance[newHouse - 1];
+  fullHouseInsightText.textContent = selectedRisingSign + ' Rising · Cancer in your ' + ordinal(fullHouse) + ' House: ' + fullMoonHouseGuidance[fullHouse - 1];
 }
 for (const button of lensSignButtons) {
   button.addEventListener('click', () => {
