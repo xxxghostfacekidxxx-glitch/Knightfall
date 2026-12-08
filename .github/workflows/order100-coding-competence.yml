@@ -1,43 +1,6 @@
 name: Order 100 coding competence
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'backend/order100-code-*.mjs'
-      - 'backend/chaos-forge-*.mjs'
-      - 'backend/chaos-independent-forge.mjs'
-      - 'scripts/chaos-independent-forge.test.mjs'
-      - 'scripts/chaos-forge-logic.test.mjs'
-      - 'scripts/chaos-forge-data.test.mjs'
-      - 'scripts/chaos-forge-composition.test.mjs'
-      - 'scripts/chaos-forge-image.test.mjs'
-      - 'scripts/chaos-forge-artwork-archive.test.mjs'
-      - 'scripts/chaos-forge-project.test.mjs'
-      - 'scripts/chaos-forge-web-project.test.mjs'
-      - 'scripts/chaos-forge-javascript.test.mjs'
-      - 'scripts/chaos-forge-control-source.test.mjs'
-      - 'scripts/chaos-forge-source-library.test.mjs'
-      - 'scripts/chaos-forge-collections.test.mjs'
-      - 'backend/src/order150-typed-practice.mjs'
-      - 'backend/src/order150-disciplines.mjs'
-      - 'backend/src/order100-coding-practice.mjs'
-      - 'backend/src/order100-peer-assessments.mjs'
-      - 'backend/src/chaos-knowledge-fleet.mjs'
-      - 'backend/src/order100-experience-memory.mjs'
-      - 'backend/src/order100-experience-memory.test.mjs'
-      - 'backend/src/eye-tool-review.mjs'
-      - 'backend/migrations/20261207_order100_experience_memory.sql'
-      - 'backend/src/order100-learning-checkpoint*'
-      - 'backend/chaos-order100-council.mjs'
-      - 'scripts/order100-code-*.mjs'
-      - 'scripts/run-order100-coding-benchmark.mjs'
-      - 'scripts/miss-chaos-coding-research.mjs'
-      - 'scripts/miss-chaos-standalone-coder*'
-      - 'training/order100-neural-*.mjs'
-      - '.github/workflows/order100-coding-competence.yml'
-  schedule:
-    - cron: '43 9 * * *'
 permissions:
   contents: read
 concurrency:
