@@ -102,7 +102,8 @@ test("live Miss Chaos chat route enforces server-resolved companion boundaries b
  assert.match(route,/companionMode==="admin"&&\(!\["admin","partner"\]\.includes\(access\.role\)\|\|user\.role!=="admin"\)/);
  // Only Osiris gets owner context; Isis and Admin receive the shared evidence brief.
  assert.match(route,/if\(companionMode==="owner"\)\{try\{utilityContext\+=await ownerLearningContext\(env,message,user\.id\)/);
- assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);\n assert.match(route,/else if\(companionMode==="standard"\)\{try\{utilityContext\+=publicKnowledgeToActionContext\(message\)/);
+ assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);
+ assert.match(route,/else if\(companionMode==="standard"\)\{try\{utilityContext\+=publicKnowledgeToActionContext\(message\)/);
  // Prompt-level restrictions are explicit as well as tool/backend permissions.
  assert.match(route,/PRIVATE ADMINISTRATOR COMPANION:[\s\S]*?You do NOT have access to Between the Flames, Isis's private workspace/);
  assert.match(route,/PRIVATE PARTNER COMPANION:[\s\S]*?She is NOT the GOD owner/);
