@@ -40,8 +40,8 @@ export async function ingestResearch({env,body,token,now=Date.now(),verify=verif
  if(claim.meta?.changes!==1){
   const existing=await env.DB.prepare("SELECT value,updated_at FROM site_settings WHERE key=?").bind(key).first();
   const cutoff=new Date(now-RESEARCH_LEASE_TIMEOUT_MS).toISOString();
-  const state=await env.DB.prepare("SELECT SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) AS failed,SUM(CASE WHEN status='running' AND started_at>? THEN 1 ELSE 0 END) AS active FROM chaos_knowledge_runs WHERE hour=?").bind(cutoff,payload.hour).first();
-  if(!existing||Number(state?.failed||0)<1||Number(state?.active||0)>0)return {status:409};
+  const state=await env.DB.prepare("SELECT SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) AS failed,SUM(CASE WHEN status='running' AND started_at<=? THEN 1 ELSE 0 END) AS stale,SUM(CASE WHEN status='running' AND started_at>? THEN 1 ELSE 0 END) AS active FROM chaos_knowledge_runs WHERE hour=?").bind(cutoff,cutoff,payload.hour).first();
+  if(!existing||Number(state?.failed||0)+Number(state?.stale||0)<1||Number(state?.active||0)>0)return {status:409};
   const replay=await env.DB.prepare("UPDATE site_settings SET value=?,updated_at=? WHERE key=? AND value=? AND updated_at=?").bind(marker,stamp,key,existing.value,existing.updated_at).run();
   if(replay.meta?.changes!==1)return {status:409};
  }
@@ -63,9 +63,9 @@ export async function researchPreflight({env,token,hour,runId,sha,now=Date.now()
  // Replay failed slots and leases abandoned by terminated Workers. Never
  // replay while a newer, healthy Worker still owns any assignment in that slot.
  const leaseCutoff=new Date(now-RESEARCH_LEASE_TIMEOUT_MS).toISOString();
- const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND (NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) OR EXISTS(SELECT 1 FROM chaos_knowledge_runs f WHERE f.hour=r.hour AND f.status='failed')) GROUP BY r.hour HAVING (SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 OR SUM(CASE WHEN r.status='running' AND r.started_at<=? THEN 1 ELSE 0 END)>0) AND SUM(CASE WHEN r.status='running' AND r.started_at>? THEN 1 ELSE 0 END)=0 ORDER BY CASE WHEN SUM(CASE WHEN r.status='running' AND r.started_at<=? THEN 1 ELSE 0 END)>0 THEN 0 ELSE 1 END,CASE WHEN r.hour>=? THEN 0 ELSE 1 END,r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,leaseCutoff,leaseCutoff,leaseCutoff,DISCIPLINE_START_SLOT,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
+ const backlog=hour===current?((await env.DB.prepare("SELECT r.hour FROM chaos_knowledge_runs r WHERE r.hour BETWEEN ? AND ? AND (NOT EXISTS(SELECT 1 FROM site_settings s WHERE s.key='order66_ingest:'||r.hour) OR EXISTS(SELECT 1 FROM chaos_knowledge_runs f WHERE f.hour=r.hour AND (f.status='failed' OR (f.status='running' AND f.started_at<=?)))) GROUP BY r.hour HAVING (SUM(CASE WHEN r.status='failed' THEN 1 ELSE 0 END)>0 OR SUM(CASE WHEN r.status='running' AND r.started_at<=? THEN 1 ELSE 0 END)>0) AND SUM(CASE WHEN r.status='running' AND r.started_at>? THEN 1 ELSE 0 END)=0 ORDER BY CASE WHEN SUM(CASE WHEN r.status='running' AND r.started_at<=? THEN 1 ELSE 0 END)>0 THEN 0 ELSE 1 END,CASE WHEN r.hour>=? THEN 0 ELSE 1 END,r.hour LIMIT ?").bind(current-RESEARCH_REPLAY_SLOTS+2,current-1,leaseCutoff,leaseCutoff,leaseCutoff,leaseCutoff,DISCIPLINE_START_SLOT,RESEARCH_BACKLOG_PER_RUN).all()).results||[]).map(x=>x.hour).filter(x=>validResearchSlot(x,now)&&x<current):[];
  const rows=(await env.DB.prepare("SELECT status,started_at,count(*) AS n FROM chaos_knowledge_runs WHERE hour=? GROUP BY status,started_at").bind(hour).all()).results||[];
- const failedAssignments=rows.filter(x=>x.status==="failed").reduce((total,x)=>total+Number(x.n||0),0);
+ const failedAssignments=rows.filter(x=>x.status==="failed"||(x.status==="running"&&Date.parse(x.started_at||"")<=now-RESEARCH_LEASE_TIMEOUT_MS)).reduce((total,x)=>total+Number(x.n||0),0);
  const freshWorker=rows.some(x=>x.status==="running"&&(!Number.isFinite(Date.parse(x.started_at||""))||Date.parse(x.started_at)>now-RESEARCH_LEASE_TIMEOUT_MS));
  if(Number(state.accepted)===1&&failedAssignments===0)return {status:200,result:{collect:false,reason:"already-accepted",backlog}};
  if(failedAssignments===0&&rows.filter(x=>x.status==="complete").reduce((total,x)=>total+Number(x.n||0),0)>=RESEARCH_BATCH_SIZE)return {status:200,result:{collect:false,reason:"worker-complete",backlog}};
