@@ -1,4 +1,4 @@
-import test from "node:test";import assert from "node:assert/strict";import {agentEvidence,ownerLearningContext,sharedKnowledgeToActionContext,sharedReviewedKnowledge,reviewedTutorAnswer,reviewedSoftwareContext} from "./chaos-order66-context.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {agentEvidence,ownerLearningContext,sharedKnowledgeToActionContext,publicKnowledgeToActionContext,sharedReviewedKnowledge,reviewedTutorAnswer,reviewedSoftwareContext} from "./chaos-order66-context.mjs";
 function fixture(){const calls=[];const env={DB:{prepare(sql){return{bind(...args){calls.push({sql,args});return this},async all(){return{results:[{entity_id:"Q47506",title:"compiler",description:"Translates source code",license:"CC0-1.0",teacher_key:"manual-curation",received_at:"2026-11-28"},{entity_id:"bad",title:"untrusted",license:"CC0-1.0"},{entity_id:"Q42",title:"private",license:"unknown"}]}}}}}};return {env,calls};}
 test("only approved source-bound evidence enters agent retrieval",async()=>{const {env,calls}=fixture();const result=await agentEvidence(env,"mc-01");assert.equal(result.length,1);assert.equal(result[0].url,"https://www.wikidata.org/wiki/Q47506");assert.equal(result[0].teacher,"manual-curation");assert.match(calls[0].sql,/review_status='approved'/);assert.deepEqual(calls[0].args,["mc-01"]);await assert.rejects(agentEvidence(env,"mc-101"));});
 test("private context only queries relevant programming evidence; no external calls",async()=>{const {env,calls}=fixture();assert.equal(await ownerLearningContext(env,"Hello",7),"");assert.equal(calls.length,0);const result=await ownerLearningContext(env,"Explain a compiler",7);assert.match(result,/Q47506/);assert.doesNotMatch(result,/Q42/);assert.match(calls[0].sql,/review_status='approved'/);const callsBeforeFormat=calls.length;assert.match(await ownerLearningContext(env,'classify format: {"name":"ember","count":20}',7),/"label":"json"/);assert.equal(calls.length,callsBeforeFormat);});
@@ -81,6 +81,14 @@ test("Miss Chaos can retrieve Osiris-private research only through the explicit 
 test("owner coding requests automatically receive an evidence-aware knowledge-to-action brief",async()=>{const {env}=fixture();const result=await ownerLearningContext(env,"Explain a compiler and how compiler design works",7);assert.match(result,/KNOWLEDGE-TO-ACTION BRIEF/);assert.match(result,/verified past outcomes/);assert.match(result,/model weights/);});
 
 
+test("standard Miss Chaos receives bundled public research without database access or private archive material",()=>{
+ const result=publicKnowledgeToActionContext("Explain long context memory retrieval and evaluation for AI agents");
+ assert.match(result,/PUBLIC RESEARCH-TO-ACTION BRIEF/);
+ assert.match(result,/LongMemEval|long-term memory|memory/i);
+ assert.doesNotMatch(result,/OSIRIS PRIVATE|Osiris Personal Archive|owner-only archive/i);
+ assert.match(result,/zero database reads/);
+});
+
 test("admin and Isis shared briefs exclude Osiris private archive material",async()=>{const {env}=fixture();const result=await sharedKnowledgeToActionContext(env,"Explain compiler design and compiler optimization");assert.match(result,/SHARED PRIVATE-COMPANION KNOWLEDGE-TO-ACTION BRIEF/);assert.doesNotMatch(result,/OSIRIS PRIVATE MIND OF MADNESS/);assert.doesNotMatch(result,/OSIRIS PRIVATE KNOWLEDGE/);});
 
 test("live Miss Chaos chat route enforces server-resolved companion boundaries before context routing",async()=>{
@@ -94,7 +102,7 @@ test("live Miss Chaos chat route enforces server-resolved companion boundaries b
  assert.match(route,/companionMode==="admin"&&\(!\["admin","partner"\]\.includes\(access\.role\)\|\|user\.role!=="admin"\)/);
  // Only Osiris gets owner context; Isis and Admin receive the shared evidence brief.
  assert.match(route,/if\(companionMode==="owner"\)\{try\{utilityContext\+=await ownerLearningContext\(env,message,user\.id\)/);
- assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);
+ assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);\n assert.match(route,/else if\(companionMode==="standard"\)\{try\{utilityContext\+=publicKnowledgeToActionContext\(message\)/);
  // Prompt-level restrictions are explicit as well as tool/backend permissions.
  assert.match(route,/PRIVATE ADMINISTRATOR COMPANION:[\s\S]*?You do NOT have access to Between the Flames, Isis's private workspace/);
  assert.match(route,/PRIVATE PARTNER COMPANION:[\s\S]*?She is NOT the GOD owner/);
