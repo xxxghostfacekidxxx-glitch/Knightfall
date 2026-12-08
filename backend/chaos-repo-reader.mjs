@@ -63,7 +63,7 @@ export async function readKnightfallFile(input={}, {fetcher=fetch,fullReview=fal
  const all=text.split(/\r\n|\n|\r/),slice=all.slice(start-1,start-1+count);
  return {available:true,repository:REPO,branch:"main",commit_sha:head,path,source_url:url,
    total_lines:all.length,start_line:start,returned_lines:slice.length,
-   lines:slice.map((line,i)=>({number:start+i,text:line.slice(0,fullReview?600:300)})),
+   lines:slice.map((line,i)=>({number:start+i,text:line.slice(0,fullReview?1000:300)})),
    long_lines_omitted:slice.some(line=>line.length>(fullReview?600:300)),
    truncated:slice.length>0&&start-1+slice.length<all.length,
    notice:"Immutable main-commit read-only excerpt. A line longer than 300 characters is visibly flagged and must NOT be used for a proposal. This is not an execution, test, or repository write."};
