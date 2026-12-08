@@ -20,7 +20,7 @@ const formats={js:"javascript",mjs:"javascript",cjs:"javascript",ts:"typescript"
 export function validateDevReviewInput(payload){
  if(!payload||typeof payload!=="object"||Array.isArray(payload))throw Error("Expected a review proposal object.");
  if(typeof payload.source_sha!=="string"||!VALID_SHA.test(payload.source_sha))throw Error("A valid immutable 40-character main SHA is required.");
- const fullReview=validIntegrationPath(payload.path),maxBytes=fullReview?16000:5000,maxLines=fullReview?200:80,maxLine=fullReview?600:300;
+ const fullReview=validIntegrationPath(payload.path),maxBytes=fullReview?16000:5000,maxLines=fullReview?200:80,maxLine=fullReview?1000:300;
  const {path,start,count}=validateKnightfallFileArgs({path:payload.path,start_line:1,line_count:80});
  if(start!==1||count!==80)throw Error("Invalid source range.");
  if(typeof payload.original!=="string"||typeof payload.candidate!=="string"||
