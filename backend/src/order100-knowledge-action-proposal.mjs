@@ -14,13 +14,19 @@ import {buildKnowledgeBrief,selectResearchSpecialists} from "./order100-knowledg
 const TARGETS=Object.freeze(INTEGRATION_PATHS);
 const SHA=/^[a-f0-9]{40}$/;
 const bytes=value=>new TextEncoder().encode(value).length;
+async function approvedPeerLessons(env,agents){
+ const groups=await Promise.all(agents.map(async agent=>{
+  try{return (await env.DB.prepare("SELECT c.entity_id,c.title,c.description,c.license,l.teacher_key,l.received_at FROM chaos_knowledge_lessons l JOIN chaos_knowledge_candidates c ON c.entity_id=l.entity_id WHERE l.learner_key=? AND c.review_status='approved' AND c.license='CC0-1.0' ORDER BY l.received_at DESC,c.entity_id LIMIT 8").bind(agent.key).all()).results||[];}catch{return [];}
+ }));
+ return groups.flatMap((rows,index)=>rows.filter(row=>/^Q[1-9][0-9]{0,14}$/.test(row.entity_id||"")).map(row=>({title:String(row.title||"").slice(0,150),description:String(row.description||"").slice(0,300),url:"https://www.wikidata.org/wiki/"+row.entity_id,query:agents[index].topics.join(" "),source:"approved-peer-lesson",agent:agents[index].key,teacher:String(row.teacher_key||"").slice(0,80),retrievedAt:row.received_at,license:"CC0-1.0"})));
+}
 export function parseKnowledgeActionCandidate(raw){
  const text=String(raw||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
  let value;try{value=JSON.parse(text);}catch{throw Error("Candidate generator did not return valid JSON.");}
  if(!value||typeof value.candidate!=="string"||typeof value.summary!=="string")throw Error("Candidate generator returned an incomplete result.");
  return {candidate:value.candidate,summary:value.summary.trim()};
 }
-export async function createKnowledgeActionProposal(env,{ownerId,query,target},{readSource=readKnightfallFile,inspect=inspectDevReviewCandidate,generate,getReferences=curatedReferences,getExperiences=retrieveExperiences,getLivePapers=readLiveResearch,getPrivateResearch=relevantOsirisResearch}={}){
+export async function createKnowledgeActionProposal(env,{ownerId,query,target},{readSource=readKnightfallFile,inspect=inspectDevReviewCandidate,generate,getReferences=curatedReferences,getExperiences=retrieveExperiences,getLivePapers=readLiveResearch,getPrivateResearch=relevantOsirisResearch,getPeerLessons=approvedPeerLessons}={}){
  const author=Number(ownerId),objective=String(query||"").trim(),path=String(target||"");
  if(!Number.isSafeInteger(author)||author<1)throw Error("Verified Osiris owner identity required.");
  if(objective.length<12||objective.length>1000)throw Error("Describe a concrete coding objective in 12–1000 characters.");
@@ -40,7 +46,8 @@ export async function createKnowledgeActionProposal(env,{ownerId,query,target},{
  }));
  const experiencesByAgent=Object.fromEntries(gathered.map(x=>[x.agent.key,x.experiences]));
  const livePapers=gathered.flatMap(x=>x.papers);
- const brief=buildKnowledgeBrief({query:objective,agents,references,privateResearch,livePapers,experiencesByAgent});
+ const peerLessons=await getPeerLessons(env,agents);
+ const brief=buildKnowledgeBrief({query:objective,agents,references:[...references,...peerLessons],privateResearch,livePapers,experiencesByAgent});
  const actionable=brief.evidence.filter(x=>(x.kind==="screened-reference"&&x.url)|| (x.kind==="verified-experience"&&x.verified));
  if(!actionable.length)throw Error("No relevant screened source or independently verified experience supports a code proposal yet.");
  const source=await readSource({path,start_line:1,line_count:200},{fullReview:true});
