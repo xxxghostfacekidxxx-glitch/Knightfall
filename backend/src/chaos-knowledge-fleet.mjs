@@ -1474,7 +1474,8 @@ async function researchResponse(url,headers,fetcher){
   }catch(error){
    // Cloudflare Workers supports manual/follow redirects; manual mode lets us enforce the source host allowlist.
    console.warn("chaos_knowledge_source_transport:"+transportDiagnosticCode(error));
-   const transient=error?.name==="TypeError"||error?.name==="AbortError";
+   const status=Number(error?.sourceStatus);
+   const transient=error?.name==="TypeError"||error?.name==="AbortError"||[502,503,504].includes(status);
    if(attempt++===0&&transient){await new Promise(resolve=>setTimeout(resolve,200));continue;}
    throw error;
   }finally{clearTimeout(timer);}
