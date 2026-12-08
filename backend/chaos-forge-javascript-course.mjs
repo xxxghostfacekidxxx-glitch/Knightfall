@@ -1,4 +1,5 @@
 import {createReadCache} from "./src/short-lived-read-cache.mjs";
+import {readPeerCourseMetrics} from "./src/peer-history-metrics.mjs";
 // Each specialist compiles a peer's JavaScript lesson and checks an independently defined oracle.
 import {verifyJavaScript} from "./chaos-forge-javascript.mjs";
 import {runData} from "./chaos-forge-data.mjs";
@@ -27,7 +28,7 @@ export async function recordJavaScriptPractice(env,a){
 const readJavascriptCoverage=createReadCache(60_000);
 export async function javascriptCoverage(env){
  return readJavascriptCoverage(async()=>{
- const r=await env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT learner_key) AS learners,count(DISTINCT teacher_key) AS teachers,sum(json_extract(receipt_json,'$.passed')) AS passed FROM chaos_coding_peer_history WHERE course=?").bind(JS_COURSE).first();
+ const r=await readPeerCourseMetrics(env.DB, JS_COURSE);
   return {course:JS_COURSE,exchanges:Number(r?.exchanges||0),learners:Number(r?.learners||0),teachers:Number(r?.teachers||0),passed:Number(r?.passed||0),method:"Deterministic peer compilation and oracle exercises, not neural weight updates."};
  });
 }
