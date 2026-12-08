@@ -34,7 +34,7 @@ export const SANDBOX_TEST_RECIPES=Object.freeze({
  "backend/src/order66-ingest.mjs":Object.freeze(["backend/src/order66-ingest.test.mjs"])
 });
 export function decodeSandboxCandidate(base64,{fullReview=false}={}){
- const maxBytes=fullReview?16000:MAX_CODE_BYTES,maxLines=fullReview?200:MAX_CODE_LINES,maxLine=fullReview?600:MAX_LINE_LENGTH;
+ const maxBytes=fullReview?16000:MAX_CODE_BYTES,maxLines=fullReview?200:MAX_CODE_LINES,maxLine=fullReview?1000:MAX_LINE_LENGTH;
  if(typeof base64!=="string"||base64.length<4||base64.length>(fullReview?22000:7000)||
     !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64))
    throw Error("Provide canonical Base64 candidate text, no whitespace, at most 5 KB decoded.");
