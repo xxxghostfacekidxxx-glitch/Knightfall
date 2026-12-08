@@ -56,6 +56,7 @@ on:
       - 'scripts/miss-chaos-local-model.test.mjs'
       - 'backend/src/order66-ingest*'
       - 'backend/src/order100-knowledge-action-proposal*'
+      - 'backend/src/chaos-integration-dispatch*'
       - 'backend/src/developer-audit-oidc*'
       - 'backend/src/eye-of-horus*'
       - 'backend/src/founder-roundtable.mjs'
@@ -228,7 +229,7 @@ jobs:
           node --check backend/src/order100-knowledge-action-proposal.mjs
           node --check backend/src/eye-tool-review.mjs
           node --check public/eye-of-horus.js
-          node --test scripts/mad-court.test.mjs scripts/order66-code-lab.test.mjs scripts/order66-neural-router.test.mjs backend/src/chaos-knowledge-fleet.test.mjs backend/src/eye-of-horus.test.mjs backend/src/order66-ingest.test.mjs backend/src/order100-knowledge-action-proposal.test.mjs backend/src/developer-audit-oidc.test.mjs
+          node --test scripts/mad-court.test.mjs scripts/order66-code-lab.test.mjs scripts/order66-neural-router.test.mjs backend/src/chaos-knowledge-fleet.test.mjs backend/src/eye-of-horus.test.mjs backend/src/order66-ingest.test.mjs backend/src/order100-knowledge-action-proposal.test.mjs backend/src/chaos-integration-dispatch.test.mjs backend/src/developer-audit-oidc.test.mjs
 
   independent-native-tools:
     runs-on: ubuntu-latest
