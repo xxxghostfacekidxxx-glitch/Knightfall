@@ -371,7 +371,21 @@ function showForgeTool(){
  activeForge=chosen;fileRevision++;$("eye-forge-description").textContent=chosen.option.dataset.description||"";
  $("eye-forge-active").textContent="Active command: "+chosen.label;forgeInput.value=chosen.option.dataset.example||"";forgeFile.value="";forgeFile.disabled=!chosen.option.dataset.prefix;
 }
-forgePicker.addEventListener("change",()=>{const previous=activeForge;if(previous&&forgeInput.value!==previous.option.dataset.example&&!confirm("Replace your edited command with the selected tool's example?")){forgePicker.value=[...forgePicker.options].some(x=>x.value===previous.id)?previous.id:"";return;}showForgeTool();});
+forgePicker.addEventListener("change",()=>{const previous=activeForge;if(previous&&forgeInput.value!==previous.option.dataset.example&&!confirm("Replace your edited command with the selected tool's example?")){forgePicker.value=[...forgePicker.options].some(x=>x.value===previous.id)?previous.id:"";return;}$("knowledge-action-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("knowledge-action-submit"),status=$("knowledge-action-status");
+ const query=$("knowledge-action-query").value.trim(),target=$("knowledge-action-target").value;
+ if(query.length<12){status.textContent="Write a concrete objective of at least 12 characters.";return;}
+ button.disabled=true;status.textContent="Gathering evidence and preparing a complete candidate in an isolated review path…";
+ try{
+  const result=await request(ROOT+"/tools/knowledge/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,target})});
+  const proposal=result.proposal;
+  if(!proposal||proposal.status!=="pending"||proposal.approved||proposal.integrated||proposal.deployed)throw Error("The proposal receipt did not meet the pending-only contract.");
+  status.textContent="Pending proposal "+proposal.id+" · "+proposal.path+" · "+proposal.evidence_items+" evidence items · "+proposal.syntax_status+". Next: inspect the full diff in Eye of Chaos → Approval Queue. Nothing was approved, committed or deployed.";
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+});
+showForgeTool();});
 $("eye-forge-search").addEventListener("input",filterForge);$("eye-forge-category").addEventListener("change",filterForge);
 $("eye-forge-example").addEventListener("click",()=>{if(activeForge){forgePicker.value=activeForge.id;if(forgePicker.value)showForgeTool();else{fileRevision++;forgeInput.value=activeForge.option.dataset.example||"";forgeFile.value="";}}});
 filterForge();
