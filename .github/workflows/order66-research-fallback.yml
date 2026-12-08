@@ -1,6 +1,13 @@
 name: Order 66 scheduled research fallback
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/src/order66-ingest.mjs'
+      - 'backend/src/quota-telemetry.js'
+      - 'scripts/order66-remote-research.mjs'
+      - '.github/workflows/order66-research-fallback.yml'
   schedule:
     - cron: '42 * * * *'
 permissions:
