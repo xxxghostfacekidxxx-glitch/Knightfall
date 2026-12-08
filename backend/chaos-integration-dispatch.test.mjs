@@ -25,3 +25,12 @@ test("dispatch requires credential and approved exact candidate; sends no browse
  assert.equal(result.status,"dispatch_accepted");assert.doesNotMatch(JSON.stringify(result),/fixture-only/);
  await assert.rejects(dispatchApprovedCandidate(env,row,{fetcher:async()=>new Response(null,{status:403})}),/HTTP 403/);
 });
+
+test("backend research candidates may use the bounded 16 KB supervised full-file payload",async()=>{
+ const large="x".repeat(9000),largeRow={...row,path:"backend/src/order66-ingest.mjs",candidate:large};
+ let decoded="";
+ const result=await dispatchApprovedCandidate({CHAOS_INTEGRATION_TOKEN:"fixture-only"},largeRow,{fetcher:async(_url,opts)=>{decoded=Buffer.from(JSON.parse(opts.body).inputs.candidate_base64,"base64").toString();return new Response(null,{status:204});}});
+ assert.equal(result.status,"dispatch_accepted");
+ assert.equal(decoded,large);
+ await assert.rejects(dispatchApprovedCandidate({CHAOS_INTEGRATION_TOKEN:"fixture-only"},{...largeRow,candidate:"x".repeat(16001)},{fetcher:async()=>new Response(null,{status:204})}),/16 KB/);
+});
