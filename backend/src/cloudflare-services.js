@@ -7,8 +7,8 @@ function isOsiris(user) {
 function safeName(value) {
   return String(value || "creator-art").replace(/[\\/\x00-\x1f\x7f]/g,"_").trim().slice(0,180) || "creator-art";
 }
-async function cfRequest(env, path, method = "GET", body = undefined) {
-  const token = env.CLOUDFLARE_API_TOKEN;
+async function cfRequest(env, path, method = "GET", body = undefined, tokenOverride = undefined) {
+  const token = tokenOverride || env.CLOUDFLARE_API_TOKEN;
   const account = env.CLOUDFLARE_ACCOUNT_ID;
   if (!token || !account) throw new Error("Cloudflare integration credentials are not configured.");
   const response = await fetch(CF_API + "/accounts/" + encodeURIComponent(account) + path, {
@@ -58,7 +58,7 @@ async function createParticipant(env, meetingId, user, preset) {
     custom_participant_id:String(user.id)+":"+crypto.randomUUID(),
     preset_name:preset,
     token:{not_before:now.toISOString(),expires_on:expires.toISOString()}
-  });
+  }, env.REALTIMEKIT_API_TOKEN);
   const authToken = result?.authToken || result?.auth_token || result?.token;
   if (!authToken) throw new Error("RealtimeKit did not return a participant authentication token.");
   return authToken;
@@ -140,14 +140,14 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
     const member=await env.DB.prepare("SELECT 1 AS ok FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(conversationId,user.id).first();
     if(!member)return json({error:"Conversation not found."},404,origin);
     const meeting=await env.DB.prepare("SELECT meeting_id,title,created_by,created_at FROM chaosphere_realtime_meetings WHERE conversation_id=? AND status='ACTIVE' ORDER BY created_at DESC LIMIT 1").bind(conversationId).first();
-    return json({meeting:meeting?{id:meeting.meeting_id,title:meeting.title,host: Number(meeting.created_by)===Number(user.id)}:null,enabled:!!(env.CLOUDFLARE_API_TOKEN&&env.REALTIMEKIT_APP_ID)},200,origin);
+    return json({meeting:meeting?{id:meeting.meeting_id,title:meeting.title,host: Number(meeting.created_by)===Number(user.id)}:null,enabled:!!(env.REALTIMEKIT_API_TOKEN&&env.REALTIMEKIT_APP_ID)},200,origin);
   }
 
   if (path === "/api/chaosphere/realtime/meetings" && request.method === "POST") {
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
-    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
+    if(!env.REALTIMEKIT_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     if(!await rateLimit(env,request,"realtime-meeting-create",5,300,user.id))return json({error:"Please wait before creating another call."},429,origin);
     let body;try{body=await request.json()}catch{return json({error:"Invalid meeting request."},400,origin)}
     const conversationId=Number(body?.conversation_id);
@@ -158,7 +158,7 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
     try {
       const meeting=await cfRequest(env,meetingPath(env,""),"POST",{
         title,record_on_start:false,live_stream_on_start:false,persist_chat:false,session_keep_alive_time_in_secs:60
-      });
+      },env.REALTIMEKIT_API_TOKEN);
       if(!meeting?.id)throw new Error("RealtimeKit did not return a meeting ID.");
       const now=new Date().toISOString();
       await env.DB.prepare("INSERT INTO chaosphere_realtime_meetings(meeting_id,conversation_id,created_by,title,status,created_at) VALUES(?,?,?,?, 'ACTIVE', ?)").bind(meeting.id,conversationId,user.id,title,now).run();
@@ -200,7 +200,7 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
     if(!row||row.status!=="ACTIVE")return json({error:"Call not found."},404,origin);
     if(Number(row.created_by)!==Number(user.id)&&!isOsiris(user))return json({error:"Only the call host or Osiris can end this room."},403,origin);
     try {
-      await cfRequest(env,meetingPath(env,row.meeting_id),"PATCH",{status:"INACTIVE"});
+      await cfRequest(env,meetingPath(env,row.meeting_id),"PATCH",{status:"INACTIVE"},env.REALTIMEKIT_API_TOKEN);
       await env.DB.prepare("UPDATE chaosphere_realtime_meetings SET status='INACTIVE',ended_at=? WHERE meeting_id=? AND status='ACTIVE'").bind(new Date().toISOString(),row.meeting_id).run();
       await audit?.(env,user,"chaosphere.realtime.meeting_ended","realtime_meeting",row.meeting_id,{});
       return json({ok:true},200,origin);
