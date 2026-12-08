@@ -66,5 +66,5 @@ export async function readKnightfallFile(input={}, {fetcher=fetch,fullReview=fal
    lines:slice.map((line,i)=>({number:start+i,text:line.slice(0,fullReview?1000:300)})),
    long_lines_omitted:slice.some(line=>line.length>(fullReview?600:300)),
    truncated:slice.length>0&&start-1+slice.length<all.length,
-   notice:"Immutable main-commit read-only excerpt. A line longer than 300 characters is visibly flagged and must NOT be used for a proposal. This is not an execution, test, or repository write."};
+   notice:"Immutable main-commit read-only excerpt. Ordinary reads flag lines over 300 characters; supervised full-file review supports lines up to 1000 characters. This is not an execution, test, or repository write."};
 }
