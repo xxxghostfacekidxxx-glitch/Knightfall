@@ -82,9 +82,9 @@ test("owner coding requests automatically receive an evidence-aware knowledge-to
 
 
 test("standard Miss Chaos receives bundled public research without database access or private archive material",()=>{
- const result=publicKnowledgeToActionContext("Explain long context memory retrieval and evaluation for AI agents");
+ const result=publicKnowledgeToActionContext("Explain prompt injection, tool authorization and agent reliability");
  assert.match(result,/PUBLIC RESEARCH-TO-ACTION BRIEF/);
- assert.match(result,/LongMemEval|long-term memory|memory/i);
+ assert.match(result,/prompt injection|tool authorization|agent reliability/i);
  assert.doesNotMatch(result,/OSIRIS PRIVATE|Osiris Personal Archive|owner-only archive/i);
  assert.match(result,/zero database reads/);
 });
