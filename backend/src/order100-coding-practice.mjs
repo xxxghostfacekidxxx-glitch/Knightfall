@@ -2,6 +2,7 @@ import {compositionEvidence} from "./order150-composition-practice.mjs";
 import {practicePeer,exerciseFor,COURSE_VERSION,verifiedCompositionLessons} from "../order100-code-curriculum.mjs";
 import {learnPrograms,validateProgram,verifyProgram,emptyPrior} from "../order100-code-synthesis.mjs";
 import {recordExperience} from "./order100-experience-memory.mjs";
+import {readPeerCourseMetrics} from "./peer-history-metrics.mjs";
 // Verified coding outcomes become retrievable episodes; failures remain unverified.
 export async function recordCodingPractice(env,a){
  const key=String(a.key||"");if(!/^mc-(?:0[1-9]|[1-9][0-9]|100)$/.test(key)||!Number.isSafeInteger(a.hour)||a.hour<0)throw Error("Invalid practice assignment");
@@ -44,7 +45,7 @@ async function computeCodingKnowledge(env){
  const [latest,history,counts,advanced]=await Promise.all([
   env.DB.prepare("SELECT agent_key,teacher_key,slot,receipt_json FROM chaos_coding_practice WHERE course=? AND verified=1 ORDER BY agent_key LIMIT 100").bind(COURSE_VERSION).all(),
   env.DB.prepare("SELECT p.agent_key, (SELECT json_group_array(json_object('agent_key', h.learner_key, 'teacher_key', h.teacher_key, 'slot', h.first_slot, 'receipt_json', h.receipt_json)) FROM (SELECT learner_key,teacher_key,first_slot,receipt_json FROM chaos_coding_peer_history WHERE course=p.course AND learner_key=p.agent_key ORDER BY first_slot DESC,teacher_key LIMIT 10) h) AS history_json FROM chaos_coding_practice p WHERE p.course=? AND p.verified=1 ORDER BY p.agent_key LIMIT 100").bind(COURSE_VERSION).all(),
-  env.DB.prepare("SELECT count(*) AS exchanges,count(DISTINCT teacher_key) AS teachers FROM chaos_coding_peer_history WHERE course=?").bind(COURSE_VERSION).first(),
+  readPeerCourseMetrics(env.DB, COURSE_VERSION),
   compositionEvidence(env).catch(()=>[])
  ]);
  const receipts=(latest.results||[]).map(validReceipt).filter(Boolean);
