@@ -24,7 +24,8 @@ export async function readWorkerTraffic(env, now = Date.now(), fetcher = fetch) 
     accountTag: env.CLOUDFLARE_ACCOUNT_ID,
     start: start.toISOString(),
     end: new Date(now).toISOString()
-   } })
+   } }),
+   signal: AbortSignal.timeout(8000)
   });
   if (!response.ok) throw Error("Cloudflare analytics returned HTTP " + response.status);
   const payload = await response.json();
