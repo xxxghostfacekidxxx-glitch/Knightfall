@@ -20,6 +20,8 @@ import {recordExperience} from "./order100-experience-memory.mjs";
 import {shareSoftwareReferences} from "./order66-software-sharing.mjs";
 import {archiveAssignment,collectArchiveSnapshot,archiveStatus} from "./chaos-internet-archive.mjs";
 import {refreshLiveResearch} from "./order100-live-research.mjs";
+// Start specialist-aligned topics at the next hourly slot; preserve every earlier signed replay.
+export const SPECIALIST_TOPIC_START_SLOT=5989200;
 // Scheduled, non-generative public metadata discovery. Does not browse arbitrary URLs or ingest user content.
 export const RESEARCH_FLEET=Object.freeze([
   {
