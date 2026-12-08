@@ -72,6 +72,7 @@ export async function handleCloudflareServices(request, env, url, {
   // Creator Foundry images use the existing private R2 bucket, not billable Cloudflare Images.
   // Keep uploads below the free R2 storage allowance and serve them only to their owner.
   if(path==="/api/creator/images"&&request.method==="GET"){
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
@@ -80,6 +81,7 @@ export async function handleCloudflareServices(request, env, url, {
   }
 
   if(path==="/api/creator/images/direct-upload"&&request.method==="POST"){
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
@@ -109,6 +111,7 @@ export async function handleCloudflareServices(request, env, url, {
 
 const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{36}|r2:[a-f0-9-]{36})\/content$/i);
   if(creatorImageContent&&request.method==="GET"){
+    if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!canAccessCreatorFoundry?.(user))return json({error:"Creator Foundry access required."},403,origin);
