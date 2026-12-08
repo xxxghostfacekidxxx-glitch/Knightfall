@@ -53,12 +53,12 @@ test("background research runs once per hour, not every five-minute scheduler ti
 });
 test("100 distinct specialists rotate every 100 minutes with five assignments per slot",()=>{const slots=Array.from({length:20},(_,i)=>assignments(i*300000)).flat();assert.equal(RESEARCH_FLEET.length,100);assert.equal(new Set(slots.map(x=>x.key)).size,100);assert.equal(new Set(slots.map(x=>x.query)).size,100);assert.equal(new Set(slots.map(x=>x.division)).size,6);assert.ok(slots.some(x=>x.key==="mc-100"));assert.ok(Array.from({length:20},(_,i)=>assignments(i*300000)).every(a=>a.length===5));});
 test("new research missions follow each specialist's declared expertise while preserving legacy replay queries",()=>{
- const legacy=assignments(5987851*RESEARCH_SLOT_MS).find(a=>a.key==="mc-56");
+ const legacy=assignments(5987851*300000).find(a=>a.key==="mc-56");
  assert.equal(legacy.query,"ancient history");
- const firstSlot=Array.from({length:20},(_,i)=>SPECIALIST_TOPIC_START_SLOT+i).find(slot=>assignments(slot*RESEARCH_SLOT_MS).some(a=>a.key==="mc-56"));
+ const firstSlot=Array.from({length:20},(_,i)=>SPECIALIST_TOPIC_START_SLOT+i).find(slot=>assignments(slot*300000).some(a=>a.key==="mc-56"));
  assert.ok(firstSlot>=SPECIALIST_TOPIC_START_SLOT);
- const first=assignments(firstSlot*RESEARCH_SLOT_MS).find(a=>a.key==="mc-56");
- const second=assignments((firstSlot+20)*RESEARCH_SLOT_MS).find(a=>a.key==="mc-56");
+ const first=assignments(firstSlot*300000).find(a=>a.key==="mc-56");
+ const second=assignments((firstSlot+20)*300000).find(a=>a.key==="mc-56");
  assert.equal(first.query,"source criticism");
  assert.equal(second.query,"fact checking");
  assert.equal(first.division,"verification");
