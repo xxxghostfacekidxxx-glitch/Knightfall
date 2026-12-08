@@ -176,7 +176,7 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
-    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
+    if(!env.REALTIMEKIT_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     const row=await env.DB.prepare("SELECT meeting_id,conversation_id,created_by,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingJoin[1]).first();
     if(!row||row.status!=="ACTIVE")return json({error:"This call is no longer active."},404,origin);
     const member=await env.DB.prepare("SELECT 1 AS ok FROM conversation_members WHERE conversation_id=? AND user_id=?").bind(row.conversation_id,user.id).first();
@@ -195,7 +195,7 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
     if(!await cloudflareSchemaReady(env))return schemaPending(json,origin);
-    if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
+    if(!env.REALTIMEKIT_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     const row=await env.DB.prepare("SELECT meeting_id,created_by,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingEnd[1]).first();
     if(!row||row.status!=="ACTIVE")return json({error:"Call not found."},404,origin);
     if(Number(row.created_by)!==Number(user.id)&&!isOsiris(user))return json({error:"Only the call host or Osiris can end this room."},403,origin);
