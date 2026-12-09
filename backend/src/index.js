@@ -3368,10 +3368,11 @@ For complex questions, organize the answer clearly and provide actionable detail
         "AND (SELECT COUNT(*) FROM message_attachments WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+ids+"))=? RETURNING id"
       ).bind(conversationId,user.id,message,now,replyToMessageId,conversationId,user.id,conversationId,user.id,...attachmentIds,attachmentIds.length);
       const attach=env.DB.prepare(
-        "UPDATE message_attachments SET message_id=last_insert_rowid() WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+ids+") AND changes()=1"
+        "UPDATE message_attachments SET message_id=last_insert_rowid() WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+ids+")"
       ).bind(conversationId,user.id,...attachmentIds);
-      const [insertResult]=await env.DB.batch([insert,attach]);
+      const [insertResult,attachmentResult]=await env.DB.batch([insert,attach]);
       row=insertResult?.results?.[0]||null;
+      if(row&&Number(attachmentResult?.meta?.changes||0)!==attachmentIds.length)return json({error:"The message was created, but attachment linking could not be confirmed. Your files remain available to retry."},500,origin);
     }
     else row=await env.DB.prepare(
       "INSERT INTO messages (conversation_id,sender_id,body,created_at,reply_to_message_id) "+
