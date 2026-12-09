@@ -1,0 +1,40 @@
+const OFFICIAL_HOSTS=Object.freeze(["iowacourts.gov","iowa.gov","iowadps.gov","legis.iowa.gov","uscourts.gov","justice.gov","fbi.gov"]);
+const MAX_SOURCE_URL=1000;
+const SOURCE_TYPES=new Set(["court-record","official-public-notice","agency-provided-reference","other-public-record"]);
+export const GHOST_HUNT_CAPABILITIES=Object.freeze({
+ id:"ghost-hunt",
+ visibility:"Osiris-only",
+ mode:"case evidence and source provenance",
+ features:["source-reference validation","timestamped evidence metadata","manual verification status","case-scoped review workflow","export-ready provenance metadata"],
+ integrations:{agencyLocationFeed:{available:false,requires:"documented agency/vendor API, case-scoped authorization, and provider-side audit controls"}},
+ prohibited:["covert personal-device tracking","phone or account geolocation","IP-based person locating","credential or account access","facial recognition or biometric identification","bulk person-search or cross-platform identity correlation"],
+ persistence:"disabled until a separately reviewed encrypted-storage and retention design is approved",
+ externalDisclosure:false
+});
+const cleanText=(value,max)=>typeof value==="string"?value.trim().slice(0,max):"";
+export function validateGhostHuntEvidenceReference(input){
+ if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Evidence reference must be an object.");
+ const sourceUrl=cleanText(input.sourceUrl,MAX_SOURCE_URL);
+ if(!sourceUrl||sourceUrl.length>MAX_SOURCE_URL)throw Error("A bounded public source URL is required.");
+ let url;try{url=new URL(sourceUrl);}catch{throw Error("Invalid source URL.");}
+ if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)throw Error("Use a clean HTTPS source URL without embedded credentials, custom ports, or fragments.");
+ const host=url.hostname.toLowerCase().replace(/^www\./,"");
+ if(!OFFICIAL_HOSTS.some(allowed=>host===allowed||host.endsWith("."+allowed)))throw Error("Source host is not on the approved official-source list.");
+ const sourceType=cleanText(input.sourceType,40);
+ if(!SOURCE_TYPES.has(sourceType))throw Error("Unsupported source type.");
+ const observedAt=cleanText(input.observedAt,40);
+ if(!observedAt||!Number.isFinite(Date.parse(observedAt)))throw Error("A valid source observation timestamp is required.");
+ const publishedAt=cleanText(input.publishedAt,40);
+ if(publishedAt&&!Number.isFinite(Date.parse(publishedAt)))throw Error("Invalid publication timestamp.");
+ url.search="";
+ return Object.freeze({
+  sourceUrl:url.toString(),
+  sourceHost:host,
+  sourceType,
+  observedAt:new Date(observedAt).toISOString(),
+  publishedAt:publishedAt?new Date(publishedAt).toISOString():null,
+  verification:"unverified",
+  reviewRequired:true,
+  note:"This records source provenance only. It does not identify a person, establish a current location, or authorize action."
+ });
+}
