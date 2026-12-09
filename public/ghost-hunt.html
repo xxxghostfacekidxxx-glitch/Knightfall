@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Ghost Hunt | Osiris</title>
+<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/eye-of-horus.css">
+<script type="module" src="/ghost-hunt.js"></script>
+</head>
+<body class="eye-page">
+<main class="eye-shell">
+<a class="eye-back" href="/eye-of-horus.html">← Osiris command</a>
+<header class="eye-hero">
+<span class="eye-symbol" aria-hidden="true">◉</span>
+<div><p class="eye-overline">OSIRIS / PRIVATE EVIDENCE WORKSPACE</p><h1>GHOST HUNT</h1><p>Official-source provenance and timestamp review.</p></div>
+</header>
+<p id="ghost-status" class="eye-status" role="status" aria-live="polite">Checking owner access…</p>
+<section id="ghost-workspace" class="eye-panel" hidden>
+<h2>Evidence reference check</h2>
+<p>This tool checks that a source link uses an approved official government domain and normalizes its timestamps. It does not fetch or verify the source, identify a person, locate anyone, or save the reference.</p>
+<form id="ghost-evidence-form">
+<label for="ghost-source-url">Official source URL
+<input id="ghost-source-url" type="url" maxlength="1000" required placeholder="https://iowacourts.gov/…" autocomplete="off" spellcheck="false">
+</label>
+<label for="ghost-source-type">Source type
+<select id="ghost-source-type" required>
+<option value="court-record">Court record</option>
+<option value="official-public-notice">Official public notice</option>
+<option value="agency-provided-reference">Agency-provided reference</option>
+<option value="other-public-record">Other public record</option>
+</select>
+</label>
+<label for="ghost-observed-at">When you reviewed the source
+<input id="ghost-observed-at" type="datetime-local" required>
+</label>
+<label for="ghost-published-at">Source publication time (optional)
+<input id="ghost-published-at" type="datetime-local">
+</label>
+<button id="ghost-submit" type="submit">Validate source reference</button>
+</form>
+<p id="ghost-result-status" role="status"></p>
+<pre id="ghost-result" class="eye-result" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
+<h2>Capability boundaries</h2>
+<ul id="ghost-capabilities"></ul>
+<p class="eye-note">No subject names, personal phone numbers, private addresses, coordinates, account identifiers, passwords, or case narratives belong in this form. References are not retained.</p>
+</section>
+</main>
+</body>
+</html>
