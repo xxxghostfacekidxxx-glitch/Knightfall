@@ -25,6 +25,7 @@ test("rejects nonofficial sources, insecure URLs, embedded credentials and unsup
  for(const input of [
   {sourceUrl:"http://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09"},
   {sourceUrl:"https://example.com/x",sourceType:"court-record",observedAt:"2026-12-09"},
+  {sourceUrl:"https://sub.iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09"},
   {sourceUrl:"https://user:pass@iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09"},
   {sourceUrl:"https://iowacourts.gov:8443/x",sourceType:"court-record",observedAt:"2026-12-09"},
   {sourceUrl:"https://iowacourts.gov/x",sourceType:"person-tracking",observedAt:"2026-12-09"},
