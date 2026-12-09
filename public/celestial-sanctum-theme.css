@@ -339,9 +339,8 @@ body.moonology-page::after{
 .moonology-page .moon-extra-reflections[open]>summary span:last-child{transform:rotate(45deg)}
 .moonology-page .moon-extra-reflections .moon-reflection-questions{margin-top:.65rem}
 .moonology-page .moon-event-intention{
-  max-width:78ch;margin:1rem 0;padding:1rem 1.15rem;
-  border:1px solid rgba(215,182,240,.22);border-radius:12px;
-  background:rgba(12,10,19,.34);
+  max-width:78ch;margin:1rem 0;padding:1rem 0;
+  border:0;border-radius:0;background:transparent;
 }
 .moonology-page .moon-event-intention h4{
   margin:0 0 .42rem;color:#e9b8d1;font-size:.78rem;font-weight:600;
@@ -358,7 +357,6 @@ body.moonology-page::after{
 
 
 /* Dec 9, 2026: Moonology intention path, selectable prompts and calendar refinement. */
-.moonology-page .moon-event-intention{max-width:78ch;margin:1rem 0;padding:1rem 0;border:0;border-radius:0;background:transparent}
 .moonology-page .moon-event-intention>h4{margin:0 0 .85rem;color:#f1e6f7;font-size:1.16rem;font-weight:500;letter-spacing:.08em;text-shadow:0 0 14px rgba(215,182,240,.22)}
 .moonology-page .moon-intention-path{position:relative;display:grid;gap:.45rem;max-width:72ch;margin:.5rem 0 0;padding:.25rem 0 .25rem 1.25rem}
 .moonology-page .moon-intention-path::before{content:"";position:absolute;top:1.15rem;bottom:1.15rem;left:.48rem;width:1px;background:linear-gradient(180deg,rgba(215,182,240,.8),rgba(215,182,240,.2))}
