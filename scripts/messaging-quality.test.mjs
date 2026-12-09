@@ -112,3 +112,20 @@ test("Ascendant includes favorites, groups and draft filters with local account 
 test("Ascendant preserves theme choices and date grouping across messenger surfaces",()=>{assert.match(inbox,/chaosphere-realm\.css/);assert.match(inline,/function updateTranscriptDates/);assert.match(bubbles,/allowedThemes=new Set/);assert.match(bubbles,/kf-chat-day-marker/);assert.match(styles,/@import url\("\/chaosphere-palette\.css\?v=/);assert.match(palette,/:where\(\.messages-shell,#kf-chat-heads,\.cs-roaming-imp\)/);assert.match(palette,/\[data-cs-theme="egypt"\]/);assert.match(palette,/\[data-cs-theme="inherit"\]\[data-cs-preset="egyptian_eclipse"\]/);});
 
 test("floating favorites use the same account-scoped key as the full inbox",()=>{assert.match(bubbles,/favoritesKey="kf-cs-favorites-"\+userId/);assert.match(bubbles,/data-kf-filter="favorites"/);assert.match(bubbles,/data-kf-filter="drafts"/);assert.match(bubbles,/data-kf-filter="groups"/);assert.match(bubbles,/favoriteIds\.has\(id\)/);assert.match(bubbles,/key===pendingRenderKey/);});
+
+
+test("floating chat has call parity and visible per-message timestamps",()=>{
+  assert.match(bubbles,/id="kf-chat-call"/);
+  assert.match(bubbles,/kf-chat-call\.href=selected\?"/chaosphere-call\.html\?conversation_id="/);
+  assert.match(bubbles,/new CustomEvent\("kf:chaosphere-conversation"/);
+  assert.match(bubbles,/kf-chat-message-time/);
+  assert.match(styles,/kf-chat-message-meta time\.kf-chat-message-time\{display:inline!important/);
+  assert.match(styles,/kf-chat-panel-header \.kf-chat-call/);
+});
+test("call page renders a useful error instead of failing silently on unsupported media APIs",()=>{
+  const call=readFileSync(new URL("../public/chaosphere-call.html",import.meta.url),"utf8");
+  new vm.Script(call.match(/<script>([\s\S]*?)<\/script>/)?.[1]||"");
+  assert.match(call,/background:#101014;color:#f5edf7/);
+  assert.match(call,/navigator\.mediaDevices\?\.getUserMedia/);
+  assert.match(call,/say\(error\?\.message/);
+});
