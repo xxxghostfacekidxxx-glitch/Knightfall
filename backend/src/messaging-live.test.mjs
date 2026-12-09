@@ -48,6 +48,33 @@ test("authenticated WebSocket is bound to that member and does not forward cooki
  assert.equal(h.calls[1].headers.cookie,undefined);
  assert.equal(h.calls[1].headers.upgrade,"websocket");
 });
+test("Chaosphere call WebSocket requires an authenticated conversation member and uses a private room",async()=>{
+ const calls=[];
+ const env={
+  MESSAGE_LIVE:{getByName(name){calls.push({name});return{async fetch(request){calls.push({url:request.url,headers:Object.fromEntries(request.headers)});return{status:101,webSocket:{}};}}}},
+  DB:{prepare(sql){assert.match(sql,/conversation_members/);return{bind(conversationId,userId){assert.equal(conversationId,77);assert.equal(userId,42);return{async first(){return{ok:1};}}};}}}
+ };
+ const request=new Request("https://api.ash-fall.com/api/chaosphere/calls?conversation_id=77",{headers:{Upgrade:"websocket",Origin:"https://ash-fall.com",Cookie:"knightfall_session=secret"}});
+ const response=await handleMessageLive(request,env,new URL(request.url),{
+  json,origin:"https://ash-fall.com",allowedOrigins:origins,rateLimit:async()=>true,getUser:async()=>({id:42})
+ });
+ assert.equal(response.status,101);
+ assert.equal(calls[0].name,"call:77");
+ assert.equal(calls[1].url,"https://chaosphere-call.internal/call/connect?user_id=42");
+ assert.equal(calls[1].headers.cookie,undefined);
+});
+test("Chaosphere Durable Object relays only bounded call signaling between authenticated room sockets",()=>{
+ const sentA=[],sentB=[];
+ const socketA={deserializeAttachment:()=>({room:"call",userId:1}),send:data=>sentA.push(JSON.parse(data))};
+ const socketB={deserializeAttachment:()=>({room:"call",userId:2}),send:data=>sentB.push(JSON.parse(data))};
+ const object=new MessageLiveRoom({getWebSockets:()=>[socketA,socketB]});
+ object.webSocketMessage(socketA,JSON.stringify({type:"offer",payload:{to:2,description:{type:"offer",sdp:"v=0"}}}));
+ assert.equal(sentA.length,0);
+ assert.equal(sentB.length,1);
+ assert.deepEqual(sentB[0],{type:"signal",from:1,signal:"offer",payload:{to:2,description:{type:"offer",sdp:"v=0"}}});
+ object.webSocketMessage(socketA,JSON.stringify({type:"admin",payload:{}}));
+ assert.equal(sentB.length,1);
+});
 test("publication fans out only event identifiers, dedupes members, and never a message body",async()=>{
  const h=liveSetup();const pending=[];
  publishMessageLive({waitUntil:p=>pending.push(p)},h.env,[42,42,56],
