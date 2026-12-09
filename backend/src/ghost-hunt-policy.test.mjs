@@ -17,6 +17,8 @@ test("accepts a timestamped reference from an approved official source without c
  assert.equal(result.observedAt,"2026-12-09T15:00:00.000Z");
  assert.equal(result.verification,"unverified");
  assert.equal(result.reviewRequired,true);
+ const iowaDps=validateGhostHuntEvidenceReference({sourceUrl:"https://dps.iowa.gov/licensing",sourceType:"official-public-notice",observedAt:"2026-12-09"});
+ assert.equal(iowaDps.sourceHost,"dps.iowa.gov");
 });
 
 test("rejects nonofficial sources, insecure URLs, embedded credentials and unsupported source types",()=>{
