@@ -44,7 +44,7 @@ export class MessageLiveRoom {
       try { socket.send(JSON.stringify({type:"hello",userId,peers:uniquePeers})); } catch {}
       for (const peerSocket of this.ctx.getWebSockets()) {
         if (peerSocket === socket) continue;
-        const peer = peerSocket.deserializeAttachment();
+        const peer = typeof peerSocket.deserializeAttachment === "function" ? peerSocket.deserializeAttachment() : null;
         if (peer?.room !== "call" || peer.userId === userId) continue;
         try { peerSocket.send(JSON.stringify({type:"peer-joined",peer:{userId}})); } catch {}
       }
@@ -98,7 +98,7 @@ export class MessageLiveRoom {
       const relay = JSON.stringify({type:"signal",from:attachment.userId,signal:packet.type,payload:packet.payload});
       for (const other of this.ctx.getWebSockets()) {
         if (other === socket) continue;
-        const peer = other.deserializeAttachment();
+        const peer = typeof other.deserializeAttachment === "function" ? other.deserializeAttachment() : null;
         if (peer?.room !== "call" || peer.userId === attachment.userId) continue;
         try { other.send(relay); } catch {}
       }
