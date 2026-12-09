@@ -316,7 +316,11 @@ test("Moonology V26 Rising Sign proof, reflection consistency and page hierarchy
  const newMoonExtra=newMoon.slice(newMoon.indexOf('<details class="moon-extra-reflections">'),newMoon.indexOf("</details>")+10);
  assert.equal((newMoonMainList.match(/<li>/g)||[]).length,4,"Sagittarius New Moon shows four main reflection questions");
  assert.equal((newMoonExtra.match(/<li>/g)||[]).length,3,"Sagittarius New Moon keeps three additional questions inside its collapsed details");
- assert.ok(newMoon.includes("Make It Your Intention"),"The New Moon includes its intention practice");
+ assert.ok(newMoon.includes("Intention Path"),"The New Moon includes its four-stage intention practice");
+ assert.equal((newMoon.match(/class="moon-intention-step"/g)||[]).length,4,"Each intention stage is independently collapsible");
+ assert.equal((newMoon.match(/data-journal-question=/g)||[]).length,7,"All seven approved Sagittarius prompts are selectable");
+ assert.ok(js.includes("button.dataset.journalQuestion"),"A selected reflection question is passed into the journal");
+ assert.ok(js.includes("await journal.openDay(eventPromptDay)"),"The selected journal date loads before the chosen question is inserted");
  assert.equal((fullMoon.match(/<li>/g)||[]).length,6,"Cancer Full Moon has six phase-and-sign reflection questions");
  assert.ok(newMoon.includes("New Moon foundation:")&&newMoon.includes("Sagittarius influence:"));
  assert.ok(fullMoon.includes("Full Moon foundation:")&&fullMoon.includes("Cancer influence:"));

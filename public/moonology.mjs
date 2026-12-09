@@ -125,11 +125,11 @@ const journal = mountDateJournal({
   }
 });
 byId('moon-write-date').addEventListener('click', () => { eventPrompt = ''; eventPromptDay = ''; journal.openDay(selectedDay); });
-for (const button of document.querySelectorAll('[data-journal-day]')) {
+for (const button of document.querySelectorAll('[data-journal-day], [data-journal-question]')) {
   if (button.dataset.journalQuestion) {
     button.addEventListener('click', async () => {
       eventPrompt = button.dataset.journalQuestion;
-      eventPromptDay = button.dataset.journalDay;
+      eventPromptDay = button.dataset.journalQuestionDay;
       await journal.openDay(eventPromptDay);
       // A selected prompt becomes editable journal text. Existing saved entries remain intact
       // until the member chooses to save the changed entry.

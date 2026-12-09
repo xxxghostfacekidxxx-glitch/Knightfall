@@ -162,7 +162,7 @@ test("Moonology owns its final Sanctum CSS layer and is included in the page cas
  const html=read("moonology.html"),shell=read("sw.js");
  const audit=readFileSync(new URL("./chaosphere-cascade-ownership.mjs",import.meta.url),"utf8");
  assert.ok(html.includes('href="/moonology.css?v=20261208-moon-reflections-v28"'));
- assert.ok(html.includes('href="/celestial-sanctum-theme.css?v=20261208-moonology-december-v29" data-kf-layout-tail'));
+ assert.ok(html.includes('href="/celestial-sanctum-theme.css?v=20261209-moonology-intention-path-v30" data-kf-layout-tail'));
  assert.ok(html.indexOf('/moonology.css?')<html.indexOf('/celestial-sanctum-theme.css?'));
  assert.ok(shell.includes('"/moonology.css"'));
  assert.ok(shell.includes('"/celestial-sanctum-theme.css"'));
