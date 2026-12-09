@@ -116,7 +116,7 @@ test("floating favorites use the same account-scoped key as the full inbox",()=>
 
 test("floating chat has call parity and visible per-message timestamps",()=>{
   assert.match(bubbles,/id="kf-chat-call"/);
-  assert.match(bubbles,/kf-chat-call\\.href=selected\\?"\\/chaosphere-call\\.html\\?conversation_id="/);
+  assert.match(bubbles,/kf-chat-call\.href=selected\?"\/chaosphere-call\.html\?conversation_id="/);
   assert.match(bubbles,/new CustomEvent\("kf:chaosphere-conversation"/);
   assert.match(bubbles,/kf-chat-message-time/);
   assert.match(styles,/kf-chat-message-meta time\.kf-chat-message-time\{display:inline!important/);
