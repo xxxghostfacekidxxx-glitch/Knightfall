@@ -5,15 +5,17 @@ export const GHOST_HUNT_CAPABILITIES=Object.freeze({
  id:"ghost-hunt",
  visibility:"Osiris-only",
  mode:"case evidence and source provenance",
- features:["source-reference validation","timestamped evidence metadata","manual verification status","case-scoped review workflow","export-ready provenance metadata"],
+ features:["official-source host screening","source-reference validation","timestamp normalization"],
  integrations:{agencyLocationFeed:{available:false,requires:"documented agency/vendor API, case-scoped authorization, and provider-side audit controls"}},
  prohibited:["covert personal-device tracking","phone or account geolocation","IP-based person locating","credential or account access","facial recognition or biometric identification","bulk person-search or cross-platform identity correlation"],
  persistence:"disabled until a separately reviewed encrypted-storage and retention design is approved",
  externalDisclosure:false
 });
-const cleanText=(value,max)=>typeof value==="string"?value.trim().slice(0,max):"";
+const cleanText=(value,max,label)=>{if(typeof value!=="string")return "";const text=value.trim();if(text.length>max)throw Error(label+" is too long.");return text;};
 export function validateGhostHuntEvidenceReference(input){
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Evidence reference must be an object.");
+ const allowedKeys=new Set(["sourceUrl","sourceType","observedAt","publishedAt"]);
+ if(Object.keys(input).some(key=>!allowedKeys.has(key)))throw Error("Unexpected fields are not accepted.");
  const rawSourceUrl=typeof input.sourceUrl==="string"?input.sourceUrl.trim():"";
  if(!rawSourceUrl||rawSourceUrl.length>MAX_SOURCE_URL)throw Error("A bounded public source URL is required.");
  const sourceUrl=rawSourceUrl;
@@ -22,11 +24,11 @@ export function validateGhostHuntEvidenceReference(input){
  if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)throw Error("Use a clean HTTPS source URL without embedded credentials, custom ports, or fragments.");
  const host=url.hostname.toLowerCase().replace(/^www\./,"");
  if(!OFFICIAL_HOSTS.some(allowed=>host===allowed||host.endsWith("."+allowed)))throw Error("Source host is not on the approved official-source list.");
- const sourceType=cleanText(input.sourceType,40);
+ const sourceType=cleanText(input.sourceType,40,"Source type");
  if(!SOURCE_TYPES.has(sourceType))throw Error("Unsupported source type.");
- const observedAt=cleanText(input.observedAt,40);
+ const observedAt=cleanText(input.observedAt,40,"Observation timestamp");
  if(!observedAt||!Number.isFinite(Date.parse(observedAt)))throw Error("A valid source observation timestamp is required.");
- const publishedAt=cleanText(input.publishedAt,40);
+ const publishedAt=cleanText(input.publishedAt,40,"Publication timestamp");
  if(publishedAt&&!Number.isFinite(Date.parse(publishedAt)))throw Error("Invalid publication timestamp.");
  url.search="";
  return Object.freeze({
