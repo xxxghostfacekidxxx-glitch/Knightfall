@@ -32,7 +32,7 @@ export class MessageLiveRoom {
       const userId = Number(url.searchParams.get("user_id"));
       if (!Number.isSafeInteger(userId) || userId < 1)
         return new Response("Authenticated member required.", {status:401});
-      const peers = this.ctx.getWebSockets().map(socket => socket.deserializeAttachment())
+      const peers = this.ctx.getWebSockets().map(socket => typeof socket.deserializeAttachment === "function" ? socket.deserializeAttachment() : null)
         .filter(peer => peer?.room === "call" && peer.userId !== userId);
       if (peers.length >= 5)
         return new Response("This call has reached its five-member limit.", {status:429});
@@ -73,7 +73,7 @@ export class MessageLiveRoom {
     return new Response("Not found.", {status:404});
   }
   webSocketMessage(socket, message) {
-    const attachment = socket.deserializeAttachment();
+    const attachment = typeof socket.deserializeAttachment === "function" ? socket.deserializeAttachment() : null;
     if (attachment?.room === "call") {
       let packet;
       try {
