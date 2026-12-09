@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {GHOST_HUNT_CAPABILITIES,validateGhostHuntEvidenceReference} from "./ghost-hunt-policy.mjs";
+
+test("Ghost Hunt is owner-only, source-provenance focused, and has no covert tracking capability",()=>{
+ assert.equal(GHOST_HUNT_CAPABILITIES.visibility,"Osiris-only");
+ assert.equal(GHOST_HUNT_CAPABILITIES.externalDisclosure,false);
+ assert.equal(GHOST_HUNT_CAPABILITIES.integrations.agencyLocationFeed.available,false);
+ assert.ok(GHOST_HUNT_CAPABILITIES.prohibited.includes("covert personal-device tracking"));
+ assert.equal(GHOST_HUNT_CAPABILITIES.persistence,"disabled until a separately reviewed encrypted-storage and retention design is approved");
+});
+
+test("accepts a timestamped reference from an approved official source without claiming verification",()=>{
+ const result=validateGhostHuntEvidenceReference({sourceUrl:"https://www.iowacourts.gov/court-records?ref=123",sourceType:"court-record",observedAt:"2026-12-09T09:00:00-06:00",publishedAt:"2026-12-08T12:00:00Z"});
+ assert.equal(result.sourceHost,"iowacourts.gov");
+ assert.equal(result.sourceUrl,"https://www.iowacourts.gov/court-records");
+ assert.equal(result.observedAt,"2026-12-09T15:00:00.000Z");
+ assert.equal(result.verification,"unverified");
+ assert.equal(result.reviewRequired,true);
+});
+
+test("rejects nonofficial sources, insecure URLs, embedded credentials and unsupported source types",()=>{
+ for(const input of [
+  {sourceUrl:"http://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09"},
+  {sourceUrl:"https://example.com/x",sourceType:"court-record",observedAt:"2026-12-09"},
+  {sourceUrl:"https://user:pass@iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09"},
+  {sourceUrl:"https://iowacourts.gov:8443/x",sourceType:"court-record",observedAt:"2026-12-09"},
+  {sourceUrl:"https://iowacourts.gov/x",sourceType:"person-tracking",observedAt:"2026-12-09"},
+  {sourceUrl:"https://iowacourts.gov/x",sourceType:"court-record",observedAt:"not-a-date"}
+ ])assert.throws(()=>validateGhostHuntEvidenceReference(input));
+});
+
+test("does not accept or return subject identifiers, coordinates, or narrative notes",()=>{
+ const result=validateGhostHuntEvidenceReference({sourceUrl:"https://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09",name:"Example",phone:"5551234",latitude:41.5,longitude:-93.6,note:"private details"});
+ assert.equal("name" in result,false);
+ assert.equal("phone" in result,false);
+ assert.equal("latitude" in result,false);
+ assert.equal("longitude" in result,false);
+ assert.equal("note" in result,false);
+});
