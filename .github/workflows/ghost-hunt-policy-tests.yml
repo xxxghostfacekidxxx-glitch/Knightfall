@@ -5,6 +5,9 @@ on:
     paths:
       - "backend/src/ghost-hunt-*.mjs"
       - "backend/src/eye-tool-review.mjs"
+      - "public/ghost-hunt.*"
+      - "public/eye-of-horus.html"
+      - "public/eye-of-horus.css"
       - ".github/workflows/ghost-hunt-policy-tests.yml"
   pull_request:
     paths:
@@ -22,5 +25,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Ghost Hunt route and browser script syntax
+        run: |
+          node --check backend/src/eye-tool-review.mjs
+          node --check public/ghost-hunt.js
       - name: Test Ghost Hunt policy and owner-only API
         run: node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs
