@@ -25,6 +25,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install pinned backend dependencies
+        run: npm install --prefix backend --no-package-lock
       - name: Check Ghost Hunt route and browser script syntax
         run: |
           node --check backend/src/eye-tool-review.mjs
