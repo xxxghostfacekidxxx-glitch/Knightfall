@@ -52,8 +52,8 @@ body.eye-page{background:radial-gradient(ellipse at 15% 4%,#6b37652b,transparent
 .eye-page .eye-hero h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:.025em}
 .eye-page .eye-status{padding:.65rem 0;margin:.2rem 0}
 .eye-page .eye-command-nav{display:flex;gap:.4rem;overflow-x:auto;overscroll-behavior-inline:contain;padding:.35rem 0 .85rem;scrollbar-width:thin}
-.eye-page .eye-command-nav button{flex:0 0 auto;white-space:nowrap;font:inherit;font-weight:750;color:var(--eye-muted);background:#14101b;border:1px solid #624a64;border-radius:9px;padding:.65rem .85rem;min-height:44px}
-.eye-page .eye-command-nav button[aria-current=page]{background:var(--eye-gold);color:#1e1422;border-color:var(--eye-gold)}
+.eye-page .eye-command-nav :is(button,a){flex:0 0 auto;white-space:nowrap;font:inherit;font-weight:750;color:var(--eye-muted);background:#14101b;border:1px solid #624a64;border-radius:9px;padding:.65rem .85rem;min-height:44px;text-decoration:none}
+.eye-page .eye-command-nav :is(button,a)[aria-current=page]{background:var(--eye-gold);color:#1e1422;border-color:var(--eye-gold)}
 .eye-page .eye-command-links,.eye-page .eye-tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.8rem;margin-top:1rem}
 .eye-page .eye-command-links :is(button,a){display:grid;gap:.3rem;align-content:start;text-align:left;background:#201729;color:#f5eafa;border:1px solid #765773;border-radius:13px;padding:1rem;text-decoration:none;font:inherit}
 .eye-page .eye-command-links strong{color:var(--eye-gold);font-size:1.06rem}.eye-page .eye-command-links span{font-size:.86rem;color:var(--eye-muted)}
