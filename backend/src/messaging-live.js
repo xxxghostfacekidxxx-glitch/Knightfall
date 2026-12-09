@@ -89,9 +89,10 @@ export class MessageLiveRoom {
       const encoded = JSON.stringify(packet.payload ?? null);
       if (encoded.length > 16000) return;
       if (packet.type === "offer" || packet.type === "answer") {
-        if (!packet.payload || typeof packet.payload.sdp !== "string" ||
-            packet.payload.sdp.length > 14000 ||
-            !["offer","answer"].includes(packet.payload.type)) return;
+        const description = packet.payload?.description;
+        if (!description || typeof description.sdp !== "string" ||
+            description.sdp.length > 14000 ||
+            description.type !== packet.type) return;
       }
       if (packet.type === "ice" && (!packet.payload || typeof packet.payload !== "object")) return;
       const relay = JSON.stringify({type:"signal",from:attachment.userId,signal:packet.type,payload:packet.payload});
