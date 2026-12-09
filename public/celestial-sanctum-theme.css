@@ -178,14 +178,12 @@ body.moonology-page::after {
 .moonology-page .moon-guidance-intro{max-width:70ch;margin:0;color:#c2b7cc;font-size:.86rem;line-height:1.7}
 .moonology-page .moon-guidance-intro strong{color:#e9dff1;font-weight:600}
 .moonology-page .moon-optional-note{display:inline-block;margin-left:.3rem;color:#a99bb7;font-size:.75rem;font-style:italic}
-.moonology-page .moon-guidance-shell .moon-lens-toggle{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin-top:12px;color:#c2b7cc;font-size:.82rem;letter-spacing:.025em;cursor:pointer}
-
 .moonology-page .moon-guidance-shell .moon-switch-track{position:relative;display:inline-block;flex:0 0 auto;width:34px;height:18px;border:1px solid #82758d;border-radius:3px;background:#34303e;transition:background .2s,border-color .2s}
 .moonology-page .moon-guidance-shell .moon-switch-track::after{content:"";position:absolute;left:4px;top:3px;width:10px;height:10px;border-radius:1px;background:#c9bdcf;transition:transform .2s,background .2s}
 .moonology-page .moon-guidance-shell .moon-lens-toggle input:checked+.moon-switch-track{background:#624a75;border-color:#c8a9df}
 .moonology-page .moon-guidance-shell .moon-lens-toggle input:checked+.moon-switch-track::after{transform:translateX(16px);background:#fff}
 .moonology-page .moon-guidance-shell .moon-lens-toggle input:focus-visible+.moon-switch-track{outline:2px solid #d7b6f0;outline-offset:3px}
-.moonology-page .moon-guidance-shell .moon-toggle-label{color:#a99bb7;font-weight:400}
+
 .moonology-page .moon-rising-copy{margin:0 0 12px;color:#c2b7cc;font-size:.84rem;line-height:1.7}
 .moonology-page #moon-lens-controls{max-width:720px;padding-top:16px}
 .moonology-page .moon-phase-icon{display:block;margin-bottom:.45rem;font-size:1.15rem;line-height:1}
@@ -356,4 +354,43 @@ body.moonology-page::after{
 @media(max-width:680px){
   .moonology-page .moon-guidance-shell .moon-lens-toggle{width:100%}
   .moonology-page .moon-guidance-shell .moon-toggle-label{letter-spacing:.09em}
+}
+
+
+/* Dec 9, 2026: Moonology intention path, selectable prompts and calendar refinement. */
+.moonology-page .moon-event-intention{max-width:78ch;margin:1rem 0;padding:1rem 0;border:0;border-radius:0;background:transparent}
+.moonology-page .moon-event-intention>h4{margin:0 0 .85rem;color:#f1e6f7;font-size:1.16rem;font-weight:500;letter-spacing:.08em;text-shadow:0 0 14px rgba(215,182,240,.22)}
+.moonology-page .moon-intention-path{position:relative;display:grid;gap:.45rem;max-width:72ch;margin:.5rem 0 0;padding:.25rem 0 .25rem 1.25rem}
+.moonology-page .moon-intention-path::before{content:"";position:absolute;top:1.15rem;bottom:1.15rem;left:.48rem;width:1px;background:linear-gradient(180deg,rgba(215,182,240,.8),rgba(215,182,240,.2))}
+.moonology-page .moon-intention-step{position:relative;min-width:0;margin:0;padding:0 .0 0 .2rem}
+.moonology-page .moon-intention-step>summary{display:flex;align-items:center;gap:.8rem;min-height:52px;padding:.35rem .5rem .35rem 0;cursor:pointer;list-style:none}
+.moonology-page .moon-intention-step>summary::-webkit-details-marker{display:none}
+.moonology-page .moon-intention-step>summary::after{content:"＋";margin-left:auto;color:#d7b6f0;font-family:Arial,sans-serif;font-size:1.1rem}
+.moonology-page .moon-intention-step[open]>summary::after{content:"−"}
+.moonology-page .moon-intention-symbol{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 2.15rem;width:2.15rem;height:2.15rem;border:1px solid rgba(215,182,240,.48);border-radius:50%;background:#100e18;color:#f5eaff;font-size:1.2rem;text-shadow:0 0 12px rgba(215,182,240,.55)}
+.moonology-page .moon-intention-step>summary strong{display:block;color:#f1e6f7;font-size:1.04rem;font-weight:600;letter-spacing:.035em}
+.moonology-page .moon-intention-step>summary small{display:block;margin-top:.1rem;color:#bfb2ca;font-size:.82rem;line-height:1.35}
+.moonology-page .moon-intention-content{margin:0 1rem .7rem 2.95rem;padding:.15rem 0 .2rem .9rem;border-left:1px solid rgba(215,182,240,.24)}
+.moonology-page .moon-intention-content p{margin:.2rem 0 .45rem;color:#eee5f2;line-height:1.65}
+.moonology-page .moon-intention-content .moon-intention-note{color:#c2b7cc;font-size:.88rem;font-style:italic}
+.moonology-page .moon-reflection-questions{list-style:none;padding:0}
+.moonology-page .moon-reflection-choice{display:block;width:100%;min-height:44px;margin:.18rem 0;padding:.52rem .15rem;border:0;border-bottom:1px solid rgba(215,182,240,.16);border-radius:0;background:transparent;color:#eee5f2;text-align:left;line-height:1.55;white-space:normal}
+.moonology-page .moon-reflection-choice:hover{border-bottom-color:rgba(215,182,240,.58);background:rgba(215,182,240,.045);color:#fff}
+.moonology-page .moon-reflection-choice:focus-visible{outline:2px solid #d7b6f0;outline-offset:2px}
+.moonology-page .moon-extra-reflections>summary{font-size:.98rem;letter-spacing:.035em}
+.moonology-page #moon-upcoming-panel{margin:0 0 1rem;padding:.25rem 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.moonology-page #moon-upcoming-panel h2{margin:0;color:#eee5f2;font-size:1.08rem;font-weight:500}
+.moonology-page #moon-upcoming{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem .9rem;margin:.45rem 0 0;padding:0}
+.moonology-page #moon-upcoming li{flex:0 1 auto;margin:0;padding:.15rem .2rem;border:0;color:#f2edf7;font-size:.88rem;text-align:center}
+.moonology-page #moon-upcoming time{color:#f2edf7;white-space:nowrap}
+.moonology-page #moon-calendar{gap:.18rem;margin:.7rem 0;border:0}
+.moonology-page #moon-calendar .moon-day{min-width:0;padding:.28rem .08rem;border:0;border-bottom:1px solid rgba(215,220,238,.2);border-radius:0;background:transparent;color:#f3eff8;box-shadow:none}
+.moonology-page #moon-calendar .moon-day[aria-current="date"]{border-bottom-color:rgba(235,224,255,.8);color:#fff}
+.moonology-page #moon-calendar .moon-day[aria-pressed="true"]{border-bottom-color:#d7b6f0;background:rgba(215,182,240,.09);box-shadow:none}
+.moonology-page #moon-calendar .moon-day span[aria-hidden="true"]{color:#fff;filter:grayscale(1) brightness(1.45) saturate(.08);text-shadow:0 0 7px rgba(235,235,255,.3)}
+@media(max-width:680px){
+ .moonology-page .moon-intention-content{margin-left:2.35rem}
+ .moonology-page .moon-intention-step>summary{gap:.6rem}
+ .moonology-page #moon-upcoming{column-gap:.55rem;row-gap:.2rem}
+ .moonology-page #moon-upcoming li{font-size:.82rem}
 }

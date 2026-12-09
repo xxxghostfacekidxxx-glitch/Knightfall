@@ -10,7 +10,7 @@ function element(tag, text, className) {
   return node;
 }
 const localNoon = day => new Date(day + 'T12:00:00');
-const phaseTime = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+const phaseTime = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium'});
 const dateLabel = new Intl.DateTimeFormat(undefined, {dateStyle: 'full'});
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 let astronomy;
@@ -30,9 +30,9 @@ function updateSky() {
   for (let i = 0; i < 4; i++) {
     const phase = phases[event.quarter * 2];
     const row = element('li');
-    const time = element('time', phaseTime.format(event.time.date));
+    const time = element('time', phase.icon + ' ' + phase.name + ' · ' + phaseTime.format(event.time.date));
     time.dateTime = event.time.date.toISOString();
-    row.append(element('strong', phase.icon + ' ' + phase.name), time);
+    row.append(time);
     upcoming.push(row);
     event = astronomy.NextMoonQuarter(event);
   }
@@ -126,6 +126,19 @@ const journal = mountDateJournal({
 });
 byId('moon-write-date').addEventListener('click', () => { eventPrompt = ''; eventPromptDay = ''; journal.openDay(selectedDay); });
 for (const button of document.querySelectorAll('[data-journal-day]')) {
+  if (button.dataset.journalQuestion) {
+    button.addEventListener('click', async () => {
+      eventPrompt = button.dataset.journalQuestion;
+      eventPromptDay = button.dataset.journalDay;
+      await journal.openDay(eventPromptDay);
+      // A selected prompt becomes editable journal text. Existing saved entries remain intact
+      // until the member chooses to save the changed entry.
+      journalQuestion.value = eventPrompt;
+      byId('journal').scrollIntoView({behavior:'smooth', block:'start'});
+      journalQuestion.focus({preventScroll:true});
+    });
+    continue;
+  }
   button.addEventListener('click', () => {
     eventPrompt = button.dataset.journalPrompt || '';
     eventPromptDay = button.dataset.journalDay;
