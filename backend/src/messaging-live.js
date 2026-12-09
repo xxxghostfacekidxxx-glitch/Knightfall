@@ -24,7 +24,32 @@ export class MessageLiveRoom {
     this.ctx = ctx;
   }
   async fetch(request) {
-    const route = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const route = url.pathname;
+    if (route === "/call/connect" && request.method === "GET") {
+      if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
+        return new Response("WebSocket upgrade required.", {status:426});
+      const userId = Number(url.searchParams.get("user_id"));
+      if (!Number.isSafeInteger(userId) || userId < 1)
+        return new Response("Authenticated member required.", {status:401});
+      const peers = this.ctx.getWebSockets().map(socket => socket.deserializeAttachment())
+        .filter(peer => peer?.room === "call" && peer.userId !== userId);
+      if (peers.length >= 5)
+        return new Response("This call has reached its five-member limit.", {status:429});
+      const pair = new WebSocketPair();
+      const socket = pair[1];
+      this.ctx.acceptWebSocket(socket);
+      socket.serializeAttachment({room:"call",userId});
+      const uniquePeers = [...new Map(peers.map(peer => [peer.userId,peer])).values()];
+      try { socket.send(JSON.stringify({type:"hello",userId,peers:uniquePeers})); } catch {}
+      for (const peerSocket of this.ctx.getWebSockets()) {
+        if (peerSocket === socket) continue;
+        const peer = peerSocket.deserializeAttachment();
+        if (peer?.room !== "call" || peer.userId === userId) continue;
+        try { peerSocket.send(JSON.stringify({type:"peer-joined",peer:{userId}})); } catch {}
+      }
+      return new Response(null, {status:101, webSocket:pair[0]});
+    }
     if (route === "/connect" && request.method === "GET") {
       if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
         return new Response("WebSocket upgrade required.", {status:426});
@@ -48,10 +73,49 @@ export class MessageLiveRoom {
     return new Response("Not found.", {status:404});
   }
   webSocketMessage(socket, message) {
-    // A member may ping their own connection. They cannot publish to anyone.
+    const attachment = socket.deserializeAttachment();
+    if (attachment?.room === "call") {
+      let packet;
+      try {
+        const raw = typeof message === "string" ? message : new TextDecoder().decode(message);
+        if (raw.length > 18000) return;
+        packet = JSON.parse(raw);
+      } catch { return; }
+      if (!packet || !["offer","answer","ice","leave"].includes(packet.type)) return;
+      if (packet.type === "leave") {
+        try { socket.close(1000,"Member left the call"); } catch {}
+        return;
+      }
+      const encoded = JSON.stringify(packet.payload ?? null);
+      if (encoded.length > 16000) return;
+      if (packet.type === "offer" || packet.type === "answer") {
+        if (!packet.payload || typeof packet.payload.sdp !== "string" ||
+            packet.payload.sdp.length > 14000 ||
+            !["offer","answer"].includes(packet.payload.type)) return;
+      }
+      if (packet.type === "ice" && (!packet.payload || typeof packet.payload !== "object")) return;
+      const relay = JSON.stringify({type:"signal",from:attachment.userId,signal:packet.type,payload:packet.payload});
+      for (const other of this.ctx.getWebSockets()) {
+        if (other === socket) continue;
+        const peer = other.deserializeAttachment();
+        if (peer?.room !== "call" || peer.userId === attachment.userId) continue;
+        try { other.send(relay); } catch {}
+      }
+      return;
+    }
+    // A member may ping their own message connection. They cannot publish to anyone.
     if (message === "ping") try { socket.send("pong"); } catch {}
   }
   webSocketClose(socket, code, reason) {
+    const attachment = socket.deserializeAttachment();
+    if (attachment?.room === "call") {
+      const notice = JSON.stringify({type:"peer-left",userId:attachment.userId});
+      for (const other of this.ctx.getWebSockets()) {
+        const peer = other.deserializeAttachment();
+        if (peer?.room === "call" && peer.userId !== attachment.userId)
+          try { other.send(notice); } catch {}
+      }
+    }
     try { socket.close(code, reason); } catch {}
   }
   webSocketError(socket) {
@@ -60,6 +124,29 @@ export class MessageLiveRoom {
 }
 
 export async function handleMessageLive(request, env, url, {getUser, json, origin, allowedOrigins, rateLimit}) {
+  if (url.pathname === "/api/chaosphere/calls") {
+    if (request.method !== "GET") return json({error:"Method not allowed."},405,origin);
+    if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
+      return json({error:"WebSocket upgrade required."},426,origin);
+    if (!allowedOrigins.has(request.headers.get("Origin")))
+      return json({error:"Origin not allowed."},403,origin);
+    const user = await getUser(request,env);
+    if (!user) return json({error:"Sign in to join a call."},401,origin);
+    if (!env.MESSAGE_LIVE) return json({error:"Chaosphere calling is unavailable."},503,origin);
+    const conversationId = Number(url.searchParams.get("conversation_id"));
+    if (!Number.isSafeInteger(conversationId) || conversationId < 1)
+      return json({error:"A valid conversation is required."},400,origin);
+    if (!await rateLimit(env,request,"chaosphere-call-connect",10,60,user.id))
+      return json({error:"Too many call connection attempts."},429,origin);
+    const member = await env.DB.prepare(
+      "SELECT 1 AS ok FROM conversation_members WHERE conversation_id=? AND user_id=?"
+    ).bind(conversationId,user.id).first();
+    if (!member) return json({error:"Conversation not found."},404,origin);
+    const stub = env.MESSAGE_LIVE.getByName("call:"+conversationId);
+    return stub.fetch(new Request("https://chaosphere-call.internal/call/connect?user_id="+encodeURIComponent(user.id),{
+      method:"GET",headers:{"Upgrade":"websocket"}
+    }));
+  }
   if (url.pathname !== "/api/messages/live") return null;
   if (request.method !== "GET") return json({error:"Method not allowed."},405,origin);
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
