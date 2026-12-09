@@ -52,7 +52,15 @@ test("Chaosphere call WebSocket requires an authenticated conversation member an
  const calls=[];
  const env={
   MESSAGE_LIVE:{getByName(name){calls.push({name});return{async fetch(request){calls.push({url:request.url,headers:Object.fromEntries(request.headers)});return{status:101,webSocket:{}};}}}},
-  DB:{prepare(sql){assert.match(sql,/conversation_members/);return{bind(conversationId,userId){assert.equal(conversationId,77);assert.equal(userId,42);return{async first(){return{ok:1};}}};}}}
+  DB:{
+   prepare(sql){
+    assert.match(sql,/conversation_members/);
+    return {bind(conversationId,userId){
+     assert.equal(conversationId,77);assert.equal(userId,42);
+     return {async first(){return {ok:1};}};
+    }};
+   }
+  }
  };
  const request=new Request("https://api.ash-fall.com/api/chaosphere/calls?conversation_id=77",{headers:{Upgrade:"websocket",Origin:"https://ash-fall.com",Cookie:"knightfall_session=secret"}});
  const response=await handleMessageLive(request,env,new URL(request.url),{
