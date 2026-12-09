@@ -30,11 +30,7 @@ test("rejects nonofficial sources, insecure URLs, embedded credentials and unsup
  ])assert.throws(()=>validateGhostHuntEvidenceReference(input));
 });
 
-test("does not accept or return subject identifiers, coordinates, or narrative notes",()=>{
- const result=validateGhostHuntEvidenceReference({sourceUrl:"https://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09",name:"Example",phone:"5551234",latitude:41.5,longitude:-93.6,note:"private details"});
- assert.equal("name" in result,false);
- assert.equal("phone" in result,false);
- assert.equal("latitude" in result,false);
- assert.equal("longitude" in result,false);
- assert.equal("note" in result,false);
+test("rejects subject identifiers, coordinates, and narrative fields rather than accepting them",()=>{
+ const input={sourceUrl:"https://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09",name:"Example",phone:"5551234",latitude:41.5,longitude:-93.6,note:"private details"};
+ assert.throws(()=>validateGhostHuntEvidenceReference(input),/Unexpected fields/);
 });
