@@ -21,7 +21,7 @@ export async function createKeyedSend(db,{conversationId,userId,message,now,key,
  if(attachmentIds.length){
   const cleanupClaim=await db.prepare("SELECT 1 AS ok FROM pragma_table_info('message_attachments') WHERE name='cleanup_started_at'").first().catch(()=>null);
   const cleanupGuard=cleanupClaim?" AND cleanup_started_at IS NULL":"";
-  statements.push(db.prepare("UPDATE message_attachments SET message_id=(SELECT m.id FROM messages m WHERE m.conversation_id=? AND m.sender_id=? AND m.client_message_id=? AND m.client_payload_hash=?) WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+attachmentIds.map(()=>"?").join(",")+")).bind(conversationId,userId,key,hash,conversationId,userId,...attachmentIds));
+  statements.push(db.prepare("UPDATE message_attachments SET message_id=(SELECT m.id FROM messages m WHERE m.conversation_id=? AND m.sender_id=? AND m.client_message_id=? AND m.client_payload_hash=?) WHERE conversation_id=? AND uploader_id=? AND message_id IS NULL"+cleanupGuard+" AND id IN ("+attachmentIds.map(()=>"?").join(",")+")").bind(conversationId,userId,key,hash,conversationId,userId,...attachmentIds));
  }
  // D1 batch is transactional; attachment binding cannot commit separately.
  const result=await db.batch(statements);
