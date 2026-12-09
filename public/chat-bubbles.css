@@ -342,3 +342,8 @@
 #kf-chat-heads .kf-chat-organization{display:flex;gap:5px;padding:5px 10px;border-bottom:1px solid #ffffff20;background:var(--cs-side)}
 #kf-chat-heads .kf-chat-organization[hidden]{display:none!important}
 #kf-chat-heads .kf-chat-organization button{border:1px solid #ffffff30;border-radius:7px;color:#f2e9f8;background:var(--cs-back);padding:4px 10px;min-height:28px;font-size:11px}
+
+/* Explicit parity controls and visible message times in the floating messenger. */
+#kf-chat-heads .kf-chat-panel-header .kf-chat-call{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px 8px;border:1px solid #b18abf80;border-radius:9px;background:#281d2b;color:#f8e4f1;text-decoration:none;font:700 11px/1.2 system-ui,sans-serif;white-space:nowrap}
+#kf-chat-heads .kf-chat-panel-header .kf-chat-call[hidden]{display:none!important}
+#kf-chat-heads .kf-chat-message-meta time.kf-chat-message-time{display:inline!important;visibility:visible!important;opacity:1!important;flex:0 0 auto;color:#e4cfe8!important;font-size:11px!important;line-height:1.4!important;font-variant-numeric:tabular-nums}
