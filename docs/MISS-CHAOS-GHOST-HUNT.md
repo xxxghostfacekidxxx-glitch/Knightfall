@@ -15,7 +15,8 @@ Implemented December 9, 2026.
 - A future agency/vendor location-feed connector is unavailable until a documented provider API and case-scoped authorization model are reviewed. This code does not independently obtain device location.
 - No case-subject names, phone numbers, addresses, coordinates, narrative notes, credentials, or tokens are accepted by the evidence-reference validator.
 - The endpoint is a provenance formatter, not a legal determination or a substitute for source verification.
-- The page/UI, encrypted case persistence, retention controls, evidence hashing, and provider integration are not implemented yet.
+- The owner-only navigation link and noindex source-reference page are implemented. The page shell itself is a static asset; every data request is still blocked by the Osiris API gate.
+- Encrypted case persistence, retention controls, evidence hashing, and provider integration are not implemented yet.
 
 ## Verification
 Run:
