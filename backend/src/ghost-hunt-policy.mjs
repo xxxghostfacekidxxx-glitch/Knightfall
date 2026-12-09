@@ -14,8 +14,10 @@ export const GHOST_HUNT_CAPABILITIES=Object.freeze({
 const cleanText=(value,max)=>typeof value==="string"?value.trim().slice(0,max):"";
 export function validateGhostHuntEvidenceReference(input){
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Evidence reference must be an object.");
- const sourceUrl=cleanText(input.sourceUrl,MAX_SOURCE_URL);
- if(!sourceUrl||sourceUrl.length>MAX_SOURCE_URL)throw Error("A bounded public source URL is required.");
+ const rawSourceUrl=typeof input.sourceUrl==="string"?input.sourceUrl.trim():"";
+ if(!rawSourceUrl||rawSourceUrl.length>MAX_SOURCE_URL)throw Error("A bounded public source URL is required.");
+ const sourceUrl=rawSourceUrl;
+ if(!sourceUrl)throw Error("A bounded public source URL is required.");
  let url;try{url=new URL(sourceUrl);}catch{throw Error("Invalid source URL.");}
  if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)throw Error("Use a clean HTTPS source URL without embedded credentials, custom ports, or fragments.");
  const host=url.hostname.toLowerCase().replace(/^www\./,"");
