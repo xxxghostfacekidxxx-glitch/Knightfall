@@ -23,7 +23,7 @@ export function validateGhostHuntEvidenceReference(input){
  let url;try{url=new URL(sourceUrl);}catch{throw Error("Invalid source URL.");}
  if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)throw Error("Use a clean HTTPS source URL without embedded credentials, custom ports, or fragments.");
  const host=url.hostname.toLowerCase().replace(/^www\./,"");
- if(!OFFICIAL_HOSTS.some(allowed=>host===allowed||host.endsWith("."+allowed)))throw Error("Source host is not on the approved official-source list.");
+ if(!OFFICIAL_HOSTS.includes(host))throw Error("Source host is not on the approved official-source list.");
  const sourceType=cleanText(input.sourceType,40,"Source type");
  if(!SOURCE_TYPES.has(sourceType))throw Error("Unsupported source type.");
  const observedAt=cleanText(input.observedAt,40,"Observation timestamp");
