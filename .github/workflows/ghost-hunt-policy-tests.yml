@@ -1,0 +1,26 @@
+name: Ghost Hunt policy tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/src/ghost-hunt-*.mjs"
+      - "backend/src/eye-tool-review.mjs"
+      - ".github/workflows/ghost-hunt-policy-tests.yml"
+  pull_request:
+    paths:
+      - "backend/src/ghost-hunt-*.mjs"
+      - "backend/src/eye-tool-review.mjs"
+      - ".github/workflows/ghost-hunt-policy-tests.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test Ghost Hunt policy and owner-only API
+        run: node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs
