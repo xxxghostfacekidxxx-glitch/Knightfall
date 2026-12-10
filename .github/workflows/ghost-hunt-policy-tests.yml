@@ -32,4 +32,4 @@ jobs:
           node --check backend/src/eye-tool-review.mjs
           node --check public/ghost-hunt.js
       - name: Test Ghost Hunt policy and owner-only API
-        run: node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs
+        run: node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs backend/src/ghost-hunt-report.test.mjs
