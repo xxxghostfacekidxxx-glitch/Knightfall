@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {GHOST_HUNT_CAPABILITIES,validateGhostHuntEvidenceReference} from "./ghost-hunt-policy.mjs";
+import {GHOST_HUNT_CAPABILITIES,validateGhostHuntEvidenceReference,fingerprintGhostHuntEvidenceReference,verifyGhostHuntEvidenceFingerprint} from "./ghost-hunt-policy.mjs";
 
 test("Ghost Hunt is owner-only, source-provenance focused, and has no covert tracking capability",()=>{
  assert.equal(GHOST_HUNT_CAPABILITIES.visibility,"Osiris-only");
@@ -36,4 +36,16 @@ test("rejects nonofficial sources, insecure URLs, embedded credentials and unsup
 test("rejects subject identifiers, coordinates, and narrative fields rather than accepting them",()=>{
  const input={sourceUrl:"https://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09",name:"Example",phone:"5551234",latitude:41.5,longitude:-93.6,note:"private details"};
  assert.throws(()=>validateGhostHuntEvidenceReference(input),/Unexpected fields/);
+});
+
+
+test("creates a reproducible SHA-256 fingerprint and detects changed evidence metadata",async()=>{
+ const input={sourceUrl:"https://iowacourts.gov/public-records?tracking=discarded",sourceType:"court-record",observedAt:"2026-12-09T09:00:00-06:00",publishedAt:"2026-12-08T12:00:00Z"};
+ const result=await fingerprintGhostHuntEvidenceReference(input);
+ assert.equal(result.integrity.algorithm,"SHA-256");
+ assert.match(result.integrity.digest,/^[a-f0-9]{64}$/);
+ assert.equal(result.integrity.stored,false);
+ assert.equal(await verifyGhostHuntEvidenceFingerprint(input,result.integrity.digest),true);
+ assert.equal(await verifyGhostHuntEvidenceFingerprint({...input,sourceType:"official-public-notice"},result.integrity.digest),false);
+ assert.equal(await verifyGhostHuntEvidenceFingerprint(input,"not-a-digest"),false);
 });
