@@ -24,3 +24,10 @@ Run:
 `node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs`
 
 A passing local or CI test does not prove that the Cloudflare Worker has deployed the new revision.
+
+## Report builder
+- The Osiris-only Ghost Hunt page includes a client-side report builder for title, case/reference number, receiving agency/unit, preparer, date, executive summary, observations/chronology, and source references.
+- Each source is added only after the existing official-domain and timestamp validator responds. The browser keeps report fields and source list in memory only; no report data is posted to the API, saved to local/session storage, or written to D1.
+- The user can preview, print/save as PDF through the browser, or download a standalone HTML report. Nothing is emailed or transmitted to an agency.
+- Generated reports escape user-entered text and label source status as unverified. They include limitations explaining that metadata hashes are not signatures, trusted timestamps, or certified chain of custody. The report is a user-prepared compilation, not an official agency record.
+- Clear Draft removes the in-memory fields and source list from the page. Downloaded copies remain under the user's control.
