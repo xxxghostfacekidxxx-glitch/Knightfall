@@ -7,7 +7,8 @@ Implemented December 9, 2026.
 - `GET /api/god/eye/tools/ghost-hunt` exposes that contract only after the existing Osiris owner gate succeeds.
 - `POST /api/god/eye/tools/ghost-hunt/evidence-reference` accepts a bounded HTTPS source reference from a small allowlist of official government domains and normalizes its source type and timestamps.
 - Both routes run inside the existing owner-only Eye of Chaos tool handler. Writes require same-site origin and JSON content type.
-- Evidence references are **not persisted**. The route returns `stored:false`; it does not fetch the source, establish its truth, identify a person, establish a current location, or authorize an action.
+- Evidence references are **not persisted**. The route returns `stored:false` and a deterministic SHA-256 fingerprint over normalized source URL, host, source type, and timestamps. Rechecking the same reference reproduces the fingerprint; changed metadata produces a different fingerprint. This is a tamper-evident comparison aid, not a digital signature, trusted timestamp, chain of custody, or proof that a source is authentic.
+- Fingerprints are calculated in memory for the response only. No database table, browser storage, or server-side evidence ledger is created.
 - No new D1 tables, polling, scheduled jobs, third-party services, external notifications, or provider charges were introduced.
 
 ## Explicit boundaries
@@ -16,7 +17,7 @@ Implemented December 9, 2026.
 - No case-subject names, phone numbers, addresses, coordinates, narrative notes, credentials, or tokens are accepted by the evidence-reference validator.
 - The endpoint is a provenance formatter, not a legal determination or a substitute for source verification.
 - The owner-only navigation link and noindex source-reference page are implemented. The page shell itself is a static asset; every data request is still blocked by the Osiris API gate.
-- Encrypted case persistence, retention controls, evidence hashing, and provider integration are not implemented yet.
+- Encrypted case persistence, retention controls, append-only ledger storage, trusted timestamping, and provider integration are not implemented yet. A SHA-256 metadata fingerprint is implemented, but it is not a substitute for those controls.
 
 ## Verification
 Run:
