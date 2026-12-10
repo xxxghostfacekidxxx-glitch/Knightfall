@@ -97,3 +97,6 @@ body.eye-page{background:radial-gradient(ellipse at 15% 4%,#6b37652b,transparent
 .eye-page .eye-result summary{cursor:pointer;color:var(--eye-gold);font-weight:800}
 .eye-page .eye-result pre{max-height:360px;overflow:auto}
 @media(max-width:760px){.eye-page .eye-library-toolbar{grid-template-columns:minmax(0,1fr)}.eye-page .eye-message-layout{grid-template-columns:minmax(0,1fr)}.eye-page .eye-message-shelves{max-height:240px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+
+/* Ghost Hunt local report builder */
+.eye-page #ghost-report-form{display:grid;gap:.7rem;margin:1rem 0}.eye-page #ghost-report-form label{display:grid;gap:.35rem}.eye-page #ghost-report-form :is(input,textarea){width:100%;box-sizing:border-box;background:#171120;color:#f5eafa;border:1px solid #79566b;border-radius:10px;padding:.7rem;font:inherit}.eye-page #ghost-report-form textarea{resize:vertical}.eye-page #ghost-report-sources{overflow-wrap:anywhere}.eye-page .eye-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.eye-page .eye-actions button{min-height:44px}.eye-page #ghost-report-frame{width:100%;height:70vh;background:#fff;border:1px solid #79566b;border-radius:10px}.eye-page #ghost-report-preview-panel{margin-top:1rem}
