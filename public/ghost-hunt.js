@@ -28,7 +28,11 @@ form.addEventListener("submit",async event=>{
   const payload={sourceUrl:$("ghost-source-url").value.trim(),sourceType:$("ghost-source-type").value,observedAt:observed.toISOString()};
   if(publishedValue){const published=new Date(publishedValue);if(!Number.isFinite(published.getTime()))throw Error("Enter a valid publication time.");payload.publishedAt=published.toISOString();}
   const data=await call("/evidence-reference",{method:"POST",body:JSON.stringify(payload)});
-  result.textContent=JSON.stringify(data,null,2);result.hidden=false;resultStatus.textContent="Reference passed the source-format checks. It remains unverified and was not saved.";
+  if(!data.evidence||!data.integrity?.digest)throw Error("The source validator returned an incomplete reference.");
+  const source={...data.evidence,integrity:data.integrity};
+  if(!reportSources.some(item=>item.integrity?.digest===source.integrity.digest))reportSources.push(source);
+  renderSources();
+  result.textContent=JSON.stringify(data,null,2);result.hidden=false;resultStatus.textContent="Source added to this report draft. It remains unverified and exists only in this browser tab.";
  }catch(error){resultStatus.textContent=error.message||"Reference rejected.";}
  finally{submit.disabled=false;}
 });
