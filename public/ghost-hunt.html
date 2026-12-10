@@ -19,7 +19,18 @@
 </header>
 <p id="ghost-status" class="eye-status" role="status" aria-live="polite">Checking owner access…</p>
 <section id="ghost-workspace" class="eye-panel" hidden>
-<h2>Evidence reference check</h2>
+<h2>Build a presentable report</h2>
+<p>Report details and notes stay in this browser tab only. Nothing is saved to Knightfall or sent to an agency. Use neutral wording and separate direct observations from conclusions.</p>
+<form id="ghost-report-form">
+<label for="ghost-report-title">Report title<input id="ghost-report-title" maxlength="120" value="Public-source information report" required></label>
+<label for="ghost-report-case">Case / reference number (optional)<input id="ghost-report-case" maxlength="80" autocomplete="off"></label>
+<label for="ghost-report-agency">Prepared for (agency / unit)<input id="ghost-report-agency" maxlength="120"></label>
+<label for="ghost-report-author">Prepared by<input id="ghost-report-author" maxlength="120"></label>
+<label for="ghost-report-date">Report date<input id="ghost-report-date" type="date" required></label>
+<label for="ghost-report-summary">Executive summary<textarea id="ghost-report-summary" maxlength="5000" rows="5" placeholder="Summarize the purpose and key points. Clearly label anything not independently confirmed."></textarea></label>
+<label for="ghost-report-observations">Observations / chronology<textarea id="ghost-report-observations" maxlength="12000" rows="8" placeholder="Record what the source actually says, relevant dates, and what remains uncertain. Avoid speculation."></textarea></label>
+</form>
+<h2>Source references</h2>
 <p>This tool checks that a source link uses an approved official government domain and normalizes its timestamps. It does not fetch or verify the source, identify a person, locate anyone, or save the reference.</p>
 <form id="ghost-evidence-form">
 <label for="ghost-source-url">Official source URL
@@ -39,13 +50,17 @@
 <label for="ghost-published-at">Source publication time (optional)
 <input id="ghost-published-at" type="datetime-local">
 </label>
-<button id="ghost-submit" type="submit">Validate source reference</button>
+<button id="ghost-submit" type="submit">Validate and add source</button>
 </form>
+<ul id="ghost-report-sources" aria-live="polite"></ul>
 <p id="ghost-result-status" role="status"></p>
+<div class="eye-actions"><button id="ghost-report-preview" type="button">Preview report</button><button id="ghost-report-print" type="button">Print / save as PDF</button><button id="ghost-report-download" type="button">Download report HTML</button><button id="ghost-report-reset" type="button">Clear report draft</button></div>
+<p class="eye-note">The report is generated locally in this browser tab. Downloaded reports are your responsibility to store and share securely. A source URL and hash do not prove that the source is authentic or complete.</p>
+<section id="ghost-report-preview-panel" hidden><h2>Report preview</h2><iframe id="ghost-report-frame" title="Generated report preview" sandbox=""></iframe></section>
 <pre id="ghost-result" class="eye-result" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
 <h2>Capability boundaries</h2>
 <ul id="ghost-capabilities"></ul>
-<p class="eye-note">No subject names, personal phone numbers, private addresses, coordinates, account identifiers, passwords, or case narratives belong in this form. References are not retained.</p>
+<p class="eye-note">The source-reference validator accepts official source metadata only. Report text remains local to this tab and is not submitted to the server.</p>
 </section>
 </main>
 </body>
