@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {buildGhostHuntReportHtml} from "../../public/ghost-hunt-report.mjs";
+
+test("report renders entered fields and source provenance with clear limitations",()=>{
+ const html=buildGhostHuntReportHtml({title:"Pickup briefing",caseReference:"REF-42",preparedFor:"County unit",preparedBy:"Analyst",reportDate:"2026-12-09",summary:"Observed public notice.",observations:"Reviewed on date shown.",sources:[{sourceType:"court-record",sourceUrl:"https://iowacourts.gov/public",sourceHost:"iowacourts.gov",observedAt:"2026-12-09T12:00:00.000Z",verification:"unverified",integrity:{digest:"a".repeat(64)}}]});
+ assert.match(html,/Pickup briefing/);assert.match(html,/iowacourts\.gov/);assert.match(html,/not a digital signature/);assert.match(html,/unverified/);
+});
+
+test("report escapes user-provided markup",()=>{
+ const html=buildGhostHuntReportHtml({title:"<script>alert(1)</script>",summary:"<img src=x onerror=alert(1)>",reportDate:"2026-12-09"});
+ assert.doesNotMatch(html,/<script>alert/);assert.doesNotMatch(html,/<img src=x/);assert.match(html,/&lt;script&gt;/);assert.match(html,/&lt;img/);
+});
