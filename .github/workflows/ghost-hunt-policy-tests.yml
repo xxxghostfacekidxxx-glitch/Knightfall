@@ -8,11 +8,13 @@ on:
       - "public/ghost-hunt.*"
       - "public/eye-of-horus.html"
       - "public/eye-of-horus.css"
+      - "scripts/ghost-hunt-ui.test.mjs"
       - ".github/workflows/ghost-hunt-policy-tests.yml"
   pull_request:
     paths:
       - "backend/src/ghost-hunt-*.mjs"
       - "backend/src/eye-tool-review.mjs"
+      - "scripts/ghost-hunt-ui.test.mjs"
       - ".github/workflows/ghost-hunt-policy-tests.yml"
   workflow_dispatch:
 permissions:
@@ -31,5 +33,6 @@ jobs:
         run: |
           node --check backend/src/eye-tool-review.mjs
           node --check public/ghost-hunt.js
+          node --check public/ghost-hunt-report.mjs
       - name: Test Ghost Hunt policy and owner-only API
-        run: node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs backend/src/ghost-hunt-report.test.mjs
+        run: node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs backend/src/ghost-hunt-report.test.mjs scripts/ghost-hunt-ui.test.mjs
