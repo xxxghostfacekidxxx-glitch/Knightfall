@@ -317,6 +317,8 @@ ok("New cabinets are linked from the main arcade and registered in the player re
 const handoffRoutes = await readFile(path.join(root,"backend/src/ai-handoff.js"),"utf8");
 const companionRoutes = await readFile(path.join(root,"backend/src/chaos-companion.mjs"),"utf8");
 const delegatedApiImplemented = endpoint => {
+  if(endpoint==="/api/god/eye/tools/ghost-hunt") return worker.includes("handleEyeOfHorus(") && eyeRoutes.includes("handleEyeToolReview(") && eyeToolRoutes.includes('url.pathname===prefix+"/ghost-hunt"');
+  if(endpoint==="/api/god/eye/tools/ghost-hunt/evidence-reference") return worker.includes("handleEyeOfHorus(") && eyeRoutes.includes("handleEyeToolReview(") && eyeToolRoutes.includes('url.pathname===prefix+"/ghost-hunt/evidence-reference"');
   if(endpoint==="/api/ai-handoff/tasks"||endpoint==="/api/ai-handoff/notes"){
     const subpath=endpoint.slice("/api/ai-handoff".length);
     return worker.includes("handleAiHandoff(") &&
