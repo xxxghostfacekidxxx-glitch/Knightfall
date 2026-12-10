@@ -316,6 +316,8 @@ ok("New cabinets are linked from the main arcade and registered in the player re
 // exact endpoint implementation, or fail the release audit.
 const handoffRoutes = await readFile(path.join(root,"backend/src/ai-handoff.js"),"utf8");
 const companionRoutes = await readFile(path.join(root,"backend/src/chaos-companion.mjs"),"utf8");
+const eyeRoutes = await readFile(path.join(root,"backend/src/eye-of-horus.js"),"utf8");
+const eyeToolRoutes = await readFile(path.join(root,"backend/src/eye-tool-review.mjs"),"utf8");
 const delegatedApiImplemented = endpoint => {
   if(endpoint==="/api/god/eye/tools/ghost-hunt") return worker.includes("handleEyeOfHorus(") && eyeRoutes.includes("handleEyeToolReview(") && eyeToolRoutes.includes('url.pathname===prefix+"/ghost-hunt"');
   if(endpoint==="/api/god/eye/tools/ghost-hunt/evidence-reference") return worker.includes("handleEyeOfHorus(") && eyeRoutes.includes("handleEyeToolReview(") && eyeToolRoutes.includes('url.pathname===prefix+"/ghost-hunt/evidence-reference"');
