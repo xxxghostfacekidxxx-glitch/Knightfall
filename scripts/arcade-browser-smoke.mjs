@@ -595,7 +595,7 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.stack || error.message));
     try {
-      const response = await page.goto(base + game.path, { waitUntil: "networkidle", timeout: 30000 });
+      const response = await page.goto(base + game.path, { waitUntil: "domcontentloaded", timeout: 15000 });
       if (!response || response.status() !== 200) {
         console.error(`FAIL ${game.name}: page returned ${response?.status() ?? "no response"}`);
         failed = true;
