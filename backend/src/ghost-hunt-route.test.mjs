@@ -27,6 +27,9 @@ test("evidence-reference endpoint validates an official URL and never stores it"
  const body=await response.json();
  assert.equal(body.stored,false);
  assert.equal(body.evidence.verification,"unverified");
+ assert.equal(body.integrity.algorithm,"SHA-256");
+ assert.match(body.integrity.digest,/^[a-f0-9]{64}$/);
+ assert.equal(body.integrity.stored,false);
  assert.equal(body.evidence.sourceUrl,"https://iowacourts.gov/public-records");
  assert.match(body.notice,/not been stored/);
 });
