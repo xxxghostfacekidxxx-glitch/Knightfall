@@ -42,3 +42,19 @@ export function validateGhostHuntEvidenceReference(input){
   note:"This records source provenance only. It does not identify a person, establish a current location, or authorize action."
  });
 }
+
+
+function canonicalEvidence(evidence){
+ return JSON.stringify({sourceUrl:evidence.sourceUrl,sourceHost:evidence.sourceHost,sourceType:evidence.sourceType,observedAt:evidence.observedAt,publishedAt:evidence.publishedAt});
+}
+export async function fingerprintGhostHuntEvidenceReference(input,cryptoProvider=globalThis.crypto){
+ const evidence=validateGhostHuntEvidenceReference(input);
+ if(!cryptoProvider?.subtle?.digest)throw Error("SHA-256 fingerprinting is unavailable in this runtime.");
+ const digest=await cryptoProvider.subtle.digest("SHA-256",new TextEncoder().encode(canonicalEvidence(evidence)));
+ const hex=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+ return Object.freeze({evidence,integrity:Object.freeze({algorithm:"SHA-256",digest:hex,canonicalization:"ghost-hunt-evidence-v1",stored:false})});
+}
+export async function verifyGhostHuntEvidenceFingerprint(input,expectedDigest,cryptoProvider=globalThis.crypto){
+ if(typeof expectedDigest!=="string"||! /^[a-f0-9]{64}$/i.test(expectedDigest))return false;
+ try{const result=await fingerprintGhostHuntEvidenceReference(input,cryptoProvider);return result.integrity.digest===expectedDigest.toLowerCase();}catch{return false;}
+}
