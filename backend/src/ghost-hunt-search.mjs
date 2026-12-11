@@ -60,6 +60,7 @@ export async function searchGhostHuntPublicSources(input,{fetcher=(...args)=>glo
   html=await readBoundedText(response);
  }catch(error){
   if(String(error?.message||"").includes("size limit"))throw error;
+  if(String(error?.message||"").startsWith("HTTP "))throw Error("Public search provider is temporarily unavailable ("+String(error.message).slice(5)+").");
   if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("Public search provider took longer than 25 seconds and timed out. No search results were received; try again.");
   throw Error("Could not reach the primary public search provider. Check the connection and try again.");
  }
