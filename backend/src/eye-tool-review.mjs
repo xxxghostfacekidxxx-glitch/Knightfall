@@ -47,7 +47,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(url.pathname===prefix+"/ghost-hunt"&&request.method==="GET")return respond({capabilities:GHOST_HUNT_CAPABILITIES,notice:"Private evidence-reference tools only. No person-location search, device tracking, or external disclosure."});
  if(url.pathname===prefix+"/ghost-hunt/search"&&request.method==="POST"){
   if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin")))return respond({error:"Same-site request required."},403);
-  if(!/^application\\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
+  if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
   let input;try{const raw=await request.text();if(raw.length>2048)throw Error("Input too large.");input=JSON.parse(raw);}catch{return respond({error:"Invalid or oversized public-search request."},400);}
   try{return respond(await searchGhostHuntPublicSources(input,{fetcher}));}
   catch(error){return respond({error:String(error?.message||"Public-source search failed.").slice(0,240)},422);}
