@@ -34,3 +34,11 @@ test("Ghost Hunt exposes bounded public-source discovery and report capture",()=
  assert.match(client,/searchExcerpt:item\.snippet/);
  assert.match(renderer,/Search-engine excerpt/);
 });
+
+test("Eye of Horus exposes Ghost Hunt to verified Osiris even if the separate tool registry fails",async()=>{
+ const eyePage=await readFile(new URL("../public/eye-of-horus.html",import.meta.url),"utf8");
+ const eyeClient=await readFile(new URL("../public/eye-of-horus.js",import.meta.url),"utf8");
+ assert.match(eyePage,/<a href="\/ghost-hunt\.html" data-eye-verified-owner hidden>Ghost Hunt<\/a>/);
+ assert.match(eyeClient,/for\(const b of document\.querySelectorAll\("\[data-eye-verified-owner\]"\)\)b\.hidden=!verifiedOwner/);
+ assert.doesNotMatch(eyePage,/<a href="\/ghost-hunt\.html" data-eye-owner hidden>/);
+});
