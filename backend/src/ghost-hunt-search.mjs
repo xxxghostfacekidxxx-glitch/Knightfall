@@ -64,14 +64,14 @@ export async function searchGhostHuntPublicSources(input,{fetcher=(...args)=>glo
   if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("Public search provider took longer than 25 seconds and timed out. No search results were received; try again.");
   throw Error("Could not reach the primary public search provider. Check the connection and try again.");
  }
- const blocks=[...html.matchAll(/<div[^>]*class=["'][^"']*\\bresult\\b[^"']*["'][^>]*>([\s\\S]*?)(?=<div[^>]*class=["'][^"']*\\bresult\\b|$)/gi)].slice(0,12);
+ const blocks=[...html.matchAll(/<div[^>]*class=["'][^"']*\bresult\b[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*\bresult\b|$)/gi)].slice(0,12);
  const results=[];
  for(const match of blocks){
   const block=match[1];
-  const anchor=block.match(/<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\s\\S]*?)<\/a>/i);
+  const anchor=block.match(/<a[^>]*class=["'][^"']*result__a[^"']*["'][^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
   if(!anchor)continue;
   const sourceUrl=resultUrl(anchor[1]);if(!sourceUrl||results.some(x=>x.url===sourceUrl))continue;
-  const snippetMatch=block.match(/<a[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\\S]*?)<\/a>|<td[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\\S]*?)<\/td>/i);
+  const snippetMatch=block.match(/<a[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>|<td[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/td>/i);
   results.push({title:clean(decode(anchor[2]),180),url:sourceUrl,domain:new URL(sourceUrl).hostname.replace(/^www\./,""),snippet:clean(decode(snippetMatch?.[1]||snippetMatch?.[2]||""),420),verification:"unverified",confidence:"lead",sourceType:"public-web-search"});
   if(results.length===8)break;
  }
