@@ -5,12 +5,12 @@ export const GHOST_HUNT_CAPABILITIES=Object.freeze({
  id:"ghost-hunt",
  visibility:"Osiris-only",
  mode:"case evidence and source provenance",
- features:["public web discovery for organizations, businesses, public agencies, and public projects","official-source host screening","source-reference validation","timestamp normalization","source-linked report assembly with unverified-lead labels"],
+ features:["public web discovery for self-search of published mentions, organizations, businesses, public agencies, and public projects","official-source host screening","source-reference validation","timestamp normalization","source-linked report assembly with unverified-lead labels"],
  integrations:{agencyLocationFeed:{available:false,requires:"documented agency/vendor API, case-scoped authorization, and provider-side audit controls"}},
  prohibited:["private-person dossier building or identity correlation","covert personal-device tracking","phone or account geolocation","IP-based person locating","credential or account access","facial recognition or biometric identification","bulk person-search or cross-platform identity correlation"],
  persistence:"disabled until a separately reviewed encrypted-storage and retention design is approved",
  externalDisclosure:true,
- externalDisclosureDetails:"Only the bounded search phrase and selected scope are sent to DuckDuckGo; report text and evidence references are not sent."
+ externalDisclosureDetails:"Only the bounded search phrase and selected scope are sent to DuckDuckGo, or to Bing RSS if DuckDuckGo serves a challenge page; report text and evidence references are not sent."
 });
 const cleanText=(value,max,label)=>{if(typeof value!=="string")return "";const text=value.trim();if(text.length>max)throw Error(label+" is too long.");return text;};
 export function validateGhostHuntEvidenceReference(input){
