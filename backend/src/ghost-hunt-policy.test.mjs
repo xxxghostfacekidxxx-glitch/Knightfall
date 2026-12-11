@@ -21,6 +21,17 @@ test("accepts a timestamped reference from an approved official source without c
  assert.equal(iowaDps.sourceHost,"dps.iowa.gov");
 });
 
+test("accepts the exact official Iowa and Polk County domains linked in the Ghost Hunt source desk",()=>{
+ const hosts=["iowacourts.state.ia.us","polkcountyiowa.gov","co.polk.ia.us","sos.iowa.gov","iowacriminalhistory.iowa.gov"];
+ for(const host of hosts){
+  const result=validateGhostHuntEvidenceReference({sourceUrl:`https://${host}/public-records`,sourceType:"other-public-record",observedAt:"2026-12-10"});
+  assert.equal(result.sourceHost,host);
+ }
+ for(const host of ["records.iowacourts.state.ia.us","polkcountyiowa.gov.example.com","fake-co.polk.ia.us"]){
+  assert.throws(()=>validateGhostHuntEvidenceReference({sourceUrl:`https://${host}/public-records`,sourceType:"other-public-record",observedAt:"2026-12-10"}));
+ }
+});
+
 test("rejects nonofficial sources, insecure URLs, embedded credentials and unsupported source types",()=>{
  for(const input of [
   {sourceUrl:"http://iowacourts.gov/x",sourceType:"court-record",observedAt:"2026-12-09"},
