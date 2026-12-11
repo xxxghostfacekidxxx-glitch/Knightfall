@@ -4,7 +4,8 @@ import {GHOST_HUNT_CAPABILITIES,validateGhostHuntEvidenceReference,fingerprintGh
 
 test("Ghost Hunt is owner-only, source-provenance focused, and has no covert tracking capability",()=>{
  assert.equal(GHOST_HUNT_CAPABILITIES.visibility,"Osiris-only");
- assert.equal(GHOST_HUNT_CAPABILITIES.externalDisclosure,false);
+ assert.equal(GHOST_HUNT_CAPABILITIES.externalDisclosure,true);
+ assert.match(GHOST_HUNT_CAPABILITIES.externalDisclosureDetails,/DuckDuckGo/);
  assert.equal(GHOST_HUNT_CAPABILITIES.integrations.agencyLocationFeed.available,false);
  assert.ok(GHOST_HUNT_CAPABILITIES.prohibited.includes("covert personal-device tracking"));
  assert.equal(GHOST_HUNT_CAPABILITIES.persistence,"disabled until a separately reviewed encrypted-storage and retention design is approved");
