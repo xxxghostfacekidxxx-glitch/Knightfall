@@ -9,13 +9,13 @@ const matrix=[
  ["member",{role:"member"},[]],
  ["creator",{role:"member",public_title:"Digital Creator"},["can_create"]],
  ["moderator",{role:"moderator"},["can_moderate"]],
- ["administrator",{role:"admin"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos"]],
+ ["administrator",{role:"admin"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]],
  ["Isis",{role:"admin",is_isis:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
  ["Osiris",{role:"god"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
  ["pending invite",{role:"member",handoff_invited:1},["can_handoff"]],
  ["accepted member",{role:"member",is_isis:1},["can_handoff","can_read_handoff"]],
  ["revoked partner",{role:"member",username:"knightfallsamantha"},[]],
- ["owner-lookalike",{role:"admin",username:"knightfall"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos"]]
+ ["owner-lookalike",{role:"admin",username:"knightfall"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]]
 ];
 const keys=[...new Set(matrix.flatMap(row=>row[2]))];
 for(const [name,attrs,permissions] of matrix)test(name+" visibility agrees with the Worker",()=>{
