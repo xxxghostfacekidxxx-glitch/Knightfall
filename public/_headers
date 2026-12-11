@@ -11,11 +11,9 @@
 # Revalidate the shared theme on every visit; the PWA retains offline fallback.
 /theme.css
   Cache-Control: no-cache, max-age=0, must-revalidate
-/homepage.css
+/home*.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /section-directory.css
-  Cache-Control: no-cache, max-age=0, must-revalidate
-/home-*.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /design-system.css
   Cache-Control: no-cache, max-age=0, must-revalidate
@@ -66,7 +64,7 @@
   Cache-Control: private, no-store
 /messages.css
   Cache-Control: no-cache, max-age=0, must-revalidate
-/chaosphere-*.css
+/chaos*.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaosphere-extras.js
   Cache-Control: no-cache, max-age=0, must-revalidate
@@ -90,8 +88,6 @@
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaos-cartridge.html
   Cache-Control: no-cache, max-age=0, must-revalidate
-/chaos-cartridge-theme.css
-  Cache-Control: no-cache, max-age=0, must-revalidate
 /chat-bubbles.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaosphere-imp.js
@@ -113,8 +109,6 @@
 /chaos-textract*
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaos-crucible*
-  Cache-Control: no-cache, max-age=0, must-revalidate
-/chaos-glitch.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 
 # Gothic Creator: revalidate all first-party chrome CSS after palette removal.
@@ -202,8 +196,6 @@
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaos-forge-core.mjs
   Cache-Control: no-cache, max-age=0, must-revalidate
-/chaos-forge.css
-  Cache-Control: no-cache, max-age=0, must-revalidate
 
 /samantha-chaos.html
   Cache-Control: private, no-store
@@ -217,8 +209,6 @@
   Cache-Control: no-cache, max-age=0, must-revalidate
 /chaos-visual-lab.js
   Cache-Control: no-cache, max-age=0, must-revalidate
-/chaos-visual-lab.css
-  Cache-Control: no-cache, max-age=0, must-revalidate
 /chaos-openverse.mjs
   Cache-Control: no-cache, max-age=0, must-revalidate
 /vendor/visual-lab/*
@@ -226,8 +216,6 @@
 
 # Keep the fixed Miss Chaos picture picker fresh; the popup and dock cache rules are already defined above.
 /chaos-chat-image-picker.mjs
-  Cache-Control: no-cache, max-age=0, must-revalidate
-/chaos-chat-image-picker.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /creator-art-studio.js
   Cache-Control: no-cache, max-age=0, must-revalidate
