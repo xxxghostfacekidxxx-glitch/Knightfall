@@ -200,15 +200,15 @@ html body.home-page[data-kf-theme] :is(.home-intro h1,.home-intro h2,.kf-start-h
 html body.home-page[data-kf-theme] :is(.home-intro h1 span,.kf-start-eyebrow,.kf-start-card>span,.activity-eyebrow) {
   color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));
 }
-html body.home-page[data-kf-theme] :is(.kf-start-here,.kf-chaos-intro,.kf-realm-atlas,.ecosystem-section,.home-activity,.kf-theme-art-showcase) {
+html body.home-page[data-kf-theme] :is(.kf-start-here,.kf-chaos-intro,.kf-realm-atlas,.ecosystem-section,.home-activity,.kf-egyptian-pavilion,.kf-theme-art-showcase) {
   border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
   background-color:var(--kf-panel,var(--kf-crew-surface,#151820));
   color:var(--kf-text,#eee);
 }
-html body.home-page[data-kf-theme] :is(.kf-start-heading>p:last-child,.kf-atlas-copy p p,.kf-theme-art-card p,.activity-heading p,.kf-start-card p) {
+html body.home-page[data-kf-theme] :is(.kf-start-heading>p:last-child,.kf-atlas-copy p,.kf-egyptian-art-card p,.kf-theme-art-card p,.activity-heading p,.kf-start-card p) {
   color:var(--kf-muted,#b9b3b8);
 }
-html body.home-page[data-kf-theme] :is(.kf-start-card,.kf-atlas-card,.directory-group,.activity-post,.kf-theme-art-card) {
+html body.home-page[data-kf-theme] :is(.kf-start-card,.kf-atlas-card,.directory-group,.activity-post,.kf-egyptian-art-card,.kf-theme-art-card) {
   border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
   background:var(--kf-panel-2,var(--kf-crew-depth,#10141b));
   color:var(--kf-text,#eee);
