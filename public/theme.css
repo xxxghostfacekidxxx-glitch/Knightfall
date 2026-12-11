@@ -16,6 +16,7 @@
 @import url("/egyptian-eclipse-theme.css?v=20261203-art1");
 @import url("/knightfall-art-theme-variables.css?v=20261203-art2");
 @import url("/knightfall-art-theme-template.css?v=20261203-art1");
+@import url("/celestial-theme-presets.css?v=20261211-celestial-theme-engine1");
 :root{color-scheme:dark}
 
 :focus-visible{outline:2px solid var(--kf-accent-bright);outline-offset:3px}
@@ -256,4 +257,3 @@ html[data-kf-page-hidden="true"] .kf-ticker-track{animation-play-state:paused}
 [data-god-only][hidden],[data-god-vault-tab][hidden],[data-god-vault-panel][hidden],
 [data-chaos-god-only][hidden],[data-chaos-approval-access][hidden],[data-protected-control][hidden],
 [data-theme-forge][hidden],[data-handoff-admin][hidden]{display:none!important}
-@import url("/celestial-theme-presets.css?v=20261211-celestial-theme-engine1");
