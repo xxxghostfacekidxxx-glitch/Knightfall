@@ -171,7 +171,7 @@ test("Moonology owns its final Sanctum CSS layer and is included in the page cas
 
 test("homepage paint aliases follow the published theme instead of root-level legacy colors",()=>{
  const home=read("homepage.css"),start=read("home-start.css"),engine=read("realm-theme-engine.css");
- assert.match(home,/:root\{[^}]*--accent:var\(--af-ember\)/);
+ assert.match(home,/:root\{[^}]*--accent:var\(--kf-accent,var\(--af-ember\)\)/);
  assert.match(engine,/--accent:var\(--kf-accent,var\(--af-ember\)\)/);
  assert.match(engine,/--panel:var\(--kf-panel,var\(--af-surface\)\)/);
  assert.match(engine,/\.manifesto::before/);
