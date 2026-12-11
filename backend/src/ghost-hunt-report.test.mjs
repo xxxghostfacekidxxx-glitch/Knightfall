@@ -11,3 +11,10 @@ test("report escapes user-provided markup",()=>{
  const html=buildGhostHuntReportHtml({title:"<script>alert(1)</script>",summary:"<img src=x onerror=alert(1)>",reportDate:"2026-12-09"});
  assert.doesNotMatch(html,/<script>alert/);assert.doesNotMatch(html,/<img src=x/);assert.match(html,/&lt;script&gt;/);assert.match(html,/&lt;img/);
 });
+
+test("report preserves search excerpts as unverified and escapes markup",()=>{
+ const html=buildGhostHuntReportHtml({title:"Public-source brief",reportDate:"2026-12-11",sources:[{sourceType:"public-web-search lead · DuckDuckGo",sourceUrl:"https://example.org/about",sourceHost:"example.org",observedAt:"2026-12-11T10:00:00.000Z",verification:"unverified · search lead",searchExcerpt:"Official page says <script>alert(1)</script>"}]});
+ assert.match(html,/Search-engine excerpt \(unverified, not the original source\)/);
+ assert.match(html,/Official page says &lt;script&gt;/);
+ assert.doesNotMatch(html,/<script>alert/);
+});
