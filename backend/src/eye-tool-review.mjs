@@ -29,6 +29,7 @@ import {intelligenceRecords,intelligenceCategories,searchIntelligence,liveArxivP
 import {handleMindFile} from "./mind-local-files.mjs";
 import {refreshLiveResearch,readLiveResearch,allLiveResearch,liveResearchStatus} from "./order100-live-research.mjs";
 import {GHOST_HUNT_CAPABILITIES,fingerprintGhostHuntEvidenceReference} from "./ghost-hunt-policy.mjs";
+import {searchGhostHuntPublicSources} from "./ghost-hunt-search.mjs";
 export function canReviewTools(user,partner){return Boolean(user?.status==="active"&&user.role==="god"&&Number.isSafeInteger(Number(user.id))&&Number(user.id)>0&&Number(partner?.invited_by)===Number(user.id));}
 const registry=Object.freeze([{"id":"alien-eyes","name":"Alien Eyes","description":"Inspect a known public software repository; review declared license and maintenance metadata.","scope":"Public software projects only","execution":"owner-only"},{"id":"tree-sitter","name":"Tree-sitter","description":"Incremental concrete syntax trees and language grammars","source":"https://github.com/tree-sitter/tree-sitter","license":"MIT","division":"Forge / Byte","scope":"Software development research","execution":"not installed"},{"id":"pyright","name":"Pyright","description":"Python static type analysis","source":"https://github.com/microsoft/pyright","license":"MIT","division":"Patch / Forge","scope":"Software development research","execution":"not installed"},{"id":"tokenizers","name":"Hugging Face Tokenizers","description":"Train and evaluate original subword tokenizers","source":"https://github.com/huggingface/tokenizers","license":"Apache-2.0","division":"Tokenizer / Corpus","scope":"Software development research","execution":"not installed"},{"id":"llama-cpp","name":"llama.cpp","description":"Local inference runtime for compatible independently licensed weights","source":"https://github.com/ggml-org/llama.cpp","license":"MIT","division":"Relay / Quant","scope":"Software development research","execution":"not installed"},{"id":"lm-evaluation-harness","name":"LM Evaluation Harness","description":"Reproducible model benchmarking","source":"https://github.com/EleutherAI/lm-evaluation-harness","license":"MIT","division":"Baseline / Distill","scope":"Software development research","execution":"not installed"},{"id":"wasmtime","name":"Wasmtime","description":"WebAssembly runtime candidate for isolated execution research","source":"https://github.com/bytecodealliance/wasmtime","license":"Apache-2.0 with LLVM exception (verify exact revision)","division":"Kernel / Warden","scope":"Software development research","execution":"not installed"}]);
 const key=id=>"eye_tool_review:"+id;
@@ -44,6 +45,13 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  const mindFile=url.pathname.match(/^\/api\/god\/eye\/tools\/mind-file\/(research|military-curated|military-archive)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/);
  if(mindFile)return await handleMindFile(request,env,user,mindFile[1],mindFile[2],respond);
  if(url.pathname===prefix+"/ghost-hunt"&&request.method==="GET")return respond({capabilities:GHOST_HUNT_CAPABILITIES,notice:"Private evidence-reference tools only. No person-location search, device tracking, or external disclosure."});
+ if(url.pathname===prefix+"/ghost-hunt/search"&&request.method==="POST"){
+  if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin")))return respond({error:"Same-site request required."},403);
+  if(!/^application\\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
+  let input;try{const raw=await request.text();if(raw.length>2048)throw Error("Input too large.");input=JSON.parse(raw);}catch{return respond({error:"Invalid or oversized public-search request."},400);}
+  try{return respond(await searchGhostHuntPublicSources(input,{fetcher}));}
+  catch(error){return respond({error:String(error?.message||"Public-source search failed.").slice(0,240)},422);}
+ }
  if(url.pathname===prefix+"/ghost-hunt/evidence-reference"&&request.method==="POST"){
   if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin")))return respond({error:"Same-site request required."},403);
   if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
