@@ -85,6 +85,7 @@
       "/knightfall-requiem.css","/realm-theme-engine.css","/global-design-controls.css",
       "/egyptian-eclipse-theme.css","/knightfall-art-theme-variables.css",
       "/knightfall-art-theme-template.css",
+      "/celestial-theme-presets.css",
       "/chaosphere-polish.css","/chaosphere-neon.css","/chaosphere-next.css",
       "/chaosphere-themes.css","/chaosphere-ascendant.css"
     ]);
