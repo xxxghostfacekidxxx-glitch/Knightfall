@@ -1,0 +1,54 @@
+/* Celestial theme presets: the preserved Sanctum identity and its shared-site adaptation.
+ * Visual identity only. Realm/page structure remains owned by each page's scoped stylesheet.
+ * Both presets are safe for the shared site and independent realm scopes; profiles and games opt out.
+ */
+:root{--kf-celestial-presets-version:1}
+html body[data-kf-theme="cosmic_black_hole"]:not(.profile-custom-theme):not(.kf-gameplay-page):not(:has(#profile[data-theme])){
+ --kf-realm-metal:#d7b6f0;--kf-realm-glow:#b49de1;--kf-realm-tint:#171321;
+ --kf-bg:#05050a;--kf-panel:#0d0b16;--kf-panel-2:#171321;
+ --kf-accent:#d7b6f0;--kf-accent-bright:#f4eff8;
+ --kf-chrome-line:rgba(215,182,240,.28);--kf-line:var(--kf-chrome-line);
+ --kf-celestial-rose:#e9b8d1;--kf-celestial-gold:#e4cda0;
+ color:#f4eff8;
+ background-color:#05050a;
+ background-image:
+  radial-gradient(circle at 78% 12%,rgba(247,247,255,.88) 0 5.8%,rgba(205,208,224,.72) 6.2%,rgba(135,140,162,.42) 10%,transparent 27%),
+  radial-gradient(ellipse at 76% 14%,rgba(180,157,225,.17),transparent 36%),
+  linear-gradient(180deg,rgba(5,5,10,.08),rgba(5,5,10,.62) 44%,#05050a 88%);
+ background-attachment:fixed;
+}
+html body[data-kf-theme="celestial_sanctum"]:not(.profile-custom-theme):not(.kf-gameplay-page):not(:has(#profile[data-theme])){
+ --kf-realm-metal:#e4cda0;--kf-realm-glow:#b49de1;--kf-realm-tint:#21182b;
+ --kf-bg:#070711;--kf-panel:#100e1b;--kf-panel-2:#21182b;
+ --kf-accent:#d7b6f0;--kf-accent-bright:#f4eff8;
+ --kf-chrome-line:rgba(215,182,240,.32);--kf-line:var(--kf-chrome-line);
+ --kf-celestial-rose:#e9b8d1;--kf-celestial-gold:#e4cda0;
+ color:#f4eff8;
+ background-color:#070711;
+ background-image:
+  radial-gradient(ellipse at 78% 8%,rgba(180,157,225,.23),transparent 34%),
+  radial-gradient(ellipse at 16% 0%,rgba(233,184,209,.10),transparent 38%),
+  linear-gradient(180deg,#080811 0%,#100e1b 54%,#070711 100%);
+ background-attachment:fixed;
+}
+html body:is([data-kf-theme="cosmic_black_hole"],[data-kf-theme="celestial_sanctum"]):not(.profile-custom-theme):not(.kf-gameplay-page):not(:has(#profile[data-theme]))>.kf-header{
+ background:linear-gradient(100deg,#100e1beF,#080811e8 58%,#21182beF);
+ border-bottom:1px solid var(--kf-realm-metal);
+ box-shadow:0 10px 34px #0009;
+}
+html body:is([data-kf-theme="cosmic_black_hole"],[data-kf-theme="celestial_sanctum"]):not(.profile-custom-theme):not(.kf-gameplay-page):not(:has(#profile[data-theme])) :is([data-kf-art-hero],.home-intro,.kf-start-here,.kf-realm-atlas,.home-activity,.ecosystem-section,.admin-panel,.chaos-panel,.foundry-card,.builder-panel,.moon-panel,.diary-card,.directory-group,.kf-atlas-card){
+ border-color:color-mix(in srgb,var(--kf-realm-metal),transparent 48%);
+ box-shadow:0 18px 52px #0008,0 0 22px color-mix(in srgb,var(--kf-realm-glow),transparent 82%);
+}
+html body:is([data-kf-theme="cosmic_black_hole"],[data-kf-theme="celestial_sanctum"]):not(.profile-custom-theme):not(.kf-gameplay-page):not(:has(#profile[data-theme])) :is(h1,h2,h3){
+ text-shadow:0 2px 16px color-mix(in srgb,var(--kf-realm-glow),transparent 72%);
+}
+html body:is([data-kf-theme="cosmic_black_hole"],[data-kf-theme="celestial_sanctum"]):not(.profile-custom-theme):not(.kf-gameplay-page):not(:has(#profile[data-theme])) :is(a,button):focus-visible{
+ outline:2px solid var(--kf-accent-bright);outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+ html body:is([data-kf-theme="cosmic_black_hole"],[data-kf-theme="celestial_sanctum"]) *{scroll-behavior:auto}
+}
+@media(forced-colors:active){
+ html body:is([data-kf-theme="cosmic_black_hole"],[data-kf-theme="celestial_sanctum"]) :is(.kf-atlas-card,.home-intro,[data-kf-art-hero]){border-color:CanvasText}
+}
