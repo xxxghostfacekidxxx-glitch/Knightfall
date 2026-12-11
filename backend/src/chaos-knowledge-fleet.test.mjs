@@ -41,9 +41,9 @@ test("research rejects redirects outside the trusted HTTPS host allowlist",async
 });
 
 
-test("background research runs once per hour, not every five-minute scheduler tick",async()=>{
+test("background research runs once per eight hours, not every five-minute scheduler tick",async()=>{
  const {isResearchWindow,RESEARCH_INTERVAL_SLOTS}=await import("./chaos-knowledge-fleet.mjs");
- assert.equal(RESEARCH_INTERVAL_SLOTS,12);
+ assert.equal(RESEARCH_INTERVAL_SLOTS,96);
  assert.equal(isResearchWindow(0),true);
  assert.equal(isResearchWindow(11*300000),false);
  assert.equal(isResearchWindow(12*300000),true);
