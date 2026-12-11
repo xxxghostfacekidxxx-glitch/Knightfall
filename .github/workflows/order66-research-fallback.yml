@@ -13,7 +13,7 @@ on:
     types: [completed]
     branches: [main]
   schedule:
-    - cron: '42 * * * *'
+    - cron: '42 */8 * * *'
 permissions:
   contents: read
   id-token: write
