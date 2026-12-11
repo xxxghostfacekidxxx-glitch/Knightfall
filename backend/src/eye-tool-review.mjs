@@ -44,7 +44,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(!canReviewTools(user,partner))return respond({error:"Verified Osiris owner access required."},403);
  const mindFile=url.pathname.match(/^\/api\/god\/eye\/tools\/mind-file\/(research|military-curated|military-archive)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/);
  if(mindFile)return await handleMindFile(request,env,user,mindFile[1],mindFile[2],respond);
- if(url.pathname===prefix+"/ghost-hunt"&&request.method==="GET")return respond({capabilities:GHOST_HUNT_CAPABILITIES,notice:"Private evidence-reference tools only. No person-location search, device tracking, or external disclosure."});
+ if(url.pathname===prefix+"/ghost-hunt"&&request.method==="GET")return respond({capabilities:GHOST_HUNT_CAPABILITIES,notice:"Private owner-only public-source discovery and evidence-reference tools. Search phrases are sent to DuckDuckGo; report text and evidence references are not sent. No person-location search or device tracking."});
  if(url.pathname===prefix+"/ghost-hunt/search"&&request.method==="POST"){
   if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin")))return respond({error:"Same-site request required."},403);
   if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);
