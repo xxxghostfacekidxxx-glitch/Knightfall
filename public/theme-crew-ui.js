@@ -166,10 +166,10 @@ async function load(){
  if(!busy)lock(false);
  displayScope();drawBots(data.bots||[],data.workflow);
  workspace.hidden=false;denied.hidden=true;
- announce(!realmApiReady?"The API Worker has not confirmed independent realm support. Realm publishing is locked until it is deployed.":(canPublish?"Verified theme publishing available.":"Staff preview controls available.")+" Editing "+realmName()+" only.");
+ announce(!realmApiReady?"The API Worker has not confirmed independent realm support. Realm publishing is locked until it is deployed.":"Verified Osiris/Isis Theme Engine access available."+" Editing "+realmName()+" only.");
 }
 async function publishGlobal(undo=false){
- if(busy||!canPublish){announceGlobal("Only GOD and the accepted delegated admin partner can publish global controls.");return}
+ if(busy||!canPublish){announceGlobal("Only Osiris and the verified Isis partner can change global controls.");return}
  if(!globalApiReady||!globalCurrent){announceGlobal("Global design API has not been deployed. Publishing remains locked.");return}
  const target=undo?globalCurrent.previous:readGlobal();
  if(!validGlobal(target)){announceGlobal("Select approved global options.");return}
