@@ -142,8 +142,8 @@ export function themePlan(mood){
  if(typeof mood!=="string"||mood.length>200)return null;
  const q=mood.toLowerCase().trim();
  const patterns=[
-  [/cosmic black hole|black hole|accretion disk|lunar black hole/,"cosmic_black_hole"],
   [/celestial sanctum sitewide|sitewide celestial|celestial sanctum shared|sanctum shared site/,"celestial_sanctum"],
+  [/cosmic black hole|black hole|accretion disk|lunar black hole|celestial sanctum/,"cosmic_black_hole"],
   [/jedi|sanctuary|meditation temple/,"jedi_sanctuary"],
   [/dystopia|cyberpunk|neon city/,"neon_dystopia"],
   [/asylum|madhouse|gothic hospital/,"the_asylum"],
