@@ -227,26 +227,23 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25rem}nav a{paddin
 .home-intro h1 {
   max-width: 19ch;
   margin: 0;
-  color: #ece1d3;
   font-size: clamp(2.25rem, 6.4vw, 5.75rem);
   line-height: .98;
   letter-spacing: -.055em;
   text-wrap: balance;
 }
 
-.home-intro h1 span { color: #dba99f; }
+
 
 .home-intro p {
   max-width: 55ch;
   margin: .9rem 0 0;
-  color: #b9afa8;
 }
 
 @media (min-width: 1081px) {
   .home-sign-in { display: none; }
 }
 .home-sign-in:not([hidden]) {
-  color: #eacaf4;
   text-underline-offset: .2em;
 }
 @media (max-width: 1080px) {
@@ -287,4 +284,4 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25rem}nav a{paddin
 /* One canonical home footer: avoid a second stacked support bar. */
 .site-footer .footer-links{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
 .site-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .5rem;font-size:.8rem;font-weight:750;text-underline-offset:.2em}
-.site-footer .footer-links a:hover,.site-footer .footer-links a:focus-visible{}
+
