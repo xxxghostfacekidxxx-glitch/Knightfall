@@ -140,7 +140,7 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
   const named=headers.includes("/"+file+"\n  Cache-Control: no-cache");
   const group=file.startsWith("knightfall-")&&headers.includes("/knightfall-*\n  Cache-Control: no-cache");
   const versioned=(file==="egyptian-eclipse-theme.css"&&read("theme.css").includes('/egyptian-eclipse-theme.css?v=20261203-art1'))||
-   (file==="home-responsive.css"&&read("index.html").includes('/home-responsive.css?v=20261203-owner1'));
+   (file==="home-responsive.css"&&read("index.html").includes('/home-responsive.css?v=20261211-theme-owner2'));
   assert.ok(named||group||versioned,"Missing cache revalidation or pinned import version: "+file);
  }
 });
