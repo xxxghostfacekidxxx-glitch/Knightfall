@@ -18,3 +18,15 @@ test("report preserves search excerpts as unverified and escapes markup",()=>{
  assert.match(html,/Official page says &lt;script&gt;/);
  assert.doesNotMatch(html,/<script>alert/);
 });
+
+test("report builds a timestamp-ordered chronology with distinct publication and observation events",()=>{
+ const html=buildGhostHuntReportHtml({title:"Chronology",reportDate:"2026-12-11",sources:[
+  {sourceType:"public-web-search lead",sourceHost:"later.example",observedAt:"2026-12-11T12:00:00.000Z",publishedAt:"2026-12-10T08:00:00.000Z"},
+  {sourceType:"official record",sourceHost:"earlier.example",observedAt:"2026-12-09T12:00:00.000Z",publishedAt:null}
+ ]});
+ const published=html.indexOf("Published · Source 1");
+ const observedEarlier=html.indexOf("Observed · Source 2");
+ const observedLater=html.indexOf("Observed · Source 1");
+ assert.ok(published>=0&&observedEarlier>published&&observedLater>observedEarlier);
+ assert.match(html,/Publication dates are publisher-provided/);
+});
