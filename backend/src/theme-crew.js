@@ -176,7 +176,8 @@ export async function handleThemeCrew(request,env,url,{requireUser,json,origin,a
  if(!user)return reply({error:"Sign in as Knightfall staff."},401);
  // Theme authority is deliberately narrower than general administration:
  // only Osiris (GOD) or the server-verified, accepted Isis partner may inspect,
- // preview, plan, publish, or roll back shared and realm themes.
+ // preview, plan, publish, or roll back shared and realm themes. This check is
+ // performed before status data or mutation handlers are exposed to the client.
  const canManageTheme=canAccessEyeOfHorus(user)||await acceptedAdminPartner(env,user);
  if(!canManageTheme)return reply({error:"Theme Engine access is restricted to Osiris and the verified Isis partner."},403);
  const canPublish=true;
