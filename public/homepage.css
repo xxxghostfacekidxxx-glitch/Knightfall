@@ -285,3 +285,7 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25rem}nav a{paddin
 .site-footer .footer-links{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
 .site-footer .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .5rem;font-size:.8rem;font-weight:750;text-underline-offset:.2em}
 
+
+/* One structural art slot. The active realm preset supplies its artwork. */
+.home-page .kf-home-art-hero{display:none;position:relative;isolation:isolate;flex:0 0 auto;width:100%;min-height:clamp(190px,30vw,360px);margin:0 0 1.25rem;border-radius:inherit;}
+.home-page[data-kf-art] .kf-home-art-hero{display:block;}
