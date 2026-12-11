@@ -41,10 +41,21 @@
 <li><a href="https://iowacriminalhistory.iowa.gov/default.aspx" target="_blank" rel="noopener noreferrer">Iowa DCI · Criminal History Record Check</a> · official criminal-history process; fees and statutory limits may apply.</li>
 </ul>
 <p><strong>Public social-media references:</strong> Record only a specific public post or page URL, platform, capture/observation time, and the visible context. Do not attempt to access private content, bypass controls, or bulk-collect profiles. The official-domain validator below does not validate social-media URLs; document those references in the observations section and label them unverified until independently corroborated.</p>
-<p class="eye-note">No automatic scraping, identity matching, location tracking, or third-party people-search aggregation is performed here.</p>
+<p class="eye-note">No private-person searches, identity matching, location tracking, or third-party people-search aggregation are performed here.</p>
+</section>
+<section class="eye-source-desk" aria-labelledby="ghost-search-title">
+<h2 id="ghost-search-title">Public-source discovery</h2>
+<p>Search public web references for organizations, businesses, public agencies, and public projects. Results are unverified leads. No private-person searches or location searches are supported.</p>
+<form id="ghost-search-form">
+<label for="ghost-search-scope">Research scope<select id="ghost-search-scope" required><option value="organization">Organization</option><option value="business">Business</option><option value="agency">Public agency</option><option value="public-project">Public project / software</option></select></label>
+<label for="ghost-search-query">Search phrase<input id="ghost-search-query" maxlength="240" required placeholder="Organization, company, agency, or public project"></label>
+<button id="ghost-search-submit" type="submit">Search public sources</button>
+</form>
+<p id="ghost-search-status" role="status" aria-live="polite"></p>
+<ol id="ghost-search-results" aria-live="polite"></ol>
 </section>
 <h2>Source references</h2>
-<p>This tool checks that a source link uses an approved official government domain and normalizes its timestamps. It does not fetch or verify the source, identify a person, locate anyone, or save the reference.</p>
+<p>This tool validates approved official-government references and can discover public web sources for organizations, businesses, agencies, and projects. Search results remain unverified until you review the original source.</p>
 <form id="ghost-evidence-form">
 <label for="ghost-source-url">Official source URL
 <input id="ghost-source-url" type="url" maxlength="1000" required placeholder="https://iowacourts.gov/…" autocomplete="off" spellcheck="false">
