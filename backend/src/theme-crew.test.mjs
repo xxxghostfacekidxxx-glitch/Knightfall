@@ -246,7 +246,7 @@ test("GOD can publish global chrome without changing any realm, independently ro
 test("global publishing requires GOD or a verified accepted admin partner",async()=>{
  const blocked=fixture({id:3,role:"admin"});
  const controls={density:"relaxed",corners:"square",typography:"extra_large",effects:"minimal"};
- assert.equal((await blocked.call("/api/god/theme/status")).body.permissions.can_publish,false);
+ assert.equal((await blocked.call("/api/god/theme/status")).status,403,"ordinary admins cannot inspect Theme Crew state");
  assert.equal((await blocked.call("/api/god/theme/global","POST",{controls,expectedRevision:0})).status,403);
  assert.equal((await blocked.call("/api/god/theme/global/rollback","POST",{expectedRevision:0})).status,403);
  const allowed=fixture({id:42,role:"admin"},true);
