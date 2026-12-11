@@ -29,3 +29,10 @@ test("public search fails closed when provider is unavailable",async()=>{
 test("public search rejects oversized provider responses",async()=>{
  await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>new Response("x".repeat(1_000_001))}),/size limit/);
 });
+test("public search reports provider timeouts instead of treating them as empty results",async()=>{
+ await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>{const error=new Error("aborted");error.name="TimeoutError";throw error;}}),/longer than 25 seconds and timed out/);
+});
+
+test("public search rejects provider challenge pages instead of reporting zero matches",async()=>{
+ await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>new Response("<html><title>DuckDuckGo</title><form>challenge captcha</form></html>",{status:200})}),/unexpected page instead of search results/);
+});
