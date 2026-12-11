@@ -4,7 +4,7 @@ const APP_SHELL = [
   "/offline.html",
   "/personal-bots-offline.html",
   "/personal-bots-offline.js",
-  "/theme.css",
+  "/theme.css","/celestial-theme-presets.css",
   "/homepage.css",
   "/library.html",
   "/library.css",
