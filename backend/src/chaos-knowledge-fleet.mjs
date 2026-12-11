@@ -1405,8 +1405,8 @@ export const RESEARCH_FLEET=Object.freeze([
     ]
   }
 ].map(x=>Object.freeze({...x,topics:Object.freeze(x.topics),sources:Object.freeze(x.sources)})));
-// The scheduled GitHub fallback owns cadence; this module keeps slot gating and replay state.
-// The API Worker deliberately has no cron triggers; its only research entry is the guarded fallback upload.
+// The API Worker owns the primary eight-hour research cadence; GitHub Actions is a guarded fallback.
+export const KNOWLEDGE_CRON="0 */8 * * *";
 export const RESEARCH_SLOT_MS=300000, RESEARCH_BATCH_SIZE=5;
 // One bounded discovery batch every eight hours. The five-minute slot model is
 // retained for historical run IDs, while background work is deliberately sparse.
