@@ -288,4 +288,4 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25rem}nav a{paddin
 
 /* One structural art slot. The active realm preset supplies its artwork. */
 .home-page .kf-home-art-hero{display:none;position:relative;isolation:isolate;flex:0 0 auto;width:100%;min-height:clamp(190px,30vw,360px);margin:0 0 1.25rem;border-radius:inherit;}
-.home-page[data-kf-art] .kf-home-art-hero{display:block;}
+.home-page[data-kf-art]:not([data-kf-theme="egyptian_eclipse"]) .kf-home-art-hero{display:block;}
