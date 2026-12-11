@@ -221,18 +221,20 @@ test("shared directory component uses theme tokens on every first-party page",()
   assert.ok(headers.includes(path+"\\n  Cache-Control: no-cache, max-age=0, must-revalidate"),path+" must revalidate after a theme update");
 });
 
-test("landing hero art is supplied by the active preset, never hardcoded to retired artwork",()=>{
+
+test("landing hero art is supplied by the active preset, never by the shared legacy background",()=>{
  const html=read("index.html"),illustrated=read("knightfall-illustrated-realms.css");
  const home=read("homepage.css"),template=read("knightfall-art-theme-template.css");
  const egypt=read("egyptian-eclipse-theme.css"),mobile=read("home-responsive.css");
  assert.match(html,/class="kf-home-art-hero" data-kf-art-hero/);
+ assert.match(html,/class="kf-black-sun-art"/,"Cathedral keeps its own preset-specific hero art");
+ assert.match(html,/class="kf-egyptian-feature"/,"Egyptian Eclipse keeps its own preset-specific hero art");
+ assert.match(html,/class="kf-egyptian-pavilion"/);
  assert.match(html,/id="kf-theme-art-showcase"/);
- assert.doesNotMatch(html,/kf-black-sun-art|kf-egyptian-feature|kf-egyptian-pavilion|black-sun-hero-illustration|theme-collections\\/egyptian-eclipse/);
- assert.doesNotMatch(illustrated,/eclipse-cathedral\\.svg/,"Shared homepage hero cannot hardcode cathedral artwork");
- assert.match(illustrated,/background-image:none/);
- assert.match(home,/\\.home-page\\[data-kf-art\\] \\.kf-home-art-hero\\{display:block/);
- assert.match(template,/\\[data-kf-art-hero\\]\\{/);
- assert.match(egypt,/\\[data-kf-art-hero\\]\\{/,"Egyptian preset supplies art through the shared hero slot");
- assert.doesNotMatch(egypt,/kf-egyptian-(?:feature|pavilion|art-card)/);
- assert.doesNotMatch(mobile,/kf-egyptian-/);
+ assert.match(illustrated,/\.home-page \.home-intro\{[^}]*background-image:none/,"Shared hero cannot hardcode the old cathedral painting");
+ assert.match(home,/\.home-page\[data-kf-art\]:not\(\[data-kf-theme="egyptian_eclipse"\]\) \.kf-home-art-hero\{display:block/);
+ assert.match(template,/\[data-kf-art-hero\]\{/);
+ assert.match(egypt,/\[data-kf-art-hero\]\{/,"Egyptian art uses the shared hero slot contract");
+ assert.match(egypt,/\.kf-egyptian-pavilion/);
+ assert.match(mobile,/\.kf-egyptian-pavilion-grid/);
 });
