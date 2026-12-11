@@ -24,6 +24,7 @@ test("the report draft remains tab-local and can be cleared without server persi
 
 test("Ghost Hunt exposes bounded public-source discovery and report capture",()=>{
  assert.match(page,/id="ghost-search-form"/);
+ assert.match(page,/value="self-search"/);
  assert.match(page,/value="organization"/);
  assert.match(page,/value="business"/);
  assert.match(page,/value="agency"/);
