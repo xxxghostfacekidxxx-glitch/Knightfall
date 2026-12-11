@@ -7,7 +7,7 @@ alter game pixels, member-customized profile palettes, private messages or user 
 
 - GOD Mode → **Theme Crew**, or Eye of Chaos → **Division IV**.
 - Public entry page: `/theme-crew.html`. The page may be viewed without login,
-  but all controls remain hidden until the Worker verifies a GOD session.
+  but all controls remain hidden until the Worker verifies Osiris or the accepted Isis partner.
 - Existing themes: Cathedral Ascendant (default), Blood Moon Court, Verdant Crypt,
   Iron Eclipse, Royal Abyss. Recipes are built from reviewed local CSS, not
   untrusted LLM output or arbitrary member-provided CSS.
@@ -19,9 +19,9 @@ alter game pixels, member-customized profile palettes, private messages or user 
 | Worker | Actually executes | Writes production? |
 | --- | --- | --- |
 | Veil Sentinel | GitHub Actions: scheduled whole-repository CSS inventory, imports, local assets, unscoped selectors, page runtime coverage | No |
-| Morgue Mason | GOD-only deterministic mood-to-reviewed-recipe planner | No |
+| Morgue Mason | Osiris/Isis-only deterministic mood-to-reviewed-recipe planner | No |
 | Prism Warden | GitHub Actions: site-structure, styling, responsive, role and PWA regression gates | No |
-| Switchblade | GOD-only `POST /api/god/theme/activate` or `rollback`, validated preset and optimistic revision guard | Only after explicit owner confirmation |
+| Switchblade | Osiris/Isis-only `POST /api/god/theme/activate` or `rollback`, validated preset and optimistic revision guard | Only after explicit owner confirmation |
 
 Workflow: `.github/workflows/theme-crew.yml`; scheduled at **10:17 UTC daily**,
 manual `workflow_dispatch` available in GitHub Actions, and runs on relevant
@@ -43,7 +43,7 @@ manual `workflow_dispatch` available in GitHub Actions, and runs on relevant
    the previous preset. This is not a Git revert or a content database rollback.
 
 The public theme endpoint is `https://api.ash-fall.com/api/theme`.
-JSON `POST` requests require the exact site origin and GOD authorization.
+Theme Crew status, planning, preview and JSON `POST` requests require the exact site origin and Osiris/GOD or server-verified accepted Isis authorization.
 No endpoint accepts raw CSS, JavaScript, asset URLs or a GitHub token from browsers.
 
 ## Quality and limitations
