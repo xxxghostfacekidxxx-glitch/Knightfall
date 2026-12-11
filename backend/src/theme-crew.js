@@ -174,18 +174,18 @@ export async function handleThemeCrew(request,env,url,{requireUser,json,origin,a
  }
  const user=await requireUser(request,env);
  if(!user)return reply({error:"Sign in as Knightfall staff."},401);
- if(!canAccessEyeOfChaos(user))return reply({error:"Administrator or GOD access required."},403);
- // Trusted admin collaborators can publish only reviewed, version-guarded presets.
- // Other administrators can inspect and preview without affecting the site.
- const canPublish=canAccessEyeOfHorus(user)||await acceptedAdminPartner(env,user);
- if(!canPublish&&["/api/god/theme/activate","/api/god/theme/rollback","/api/god/theme/global","/api/god/theme/global/rollback"].includes(path))
-   return reply({error:"Owner or delegated admin partner approval required."},403);
+ // Theme authority is deliberately narrower than general administration:
+ // only Osiris (GOD) or the server-verified, accepted Isis partner may inspect,
+ // preview, plan, publish, or roll back shared and realm themes.
+ const canManageTheme=canAccessEyeOfHorus(user)||await acceptedAdminPartner(env,user);
+ if(!canManageTheme)return reply({error:"Theme Engine access is restricted to Osiris and the verified Isis partner."},403);
+ const canPublish=true;
  if(path==="/api/god/theme/status"&&request.method==="GET"){
   const {site,realms,globalControls}=await readThemeSnapshot(env);
   return reply({current:site,realms,globalControls,globalOptions:THEME_GLOBAL_OPTIONS,realmMeta:THEME_CREW_REALMS,presets:THEME_CREW_PRESETS,bots:THEME_CREW_BOTS,
     history:await history(env),workflow:"https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/theme-crew.yml",
     permissions:{can_view:true,can_plan:true,can_preview:true,can_publish:canPublish,can_rollback:canPublish},
-    policy:"All administrators can inspect and plan. GOD and the accepted admin partner can publish reviewed presets and roll back. Every update is versioned, audited, and reversible. No arbitrary CSS endpoint."});
+    policy:"Only Osiris and the server-verified accepted Isis partner may inspect, preview, plan, publish, or roll back themes. Every update is versioned, audited, and reversible. No arbitrary CSS endpoint."});
  }
  if(request.method!=="POST")return reply({error:"Unsupported Theme Crew action."},405);
  if(!allowedOrigin.has(request.headers.get("Origin")))return reply({error:"Open the staff theme console on Knightfall."},403);
