@@ -25,7 +25,7 @@ const ui=read("public/theme-crew-ui.js");
 
 test("all four first-party collections are fully registered and can be published or rolled back with existing authorization",()=>{
  assert.deepEqual(recipes.themes.slice(0,4).map(x=>x.preset),original);
- assert.equal(Object.keys(THEME_CREW_PRESETS).length,5+recipes.themes.length+development.collections.length);
+ assert.equal(Object.keys(THEME_CREW_PRESETS).length,7+recipes.themes.length+development.collections.length);
  const known=runtime.match(/const KNOWN=new Set\((\[[^\n)]+\])\)/);
  assert.ok(known);
  assert.deepEqual(JSON.parse(known[1]).sort(),Object.keys(THEME_CREW_PRESETS).sort());
@@ -41,6 +41,18 @@ test("all four first-party collections are fully registered and can be published
  assert.equal(themePlan("dark lord crimson citadel").preset,"dark_lord_ascendant");
  assert.equal(themePlan("Korriban ancient tomb").preset,"korriban_necropolis");
  assert.equal(themePlan("Mustafar molten volcanic fortress").preset,"mustafar_forge");
+});
+
+test("Cosmic Black Hole remains a Sanctum preset and Celestial Sanctum has a separate shared-site preset",()=>{
+ assert.equal(THEME_CREW_PRESETS.cosmic_black_hole.name,"Cosmic Black Hole");
+ assert.equal(THEME_CREW_PRESETS.celestial_sanctum.name,"Celestial Sanctum · Sitewide");
+ assert.ok(runtime.includes('"cosmic_black_hole"')&&runtime.includes('"celestial_sanctum"'));
+ assert.ok(ui.includes('cosmic_black_hole:"/assets/knightfall/realm-moon.svg"'));
+ assert.ok(ui.includes('celestial_sanctum:"/assets/knightfall/realm-moon.svg"'));
+ const engine=read("public/celestial-theme-presets.css");
+ for(const key of ["cosmic_black_hole","celestial_sanctum"])assert.ok(engine.includes('data-kf-theme="'+key+'"'));
+ assert.equal(themePlan("preserve the Cosmic Black Hole look").preset,"cosmic_black_hole");
+ assert.equal(themePlan("Celestial Sanctum shared sitewide theme").preset,"celestial_sanctum");
 });
 
 test("five recovered artwork collections are swappable development presets and stay unpublished drafts",()=>{
@@ -95,7 +107,7 @@ test("new art visual engine reuses one module without intrusive CSS or unsafe HT
  for(const key of extended)assert.ok(vars.includes('data-kf-theme="'+key+'"'));
  const rootCss=read("public/theme.css");
  const imports=[...rootCss.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
- assert.deepEqual(imports.slice(-3),["egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css"]);
+ assert.deepEqual(imports.slice(-4),["egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css","celestial-theme-presets.css"]);
  const fallback=read("public/theme-crew.css");
  const crewOnly=':is([data-kf-theme="blood_moon"],[data-kf-theme="verdant_crypt"],[data-kf-theme="iron_eclipse"],[data-kf-theme="royal_abyss"])';
  assert.ok(fallback.includes(crewOnly));
