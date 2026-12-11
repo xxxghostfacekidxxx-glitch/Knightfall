@@ -168,3 +168,14 @@ test("Moonology owns its final Sanctum CSS layer and is included in the page cas
  assert.ok(shell.includes('"/celestial-sanctum-theme.css"'));
  assert.ok(audit.includes('{name:"Moonology page cascade",files:["moonology.css",...sharedThemeFiles,"celestial-sanctum-theme.css"],ownedFiles:["moonology.css","celestial-sanctum-theme.css"]}'));
 });
+
+test("homepage paint aliases follow the published theme instead of root-level legacy colors",()=>{
+ const home=read("homepage.css"),start=read("home-start.css"),engine=read("realm-theme-engine.css");
+ assert.match(home,/:root\{[^}]*--accent:var\(--af-ember\)/);
+ assert.match(engine,/--accent:var\(--kf-accent,var\(--af-ember\)\)/);
+ assert.match(engine,/--panel:var\(--kf-panel,var\(--af-surface\)\)/);
+ assert.match(engine,/\.manifesto::before/);
+ assert.match(engine,/\.footer-mark span\{color:var\(--kf-accent-bright/);
+ assert.doesNotMatch(start,/#(?:[0-9a-f]{3,8})\b|rgba?\(/i,
+  "Homepage component colors must not be hardcoded in the page stylesheet");
+});
