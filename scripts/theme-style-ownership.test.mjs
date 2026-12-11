@@ -176,6 +176,13 @@ test("homepage paint aliases follow the published theme instead of root-level le
  assert.match(engine,/--panel:var\(--kf-panel,var\(--af-surface\)\)/);
  assert.match(engine,/\.manifesto::before/);
  assert.match(engine,/\.footer-mark span\s*\{color:var\(--kf-accent-bright/);
+
+ assert.doesNotMatch(home,/\.home-intro h1\s*\{[^}]*\bcolor\s*:/);
+ assert.doesNotMatch(home,/\.home-intro h1 span\s*\{[^}]*\bcolor\s*:/);
+ assert.doesNotMatch(home,/\.home-intro p\s*\{[^}]*\bcolor\s*:/);
+ assert.doesNotMatch(home,/\.site-footer \.footer-links a\s*\{[^}]*\bcolor\s*:/);
+ assert.match(engine,/\.home-intro p\s*\{color:var\(--kf-muted/);
+ assert.match(engine,/\.site-footer \.footer-links a\s*\{\s*color:var\(--kf-accent-bright/);
  assert.doesNotMatch(start,/#(?:[0-9a-f]{3,8})\b|rgba?\(/i,
   "Homepage component colors must not be hardcoded in the page stylesheet");
 });
