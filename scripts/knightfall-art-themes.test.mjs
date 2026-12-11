@@ -52,6 +52,7 @@ test("Cosmic Black Hole remains a Sanctum preset and Celestial Sanctum has a sep
  const engine=read("public/celestial-theme-presets.css");
  for(const key of ["cosmic_black_hole","celestial_sanctum"])assert.ok(engine.includes('data-kf-theme="'+key+'"'));
  assert.equal(themePlan("preserve the Cosmic Black Hole look").preset,"cosmic_black_hole");
+ assert.equal(themePlan("Celestial Sanctum").preset,"cosmic_black_hole");
  assert.equal(themePlan("Celestial Sanctum shared sitewide theme").preset,"celestial_sanctum");
 });
 
