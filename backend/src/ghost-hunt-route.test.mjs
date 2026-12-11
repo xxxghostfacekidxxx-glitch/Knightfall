@@ -41,3 +41,18 @@ test("evidence-reference rejects cross-origin writes and nonofficial sources",as
  const badSource=new Request(cross,{method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify({sourceUrl:"https://example.com/person",sourceType:"court-record",observedAt:"2026-12-09"})});
  assert.equal((await handleEyeToolReview(badSource,env(),cross,owner,respond)).status,400);
 });
+
+test("public search endpoint is owner-gated, same-site, and returns discovery leads",async()=>{
+ const url=new URL(base+"/search");
+ const body={query:"Polk County Iowa",scope:"agency"};
+ const denied=await handleEyeToolReview(new Request(url,{method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify(body)}),env(),url,{id:8,status:"active",role:"admin"},respond);
+ assert.equal(denied.status,403);
+ const blocked=await handleEyeToolReview(new Request(url,{method:"POST",headers:{origin:"https://evil.example","content-type":"application/json"},body:JSON.stringify(body)}),env(),url,owner,respond);
+ assert.equal(blocked.status,403);
+ const fixture='<div class="result results_links"><a class="result__a" href="https://polkcountyiowa.gov/">Polk County</a><a class="result__snippet">Official county site.</a></div>';
+ const response=await handleEyeToolReview(new Request(url,{method:"POST",headers:{origin:"https://ash-fall.com","content-type":"application/json"},body:JSON.stringify(body)}),env(),url,owner,respond,{fetcher:async()=>new Response(fixture)});
+ assert.equal(response.status,200);
+ const result=await response.json();
+ assert.equal(result.results[0].domain,"polkcountyiowa.gov");
+ assert.equal(result.results[0].verification,"unverified");
+});
