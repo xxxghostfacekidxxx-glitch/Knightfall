@@ -41,6 +41,9 @@ test("Osiris is owner rank, and Isis is only the DB-verified accepted admin part
  assert.deepEqual([osiris.rank_name,isis.rank_name,ordinaryAdmin.rank_name],["Osiris","Isis","Administrator"]);
  assert.deepEqual([osiris.rank_code,isis.rank_code,ordinaryAdmin.rank_code],["osiris","isis","admin"]);
  assert.equal(isis.can_eye_of_chaos,true);
+ assert.equal(osiris.can_theme_forge,true);assert.equal(isis.can_theme_forge,true);
+ assert.equal(osiris.can_publish_theme,true);assert.equal(isis.can_publish_theme,true);
+ assert.equal(ordinaryAdmin.can_theme_forge,false);assert.equal(ordinaryAdmin.can_publish_theme,false);
  assert.equal(isis.can_eye_of_horus,false);
  assert.equal(isis.can_delegate_approval,true);
  assert.equal(osiris.can_eye_of_horus,true);
