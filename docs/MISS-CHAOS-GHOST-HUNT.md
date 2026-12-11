@@ -9,7 +9,7 @@ Implemented December 9, 2026.
 - Both routes run inside the existing owner-only Eye of Chaos tool handler. Writes require same-site origin and JSON content type.
 - Evidence references are **not persisted**. The route returns `stored:false` and a deterministic SHA-256 fingerprint over normalized source URL, host, source type, and timestamps. The exact-host allowlist includes the Iowa Courts Online, Iowa DPS, Iowa Legislature, Iowa Secretary of State, Iowa DCI criminal-history, Polk County Recorder, and Polk County public-record hosts linked in the Ghost Hunt source desk; arbitrary subdomains and lookalike suffixes remain rejected. Rechecking the same reference reproduces the fingerprint; changed metadata produces a different fingerprint. This is a tamper-evident comparison aid, not a digital signature, trusted timestamp, chain of custody, or proof that a source is authentic.
 - Fingerprints are calculated in memory for the response only. No database table, browser storage, or server-side evidence ledger is created.
-- No new D1 tables, polling, scheduled jobs, third-party services, external notifications, or provider charges were introduced.
+- No new D1 tables, polling, scheduled jobs, external notifications, or provider charges were introduced. Public-source discovery uses DuckDuckGo HTML search; the bounded search phrase and selected scope are sent to DuckDuckGo. Report text and evidence references are not sent.
 
 ## Explicit boundaries
 - No covert personal-device tracking, phone/account geolocation, IP-based person locating, account access, biometric identification, bulk person search, or cross-platform identity correlation.
@@ -29,5 +29,13 @@ A passing local or CI test does not prove that the Cloudflare Worker has deploye
 - The Osiris-only Ghost Hunt page includes a client-side report builder for title, case/reference number, receiving agency/unit, preparer, date, executive summary, observations/chronology, and source references.
 - Each source is added only after the existing official-domain and timestamp validator responds. The browser keeps report fields and source list in memory only; no report data is posted to the API, saved to local/session storage, or written to D1.
 - The user can preview, print/save as PDF through the browser, or download a standalone HTML report. Nothing is emailed or transmitted to an agency.
+- Public-source discovery accepts organization, business, public-agency, and public-project scopes. It returns up to eight unverified discovery leads; it does not fetch or authenticate the original publisher content. Search excerpts are retained only in the tab-local draft, explicitly labeled as unverified snippets, and HTML-escaped in the report.
+- Reports now include an automatically generated chronology from supplied publication and observation timestamps. Publication dates are publisher-provided; observation timestamps record the preparer's review time. Neither is independently certified, and the report states this limitation.
 - Generated reports escape user-entered text and label source status as unverified. They include limitations explaining that metadata hashes are not signatures, trusted timestamps, or certified chain of custody. The report is a user-prepared compilation, not an official agency record.
 - Clear Draft removes the in-memory fields and source list from the page. Downloaded copies remain under the user's control.
+
+## Public search safety and disclosure
+- The search interface is intended for public organizations, businesses, agencies, and public projects. Do not submit private-person names, personal identifiers, case numbers, confidential material, or location requests. It is not a people-search or location service.
+- DuckDuckGo receives only the bounded search phrase and selected scope. The user's report fields, observations, source references, and evidence metadata are not sent to the search provider.
+- Search results are discovery leads only. Users must open the original publisher, check date and context, and independently corroborate any factual claim before including it in a report.
+- Search requests are limited to 240 characters, use a 10-second timeout, and reject provider responses larger than 1 MB. Search results are not persisted and no D1 writes are performed.
