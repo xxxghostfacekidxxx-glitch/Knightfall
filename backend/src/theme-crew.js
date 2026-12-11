@@ -1,4 +1,4 @@
-import {canAccessEyeOfChaos,canAccessEyeOfHorus} from "./staff-capabilities.js";
+import {canAccessEyeOfHorus} from "./staff-capabilities.js";
 import {acceptedAdminPartner} from "./chaos-companion.mjs";
 
 // Theme Crew: fixed, allowlisted sitewide looks. No AI-generated or arbitrary CSS
