@@ -1,1 +1,42 @@
-import test from "node:test";import assert from "node:assert/strict";import {shareSoftwareReferences,agentSoftwareReferences,SHARE_SQL} from "../backend/src/order66-software-sharing.mjs";test("bounded single-row broadcasts are deduplicated and pause-aware",async()=>{const env={DB:{prepare(sql){assert.equal(sql,SHARE_SQL);return{bind(){return this},async run(){return{meta:{changes:6}}}}}}};assert.equal(await shareSoftwareReferences(env),6);assert.match(SHARE_SQL,/LIMIT 12/);assert.match(SHARE_SQL,/k.enabled=1 AND e.paused=0/);assert.match(SHARE_SQL,/mc-100/);assert.doesNotMatch(SHARE_SQL,/CROSS JOIN/);});test("100th agent can retrieve references; rejected records excluded",async()=>{let bound;const env={DB:{prepare(sql){assert.match(sql,/review_status<>'rejected'/);return{bind(k){bound=k;return this},async all(){return{results:[]}}}}}};await agentSoftwareReferences(env,"mc-100");assert.equal(bound,"mc-100");await assert.rejects(agentSoftwareReferences(env,"mc-101"));});
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {shareSoftwareReferences,agentSoftwareReferences,SHARE_SQL,MARK_SQL,LEGACY_SHARE_SQL} from "../backend/src/order66-software-sharing.mjs";
+
+test("new broadcasts use the partial pending index and atomically mark receipts",async()=>{
+ const prepared=[];
+ const env={DB:{
+  prepare(sql){prepared.push(sql);return{sql,bind(...args){this.args=args;return this;},async run(){return{meta:{changes:0}}}}},
+  async batch(statements){assert.equal(statements.length,2);assert.deepEqual(statements.map(s=>s.sql),[SHARE_SQL,MARK_SQL]);assert.deepEqual(statements.map(s=>s.args),[["now"],["now","now"]]);return[{meta:{changes:6}},{meta:{changes:6}}];}
+ }};
+ assert.equal(await shareSoftwareReferences(env,"now"),6);
+ assert.ok(prepared.includes("SELECT software_broadcasted_at FROM chaos_knowledge_tools LIMIT 0"));
+ assert.match(SHARE_SQL,/software_broadcasted_at IS NULL/);
+ assert.match(SHARE_SQL,/LIMIT 12/);
+ assert.match(SHARE_SQL,/k.enabled=1 AND e.paused=0/);
+ assert.match(SHARE_SQL,/mc-100/);
+ assert.doesNotMatch(SHARE_SQL,/NOT EXISTS/);
+});
+
+test("older schemas retain the safe legacy broadcast until the reviewed migration is applied",async()=>{
+ const calls=[];
+ const env={DB:{prepare(sql){calls.push(sql);if(sql.startsWith("SELECT software_broadcasted_at"))return{async run(){throw Error("no such column")}};return{bind(value){assert.equal(value,"now");return this;},async run(){return{meta:{changes:2}}}}}}};
+ assert.equal(await shareSoftwareReferences(env,"now"),2);
+ assert.equal(calls[1],LEGACY_SHARE_SQL);
+});
+
+test("migration backfills existing receipts and indexes only eligible unbroadcast tools",()=>{
+ const sql=readFileSync(new URL("../backend/migrations/20261211_software_broadcast_marker.sql",import.meta.url),"utf8");
+ assert.match(sql,/ADD COLUMN software_broadcasted_at TEXT/);
+ assert.match(sql,/UPDATE chaos_knowledge_tools SET software_broadcasted_at=/);
+ assert.match(sql,/FROM chaos_knowledge_software_broadcasts/);
+ assert.match(sql,/WHERE software_broadcasted_at IS NULL AND review_status<>'rejected'/);
+ assert.match(sql,/retrieved_at DESC,tool_id ASC/);
+});
+
+test("100th agent can retrieve references; rejected records excluded",async()=>{
+ let bound;
+ const env={DB:{prepare(sql){assert.match(sql,/review_status<>'rejected'/);return{bind(k){bound=k;return this;},async all(){return{results:[]}}}}}};
+ await agentSoftwareReferences(env,"mc-100");assert.equal(bound,"mc-100");
+ await assert.rejects(agentSoftwareReferences(env,"mc-101"));
+});
