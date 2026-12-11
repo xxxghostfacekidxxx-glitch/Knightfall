@@ -57,3 +57,19 @@ test("public search endpoint is owner-gated, same-site, and returns discovery le
  assert.equal(result.results[0].domain,"polkcountyiowa.gov");
  assert.equal(result.results[0].verification,"unverified");
 });
+
+test("Ghost Hunt rejects unauthenticated, inactive, and non-GOD sessions",async()=>{
+ const url=new URL(base);
+ for(const user of [null,{id:7,status:"inactive",role:"god"},{id:7,status:"active",role:"admin"}]){
+  const response=await handleEyeToolReview(new Request(url),env(),url,user,respond);
+  assert.equal(response.status,403);
+  assert.match((await response.json()).error,/Verified Osiris owner access required/);
+ }
+});
+
+test("Ghost Hunt rejects a GOD account that does not match the authorized owner record",async()=>{
+ const url=new URL(base);
+ const response=await handleEyeToolReview(new Request(url),env(99),url,owner,respond);
+ assert.equal(response.status,403);
+ assert.match((await response.json()).error,/Verified Osiris owner access required/);
+});
