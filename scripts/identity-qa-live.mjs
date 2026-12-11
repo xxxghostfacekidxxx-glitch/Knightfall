@@ -25,7 +25,8 @@ const expected=(fixture,key)=>{
  if(key==="can_admin")return fixture.role==="admin";
  if(key==="can_moderate")return ["moderator","admin"].includes(fixture.role);
  if(key==="can_create")return fixture.role==="admin"||fixture.creator;
- if(key==="can_theme_forge"||key==="can_eye_of_chaos")return fixture.role==="admin";
+ if(key==="can_theme_forge")return fixture.role==="god";
+ if(key==="can_eye_of_chaos")return ["admin","god"].includes(fixture.role);
  return false;
 };
 for(const [path] of cases){const r=await req(path);assert.ok([401,403].includes(r.status),"anonymous "+path+" HTTP "+r.status);await r.body?.cancel();}
