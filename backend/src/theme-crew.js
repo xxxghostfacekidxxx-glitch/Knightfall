@@ -4,6 +4,8 @@ import {acceptedAdminPartner} from "./chaos-companion.mjs";
 // Theme Crew: fixed, allowlisted sitewide looks. No AI-generated or arbitrary CSS
 // reaches the browser. This state is stored in the existing site_settings D1 table.
 export const THEME_CREW_PRESETS=Object.freeze({
+ cosmic_black_hole:Object.freeze({name:"Cosmic Black Hole",tag:"Lunar white / lavender / rose / obsidian",mood:"The preserved Celestial Sanctum atmosphere: a luminous lunar body, deep-space black, lavender nebula haze, rose light and muted gold",accent:"#d7b6f0"}),
+ celestial_sanctum:Object.freeze({name:"Celestial Sanctum · Sitewide",tag:"Lunar silver / astral lavender / rose gold",mood:"A shared-site adaptation of the Celestial Sanctum: quiet lunar light, deep-space surfaces, lavender accents and rose-gold details",accent:"#d7b6f0"}),
  jedi_sanctuary:Object.freeze({"name":"Jedi Sanctuary","tag":"Bronze / sapphire","mood":"Ceremonial temple vector ornaments; vector edition, environmental artwork pending","accent":"#e6c78c"}),
  neon_dystopia:Object.freeze({"name":"Neon Dystopia","tag":"Magenta / acid green","mood":"Cyberpunk circuit ornaments; vector edition, environmental artwork pending","accent":"#ff38ae"}),
  the_asylum:Object.freeze({"name":"The Asylum","tag":"Iron / crimson","mood":"Gothic institutional ornaments; vector edition, environmental artwork pending","accent":"#bba18b"}),
@@ -140,6 +142,8 @@ export function themePlan(mood){
  if(typeof mood!=="string"||mood.length>200)return null;
  const q=mood.toLowerCase().trim();
  const patterns=[
+  [/cosmic black hole|black hole|accretion disk|lunar black hole/,"cosmic_black_hole"],
+  [/celestial sanctum sitewide|sitewide celestial|celestial sanctum shared|sanctum shared site/,"celestial_sanctum"],
   [/jedi|sanctuary|meditation temple/,"jedi_sanctuary"],
   [/dystopia|cyberpunk|neon city/,"neon_dystopia"],
   [/asylum|madhouse|gothic hospital/,"the_asylum"],
