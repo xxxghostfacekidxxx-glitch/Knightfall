@@ -25,6 +25,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Install backend dependencies
+        run: npm install --prefix backend --no-audit --no-fund
+
       - name: Validate KV-free rate-limit regression tests before deployment
         run: |
           node --check backend/src/index.js
@@ -50,9 +53,6 @@ jobs:
         run: |
           node --check backend/src/ghost-hunt-search.mjs
           node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs backend/src/ghost-hunt-report.test.mjs backend/src/ghost-hunt-search.test.mjs
-      - name: Install astronomy dependency
-        run: npm install --prefix backend --no-audit --no-fund
-
       - name: Validate official starter-bot catalog and public chat routing
         run: node --test backend/src/starter-public-bots.test.mjs scripts/public-bot-starters.test.mjs scripts/force-study-retrieval.test.mjs
 
