@@ -28,6 +28,8 @@ const paintGlobal=()=>{
   (globalCurrent.updated_at?" · "+new Date(globalCurrent.updated_at).toLocaleString():"");
 };
 const PREVIEW_ART=Object.freeze({
+ cosmic_black_hole:"/assets/knightfall/realm-moon.svg",
+ celestial_sanctum:"/assets/knightfall/realm-moon.svg",
  jedi_sanctuary:"/assets/knightfall/theme-collections/jedi-sanctuary/environment-preview.ui.webp",
  neon_dystopia:"/assets/knightfall/theme-collections/neon-dystopia/environment-preview.ui.webp",
  the_asylum:"/assets/knightfall/theme-collections/the-asylum/environment-preview.ui.webp",
