@@ -175,7 +175,7 @@ test("homepage paint aliases follow the published theme instead of root-level le
  assert.match(engine,/--accent:var\(--kf-accent,var\(--af-ember\)\)/);
  assert.match(engine,/--panel:var\(--kf-panel,var\(--af-surface\)\)/);
  assert.match(engine,/\.manifesto::before/);
- assert.match(engine,/\.footer-mark span\{color:var\(--kf-accent-bright/);
+ assert.match(engine,/\.footer-mark span\s*\{color:var\(--kf-accent-bright/);
  assert.doesNotMatch(start,/#(?:[0-9a-f]{3,8})\b|rgba?\(/i,
   "Homepage component colors must not be hardcoded in the page stylesheet");
 });
