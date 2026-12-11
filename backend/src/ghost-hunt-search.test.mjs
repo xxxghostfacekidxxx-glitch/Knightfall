@@ -34,6 +34,12 @@ test("public search reports provider timeouts instead of treating them as empty 
  await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>{const error=new Error("aborted");error.name="TimeoutError";throw error;}}),/longer than 25 seconds and timed out/);
 });
 
-test("public search rejects provider challenge pages instead of reporting zero matches",async()=>{
- await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>new Response("<html><title>DuckDuckGo</title><form>challenge captcha</form></html>",{status:200})}),/unexpected page instead of search results/);
+test("public search falls back to Bing RSS when DuckDuckGo serves a challenge page",async()=>{
+ let calls=0;
+ const rss=`<rss><channel><item><title>Public reference</title><link>https://example.org/public</link><description>Published public information.</description></item></channel></rss>`;
+ const result=await searchGhostHuntPublicSources({query:"Example Org",scope:"self-search"},{fetcher:async(url)=>{calls++;return calls===1?new Response("<html><title>DuckDuckGo</title><form>challenge captcha</form></html>",{status:200}):new Response(rss,{status:200});}});
+ assert.equal(calls,2);
+ assert.equal(result.provider,"Bing RSS fallback");
+ assert.equal(result.total,1);
+ assert.equal(result.results[0].url,"https://example.org/public");
 });
