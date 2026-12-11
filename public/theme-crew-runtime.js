@@ -88,6 +88,9 @@ const paint=()=>{
  if(artPaint)document.body.dataset.kfArt="";else delete document.body.dataset.kfArt;
  if(privatePreset)document.body.dataset.kfThemePreview="true";
  else delete document.body.dataset.kfThemePreview;
+ const themeColor=document.querySelector('meta[name="theme-color"]');
+ const resolvedThemeBackground=getComputedStyle(document.body).getPropertyValue("--kf-bg").trim();
+ if(themeColor&&resolvedThemeBackground)themeColor.content=resolvedThemeBackground;
  document.dispatchEvent(new CustomEvent("kf:theme-change",{
   detail:{scope:activeScope,preset:chosen,published:state.preset,preview:!!privatePreset,revision:state.revision,globalControls:global}
  }));
