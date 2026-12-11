@@ -172,3 +172,42 @@ body.chaos-page[data-mc-realm-theme] .chaos-shell .message{border-radius:18px}
 
 /* Bubblegum Havoc is an independent Miss Chaos preset, not a global site theme. */
 #miss-chaos-presence[data-mc-theme="bubblegum-havoc"],body[data-mc-realm-theme="bubblegum-havoc"]{--mc-realm-accent:#ff91ce;--mc-realm-glow:#f56ab75a;--mc-realm-font:system-ui,sans-serif;--mc-realm-art:url("/assets/knightfall/miss-chaos/bubblegum-realm.svg");--mc-realm-frame:url("/assets/knightfall/miss-chaos/hex-portrait-frame.svg?v=20261121-art2")}
+
+/* Homepage presentation belongs to the active realm preset, not the retired
+   Ash-Fall palette embedded in home-start.css and homepage.css. Geometry stays
+   page-local; paint resolves exclusively through the published theme tokens. */
+html body.home-page[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) {
+  background-color:var(--kf-bg,var(--kf-crew-ink,#080b10));
+  color:var(--kf-text,#eee);
+}
+html body.home-page[data-kf-theme] :is(.kf-start-here,.kf-realm-atlas,.ecosystem-section,.home-activity,.kf-egyptian-pavilion,.kf-theme-art-showcase) {
+  border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
+  background-color:var(--kf-panel,var(--kf-crew-surface,#151820));
+  color:var(--kf-text,#eee);
+}
+html body.home-page[data-kf-theme] :is(.kf-start-eyebrow,.activity-eyebrow,.kf-atlas-copy h3,.kf-egyptian-art-card h3,.kf-theme-art-card h3) {
+  color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));
+}
+html body.home-page[data-kf-theme] :is(.kf-start-heading>p:last-child,.kf-atlas-copy p,.kf-egyptian-art-card p,.kf-theme-art-card p,.activity-heading p) {
+  color:var(--kf-muted,#b9b3b8);
+}
+html body.home-page[data-kf-theme] :is(.kf-start-card,.kf-atlas-card,.directory-group,.activity-post,.kf-egyptian-art-card,.kf-theme-art-card) {
+  border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
+  background:var(--kf-panel-2,var(--kf-crew-depth,#10141b));
+  color:var(--kf-text,#eee);
+  box-shadow:var(--kf-panel-shadow,0 12px 35px #0007);
+}
+html body.home-page[data-kf-theme] :is(.kf-start-card a,.home-explore-link,.kf-chaos-categories a,.kf-chaos-categories span,.kf-atlas-copy a) {
+  border-color:var(--kf-line,var(--kf-chrome-line,#ffffff45));
+  background:var(--kf-crew-depth,var(--kf-panel,#151820));
+  color:var(--kf-accent-bright,var(--kf-text,#eee));
+}
+html body.home-page[data-kf-theme] :is(.home-sign-in,.home-intro-actions .home-sign-in) {
+  border-color:var(--kf-accent,var(--kf-line,#777));
+  background:linear-gradient(180deg,var(--kf-accent-bright,var(--kf-accent,#b58a67)),var(--kf-accent,#80624d));
+  color:var(--kf-button-text,#100d0b);
+}
+html body.home-page[data-kf-theme] .site-footer {
+  border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
+  color:var(--kf-muted,#aaa);
+}
