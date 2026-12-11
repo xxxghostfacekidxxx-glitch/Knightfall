@@ -57,7 +57,7 @@ searchForm.addEventListener("submit",async event=>{
  event.preventDefault();searchButton.disabled=true;searchStatus.textContent="Searching public web sources…";searchResults.replaceChildren();
  try{
   const data=await call("/search",{method:"POST",body:JSON.stringify({query:$("ghost-search-query").value.trim(),scope:$("ghost-search-scope").value})});
-  searchStatus.textContent=data.total?("Found "+data.total+" public-source leads. Every result is unverified until reviewed."): "No matching results were returned. Try a more specific organization or project name.";
+  searchStatus.textContent=data.total?("Found "+data.total+" public-source leads. Every result is unverified until reviewed."): "No matching results were returned. Try a different name, phrase, or public source term.";
   for(const item of data.results||[]){
    const li=document.createElement("li"),title=document.createElement("a"),detail=document.createElement("p"),add=document.createElement("button");
    title.href=item.url;title.target="_blank";title.rel="noopener noreferrer";title.textContent=item.title||item.domain;
