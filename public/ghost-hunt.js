@@ -65,7 +65,7 @@ searchForm.addEventListener("submit",async event=>{
    add.type="button";add.textContent="Add lead to report";
    add.addEventListener("click",()=>{
     if(reportSources.some(source=>source.sourceUrl===item.url)){searchStatus.textContent="That source is already in the report.";return;}
-    reportSources.push({sourceUrl:item.url,sourceHost:item.domain,sourceType:"public-web-search lead",observedAt:data.searchedAt,publishedAt:null,verification:"unverified · search lead"});
+    reportSources.push({sourceUrl:item.url,sourceHost:item.domain,sourceType:"public-web-search lead · DuckDuckGo",observedAt:data.searchedAt,publishedAt:null,searchExcerpt:item.snippet||"",verification:"unverified · search lead"});
     renderSources();add.disabled=true;add.textContent="Added to report";searchStatus.textContent="Added as an unverified lead. Open and review the original source before relying on it.";
    });
    li.append(title,detail,add);searchResults.append(li);
