@@ -11,6 +11,22 @@ function resultUrl(raw){
   url.hash="";return url.toString();
  }catch{return null;}
 }
+async function readBoundedText(response,maxBytes=1_000_000){
+ const declared=Number(response.headers?.get?.("content-length"));
+ if(Number.isFinite(declared)&&declared>maxBytes)throw Error("Public search response exceeded the size limit.");
+ if(!response.body?.getReader)return (await response.text()).slice(0,maxBytes);
+ const reader=response.body.getReader(),decoder=new TextDecoder();
+ let total=0,text="";
+ try{
+  while(true){
+   const {done,value}=await reader.read();if(done)break;
+   total+=value.byteLength;
+   if(total>maxBytes){await reader.cancel();throw Error("Public search response exceeded the size limit.");}
+   text+=decoder.decode(value,{stream:true});
+  }
+  return text+decoder.decode();
+ }finally{reader.releaseLock();}
+}
 export function validateGhostHuntSearchInput(input){
  if(!input||typeof input!=="object"||Array.isArray(input))throw Error("Search request must be an object.");
  if(Object.keys(input).some(k=>!["query","scope"].includes(k)))throw Error("Unexpected search fields.");
@@ -25,9 +41,9 @@ export async function searchGhostHuntPublicSources(input,{fetcher=(...args)=>glo
  const {query,scope}=validateGhostHuntSearchInput(input);
  const scopedQuery=({organization:query+" organization official website",business:query+" business official website",agency:query+" public agency official website","public-project":query+" public project official documentation"})[scope];
  const url=new URL(SEARCH_URL);url.searchParams.set("q",scopedQuery);
- const response=await fetcher(url.toString(),{method:"GET",headers:{"accept":"text/html","user-agent":"Knightfall-GhostHunt/1.0 (public-source research)"}});
+ const response=await fetcher(url.toString(),{method:"GET",headers:{"accept":"text/html","user-agent":"Knightfall-GhostHunt/1.0 (public-source research)"},signal:AbortSignal.timeout(10000)});
  if(!response?.ok)throw Error("Public search provider is temporarily unavailable.");
- const html=(await response.text()).slice(0,1_000_000);
+ const html=await readBoundedText(response);
  const blocks=[...html.matchAll(/<div[^>]*class=["'][^"']*\bresult\b[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*\bresult\b|$)/gi)].slice(0,12);
  const results=[];
  for(const match of blocks){
