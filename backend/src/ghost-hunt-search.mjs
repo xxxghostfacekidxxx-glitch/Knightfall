@@ -5,7 +5,7 @@ function clean(value,max){return String(value||"").replace(/<[^>]*>/g," ").repla
 function resultUrl(raw){
  try{
   let url=new URL(decode(raw),"https://html.duckduckgo.com");
-  if(url.hostname==="duckduckgo.com"||url.hostname==="www.duckduckgo.com"){const target=url.searchParams.get("uddg");if(!target)return null;url=new URL(target);}
+  if(["duckduckgo.com","www.duckduckgo.com","html.duckduckgo.com"].includes(url.hostname)&&url.pathname.startsWith("/l/")){const target=url.searchParams.get("uddg");if(!target)return null;url=new URL(target);}
   if(!["https:","http:"].includes(url.protocol)||url.username||url.password||url.port)return null;
   if(["duckduckgo.com","html.duckduckgo.com"].includes(url.hostname))return null;
   url.hash="";return url.toString();
