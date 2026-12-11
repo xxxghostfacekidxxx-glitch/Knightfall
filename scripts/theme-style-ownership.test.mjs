@@ -186,3 +186,15 @@ test("homepage paint aliases follow the published theme instead of root-level le
  assert.doesNotMatch(start,/#(?:[0-9a-f]{3,8})\b|rgba?\(/i,
   "Homepage component colors must not be hardcoded in the page stylesheet");
 });
+
+
+test("homepage directory and activity palettes are owned only by the realm theme engine",()=>{
+ const directory=read("section-directory.css"),activity=read("home-activity.css"),engine=read("realm-theme-engine.css");
+ assert.doesNotMatch(directory,/#(?:[0-9a-f]{3,8})\\b|rgba?\\(/i,"Directory layout CSS cannot ship a fixed palette");
+ assert.doesNotMatch(activity,/#(?:[0-9a-f]{3,8})\\b|rgba?\\(/i,"Activity layout CSS cannot ship a fixed palette");
+ for(const selector of [".directory-group",".directory-group a",".home-activity .activity-post",".home-activity .activity-form",".home-activity button[type=submit]"])
+  assert.ok(engine.includes(selector),"Theme engine must own "+selector);
+ assert.match(engine,/\.directory-group a \\{color:var\\(--kf-accent-bright/);
+ assert.match(engine,/\.home-activity \\.activity-post-body \\{color:var\\(--kf-text/);
+ assert.match(engine,/\.home-activity \\.activity-form :is\\(input,select,textarea\\)/);
+});
