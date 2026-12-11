@@ -124,7 +124,7 @@ for (const filename of ["chaos-glitch.css","miss-chaos-presence.css"]){
 assert.match(nav,/chat-bubbles\.css\?v=[a-f0-9]{16}/);
 assert.match(read("../public/miss-chaos-presence.js"),/miss-chaos-presence\.css\?v=20\d{6}-[a-z0-9-]+/);
 for (const path of ["/arcade-polish.css","/chaos-cartridge-theme.css","/chat-bubbles.css","/miss-chaos-presence.css"]){
-  assert.ok(read("../public/_headers").includes(path+"\n  Cache-Control: no-cache"),
+  assert.ok(read("../public/_headers").includes(path+"\n  Cache-Control: no-cache")||(path==="/chaos-cartridge-theme.css"&&read("../public/_headers").includes("/chaos*.css\n  Cache-Control: no-cache")),
     "Theme asset must revalidate: "+path);
 }
 console.log("Retired Gravewave chrome purge and PWA cache version checked.");
