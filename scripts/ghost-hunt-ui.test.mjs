@@ -31,4 +31,6 @@ test("Ghost Hunt exposes bounded public-source discovery and report capture",()=
  assert.match(client,/call\("\/search"/);
  assert.match(client,/reportSources\.push\(\{sourceUrl:item\.url/);
  assert.match(client,/unverified · search lead/);
+ assert.match(client,/searchExcerpt:item\.snippet/);
+ assert.match(renderer,/Search-engine excerpt/);
 });
