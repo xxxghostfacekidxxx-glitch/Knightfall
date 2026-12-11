@@ -256,3 +256,4 @@ html[data-kf-page-hidden="true"] .kf-ticker-track{animation-play-state:paused}
 [data-god-only][hidden],[data-god-vault-tab][hidden],[data-god-vault-panel][hidden],
 [data-chaos-god-only][hidden],[data-chaos-approval-access][hidden],[data-protected-control][hidden],
 [data-theme-forge][hidden],[data-handoff-admin][hidden]{display:none!important}
+@import url("/celestial-theme-presets.css?v=20261211-celestial-theme-engine1");
