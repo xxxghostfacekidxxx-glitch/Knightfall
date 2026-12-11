@@ -68,19 +68,12 @@ test("A visitor may read current preset but never mutate it",async()=>{
  assert.equal((await f.call("/api/god/theme/status")).status,401);
  assert.equal((await f.call("/api/god/theme/activate","POST",{preset:"blood_moon",expectedRevision:0})).status,401);
 });
-test("Administrators may inspect and plan, but only GOD can publish or roll back global styles",async()=>{
+test("only Osiris and the verified Isis partner may inspect, preview, plan, publish or roll back themes",async()=>{
  const admin=fixture({id:2,role:"admin"});
- const status=await admin.call("/api/god/theme/status");
- assert.equal(status.status,200);
- assert.deepEqual(status.body.permissions,{can_view:true,can_plan:true,can_preview:true,can_publish:false,can_rollback:false});
- const proposal=await admin.call("/api/god/theme/plan","POST",{mood:"moss green"});
- assert.equal(proposal.status,200);
- assert.equal(proposal.body.plan.preset,"verdant_crypt");
- assert.equal(admin.read(),null,"planning never writes public theme state");
- for(const endpoint of ["/api/god/theme/activate","/api/god/theme/rollback"]){
-  const denied=await admin.call(endpoint,"POST",{preset:"iron_eclipse",expectedRevision:0});
-  assert.equal(denied.status,403);
-  assert.equal(admin.read(),null,"admin cannot alter sitewide theme data");
+ for(const endpoint of ["/api/god/theme/status","/api/god/theme/plan","/api/god/theme/activate","/api/god/theme/rollback","/api/god/theme/global"]){
+  const denied=await admin.call(endpoint,endpoint.endsWith("/status")?"GET":"POST",{mood:"moss green",preset:"iron_eclipse",expectedRevision:0});
+  assert.equal(denied.status,403,endpoint);
+  assert.equal(admin.read(),null,"ordinary admin cannot alter theme data");
  }
  for(const role of ["member","moderator"]){
   const f=fixture({id:2,role});
@@ -88,6 +81,15 @@ test("Administrators may inspect and plan, but only GOD can publish or roll back
   assert.equal((await f.call("/api/god/theme/plan","POST",{mood:"moss green"})).status,403);
   assert.equal((await f.call("/api/god/theme/activate","POST",{preset:"iron_eclipse",expectedRevision:0})).status,403);
  }
+ const isis=fixture({id:42,role:"admin"},true);
+ const status=await isis.call("/api/god/theme/status");
+ assert.equal(status.status,200);
+ assert.deepEqual(status.body.permissions,{can_view:true,can_plan:true,can_preview:true,can_publish:true,can_rollback:true});
+ const proposal=await isis.call("/api/god/theme/plan","POST",{mood:"moss green"});
+ assert.equal(proposal.status,200);
+ assert.equal(proposal.body.plan.preset,"verdant_crypt");
+ const osiris=fixture({id:1,role:"god"});
+ assert.equal((await osiris.call("/api/god/theme/status")).status,200);
 });
 test("Theme mutations enforce origin, schema, and a revision guard",async()=>{
  const f=fixture();
