@@ -8,7 +8,7 @@ Ghost Hunt's public discovery endpoint is available only through the existing ve
 - Public agencies
 - Public projects and software documentation
 
-The browser submits a bounded search phrase and scope to `POST /api/god/eye/tools/ghost-hunt/search`. The Worker performs a server-side DuckDuckGo HTML search and returns up to eight public result links, domains, and snippets. The search query is not written to D1 by this feature.
+The browser submits a bounded search phrase and scope to `POST /api/god/eye/tools/ghost-hunt/search`. The Worker performs a server-side DuckDuckGo HTML search and returns up to eight public result links, domains, and snippets. The search phrase and selected scope are sent to DuckDuckGo to retrieve results. They are not written to D1 by this feature. Do not submit case numbers, personal identifiers, or confidential details.
 
 ## Evidence handling
 - Search results are discovery leads, not verified facts.
