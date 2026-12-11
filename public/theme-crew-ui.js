@@ -45,7 +45,7 @@ const PREVIEW_ART=Object.freeze({
  iron_eclipse:"/assets/knightfall/vaulted-cathedral.svg",
  royal_abyss:"/assets/knightfall/black-sun-temple.svg"
 });
-const ART_THEMES=new Set(["egyptian_eclipse","dark_lord_ascendant","korriban_necropolis","mustafar_forge","jedi_sanctuary","neon_dystopia","the_asylum","arcade_anarchy","astral_dominion"]);
+const ART_THEMES=new Set(["cosmic_black_hole","celestial_sanctum","egyptian_eclipse","dark_lord_ascendant","korriban_necropolis","mustafar_forge","jedi_sanctuary","neon_dystopia","the_asylum","arcade_anarchy","astral_dominion"]);
 let presetFilter="art";
 $("theme-crew-collection-filters")?.addEventListener("click",event=>{
  const button=event.target.closest("button[data-theme-filter]");
