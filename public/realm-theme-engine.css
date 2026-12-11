@@ -248,3 +248,11 @@ html body.home-page[data-kf-theme] .site-footer {border-color:var(--kf-line,var(
 html body.home-page[data-kf-theme] .footer-mark {color:var(--kf-text,#eee);}
 html body.home-page[data-kf-theme] .footer-mark span {color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));}
 html body.home-page[data-kf-theme] :is(.site-footer p,.back-to-top,.site-footer small) {color:var(--kf-muted,#aaa);}
+
+html body.home-page[data-kf-theme] .home-intro p {color:var(--kf-muted,#b9b3b8);}
+html body.home-page[data-kf-theme] .site-footer .footer-links a {
+  color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));
+  border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
+}
+html body.home-page[data-kf-theme] .site-footer .footer-links a:is(:hover,:focus-visible) {color:var(--kf-text,#eee);}
+html body.home-page[data-kf-theme] .site-footer small {border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));}
