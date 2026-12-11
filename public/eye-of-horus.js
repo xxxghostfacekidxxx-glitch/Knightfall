@@ -308,6 +308,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-eye-
  try{toolData=await request(ROOT+"/tools");ownerToolsReady=Array.isArray(toolData.tools);if(!ownerToolsReady)throw Error("Owner tools unavailable.");}catch(e){ownerToolsReady=false;$("eye-tools-status").textContent=e.message;}
  $("eye-command-nav").hidden=false;$("eye-command-links").hidden=!ownerToolsReady;
  for(const b of document.querySelectorAll("[data-eye-owner]"))b.hidden=!ownerToolsReady;
+ for(const b of document.querySelectorAll("[data-eye-verified-owner]"))b.hidden=!verifiedOwner;
  message(ownerToolsReady?"Osiris access confirmed.":"GOD access confirmed · owner tools unavailable.");
  const aliases={"eye-tool-review":"upstream","eye-roundtable":"court","eye-workspace":"records"},target=location.hash.slice(1);await openView(aliases[target]||target||"overview",{hash:false});
 }catch(e){$("eye-denied").hidden=false;message(e.message);}})();
