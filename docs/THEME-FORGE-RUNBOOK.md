@@ -135,3 +135,10 @@ Latest follow-up: `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` also falls back to 
 - Extended the cascade audit to catch repeated selector/property declarations inside the same stylesheet, not only collisions between files.
 - The second pass found 195 additional same-file conflict groups: six in the shared theme stack and 189 in Chaosphere. It removed 269 declarations, including 21 more redundant `!important` declarations, retaining the browser's existing winner by `!important` priority and source order. Multiple fallback declarations inside the winning rule are preserved. Across both passes, 403 losing declarations and 67 redundant `!important` declarations were removed. The seven-file Chaosphere payload is now about 12.1 KB (roughly 9%) smaller than its original size.
 - The updated Theme Crew guard now checks both cross-file and same-file collisions in both stacks. The goal is one authoritative declaration per selector/property/scope, not another layer of overrides.
+
+
+## Celestial theme presets
+- `cosmic_black_hole` preserves the current Celestial Sanctum lunar/black-hole atmosphere as a named, independently selectable preset.
+- `celestial_sanctum` is the companion site-wide adaptation. It translates the Sanctum's near-black space, lunar light, lavender, rose and muted-gold palette to shared Knightfall chrome; it does not reuse Sanctum page layout CSS.
+- Both keys are registered in the server allowlist, browser runtime allowlist, Theme Crew preview catalog and canonical Theme Engine stylesheet. They remain independently selectable in the `site` and `sanctum` scopes. Do not overwrite either preset when the Sanctum evolves; add a new named version if the visual identity materially changes.
+- Shared publication remains restricted to Osiris and verified Isis. Profile themes remain member-owned and game canvases remain excluded.
