@@ -28,7 +28,7 @@ export async function searchGhostHuntPublicSources(input,{fetcher=(...args)=>glo
  const response=await fetcher(url.toString(),{method:"GET",headers:{"accept":"text/html","user-agent":"Knightfall-GhostHunt/1.0 (public-source research)"}});
  if(!response?.ok)throw Error("Public search provider is temporarily unavailable.");
  const html=(await response.text()).slice(0,1_000_000);
- const blocks=[...html.matchAll(/<div[^>]*class=["'][^"']*result[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*result|$)/gi)].slice(0,12);
+ const blocks=[...html.matchAll(/<div[^>]*class=["'][^"']*\bresult\b[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*\bresult\b|$)/gi)].slice(0,12);
  const results=[];
  for(const match of blocks){
   const block=match[1];
