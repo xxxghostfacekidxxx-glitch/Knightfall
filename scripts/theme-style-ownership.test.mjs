@@ -209,3 +209,14 @@ test("homepage skip-link and browser chrome use the shared published theme",()=>
  assert.match(theme,/\.kf-skip-link\{[^}]*background:var\(--kf-accent\)/);
  assert.match(runtime,/getComputedStyle\(document\.body\)\.getPropertyValue\("--kf-bg"\)/);
 });
+
+
+test("shared directory component uses theme tokens on every first-party page",()=>{
+ const engine=read("realm-theme-engine.css"),account=read("account.html"),home=read("index.html"),headers=read("_headers");
+ assert.match(engine,/html body\[data-kf-theme\]:not\(\.profile-custom-theme\):not\(\.kf-gameplay-page\) \.directory-group/);
+ assert.match(engine,/\.directory-group a \{color:var\(--kf-accent-bright/);
+ assert.ok(account.includes('class="directory-group"'));
+ assert.ok(home.includes('class="directory-group"'));
+ for(const path of ["/homepage.css","/section-directory.css","/home-*.css"])
+  assert.ok(headers.includes(path+"\\n  Cache-Control: no-cache, max-age=0, must-revalidate"),path+" must revalidate after a theme update");
+});
