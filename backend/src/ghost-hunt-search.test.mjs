@@ -25,3 +25,7 @@ test("public search parses and labels results as unverified leads",async()=>{
 test("public search fails closed when provider is unavailable",async()=>{
  await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>new Response("",{status:503})}),/temporarily unavailable/);
 });
+
+test("public search rejects oversized provider responses",async()=>{
+ await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>new Response("x".repeat(1_000_001))}),/size limit/);
+});
