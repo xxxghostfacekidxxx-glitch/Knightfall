@@ -22,6 +22,7 @@ const styles=read("public/knightfall-art-theme-template.css");
 const backend=read("backend/src/theme-crew.js");
 const runtime=read("public/theme-crew-runtime.js");
 const ui=read("public/theme-crew-ui.js");
+const celestial=read("public/celestial-theme-presets.css");
 
 test("all four first-party collections are fully registered and can be published or rolled back with existing authorization",()=>{
  assert.deepEqual(recipes.themes.slice(0,4).map(x=>x.preset),original);
