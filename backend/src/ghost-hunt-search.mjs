@@ -41,10 +41,17 @@ export async function searchGhostHuntPublicSources(input,{fetcher=(...args)=>glo
  const {query,scope}=validateGhostHuntSearchInput(input);
  const scopedQuery=({organization:query+" organization official website",business:query+" business official website",agency:query+" public agency official website","public-project":query+" public project official documentation"})[scope];
  const url=new URL(SEARCH_URL);url.searchParams.set("q",scopedQuery);
- const response=await fetcher(url.toString(),{method:"GET",headers:{"accept":"text/html","user-agent":"Knightfall-GhostHunt/1.0 (public-source research)"},signal:AbortSignal.timeout(10000)});
- if(!response?.ok)throw Error("Public search provider is temporarily unavailable.");
- const html=await readBoundedText(response);
+ let response,html;
+ try{
+  response=await fetcher(url.toString(),{method:"GET",headers:{"accept":"text/html","user-agent":"Knightfall-GhostHunt/1.0 (public-source research)"},signal:AbortSignal.timeout(25000)});
+ }catch(error){
+  if(error?.name==="TimeoutError"||error?.name==="AbortError")throw Error("Public search provider took longer than 25 seconds and timed out. No search results were received; try again.");
+  throw Error("Could not reach the public search provider. Check the connection and try again.");
+ }
+ if(!response?.ok)throw Error("Public search provider is temporarily unavailable (HTTP "+response.status+").");
+ html=await readBoundedText(response);
  const blocks=[...html.matchAll(/<div[^>]*class=["'][^"']*\bresult\b[^"']*["'][^>]*>([\s\S]*?)(?=<div[^>]*class=["'][^"']*\bresult\b|$)/gi)].slice(0,12);
+ if(!blocks.length&&!/no results|no more results/i.test(html))throw Error("The search provider returned an unexpected page instead of search results. It may be throttling automated requests; no conclusion was drawn.");
  const results=[];
  for(const match of blocks){
   const block=match[1];
