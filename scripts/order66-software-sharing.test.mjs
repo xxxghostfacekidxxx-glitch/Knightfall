@@ -46,9 +46,8 @@ test("Cloudflare and GitHub research schedulers share the eight-hour cadence",()
  const wrangler=readFileSync(new URL("../backend/wrangler.jsonc",import.meta.url),"utf8");
  const fallback=readFileSync(new URL("../.github/workflows/order66-research-fallback.yml",import.meta.url),"utf8");
  const ingest=readFileSync(new URL("../backend/src/order66-ingest.mjs",import.meta.url),"utf8");
- assert.match(fleet,/KNOWLEDGE_CRON="0 \*\/8 \* \* \*"/);
  assert.match(fleet,/RESEARCH_INTERVAL_SLOTS=96/);
- assert.match(wrangler,/"0 \*\/8 \* \* \*"/);
+ assert.doesNotMatch(wrangler,/"crons"\s*:/,"The API Worker has no scheduled handler; avoid no-op cron invocations.");
  assert.match(fallback,/cron: '42 \*\/8 \* \* \*'/);
  assert.match(ingest,/reason:"already-accepted"/);
  assert.match(ingest,/reason:"worker-complete"/);
