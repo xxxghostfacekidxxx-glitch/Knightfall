@@ -8,6 +8,7 @@ const visual=text("public/knightfall-requiem.css");
 const deck=text("public/theme-crew.html");
 const ui=text("public/theme-crew-ui.js");
 const css=text("public/theme-crew.css");
+const celestial=text("public/celestial-theme-presets.css");
 const artVariables=text("public/knightfall-art-theme-variables.css");
 const egyptian=text("public/egyptian-eclipse-theme.css");
 const dashboard=text("public/theme-crew-dashboard.css");
@@ -89,7 +90,7 @@ test("backend presets, runtime allowlist and local preview assets never drift ap
  assert.deepEqual(previews.map(x=>x[1]).sort(),allowed);
  for(const [,key,file] of previews)readFileSync(new URL("../public"+file,import.meta.url));
  for(const key of allowed){
-  assert.ok(css.includes('data-kf-theme="'+key+'"') || artVariables.includes('data-kf-theme="'+key+'"') || (key==="egyptian_eclipse"&&egyptian.includes('data-kf-theme="egyptian_eclipse"')) || (key==="cathedral"&&visual.includes('data-kf-theme="cathedral"')),
+  assert.ok(css.includes('data-kf-theme="'+key+'"') || artVariables.includes('data-kf-theme="'+key+'"') || (key==="egyptian_eclipse"&&egyptian.includes('data-kf-theme="egyptian_eclipse"')) || (key==="cathedral"&&visual.includes('data-kf-theme="cathedral"')) || celestial.includes('data-kf-theme="'+key+'"'),
    "Missing presentation recipe for "+key);
  }
 });
