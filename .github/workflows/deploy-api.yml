@@ -46,6 +46,10 @@ jobs:
           node --test backend/src/quota-guardian.test.mjs
           node --test backend/src/quota-telemetry.test.mjs
 
+      - name: Validate Ghost Hunt public discovery, evidence policy and owner gate
+        run: |
+          node --check backend/src/ghost-hunt-search.mjs
+          node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs backend/src/ghost-hunt-report.test.mjs backend/src/ghost-hunt-search.test.mjs
       - name: Install astronomy dependency
         run: npm install --prefix backend --no-audit --no-fund
 
