@@ -40,3 +40,16 @@ test("100th agent can retrieve references; rejected records excluded",async()=>{
  await agentSoftwareReferences(env,"mc-100");assert.equal(bound,"mc-100");
  await assert.rejects(agentSoftwareReferences(env,"mc-101"));
 });
+
+test("Cloudflare and GitHub research schedulers share the eight-hour cadence",()=>{
+ const fleet=readFileSync(new URL("../backend/src/chaos-knowledge-fleet.mjs",import.meta.url),"utf8");
+ const wrangler=readFileSync(new URL("../backend/wrangler.jsonc",import.meta.url),"utf8");
+ const fallback=readFileSync(new URL("../.github/workflows/order66-research-fallback.yml",import.meta.url),"utf8");
+ const ingest=readFileSync(new URL("../backend/src/order66-ingest.mjs",import.meta.url),"utf8");
+ assert.match(fleet,/KNOWLEDGE_CRON="0 \*\/8 \* \* \*"/);
+ assert.match(fleet,/RESEARCH_INTERVAL_SLOTS=96/);
+ assert.match(wrangler,/"0 \*\/8 \* \* \*"/);
+ assert.match(fallback,/cron: '42 \*\/8 \* \* \*'/);
+ assert.match(ingest,/reason:"already-accepted"/);
+ assert.match(ingest,/reason:"worker-complete"/);
+});
