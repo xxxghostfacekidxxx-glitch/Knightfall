@@ -30,7 +30,7 @@ test("migration backfills existing receipts and indexes only eligible unbroadcas
  assert.match(sql,/ADD COLUMN software_broadcasted_at TEXT/);
  assert.match(sql,/UPDATE chaos_knowledge_tools\s+SET software_broadcasted_at=/);
  assert.match(sql,/FROM chaos_knowledge_software_broadcasts/);
- assert.match(sql,/WHERE software_broadcasted_at IS NULL\\s+AND review_status<>'rejected'/);
+ assert.match(sql,/WHERE software_broadcasted_at IS NULL\s+AND review_status<>'rejected'/);
  assert.match(sql,/retrieved_at DESC,tool_id ASC/);
 });
 
