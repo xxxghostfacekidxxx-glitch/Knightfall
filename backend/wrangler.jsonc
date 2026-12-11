@@ -3,6 +3,12 @@
   "name": "knightfall-api",
   "main": "src/index.js",
   "compatibility_date": "2026-10-05",
+  "triggers": {
+    "crons": [
+      "17 3,11,19 * * *",
+      "0 */8 * * *"
+    ]
+  },
   "vars": {
     "CLOUDFLARE_ACCOUNT_ID": "450fd1881c2dc4d660af851490191bc3",
     "REALTIMEKIT_APP_ID": "4375230d-eacd-46cd-ba60-8128cb226c6c",
