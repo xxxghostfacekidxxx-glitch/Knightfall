@@ -51,3 +51,25 @@ $("ghost-report-preview").addEventListener("click",()=>{try{previewReport();}cat
 $("ghost-report-print").addEventListener("click",()=>{try{const html=makeReport();const win=window.open("","_blank");if(!win)throw Error("Allow pop-ups for this page to print the report.");win.document.open();win.document.write(html);win.document.close();win.addEventListener("load",()=>win.print(),{once:true});}catch(error){resultStatus.textContent=error.message;}});
 $("ghost-report-download").addEventListener("click",()=>{try{const blob=new Blob([makeReport()],{type:"text/html;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="ghost-hunt-report.html";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){resultStatus.textContent=error.message;}});
 $("ghost-report-reset").addEventListener("click",()=>{if(!confirm("Clear this report draft and its source references from this browser tab?"))return;reportForm.reset();$("ghost-report-date").value=new Date().toISOString().slice(0,10);reportSources.length=0;renderSources();$("ghost-report-preview-panel").hidden=true;result.hidden=true;resultStatus.textContent="Draft cleared from this tab.";});
+
+const searchForm=$("ghost-search-form"),searchButton=$("ghost-search-submit"),searchStatus=$("ghost-search-status"),searchResults=$("ghost-search-results");
+searchForm.addEventListener("submit",async event=>{
+ event.preventDefault();searchButton.disabled=true;searchStatus.textContent="Searching public web sources…";searchResults.replaceChildren();
+ try{
+  const data=await call("/search",{method:"POST",body:JSON.stringify({query:$("ghost-search-query").value.trim(),scope:$("ghost-search-scope").value})});
+  searchStatus.textContent=data.total?("Found "+data.total+" public-source leads. Every result is unverified until reviewed."): "No matching results were returned. Try a more specific organization or project name.";
+  for(const item of data.results||[]){
+   const li=document.createElement("li"),title=document.createElement("a"),detail=document.createElement("p"),add=document.createElement("button");
+   title.href=item.url;title.target="_blank";title.rel="noopener noreferrer";title.textContent=item.title||item.domain;
+   detail.textContent=(item.domain||"")+" · "+(item.snippet||"No search snippet supplied.")+" · UNVERIFIED LEAD";
+   add.type="button";add.textContent="Add lead to report";
+   add.addEventListener("click",()=>{
+    if(reportSources.some(source=>source.sourceUrl===item.url)){searchStatus.textContent="That source is already in the report.";return;}
+    reportSources.push({sourceUrl:item.url,sourceHost:item.domain,sourceType:"public-web-search lead",observedAt:data.searchedAt,publishedAt:null,verification:"unverified · search lead"});
+    renderSources();add.disabled=true;add.textContent="Added to report";searchStatus.textContent="Added as an unverified lead. Open and review the original source before relying on it.";
+   });
+   li.append(title,detail,add);searchResults.append(li);
+  }
+ }catch(error){searchStatus.textContent=error.message||"Public-source search failed.";}
+ finally{searchButton.disabled=false;}
+});
