@@ -49,6 +49,7 @@ jobs:
           node --test backend/src/quota-guardian.test.mjs
           node --test backend/src/quota-telemetry.test.mjs
 
+      # Includes bounded provider-response and owner-gate regression tests.
       - name: Validate Ghost Hunt public discovery, evidence policy and owner gate
         run: |
           node --check backend/src/ghost-hunt-search.mjs
