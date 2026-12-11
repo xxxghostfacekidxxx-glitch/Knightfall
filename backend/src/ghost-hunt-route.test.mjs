@@ -15,7 +15,8 @@ test("Ghost Hunt capabilities are visible only to the verified Osiris owner",asy
  assert.equal(allowed.status,200);
  const body=await allowed.json();
  assert.equal(body.capabilities.visibility,"Osiris-only");
- assert.equal(body.capabilities.externalDisclosure,false);
+ assert.equal(body.capabilities.externalDisclosure,true);
+ assert.match(body.capabilities.externalDisclosureDetails,/DuckDuckGo/);
  assert.equal(body.capabilities.integrations.agencyLocationFeed.available,false);
 });
 
