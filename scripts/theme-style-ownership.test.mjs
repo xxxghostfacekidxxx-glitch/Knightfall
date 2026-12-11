@@ -201,3 +201,11 @@ test("homepage directory and activity palettes are owned only by the realm theme
  assert.match(engine,/\.home-activity \.activity-post-body \{color:var\(--kf-text/);
  assert.match(engine,/\.home-activity \.activity-form :is\(input,select,textarea\)/);
 });
+
+
+test("homepage skip-link and browser chrome use the shared published theme",()=>{
+ const html=read("index.html"),theme=read("theme.css"),runtime=read("theme-crew-runtime.js");
+ assert.doesNotMatch(html,/<style>[^<]*\.kf-skip-link/,"Homepage cannot embed a competing skip-link palette");
+ assert.match(theme,/\.kf-skip-link\{[^}]*background:var\(--kf-accent\)/);
+ assert.match(runtime,/getComputedStyle\(document\.body\)\.getPropertyValue\("--kf-bg"\)/);
+});
