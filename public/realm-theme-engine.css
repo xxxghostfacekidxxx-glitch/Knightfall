@@ -175,6 +175,16 @@ body.chaos-page[data-mc-realm-theme] .chaos-shell .message{border-radius:18px}
 
 /* Homepage component paint is owned by the published realm theme engine. */
 html body.home-page[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) {
+  --bg:var(--kf-bg,var(--af-bg,#070707));
+  --panel:var(--kf-panel,var(--af-surface));
+  --panel-2:var(--kf-panel-2,var(--af-surface-raised));
+  --line:var(--kf-line,var(--af-border));
+  --muted:var(--kf-muted,var(--af-muted));
+  --text:var(--kf-text,var(--af-text));
+  --accent:var(--kf-accent,var(--af-ember));
+  --accent-bright:var(--kf-accent-bright,var(--af-ember-light));
+  --accent-soft:var(--kf-accent-soft,var(--af-ember-soft));
+  --glow:color-mix(in srgb,var(--kf-accent,var(--af-ember,#b25b68)) 24%,transparent);
   background-color:var(--kf-bg,var(--kf-crew-ink,#080b10));
   color:var(--kf-text,#eee);
 }
@@ -223,3 +233,18 @@ html body.home-page[data-kf-theme] .site-footer {
   border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
   color:var(--kf-muted,#aaa);
 }
+
+/* Landing-page legacy aliases and manifesto/footer accents must follow the published theme. */
+html body.home-page[data-kf-theme] .manifesto {
+  border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
+  color:var(--kf-text,#eee);
+}
+html body.home-page[data-kf-theme] .manifesto p {color:var(--kf-text,#eee);}
+html body.home-page[data-kf-theme] .manifesto span {color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));}
+html body.home-page[data-kf-theme] .manifesto::before {
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--kf-accent,var(--kf-crew-accent,#d7ae91)) 9%,transparent),transparent 70%);
+}
+html body.home-page[data-kf-theme] .site-footer {border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));color:var(--kf-muted,#aaa);}
+html body.home-page[data-kf-theme] .footer-mark {color:var(--kf-text,#eee);}
+html body.home-page[data-kf-theme] .footer-mark span {color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));}
+html body.home-page[data-kf-theme] :is(.site-footer p,.back-to-top,.site-footer small) {color:var(--kf-muted,#aaa);}
