@@ -8,16 +8,16 @@
 .directory-group {
   min-width: 0;
   padding: .9rem 1rem;
-  border: 1px solid #827076;
+  border: 1px solid;
   border-radius: .8rem;
-  background: #201d24;
+  
 }
 
 .directory-group h2,
 .directory-group h3 {
   margin: 0 0 .35rem;
   font-size: 1.05rem;
-  color: #ece1d3;
+  
 }
 
 .directory-group ul {
@@ -27,7 +27,7 @@
 }
 
 .directory-group li + li {
-  border-top: 1px solid #f1dfff18;
+  border-top: 1px solid;
 }
 
 .directory-group a {
@@ -35,14 +35,14 @@
   align-items: center;
   min-height: 44px;
   padding-block: .4rem;
-  color: #eacaf4;
+  
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 
 .directory-group a:hover,
 .directory-group a:focus-visible {
-  color: #c7a77c;
+  
 }
 
 .directory-group [hidden] {
