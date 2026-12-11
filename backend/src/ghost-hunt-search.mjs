@@ -1,5 +1,5 @@
 const SEARCH_URL="https://html.duckduckgo.com/html/";
-const ALLOWED_SCOPES=new Set(["organization","business","agency","public-project"]);
+const ALLOWED_SCOPES=new Set(["self-search","organization","business","agency","public-project"]);
 const decode=value=>String(value||"").replace(/&amp;/g,"&").replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">");
 function clean(value,max){return String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,max);}
 function resultUrl(raw){
@@ -33,13 +33,13 @@ export function validateGhostHuntSearchInput(input){
  const query=typeof input.query==="string"?input.query.replace(/\s+/g," ").trim():"";
  const scope=String(input.scope||"");
  if(query.length<3||query.length>240)throw Error("Enter a search phrase between 3 and 240 characters.");
- if(!ALLOWED_SCOPES.has(scope))throw Error("Choose an organization, business, agency, or public-project search.");
+ if(!ALLOWED_SCOPES.has(scope))throw Error("Choose self-search, organization, business, agency, or public-project search.");
  if(/[\u0000-\u001f]/.test(query))throw Error("Search phrase contains unsupported characters.");
  return {query,scope};
 }
 export async function searchGhostHuntPublicSources(input,{fetcher=(...args)=>globalThis.fetch(...args)}={}){
  const {query,scope}=validateGhostHuntSearchInput(input);
- const scopedQuery=({organization:query+" organization official website",business:query+" business official website",agency:query+" public agency official website","public-project":query+" public project official documentation"})[scope];
+ const scopedQuery=({ "self-search":query, organization:query+" organization", business:query+" business", agency:query+" public agency", "public-project":query+" public project documentation" })[scope];
  const url=new URL(SEARCH_URL);url.searchParams.set("q",scopedQuery);
  let response,html;
  try{
