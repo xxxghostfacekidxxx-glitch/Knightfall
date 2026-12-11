@@ -11,6 +11,12 @@
 # Revalidate the shared theme on every visit; the PWA retains offline fallback.
 /theme.css
   Cache-Control: no-cache, max-age=0, must-revalidate
+/homepage.css
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/section-directory.css
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/home-*.css
+  Cache-Control: no-cache, max-age=0, must-revalidate
 /design-system.css
   Cache-Control: no-cache, max-age=0, must-revalidate
 /knightfall-section-foundations.css
