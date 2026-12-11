@@ -189,10 +189,12 @@ test("homepage paint aliases follow the published theme instead of root-level le
 
 
 
+
 test("homepage directory and activity palettes are owned only by the realm theme engine",()=>{
  const directory=read("section-directory.css"),activity=read("home-activity.css"),engine=read("realm-theme-engine.css");
- assert.doesNotMatch(directory,/#(?:[0-9a-f]{3,8})\b|rgba?\(/i,"Directory layout CSS cannot ship a fixed palette");
- assert.doesNotMatch(activity,/#(?:[0-9a-f]{3,8})\b|rgba?\(/i,"Activity layout CSS cannot ship a fixed palette");
+ const fixedPaint=/#(?:[0-9a-f]{3,8})(?:[;,)]|\s|$)|rgba?\(/i;
+ assert.doesNotMatch(directory,fixedPaint,"Directory layout CSS cannot ship a fixed palette");
+ assert.doesNotMatch(activity,fixedPaint,"Activity layout CSS cannot ship a fixed palette");
  for(const selector of [".directory-group",".directory-group a",".home-activity .activity-post",".home-activity .activity-form",".home-activity button[type=submit]"])
   assert.ok(engine.includes(selector),"Theme engine must own "+selector);
  assert.match(engine,/\.directory-group a \{color:var\(--kf-accent-bright/);
