@@ -27,6 +27,6 @@ test("report builds a timestamp-ordered chronology with distinct publication and
  const published=html.indexOf("Published · Source 1");
  const observedEarlier=html.indexOf("Observed · Source 2");
  const observedLater=html.indexOf("Observed · Source 1");
- assert.ok(published>=0&&observedEarlier>published&&observedLater>observedEarlier);
+ assert.ok(observedEarlier>=0&&published>observedEarlier&&observedLater>published);
  assert.match(html,/Publication dates are publisher-provided/);
 });
