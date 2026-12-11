@@ -5,9 +5,9 @@ export const GHOST_HUNT_CAPABILITIES=Object.freeze({
  id:"ghost-hunt",
  visibility:"Osiris-only",
  mode:"case evidence and source provenance",
- features:["official-source host screening","source-reference validation","timestamp normalization"],
+ features:["public web discovery for organizations, businesses, public agencies, and public projects","official-source host screening","source-reference validation","timestamp normalization","source-linked report assembly with unverified-lead labels"],
  integrations:{agencyLocationFeed:{available:false,requires:"documented agency/vendor API, case-scoped authorization, and provider-side audit controls"}},
- prohibited:["covert personal-device tracking","phone or account geolocation","IP-based person locating","credential or account access","facial recognition or biometric identification","bulk person-search or cross-platform identity correlation"],
+ prohibited:["private-person dossier building or identity correlation","covert personal-device tracking","phone or account geolocation","IP-based person locating","credential or account access","facial recognition or biometric identification","bulk person-search or cross-platform identity correlation"],
  persistence:"disabled until a separately reviewed encrypted-storage and retention design is approved",
  externalDisclosure:false
 });
