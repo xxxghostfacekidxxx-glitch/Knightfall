@@ -218,7 +218,7 @@ test("shared directory component uses theme tokens on every first-party page",()
  assert.ok(account.includes('class="directory-group"'));
  assert.ok(home.includes('class="directory-group"'));
  for(const path of ["/home*.css","/section-directory.css"])
-  assert.ok(headers.includes(path+"\\n  Cache-Control: no-cache, max-age=0, must-revalidate"),path+" must revalidate after a theme update");
+  assert.ok(headers.includes(path+"\n  Cache-Control: no-cache, max-age=0, must-revalidate"),path+" must revalidate after a theme update");
 });
 
 
