@@ -14,9 +14,10 @@ const ui=read("public/theme-crew-ui.js");
 
 function browser(pathname,payload,sharedSession=new Map(),search="",fetcher=null,localSeed=null){
  const local=new Map(localSeed||[]),events=[];
- const body={dataset:{}};
+ const body={dataset:{}},themeColor={content:""};
  const document={
   body,readyState:"complete",visibilityState:"visible",
+  querySelector(selector){return selector==='meta[name="theme-color"]'?themeColor:null},
   addEventListener(){},dispatchEvent(event){events.push(event)}
  };
  const window={addEventListener(){},setInterval(){},};
@@ -30,10 +31,11 @@ function browser(pathname,payload,sharedSession=new Map(),search="",fetcher=null
   document,window,URLSearchParams,CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}},
   localStorage:storage(local),sessionStorage:storage(sharedSession),
   AbortController,setTimeout:()=>1,clearTimeout:()=>{},
+  getComputedStyle:()=>({getPropertyValue:()=>"#080e14"}),
   fetch:fetcher|| (async()=>({ok:true,json:async()=>payload})),
  };
  vm.runInNewContext(runtime,ctx,{filename:"theme-crew-runtime.js"});
- return {window,document,body,events,session:sharedSession};
+ return {window,document,body,events,session:sharedSession,themeColor};
 }
 const published={
  preset:"blood_moon",revision:9,
@@ -54,6 +56,7 @@ test("live startup waits for authoritative theme instead of flashing a stale cac
  resolveFetch({ok:true,json:async()=>published});
  await b.window.KnightfallThemeCrew.refresh();
  assert.equal(b.body.dataset.kfTheme,"blood_moon","first visible live paint must use the authoritative response");
+ assert.equal(b.themeColor.content,"#080e14","browser chrome must adopt the active theme background");
 });
 test("live theme failure falls back to the last vetted cached preset",async()=>{
  const stale={preset:"verdant_crypt",revision:2,realms:{}};
