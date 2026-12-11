@@ -281,3 +281,11 @@ On November 3, 2026 UTC, the production D1 database was audited and all 36 expec
 - This source migration is additive and has an in-memory SQLite regression test at `scripts/test_moon_journal_question_migration.py`. API tests cover account ownership, insert/update/clear/read, size limits and compatibility with older clients.
 - Apply `0222` through the guarded production D1 migration workflow only after checking the remote migration ledger and reviewing all pending migrations. Routine Worker deployment does not apply schema. Deploy the Worker only after the column and migration-ledger entry are verified; then test saving, reopening, editing and clearing a question on a signed-in account.
 - Production application is **not yet verified** by this source change.
+
+
+## Software-reference broadcast queue marker · December 11, 2026
+
+- `20261211_software_broadcast_marker.sql` adds a nullable broadcast timestamp to the software catalog, backfills it from existing broadcast receipts, and creates a partial ordering index containing only eligible tools that have not been broadcast.
+- The optimized Worker first checks for the marker column. Until this migration is applied, it safely retains the legacy query; after application, it inserts from the small pending-only index and marks receipts in one D1 batch.
+- The migration is additive but includes an `ALTER TABLE`; do not replay it manually after the migration ledger records it.
+- The remote ledger was inspected before staging this migration. Its latest recorded entry is `20261208_d1_unread_range_index.sql`, and no intervening dated migration files are pending. Apply only through the guarded **Apply reviewed D1 migrations** workflow after explicit production confirmation, then inspect the query plan and D1 read metrics. Production application is not yet verified.
