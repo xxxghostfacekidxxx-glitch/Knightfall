@@ -28,7 +28,7 @@ test("older schemas retain the safe legacy broadcast until the reviewed migratio
 test("migration backfills existing receipts and indexes only eligible unbroadcast tools",()=>{
  const sql=readFileSync(new URL("../backend/migrations/20261211_software_broadcast_marker.sql",import.meta.url),"utf8");
  assert.match(sql,/ADD COLUMN software_broadcasted_at TEXT/);
- assert.match(sql,/UPDATE chaos_knowledge_tools SET software_broadcasted_at=/);
+ assert.match(sql,/UPDATE chaos_knowledge_tools\\s+SET software_broadcasted_at=/);
  assert.match(sql,/FROM chaos_knowledge_software_broadcasts/);
  assert.match(sql,/WHERE software_broadcasted_at IS NULL AND review_status<>'rejected'/);
  assert.match(sql,/retrieved_at DESC,tool_id ASC/);
