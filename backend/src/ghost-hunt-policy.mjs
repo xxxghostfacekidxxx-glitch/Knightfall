@@ -1,4 +1,4 @@
-const OFFICIAL_HOSTS=Object.freeze(["iowacourts.gov","iowa.gov","dps.iowa.gov","legis.iowa.gov","uscourts.gov","justice.gov","fbi.gov"]);
+const OFFICIAL_HOSTS=Object.freeze(["iowacourts.gov","iowacourts.state.ia.us","iowa.gov","dps.iowa.gov","legis.iowa.gov","sos.iowa.gov","iowacriminalhistory.iowa.gov","polkcountyiowa.gov","co.polk.ia.us","uscourts.gov","justice.gov","fbi.gov"]);
 const MAX_SOURCE_URL=1000;
 const SOURCE_TYPES=new Set(["court-record","official-public-notice","agency-provided-reference","other-public-record"]);
 export const GHOST_HUNT_CAPABILITIES=Object.freeze({
