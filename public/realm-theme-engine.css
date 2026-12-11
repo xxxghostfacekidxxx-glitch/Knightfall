@@ -259,15 +259,15 @@ html body.home-page[data-kf-theme] .site-footer small {border-color:var(--kf-lin
 
 
 /* Homepage directory and activity paint belongs here, never in page CSS. */
-html body.home-page[data-kf-theme] .directory-group {
+html body[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) .directory-group {
   border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
   background:var(--kf-panel,var(--kf-crew-surface,#151820));
   color:var(--kf-text,#eee);
 }
-html body.home-page[data-kf-theme] .directory-group :is(h2,h3) {color:var(--kf-text,#eee);}
-html body.home-page[data-kf-theme] .directory-group li+li {border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));}
-html body.home-page[data-kf-theme] .directory-group a {color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));}
-html body.home-page[data-kf-theme] .directory-group a:is(:hover,:focus-visible) {color:var(--kf-text,#eee);}
+html body[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) .directory-group :is(h2,h3) {color:var(--kf-text,#eee);}
+html body[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) .directory-group li+li {border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));}
+html body[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) .directory-group a {color:var(--kf-accent-bright,var(--kf-accent,#d7ae91));}
+html body[data-kf-theme]:not(.profile-custom-theme):not(.kf-gameplay-page) .directory-group a:is(:hover,:focus-visible) {color:var(--kf-text,#eee);}
 html body.home-page[data-kf-theme] .home-activity {
   border-color:var(--kf-line,var(--kf-chrome-line,#ffffff30));
   color:var(--kf-text,#eee);
