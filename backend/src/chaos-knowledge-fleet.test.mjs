@@ -45,9 +45,9 @@ test("background research runs once per eight hours, not every five-minute sched
  const {isResearchWindow,RESEARCH_INTERVAL_SLOTS}=await import("./chaos-knowledge-fleet.mjs");
  assert.equal(RESEARCH_INTERVAL_SLOTS,96);
  assert.equal(isResearchWindow(0),true);
- assert.equal(isResearchWindow(11*300000),false);
- assert.equal(isResearchWindow(12*300000),true);
- assert.equal(isResearchWindow(13*300000),false);
+ assert.equal(isResearchWindow(95*300000),false);
+ assert.equal(isResearchWindow(96*300000),true);
+ assert.equal(isResearchWindow(97*300000),false);
  assert.equal(isResearchWindow(-1),false);
  assert.equal(isResearchWindow(Number.NaN),false);
 });
