@@ -5,8 +5,8 @@ const decode=value=>String(value||"").replace(/&amp;/g,"&").replace(/&#x([\da-f]
 function clean(value,max){return String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,max);}
 function parseBingRss(xml){
  const results=[];
- for(const match of xml.matchAll(/<item>([\s\\S]*?)<\/item>/gi)){
-  const block=match[1],field=name=>block.match(new RegExp("<"+name+"[^>]*>([\s\\S]*?)</"+name+">","i"))?.[1]||"";
+ for(const match of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)){
+  const block=match[1],field=name=>block.match(new RegExp("<"+name+"[^>]*>([\\s\\S]*?)</"+name+">","i"))?.[1]||"";
   const sourceUrl=resultUrl(field("link"));
   if(!sourceUrl||results.some(x=>x.url===sourceUrl))continue;
   results.push({title:clean(decode(field("title")),180),url:sourceUrl,domain:new URL(sourceUrl).hostname.replace(/^www\./,""),snippet:clean(decode(field("description")),420),verification:"unverified",confidence:"lead",sourceType:"public-web-search"});
