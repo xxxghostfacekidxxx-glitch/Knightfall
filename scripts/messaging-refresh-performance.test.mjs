@@ -119,3 +119,16 @@ test("composer uses native intrinsic sizing when supported and one coalesced vis
 });
 
 test("failed attachment uploads remain visible and can be retried without losing the file",()=>{assert.match(inline,/const attachmentDrafts=new Map\(\),attachmentFailures=new Map\(\)/);assert.match(inline,/data-retry-upload=/);assert.match(inline,/prepareAttachment\(item\.file\)/);assert.match(inline,/Upload retry failed:/);assert.match(inline,/attachmentFailures\.get\(id\)\?\.length/);});
+
+test("mobile viewport events coalesce layout reads and CSS writes into one animation frame",()=>{
+ assert.match(inline,/let messagesViewportFrame=0/);
+ assert.match(inline,/function scheduleMessagesViewportSync\(\)[\s\S]*?if\(messagesViewportFrame\)return/);
+ assert.match(inline,/messagesViewportFrame=requestAnimationFrame\(\(\)=>\{messagesViewportFrame=0;syncMessagesViewport\(\);\}\)/);
+ const viewport=inline.slice(inline.indexOf("let messagesViewportFrame=0"),inline.indexOf('$("#enable-notifications")'));
+ assert.match(viewport,/window\.addEventListener\("resize",scheduleMessagesViewportSync/);
+ assert.match(viewport,/window\.addEventListener\("scroll",scheduleMessagesViewportSync/);
+ assert.match(viewport,/window\.visualViewport\?\.addEventListener\("resize",scheduleMessagesViewportSync/);
+ assert.match(viewport,/window\.visualViewport\?\.addEventListener\("scroll",scheduleMessagesViewportSync/);
+ assert.match(viewport,/new ResizeObserver\(scheduleMessagesViewportSync\)/);
+ assert.doesNotMatch(viewport,/addEventListener\("(?:resize|scroll)",syncMessagesViewport/);
+});
