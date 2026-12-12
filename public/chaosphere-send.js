@@ -19,9 +19,9 @@ function persistPendingSends(){
 }
 function releasePending(signature){pendingSends.delete(signature);persistPendingSends();}
 restorePendingSends();
-async function send(api,path,payload){
+async function send(api,path,payload,scope=""){
  if(!root.crypto?.randomUUID||!await probe(api))return api(path,{method:"POST",body:JSON.stringify(payload)});
- const signature=path+"\n"+JSON.stringify(payload);
+ const signature=String(scope)+"\n"+path+"\n"+JSON.stringify(payload);
  let body=pendingSends.get(signature);
  if(!body){
   body=JSON.stringify({...payload,client_message_id:root.crypto.randomUUID()});
