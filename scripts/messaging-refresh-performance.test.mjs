@@ -137,7 +137,7 @@ test("typing state writes serialize and collapse rapid start-stop changes per co
  const start=inline.indexOf("const typingStateByConversation=new Map()");
  const end=inline.indexOf("async function refreshTyping()",start);
  assert.ok(start>=0&&end>start,"typing state controller must remain independently testable");
- const source=inline.slice(start,end)+"\\n({sendTypingState,typingStateByConversation,typingRequestsByConversation})";
+ const source=inline.slice(start,end)+"\n({sendTypingState,typingStateByConversation,typingRequestsByConversation})";
  const {runInNewContext}=await import("node:vm");
  let releaseFirst,active=0,maxActive=0;
  const sent=[];
@@ -166,7 +166,7 @@ test("typing indicator refreshes coalesce concurrent live events into one traili
  const start=inline.indexOf("const typingRefreshesByConversation=new Map()");
  const end=inline.indexOf('const composerField=$("#body")',start);
  assert.ok(start>=0&&end>start,"typing refresh controller must remain independently testable");
- const source=inline.slice(start,end)+"\\n({refreshTyping,typingRefreshesByConversation})";
+ const source=inline.slice(start,end)+"\n({refreshTyping,typingRefreshesByConversation})";
  let releaseFirst,active=0,maxActive=0,calls=0;
  const indicator={textContent:"",hidden:true};
  const gate=runInNewContext(source,{
