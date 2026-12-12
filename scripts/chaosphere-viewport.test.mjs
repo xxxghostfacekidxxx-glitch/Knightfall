@@ -24,10 +24,11 @@ function viewportFixture(headerBottom,{innerHeight}){
   window:{innerHeight},
   document:{querySelector:()=>({getBoundingClientRect:()=>({bottom:headerBottom})}),documentElement:root}
  });
- const run=new vm.Script(fn+"\nsyncMessagesViewport();");
+ const run=new vm.Script(fn+"\\nglobalThis.measureMessagesViewport=syncMessagesViewport;");
+ run.runInContext(ctx);
  return ({height,offsetTop=0,scale=1}={})=>{
   ctx.window.visualViewport=height===undefined?undefined:{height,offsetTop,scale};
-  run.runInContext(ctx);
+  ctx.measureMessagesViewport();
   return {...vars,keyboard:attrs.has("data-messages-keyboard")};
  };
 }
