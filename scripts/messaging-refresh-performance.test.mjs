@@ -64,6 +64,17 @@ test("events during a refresh get one trailing update and never overlap",async()
  assert.equal(reads,1);release();await first;await new Promise(done=>setImmediate(done));
  assert.deepEqual([reads,history],[2,2]);
 });
+
+test("live message events refresh only affected data and read receipts avoid transcript polling",()=>{
+ const scheduler=inline.slice(inline.indexOf("let liveInboxDelay=0"),inline.indexOf("function startMessageLive()"));
+ assert.match(scheduler,/let liveInboxEvents=\[\]/);
+ assert.match(scheduler,/events\.some\(item=>item\.kind==="membership"\)/);
+ assert.match(scheduler,/const refreshThread=messages\.some\(item=>Number\(item\.conversationId\)===Number\(currentId\)\)/);
+ assert.match(scheduler,/if\(refreshThread&&currentId\)await refreshCurrent\(\)/);
+ assert.match(scheduler,/item\.kind!=="read"\|\|Number\(item\.conversationId\)!==Number\(currentId\)/);
+ assert.match(scheduler,/conversation\.other_last_read_message_id=Math\.max/);
+ assert.match(scheduler,/scheduleLiveInboxUpdate\(event\)/);
+});
 test("admin archive only refreshes on demand, not every fallback polling interval",()=>{
  assert.doesNotMatch(scheduler,/await archive\(\)/);
  assert.match(inline,/function archive\(\)/);
