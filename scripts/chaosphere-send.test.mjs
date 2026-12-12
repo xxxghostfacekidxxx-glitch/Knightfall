@@ -49,3 +49,15 @@ test("retry keys are isolated between signed-in accounts",async()=>{
  assert.equal(calls[2],calls[3]);
  assert.notEqual(calls[0],calls[2]);
 });
+
+test("expired retry records generate a fresh key instead of reviving stale sends",async()=>{
+ let time=1000;const store=new Map(),calls=[],clock={now:()=>time};
+ const first=harness(clock,store);
+ const fail=async(path,opts)=>{if(!opts)return {keyed_send:true};calls.push(JSON.parse(opts.body).client_message_id);throw Error("offline");};
+ await assert.rejects(first.send(fail,"/send",{body:"stale"},"acct"));
+ time+=86400001;
+ const second=harness(clock,store);
+ await assert.rejects(second.send(fail,"/send",{body:"stale"},"acct"));
+ assert.equal(calls.length,4);
+ assert.notEqual(calls[0],calls[2]);
+});
