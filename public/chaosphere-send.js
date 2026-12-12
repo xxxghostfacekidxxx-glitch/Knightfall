@@ -31,16 +31,16 @@ async function send(api,path,payload){
  }
  try{
   const result=await api(path,{method:"POST",body});
-  pendingSends.delete(signature);
+  releasePending(signature);
   return result;
  }catch(error){
-  if(error?.status&&error.status<500){pendingSends.delete(signature);throw error;}
+  if(error?.status&&error.status<500){releasePending(signature);throw error;}
   try{
    const result=await api(path,{method:"POST",body});
-   pendingSends.delete(signature);
+   releasePending(signature);
    return result;
   }catch(retryError){
-   if(retryError?.status&&retryError.status<500)pendingSends.delete(signature);
+   if(retryError?.status&&retryError.status<500)releasePending(signature);
    throw retryError;
   }
  }
