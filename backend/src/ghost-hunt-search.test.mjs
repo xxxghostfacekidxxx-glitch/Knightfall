@@ -43,3 +43,14 @@ test("public search falls back to Bing RSS when DuckDuckGo serves a challenge pa
  assert.equal(result.total,1);
  assert.equal(result.results[0].url,"https://example.org/public");
 });
+test("public search reports an explicit error when the Bing fallback times out",async()=>{
+ let calls=0;
+ await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>{calls++;if(calls===1)return new Response("<html><title>DuckDuckGo</title><form>challenge captcha</form></html>",{status:200});const error=new Error("aborted");error.name="TimeoutError";throw error;}}),/primary search provider challenged the request and the fallback timed out/);
+ assert.equal(calls,2);
+});
+
+test("public search does not turn an invalid Bing fallback response into zero matches",async()=>{
+ let calls=0;
+ await assert.rejects(()=>searchGhostHuntPublicSources({query:"Example Org",scope:"organization"},{fetcher:async()=>{calls++;return calls===1?new Response("<html><form>challenge captcha</form></html>",{status:200}):new Response("<rss><channel><item><title>Incomplete item</title></item></channel></rss>",{status:200});}}),/fallback search was unavailable/);
+ assert.equal(calls,2);
+});
