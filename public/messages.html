@@ -619,8 +619,30 @@ async function refreshAttachments(){const id=Number(currentId);if(!id)return;con
 }).join("");if(box._kfAttachmentMarkup!==markup){if(box.innerHTML!==markup)box.innerHTML=markup;box._kfAttachmentMarkup=markup;}}}catch(e){console.warn("Could not load message attachments",e.message)}}
 $("#body").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#composer").requestSubmit()}});
 const nativeComposerSizing=window.CSS?.supports?.("field-sizing","content")===true;
-let composerVisualFrame=0,typingStartHandle=null;const typingStateByConversation=new Map();
-async function sendTypingState(typing,conversationId=currentId){const id=Number(conversationId),active=typing===true;if(!id||(!active&&typingStateByConversation.get(id)!==true))return;typingStateByConversation.set(id,active);try{await api("/api/messages/conversations/"+id+"/typing",{method:"POST",body:JSON.stringify({typing:active})})}catch{if(typingStateByConversation.get(id)===active)typingStateByConversation.delete(id)}}
+let composerVisualFrame=0,typingStartHandle=null;
+const typingStateByConversation=new Map(),typingRequestsByConversation=new Map();
+function sendTypingState(typing,conversationId=currentId){
+ const id=Number(conversationId),active=typing===true;
+ if(!id||(!active&&typingStateByConversation.get(id)!==true))return;
+ typingStateByConversation.set(id,active);
+ const pending=typingRequestsByConversation.get(id);
+ if(pending){pending.desired=active;return pending.promise;}
+ const request={desired:active,lastSent:null,promise:null};
+ const flush=async()=>{
+  while(request.lastSent!==request.desired){
+   const next=request.desired;
+   request.lastSent=next;
+   try{await api("/api/messages/conversations/"+id+"/typing",{method:"POST",body:JSON.stringify({typing:next})});}
+   catch{
+    if(request.desired===next&&typingStateByConversation.get(id)===next)typingStateByConversation.delete(id);
+    break;
+   }
+  }
+ };
+ request.promise=flush().finally(()=>{if(typingRequestsByConversation.get(id)===request)typingRequestsByConversation.delete(id);});
+ typingRequestsByConversation.set(id,request);
+ return request.promise;
+}
 async function refreshTyping(){const id=Number(currentId),token=conversationLoadToken;if(!id||document.hidden)return;try{const d=await api("/api/messages/conversations/"+id+"/typing");if(id!==Number(currentId)||token!==conversationLoadToken)return;const names=(d.typing||[]).map(x=>x.display_name||x.username).filter(Boolean),indicator=$("#typing-indicator");indicator.textContent=names.length?(names.length===1?names[0]+" is typing…":names.slice(0,2).join(", ")+(names.length>2?" and others":"")+" are typing…"):"";indicator.hidden=!names.length}catch{}}
 const composerField=$("#body"),characterCount=$("#character-count"),conversationList=$("#conversations"),draftCount=$("#cs-draft-count");
 composerField.addEventListener("input",()=>{
