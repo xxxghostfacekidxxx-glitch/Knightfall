@@ -939,16 +939,16 @@ function refreshLiveInbox({urgent=false}={}){
  });
  return liveRefreshInFlight;
 }
-let liveInboxEvents=[],liveEventRefreshInFlight=false,liveEventRefreshAgain=false;
+let liveInboxEvents=[],liveInboxNeedsResync=false,liveEventRefreshInFlight=false,liveEventRefreshAgain=false;
 function scheduleLiveInboxUpdate(event){
- if(event?.kind)liveInboxEvents.push(event);
+ if(event?.kind)liveInboxEvents.push(event);else if(event?.resync!==false)liveInboxNeedsResync=true;
  clearTimeout(liveInboxDelay);
  liveInboxDelay=setTimeout(()=>{
   if(liveEventRefreshInFlight){liveEventRefreshAgain=true;return;}
-  const events=liveInboxEvents.splice(0);liveEventRefreshInFlight=true;
+  const events=liveInboxEvents.splice(0),needsResync=liveInboxNeedsResync;liveInboxNeedsResync=false;liveEventRefreshInFlight=true;
   void (async()=>{
    try{
-    if(!events.length||events.some(item=>item.kind==="membership")){
+    if(needsResync||!events.length||events.some(item=>item.kind==="membership")){
      await refreshLiveInbox({urgent:true});return;
     }
     const messages=events.filter(item=>item.kind==="message");
@@ -968,7 +968,7 @@ function scheduleLiveInboxUpdate(event){
    }catch(error){console.warn("live_message_event_refresh_failed",String(error));}
    finally{
     liveEventRefreshInFlight=false;
-    if(liveEventRefreshAgain){liveEventRefreshAgain=false;scheduleLiveInboxUpdate();}
+    if(liveEventRefreshAgain){liveEventRefreshAgain=false;scheduleLiveInboxUpdate({resync:false});}
    }
   })();
  },120);
