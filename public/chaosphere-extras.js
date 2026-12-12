@@ -30,10 +30,12 @@
   return true;
  }
  const preview=document.getElementById("cs-compose-preview"),previewToggle=document.getElementById("cs-preview-toggle");
- const updatePreview=()=>{if(!preview||preview.hidden)return;const text=body.value;preview.innerHTML=text?window.ChaosphereFormat.render(text,value=>window.KnightfallEmojis?.render(value,undefined,{lineBreaks:true})??value.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/\n/g,"<br>")):"<em>Nothing to preview yet.</em>";};
- previewToggle?.addEventListener("click",()=>{if(!preview||!window.ChaosphereFormat)return;preview.hidden=!preview.hidden;previewToggle.setAttribute("aria-expanded",String(!preview.hidden));updatePreview();});
- body.addEventListener("input",updatePreview);
- composer.addEventListener("submit",()=>{if(preview)preview.hidden=true;previewToggle?.setAttribute("aria-expanded","false");});
+ let previewUpdateHandle=null;
+ const renderPreview=()=>{if(!preview||preview.hidden)return;const text=body.value;preview.innerHTML=text?window.ChaosphereFormat.render(text,value=>window.KnightfallEmojis?.render(value,undefined,{lineBreaks:true})??value.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(/\n/g,"<br>")):"<em>Nothing to preview yet.</em>";};
+ const schedulePreviewUpdate=()=>{if(!preview||preview.hidden)return;clearTimeout(previewUpdateHandle);previewUpdateHandle=setTimeout(()=>{previewUpdateHandle=null;renderPreview();},180);};
+ previewToggle?.addEventListener("click",()=>{if(!preview||!window.ChaosphereFormat)return;preview.hidden=!preview.hidden;previewToggle.setAttribute("aria-expanded",String(!preview.hidden));clearTimeout(previewUpdateHandle);previewUpdateHandle=null;renderPreview();});
+ body.addEventListener("input",schedulePreviewUpdate);
+ composer.addEventListener("submit",()=>{clearTimeout(previewUpdateHandle);previewUpdateHandle=null;if(preview)preview.hidden=true;previewToggle?.setAttribute("aria-expanded","false");});
  composer.addEventListener("click",event=>{const button=event.target.closest("[data-cs-format]");if(!button||body.disabled||!window.ChaosphereFormat)return;const spec={bold:["**","bold text"],italic:["*","italic text"],code:["`","code"],spoiler:["||","spoiler"]}[button.dataset.csFormat];if(!spec)return;const next=window.ChaosphereFormat.wrap(body.value,body.selectionStart,body.selectionEnd,...spec);if(!next){announce("Formatting would exceed the message limit.");return;}body.value=next.value;body.focus({preventScroll:true});body.setSelectionRange(next.start,next.end);body.dispatchEvent(new Event("input",{bubbles:true}));});
  shell.addEventListener("click",event=>{const button=event.target.closest(".cs-spoiler-toggle");if(!button)return;const content=button.nextElementSibling;if(!content)return;content.hidden=!content.hidden;button.setAttribute("aria-expanded",String(!content.hidden));button.textContent=content.hidden?"Reveal spoiler":"Hide spoiler";});
  toggle.addEventListener("click",()=>{
