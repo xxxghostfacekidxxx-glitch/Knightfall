@@ -112,8 +112,8 @@ test("live composer preview rendering is debounced so markdown work never runs o
 test("roaming mascot yields CPU while the composer is focused and idles at 20fps",()=>{assert.match(themes,/composerFocused=false/);assert.match(themes,/composer\?\.addEventListener\("focusin",\(\)=>\{composerFocused=true;updateMotion\(\)\}\)/);assert.match(themes,/composer\?\.addEventListener\("focusout",event=>\{if\(!composer\.contains\(event\.relatedTarget\)\)\{composerFocused=false;updateMotion\(\)\}\}\)/);assert.match(themes,/!motion\.matches&&!composerFocused/);assert.match(themes,/motion\.matches\|\|composerFocused/);assert.match(themes,/time-last<50/);});
 
 test("composer uses native intrinsic sizing when supported and one coalesced visual frame",()=>{
- assert.match(source,/CSS\?\.supports\?\.\("field-sizing","content"\)/);
- assert.match(source,/let composerVisualFrame=0/);
- assert.match(source,/if\(!nativeComposerSizing\)\{f\.style\.height="auto"/);
- assert.doesNotMatch(source,/composerResizeFrame|characterCountFrame/);
+ assert.match(inline,/CSS\?\.supports\?\.\("field-sizing","content"\)/);
+ assert.match(inline,/let composerVisualFrame=0/);
+ assert.match(inline,/if\(!nativeComposerSizing\)\{f\.style\.height="auto"/);
+ assert.doesNotMatch(inline,/composerResizeFrame|characterCountFrame/);
 });
