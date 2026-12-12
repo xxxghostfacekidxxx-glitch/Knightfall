@@ -1058,12 +1058,17 @@ function syncMessagesViewport(){
  root.style.setProperty("--messages-chat-top",top+"px");
  root.style.setProperty("--messages-chat-height",available+"px");
 }
+let messagesViewportFrame=0;
+function scheduleMessagesViewportSync(){
+ if(messagesViewportFrame)return;
+ messagesViewportFrame=requestAnimationFrame(()=>{messagesViewportFrame=0;syncMessagesViewport();});
+}
 syncMessagesViewport();
-window.addEventListener("resize",syncMessagesViewport,{passive:true});
-window.addEventListener("scroll",syncMessagesViewport,{passive:true});
-window.visualViewport?.addEventListener("resize",syncMessagesViewport,{passive:true});
-window.visualViewport?.addEventListener("scroll",syncMessagesViewport,{passive:true});
-if(typeof ResizeObserver==="function"){const header=document.querySelector(".kf-header");if(header)new ResizeObserver(syncMessagesViewport).observe(header);}
+window.addEventListener("resize",scheduleMessagesViewportSync,{passive:true});
+window.addEventListener("scroll",scheduleMessagesViewportSync,{passive:true});
+window.visualViewport?.addEventListener("resize",scheduleMessagesViewportSync,{passive:true});
+window.visualViewport?.addEventListener("scroll",scheduleMessagesViewportSync,{passive:true});
+if(typeof ResizeObserver==="function"){const header=document.querySelector(".kf-header");if(header)new ResizeObserver(scheduleMessagesViewportSync).observe(header);}
 $("#enable-notifications").addEventListener("click",()=>{location.href="/notifications.html"});
 $("#phone-push-help").addEventListener("click",()=>{location.href="/notifications.html"});
 window.addEventListener("beforeunload",()=>{if(pollHandle)clearInterval(pollHandle);if(typingPollHandle)clearInterval(typingPollHandle);if(memberSearchHandle)clearTimeout(memberSearchHandle);if(archiveSearchHandle)clearTimeout(archiveSearchHandle)});
