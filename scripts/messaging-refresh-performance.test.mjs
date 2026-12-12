@@ -62,6 +62,8 @@ test("composer keystrokes defer session storage and inbox preview work",()=>{
  assert.match(input,/setTimeout\(\(\)=>\{draftPreviewHandle=null/);
  assert.doesNotMatch(input,/rememberConversationDraft\(currentId,f\.value\)/);
  assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
+  assert.doesNotMatch(input,/drawConversations\\(\\)/,"Typing must not rebuild the entire inbox list");
+  assert.match(input,/preview\\.replaceChildren\\(marker,document\\.createTextNode/,"Draft preview should update only its own row");
  assert.match(input,/requestAnimationFrame\(\(\)=>\{composerResizeFrame=0/);
  assert.match(input,/if\(!nativeComposerSizing&&!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
 });
