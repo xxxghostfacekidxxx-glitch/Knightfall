@@ -153,3 +153,11 @@ test("read receipts publish when the monotonic message ID cursor advances",()=>{
  assert.equal(readCursorAdvanced({hasReadCursor:false,readMessageId:12,previousReadAt:"2026-12-04T12:00:00.000Z",readThrough:"2026-12-04T12:01:00.000Z"}),true,"legacy schema falls back to timestamp");
  assert.equal(readCursorAdvanced({hasReadCursor:false,readMessageId:12,previousReadAt:"2026-12-04T12:01:00.000Z",readThrough:"2026-12-04T12:00:00.000Z"}),false,"legacy cursor never moves backwards");
 });
+
+test("typing indicators use a low-chatter heartbeat with an expiry safety window",()=>{
+ const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
+ const page=readFileSync(new URL("../../public/messages.html",import.meta.url),"utf8");
+ assert.ok(worker.includes("new Date(Date.now()+12000).toISOString()"),"server lease must outlive the client heartbeat");
+ assert.ok(page.includes("Date.now()-lastTypingSentAt>8000"),"client heartbeat should avoid frequent D1 writes");
+ assert.ok(page.includes("typingHandle=setTimeout(()=>{clearTimeout(typingStartHandle);typingStartHandle=null;sendTypingState(false)},6500)"),"idle typing state must still stop promptly");
+});
