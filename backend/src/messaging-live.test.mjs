@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
- MessageLiveRoom,handleMessageLive,publishMessageLive,notifyConversationLive,readCursorAdvanced
+ MessageLiveRoom,handleMessageLive,publishMessageLive,notifyConversationLive,readCursorAdvanced,typingPresenceTransition
 } from "./messaging-live.js";
 
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status});
@@ -163,6 +163,19 @@ test("read receipts publish when the monotonic message ID cursor advances",()=>{
  assert.equal(readCursorAdvanced({hasReadCursor:false,readMessageId:12,previousReadAt:"2026-12-04T12:01:00.000Z",readThrough:"2026-12-04T12:00:00.000Z"}),false,"legacy cursor never moves backwards");
 });
 
+test("typing heartbeats renew presence without rebroadcasting unchanged state",()=>{
+ const now=new Date("2026-12-11T22:00:00.000Z");
+ const activeUntil="2026-12-11T22:00:12.000Z";
+ const expiredUntil="2026-12-11T21:59:59.000Z";
+ assert.equal(typingPresenceTransition(null,true,now),"started");
+ assert.equal(typingPresenceTransition(activeUntil,true,now),null,"active heartbeat is silent");
+ assert.equal(typingPresenceTransition(activeUntil,false,now),"stopped");
+ assert.equal(typingPresenceTransition(expiredUntil,false,now),null,"expired presence needs no stop event");
+ assert.equal(typingPresenceTransition(expiredUntil,true,now),"started","typing after an expired lease is a new transition");
+ const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
+ assert.ok(worker.includes("SELECT conversation_id,typing_until FROM conversation_members WHERE conversation_id=? AND user_id=?"));
+ assert.match(worker,/if\(action\)notifyConversationLive\(ctx,env,conversationId,"typing",0,action,user\.id\)/);
+});
 test("typing indicators use a low-chatter heartbeat with an expiry safety window",()=>{
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
  const page=readFileSync(new URL("../../public/messages.html",import.meta.url),"utf8");
