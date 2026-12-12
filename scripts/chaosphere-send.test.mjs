@@ -6,3 +6,22 @@ test("older API never automatically retries an unprotected send",async()=>{let n
 test("client errors never retry",async()=>{let n=0;const api=async(path,opts)=>{if(!opts)return {keyed_send:true};n++;throw Object.assign(Error("blocked"),{status:403});};await assert.rejects(harness().send(api,"/send",{body:"hello"}));assert.equal(n,1);});
 
 test("failed capability probe expires and later enables protected sending",async()=>{let time=0,probes=0;const payloads=[];const sender=harness({now:()=>time});const api=async(path,opts)=>{if(!opts){if(++probes===1)throw Error("offline");return {keyed_send:true};}payloads.push(JSON.parse(opts.body));return {id:1};};await sender.send(api,"/send",{body:"first"});time=6000;await sender.send(api,"/send",{body:"second"});assert.equal(probes,2);assert.equal(payloads[0].client_message_id,undefined);assert.ok(payloads[1].client_message_id);});
+
+test("uncertain failures reuse the same idempotency key on a later retry",async()=>{
+ const calls=[];let attempts=0;const sender=harness();
+ const api=async(path,opts)=>{if(!opts)return {keyed_send:true};calls.push(opts.body);if(++attempts<3)throw Error("connection lost");return {id:42};};
+ await assert.rejects(sender.send(api,"/send",{body:"hello"}));
+ assert.equal(calls.length,2);
+ assert.equal((await sender.send(api,"/send",{body:"hello"})).id,42);
+ assert.equal(calls.length,3);
+ assert.equal(calls[0],calls[1]);
+ assert.equal(calls[1],calls[2]);
+});
+test("successful sends release their key so intentional identical messages remain distinct",async()=>{
+ const calls=[],sender=harness();
+ const api=async(path,opts)=>{if(!opts)return {keyed_send:true};calls.push(JSON.parse(opts.body).client_message_id);return {id:calls.length};};
+ await sender.send(api,"/send",{body:"same text"});
+ await sender.send(api,"/send",{body:"same text"});
+ assert.equal(calls.length,2);
+ assert.notEqual(calls[0],calls[1]);
+});
