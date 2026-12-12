@@ -56,6 +56,13 @@ test("admin archive only refreshes on demand, not every fallback polling interva
  assert.doesNotMatch(scheduler,/await archive\(\)/);
  assert.match(inline,/function archive\(\)/);
 });
+test("composer keystrokes defer session storage and inbox preview work",()=>{
+ const input=inline.slice(inline.indexOf('$("#body").addEventListener("input"'),inline.indexOf('document.querySelectorAll("[data-inbox-filter]")'));
+ assert.match(input,/setTimeout\(\(\)=>\{draftPersistHandle=null;persistConversationDrafts\(\)\},400\)/);
+ assert.match(input,/setTimeout\(\(\)=>\{draftPreviewHandle=null/);
+ assert.doesNotMatch(input,/rememberConversationDraft\(currentId,f\.value\)/);
+ assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
+});
 test("typing heartbeats are throttled to reduce writes and realtime fanout",()=>{ assert.match(inline,/Date\.now\(\)-lastTypingSentAt>3000/);
 });
 test("history result stubs survive the 100-item inbox list limit",()=>{
