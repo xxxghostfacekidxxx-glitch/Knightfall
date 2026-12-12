@@ -38,3 +38,14 @@ test("uncertain send key survives a page reload and is released after confirmati
  assert.equal(calls[0],calls[1]);
  assert.deepEqual(JSON.parse(store.get("kf-chaosphere-pending-sends-v1")),[]);
 });
+
+test("retry keys are isolated between signed-in accounts",async()=>{
+ const store=new Map(),calls=[],first=harness(Date,store);
+ const api=async(path,opts)=>{if(!opts)return {keyed_send:true};calls.push(JSON.parse(opts.body).client_message_id);throw Error("connection lost");};
+ await assert.rejects(first.send(api,"/send",{body:"same" },"account-a"));
+ await assert.rejects(first.send(api,"/send",{body:"same" },"account-b"));
+ assert.equal(calls.length,4);
+ assert.equal(calls[0],calls[1]);
+ assert.equal(calls[2],calls[3]);
+ assert.notEqual(calls[0],calls[2]);
+});
