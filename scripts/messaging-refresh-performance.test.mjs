@@ -90,8 +90,8 @@ test("composer keystrokes defer session storage and inbox preview work",()=>{
  assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
   assert.doesNotMatch(input,/drawConversations\(\)/,"Typing must not rebuild the entire inbox list");
   assert.match(input,/preview\.replaceChildren\(marker,document\.createTextNode/,"Draft preview should update only its own row");
- assert.match(input,/requestAnimationFrame\(\(\)=>\{composerResizeFrame=0/);
- assert.match(input,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
+ assert.match(input,/if\(!composerVisualFrame\)composerVisualFrame=requestAnimationFrame/);
+ assert.match(input,/if\(!nativeComposerSizing\)\{f\.style\.height="auto"/);
 });
 test("composer uses native intrinsic sizing with a coalesced fallback for older browsers",()=>{const css=readFileSync(new URL("../public/messages.css",import.meta.url),"utf8");assert.match(inline,/nativeComposerSizing=window\.CSS\?\.supports\?\.\("field-sizing","content"\)/);assert.match(inline,/if\(!composerVisualFrame\)composerVisualFrame=requestAnimationFrame/);assert.match(inline,/if\(!nativeComposerSizing\)\{f\.style\.height="auto";f\.style\.height=Math\.min\(f\.scrollHeight,180\)\+"px";\}/);assert.match(css,/@supports \(field-sizing:content\)/);assert.match(css,/field-sizing:content/);});
 test("debounced typing heartbeat timestamps its first send to avoid an immediate duplicate",()=>{assert.match(inline,/lastTypingSentAt=Date\.now\(\);sendTypingState\(true\)/);});
