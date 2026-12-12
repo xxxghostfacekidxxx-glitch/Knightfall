@@ -161,3 +161,30 @@ test("typing state writes serialize and collapse rapid start-stop changes per co
  assert.equal(gate.typingRequestsByConversation.size,0);
  assert.equal(gate.sendTypingState(false,41),undefined,"duplicate stop requests are ignored");
 });
+
+test("typing indicator refreshes coalesce concurrent live events into one trailing request",async()=>{
+ const start=inline.indexOf("const typingRefreshesByConversation=new Map()");
+ const end=inline.indexOf('const composerField=$("#body")',start);
+ assert.ok(start>=0&&end>start,"typing refresh controller must remain independently testable");
+ const source=inline.slice(start,end)+"\\n({refreshTyping,typingRefreshesByConversation})";
+ let releaseFirst,active=0,maxActive=0,calls=0;
+ const indicator={textContent:"",hidden:true};
+ const gate=runInNewContext(source,{
+  currentId:19,conversationLoadToken:4,document:{hidden:false},
+  $:()=>indicator,
+  api:async()=>{
+   calls++;active++;maxActive=Math.max(maxActive,active);
+   if(calls===1)return new Promise(resolve=>{releaseFirst=()=>{active--;resolve({typing:[{username:"friend"}]})};});
+   active--;return {typing:[]};
+  }
+ });
+ const pending=gate.refreshTyping();
+ gate.refreshTyping();gate.refreshTyping();
+ assert.equal(calls,1,"overlapping typing events do not start parallel reads");
+ releaseFirst();
+ await pending;
+ assert.equal(calls,2,"events during the first read trigger exactly one trailing refresh");
+ assert.equal(maxActive,1,"typing indicator reads remain serialized");
+ assert.equal(indicator.hidden,true,"the trailing empty state clears the indicator");
+ assert.equal(gate.typingRefreshesByConversation.size,0);
+});
