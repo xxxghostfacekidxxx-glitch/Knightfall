@@ -217,6 +217,8 @@ export function typingPresenceTransition(previousUntil,typing,now=new Date()) {
   const currentTime=now instanceof Date?now.getTime():Date.parse(now);
   const wasTyping=Boolean(previousUntil&&Date.parse(previousUntil)>currentTime);
   const isTyping=typing===true;
-  if(wasTyping===isTyping)return null;
-  return isTyping?"started":"stopped";
+  if(isTyping)return wasTyping?null:"started";
+  // Even an expired lease may still be displayed by a connected peer. A stop
+  // request clears that stale indicator, so publish it while a lease exists.
+  return previousUntil?"stopped":null;
 }
