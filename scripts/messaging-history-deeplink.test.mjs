@@ -80,6 +80,7 @@ test("initial inbox load preserves a message permalink until its exact target op
  const ctx=vm.createContext({
   inboxLoadToken:0,currentId:null,conversations:[],historyPinnedConversationId:null,
   inboxFingerprint:items=>JSON.stringify(items.map(c=>[c.id])),lastInboxFingerprint:null,
+  $:()=>({addEventListener(){},open:false}),
   api:async()=>({conversations:[{id:712}]}),
   location:{search:"?conversation=712&message=33"},URLSearchParams,Number,
   maybeNotifyUnread(){},drawConversations(){},updatePresenceLabel(){},
