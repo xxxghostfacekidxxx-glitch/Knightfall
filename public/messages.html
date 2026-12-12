@@ -939,31 +939,38 @@ function refreshLiveInbox({urgent=false}={}){
  });
  return liveRefreshInFlight;
 }
-let liveInboxEvents=[];
+let liveInboxEvents=[],liveEventRefreshInFlight=false,liveEventRefreshAgain=false;
 function scheduleLiveInboxUpdate(event){
  if(event?.kind)liveInboxEvents.push(event);
  clearTimeout(liveInboxDelay);
- liveInboxDelay=setTimeout(async()=>{
-  const events=liveInboxEvents.splice(0);
-  if(!events.length||events.some(item=>item.kind==="membership")){
-   void refreshLiveInbox({urgent:true});return;
-  }
-  const messages=events.filter(item=>item.kind==="message");
-  if(messages.length){
-   const refreshThread=messages.some(item=>Number(item.conversationId)===Number(currentId));
+ liveInboxDelay=setTimeout(()=>{
+  if(liveEventRefreshInFlight){liveEventRefreshAgain=true;return;}
+  const events=liveInboxEvents.splice(0);liveEventRefreshInFlight=true;
+  void (async()=>{
    try{
-    await loadConversations({openSelected:false});
-    if(refreshThread&&currentId)await refreshCurrent();
+    if(!events.length||events.some(item=>item.kind==="membership")){
+     await refreshLiveInbox({urgent:true});return;
+    }
+    const messages=events.filter(item=>item.kind==="message");
+    if(messages.length){
+     const refreshThread=messages.some(item=>Number(item.conversationId)===Number(currentId));
+     await loadConversations({openSelected:false});
+     if(refreshThread&&currentId)await refreshCurrent();
+    }
+    for(const item of events){
+     if(item.kind!=="read"||Number(item.conversationId)!==Number(currentId)||activeConversation()?.kind==="group")continue;
+     const conversation=activeConversation();
+     if(conversation&&Number.isSafeInteger(Number(item.messageId))&&Number(item.messageId)>0){
+      conversation.other_last_read_message_id=Math.max(Number(conversation.other_last_read_message_id)||0,Number(item.messageId));
+      updateDeliveryStatus();
+     }
+    }
    }catch(error){console.warn("live_message_event_refresh_failed",String(error));}
-  }
-  for(const item of events){
-   if(item.kind!=="read"||Number(item.conversationId)!==Number(currentId)||activeConversation()?.kind==="group")continue;
-   const conversation=activeConversation();
-   if(conversation&&Number.isSafeInteger(Number(item.messageId))&&Number(item.messageId)>0){
-    conversation.other_last_read_message_id=Math.max(Number(conversation.other_last_read_message_id)||0,Number(item.messageId));
-    updateDeliveryStatus();
+   finally{
+    liveEventRefreshInFlight=false;
+    if(liveEventRefreshAgain){liveEventRefreshAgain=false;scheduleLiveInboxUpdate();}
    }
-  }
+  })();
  },120);
 }
 function startMessageLive(){
