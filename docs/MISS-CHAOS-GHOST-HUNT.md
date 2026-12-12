@@ -21,7 +21,7 @@ Implemented December 9, 2026.
 
 ## Verification
 Run:
-`node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs`
+`node --test backend/src/ghost-hunt-policy.test.mjs backend/src/ghost-hunt-route.test.mjs backend/src/ghost-hunt-report.test.mjs backend/src/ghost-hunt-search.test.mjs scripts/ghost-hunt-ui.test.mjs`
 
 A passing local or CI test does not prove that the Cloudflare Worker has deployed the new revision.
 
