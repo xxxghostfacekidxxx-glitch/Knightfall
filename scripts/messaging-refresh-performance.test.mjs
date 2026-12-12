@@ -58,13 +58,15 @@ test("admin archive only refreshes on demand, not every fallback polling interva
 });
 test("composer keystrokes defer session storage and inbox preview work",()=>{
  const input=inline.slice(inline.indexOf('$("#body").addEventListener("input"'),inline.indexOf('document.querySelectorAll("[data-inbox-filter]")'));
- assert.match(input,/setTimeout\(\(\)=>\{draftPersistHandle=null;persistConversationDrafts\(\)\},400\)/);
+ assert.match(input,/setTimeout\(\(\)=>\{draftPersistHandle=null;persistConversationDrafts\(\)\},800\)/);
  assert.match(input,/setTimeout\(\(\)=>\{draftPreviewHandle=null/);
  assert.doesNotMatch(input,/rememberConversationDraft\(currentId,f\.value\)/);
  assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
  assert.match(input,/requestAnimationFrame\(\(\)=>\{composerResizeFrame=0/);
  assert.match(input,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
 });
+test("supported browsers use native composer sizing instead of forced per-frame layout reads",()=>{assert.match(inline,/nativeComposerSizing=window\.CSS\?\.supports\?\.\("field-sizing","content"\)===true/);assert.match(inline,/if\(!nativeComposerSizing&&!composerResizeFrame\)/);assert.match(readFileSync(new URL("../public/messages.css",import.meta.url),"utf8"),/field-sizing:content/);});
+test("typing start is briefly debounced and canceled when the draft is cleared",()=>{assert.match(inline,/typingStartHandle=setTimeout\([\s\S]*?\},300\)/);assert.match(inline,/clearTimeout\(typingStartHandle\);typingStartHandle=null;clearTimeout\(typingHandle\);sendTypingState\(false\)/);});
 test("typing stop requests are deduplicated per conversation",()=>{
  assert.match(inline,/typingStateByConversation=new Map\(\)/);
  assert.match(inline,/!active&&typingStateByConversation\.get\(id\)!==true/);
