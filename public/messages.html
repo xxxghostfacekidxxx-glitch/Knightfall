@@ -602,7 +602,7 @@ const composerField=$("#body"),characterCount=$("#character-count"),conversation
 composerField.addEventListener("input",()=>{
  const f=composerField,id=Number(currentId),body=f.value,bodyText=body.trim(),hasText=bodyText.length>0;
  if(!nativeComposerSizing&&!composerResizeFrame)composerResizeFrame=requestAnimationFrame(()=>{composerResizeFrame=0;f.style.height="auto";f.style.height=Math.min(f.scrollHeight,180)+"px"});
- characterCount.textContent=body.length+" / 4,000";
+ if(!characterCountFrame)characterCountFrame=requestAnimationFrame(()=>{characterCountFrame=0;characterCount.textContent=composerField.value.length+" / 4,000"});
  if(id){
   if(hasText)conversationDrafts.set(id,body);else conversationDrafts.delete(id);
   // One quiet-period task handles both persistence and the inbox preview.
