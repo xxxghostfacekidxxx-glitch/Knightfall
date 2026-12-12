@@ -117,3 +117,5 @@ test("composer uses native intrinsic sizing when supported and one coalesced vis
  assert.match(inline,/if\(!nativeComposerSizing\)\{f\.style\.height="auto"/);
  assert.doesNotMatch(inline,/composerResizeFrame|characterCountFrame/);
 });
+
+test("failed attachment uploads remain visible and can be retried without losing the file",()=>{assert.match(inline,/const attachmentDrafts=new Map\(\),attachmentFailures=new Map\(\)/);assert.match(inline,/data-retry-upload=/);assert.match(inline,/prepareAttachment\(item\.file\)/);assert.match(inline,/Upload retry failed:/);assert.match(inline,/attachmentFailures\.get\(id\)\?\.length/);});
