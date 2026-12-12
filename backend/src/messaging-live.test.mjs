@@ -170,7 +170,8 @@ test("typing heartbeats renew presence without rebroadcasting unchanged state",(
  assert.equal(typingPresenceTransition(null,true,now),"started");
  assert.equal(typingPresenceTransition(activeUntil,true,now),null,"active heartbeat is silent");
  assert.equal(typingPresenceTransition(activeUntil,false,now),"stopped");
- assert.equal(typingPresenceTransition(expiredUntil,false,now),null,"expired presence needs no stop event");
+ assert.equal(typingPresenceTransition(expiredUntil,false,now),"stopped","stop clears a possibly stale indicator after an expired lease");
+ assert.equal(typingPresenceTransition(null,false,now),null,"an absent lease needs no stop event");
  assert.equal(typingPresenceTransition(expiredUntil,true,now),"started","typing after an expired lease is a new transition");
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
  assert.ok(worker.includes("SELECT conversation_id,typing_until FROM conversation_members WHERE conversation_id=? AND user_id=?"));
