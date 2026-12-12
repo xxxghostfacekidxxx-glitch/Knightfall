@@ -63,7 +63,7 @@ test("composer keystrokes defer session storage and inbox preview work",()=>{
  assert.doesNotMatch(input,/rememberConversationDraft\(currentId,f\.value\)/);
  assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
  assert.match(input,/requestAnimationFrame\(\(\)=>\{composerResizeFrame=0/);
- assert.match(input,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
+ assert.match(input,/if\(!nativeComposerSizing&&!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
 });
 test("supported browsers use native composer sizing instead of forced per-frame layout reads",()=>{assert.match(inline,/nativeComposerSizing=window\.CSS\?\.supports\?\.\("field-sizing","content"\)===true/);assert.match(inline,/if\(!nativeComposerSizing&&!composerResizeFrame\)/);assert.match(readFileSync(new URL("../public/messages.css",import.meta.url),"utf8"),/field-sizing:content/);});
 test("debounced typing heartbeat timestamps its first send to avoid an immediate duplicate",()=>{assert.match(inline,/lastTypingSentAt=Date\.now\(\);sendTypingState\(true\)/);});
