@@ -336,6 +336,15 @@ async function refreshGameInvitesForConversation(c,token){
   if(match){turnLink.hidden=false;turnLink.href="/arcade/async-play.html?match="+encodeURIComponent(match.id);turnLink.textContent=pending?"🎮 Accept Connect Four":match.needs_action?"🎮 Your Connect Four turn":"🎮 Open saved Connect Four";turnLink.title="Open your saved match";}
  }
 }
+let gameInviteCacheConversation=0,gameInviteCacheAt=0;
+$("#chat-more").addEventListener("toggle",()=>{
+ if(!$("#chat-more").open)return;
+ const c=activeConversation(),id=Number(c?.id);
+ if(!id||c?.kind==="group"||Number(c?.messaging_blocked))return;
+ if(gameInviteCacheConversation===id&&Date.now()-gameInviteCacheAt<60000)return;
+ gameInviteCacheConversation=id;gameInviteCacheAt=Date.now();
+ void refreshGameInvitesForConversation(c,conversationLoadToken);
+});
 function closeConversationPushNotices(id){
  const conversationId=Number(id);
  if(!Number.isSafeInteger(conversationId)||conversationId<=0||!("serviceWorker" in navigator))return;
@@ -372,7 +381,7 @@ async function openConversation(id,{scroll=true,beforeMessageId=null,highlightMe
    cardLink.hidden=!direct;
    if(direct){cardLink.href="/arcade/hosted/cards-against-chaos/index.html?challenge="+encodeURIComponent(c.other_username);cardLink.textContent="🃏 Challenge to Cards";cardLink.title="Create a Cards Against Chaos match and invite this friend";}
  }
- if(c?.kind!=="group")void refreshGameInvitesForConversation(c,token);
+ 
  $("#chat-head").querySelector(".chat-identity").innerHTML=conversationAvatar(c,"chat-avatar")+'<span><strong>'+esc(conversationName(c))+'</strong><small>'+(c?.kind==="group"?"GROUP · "+Number(c?.participant_count||0)+" members":"@"+esc(c?.other_username||"")+" · "+(Number(c?.unread_count)>0?Number(c.unread_count)+" unread":"Direct message"))+'</small></span>';
  $("#manage-group").hidden=c?.kind!=="group";updatePresenceLabel();$("#mute-chat").hidden=false;const muted=!!(c?.muted_until&&new Date(c.muted_until)>new Date());$("#mute-chat").dataset.muted=muted?"1":"0";$("#mute-chat").textContent=muted?"Unmute conversation":"Mute for "+({"60":"1h","480":"8h","1440":"24h","10080":"7d","43200":"30d"}[String($("#mute-duration").value)]||"24h");const restricted=!!Number(c?.messaging_blocked);$("#conversation-restricted").hidden=!restricted;$("#composer").hidden=restricted;$("#body").disabled=restricted;$("#body").placeholder="Message "+conversationName(c)+"…";$("#load-older").hidden=true;$("#jump-latest").hidden=!beforeMessageId;$("#messages").innerHTML='<div class="empty">Loading conversation…</div>';
  try{const initialPath="/api/messages/conversations/"+Number(id)+"?limit="+MESSAGE_PAGE_SIZE+
@@ -469,7 +478,7 @@ async function refreshCurrent(){if(!currentId||loading||loadingOlder)return;
   if(latestRenderedConversation===requestedId&&latestRenderedFingerprint===messageFingerprint(incoming)){
    const c=activeConversation();
    if(c){const hadUnread=Number(c.unread_count)>0;c.unread_count=0;if(hadUnread)window.dispatchEvent(new Event("kf:notifications-changed"));}
-   updateDeliveryStatus();drawConversations();return;
+   updateDeliveryStatus();return;
   }
   const existingNodes=[...box.querySelectorAll("[data-message]")];if(!incoming.length&&existingNodes.length)return;const firstIncoming=Number(incoming[0]?.id||Infinity);const preservedNodes=existingNodes.filter(el=>Number(el.dataset.message)<firstIncoming);const preservedOlder=preservedNodes.map(el=>el.outerHTML).join("");const preservedOldestId=preservedNodes[0]?.dataset.message||null;renderMessages(incoming,false,false);if(preservedOlder){box.insertAdjacentHTML("afterbegin",preservedOlder);oldestId=Number(preservedOldestId)||oldestId;updateTranscriptDates();updateUnreadMarker();updateBookmarkButtons();}if(nearBottom)box.scrollTop=box.scrollHeight;else if(anchorId){const anchor=box.querySelector('[data-message="'+anchorId+'"]');if(anchor)box.scrollTop+=anchor.getBoundingClientRect().top-box.getBoundingClientRect().top-anchorOffset;}const c=activeConversation();
   if(c){const hadUnread=Number(c.unread_count)>0;c.unread_count=0;if(hadUnread)window.dispatchEvent(new Event("kf:notifications-changed"));}
