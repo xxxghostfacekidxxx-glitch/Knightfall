@@ -124,7 +124,7 @@ test("mobile viewport events coalesce layout reads and CSS writes into one anima
  assert.match(inline,/let messagesViewportFrame=0/);
  assert.match(inline,/function scheduleMessagesViewportSync\(\)[\s\S]*?if\(messagesViewportFrame\)return/);
  assert.match(inline,/messagesViewportFrame=requestAnimationFrame\(\(\)=>\{messagesViewportFrame=0;syncMessagesViewport\(\);\}\)/);
- const viewport=inline.slice(inline.indexOf("let messagesViewportFrame=0"),inline.indexOf('$("#enable-notifications")'));
+ const viewport=inline.slice(inline.indexOf("let messagesViewportFrame=0"),inline.indexOf('window.addEventListener("beforeunload"'));
  assert.match(viewport,/window\.addEventListener\("resize",scheduleMessagesViewportSync/);
  assert.match(viewport,/window\.addEventListener\("scroll",scheduleMessagesViewportSync/);
  assert.match(viewport,/window\.visualViewport\?\.addEventListener\("resize",scheduleMessagesViewportSync/);
