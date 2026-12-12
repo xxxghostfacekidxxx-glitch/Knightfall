@@ -8,7 +8,7 @@ test("inbox script remains valid JavaScript",()=>assert.doesNotThrow(()=>new Scr
 test("unchanged message pages do not rebuild the entire DOM on each refresh",()=>{
  assert.match(inline,/function messageFingerprint\(messages\)/);
  assert.match(inline,/latestRenderedFingerprint===messageFingerprint\(incoming\)/);
- assert.match(inline,/updateDeliveryStatus\(\);drawConversations\(\);return/);
+ assert.match(inline,/updateDeliveryStatus\(\);return/);
  assert.match(inline,/data-created-at/);
 });
 test("unchanged inbox snapshots do not rebuild the conversation list during fallback refresh",()=>{
