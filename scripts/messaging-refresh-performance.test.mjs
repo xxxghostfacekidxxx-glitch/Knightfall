@@ -59,8 +59,10 @@ test("admin archive only refreshes on demand, not every fallback polling interva
 test("composer keystrokes reuse cached DOM nodes and a single trimmed draft value",()=>{const input=inline.slice(inline.indexOf('const composerField=$("#body")'),inline.indexOf('document.querySelectorAll("[data-inbox-filter]")'));assert.match(input,/const composerField=\$\("#body"\),characterCount=\$\("#character-count"\),conversationList=\$\("#conversations"\),draftCount=\$\("#cs-draft-count"\)/);assert.match(input,/bodyText=body\.trim\(\),hasText=bodyText\.length>0/);const handler=input.slice(input.indexOf('composerField.addEventListener("input"'));assert.doesNotMatch(handler,/f\.value\.toLocaleString|\$\("#body"\)|\$\("#character-count"\)|\$\("#conversations"\)|\$\("#cs-draft-count"\)/);assert.match(input,/characterCount\.textContent=body\.length\+" \/ 4,000"/);});
 test("composer keystrokes defer session storage and inbox preview work",()=>{
  const input=inline.slice(inline.indexOf('const composerField=$("#body")'),inline.indexOf('document.querySelectorAll("[data-inbox-filter]")'));
- assert.match(input,/setTimeout\(\(\)=>\{draftPersistHandle=null;persistConversationDrafts\(\)\},800\)/);
- assert.match(input,/setTimeout\(\(\)=>\{draftPreviewHandle=null/);
+ assert.match(input,/draftWorkHandle=setTimeout\(/);
+ assert.match(input,/draftWorkHandle=null;\s*persistConversationDrafts\(\);/);
+ assert.equal((input.match(/draftWorkHandle=setTimeout\(/g)||[]).length,1,"one debounced task handles both persistence and preview");
+ assert.doesNotMatch(input,/draftPersistHandle|draftPreviewHandle/);
  assert.doesNotMatch(input,/rememberConversationDraft\(currentId,f\.value\)/);
  assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
   assert.doesNotMatch(input,/drawConversations\(\)/,"Typing must not rebuild the entire inbox list");
