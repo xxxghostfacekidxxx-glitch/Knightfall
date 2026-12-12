@@ -194,6 +194,8 @@ function conversationAvatar(c,extra=""){
 function relativeTime(value){const ms=Date.now()-new Date(value).getTime();if(!Number.isFinite(ms)||ms<0)return "recently";if(ms<60000)return "just now";if(ms<3600000)return Math.floor(ms/60000)+"m ago";if(ms<86400000)return Math.floor(ms/3600000)+"h ago";return new Date(value).toLocaleDateString([], {month:"short",day:"numeric"})}
 function presenceText(c){if(!c)return "● Offline status";if(c.kind==="group")return "● "+Number(c.online_count||0)+" online · "+Number(c.participant_count||0)+" members";if(c.other_is_online)return "● Online now";return c.other_last_seen_at?"Last active "+relativeTime(c.other_last_seen_at):"● Status unavailable"}
 function updatePresenceLabel(){const el=$("#presence-label");if(el)el.textContent=presenceText(activeConversation())}
+function inboxFingerprint(items){return JSON.stringify(items.map(c=>[c.id,c.kind,c.group_name,c.other_username,c.other_display_name,c.other_avatar_url,c.participant_count,c.unread_count,c.last_body,c.last_message_at,c.muted_until,c.messaging_blocked]));}
+let lastInboxFingerprint=null;
 function updateNotificationButton(){
  const b=$("#enable-notifications");
  if(!b)return;
@@ -312,7 +314,7 @@ async function loadConversations({openSelected=true}={}){const token=++inboxLoad
  if(!Array.isArray(d.conversations))throw Error("Invalid inbox response. Your existing conversations have been preserved.");
  conversations=d.conversations;
  if(selected&&!conversations.some(c=>Number(c.id)===Number(currentId)))conversations.push(selected);
- maybeNotifyUnread();drawConversations();updatePresenceLabel();if(openSelected&&currentId&&conversations.some(x=>Number(x.id)===Number(currentId)))await openConversation(currentId,{scroll:false});else if(!currentId){const requested=new URLSearchParams(location.search).get("conversation");if(requested&&conversations.some(x=>Number(x.id)===Number(requested))&&!new URLSearchParams(location.search).has("message"))await openConversation(Number(requested));}}
+ const fingerprint=inboxFingerprint(conversations),inboxChanged=fingerprint!==lastInboxFingerprint;lastInboxFingerprint=fingerprint;maybeNotifyUnread();if(inboxChanged)drawConversations();updatePresenceLabel();if(openSelected&&currentId&&conversations.some(x=>Number(x.id)===Number(currentId)))await openConversation(currentId,{scroll:false});else if(!currentId){const requested=new URLSearchParams(location.search).get("conversation");if(requested&&conversations.some(x=>Number(x.id)===Number(requested))&&!new URLSearchParams(location.search).has("message"))await openConversation(Number(requested));}}
 async function refreshGameInvitesForConversation(c,token){
  const cardLink=$("#chaos-card-chat-invite"),turnLink=$("#connect-four-chat-invite");
  if(!c||c.kind==="group"||Number(c.messaging_blocked)||!Number.isSafeInteger(Number(c.other_user_id))||Number(c.other_user_id)<1)return;
