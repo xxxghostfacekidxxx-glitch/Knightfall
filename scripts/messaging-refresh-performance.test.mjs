@@ -11,6 +11,13 @@ test("unchanged message pages do not rebuild the entire DOM on each refresh",()=
  assert.match(inline,/updateDeliveryStatus\(\);drawConversations\(\);return/);
  assert.match(inline,/data-created-at/);
 });
+test("unchanged inbox snapshots do not rebuild the conversation list during fallback refresh",()=>{
+ assert.match(inline,/function inboxFingerprint\(items\)/);
+ assert.match(inline,/const fingerprint=inboxFingerprint\(conversations\),inboxChanged=fingerprint!==lastInboxFingerprint/);
+ assert.match(inline,/if\(inboxChanged\)drawConversations\(\)/);
+ const loader=inline.slice(inline.indexOf("async function loadConversations"),inline.indexOf("async function refreshGameInvitesForConversation"));
+ assert.doesNotMatch(loader,/maybeNotifyUnread\(\);drawConversations\(\)/);
+});
 test("message read status can change without rerendering or resetting scroll",()=>{
  assert.match(inline,/function updateDeliveryStatus\(\)/);
  assert.match(inline,/other_last_read_message_id/);
