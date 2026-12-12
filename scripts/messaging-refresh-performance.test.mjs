@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {Script,runInNewContext} from "node:vm";
 const html=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
 const extras=readFileSync(new URL("../public/chaosphere-extras.js",import.meta.url),"utf8");
+const themes=readFileSync(new URL("../public/chaosphere-themes.js",import.meta.url),"utf8");
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(source=>source.includes("const conversationDrafts=new Map();")&&source.includes("async function startDirectMessage("));
 test("inbox script remains valid JavaScript",()=>assert.doesNotThrow(()=>new Script(inline)));
 test("unchanged message pages do not rebuild the entire DOM on each refresh",()=>{
@@ -86,3 +87,5 @@ test("history result stubs survive the 100-item inbox list limit",()=>{
 });
 
 test("live composer preview rendering is debounced so markdown work never runs on every keystroke",()=>{assert.match(extras,/const renderPreview=\(\)=>/);assert.match(extras,/previewUpdateHandle=setTimeout\(\(\)=>\{previewUpdateHandle=null;renderPreview\(\);\},180\)/);assert.match(extras,/body\.addEventListener\("input",schedulePreviewUpdate\)/);assert.doesNotMatch(extras,/body\.addEventListener\("input",renderPreview\)/);assert.match(extras,/previewToggle\?\.addEventListener\("click",[\s\S]*?renderPreview\(\)/);assert.match(extras,/composer\.addEventListener\("submit",\(\)=>\{clearTimeout\(previewUpdateHandle\);previewUpdateHandle=null/);});
+
+test("roaming mascot yields CPU while the composer is focused and idles at 20fps",()=>{assert.match(themes,/composerFocused=false/);assert.match(themes,/composer\?\.addEventListener\("focusin",\(\)=>\{composerFocused=true;updateMotion\(\)\}\)/);assert.match(themes,/composer\?\.addEventListener\("focusout",event=>\{if\(!composer\.contains\(event\.relatedTarget\)\)\{composerFocused=false;updateMotion\(\)\}\}\)/);assert.match(themes,/!motion\.matches&&!composerFocused/);assert.match(themes,/motion\.matches\|\|composerFocused/);assert.match(themes,/time-last<50/);});
