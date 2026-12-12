@@ -210,3 +210,13 @@ export function readCursorAdvanced({hasReadCursor,readMessageId,previousReadId=0
     ? Number(readMessageId)>Number(previousReadId||0)
     : !previousReadAt||String(previousReadAt)<String(readThrough);
 }
+
+/** Return a live event only when typing presence changes state.
+ * Heartbeats still renew the D1 lease, but do not fan out duplicate events. */
+export function typingPresenceTransition(previousUntil,typing,now=new Date()) {
+  const currentTime=now instanceof Date?now.getTime():Date.parse(now);
+  const wasTyping=Boolean(previousUntil&&Date.parse(previousUntil)>currentTime);
+  const isTyping=typing===true;
+  if(wasTyping===isTyping)return null;
+  return isTyping?"started":"stopped";
+}
