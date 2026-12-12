@@ -13,7 +13,7 @@
 .message-actions{opacity:1;flex-wrap:wrap}
 
 .composer{position:relative;z-index:1}
-.composer textarea{box-sizing:border-box;field-sizing:content;min-height:2.8rem;max-height:180px;overflow-y:auto;}
+.composer textarea{box-sizing:border-box;field-sizing:content;overflow-y:auto;}
 .composer button:disabled{opacity:.55;cursor:wait}
 .load-older:disabled{opacity:.6;cursor:wait}
 .loading-users{padding:1rem;color:#999}
