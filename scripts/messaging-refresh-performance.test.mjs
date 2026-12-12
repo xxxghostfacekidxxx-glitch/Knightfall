@@ -66,6 +66,7 @@ test("composer keystrokes defer session storage and inbox preview work",()=>{
  assert.match(input,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
 });
 test("supported browsers use native composer sizing instead of forced per-frame layout reads",()=>{assert.match(inline,/nativeComposerSizing=window\.CSS\?\.supports\?\.\("field-sizing","content"\)===true/);assert.match(inline,/if\(!nativeComposerSizing&&!composerResizeFrame\)/);assert.match(readFileSync(new URL("../public/messages.css",import.meta.url),"utf8"),/field-sizing:content/);});
+test("debounced typing heartbeat timestamps its first send to avoid an immediate duplicate",()=>{assert.match(inline,/lastTypingSentAt=Date\.now\(\);sendTypingState\(true\)/);});
 test("typing start is briefly debounced and canceled when the draft is cleared",()=>{assert.match(inline,/typingStartHandle=setTimeout\([\s\S]*?\},300\)/);assert.match(inline,/clearTimeout\(typingStartHandle\);typingStartHandle=null;clearTimeout\(typingHandle\);sendTypingState\(false\)/);});
 test("typing stop requests are deduplicated per conversation",()=>{
  assert.match(inline,/typingStateByConversation=new Map\(\)/);
