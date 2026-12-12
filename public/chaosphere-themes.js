@@ -36,7 +36,8 @@ function init(){
  imp.append(button,voice);document.body.append(imp);syncTheme();
  if(window.ChaosphereImp)window.ChaosphereImp.setPose(img);
  else window.addEventListener("kf:chaosphere-imp-ready",()=>window.ChaosphereImp?.setPose(img),{once:true});
- let x=24,dir=1,last=0,hideTimer=0,frame=0,lines=null;
+ let x=24,dir=1,last=0,hideTimer=0,frame=0,lines=null,composerFocused=false;
+ const composer=document.getElementById("composer");
  const motion=matchMedia("(prefers-reduced-motion: reduce)");
  const clearSpeech=()=>{clearTimeout(hideTimer);voice.hidden=true;delete imp.dataset.mood;window.ChaosphereImp?.setPose(img)};
  const speak=()=>{
@@ -47,13 +48,16 @@ function init(){
   clearTimeout(hideTimer);hideTimer=setTimeout(clearSpeech,4200);
  };
  button.addEventListener("click",speak);
+ composer?.addEventListener("focusin",()=>{composerFocused=true;updateMotion()});
+ composer?.addEventListener("focusout",event=>{if(!composer.contains(event.relatedTarget)){composerFocused=false;updateMotion()}});
  const updateMotion=()=>{
   if(frame)cancelAnimationFrame(frame);
   frame=0;last=0;
-  if(!document.hidden&&!imp.hidden&&!motion.matches)frame=requestAnimationFrame(move);
+  if(!document.hidden&&!imp.hidden&&!motion.matches&&!composerFocused)frame=requestAnimationFrame(move);
  };
  const move=time=>{
-  frame=0;if(document.hidden||imp.hidden||motion.matches){last=0;return;}
+  frame=0;if(document.hidden||imp.hidden||motion.matches||composerFocused){last=0;return;}
+  if(last&&time-last<50){frame=requestAnimationFrame(move);return;}
   const max=Math.max(8,innerWidth-imp.offsetWidth-8);
   if(last){
    x=Math.max(8,Math.min(max,x+Math.min((time-last)/1000,.1)*dir*29));
