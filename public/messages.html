@@ -139,7 +139,7 @@ function rememberConversationDraft(id,body){
  else conversationDrafts.delete(number);
  persistConversationDrafts();
 }
-let composerEpoch=0,lastOwnMessageId=null,draftWorkHandle=null;const attachmentDrafts=new Map();
+let composerEpoch=0,lastOwnMessageId=null,draftWorkHandle=null;const attachmentDrafts=new Map(),attachmentFailures=new Map();
 let attachmentPickerConversation=null;
 const favoriteConversations=new Set();
 function loadFavoriteConversations(){favoriteConversations.clear();if(!currentUser?.id)return;try{const saved=JSON.parse(localStorage.getItem("kf-cs-favorites-"+currentUser.id)||"[]");if(Array.isArray(saved))for(const id of saved.slice(-200))if(Number.isSafeInteger(Number(id))&&Number(id)>0)favoriteConversations.add(Number(id));}catch{}}
@@ -571,7 +571,7 @@ $("#composer").onsubmit=async e=>{
  return queued;
 };
 
-function drawPendingAttachments(){persistInboxAttachmentDrafts();if(currentUser)$("#cs-draft-count").textContent=String(conversations.filter(c=>hasConversationDraft(c.id)).length);const box=$("#pending-attachments");if(!pendingAttachments.length){box.hidden=true;box.innerHTML="";return}box.hidden=false;box.innerHTML=pendingAttachments.map(a=>'<span class="pending-attachment"><span>📎 '+esc(a.filename)+' · '+(Number(a.byte_size)/1048576).toFixed(1)+' MB</span><button type="button" data-pending-remove="'+Number(a.id)+'" aria-label="Remove '+esc(a.filename)+'">×</button></span>').join("")}
+function drawPendingAttachments(){persistInboxAttachmentDrafts();if(currentUser)$("#cs-draft-count").textContent=String(conversations.filter(c=>hasConversationDraft(c.id)).length);const box=$("#pending-attachments"),failed=attachmentFailures.get(Number(currentId))||[];if(!pendingAttachments.length&&!failed.length){box.hidden=true;box.innerHTML="";return}box.hidden=false;box.innerHTML=pendingAttachments.map(a=>'<span class="pending-attachment"><span>📎 '+esc(a.filename)+' · '+(Number(a.byte_size)/1048576).toFixed(1)+' MB</span><button type="button" data-pending-remove="'+Number(a.id)+'" aria-label="Remove '+esc(a.filename)+'">×</button></span>').join("")+failed.map((item,index)=>'<span class="pending-attachment upload-failed"><span>⚠ '+esc(item.file?.name||"Attachment")+' · upload failed</span><button type="button" data-retry-upload="'+index+'">Retry</button><button type="button" data-dismiss-upload-failure="'+index+'" aria-label="Dismiss upload failure">×</button></span>').join("")}
 async function uploadAttachment(file,conversationId){const form=new FormData();form.append("file",file);const data=await api("/api/messages/conversations/"+conversationId+"/attachments",{method:"POST",body:form});if(!Number.isSafeInteger(Number(data.id))||Number(data.id)<1)throw Error("Invalid upload response.");return data}
 async function deletePendingAttachment(id){try{await api("/api/messages/attachments/"+id,{method:"DELETE"})}catch(e){console.warn("Could not remove pending attachment",e.message)}}
 
@@ -597,16 +597,17 @@ $("#attachment-input").addEventListener("change",async event=>{
      const data=await uploadAttachment(prepared,conversationId);
     if(sameComposer()){pendingAttachments.push(data);drawPendingAttachments();}
     else{const saved=attachmentDrafts.get(conversationId)||[];attachmentDrafts.set(conversationId,[...saved,data]);persistInboxAttachmentDrafts();}
-   }catch(error){failures.push(file.name+": "+error.message);}
+   }catch(error){failures.push({file,error:String(error?.message||error)});}
    finally{processed++;}
   }
-  if(sameComposer())status(failures.join(" · ")||"Attachments ready to send.",!failures.length);
+  if(failures.length){const saved=attachmentFailures.get(conversationId)||[];attachmentFailures.set(conversationId,[...saved,...failures].slice(-10));if(sameComposer())drawPendingAttachments();}
+  if(sameComposer())status(failures.map(x=>x.file.name+": "+x.error).join(" · ")||"Attachments ready to send.",!failures.length);
  }finally{
   attachmentUploads--;
   $("#attach-file").disabled=attachmentUploads>0;
  }
 });
-$("#pending-attachments").addEventListener("click",async e=>{const btn=e.target.closest("[data-pending-remove]");if(!btn)return;const id=Number(btn.dataset.pendingRemove),item=pendingAttachments.find(x=>Number(x.id)===id);pendingAttachments=pendingAttachments.filter(x=>Number(x.id)!==id);drawPendingAttachments();await deletePendingAttachment(id);if(item)status("Removed "+item.filename+" from this message.",true)});
+$("#pending-attachments").addEventListener("click",async e=>{const retry=e.target.closest("[data-retry-upload]");if(retry){const id=Number(currentId),index=Number(retry.dataset.retryUpload),items=attachmentFailures.get(id)||[],item=items[index];if(!item?.file||attachmentUploads)return;items.splice(index,1);attachmentFailures.set(id,items);drawPendingAttachments();attachmentUploads++;$("#attach-file").disabled=true;status("Retrying "+item.file.name+"…");try{const prepared=await KnightfallPhotoUpload.prepareAttachment(item.file),data=await uploadAttachment(prepared,id);if(Number(currentId)===id){pendingAttachments.push(data);drawPendingAttachments();status("Attachment ready to send: "+data.filename,true);}else{attachmentDrafts.set(id,[...(attachmentDrafts.get(id)||[]),data].slice(0,10));persistInboxAttachmentDrafts();}}catch(error){items.push({file:item.file,error:String(error?.message||error)});attachmentFailures.set(id,items.slice(-10));if(Number(currentId)===id){drawPendingAttachments();status("Upload retry failed: "+error.message);}}finally{attachmentUploads--;$("#attach-file").disabled=attachmentUploads>0;}return;}const dismiss=e.target.closest("[data-dismiss-upload-failure]");if(dismiss){const id=Number(currentId),items=attachmentFailures.get(id)||[];items.splice(Number(dismiss.dataset.dismissUploadFailure),1);attachmentFailures.set(id,items);drawPendingAttachments();return;}const btn=e.target.closest("[data-pending-remove]");if(!btn)return;const id=Number(btn.dataset.pendingRemove),item=pendingAttachments.find(x=>Number(x.id)===id);pendingAttachments=pendingAttachments.filter(x=>Number(x.id)!==id);drawPendingAttachments();await deletePendingAttachment(id);if(item)status("Removed "+item.filename+" from this message.",true)});
 async function refreshAttachments(){const id=Number(currentId);if(!id)return;const articles=[...$("#messages").querySelectorAll("[data-message]")].slice(-100);if(!articles.length)return;const ids=articles.map(x=>Number(x.dataset.message)).filter(Number.isSafeInteger).slice(-100);try{const d=await api("/api/messages/conversations/"+id+"/attachments?message_ids="+ids.join(","));if(Number(currentId)!==id)return;const grouped={};for(const a of d.attachments||[])(grouped[a.message_id]??=[]).push(a);for(const article of articles){const box=article.querySelector("[data-attachments-for]");if(!box)continue;const markup=(grouped[article.dataset.message]||[]).map(a=>{
  const url=API+'/api/messages/attachments/'+Number(a.id);
  const name=esc(a.original_filename||"Attachment");
