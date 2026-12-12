@@ -75,7 +75,7 @@ test("typing stop requests are deduplicated per conversation",()=>{
  assert.match(inline,/typingStateByConversation=new Map\(\)/);
  assert.match(inline,/!active&&typingStateByConversation\.get\(id\)!==true/);
 });
-test("typing heartbeats are throttled to reduce writes and realtime fanout",()=>{ assert.match(inline,/Date\.now\(\)-lastTypingSentAt>4500/);
+test("typing heartbeats are throttled to reduce writes and realtime fanout",()=>{ assert.match(inline,/Date\.now\(\)-lastTypingSentAt>6000/);
 });
 test("history result stubs survive the 100-item inbox list limit",()=>{
  assert.match(inline,/fromSearch:true/);
