@@ -67,7 +67,7 @@ test("events during a refresh get one trailing update and never overlap",async()
 
 test("live message events refresh only affected data and read receipts avoid transcript polling",()=>{
  const scheduler=inline.slice(inline.indexOf("let liveInboxDelay=0"),inline.indexOf("function startMessageLive()"));
- assert.match(scheduler,/let liveInboxEvents=\[\],liveInboxNeedsResync=false,liveEventRefreshInFlight=false,liveEventRefreshAgain=false/);assert.match(scheduler,/if\(liveEventRefreshInFlight\)\{liveEventRefreshAgain=true;return;\}/);assert.match(scheduler,/if\(needsResync\|\|!events\.length\|\|events\.some\(item=>item\.kind==="membership"\)\)/);assert.match(scheduler,/scheduleLiveInboxUpdate\(\{resync:false\}\)/);assert.match(scheduler,/if\(liveEventRefreshAgain\)\{liveEventRefreshAgain=false;scheduleLiveInboxUpdate\(\);\}/);
+ assert.match(scheduler,/let liveInboxEvents=\[\],liveInboxNeedsResync=false,liveEventRefreshInFlight=false,liveEventRefreshAgain=false/);assert.match(scheduler,/if\(liveEventRefreshInFlight\)\{liveEventRefreshAgain=true;return;\}/);assert.match(scheduler,/if\(needsResync\|\|!events\.length\|\|events\.some\(item=>item\.kind==="membership"\)\)/);assert.match(scheduler,/scheduleLiveInboxUpdate\(\{resync:false\}\)/);assert.match(scheduler,/if\(liveEventRefreshAgain\)\{liveEventRefreshAgain=false;scheduleLiveInboxUpdate\(\{resync:false\}\);\}/);
  assert.match(scheduler,/events\.some\(item=>item\.kind==="membership"\)/);
  assert.match(scheduler,/const refreshThread=messages\.some\(item=>Number\(item\.conversationId\)===Number\(currentId\)\)/);
  assert.match(scheduler,/if\(refreshThread&&currentId\)await refreshCurrent\(\)/);
