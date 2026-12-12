@@ -70,7 +70,7 @@ test("composer keystrokes defer session storage and inbox preview work",()=>{
   assert.doesNotMatch(input,/drawConversations\(\)/,"Typing must not rebuild the entire inbox list");
   assert.match(input,/preview\.replaceChildren\(marker,document\.createTextNode/,"Draft preview should update only its own row");
  assert.match(input,/requestAnimationFrame\(\(\)=>\{composerResizeFrame=0/);
- assert.match(input,/if\(!nativeComposerSizing&&!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
+ assert.match(input,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
 });
 test("composer height measurement is deferred and coalesced to one animation frame on every browser",()=>{assert.doesNotMatch(inline,/field-sizing/);assert.match(inline,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);assert.match(inline,/composerResizeFrame=0;f\.style\.height="auto";f\.style\.height=Math\.min\(f\.scrollHeight,180\)/);assert.doesNotMatch(readFileSync(new URL("../public/messages.css",import.meta.url),"utf8"),/field-sizing:content/);});
 test("debounced typing heartbeat timestamps its first send to avoid an immediate duplicate",()=>{assert.match(inline,/lastTypingSentAt=Date\.now\(\);sendTypingState\(true\)/);});
