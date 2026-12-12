@@ -132,3 +132,32 @@ test("mobile viewport events coalesce layout reads and CSS writes into one anima
  assert.match(viewport,/new ResizeObserver\(scheduleMessagesViewportSync\)/);
  assert.doesNotMatch(viewport,/addEventListener\("(?:resize|scroll)",syncMessagesViewport/);
 });
+
+test("typing state writes serialize and collapse rapid start-stop changes per conversation",async()=>{
+ const start=inline.indexOf("const typingStateByConversation=new Map()");
+ const end=inline.indexOf("async function refreshTyping()",start);
+ assert.ok(start>=0&&end>start,"typing state controller must remain independently testable");
+ const source=inline.slice(start,end)+"\\n({sendTypingState,typingStateByConversation,typingRequestsByConversation})";
+ const {runInNewContext}=await import("node:vm");
+ let releaseFirst,active=0,maxActive=0;
+ const sent=[];
+ const gate=runInNewContext(source,{
+  currentId:41,
+  api:async(_path,options)=>{
+   active++;maxActive=Math.max(maxActive,active);
+   const typing=JSON.parse(options.body).typing;sent.push(typing);
+   if(sent.length===1)return new Promise(resolve=>{releaseFirst=()=>{active--;resolve({})};});
+   active--;return {};
+  }
+ });
+ const pending=gate.sendTypingState(true,41);
+ gate.sendTypingState(false,41);
+ assert.deepEqual(sent,[true],"only the in-flight start is sent immediately");
+ releaseFirst();
+ await pending;
+ assert.deepEqual(sent,[true,false],"the latest stop is sent once after the in-flight start");
+ assert.equal(maxActive,1,"typing writes for one conversation never overlap");
+ assert.equal(gate.typingStateByConversation.get(41),false);
+ assert.equal(gate.typingRequestsByConversation.size,0);
+ assert.equal(gate.sendTypingState(false,41),undefined,"duplicate stop requests are ignored");
+});
