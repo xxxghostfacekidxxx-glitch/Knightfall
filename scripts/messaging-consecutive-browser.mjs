@@ -25,6 +25,9 @@ async function setKeyboardViewport(page,height,offsetTop=0){
   view.dispatchEvent(new Event("resize"));
   view.dispatchEvent(new Event("scroll"));
  },{height,offsetTop});
+ // The production handler deliberately batches viewport work into rAF.
+ // Wait for that scheduled sync before measuring keyboard-safe hit targets.
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
 }
 async function checkInboxTargets(page,selectors){
  const result=await page.evaluate(selectors=>selectors.map(selector=>{
