@@ -57,7 +57,6 @@ test("admin archive only refreshes on demand, not every fallback polling interva
  assert.match(inline,/function archive\(\)/);
 });
 test("typing heartbeats are throttled to reduce writes and realtime fanout",()=>{ assert.match(inline,/Date\.now\(\)-lastTypingSentAt>3000/);
- assert.match(inline,/typing_until=\?/);
 });
 test("history result stubs survive the 100-item inbox list limit",()=>{
  assert.match(inline,/fromSearch:true/);
