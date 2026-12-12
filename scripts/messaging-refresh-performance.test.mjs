@@ -62,6 +62,8 @@ test("composer keystrokes defer session storage and inbox preview work",()=>{
  assert.match(input,/setTimeout\(\(\)=>\{draftPreviewHandle=null/);
  assert.doesNotMatch(input,/rememberConversationDraft\(currentId,f\.value\)/);
  assert.doesNotMatch(input,/drawConversations\(\);else if\(hadDraft\)/);
+ assert.match(input,/requestAnimationFrame\(\(\)=>\{composerResizeFrame=0/);
+ assert.match(input,/if\(!composerResizeFrame\)composerResizeFrame=requestAnimationFrame/);
 });
 test("typing stop requests are deduplicated per conversation",()=>{
  assert.match(inline,/typingStateByConversation=new Map\(\)/);
