@@ -189,12 +189,12 @@ export function publishMessageLive(ctx, env, userIds, rawEvent) {
   else return work;
 }
 
-export function notifyConversationLive(ctx,env,conversationId,kind,messageId=0,action="changed") {
+export function notifyConversationLive(ctx,env,conversationId,kind,messageId=0,action="changed",excludeUserId=0) {
   if (!env.MESSAGE_LIVE) return;
   const task=(async()=>{
     const {results}=await env.DB.prepare(
-      "SELECT user_id FROM conversation_members WHERE conversation_id=?"
-    ).bind(conversationId).all();
+      "SELECT user_id FROM conversation_members WHERE conversation_id=? AND user_id<>?"
+    ).bind(conversationId,Number(excludeUserId)||0).all();
     await publishMessageLive(null,env,(results||[]).map(r=>r.user_id),
       {kind,action,conversationId,messageId});
   })().catch(error=>console.warn("message_live_membership_publish_failed",String(error)));

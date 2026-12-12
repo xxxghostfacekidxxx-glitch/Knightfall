@@ -121,8 +121,8 @@ test("Durable Object relays internal events but ignores untrusted client broadca
 test("conversation-wide live events obtain recipient IDs from authenticated D1 membership",async()=>{
  const events=[],pend=[];
  const env={
-  DB:{prepare(sql){assert.match(sql,/SELECT user_id FROM conversation_members WHERE conversation_id=\?/);return{
-   bind(id){assert.equal(id,77);return {async all(){return{results:[{user_id:1},{user_id:2}]}}}}
+  DB:{prepare(sql){assert.match(sql,/SELECT user_id FROM conversation_members WHERE conversation_id=\? AND user_id<>\?/);return{
+   bind(id,excluded){assert.equal(id,77);assert.equal(excluded,0);return {async all(){return{results:[{user_id:1},{user_id:2}]}}}}
   }}},
   MESSAGE_LIVE:{getByName(name){return {async fetch(_url,opts){events.push({name,data:JSON.parse(opts.body)});return new Response(null,{status:204});}}}}
  };
@@ -131,6 +131,15 @@ test("conversation-wide live events obtain recipient IDs from authenticated D1 m
  assert.equal(events.length,2);
  assert.equal(events[0].data.conversationId,77);
 });
+test("typing presence publishes only to the other conversation members",async()=>{
+ const events=[],pending=[];
+ const env={DB:{prepare(sql){assert.match(sql,/SELECT user_id FROM conversation_members WHERE conversation_id=\? AND user_id<>\?/);return{bind(id,excluded){assert.deepEqual([id,excluded],[77,42]);return{async all(){return{results:[{user_id:56}]}}}}}}},MESSAGE_LIVE:{getByName(name){return{async fetch(_url,opts){events.push({name,data:JSON.parse(opts.body)});return new Response(null,{status:204});}}}}};
+ notifyConversationLive({waitUntil:p=>pending.push(p)},env,77,"typing",0,"started",42);
+ await Promise.all(pending);
+ assert.deepEqual(events.map(x=>x.name),["member:56"]);
+ assert.equal(events[0].data.kind,"typing");
+});
+
 test("Worker config contains a SQLite-backed hibernating Durable Object class",()=>{
  const config=JSON.parse(readFileSync(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
  assert.deepEqual(config.durable_objects.bindings[0],
@@ -158,6 +167,6 @@ test("typing indicators use a low-chatter heartbeat with an expiry safety window
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
  const page=readFileSync(new URL("../../public/messages.html",import.meta.url),"utf8");
  assert.ok(worker.includes("new Date(Date.now()+12000).toISOString()"),"server lease must outlive the client heartbeat");
- assert.ok(page.includes("Date.now()-lastTypingSentAt>4500"),"client heartbeat should avoid excessively frequent D1 writes");
+ assert.ok(page.includes("Date.now()-lastTypingSentAt>6000"),"client heartbeat should avoid excessively frequent D1 writes");
  assert.ok(page.includes("typingHandle=setTimeout(()=>{clearTimeout(typingStartHandle);typingStartHandle=null;sendTypingState(false)},6500)"),"idle typing state must still stop promptly");
 });
