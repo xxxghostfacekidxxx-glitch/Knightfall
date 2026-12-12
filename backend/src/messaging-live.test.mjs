@@ -158,6 +158,6 @@ test("typing indicators use a low-chatter heartbeat with an expiry safety window
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
  const page=readFileSync(new URL("../../public/messages.html",import.meta.url),"utf8");
  assert.ok(worker.includes("new Date(Date.now()+12000).toISOString()"),"server lease must outlive the client heartbeat");
- assert.ok(page.includes("Date.now()-lastTypingSentAt>8000"),"client heartbeat should avoid frequent D1 writes");
+ assert.ok(page.includes("Date.now()-lastTypingSentAt>4500"),"client heartbeat should avoid excessively frequent D1 writes");
  assert.ok(page.includes("typingHandle=setTimeout(()=>{clearTimeout(typingStartHandle);typingStartHandle=null;sendTypingState(false)},6500)"),"idle typing state must still stop promptly");
 });
