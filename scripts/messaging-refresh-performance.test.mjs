@@ -13,6 +13,16 @@ test("unchanged message pages do not rebuild the entire DOM on each refresh",()=
  assert.match(inline,/updateDeliveryStatus\(\);return/);
  assert.match(inline,/data-created-at/);
 });
+
+test("message refresh patches only new or changed rows and preserves unchanged message nodes",()=>{
+ assert.match(inline,/data-render-key=/);
+ assert.match(inline,/function patchMessages\(messages\)/);
+ assert.match(inline,/current&&current\.dataset\.renderKey===key\)continue/);
+ assert.match(inline,/current\.replaceWith\(replacement\)/);
+ assert.match(inline,/box\.insertBefore\(replacement,next\|\|null\)/);
+ assert.match(inline,/patchMessages\(incoming\)/);
+ assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
+});
 test("unchanged inbox snapshots do not rebuild the conversation list during fallback refresh",()=>{
  assert.match(inline,/function inboxFingerprint\(items\)/);
  assert.match(inline,/const fingerprint=inboxFingerprint\(conversations\),inboxChanged=fingerprint!==lastInboxFingerprint/);
