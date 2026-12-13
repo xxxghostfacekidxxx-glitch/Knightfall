@@ -40,13 +40,13 @@ for(const returnToOriginal of [false,true])test('late upload stays with the orig
 });
 test('attachment refresh leaves older history attachments intact outside its request window',async()=>{
  const nodes=Array.from({length:105},(_,i)=>({dataset:{message:String(i+1)},box:{innerHTML:'saved-'+i},querySelector(){return this.box}}));
- const c={currentId:1,Number,Map,Promise,console,API:'https://example.test',esc:String,$:()=>({querySelectorAll:()=>nodes}),api:async()=>({attachments:[]})};vm.createContext(c);
+ const c={currentId:1,Number,Map,Promise,console,API:'https://example.test',esc:String,$:selector=>selector==="#messages"?{querySelectorAll:()=>nodes}:{addEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,classList:{contains:()=>false}},api:async()=>({attachments:[]})};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('const messageMetadataRefreshes=new Map();'),html.indexOf('\n$("#body").addEventListener("keydown"')),c);await c.refreshAttachments();
  assert.equal(nodes[0].box.innerHTML,'saved-0');assert.equal(nodes[4].box.innerHTML,'saved-4');assert.equal(nodes[5].box.innerHTML,'');
 });
 test('reactions refresh leaves older history reactions intact outside its request window',async()=>{
  const nodes=Array.from({length:55},(_,i)=>({dataset:{message:String(i+1)},classList:{contains:()=>false},box:{innerHTML:'saved-'+i},querySelector(){return this.box}}));
- const c={currentId:1,Number,Map,Promise,console,esc:String,$:()=>({querySelectorAll:()=>nodes}),api:async()=>({reactions:[]})};vm.createContext(c);
+ const c={currentId:1,Number,Map,Promise,console,esc:String,$:selector=>selector==="#messages"?{querySelectorAll:()=>nodes}:{addEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,classList:{contains:()=>false}},api:async()=>({reactions:[]})};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('const messageMetadataRefreshes=new Map();'),html.indexOf('\n$("#body").addEventListener("keydown"')),c);await c.refreshReactions();
  assert.equal(nodes[0].box.innerHTML,'saved-0');assert.equal(nodes[4].box.innerHTML,'saved-4');assert.equal(nodes[5].box.innerHTML,'');
 });
