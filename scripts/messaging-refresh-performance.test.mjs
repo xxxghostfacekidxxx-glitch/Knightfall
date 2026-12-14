@@ -33,6 +33,14 @@ test("message refresh patches only changed rows and binary-inserts new rows from
  assert.match(inline,/patchMessages\(incoming\)/);
  assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
 });
+test("bookmark refreshes avoid rewriting controls whose state is unchanged",()=>{
+ const start=inline.indexOf("function updateBookmarkButtons()");
+ const end=inline.indexOf("function drawBookmarks()",start);
+ assert.ok(start>=0&&end>start,"bookmark updater is present");
+ const source=inline.slice(start,end);
+ assert.match(source,/if\(b\.textContent!==label\)b\.textContent=label/);
+ assert.match(source,/if\(b\.getAttribute\("aria-pressed"\)!==pressed\)b\.setAttribute/);
+});
 test("stable transcript refreshes preserve date separators and unread marker nodes",()=>{
  const start=inline.indexOf("let transcriptDecorationKey=null;");
  const end=inline.indexOf("function updateScrollLatest()",start);
