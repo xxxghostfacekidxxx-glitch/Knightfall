@@ -207,7 +207,7 @@ jobs:
           node --check public/miss-chaos-presence.js
           node --check public/miss-chaos-dock.js
           node --check public/miss-chaos-field-kit.mjs
-          node --test scripts/miss-chaos-private-switch.test.mjs scripts/miss-chaos-memo.test.mjs scripts/miss-chaos-field-kit.test.mjs
+          node --test scripts/miss-chaos-private-switch.test.mjs scripts/miss-chaos-memo.test.mjs scripts/miss-chaos-field-kit.test.mjs scripts/miss-chaos-presence-performance.test.mjs
       - name: Verify Android photo-picker, private popup and ephemeral AI image chat
         run: |
           node --check public/miss-chaos-presence.js
