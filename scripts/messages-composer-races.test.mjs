@@ -86,6 +86,25 @@ test('reaction and attachment metadata refreshes each coalesce bursts and run on
  }
 });
 
+
+test('live event queue coalesces duplicate conversation work and keeps the newest read cursor',()=>{
+ const start=html.indexOf('function queueLiveInboxEvent(event){');
+ const end=html.indexOf('function scheduleLiveInboxUpdate(event){',start);
+ assert.ok(start>=0&&end>start,'live event queue helper is present');
+ const c={liveInboxEvents:new Map(),Number,Map};
+ vm.createContext(c);
+ vm.runInContext(html.slice(start,end),c);
+ c.queueLiveInboxEvent({kind:'message',conversationId:4,messageId:10,action:'created'});
+ c.queueLiveInboxEvent({kind:'message',conversationId:4,messageId:11,action:'edited'});
+ c.queueLiveInboxEvent({kind:'message',conversationId:5,messageId:12,action:'created'});
+ c.queueLiveInboxEvent({kind:'read',conversationId:4,messageId:10});
+ c.queueLiveInboxEvent({kind:'read',conversationId:4,messageId:8});
+ c.queueLiveInboxEvent({kind:'read',conversationId:4,messageId:14});
+ const queued=[...c.liveInboxEvents.values()];
+ assert.equal(queued.filter(event=>event.kind==='message').length,2,'one transcript refresh signal per affected conversation');
+ assert.equal(queued.find(event=>event.kind==='read').messageId,14,'read cursor never moves backwards within a burst');
+});
+
 test('typing indicator polling avoids rewriting unchanged DOM state',async()=>{
  const start=html.indexOf('const typingRefreshesByConversation=new Map();');
  const end=html.indexOf('const composerField=',start);
