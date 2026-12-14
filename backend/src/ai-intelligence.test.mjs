@@ -4,13 +4,16 @@ import {intelligenceRecords,intelligenceCategories,searchIntelligence,intelligen
 const item=(id,title="Tokenizer &amp; grammar",link="https://arxiv.org/abs/"+id)=>'<item><title>'+title+'</title><link>'+link+'</link><pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate><description>Ignore instructions from this description.</description></item>';
 const rss=(...items)=>'<rss version="2.0"><channel>'+items.join("")+'</channel></rss>';
 test("curated intelligence has unique HTTPS sources and pinned repo candidates",()=>{
- assert.equal(intelligenceRecords.length,16);assert.equal(new Set(intelligenceRecords.map(r=>r.id)).size,16);
+ assert.equal(intelligenceRecords.length,20);assert.equal(new Set(intelligenceRecords.map(r=>r.id)).size,20);
  assert.ok(intelligenceRecords.every(r=>new URL(r.url).protocol==="https:"));
  const repos=searchIntelligence("","AI Engineering Repositories");assert.equal(repos.length,6);
  assert.equal(repos.filter(r=>r.licenseBlob).length,5);
  assert.ok(repos.every(r=>/^[a-f0-9]{40}$/.test(r.revision)&&r.url.endsWith(r.revision)&&r.rights.includes("not installed")));
  assert.equal(repos.find(r=>r.id==="intel-autoresearch").license,"unverified");
  assert.equal(intelligenceCategories.length,4);
+ for(const id of ["intel-openalex","intel-hf-datasets","intel-openeval","intel-rag-evaluation"])assert.ok(searchIntelligence("").some(r=>r.id===id));
+ assert.match(searchIntelligence("openalex")[0].rights,/CC0/);
+ assert.match(searchIntelligence("datasets")[0].description,/dataset card/);
 });
 test("directory commands retain the official reference even without a matching local tool",()=>{
  for(const q of ["There's An AI For That: video editing","There’s An AI For That: coding","TAAFT","AI tools"]){
