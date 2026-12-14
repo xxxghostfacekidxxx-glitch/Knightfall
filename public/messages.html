@@ -645,9 +645,12 @@ function sendTypingState(typing,conversationId=currentId){
   while(request.lastSent!==request.desired){
    const next=request.desired;
    request.lastSent=next;
-   try{await api("/api/messages/conversations/"+id+"/typing",{method:"POST",body:JSON.stringify({typing:next})});}
+   try{await api("/api/messages/conversations/"+id+"/typing",{method:"POST",body:JSON.stringify({typing:next})});request.lastSent=next;}
    catch{
-    if(request.desired===next&&typingStateByConversation.get(id)===next)typingStateByConversation.delete(id);
+    // If intent changed while the request was failing, drain the newer intent.
+    // Otherwise clear the optimistic state so the next keystroke can retry.
+    if(request.desired!==next)continue;
+    if(typingStateByConversation.get(id)===next)typingStateByConversation.delete(id);
     break;
    }
   }
