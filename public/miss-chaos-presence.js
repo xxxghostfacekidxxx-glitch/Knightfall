@@ -333,7 +333,32 @@
   if(/arcade|chaos-cartridge|game/i.test(location.pathname)){gameTips.hidden=false;gameTips.addEventListener("click",()=>{input.value="Give me tips for playing this game on Chaos Cartridge. Explain the controls, strategy, and any useful beginner tricks.";input.focus();input.dispatchEvent(new Event("input"));$("#mc-form").requestSubmit();});}
   document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!memoPanel.hidden){closeMemo();memoToggle.focus({preventScroll:true})}else if(!panel.hidden)close();});
   input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#mc-form").requestSubmit();}});
-  input.addEventListener("input",()=>{try{sessionStorage.setItem(draftKey(),input.value);}catch(_){} input.style.height="auto";input.style.height=Math.min(input.scrollHeight,110)+"px";});
+  // Keep keystrokes off synchronous storage and layout work. Mobile keyboards
+  // are especially sensitive to forced scrollHeight reads on every input event.
+  let draftPersistTimer=0,composerResizeFrame=0;
+  const nativeComposerSizing=!!(window.CSS?.supports?.("field-sizing","content"));
+  function persistDraftNow(){
+    if(draftPersistTimer){clearTimeout(draftPersistTimer);draftPersistTimer=0;}
+    try{sessionStorage.setItem(draftKey(),input.value);}catch(_){}
+  }
+  function scheduleDraftPersistence(){
+    if(draftPersistTimer)clearTimeout(draftPersistTimer);
+    draftPersistTimer=setTimeout(persistDraftNow,350);
+  }
+  function scheduleComposerResize(){
+    if(nativeComposerSizing||composerResizeFrame)return;
+    composerResizeFrame=requestAnimationFrame(()=>{
+      composerResizeFrame=0;
+      input.style.height="auto";
+      input.style.height=Math.min(input.scrollHeight,110)+"px";
+    });
+  }
+  input.addEventListener("input",()=>{
+    scheduleDraftPersistence();
+    scheduleComposerResize();
+  });
+  input.addEventListener("blur",persistDraftNow);
+  window.addEventListener("pagehide",persistDraftNow,{capture:true});
   // Workbench-to-companion handoff: data stays in the draft, never auto-sent.
   // Do not discard a member's existing message or switch private workspaces.
   window.addEventListener("kf:miss-chaos:compose",event=>{
