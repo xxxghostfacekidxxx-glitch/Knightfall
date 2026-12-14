@@ -194,6 +194,51 @@ export const intelligenceRecords=Object.freeze([
     "tags": "agent coding research acceleration",
     "rights": "Reference metadata and authored note only; no third-party text copied."
   }
+
+  {
+    id: "intel-openalex",
+    category: "AI Research Feeds",
+    title: "OpenAlex scholarly works and citation graph",
+    source: "OpenAlex",
+    url: "https://openalex.org/",
+    type: "Open scholarly metadata and graph",
+    description: "CC0 scholarly metadata covering works, authors, institutions, topics and citations. Use the free API budget or quarterly snapshot for discovery and provenance; metadata is not paper full text and does not grant rights to train on linked works.",
+    tags: "openalex scholarly research metadata citations graph papers",
+    rights: "OpenAlex metadata is CC0; linked works retain their own rights."
+  },
+  {
+    id: "intel-hf-datasets",
+    category: "AI Research Feeds",
+    title: "Hugging Face Datasets Hub",
+    source: "Hugging Face",
+    url: "https://huggingface.co/docs/datasets",
+    type: "Dataset discovery and processing",
+    description: "Catalog and streaming tools for NLP, vision, audio and multimodal datasets. Inspect each dataset card, provenance, splits and license before downloading or using it; Hub availability is not blanket commercial or training permission.",
+    tags: "huggingface datasets corpus nlp vision audio multimodal streaming",
+    rights: "Library code is Apache-2.0; individual datasets have independent terms."
+  },
+  {
+    id: "intel-openeval",
+    category: "AI Research Feeds",
+    title: "OpenEval item-level model evaluation corpus",
+    source: "Open Eval Commons · Hugging Face",
+    url: "https://huggingface.co/datasets/Open-Eval-Commons/OpenEval",
+    type: "Evaluation dataset and evidence catalog",
+    description: "Item-centered benchmark records and model responses for reproducible comparisons. Prefer item-level evidence and benchmark-specific provenance; evaluate against task-matched slices rather than treating leaderboard aggregates as universal intelligence scores.",
+    tags: "openeval evaluation benchmark leaderboard item level model comparison",
+    rights: "Review the dataset card and each benchmark's terms before reuse."
+  },
+  {
+    id: "intel-rag-evaluation",
+    category: "AI Research Feeds",
+    title: "RAG evaluation methods and benchmarks",
+    source: "RAGAS and BEIR",
+    url: "https://github.com/vibrantlabsai/ragas",
+    type: "Retrieval and grounded-answer evaluation",
+    description: "Study retrieval relevance, evidence faithfulness, answer correctness and robustness across retrieval systems. Use task-specific golden questions and source-grounded checks; automated judge scores are diagnostics, not proof.",
+    tags: "rag retrieval augmented generation evaluation faithfulness relevance beir",
+    rights: "RAGAS code is Apache-2.0; benchmark datasets and model dependencies have separate licenses."
+  },
 ].map(Object.freeze));
 export const intelligenceCategories=Object.freeze([...new Set(intelligenceRecords.map(r=>r.category))]);
 const normalize=s=>String(s).normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
