@@ -149,3 +149,12 @@ test("bounded evidence preserves later source outcomes and valid JSON",async()=>
  assert.equal(parsed[2].available,false);
  assert.deepEqual(JSON.parse(boundedChaosEvidence(records.slice(1))),records.slice(1));
 });
+
+
+test("explicit OpenAlex research bypasses the tool planner and returns source-grounded evidence",async()=>{
+ const seen=[];
+ const ai={run:async(_model,opts)=>{seen.push(opts);return{response:"I found OpenAlex records."};}};
+ const handlers={"research.openalex":async({input})=>({source:"OpenAlex",query:input.query,results:[{title:"Grounded retrieval",openalex_url:"https://openalex.org/W1"}]})};
+ await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"base"},{role:"user",content:"Search OpenAlex for grounded retrieval research"}],principal:{id:7},handlers});
+ assert.equal(seen.length,1);assert.match(seen[0].messages[0].content,/OpenAlex/);assert.match(seen[0].messages[0].content,/openalex.org\/W1/);
+});
