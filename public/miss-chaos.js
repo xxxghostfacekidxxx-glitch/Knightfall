@@ -825,11 +825,20 @@
     finally { button.disabled = false; }
   });
   astroTools.addEventListener("click", event => { const button = event.target.closest("[data-astro-prompt]"); if (!button || busy || adminViewing) return; const prompt = astrologyPrompts[button.dataset.astroPrompt]; if (!prompt) return; input.value = prompt; input.dispatchEvent(new Event("input")); input.focus(); });
-  input.addEventListener("input", () => {
-    $("#char-count").textContent = input.value.length + " / 4000";
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 180) + "px";
+  const nativeFullChatSizing=!!(window.CSS?.supports?.("field-sizing","content"));
+  let fullChatResizeFrame=0;
+  function scheduleFullChatResize(){
+    if(nativeFullChatSizing||fullChatResizeFrame)return;
+    fullChatResizeFrame=requestAnimationFrame(()=>{
+      fullChatResizeFrame=0;
+      input.style.height="auto";
+      input.style.height=Math.min(input.scrollHeight,180)+"px";
+    });
+  }
+  input.addEventListener("input",()=>{
+    $("#char-count").textContent=input.value.length+" / 4000";
     saveDraft();
+    scheduleFullChatResize();
   });
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
