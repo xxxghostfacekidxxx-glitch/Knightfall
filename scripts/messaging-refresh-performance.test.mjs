@@ -27,10 +27,10 @@ test("message refresh patches only changed rows and binary-inserts new rows from
   'while(low<high)',
   'box.insertBefore(node,orderedArticles[low]||null)',
   'orderedArticles.splice(low,0,node)',
-  'incomingIds.size?Math.min(...incomingIds):Infinity',
-  'patchMessages(incoming)'
+  'incomingIds.size?Math.min(...incomingIds):Infinity'
  ])assert.ok(patch.includes(fragment),"transcript patcher includes "+fragment);
  assert.ok(!patch.includes('querySelectorAll("[data-message]").find'),"new rows do not trigger repeated full transcript searches");
+ assert.match(inline,/patchMessages\(incoming\)/);
  assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
 });
 test("stable transcript refreshes preserve date separators and unread marker nodes",()=>{
