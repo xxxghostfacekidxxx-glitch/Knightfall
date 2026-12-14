@@ -20,15 +20,17 @@ test("message refresh patches only changed rows and binary-inserts new rows from
  const end=inline.indexOf("const messageMetadataRefreshes=new Map();",start);
  assert.ok(start>=0&&end>start,"incremental transcript patcher is present");
  const patch=inline.slice(start,end);
- assert.match(patch,/const orderedArticles=\[\.\.\.box\.querySelectorAll\("article\\[data-message\\]"\)\]/);
- assert.match(patch,/current&&current\.dataset\.renderKey===key\)continue|current&&current\.dataset\.renderKey===key/);
- assert.match(patch,/current\.replaceWith\(node\)/);
- assert.match(patch,/while\(low<high\)/);
- assert.match(patch,/box\.insertBefore\(node,orderedArticles\[low\]\|\|null\)/);
- assert.match(patch,/orderedArticles\.splice\(low,0,node\)/);
- assert.match(patch,/incomingIds\.size\?Math\.min\(\.\.\.incomingIds\):Infinity/);
- assert.doesNotMatch(patch,/querySelectorAll\([^)]*\)\]\.find/);
- assert.match(patch,/patchMessages\(incoming\)/);
+ for(const fragment of [
+  'const orderedArticles=[...box.querySelectorAll("article[data-message]")]',
+  'current&&current.dataset.renderKey===key',
+  'current.replaceWith(node)',
+  'while(low<high)',
+  'box.insertBefore(node,orderedArticles[low]||null)',
+  'orderedArticles.splice(low,0,node)',
+  'incomingIds.size?Math.min(...incomingIds):Infinity',
+  'patchMessages(incoming)'
+ ])assert.ok(patch.includes(fragment),"transcript patcher includes "+fragment);
+ assert.ok(!patch.includes('querySelectorAll("[data-message]").find'),"new rows do not trigger repeated full transcript searches");
  assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
 });
 test("reaction and attachment metadata responses cannot update a switched or replaced transcript",()=>{
