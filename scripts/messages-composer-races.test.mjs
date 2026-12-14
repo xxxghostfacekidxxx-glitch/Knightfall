@@ -91,7 +91,7 @@ test('live event queue coalesces duplicate conversation work and keeps the newes
  const start=html.indexOf('function queueLiveInboxEvent(event){');
  const end=html.indexOf('function scheduleLiveInboxUpdate(event){',start);
  assert.ok(start>=0&&end>start,'live event queue helper is present');
- const c={liveInboxEvents:new Map(),Number,Map};
+ const c={liveInboxEvents:new Map(),liveInboxNeedsResync:false,MAX_LIVE_EVENT_BATCH:200,Number,Map};
  vm.createContext(c);
  vm.runInContext(html.slice(start,end),c);
  c.queueLiveInboxEvent({kind:'message',conversationId:4,messageId:10,action:'created'});
@@ -103,6 +103,9 @@ test('live event queue coalesces duplicate conversation work and keeps the newes
  const queued=[...c.liveInboxEvents.values()];
  assert.equal(queued.filter(event=>event.kind==='message').length,2,'one transcript refresh signal per affected conversation');
  assert.equal(queued.find(event=>event.kind==='read').messageId,14,'read cursor never moves backwards within a burst');
+ for(let id=100;id<301;id++)c.queueLiveInboxEvent({kind:'message',conversationId:id,messageId:id});
+ assert.equal(c.liveInboxEvents.size,0,'oversized event bursts are discarded in favor of authoritative resync');
+ assert.equal(c.liveInboxNeedsResync,true,'overflow schedules a full resync instead of trusting an incomplete event batch');
 });
 
 test('typing indicator polling avoids rewriting unchanged DOM state',async()=>{
