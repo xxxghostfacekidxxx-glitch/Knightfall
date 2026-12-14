@@ -44,6 +44,16 @@ test("stable transcript refreshes preserve date separators and unread marker nod
  assert.match(source,/existing&&existing\.nextElementSibling===hit\)return/);
  assert.match(source,/existing\?\.remove\(\)/);
 });
+test("transcript decoration cache is invalidated when rendered message nodes are replaced",()=>{
+ assert.match(inline,/if\(!append\)\{transcriptDecorationKey=null;/);
+ const start=inline.indexOf("function patchMessages(messages){");
+ const end=inline.indexOf("const messageMetadataRefreshes=new Map();",start);
+ const patch=inline.slice(start,end);
+ assert.match(patch,/let transcriptChanged=false/);
+ assert.match(patch,/current\.replaceWith\(node\);transcriptChanged=true/);
+ assert.match(patch,/box\.insertBefore\(node,orderedArticles\[low\]\|\|null\);transcriptChanged=true/);
+ assert.match(patch,/if\(transcriptChanged\)transcriptDecorationKey=null/);
+});
 test("reaction and attachment metadata responses cannot update a switched or replaced transcript",()=>{
  for(const [name,startText,endText] of [
   ["reactions","async function performRefreshReactions","function refreshReactions()"],
