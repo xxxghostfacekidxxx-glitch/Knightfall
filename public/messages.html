@@ -507,8 +507,8 @@ $("#composer").addEventListener("keydown",event=>{
   event.preventDefault();setFormatDeck(false,{returnFocus:true});
  }
 });
-async function refreshCurrent(){if(!currentId||loading||loadingOlder)return;
- if(historyPinnedConversationId===Number(currentId))return;const requestedId=Number(currentId),token=conversationLoadToken,refreshToken=++currentRefreshToken;try{const box=$("#messages"),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100,visible=[...box.querySelectorAll("[data-message]")].find(el=>{const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();return r.bottom>b.top&&r.top<b.bottom}),anchorId=visible?.dataset.message,anchorOffset=visible?visible.getBoundingClientRect().top-box.getBoundingClientRect().top:0;const d=await api("/api/messages/conversations/"+requestedId+"?limit="+MESSAGE_PAGE_SIZE);if(Number(currentId)!==requestedId||token!==conversationLoadToken||refreshToken!==currentRefreshToken)return;if(!Array.isArray(d.messages))throw Error("Invalid message history response");const incoming=d.messages;
+async function performRefreshCurrent(){if(!currentId||loading||loadingOlder)return;
+ if(historyPinnedConversationId===Number(currentId))return;const requestedId=Number(currentId),token=conversationLoadToken;try{const box=$("#messages"),nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100,visible=[...box.querySelectorAll("[data-message]")].find(el=>{const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();return r.bottom>b.top&&r.top<b.bottom}),anchorId=visible?.dataset.message,anchorOffset=visible?visible.getBoundingClientRect().top-box.getBoundingClientRect().top:0;const d=await api("/api/messages/conversations/"+requestedId+"?limit="+MESSAGE_PAGE_SIZE);if(Number(currentId)!==requestedId||token!==conversationLoadToken)return;if(!Array.isArray(d.messages))throw Error("Invalid message history response");const incoming=d.messages;
   if(latestRenderedConversation===requestedId&&latestRenderedFingerprint===messageFingerprint(incoming)){
    const c=activeConversation();
    if(c){const hadUnread=Number(c.unread_count)>0;c.unread_count=0;if(hadUnread)window.dispatchEvent(new Event("kf:notifications-changed"));}
@@ -516,7 +516,21 @@ async function refreshCurrent(){if(!currentId||loading||loadingOlder)return;
   }
   const existingNodes=[...box.querySelectorAll("[data-message]")];if(!incoming.length&&existingNodes.length)return;patchMessages(incoming);if(nearBottom)box.scrollTop=box.scrollHeight;else if(anchorId){const anchor=box.querySelector('[data-message="'+anchorId+'"]');if(anchor)box.scrollTop+=anchor.getBoundingClientRect().top-box.getBoundingClientRect().top-anchorOffset;}const c=activeConversation();
   if(c){const hadUnread=Number(c.unread_count)>0;c.unread_count=0;if(hadUnread)window.dispatchEvent(new Event("kf:notifications-changed"));}
-  drawConversations();}catch(e){if(Number(currentId)===requestedId&&token===conversationLoadToken&&refreshToken===currentRefreshToken)status(e.message)}}
+  drawConversations();}catch(e){if(Number(currentId)===requestedId&&token===conversationLoadToken)status(e.message)}}
+
+let currentRefreshInFlight=null,currentRefreshAgain=false;
+function refreshCurrent(){
+ if(!currentId||loading||loadingOlder||historyPinnedConversationId===Number(currentId))return Promise.resolve();
+ if(currentRefreshInFlight){currentRefreshAgain=true;return currentRefreshInFlight;}
+ currentRefreshInFlight=(async()=>{
+  do{
+   currentRefreshAgain=false;
+   await performRefreshCurrent();
+  }while(currentRefreshAgain&&currentId&&!loading&&!loadingOlder&&historyPinnedConversationId!==Number(currentId));
+ })().finally(()=>{currentRefreshInFlight=null;});
+ return currentRefreshInFlight;
+}
+
 $("#composer").onsubmit=async e=>{
  e.preventDefault();
  if(!currentId||Number(activeConversation()?.messaging_blocked))return;
