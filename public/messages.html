@@ -301,7 +301,7 @@ function updateTranscriptDates(){
  const key=articles.map(article=>[article.dataset.message,article.dataset.senderId,article.dataset.createdAt].join(":")).join("|");
  // Message-body, reaction and delivery refreshes do not change date grouping.
  // Avoid tearing down and rebuilding every day separator on those updates.
- if(key===transcriptDecorationKey&&articles.every(article=>article.classList.contains("cs-grouped")||!article.previousElementSibling?.matches("article[data-message]")))return;
+ if(key===transcriptDecorationKey)return;
  transcriptDecorationKey=key;box.querySelectorAll(".cs-day-marker").forEach(node=>node.remove());let last="";
  const now=new Date(),today=now.toDateString(),yesterdayDate=new Date(now);yesterdayDate.setDate(now.getDate()-1);const yesterday=yesterdayDate.toDateString();
  for(let index=0;index<articles.length;index++){
