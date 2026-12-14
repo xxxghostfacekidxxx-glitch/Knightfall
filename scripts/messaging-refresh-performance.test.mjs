@@ -75,6 +75,49 @@ test("live message events refresh only affected data and read receipts avoid tra
  assert.match(scheduler,/conversation\.other_last_read_message_id=Math\.max/);
  assert.match(scheduler,/scheduleLiveInboxUpdate\(event\)/);
 });
+test("overlapping transcript refreshes collapse into one trailing authoritative read",async()=>{
+ const start=inline.indexOf("let currentRefreshInFlight=null,currentRefreshAgain=false;");
+ const end=inline.indexOf('$("#composer").onsubmit=',start);
+ assert.ok(start>=0&&end>start,"transcript refresh coordinator is present");
+ const source=inline.slice(start,end)+"\n({refreshCurrent})";
+ let releaseFirst,active=0,maxActive=0;
+ const requested=[];
+ const gate=runInNewContext(source,{
+  currentId:7,loading:false,loadingOlder:false,historyPinnedConversationId:null,Number,
+  performRefreshCurrent:async()=>{
+   requested.push(7);
+   active++;maxActive=Math.max(maxActive,active);
+   if(requested.length===1)return new Promise(resolve=>{releaseFirst=()=>{active--;resolve()};});
+   active--;return;
+  }
+ });
+ const pending=gate.refreshCurrent();
+ gate.refreshCurrent();gate.refreshCurrent();
+ assert.equal(requested.length,1,"duplicate refresh triggers do not start parallel history requests");
+ releaseFirst();
+ await pending;
+ assert.equal(requested.length,2,"all overlapping triggers are represented by one trailing read");
+ assert.equal(maxActive,1,"transcript requests never overlap");
+});
+
+test("a trailing transcript refresh follows the newly selected conversation",async()=>{
+ const start=inline.indexOf("let currentRefreshInFlight=null,currentRefreshAgain=false;");
+ const end=inline.indexOf('$("#composer").onsubmit=',start);
+ const source=inline.slice(start,end)+"\n({refreshCurrent})";
+ let releaseFirst,requested=[];
+ const gate=runInNewContext(source,{
+  currentId:7,loading:false,loadingOlder:false,historyPinnedConversationId:null,Number,
+  performRefreshCurrent:async()=>{
+   requested.push(gate.currentId);
+   if(requested.length===1)return new Promise(resolve=>{releaseFirst=resolve;});
+  }
+ });
+ const pending=gate.refreshCurrent();
+ gate.currentId=9;gate.refreshCurrent();
+ releaseFirst();await pending;
+ assert.deepEqual(requested,[7,9],"the trailing read targets the current conversation, not a stale selection");
+});
+
 test("admin archive only refreshes on demand, not every fallback polling interval",()=>{
  assert.doesNotMatch(scheduler,/await archive\(\)/);
  assert.match(inline,/function archive\(\)/);
