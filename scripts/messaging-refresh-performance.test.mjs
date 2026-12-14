@@ -104,16 +104,16 @@ test("a trailing transcript refresh follows the newly selected conversation",asy
  const start=inline.indexOf("let currentRefreshInFlight=null,currentRefreshAgain=false;");
  const end=inline.indexOf('$("#composer").onsubmit=',start);
  const source=inline.slice(start,end)+"\n({refreshCurrent})";
- let releaseFirst,requested=[];
+ let releaseFirst,requested=[],currentId=7;
  const gate=runInNewContext(source,{
-  currentId:7,loading:false,loadingOlder:false,historyPinnedConversationId:null,Number,
+  get currentId(){return currentId;},loading:false,loadingOlder:false,historyPinnedConversationId:null,Number,
   performRefreshCurrent:async()=>{
-   requested.push(gate.currentId);
+   requested.push(currentId);
    if(requested.length===1)return new Promise(resolve=>{releaseFirst=resolve;});
   }
  });
  const pending=gate.refreshCurrent();
- gate.currentId=9;gate.refreshCurrent();
+ currentId=9;gate.refreshCurrent();
  releaseFirst();await pending;
  assert.deepEqual(requested,[7,9],"the trailing read targets the current conversation, not a stale selection");
 });
