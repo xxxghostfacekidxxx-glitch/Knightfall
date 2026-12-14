@@ -89,7 +89,7 @@ test("explicit memo recall works even if the AI tool planner ignores tool calls"
   assert.ok(calls[0].messages[0].content.includes("My arcade fixes"));
 });
 
-import {wikipediaLookup,currentClock} from "./chaos-research.mjs";
+import {wikipediaLookup,currentClock,findOpenAlexWorks} from "./chaos-research.mjs";
 
 test("public research only uses an encoded fixed Wikipedia endpoint",async()=>{
   let requested="";
@@ -339,4 +339,34 @@ test("private journal is inaccessible to speculative model tools, but explicit o
  assert.equal(reads,0);
  await inferWithChaosTools({ai,model:"test",messages:[{role:"user",content:"Read my private journal"}],principal,handlers});
  assert.equal(reads,1);
+});
+
+
+test("OpenAlex lookup validates public queries, bounds results and keeps only canonical links",async()=>{
+ let requested="";
+ const fetcher=async(url,opts)=>{requested=url;assert.equal(opts.method,"GET");return new Response(JSON.stringify({results:[
+  {id:"https://openalex.org/W1",doi:"https://doi.org/10.1000/test",title:"  Reliable retrieval\n evaluation ",publication_year:2026,type:"article",authorships:[{author:{display_name:"Researcher One"}}],open_access:{is_oa:true},best_oa_location:{landing_page_url:"https://publisher.example/paper",pdf_url:"https://repository.example/paper.pdf"}},
+  {id:"https://evil.example/W2",title:"Rejected fake record"}
+ ]}),{headers:{"content-type":"application/json"}});};
+ const out=await findOpenAlexWorks({query:"retrieval evaluation"},{fetcher,now:Date.UTC(2026,11,14)});
+ assert.equal(new URL(requested).hostname,"api.openalex.org");assert.equal(new URL(requested).searchParams.get("per_page"),"5");
+ assert.equal(out.results.length,1);assert.equal(out.results[0].title,"Reliable retrieval evaluation");
+ assert.equal(out.results[0].doi,"https://doi.org/10.1000/test");assert.equal(out.results[0].oa_landing_url,"https://publisher.example/paper");assert.equal(out.results[0].oa_pdf_url,"https://repository.example/paper.pdf");
+ assert.equal(out.results[0].open_access,true);
+ await assert.rejects(findOpenAlexWorks({query:"private@example.com"},{fetcher}),/public information/);
+ await assert.rejects(findOpenAlexWorks({query:"x"},{fetcher}),/2–100/);
+});
+
+test("OpenAlex lookup rejects oversized, wrong-content-type and failed upstream responses",async()=>{
+ const oversized=async()=>new Response("x".repeat(1024*1024+1),{headers:{"content-type":"application/json"}});
+ const html=async()=>new Response("<html/>",{headers:{"content-type":"text/html"}});
+ const failed=async()=>new Response("down",{status:503,headers:{"content-type":"application/json"}});
+ for(const fetcher of [oversized,html,failed])await assert.rejects(findOpenAlexWorks({query:"machine learning"},{fetcher}));
+});
+test("OpenAlex search is wired to the authenticated Miss Chaos research tool palette",async()=>{
+ const {handlers}=setup();
+ const localHandlers={...handlers,"research.openalex":async({input})=>({source:"OpenAlex",query:input.query,results:[{title:"Retrieval evaluation",openalex_url:"https://openalex.org/W1"}]})};
+ const result=await runChaosModelCalls([{name:"research.openalex",arguments:{query:"retrieval evaluation"}}],{id:3,role:"member"},localHandlers);
+ assert.equal(result[0].result.source,"OpenAlex");
+ assert.ok(describeChaosTools({id:3,role:"member"}).includes("research.openalex"));
 });
