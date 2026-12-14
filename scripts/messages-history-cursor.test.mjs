@@ -24,3 +24,14 @@ test('history paging follows the server has-more cursor signal', () => {
   assert.match(html, /\$\("#load-older"\)\.hidden=d\.has_more!==true/);
   assert.match(html, /if\(d\.has_more!==true\)button\.hidden=true/);
 });
+
+test('transcript patching uses one ordered DOM snapshot and a numeric refresh boundary', () => {
+  const start = html.indexOf('function patchMessages(messages){');
+  const end = html.indexOf('const messageMetadataRefreshes=new Map();', start);
+  const source = html.slice(start, end);
+  assert.match(source, /const orderedArticles=\[\.\.\.box\.querySelectorAll\("\\[data-message\\]"\)\]/);
+  assert.match(source, /while\(low<high\)/);
+  assert.match(source, /orderedArticles\.splice\(low,0,node\)/);
+  assert.match(source, /incomingIds\.size\?Math\.min\(\.\.\.incomingIds\):Infinity/);
+  assert.doesNotMatch(source, /\[\.\.\.box\.querySelectorAll\("\\[data-message\\]"\)\]\.find/);
+});
