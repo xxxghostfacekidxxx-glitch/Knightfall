@@ -67,19 +67,21 @@ test('second message can send before slow inbox refresh completes',async()=>{
  refresh.resolve();
 });
 
-test('reaction and attachment metadata refreshes coalesce bursts and run one trailing refresh',async()=>{
+test('reaction and attachment metadata refreshes each coalesce bursts and run one trailing refresh',async()=>{
  const start=html.indexOf('const messageMetadataRefreshes=new Map();');
  const end=html.indexOf('async function performRefreshReactions',start);
  assert.ok(start>=0&&end>start,'metadata refresh coordinator is present');
  const c={currentId:1,Number,Map,Promise};vm.createContext(c);
  vm.runInContext(html.slice(start,end),c);
- let release,calls=0;
- const first=new Promise(resolve=>{release=resolve});
- const work=async()=>{calls++;if(calls===1)await first;};
- const one=c.coalesceMessageMetadataRefresh('reactions',1,work);
- const two=c.coalesceMessageMetadataRefresh('reactions',1,work);
- const three=c.coalesceMessageMetadataRefresh('reactions',1,work);
- assert.equal(calls,1,'only one request starts immediately');
- release();await Promise.all([one,two,three]);
- assert.equal(calls,2,'a burst during the request produces exactly one trailing refresh');
+ for(const kind of ['reactions','attachments']){
+  let release,calls=0;
+  const first=new Promise(resolve=>{release=resolve});
+  const work=async()=>{calls++;if(calls===1)await first;};
+  const one=c.coalesceMessageMetadataRefresh(kind,1,work);
+  const two=c.coalesceMessageMetadataRefresh(kind,1,work);
+  const three=c.coalesceMessageMetadataRefresh(kind,1,work);
+  assert.equal(calls,1,kind+': only one request starts immediately');
+  release();await Promise.all([one,two,three]);
+  assert.equal(calls,2,kind+': a burst during the request produces exactly one trailing refresh');
+ }
 });
