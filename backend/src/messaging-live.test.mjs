@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {
- MessageLiveRoom,handleMessageLive,publishMessageLive,notifyConversationLive,readCursorAdvanced,typingPresenceTransition
+ MessageLiveRoom,handleMessageLive,publishMessageLive,notifyConversationLive,readCursorAdvanced,typingPresenceTransition,typingLeaseNeedsRefresh
 } from "./messaging-live.js";
 
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status});
@@ -177,6 +177,18 @@ test("typing heartbeats renew presence without rebroadcasting unchanged state",(
  assert.ok(worker.includes("SELECT conversation_id,typing_until FROM conversation_members WHERE conversation_id=? AND user_id=?"));
  assert.match(worker,/if\(action\)notifyConversationLive\(ctx,env,conversationId,"typing",0,action,user\.id\)/);
 });
+test("typing lease writes are skipped while a fresh lease already exists",()=>{
+ const now=new Date("2026-12-14T12:00:00.000Z");
+ assert.equal(typingLeaseNeedsRefresh(null,true,now),true,"first typing signal creates a lease");
+ assert.equal(typingLeaseNeedsRefresh("2026-12-14T12:00:12.000Z",true,now),false,"fresh lease avoids a redundant write");
+ assert.equal(typingLeaseNeedsRefresh("2026-12-14T12:00:06.000Z",true,now),true,"lease renews at the six-second safety boundary");
+ assert.equal(typingLeaseNeedsRefresh("2026-12-14T11:59:59.000Z",true,now),true,"expired lease is restored");
+ assert.equal(typingLeaseNeedsRefresh("2026-12-14T12:00:12.000Z",false,now),true,"stop clears an existing lease");
+ assert.equal(typingLeaseNeedsRefresh(null,false,now),false,"duplicate stop avoids a database write");
+ const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
+ assert.match(worker,/if\(typingLeaseNeedsRefresh\(membership\.typing_until,typing,now\)\)await env\.DB\.prepare/);
+});
+
 test("typing indicators use a low-chatter heartbeat with an expiry safety window",()=>{
  const worker=readFileSync(new URL("./index.js",import.meta.url),"utf8");
  const page=readFileSync(new URL("../../public/messages.html",import.meta.url),"utf8");
