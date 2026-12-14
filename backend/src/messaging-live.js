@@ -211,6 +211,15 @@ export function readCursorAdvanced({hasReadCursor,readMessageId,previousReadId=0
     : !previousReadAt||String(previousReadAt)<String(readThrough);
 }
 
+/** Renew an active typing lease only when it is absent, expired, or within
+ * six seconds of expiry. Stops still clear any stored lease, including stale ones. */
+export function typingLeaseNeedsRefresh(previousUntil,typing,now=new Date()) {
+  if(typing!==true)return Boolean(previousUntil);
+  const currentTime=now instanceof Date?now.getTime():Date.parse(now);
+  const expiresAt=previousUntil?Date.parse(previousUntil):NaN;
+  return !Number.isFinite(expiresAt)||expiresAt-currentTime<=6000;
+}
+
 /** Return a live event only when typing presence changes state.
  * Heartbeats still renew the D1 lease, but do not fan out duplicate events. */
 export function typingPresenceTransition(previousUntil,typing,now=new Date()) {
