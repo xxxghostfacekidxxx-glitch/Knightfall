@@ -60,3 +60,17 @@ test("canonical Miss Chaos portrait and six-point launcher remain independent of
  assert.doesNotMatch(mark,/<filter\b|<animate\b/);
  assert.doesNotMatch(source,/themeArt\[theme\]/);
 });
+
+
+test("full chat composer defers fallback measurement and uses native content sizing",()=>{
+ const js=read("public/miss-chaos.js"),css=read("public/miss-chaos-experience.css");
+ const start=js.indexOf('input.addEventListener("input",()=>{');
+ const end=js.indexOf('\n  input.addEventListener("keydown"',start);
+ assert.ok(start>=0&&end>start,"composer input handler exists");
+ const handler=js.slice(start,end);
+ assert.match(handler,/scheduleFullChatResize\(\)/);
+ assert.doesNotMatch(handler,/scrollHeight/);
+ assert.match(js,/CSS\?\.supports\?\.\("field-sizing","content"\)/);
+ assert.match(js,/requestAnimationFrame\(\(\)=>\{/);
+ assert.match(css,/body\.chaos-page:not\(\.samantha-chaos-page\) #message-input\{field-sizing:content/);
+});
