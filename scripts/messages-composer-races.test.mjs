@@ -161,3 +161,35 @@ test('typing indicator polling avoids rewriting unchanged DOM state',async()=>{
  assert.equal(textWrites,1,'unchanged label is not assigned again');
  assert.equal(hiddenWrites,1,'unchanged visibility is not assigned again');
 });
+
+
+test('rapid composer input batches visual work into one frame without synchronous layout reads',()=>{
+ const prefix='composerField.addEventListener("input",()=>{';
+ const start=html.indexOf(prefix);
+ const end=html.indexOf('});document.querySelectorAll("[data-inbox-filter]")',start);
+ assert.ok(start>=0&&end>start,'composer input handler is present');
+ const body=html.slice(start+prefix.length,end);
+ let frameCalls=0,frameCallback=null,scrollReads=0,timerId=0;
+ const timers=new Map();
+ const field={value:'',style:{},get scrollHeight(){scrollReads++;return 48}};
+ const count={textContent:''},draftCount={textContent:''};
+ const c={
+  composerField:field,characterCount:count,currentId:1,composerVisualFrame:0,
+  nativeComposerSizing:true,requestAnimationFrame:fn=>{frameCalls++;frameCallback=fn;return frameCalls},
+  clearTimeout:id=>timers.delete(id),setTimeout:fn=>{const id=++timerId;timers.set(id,fn);return id},
+  draftWorkHandle:null,typingStartHandle:null,typingHandle:null,lastTypingSentAt:0,
+  conversationDrafts:new Map(),persistConversationDrafts(){},conversationList:{querySelector(){return null}},
+  pendingAttachments:[],conversations:[],hasConversationDraft(){return false},draftCount,
+  typingStateByConversation:new Map(),sendTypingState(){},Date,Number,String
+ };
+ vm.createContext(c);
+ vm.runInContext('const onInput=()=>{'+body+'}; onInput',c);
+ const onInput=vm.runInContext('const onInput=()=>{'+body+'}; onInput',c);
+ for(let i=0;i<100;i++){field.value='message '+i;onInput();}
+ assert.equal(frameCalls,1,'one visual frame is scheduled for a burst of keystrokes');
+ assert.equal(scrollReads,0,'native sizing avoids synchronous scrollHeight reads');
+ assert.equal(timers.size,3,'draft persistence, typing start, and typing stop each have one pending timer');
+ frameCallback();
+ assert.equal(count.textContent,'10 / 4,000','the coalesced frame paints the newest character count');
+ assert.equal(scrollReads,0,'the native sizing path remains free of layout reads after the frame');
+});
