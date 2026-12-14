@@ -1003,14 +1003,17 @@ function refreshLiveInbox({urgent=false}={}){
  });
  return liveRefreshInFlight;
 }
+const MAX_LIVE_EVENT_BATCH=200;
 let liveInboxEvents=new Map(),liveInboxNeedsResync=false,liveEventRefreshInFlight=false,liveEventRefreshAgain=false;
 function queueLiveInboxEvent(event){
+ if(liveInboxNeedsResync)return;
  const conversationId=Number(event.conversationId)||0,key=String(event.kind)+":"+conversationId;
  const previous=liveInboxEvents.get(key);
  if(event.kind==="read"&&previous){
   event={...event,messageId:Math.max(Number(previous.messageId)||0,Number(event.messageId)||0)};
  }
  liveInboxEvents.set(key,event);
+ if(liveInboxEvents.size>MAX_LIVE_EVENT_BATCH){liveInboxEvents.clear();liveInboxNeedsResync=true;}
 }
 function scheduleLiveInboxUpdate(event){
  if(event?.kind)queueLiveInboxEvent(event);else if(event?.resync!==false)liveInboxNeedsResync=true;
