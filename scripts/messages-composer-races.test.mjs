@@ -85,3 +85,24 @@ test('reaction and attachment metadata refreshes each coalesce bursts and run on
   assert.equal(calls,2,kind+': a burst during the request produces exactly one trailing refresh');
  }
 });
+
+test('typing indicator polling avoids rewriting unchanged DOM state',async()=>{
+ const start=html.indexOf('const typingRefreshesByConversation=new Map();');
+ const end=html.indexOf('const composerField=',start);
+ assert.ok(start>=0&&end>start,'typing refresh controller is present');
+ let textValue='stale typing state',hiddenValue=true,textWrites=0,hiddenWrites=0,calls=0;
+ const indicator={get textContent(){return textValue},set textContent(value){textWrites++;textValue=value},get hidden(){return hiddenValue},set hidden(value){hiddenWrites++;hiddenValue=value}};
+ const c={currentId:9,conversationLoadToken:4,Number,Map,Promise,console,document:{hidden:false},
+  $:selector=>{assert.equal(selector,'#typing-indicator');return indicator},
+  api:async()=>{calls++;return{typing:[{display_name:'Alex'}]}}
+ };
+ vm.createContext(c);
+ vm.runInContext(html.slice(start,end),c);
+ await c.refreshTyping();
+ await c.refreshTyping();
+ assert.equal(calls,2,'polling still refreshes authoritative typing state');
+ assert.equal(textValue,'Alex is typing…');
+ assert.equal(hiddenValue,false);
+ assert.equal(textWrites,1,'unchanged label is not assigned again');
+ assert.equal(hiddenWrites,1,'unchanged visibility is not assigned again');
+});
