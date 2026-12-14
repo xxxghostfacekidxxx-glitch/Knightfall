@@ -1003,13 +1003,21 @@ function refreshLiveInbox({urgent=false}={}){
  });
  return liveRefreshInFlight;
 }
-let liveInboxEvents=[],liveInboxNeedsResync=false,liveEventRefreshInFlight=false,liveEventRefreshAgain=false;
+let liveInboxEvents=new Map(),liveInboxNeedsResync=false,liveEventRefreshInFlight=false,liveEventRefreshAgain=false;
+function queueLiveInboxEvent(event){
+ const conversationId=Number(event.conversationId)||0,key=String(event.kind)+":"+conversationId;
+ const previous=liveInboxEvents.get(key);
+ if(event.kind==="read"&&previous){
+  event={...event,messageId:Math.max(Number(previous.messageId)||0,Number(event.messageId)||0)};
+ }
+ liveInboxEvents.set(key,event);
+}
 function scheduleLiveInboxUpdate(event){
- if(event?.kind)liveInboxEvents.push(event);else if(event?.resync!==false)liveInboxNeedsResync=true;
+ if(event?.kind)queueLiveInboxEvent(event);else if(event?.resync!==false)liveInboxNeedsResync=true;
  clearTimeout(liveInboxDelay);
  liveInboxDelay=setTimeout(()=>{
   if(liveEventRefreshInFlight){liveEventRefreshAgain=true;return;}
-  const events=liveInboxEvents.splice(0),needsResync=liveInboxNeedsResync;liveInboxNeedsResync=false;liveEventRefreshInFlight=true;
+  const events=[...liveInboxEvents.values()];liveInboxEvents.clear();const needsResync=liveInboxNeedsResync;liveInboxNeedsResync=false;liveEventRefreshInFlight=true;
   void (async()=>{
    try{
     if(needsResync||!events.length||events.some(item=>item.kind==="membership")){
