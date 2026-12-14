@@ -29,7 +29,7 @@ test('transcript patching uses one ordered DOM snapshot and a numeric refresh bo
   const start = html.indexOf('function patchMessages(messages){');
   const end = html.indexOf('const messageMetadataRefreshes=new Map();', start);
   const source = html.slice(start, end);
-  assert.match(source, /const orderedArticles=\[\.\.\.box\.querySelectorAll\("article\\[data-message\\]"\)\]/);
+  assert.match(source, /const orderedArticles=\[\.\.\.box\.querySelectorAll\("article\[data-message\]"\)\]/);
   assert.match(source, /while\(low<high\)/);
   assert.match(source, /orderedArticles\.splice\(low,0,node\)/);
   assert.match(source, /incomingIds\.size\?Math\.min\(\.\.\.incomingIds\):Infinity/);
