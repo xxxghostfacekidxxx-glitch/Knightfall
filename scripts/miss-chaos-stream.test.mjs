@@ -24,6 +24,10 @@ test("client consumes deltas, requires done, and safely falls back when stream c
  assert.match(ui,/if\(!done\)throw Error/);
  assert.match(ui,/Streaming is temporarily unavailable/);
  assert.match(ui,/streamedArticle\.remove\(\)/);
+ assert.match(ui,/onDelta\(delta\)/,"stream consumer receives only the new text delta");
+ assert.match(ui,/pendingPartial\+=partial/,"UI batches only newly received text");
+ assert.match(ui,/streamedTextNode\.data\+=pendingPartial/,"streamed output appends to one text node instead of replacing the full transcript each frame");
+ assert.doesNotMatch(ui,/onDelta\(reply\)/,"full accumulated response is not resent to the renderer on every delta");
 });
 test("dictation has stop control and memory search is private client-side filtering",()=>{
  assert.match(ui,/if\(activeRecognition\)\{activeRecognition.stop\(\);return;\}/);
