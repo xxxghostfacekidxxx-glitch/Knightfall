@@ -35,7 +35,8 @@ const sources=[
   {pattern:/\bpoly\s*haven\b/i,name:"resource.polyhaven"},
   {pattern:/\b(?:the\s+)?(?:metropolitan\s+museum|met\s+museum|the\s+met)\b/i,name:"resource.met"},
   {pattern:/\bwikidata\b/i,name:"resource.wikidata"},
-  {pattern:/\bwikipedia\b/i,name:"research.wikipedia"}
+  {pattern:/\bwikipedia\b/i,name:"research.wikipedia"},
+  {pattern:/\bopen\s*alex\b/i,name:"research.openalex"}
 ];
 export function explicitChaosSourceCalls(message){
  const text=String(message||"").trim();
@@ -44,7 +45,7 @@ export function explicitChaosSourceCalls(message){
  if(!matches.length||matches.length>2)return [];
  // Pairwise encyclopedia lookup is useful for a lightweight cross-source check.
  if(matches.length===2 && !matches.every(s=>/wikipedia|wikidata/.test(s.name)))return [];
- let query=text.replace(verbs," ").replace(/\b(?:in|at|on|from)\s+(?:the\s+)?(?:poly\s+haven|metropolitan\s+museum|met\s+museum|the\s+met|wikipedia|wikidata)\b/gi," ");
+ let query=text.replace(verbs," ").replace(/\b(?:in|at|on|from)\s+(?:the\s+)?(?:poly\s+haven|metropolitan\s+museum|met\s+museum|the\s+met|wikipedia|wikidata|open\s*alex)\b/gi," ");
  for(const src of matches)query=query.replace(src.pattern," ");
  query=query.replace(/^\s*(?:(?:and|or|for|about|of|on|at|from|with|the|free|cc0|open.access|public.domain|models?|textures?|3d\s+assets?|hdris?|artworks?|artifacts?|facts?|entries?|information|records?)\s+)+/i," ");
  query=query.replace(/\s+(?:(?:from|in|at|on)\s+)?(?:the\s+)?(?:free|cc0|public.domain)\s*$/i," ");
