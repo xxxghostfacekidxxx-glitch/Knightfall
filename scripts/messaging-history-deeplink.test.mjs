@@ -4,7 +4,7 @@ import vm from "node:vm";
 import {readFileSync} from "node:fs";
 const html=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../public/messages.css",import.meta.url),"utf8");
-const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(source=>source.includes("async function refreshCurrent()")&&source.includes("async function followNotificationConversation"));
+const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(source=>source.includes("async function performRefreshCurrent()")&&source.includes("function refreshCurrent()")&&source.includes("async function followNotificationConversation"));
 new vm.Script(inline);
 
 function extract(a,b) {
@@ -14,7 +14,7 @@ function extract(a,b) {
 }
 test("history viewing pauses live latest-message redraws",async()=>{
  const ctx=vm.createContext({currentId:42,historyPinnedConversationId:42,loading:false,loadingOlder:false});
- vm.runInContext(extract("async function refreshCurrent(){","\n$(\"#composer\").onsubmit="),ctx);
+ vm.runInContext(extract("async function performRefreshCurrent(){","\n$(\"#composer\").onsubmit="),ctx);
  await ctx.refreshCurrent();
  assert.equal(ctx.currentId,42);
  assert.match(inline,/historyPinnedConversationId===Number\(currentId\)\)return/);
