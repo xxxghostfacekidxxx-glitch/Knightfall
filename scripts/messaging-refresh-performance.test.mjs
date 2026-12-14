@@ -31,6 +31,20 @@ test("message refresh patches only changed rows and binary-inserts new rows from
  assert.match(patch,/patchMessages\(incoming\)/);
  assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
 });
+test("reaction and attachment metadata responses cannot update a switched or replaced transcript",()=>{
+ for(const [name,startText,endText] of [
+  ["reactions","async function performRefreshReactions","function refreshReactions()"],
+  ["attachments","async function performRefreshAttachments","function refreshAttachments()"]
+ ]){
+  const start=inline.indexOf(startText),end=inline.indexOf(endText,start);
+  assert.ok(start>=0&&end>start,name+" refresh implementation is present");
+  const source=inline.slice(start,end);
+  assert.match(source,/token=conversationLoadToken/,name+" captures the conversation load epoch");
+  assert.match(source,/token!==conversationLoadToken/,name+" rejects stale responses");
+  assert.match(source,/article\.isConnected&&?/,name+" checks node connectivity");
+  assert.match(source,/contains\(article\)/,name+" verifies the article still belongs to the active transcript");
+ }
+});
 test("unchanged inbox snapshots do not rebuild the conversation list during fallback refresh",()=>{
  assert.match(inline,/function inboxFingerprint\(items\)/);
  assert.match(inline,/const fingerprint=inboxFingerprint\(conversations\),inboxChanged=fingerprint!==lastInboxFingerprint/);
