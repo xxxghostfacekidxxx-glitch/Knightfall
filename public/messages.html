@@ -295,17 +295,33 @@ $("#cs-reply-cancel").addEventListener("click",()=>window.KnightfallClearReply()
   if(label){label.textContent=seen?"Seen":"Sent";label.setAttribute("aria-label","Message status");}
  }
 let unreadMarker=null;
+let transcriptDecorationKey=null;
 function updateTranscriptDates(){
- const box=$("#messages");box.querySelectorAll(".cs-day-marker").forEach(node=>node.remove());let last="";
- for(const article of box.querySelectorAll("article[data-message]")){
-  const d=new Date(article.dataset.createdAt);if(!Number.isFinite(d.getTime()))continue;
-  const previous=article.previousElementSibling;const grouped=previous?.matches("article[data-message]")&&previous.dataset.senderId===article.dataset.senderId&&Math.abs(d-new Date(previous.dataset.createdAt))<180000&&d.toDateString()===new Date(previous.dataset.createdAt).toDateString();article.classList.toggle("cs-grouped",!!grouped);
+ const box=$("#messages"),articles=[...box.querySelectorAll("article[data-message]")];
+ const key=articles.map(article=>[article.dataset.message,article.dataset.senderId,article.dataset.createdAt].join(":")).join("|");
+ // Message-body, reaction and delivery refreshes do not change date grouping.
+ // Avoid tearing down and rebuilding every day separator on those updates.
+ if(key===transcriptDecorationKey&&articles.every(article=>article.classList.contains("cs-grouped")||!article.previousElementSibling?.matches("article[data-message]")))return;
+ transcriptDecorationKey=key;box.querySelectorAll(".cs-day-marker").forEach(node=>node.remove());let last="";
+ const now=new Date(),today=now.toDateString(),yesterdayDate=new Date(now);yesterdayDate.setDate(now.getDate()-1);const yesterday=yesterdayDate.toDateString();
+ for(let index=0;index<articles.length;index++){
+  const article=articles[index],d=new Date(article.dataset.createdAt);if(!Number.isFinite(d.getTime()))continue;
+  const previous=articles[index-1],previousDate=previous?new Date(previous.dataset.createdAt):null;
+  const grouped=!!(previous&&previous.dataset.senderId===article.dataset.senderId&&previousDate&&Number.isFinite(previousDate.getTime())&&Math.abs(d-previousDate)<180000&&d.toDateString()===previousDate.toDateString());
+  if(article.classList.contains("cs-grouped")!==grouped)article.classList.toggle("cs-grouped",grouped);
   const day=d.toDateString();if(day===last)continue;last=day;
-  const marker=document.createElement("div");marker.className="cs-day-marker";const now=new Date(),yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
-  marker.textContent=day===now.toDateString()?"Today":day===yesterday.toDateString()?"Yesterday":d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric",...(d.getFullYear()!==now.getFullYear()?{year:"numeric"}:{})});article.before(marker);
+  const marker=document.createElement("div");marker.className="cs-day-marker";
+  marker.textContent=day===today?"Today":day===yesterday?"Yesterday":d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric",...(d.getFullYear()!==now.getFullYear()?{year:"numeric"}:{})});article.before(marker);
  }
 }
-function updateUnreadMarker(){const box=$("#messages");box.querySelectorAll(".cs-unread-break").forEach(n=>n.remove());if(!unreadMarker||unreadMarker.conversationId!==Number(currentId))return;const hit=box.querySelector('[data-message="'+unreadMarker.messageId+'"]');if(!hit)return;const marker=document.createElement("div");marker.className="cs-unread-break";marker.textContent="Unread when you opened this chat";hit.before(marker);}
+function updateUnreadMarker(){
+ const box=$("#messages"),existing=box.querySelector(".cs-unread-break");
+ if(!unreadMarker||unreadMarker.conversationId!==Number(currentId)){existing?.remove();return;}
+ const hit=box.querySelector('[data-message="'+unreadMarker.messageId+'"]');
+ if(!hit){existing?.remove();return;}
+ if(existing&&existing.nextElementSibling===hit)return;
+ existing?.remove();const marker=document.createElement("div");marker.className="cs-unread-break";marker.textContent="Unread when you opened this chat";hit.before(marker);
+}
 function updateScrollLatest(){const box=$("#messages"),button=$("#cs-scroll-latest");button.hidden=!currentId||!!historyPinnedConversationId||box.scrollHeight-box.scrollTop-box.clientHeight<140;}
 function renderMessages(messages,append=false,autoScroll=true){const box=$("#messages");if(!append){latestRenderedConversation=Number(currentId);latestRenderedFingerprint=messageFingerprint(messages);}if(!append)lastOwnMessageId=[...messages].reverse().find(m=>Number(m.sender_id)===Number(currentUser.id))?.id??null;const html=messages.map(messageMarkup).join("");if(append){box.insertAdjacentHTML("afterbegin",html)}else{box.innerHTML=html||'<div class="empty">No messages yet. Send the first one.</div>'}updateTranscriptDates();updateUnreadMarker();updateBookmarkButtons();if(!append&&autoScroll)box.scrollTop=box.scrollHeight;updateScrollLatest();if(messages.length){const ids=messages.map(m=>Number(m?.id)).filter(Number.isSafeInteger);if(ids.length)oldestId=Math.min(...ids);}refreshReactions();refreshAttachments()}
 function patchMessages(messages){
