@@ -40,6 +40,7 @@ export const CAPABILITIES = Object.freeze({
   "staff.source_files": Object.freeze({description:"Search verified public Knightfall source filenames in a strictly allowlisted directory",scope:"staff",mutates:false,confirmation:false,maxInputBytes:256}),
   "research.books": Object.freeze({description:"Look up publicly indexed books from Open Library; no copyrighted full-text retrieval",scope:"public",mutates:false,confirmation:false,maxInputBytes:512}),
   "research.papers": Object.freeze({description:"Search free Crossref scholarly publication metadata and DOI links",scope:"public",mutates:false,confirmation:false,maxInputBytes:512}),
+  "research.openalex": Object.freeze({description:"Search OpenAlex CC0 scholarly metadata and verified open-access locations",scope:"public",mutates:false,confirmation:false,maxInputBytes:512}),
   "forge.pattern_draft": Object.freeze({description:"Compute an inch-measured prototype cut list for a basic craft or garment pattern",scope:"public",mutates:false,confirmation:false,maxInputBytes:512}),
   "forge.material_estimate": Object.freeze({description:"Calculate rectangular fabric layout length, yardage and optional materials budget from real cut sizes",scope:"public",mutates:false,confirmation:false,maxInputBytes:6000}),
   "design.color_contrast": Object.freeze({description:"Check WCAG text contrast for provided hex colors",scope:"public",mutates:false,confirmation:false,maxInputBytes:256}),
