@@ -33,6 +33,17 @@ test("message refresh patches only changed rows and binary-inserts new rows from
  assert.ok(!patch.includes('querySelectorAll("[data-message]").find'),"new rows do not trigger repeated full transcript searches");
  assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
 });
+test("stable transcript refreshes preserve date separators and unread marker nodes",()=>{
+ const start=inline.indexOf("let transcriptDecorationKey=null;");
+ const end=inline.indexOf("function updateScrollLatest()",start);
+ assert.ok(start>=0&&end>start,"transcript decoration helpers are present");
+ const source=inline.slice(start,end);
+ assert.match(source,/key===transcriptDecorationKey\)return/);
+ assert.match(source,/article\.dataset\.senderId/);
+ assert.match(source,/article\.dataset\.createdAt/);
+ assert.match(source,/existing&&existing\.nextElementSibling===hit\)return/);
+ assert.match(source,/existing\?\.remove\(\)/);
+});
 test("reaction and attachment metadata responses cannot update a switched or replaced transcript",()=>{
  for(const [name,startText,endText] of [
   ["reactions","async function performRefreshReactions","function refreshReactions()"],
