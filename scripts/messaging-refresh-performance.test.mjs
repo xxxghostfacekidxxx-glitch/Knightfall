@@ -41,7 +41,7 @@ test("reaction and attachment metadata responses cannot update a switched or rep
   const source=inline.slice(start,end);
   assert.match(source,/token=conversationLoadToken/,name+" captures the conversation load epoch");
   assert.match(source,/token!==conversationLoadToken/,name+" rejects stale responses");
-  assert.match(source,/article\.isConnected&&?/,name+" checks node connectivity");
+  assert.match(source,/!article\.isConnected/,name+" checks node connectivity");
   assert.match(source,/contains\(article\)/,name+" verifies the article still belongs to the active transcript");
  }
 });
