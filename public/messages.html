@@ -310,8 +310,8 @@ function updateScrollLatest(){const box=$("#messages"),button=$("#cs-scroll-late
 function renderMessages(messages,append=false,autoScroll=true){const box=$("#messages");if(!append){latestRenderedConversation=Number(currentId);latestRenderedFingerprint=messageFingerprint(messages);}if(!append)lastOwnMessageId=[...messages].reverse().find(m=>Number(m.sender_id)===Number(currentUser.id))?.id??null;const html=messages.map(messageMarkup).join("");if(append){box.insertAdjacentHTML("afterbegin",html)}else{box.innerHTML=html||'<div class="empty">No messages yet. Send the first one.</div>'}updateTranscriptDates();updateUnreadMarker();updateBookmarkButtons();if(!append&&autoScroll)box.scrollTop=box.scrollHeight;updateScrollLatest();if(messages.length){const ids=messages.map(m=>Number(m?.id)).filter(Number.isSafeInteger);if(ids.length)oldestId=Math.min(...ids);}refreshReactions();refreshAttachments()}
 function patchMessages(messages){
  const box=$("#messages"),rows=Array.isArray(messages)?messages:[],incomingIds=new Set(),existing=new Map();
- for(const article of box.querySelectorAll("article[data-message]"))existing.set(Number(article.dataset.message),article);
- const firstIncoming=Number(rows[0]?.id||Infinity);
+ const orderedArticles=[...box.querySelectorAll("article[data-message]")];
+ for(const article of orderedArticles)existing.set(Number(article.dataset.message),article);
  for(const message of rows){
   const id=Number(message?.id);if(!Number.isSafeInteger(id)||id<1)continue;
   incomingIds.add(id);
@@ -319,11 +319,24 @@ function patchMessages(messages){
   const current=existing.get(id);
   if(current&&current.dataset.renderKey===key)continue;
   const template=document.createElement("template");template.innerHTML=messageMarkup(message).trim();
-  const replacement=template.content.firstElementChild;if(!replacement)continue;
-  if(current){current.replaceWith(replacement);continue;}
-  const next=[...box.querySelectorAll("article[data-message]")].find(article=>Number(article.dataset.message)>id);
-  box.insertBefore(replacement,next||null);
+  const node=template.content.firstElementChild;if(!node)continue;
+  if(current){
+   current.replaceWith(node);
+   const index=orderedArticles.indexOf(current);
+   if(index!==-1)orderedArticles[index]=node;
+   existing.set(id,node);
+   continue;
+  }
+  // Keep one ordered snapshot and binary-insert new rows. Re-querying the
+  // entire transcript for every new message made burst refreshes needlessly
+  // expensive on long mobile conversations.
+  let low=0,high=orderedArticles.length;
+  while(low<high){const middle=(low+high)>>1;if(Number(orderedArticles[middle].dataset.message)<id)low=middle+1;else high=middle;}
+  box.insertBefore(node,orderedArticles[low]||null);
+  orderedArticles.splice(low,0,node);
+  existing.set(id,node);
  }
+ const firstIncoming=incomingIds.size?Math.min(...incomingIds):Infinity;
  for(const [id,article] of existing)if(id>=firstIncoming&&!incomingIds.has(id))article.remove();
  lastOwnMessageId=[...rows].reverse().find(message=>Number(message.sender_id)===Number(currentUser.id))?.id??lastOwnMessageId;
  latestRenderedConversation=Number(currentId);latestRenderedFingerprint=messageFingerprint(rows);
