@@ -14,13 +14,21 @@ test("unchanged message pages do not rebuild the entire DOM on each refresh",()=
  assert.match(inline,/data-created-at/);
 });
 
-test("message refresh patches only new or changed rows and preserves unchanged message nodes",()=>{
- assert.match(inline,/data-render-key=/);
+test("message refresh patches only changed rows and binary-inserts new rows from one DOM snapshot",()=>{
  assert.match(inline,/function patchMessages\(messages\)/);
- assert.match(inline,/current&&current\.dataset\.renderKey===key\)continue/);
- assert.match(inline,/current\.replaceWith\(replacement\)/);
- assert.match(inline,/box\.insertBefore\(replacement,next\|\|null\)/);
- assert.match(inline,/patchMessages\(incoming\)/);
+ const start=inline.indexOf("function patchMessages(messages){");
+ const end=inline.indexOf("const messageMetadataRefreshes=new Map();",start);
+ assert.ok(start>=0&&end>start,"incremental transcript patcher is present");
+ const patch=inline.slice(start,end);
+ assert.match(patch,/const orderedArticles=\[\.\.\.box\.querySelectorAll\("article\\[data-message\\]"\)\]/);
+ assert.match(patch,/current&&current\.dataset\.renderKey===key\)continue|current&&current\.dataset\.renderKey===key/);
+ assert.match(patch,/current\.replaceWith\(node\)/);
+ assert.match(patch,/while\(low<high\)/);
+ assert.match(patch,/box\.insertBefore\(node,orderedArticles\[low\]\|\|null\)/);
+ assert.match(patch,/orderedArticles\.splice\(low,0,node\)/);
+ assert.match(patch,/incomingIds\.size\?Math\.min\(\.\.\.incomingIds\):Infinity/);
+ assert.doesNotMatch(patch,/querySelectorAll\([^)]*\)\]\.find/);
+ assert.match(patch,/patchMessages\(incoming\)/);
  assert.doesNotMatch(inline,/renderMessages\(incoming,false,false\)/);
 });
 test("unchanged inbox snapshots do not rebuild the conversation list during fallback refresh",()=>{
