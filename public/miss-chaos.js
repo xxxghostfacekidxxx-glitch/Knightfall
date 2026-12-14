@@ -845,7 +845,7 @@
       const raw=lines.filter(line=>line.startsWith("data:")).map(line=>line.slice(5).trim()).join("\n");
       if(!raw)return;
       let payload;try{payload=JSON.parse(raw)}catch{return}
-      if(type==="delta"){reply+=payload.text||"";onDelta(reply);}
+      if(type==="delta"){const delta=typeof payload.text==="string"?payload.text:"";if(delta){reply+=delta;onDelta(delta);}}
       if(type==="error")throw Error(payload.error||"Stream interrupted.");
       if(type==="done")done=true;
     }
@@ -872,12 +872,20 @@
     const displayed=message+(sendingPhoto?"\n📷 Image attached (original not saved)":"");
     addMessage("user",displayed,"You");
     const typing = document.createElement("div"); typing.className = "typing"; typing.setAttribute("role","status"); typing.textContent = "Miss Chaos is thinking…";const face=document.createElement("img");face.src="/assets/miss-chaos/miss-chaos-avatar.svg?v=20261027c";face.alt="";face.width=32;face.height=32;typing.prepend(face); messagesEl.append(typing); scrollToBottom();
-    let streamedArticle=null, renderFrame=0, latestPartial="";
+    let streamedArticle=null,streamedTextNode=null,renderFrame=0,pendingPartial="";
     const renderPartial=()=>{
       renderFrame=0;
+      if(!pendingPartial)return;
       const follow=nearBottom();
-      if(!streamedArticle){typing.remove();streamedArticle=addMessage("assistant",latestPartial,"Miss Chaos · "+(moodNames[moodSelect.value]||"Default"));}
-      else streamedArticle.querySelector(".message-content").textContent=latestPartial;
+      if(!streamedArticle){
+        typing.remove();
+        streamedArticle=addMessage("assistant","","Miss Chaos · "+(moodNames[moodSelect.value]||"Default"));
+        const content=streamedArticle.querySelector(".message-content");
+        if(content)streamedTextNode=document.createTextNode("");
+        if(content&&streamedTextNode)content.append(streamedTextNode);
+      }
+      if(streamedTextNode){streamedTextNode.data+=pendingPartial;pendingPartial="";}
+      else{const content=streamedArticle?.querySelector(".message-content");if(content){content.textContent+=pendingPartial;pendingPartial="";}}
       if(follow)scrollToBottom();else syncJump();
     };
     try {
@@ -887,7 +895,7 @@
       }
       const imageData=sendingPhoto?await chatPhoto.prepare():null;
       const result=await streamChaosReply(activeConversation,message,moodSelect.value,partial=>{
-        latestPartial=partial;
+        pendingPartial+=partial;
         if(!renderFrame)renderFrame=requestAnimationFrame(renderPartial);
       },imageData);
       if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0;}
