@@ -46,7 +46,7 @@ test('attachment refresh leaves older history attachments intact outside its req
 });
 test('reactions refresh leaves older history reactions intact outside its request window',async()=>{
  const nodes=Array.from({length:55},(_,i)=>({isConnected:true,dataset:{message:String(i+1)},classList:{contains:()=>false},box:{innerHTML:'saved-'+i},querySelector(){return this.box}}));
- const c={currentId:1,conversationLoadToken:0,Number,Map,Promise,console,navigator:{},window:{addEventListener(){}},document:{addEventListener(){},hidden:false},updateScrollLatest(){},esc:String,$:selector=>selector==="#messages"?{addEventListener(){},querySelectorAll:()=>nodes}:{addEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,classList:{contains:()=>false}},api:async()=>({reactions:[]})};vm.createContext(c);
+ const c={currentId:1,conversationLoadToken:0,Number,Map,Promise,console,navigator:{},window:{addEventListener(){}},document:{addEventListener(){},hidden:false},updateScrollLatest(){},esc:String,$:selector=>selector==="#messages"?{addEventListener(){},querySelectorAll:()=>nodes,contains:()=>true}:{addEventListener(){},querySelectorAll:()=>[],querySelector:()=>null,classList:{contains:()=>false},contains:()=>true},api:async()=>({reactions:[]})};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('const messageMetadataRefreshes=new Map();'),html.indexOf('\n$("#body").addEventListener("keydown"')),c);await c.refreshReactions();
  assert.equal(nodes[0].box.innerHTML,'saved-0');assert.equal(nodes[4].box.innerHTML,'saved-4');assert.equal(nodes[5].box.innerHTML,'');
 });
