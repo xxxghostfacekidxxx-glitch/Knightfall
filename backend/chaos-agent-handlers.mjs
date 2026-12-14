@@ -1,6 +1,6 @@
 import {trackAgentHandlers,readToolHistory} from "./src/chaos-action-ledger.mjs";
 import {searchReviewedKnowledge} from "./src/chaos-knowledge-fleet.mjs";
-import {wikipediaLookup,currentClock} from "./chaos-research.mjs";
+import {wikipediaLookup,currentClock,findOpenAlexWorks} from "./chaos-research.mjs";
 import {findChaosGithubRepos} from "./chaos-github-repos.mjs";
 import {getKnightfallGithubHealth} from "./chaos-github-health.mjs";
 import {searchChaosResources} from "./chaos-resources.mjs";
@@ -21,6 +21,7 @@ export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,
     "research.github_repos":async({input})=>findChaosGithubRepos(input),
     "research.books":async({input})=>findOpenBooks({query:safe(input.query,100)}),
     "research.papers":async({input})=>findCrossrefPapers({query:safe(input.query,100)}),
+    "research.openalex":async({input})=>findOpenAlexWorks({query:safe(input.query,100)}),
     "forge.pattern_draft":async({input})=>makeChaosPatternDraft(input),
     "forge.material_estimate":async({input})=>estimateFabric(input),
     "utility.now":async({input})=>currentClock(input),
