@@ -16,7 +16,8 @@ test('history load rejects stale conversation results and duplicate messages', (
 });
 
 test('refresh avoids racing with older history loading', () => {
-  assert.match(html, /async function performRefreshCurrent\(\)\{if\(!currentId\|\|loading\|\|loadingOlder\)return/);\n  assert.match(html, /function refreshCurrent\(\)[\s\S]*?currentRefreshInFlight/);
+  assert.match(html, /async function performRefreshCurrent\(\)\{if\(!currentId\|\|loading\|\|loadingOlder\)return/);
+  assert.match(html, /function refreshCurrent\(\)[\s\S]*?currentRefreshInFlight/);
 });
 
 test('history paging follows the server has-more cursor signal', () => {
