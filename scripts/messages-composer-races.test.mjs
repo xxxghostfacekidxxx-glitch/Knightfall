@@ -108,6 +108,39 @@ test('live event queue coalesces duplicate conversation work and keeps the newes
  assert.equal(c.liveInboxNeedsResync,true,'overflow schedules a full resync instead of trusting an incomplete event batch');
 });
 
+test('typing state retries after a transient request failure',async()=>{
+ const start=html.indexOf('function sendTypingState(typing,conversationId=currentId){');
+ const end=html.indexOf('const typingRefreshesByConversation=new Map();',start);
+ assert.ok(start>=0&&end>start,'serialized typing sender is present');
+ let calls=0;
+ const c={currentId:3,Number,Map,JSON,typingStateByConversation:new Map(),typingRequestsByConversation:new Map(),
+  api:async()=>{calls++;if(calls===1)throw Error('temporary network failure');return{}}
+ };
+ vm.createContext(c);vm.runInContext(html.slice(start,end),c);
+ await c.sendTypingState(true,3);
+ assert.equal(c.typingStateByConversation.has(3),false,'failed optimistic state is cleared');
+ await c.sendTypingState(true,3);
+ assert.equal(calls,2,'the next typing activity can retry instead of being suppressed by stale state');
+ assert.equal(c.typingStateByConversation.get(3),true);
+});
+
+test('typing sender drains the latest intent when an earlier request fails',async()=>{
+ const start=html.indexOf('function sendTypingState(typing,conversationId=currentId){');
+ const end=html.indexOf('const typingRefreshesByConversation=new Map();',start);
+ let rejectFirst,calls=[];
+ const first=new Promise((resolve,reject)=>{rejectFirst=reject});
+ const c={currentId:3,Number,Map,JSON,typingStateByConversation:new Map(),typingRequestsByConversation:new Map(),
+  api:(path,options)=>{const typing=JSON.parse(options.body).typing;calls.push(typing);return calls.length===1?first:Promise.resolve({})}
+ };
+ vm.createContext(c);vm.runInContext(html.slice(start,end),c);
+ const starting=c.sendTypingState(true,3);
+ c.sendTypingState(false,3);
+ rejectFirst(Error('temporary network failure'));
+ await starting;
+ assert.deepEqual(calls,[true,false],'the newest stop intent is sent after the failed start settles');
+ assert.equal(c.typingStateByConversation.get(3),false);
+});
+
 test('typing indicator polling avoids rewriting unchanged DOM state',async()=>{
  const start=html.indexOf('const typingRefreshesByConversation=new Map();');
  const end=html.indexOf('const composerField=',start);
