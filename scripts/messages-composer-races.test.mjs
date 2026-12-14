@@ -183,8 +183,7 @@ test('rapid composer input batches visual work into one frame without synchronou
   typingStateByConversation:new Map(),sendTypingState(){},Date,Number,String
  };
  vm.createContext(c);
- vm.runInContext('const onInput=()=>{'+body+'}; onInput',c);
- const onInput=vm.runInContext('const onInput=()=>{'+body+'}; onInput',c);
+ const onInput=vm.runInContext('(()=>{'+body+'})',c);
  for(let i=0;i<100;i++){field.value='message '+i;onInput();}
  assert.equal(frameCalls,1,'one visual frame is scheduled for a burst of keystrokes');
  assert.equal(scrollReads,0,'native sizing avoids synchronous scrollHeight reads');
