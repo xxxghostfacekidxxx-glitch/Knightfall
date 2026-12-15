@@ -109,7 +109,7 @@ async function loadPanels(){
 function bindLocalNavButtons(){
  document.querySelectorAll("[data-member-home-nav]").forEach(button=>button.addEventListener("click",()=>{
   const target=button.dataset.memberHomeNav;
-  if(typeof target==="string"&&target.startsWith("/")&&!target.startsWith("//")&&!target.includes("\\\\"))window.location.assign(target);
+  if(typeof target==="string"&&target.startsWith("/")&&!target.startsWith("//"))window.location.assign(target);
  }));
 }
 async function start(){
