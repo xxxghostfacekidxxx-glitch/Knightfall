@@ -190,6 +190,13 @@ A phase is not complete because a design or source commit exists. It requires:
 - Source commit: `58dcce4a` adds the API filter. UI, CSS, tests and documentation are completed in this batch; production deployment and full regression results remain unverified.
 
 
+### December 15, 2026 — group discovery and membership actions
+- Expanded the existing `/api/social/groups` GET route with sort modes (`popular`, `recent`, `name`) and an authenticated `mine` scope. The default remains public discovery and joined-group visibility; private groups are never listed to non-members.
+- Added group-hub controls for Discover groups / My groups and Most members / Recently created / Name A–Z.
+- Group cards now show real membership state and provide Join group or Request to join actions through the existing server-side join endpoint. Pending requests and current memberships are displayed without duplicate actions.
+- Search requests are aborted when superseded, preventing stale responses from replacing newer results. Group card rendering uses DOM text nodes rather than interpolated member/group HTML.
+- No schema changes, new endpoint, paid service or email integration. Regression and deployment checks pending.
+
 ### December 15, 2026 — shared community context in member discovery
 - Added a viewer-scoped shared-group count to directory results. It counts only groups where both the viewer and listed member have active memberships and the group itself is active; private or invite-only groups are not exposed to non-members.
 - Member cards now show a small “groups in common” indicator when a shared active group exists. Guests receive a neutral zero count, and no group names or membership graph are disclosed.
