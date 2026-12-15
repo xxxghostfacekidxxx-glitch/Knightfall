@@ -203,10 +203,10 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
   "serial-camargo-1970s-1980s","serial-panzram-1910s-1920s","serial-stano-1969-1980","serial-milat-1989-1993",
   "serial-keyes-2001-2012",
-  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988"
+  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,33);
+ assert.equal(records.length,34);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -223,4 +223,22 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
  assert.ok(privateResults.length>0);
  assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Osiris Personal Archive"));
  assert.equal(searchMindResearch("serial killer","Quantum physics").length,0);
+});
+
+
+test("Sickert has a dedicated Cornwell hypothesis dossier and Green River primary court records",()=>{
+ const sickert=searchMindResearch("Walter Sickert Patricia Cornwell","Serial Killer Archive");
+ assert.ok(sickert.some(x=>x.id==="serial-sickert-cornwell-1888"));
+ const dossier=sickert.find(x=>x.id==="serial-sickert-cornwell-1888");
+ assert.match(dossier.description,/Jack the Ripper's Bedroom/);
+ assert.match(dossier.description,/DNA/);
+ assert.match(dossier.description,/not a proven historical identification/);
+ const whitechapel=searchMindResearch("Walter Sickert Jack the Ripper","Serial Killer Archive").find(x=>x.id==="serial-whitechapel-1888");
+ assert.ok(whitechapel);
+ assert.match(whitechapel.description,/sole suspect theory developed in this archive section/);
+ const green=searchMindResearch("Gary Ridgway plea statement prosecutor summary","Serial Killer Archive").find(x=>x.id==="serial-ridgeway-1982-2001");
+ assert.ok(green);
+ assert.match(green.description,/Statement of Defendant on Plea of Guilty/);
+ assert.match(green.description,/133-page Prosecutor's Summary/);
+ assert.match(green.description,/did not undergo a conventional contested murder trial/);
 });
