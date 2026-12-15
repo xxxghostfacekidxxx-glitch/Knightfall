@@ -109,6 +109,18 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - GitHub smoke/regression workflow for `e00b4138` completed with a failure outside this project: `backend/src/mind-of-madness.mjs` throws a TypeError while loading its case-record data, which prevents two unrelated test files from importing. The 17 focused social/member regression tests had passed in the earlier run. The CSS/navigation release guard's duplicate-link complaint was addressed by `e00b4138`; the Pages preflight workflow was cancelled by a subsequent push. Cloudflare's canonical successful Pages deployment confirms its configured build command completed for `e00b4138`.
 - No live Android/iOS/desktop browser acceptance has been performed in this batch.
 
+### December 15, 2026 — member command-center expansion
+- Reworked the member home from a static link launchpad into an authenticated, data-backed member command center.
+- Added a private member pulse panel using existing production endpoints: unread notification count from `GET /api/notifications?unread=true&limit=1`, privacy-filtered community posts from `GET /api/social/activity?limit=5`, and public/joined group discovery from `GET /api/social/groups`.
+- Reused the shared `window.KnightfallIdentity` bootstrap. Guest accounts see a public preview and do not receive personalized panels; inactive or unavailable sessions fail closed for personalized content.
+- Added text-only DOM rendering for member-generated content, bounded feed rendering, empty/error states, and a manual refresh control. No raw HTML is inserted from member content, no synthetic counts are shown, and the home does not add background polling.
+- Added a dismissible, resumable first-session checklist for profile setup, member discovery, Madhouse participation and group discovery. Progress is stored locally per username; storage failures are handled without blocking navigation.
+- Added responsive layouts for pulse cards, activity and group panels, mobile checklist rows, keyboard focus states and reduced-motion support.
+- Added `scripts/member-home-experience.test.mjs` and wired it into `.github/workflows/knightfall-regression.yml` for syntax and experience regression coverage.
+- Source commits in this batch: `296e73cd` (personalized pulse and onboarding markup), `47d36165` (authenticated data and UI behavior), `88b3cf17` (responsive styles), `e2367fd5` (regression tests), `663acc5a` (CI integration), `2ad4003a` (per-account checklist state isolation).
+- Read-back confirmed all changed source and test files exist on the default branch. The workflow run for the CI integration commit was not yet returned by GitHub at the time of this check; tests are wired but not claimed as executed or passing. Cloudflare production deployment and live-device acceptance for this batch remain unverified.
+- Email work remains explicitly deferred. No migration, paid service, email setting or entitlement was changed.
+
 ## Definition of done
 A phase is not complete because a design or source commit exists. It requires:
 - implementation in the canonical source;
