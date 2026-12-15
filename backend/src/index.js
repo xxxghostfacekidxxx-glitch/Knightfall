@@ -1443,7 +1443,7 @@ export default { async queue(batch, env) {
     const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to manage group members."},401,origin);
     const targetId=/^\\d+$/.test(groupDetailParts[6])?Number(groupDetailParts[6]):NaN;if(!Number.isSafeInteger(targetId)||targetId<=0)return json({error:"Invalid member ID."},400,origin);
     if(!await rateLimit(env,request,"social-group-moderate",30,300,viewer.id))return json({error:"Too many moderation actions. Try again shortly."},429,origin);
-    const moderator=await env.DB.prepare("SELECT role FROM social_group_members WHERE group_id=? AND user_id=? AND status='active'").bind(groupDetailId,viewer.id).first();
+    const moderator=await env.DB.prepare("SELECT gm.role,g.name AS group_name FROM social_group_members gm JOIN social_groups g ON g.id=gm.group_id WHERE gm.group_id=? AND gm.user_id=? AND gm.status='active' AND g.status='active'").bind(groupDetailId,viewer.id).first();
     if(!moderator||!["owner","moderator"].includes(moderator.role))return json({error:"Only group owners and moderators can manage members."},403,origin);
     const target=await env.DB.prepare("SELECT role,status FROM social_group_members WHERE group_id=? AND user_id=?").bind(groupDetailId,targetId).first();
     if(!target)return json({error:"Member or request not found."},404,origin);
@@ -1460,6 +1460,10 @@ export default { async queue(batch, env) {
       await env.DB.prepare("DELETE FROM social_group_members WHERE group_id=? AND user_id=? AND status='active' AND role<>'owner'").bind(groupDetailId,targetId).run();
     }else return json({error:"Choose approve, reject, or remove."},400,origin);
     await audit(env,viewer,"social.group.member."+action,"social_group",null,{group_id:groupDetailId,target_user_id:targetId,target_role:target.role});
+    const noticeKind=action==="remove"?"group_member_removed":action==="approve"?"group_join_approved":"group_join_declined";
+    const noticeTitle=action==="remove"?"You were removed from a group":action==="approve"?"Your group request was approved":"Your group request was declined";
+    const noticeBody=action==="remove"?"Your membership in "+moderator.group_name+" was removed.":action==="approve"?"Your request to join "+moderator.group_name+" was approved.":"Your request to join "+moderator.group_name+" was declined.";
+    try{await createNotification(env,{userId:targetId,actorId:viewer.id,kind:noticeKind,targetType:"group",title:noticeTitle,body:noticeBody,url:action==="remove"?"/social.html":"/group.html?id="+encodeURIComponent(groupDetailId)});}catch(error){console.warn("group_moderation_notification_failed",String(error));}
     return json({ok:true,action,user_id:targetId},200,origin);
   }
   const groupJoinParts=url.pathname.split("/"); const groupJoinId=groupJoinParts[4]; const groupJoinMatch=groupJoinParts.length===6&&groupJoinParts[1]==="api"&&groupJoinParts[2]==="social"&&groupJoinParts[3]==="groups"&&groupJoinParts[5]==="join"&&typeof groupJoinId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupJoinId)?[null,groupJoinId]:null;
