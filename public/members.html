@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0d1013">
   <title>Members | Ash-Fall</title>
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/members.css?v=20261215-directory-pages1">
+  <link rel="stylesheet" href="/members.css?v=20261215-relationship-filters1">
 </head>
 <body>
   <header class="kf-header"></header>
@@ -24,6 +24,7 @@
     <section class="directory" aria-label="Member directory">
       <div class="directory-toolbar">
         <label class="search-wrap" for="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search names, handles, or lore…" autocomplete="off" spellcheck="false"></label>
+        <label class="filter-wrap relationship-filter" for="relationship-filter"><span>Connections</span><select id="relationship-filter"><option value="all">Everyone</option><option value="friends">Friends</option><option value="following">Following</option><option value="not_connected">Not connected</option></select></label>
         <label class="filter-wrap" for="presence-filter"><span>Presence</span><select id="presence-filter"><option value="all">Everyone</option><option value="online">Recently active</option><option value="offline">Away</option></select></label>
         <label class="filter-wrap" for="sort-filter"><span>Sort by</span><select id="sort-filter"><option value="active">Recently active</option><option value="name">Name A–Z</option><option value="followers">Most followed</option><option value="newest">Newest members</option></select></label>
       </div>
@@ -34,6 +35,6 @@
     <footer class="members-footer"><span>NO ALGORITHMIC PERSONALITY REQUIRED.</span><a href="/">Back to the madness ↗</a></footer>
   </main>
   <script src="/nav.js" defer></script>
-  <script src="/members.js?v=20261215-directory-follow1" defer></script>
+  <script src="/members.js?v=20261215-relationship-filters1" defer></script>
 </body>
 </html>
