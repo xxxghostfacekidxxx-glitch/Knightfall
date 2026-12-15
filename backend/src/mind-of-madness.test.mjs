@@ -277,6 +277,19 @@ test("Arthur Shawcross and Zodiac have dedicated offender archives",()=>{
  }
 });
 
+test("Pee Wee Gaskins has a dedicated dossier and separate adjudicated proceedings",()=>{
+ const row=searchMindResearch("Pee Wee Gaskins South Carolina eight murder pleas Dennis Bellamy Rudolph Tyner","Serial Killer Archive").find(x=>x.id==="serial-gaskins-1950s-1982");
+ assert.ok(row);
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.match(row.title,/South Carolina case archive/);
+ assert.match(row.description,/eight prior murder guilty pleas/);
+ assert.match(row.description,/separate convictions in the Dennis Bellamy case and the 1982 prison murder of Rudolph Tyner/);
+ assert.match(row.description,/1978 appellate opinion affirmed the Bellamy conviction/);
+ assert.match(row.description,/1985 opinion affirmed the Tyner conviction/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/PEE-WEE-GASKINS-DOSSIER.md"));
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
+
 test("New York Zodiac copycat has a separate Seda dossier",()=>{
  const row=searchMindResearch("Heriberto Seda New York Zodiac Brooklyn Sniper","Serial Killer Archive").find(x=>x.id==="serial-new-york-zodiac-1990-1996");
  assert.ok(row);
