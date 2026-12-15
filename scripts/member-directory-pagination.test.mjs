@@ -142,6 +142,11 @@ test("group detail APIs enforce membership privacy and expose group-only activit
  assert.match(backend,/groupDetailParts\[5\]==="activity"/);
  assert.match(backend,/a\.activity_type='group_post' AND a\.visibility='group'/);
  assert.match(backend,/social-group-post",20,300,viewer\.id/);
+ assert.match(backend,/groupDetailParts\[5\]==="membership"/);
+ assert.match(backend,/group owner cannot leave until ownership is transferred/);
+ assert.match(backend,/DELETE FROM social_group_members WHERE group_id=\? AND user_id=\? AND role<>'owner'/);
+ assert.match(groupJs,/\/membership/);
+ assert.match(groupJs,/group\.viewer_role==="owner"/);
  assert.match(backend,/VALUES \(\?,'group_post',\?,'group',\?,\?,\?\)/);
  assert.match(groupPage,/id="group-activity"/);
  assert.match(groupPage,/id="group-roster"/);
