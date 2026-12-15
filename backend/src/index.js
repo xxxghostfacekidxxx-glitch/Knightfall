@@ -1371,9 +1371,12 @@ export default { async queue(batch, env) {
   }
   if(url.pathname==="/api/social/groups"&&(request.method==="GET"||request.method==="POST")){
     if(request.method==="GET"){
-      const viewer=await requireUser(request,env),q=String(url.searchParams.get("q")||"").trim().slice(0,80);
-      const rows=await env.DB.prepare("SELECT g.id,g.name,g.slug,g.description,g.visibility,g.join_policy,g.created_at,u.username AS owner_username,(SELECT COUNT(*) FROM social_group_members gm WHERE gm.group_id=g.id AND gm.status='active') AS member_count,(SELECT gm.status FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? LIMIT 1) AS membership_status FROM social_groups g JOIN users u ON u.id=g.owner_id WHERE g.status='active' AND (g.visibility='public' OR EXISTS(SELECT 1 FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? AND gm.status='active')) AND (?='' OR g.name LIKE ? OR g.description LIKE ?) ORDER BY member_count DESC,g.created_at DESC LIMIT 100").bind(viewer?.id||0,viewer?.id||0,q,"%"+q+"%","%"+q+"%").all();
-      return json({groups:rows.results||[]},200,origin);
+      const viewer=await requireUser(request,env),q=String(url.searchParams.get("q")||"").trim().slice(0,80),sort=String(url.searchParams.get("sort")||"popular"),scope=String(url.searchParams.get("scope")||"discover");
+      const orderBy=sort==="recent"?"g.created_at DESC,g.name COLLATE NOCASE ASC":sort==="name"?"g.name COLLATE NOCASE ASC,g.created_at DESC":"member_count DESC,g.created_at DESC";
+      const scopeSql=scope==="mine"&&viewer?" AND EXISTS(SELECT 1 FROM social_group_members mine WHERE mine.group_id=g.id AND mine.user_id=? AND mine.status='active')":"";
+      const bind=[viewer?.id||0,viewer?.id||0];if(scopeSql)bind.push(viewer.id);bind.push(q,"%"+q+"%","%"+q+"%");
+      const rows=await env.DB.prepare("SELECT g.id,g.name,g.slug,g.description,g.visibility,g.join_policy,g.created_at,u.username AS owner_username,(SELECT COUNT(*) FROM social_group_members gm WHERE gm.group_id=g.id AND gm.status='active') AS member_count,(SELECT gm.status FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? LIMIT 1) AS membership_status FROM social_groups g JOIN users u ON u.id=g.owner_id WHERE g.status='active' AND (g.visibility='public' OR EXISTS(SELECT 1 FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? AND gm.status='active'))"+scopeSql+" AND (?='' OR g.name LIKE ? OR g.description LIKE ?) ORDER BY "+orderBy+" LIMIT 100").bind(...bind).all();
+      return json({groups:rows.results||[],sort,scope,viewer_authenticated:!!viewer},200,origin);
     }
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to create an interest group."},401,origin);
     if(!await rateLimit(env,request,"social-group-create",5,3600,user.id))return json({error:"Too many groups created recently."},429,origin);
