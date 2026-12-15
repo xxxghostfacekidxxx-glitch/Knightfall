@@ -1392,6 +1392,19 @@ export default { async queue(batch, env) {
     return json({ok:true,group:{id,name,slug,description,visibility,join_policy:joinPolicy,created_at:now}},201,origin);
   }
   const groupDetailParts=url.pathname.split("/"),groupDetailId=groupDetailParts[4],groupDetailBase=groupDetailParts.length>=5&&groupDetailParts[1]==="api"&&groupDetailParts[2]==="social"&&groupDetailParts[3]==="groups"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupDetailId||"");
+  if(groupDetailBase&&groupDetailParts.length===5&&request.method==="PATCH"){
+    const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to edit group settings."},401,origin);
+    if(!await rateLimit(env,request,"social-group-settings",10,300,viewer.id))return json({error:"Too many group setting changes. Try again shortly."},429,origin);
+    const owner=await env.DB.prepare("SELECT g.id FROM social_groups g JOIN social_group_members gm ON gm.group_id=g.id AND gm.user_id=? AND gm.role='owner' AND gm.status='active' WHERE g.id=? AND g.owner_id=? AND g.status='active'").bind(viewer.id,groupDetailId,viewer.id).first();
+    if(!owner)return json({error:"Only the active group owner can change group settings."},403,origin);
+    let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
+    const name=typeof body.name==="string"?body.name.trim():"",description=typeof body.description==="string"?body.description.trim():"",visibility=String(body.visibility||""),joinPolicy=String(body.join_policy||"");
+    if(!validText(name,80)||name.length<2||description.length>2000||!["public","private","invite"].includes(visibility)||!["open","approval","invite"].includes(joinPolicy))return json({error:"Provide a group name (2–80 chars), description up to 2,000 chars, and valid privacy/join settings."},400,origin);
+    const now=new Date().toISOString();
+    await env.DB.prepare("UPDATE social_groups SET name=?,description=?,visibility=?,join_policy=?,updated_at=? WHERE id=? AND owner_id=? AND status='active'").bind(name,description,visibility,joinPolicy,now,groupDetailId,viewer.id).run();
+    await audit(env,viewer,"social.group.settings.update","social_group",null,{group_id:groupDetailId,visibility,join_policy:joinPolicy});
+    return json({ok:true,group:{id:groupDetailId,name,description,visibility,join_policy:joinPolicy,updated_at:now}},200,origin);
+  }
   if(groupDetailBase&&groupDetailParts.length===5&&request.method==="GET"){
     const viewer=await requireUser(request,env);
     const group=await env.DB.prepare("SELECT g.id,g.name,g.slug,g.description,g.visibility,g.join_policy,g.created_at,g.owner_id,u.username AS owner_username,(SELECT COUNT(*) FROM social_group_members gm WHERE gm.group_id=g.id AND gm.status='active') AS member_count,(SELECT gm.status FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? LIMIT 1) AS membership_status,(SELECT gm.role FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? AND gm.status='active' LIMIT 1) AS viewer_role FROM social_groups g JOIN users u ON u.id=g.owner_id WHERE g.id=? AND g.status='active'").bind(viewer?.id||0,viewer?.id||0,groupDetailId).first();
