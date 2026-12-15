@@ -1,0 +1,108 @@
+# Knightfall Member Experience
+**Workstream:** Identity & Social / Member Experience  
+**Owner:** Ronnie / Osiris  
+**Status:** Active project brief; implementation and live-board task linkage must be verified separately  
+**Scope note:** Email infrastructure and email-address planning are explicitly deferred by Ronnie. Do not add email work to this project phase.
+
+## Outcome
+Make Knightfall feel like a place people belong, not a collection of disconnected pages. A new member should understand what to do, find people and interests, experience a useful first session, and have meaningful reasons to return. Existing members should find their people, conversations, creative work, games and community activity without hunting through navigation.
+
+The free experience must remain genuinely useful. Premium and Creator capabilities may add value, but core community participation, safety, identity and discovery must not be paywalled.
+
+## Product principles
+- **Useful before flashy:** reliable navigation, fast pages, readable mobile layouts and working interactions outrank decorative effects.
+- **One connected world:** dashboard, profiles, member directory, groups, Madhouse, Chaosphere, Chaos Cartridge, Creator Foundry and notifications should cross-link naturally.
+- **Member control:** clear privacy choices for profile visibility, activity, presence, messages and notifications.
+- **Safe by design:** blocking, reporting, moderation, age-appropriate defaults, accessible controls and server-side authorization.
+- **No fake activity:** show real counts and events only; label unavailable data honestly. Never fabricate online users, trending posts, achievements or retention metrics.
+- **No duplicate systems:** inspect existing pages, APIs, tasks and data models before adding features. Extend current implementations where possible.
+- **Free-tier first:** avoid new paid services or infrastructure unless explicitly approved.
+
+## Experience map and delivery phases
+
+### Phase 0 — Baseline and reconciliation
+1. Read current Between the Flames tasks and notes; identify existing IDs covering onboarding, profiles, member directory, groups/activity, notifications, messaging, forum/community and public discovery.
+2. Inspect current source and tests for `public/index.html`, `public/nav.js`, `public/members.html`, `public/social.html`, profile pages, notifications, Madhouse and Chaosphere, plus their backend routes.
+3. Record what already works, what is incomplete, what is duplicated and what is broken. Preserve current task IDs and statuses; do not create duplicate cards.
+4. Establish mobile-first baseline and focused acceptance checks before UI changes.
+
+### Phase 1 — First-session onboarding and member home
+- Create a clear signed-in member home/dashboard using existing account and activity data.
+- Add a concise welcome state with next actions: complete profile, choose interests, discover a group, visit Madhouse, start a game, find members and open Chaosphere.
+- Show a small, useful personal summary: unread messages/notifications, recent activity, relevant community updates and saved/ongoing items where existing APIs support them.
+- Provide dismissible, resumable onboarding; do not block access to the site or force unnecessary profile disclosure.
+- Make every card/link actionable and hide unavailable capabilities rather than advertising unfinished features.
+
+**Acceptance:** new and returning members can identify their next useful action quickly; dashboard works at narrow Android/iOS widths and desktop; no private data leaks across accounts; empty/error/loading states are clear; all displayed counts come from real authorized sources.
+
+### Phase 2 — Identity and discovery
+- Improve member directory search and filters using only fields members have chosen to expose.
+- Make profiles useful: biography, interests, creative portfolio, public posts and safe links, with explicit visibility controls.
+- Connect member profiles to groups, public creations and community participation.
+- Improve friend/follow discovery and requests with clear pending/accepted/blocked states.
+- Keep private journals, private messages, uploads and sensitive account data out of public profile responses.
+
+**Acceptance:** directory and profile privacy are enforced by the API, not just hidden in the browser; blocked users cannot use alternate routes to interact; search is bounded and responsive.
+
+### Phase 3 — Groups and community activity
+- Make Groups & Activity a clear home for member-created or curated interest spaces.
+- Add group discovery, membership state, group descriptions, moderation roles and activity feeds where supported.
+- Connect Madhouse categories and threads to relevant groups without duplicating forum systems.
+- Add community polls, prompts and member showcases only with clear ownership, moderation and reporting.
+
+**Acceptance:** group membership and moderation checks are server-side; activity is paginated; no cross-group or cross-account data exposure.
+
+### Phase 4 — Engagement and progression
+- Add daily/weekly challenges, community events and achievement milestones based on real participation.
+- Keep rewards cosmetic or participation-based; no pay-to-win progression and no manipulative streak penalties.
+- Add reputation for helpful contributions, with abuse resistance and moderation appeal paths.
+- Surface real upcoming events and recent community activity on the member home.
+
+**Acceptance:** duplicate submissions and replayed requests cannot mint rewards; all award rules are auditable; opt-out and reduced-notification choices are respected.
+
+### Phase 5 — Creator and entertainment connections
+- Connect Creator Foundry portfolios and published creations to member profiles with ownership and visibility controls.
+- Improve discovery paths from public games and leaderboards to member profiles and community spaces.
+- Add shareable public pages only where members explicitly opt in.
+- Keep shop/marketplace features browse-only until payments, fulfillment, moderation and rights checks are verified.
+
+**Acceptance:** creators control publication; original assets and attribution are preserved; no unverified monetization claims.
+
+### Phase 6 — Measurement and growth
+- Use privacy-conscious aggregate measures: registration-to-first-action, first game starts, profile completion (optional), first community interaction, weekly active members, returning members and feature engagement.
+- Separate internal staff and test-fixture activity from genuine external members.
+- Use aggregate trends to improve onboarding and discovery; no invasive individual profiling or tracking pixels.
+- Improve public landing pages, search indexing and share previews for content members choose to publish.
+
+**Acceptance:** metric definitions are documented, data sources are real, test accounts are excluded where possible, and privacy disclosures match actual collection.
+
+## Cross-cutting requirements
+- Mobile-first responsive behavior, keyboard access, screen-reader labels, reduced motion and usable contrast.
+- Fast startup, lazy loading and bounded/paginated APIs; do not load every feed or member record at once.
+- Server-side authorization, ownership checks, rate limits, CSRF/Origin protections and safe output rendering.
+- Preserve existing Knightfall themes and route-scoped CSS; do not stack theme systems or cause global style regressions.
+- Keep current role boundaries and free/Premium/Creator entitlements intact unless a separate approved decision changes them.
+- Keep existing data and URLs compatible; use additive migrations only when necessary and tested.
+- Add focused regression tests for every changed permission, route and user-visible interaction.
+
+## First implementation batch
+1. Map the existing member entry points and task IDs before choosing the first production code slice.
+2. Fix the highest-impact existing member-home/onboarding friction using current data and components rather than introducing a parallel dashboard.
+3. Add a small set of direct, contextual links between the member home, directory, groups/activity, Madhouse, Chaosphere and Chaos Cartridge.
+4. Run focused tests and inspect desktop plus narrow-mobile behavior. Record exact files, commit, test results and any deployment evidence.
+
+## Definition of done
+A phase is not complete because a design or source commit exists. It requires:
+- implementation in the canonical source;
+- focused automated tests passing;
+- permission/privacy and accessibility checks;
+- responsive UI review;
+- CI and deployment evidence when released;
+- a live-board task update with exact version, next step and evidence;
+- no claims of production/device acceptance without actual checks.
+
+## Explicit exclusions for this phase
+- Email addresses, mailboxes, routing, transactional email and email marketing: **deferred**.
+- New paid infrastructure or subscriptions: not authorized.
+- Unverified marketplace payments, autonomous posting or fabricated social activity: excluded.
+- Replacing the existing member/forum/messaging systems wholesale: not authorized without evidence that incremental work cannot solve the problem.
