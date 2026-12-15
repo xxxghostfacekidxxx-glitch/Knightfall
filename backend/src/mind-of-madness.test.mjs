@@ -204,7 +204,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
   "serial-camargo-1970s-1980s","serial-panzram-1910s-1920s","serial-stano-1969-1980","serial-milat-1989-1993",
   "serial-keyes-2001-2012","serial-new-york-zodiac-1990-1996",
-  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
+  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888","serial-kuklinski-iceman-1980-1983"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
  assert.equal(records.length,43);
@@ -437,4 +437,19 @@ test("Berdella dossier is linked from the private offender index",()=>{
  assert.match(row.description,/original Jackson County judgments/i);
  assert.equal(row.category,"Serial Killer Archive");
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
+
+test("Kuklinski dossier separates adjudicated murders from his disputed claims",()=>{
+ const row=searchMindResearch("Richard Kuklinski Iceman Peter Calabro Operation Iceman","Serial Killer Archive").find(x=>x.id==="serial-kuklinski-iceman-1980-1983");
+ assert.ok(row);
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.ok(row.description.includes("four first-degree murder convictions"));
+ assert.ok(row.description.includes("Peter Calabro"));
+ assert.ok(row.description.includes("unprosecuted Hoffman confession"));
+ assert.ok(row.description.includes("100–200"));
+ assert.ok(row.description.includes("unverified claims"));
+ assert.ok(row.description.includes("Full dossier: docs/MIND-OF-MADNESS/RICHARD-KUKLINSKI-ICEMAN-DOSSIER.md"));
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+ assert.ok(relevantOsirisResearch("Richard Kuklinski Iceman claims").some(x=>x.id===row.id));
+ assert.equal(searchMindResearch("Richard Kuklinski","Domestic Terrorism & Ideologically Motivated Violence").length,0);
 });
