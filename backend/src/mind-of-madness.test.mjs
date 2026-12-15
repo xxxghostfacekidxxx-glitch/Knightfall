@@ -196,10 +196,16 @@ test("Osiris research retrieval ranks private archive material without sharing i
 test("serial killer dossiers are grouped in one private archive and excluded from shared learning",()=>{
  const ids=[
   "serial-whitechapel-1888","serial-holmes-1890s","serial-bundy-1970s","serial-gacy-1970s",
-  "serial-dahmer-1978-1991","serial-wuornos-1989-1991","serial-shipman-1975-1998","serial-rader-1974-2005"
+  "serial-dahmer-1978-1991","serial-wuornos-1989-1991","serial-shipman-1975-1998","serial-rader-1974-2005",
+  "serial-little-1970-2005","serial-gaskins-1950s-1982","serial-chikatilo-1978-1990","serial-kurten-1929-1930",
+  "serial-ridgeway-1982-2001","serial-kemper-1964-1973","serial-ramirez-1984-1985","serial-sutcliffe-1975-1980",
+  "serial-west-1967-1987","serial-brady-hindley-1963-1965","serial-fish-1924-1934","serial-berkowitz-1976-1977",
+  "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
+  "serial-camargo-1970s-1980s","serial-panzram-1910s-1920s","serial-stano-1969-1980","serial-milat-1989-1993",
+  "serial-keyes-2001-2012"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,8);
+ assert.equal(records.length,29);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
