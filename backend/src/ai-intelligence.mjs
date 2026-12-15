@@ -193,8 +193,7 @@ export const intelligenceRecords=Object.freeze([
     "description": "Study examines AI-assisted development progress at Anthropic. The result is bounded to measured tasks and methodology; it is not proof of autonomous recursive improvement. Keep human review and exact receipts.",
     "tags": "agent coding research acceleration",
     "rights": "Reference metadata and authored note only; no third-party text copied."
-  }
-
+  },
   {
     id: "intel-openalex",
     category: "AI Research Feeds",
