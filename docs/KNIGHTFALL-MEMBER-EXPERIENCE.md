@@ -173,3 +173,10 @@ A phase is not complete because a design or source commit exists. It requires:
 - Added Add friend, Accept request, Cancel request, and Friends states to directory cards. The card action uses the existing friend-request endpoints, updates the loaded card in place, and does not create a separate friendship path.
 - The directory hides connection actions for guests and the viewer's own profile, and disables actions when the listed member has blocked the viewer. Server-side friend-request validation remains authoritative.
 - Added regression coverage for relationship fields, request actions, block state, and script parsing.
+
+
+### December 15, 2026 — directory follow actions
+- Added Follow / Following controls to each eligible member directory card, reusing the existing authenticated `/api/users/:username/follow` POST/DELETE endpoints.
+- Follow state comes from the viewer-scoped `is_following` field already returned by `/api/discover`; successful actions update the card and follower count in place without a page reload.
+- Follow controls are hidden for guests and the viewer's own card, and disabled when the other member has blocked the viewer. Existing server-side block checks remain authoritative.
+- Added matching responsive button styling and regression assertions. No new API route, database table, migration, paid service or email work was introduced.
