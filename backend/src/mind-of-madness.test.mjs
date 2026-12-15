@@ -207,7 +207,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,42);
+ assert.equal(records.length,43);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -288,6 +288,18 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
 });
 
 
+
+
+test("David Parker Ray Toy-Box Killer record preserves conviction and homicide distinctions",()=>{
+ const row=searchMindResearch("David Parker Ray Toy Box Killer New Mexico Elephant Butte FBI 1999 arrest 2001 conviction","Serial Killer Archive").find(x=>x.id==="serial-david-parker-ray-1996-2002");
+ assert.ok(row);
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.match(row.title,/Toy-Box Killer/);
+ assert.match(row.description,/never convicted of murder/);
+ assert.match(row.description,/no confirmed homicide victim count/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/DAVID-PARKER-RAY-TOY-BOX-KILLER-DOSSIER.md"));
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
 
 test("Jerry Brudos Shoe Fetish Slayer has a dedicated dossier and conviction distinction",()=>{
  const row=searchMindResearch("Jerry Brudos Shoe Fetish Slayer Lust Killer Oregon 1969","Serial Killer Archive").find(x=>x.id==="serial-jerry-brudos-1968-1969");
