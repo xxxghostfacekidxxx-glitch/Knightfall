@@ -731,3 +731,13 @@ The complete Z340 transcription is stored as a 340-character sequence and verifi
 ## 2026-12-14 — New York Zodiac copycat: Heriberto Seda
 
 Added a separate offender dossier for Heriberto "Eddie" Seda, known as the New York Zodiac / Brooklyn Sniper, covering the 1990–1993 New York attacks, Zodiac Task Force history, 1996 identification and arrest, communications archive, appellate record and primary-record acquisition queue. This is deliberately separate from the original unidentified San Francisco Zodiac dossier and its four cryptograms. Seda did not author the original Zodiac's Z408, Z340, Z13 or Z32. The NYPD's six-part *Break in the Case* retrospective and *People v. Seda*, 93 N.Y.2d 307 (1999), are linked as principal sources. Count-by-count conviction and sentence details remain flagged for confirmation against the original judgment and sentencing minutes. The private serial archive index now contains 39 records; automated assertions cover the new ID and separation rule. Workflow execution and live deployment still require verification.
+
+
+## 2026-12-14 — Boston Strangler and Yorkshire Ripper dossiers
+
+Added a dedicated **Boston Strangler** case archive and expanded Peter Sutcliffe's existing catalog entry into a dedicated **Yorkshire Ripper** dossier. The private serial archive now contains **40 indexed records**.
+
+- [Boston Strangler — Albert H. DeSalvo and disputed series attribution](MIND-OF-MADNESS/BOSTON-STRANGLER-DOSSIER.md): separates DeSalvo's confession and unrelated 1967 conviction from the Boston murders. Records the later forensic link to Mary Sullivan while preserving the unresolved question of whether every murder attributed to the Boston Strangler was committed by one offender.
+- [Peter Sutcliffe — Yorkshire Ripper dossier](MIND-OF-MADNESS/YORKSHIRE-RIPPER-DOSSIER.md): expands the existing Sutcliffe catalog entry with the Byford Inquiry, investigation failures, conviction record, record-retention history and primary-record acquisition queue.
+
+The Yorkshire Ripper was already represented by the Sutcliffe record; this update gives that record its explicit alias and a dedicated dossier rather than creating a duplicate offender entry. Backend assertions now require both records, their dossier links and the Boston attribution caveat. Automated test execution and production deployment remain to be verified.
