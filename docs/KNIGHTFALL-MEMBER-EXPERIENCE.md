@@ -103,6 +103,12 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - Verification: the 17 focused smoke/regression tests passed on the earlier run, but the overall job failed because the Pages release guard found duplicate `/members.html` and `/messages.html` destinations on the new page. The hero actions were changed to distinct profile/settings destinations in commit `e00b4138`. Push workflows for that fix were pending at the last read-back; no successful final CI, Pages deployment or live-device acceptance has yet been confirmed.
 - The Between the Flames project-directory link is committed in source; it will appear on the live board only after the corresponding Pages deployment. No live D1 task record was created or altered in this batch.
 
+### Production release read-back
+- Cloudflare Pages project `knightfall` reports canonical production deployment `c61e013a-9b0c-46dc-8329-24ade9616dcb` from commit `e00b4138185d30b042d93af5d5b4cdea9cba3b38`, with successful deploy stage and production aliases `https://ash-fall.com` and `https://www.ash-fall.com`. This release includes the member-home page and the Between the Flames project-directory link.
+- Follow-up asset cache-version commit `5427a8203493afcbb4b84dae13e6bdf5523fa51d` was in the Pages build stage at the last read-back; it is not yet confirmed as canonical.
+- GitHub smoke/regression workflow for `e00b4138` was still running at the last check. The Pages preflight workflow had been cancelled by a subsequent push; Cloudflare's canonical successful Pages deployment confirms its configured build command completed for `e00b4138`.
+- No live Android/iOS/desktop browser acceptance has been performed in this batch.
+
 ## Definition of done
 A phase is not complete because a design or source commit exists. It requires:
 - implementation in the canonical source;
