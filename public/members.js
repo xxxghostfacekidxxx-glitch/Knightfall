@@ -21,6 +21,20 @@
   let requestNumber = 0;
   let activeController = null;
   let timer;
+  let canConnect = false;
+  let viewerId = null;
+
+  function connectionControl(user) {
+    if (!canConnect || Number(user.id) === Number(viewerId)) return "";
+    const blocked = !!user.is_blocked_by;
+    const label = blocked ? "Unavailable"
+      : user.friend_status === "accepted" ? "Friends ✓"
+      : user.friend_status === "pending" && user.friend_request_direction === "incoming" ? "Accept request"
+      : user.friend_status === "pending" ? "Cancel request" : "Add friend";
+    const disabled = blocked || user.friend_status === "accepted";
+    return '<button type="button" class="member-connect" data-friend-user="' + esc(user.username) + '" ' +
+      (disabled ? "disabled " : "") + 'aria-label="' + esc(label + " with " + (user.display_name || user.username)) + '">' + label + '</button>';
+  }
 
   function memberCard(user) {
     const online = isOnline(user);
@@ -37,7 +51,7 @@
         (bio ? '<span class="member-bio">' + esc(bio) + '</span>' : '<span class="member-bio member-bio-empty">Keeping their lore mysterious.</span>') +
         '<span class="member-meta"><span class="presence-dot ' + (online ? "online" : "") + '"></span>' + (online ? "Recently active" : "Away") + '<span class="meta-divider">·</span>' + esc(user.public_title || (user.role === "god" ? "God" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member")) + '</span>' +
       '</span></a>' +
-      '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span><a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a></div>' +
+      '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span><a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a>' + connectionControl(user) + '</div>' +
     '</article>';
   }
 
@@ -94,6 +108,8 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Member directory returned " + response.status + ".");
       if (currentRequest !== requestNumber) return;
+      canConnect = !!data.viewer_authenticated;
+      viewerId = data.viewer_id ?? null;
       const batch = Array.isArray(data.users) ? data.users : [];
       users = append ? users.concat(batch) : batch;
       hasMore = batch.length === PAGE_SIZE;
@@ -130,6 +146,49 @@
     loadMoreButton.textContent = "Loading…";
     await load({ append: true });
     if (!loadMoreButton.hidden) loadMoreButton.textContent = "Load more members";
+  }
+
+  root.addEventListener("click", async event => {
+    const button = event.target.closest("[data-friend-user]");
+    if (!button || !root.contains(button) || button.disabled) return;
+    const member = users.find(user => user.username === button.dataset.friendUser);
+    if (!member) return;
+    button.disabled = true;
+    const previous = button.textContent;
+    try {
+      let result = {};
+      if (member.friend_status === "pending" && member.friend_request_direction === "incoming") {
+        result = await friendRequest("/api/friends/" + encodeURIComponent(member.friend_request_id), {method:"PATCH",body:JSON.stringify({action:"accept"})});
+        member.friend_status = result.status || "accepted";
+        member.friend_request_direction = null;
+      } else if (member.friend_status === "pending" && member.friend_request_direction === "outgoing") {
+        await friendRequest("/api/friends/" + encodeURIComponent(member.friend_request_id), {method:"DELETE"});
+        member.friend_status = "none";
+        member.friend_request_id = null;
+        member.friend_request_direction = null;
+      } else {
+        result = await friendRequest("/api/friends/request", {method:"POST",body:JSON.stringify({username:member.username})});
+        member.friend_status = result.status || "pending";
+        member.friend_request_id = result.request_id || null;
+        member.friend_request_direction = member.friend_status === "pending" ? "outgoing" : null;
+      }
+      render();
+      status.textContent = member.friend_status === "accepted" ? "You are friends now." : member.friend_status === "pending" ? "Friend request updated." : "Friend request cancelled.";
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = previous;
+      status.textContent = error.message || "That connection could not be updated.";
+    }
+  });
+
+  async function friendRequest(path, options = {}) {
+    const response = await fetch(API + path, {
+      credentials:"include", cache:"no-store", ...options,
+      headers:{"content-type":"application/json",...(options.headers || {})}
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Connection request failed (" + response.status + ").");
+    return data;
   }
 
   loadMoreButton.addEventListener("click", loadMore);
