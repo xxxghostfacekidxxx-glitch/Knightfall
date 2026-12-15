@@ -1432,6 +1432,36 @@ export default { async queue(batch, env) {
     await audit(env,viewer,"social.group.leave","social_group",null,{group_id:groupDetailId});
     return json({ok:true,left:true},200,origin);
   }
+  if(groupDetailBase&&groupDetailParts.length===6&&groupDetailParts[5]==="requests"&&request.method==="GET"){
+    const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to review group requests."},401,origin);
+    const moderator=await env.DB.prepare("SELECT gm.role FROM social_group_members gm JOIN social_groups g ON g.id=gm.group_id WHERE gm.group_id=? AND gm.user_id=? AND gm.status='active' AND gm.role IN ('owner','moderator') AND g.status='active'").bind(groupDetailId,viewer.id).first();
+    if(!moderator)return json({error:"Only group owners and moderators can review join requests."},403,origin);
+    const rows=await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url,gm.joined_at FROM social_group_members gm JOIN users u ON u.id=gm.user_id WHERE gm.group_id=? AND gm.status='pending' AND u.status='active' AND (u.profile_visibility='public' OR u.id=? OR (u.profile_visibility='friends' AND EXISTS(SELECT 1 FROM friend_requests fr WHERE fr.status='accepted' AND ((fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.addressee_id=? AND fr.requester_id=u.id))))) AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=?)) ORDER BY gm.joined_at ASC LIMIT 100").bind(groupDetailId,viewer.id,viewer.id,viewer.id,viewer.id,viewer.id).all();
+    return json({requests:rows.results||[]},200,origin);
+  }
+  if(groupDetailBase&&groupDetailParts.length===7&&groupDetailParts[5]==="members"&&request.method==="PATCH"){
+    const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to manage group members."},401,origin);
+    const targetId=Number(groupDetailParts[6]);if(!Number.isSafeInteger(targetId)||targetId<=0)return json({error:"Invalid member ID."},400,origin);
+    if(!await rateLimit(env,request,"social-group-moderate",30,300,viewer.id))return json({error:"Too many moderation actions. Try again shortly."},429,origin);
+    const moderator=await env.DB.prepare("SELECT role FROM social_group_members WHERE group_id=? AND user_id=? AND status='active'").bind(groupDetailId,viewer.id).first();
+    if(!moderator||!["owner","moderator"].includes(moderator.role))return json({error:"Only group owners and moderators can manage members."},403,origin);
+    const target=await env.DB.prepare("SELECT role,status FROM social_group_members WHERE group_id=? AND user_id=?").bind(groupDetailId,targetId).first();
+    if(!target)return json({error:"Member or request not found."},404,origin);
+    if(target.role==="owner")return json({error:"The group owner cannot be changed through member moderation."},409,origin);
+    let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
+    const action=String(body.action||"");
+    if(action==="approve"||action==="reject"){
+      if(target.status!=="pending")return json({error:"This join request is no longer pending."},409,origin);
+      if(action==="approve")await env.DB.prepare("UPDATE social_group_members SET status='active',joined_at=? WHERE group_id=? AND user_id=? AND status='pending'").bind(new Date().toISOString(),groupDetailId,targetId).run();
+      else await env.DB.prepare("DELETE FROM social_group_members WHERE group_id=? AND user_id=? AND status='pending'").bind(groupDetailId,targetId).run();
+    }else if(action==="remove"){
+      if(target.status!=="active")return json({error:"Only active members can be removed."},409,origin);
+      if(moderator.role!=="owner"&&target.role!=="member")return json({error:"Moderators can only remove regular members."},403,origin);
+      await env.DB.prepare("DELETE FROM social_group_members WHERE group_id=? AND user_id=? AND status='active' AND role<>'owner'").bind(groupDetailId,targetId).run();
+    }else return json({error:"Choose approve, reject, or remove."},400,origin);
+    await audit(env,viewer,"social.group.member."+action,"social_group",null,{group_id:groupDetailId,target_user_id:targetId,target_role:target.role});
+    return json({ok:true,action,user_id:targetId},200,origin);
+  }
   const groupJoinParts=url.pathname.split("/"); const groupJoinId=groupJoinParts[4]; const groupJoinMatch=groupJoinParts.length===6&&groupJoinParts[1]==="api"&&groupJoinParts[2]==="social"&&groupJoinParts[3]==="groups"&&groupJoinParts[5]==="join"&&typeof groupJoinId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupJoinId)?[null,groupJoinId]:null;
   if(groupJoinMatch&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to join a group."},401,origin);
