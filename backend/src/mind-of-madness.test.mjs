@@ -198,7 +198,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
  const ids=[
   "serial-whitechapel-1888","serial-holmes-1890s","serial-bundy-1970s","serial-gacy-1970s",
   "serial-dahmer-1978-1991","serial-wuornos-1989-1991","serial-shipman-1975-1998","serial-rader-1974-2005",
-  "serial-little-1970-2005","serial-gaskins-1950s-1982","serial-chikatilo-1978-1990","serial-kurten-1929-1930",
+  "serial-boston-strangler-1962-1964","serial-little-1970-2005","serial-gaskins-1950s-1982","serial-chikatilo-1978-1990","serial-kurten-1929-1930",
   "serial-ridgeway-1982-2001","serial-kemper-1964-1973","serial-ramirez-1984-1985","serial-sutcliffe-1975-1980",
   "serial-west-1967-1987","serial-brady-hindley-1963-1965","serial-fish-1924-1934","serial-berkowitz-1976-1977",
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
@@ -207,7 +207,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,39);
+ assert.equal(records.length,40);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -286,6 +286,24 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
  assert.equal(row.category,"Serial Killer Archive");
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
 });
+
+test("Boston Strangler and Yorkshire Ripper have dedicated, evidence-qualified dossiers",()=>{
+ const boston=searchMindResearch("Boston Strangler Albert DeSalvo Mary Sullivan DNA","Serial Killer Archive").find(x=>x.id==="serial-boston-strangler-1962-1964");
+ assert.ok(boston);
+ assert.match(boston.description,/never tried or convicted/);
+ assert.match(boston.description,/Mary Sullivan/);
+ assert.ok(boston.description.includes("docs/MIND-OF-MADNESS/BOSTON-STRANGLER-DOSSIER.md"));
+ const yorkshire=searchMindResearch("Peter Sutcliffe Yorkshire Ripper Byford Inquiry","Serial Killer Archive").find(x=>x.id==="serial-sutcliffe-1975-1980");
+ assert.ok(yorkshire);
+ assert.match(yorkshire.title,/Yorkshire Ripper/);
+ assert.match(yorkshire.description,/Byford Inquiry/);
+ assert.ok(yorkshire.description.includes("docs/MIND-OF-MADNESS/YORKSHIRE-RIPPER-DOSSIER.md"));
+ for(const row of [boston,yorkshire]){
+  assert.equal(row.category,"Serial Killer Archive");
+  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+ }
+});
+
 test("Zodiac cipher data preserves exact canonical lengths and complete Z340 grid",()=>{
  const data=JSON.parse(readFileSync(new URL("../../data/zodiac-ciphers.json",import.meta.url),"utf8"));
  assert.equal(data.ciphers.Z408.ciphertext.length,408);
