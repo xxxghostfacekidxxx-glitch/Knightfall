@@ -130,3 +130,24 @@ test("group discovery supports server-side scopes, sorting, and safe join states
  assert.match(style,/\.group-membership-state/);
  assert.doesNotThrow(()=>new vm.Script(social,{filename:"social-hub.js"}));
 });
+
+
+test("group detail APIs enforce membership privacy and expose group-only activity",()=>{
+ const groupPage=read("public/group.html");
+ const groupJs=read("public/group.js");
+ assert.match(backend,/groupDetailBase&&groupDetailParts\.length===5&&request\.method==="GET"/);
+ assert.match(backend,/group\.visibility!=="public"\)\&\&group\.membership_status!=="active"/);
+ assert.match(backend,/groupDetailParts\[5\]==="members"/);
+ assert.match(backend,/Join this group to view its member roster/);
+ assert.match(backend,/groupDetailParts\[5\]==="activity"/);
+ assert.match(backend,/a\.activity_type='group_post' AND a\.visibility='group'/);
+ assert.match(backend,/social-group-post",20,300,viewer\.id/);
+ assert.match(backend,/VALUES \(\?,'group_post',\?,'group',\?,\?,\?\)/);
+ assert.match(groupPage,/id="group-activity"/);
+ assert.match(groupPage,/id="group-roster"/);
+ assert.match(groupJs,/\/api\/social\/groups\/"\+encodeURIComponent\(id\)\+"\/activity/);
+ assert.match(groupJs,/\/api\/social\/groups\/"\+encodeURIComponent\(id\)\+"\/members/);
+ assert.match(groupJs,/group\.membership_status/);
+ assert.doesNotThrow(()=>new vm.Script(groupJs,{filename:"group.js"}));
+ assert.match(js,/groupLink\.href="\/group\.html\?id="/);
+});
