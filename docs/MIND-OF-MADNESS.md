@@ -614,3 +614,14 @@ The archive records **investigative and institutional factors** at a high level:
 ### Verification
 
 The backend catalog tests assert all eight records are present under the dedicated category, contain the common analytical fields, remain excluded from shared learning and general-agent retrieval, and are discoverable through private Osiris retrieval. The Eye of Horus collection selector exposes the private category. Run `node --test backend/src/mind-of-madness.test.mjs` and the existing Eye of Horus authorization/browser tests; production deployment and live owner/non-owner verification remain separate requirements.
+
+
+### Expansion update — 29 indexed dossiers
+
+The private Serial Killer Archive now contains 29 individual dossiers. The original eight remain, with 21 additions: Samuel Little, Donald Henry “Pee Wee” Gaskins, Andrei Chikatilo, Peter Kürten (“Vampire of Düsseldorf”), Gary Ridgway, Edmund Kemper, Richard Ramirez, Peter Sutcliffe, Fred and Rosemary West, Ian Brady and Myra Hindley, Albert Fish, David Berkowitz, Joseph James DeAngelo, Robert Pickton, Charles Cullen, Andrew Cunanan, Daniel Camargo Barbosa, Carl Panzram, Gerald Eugene Stano, Ivan Milat and Israel Keyes.
+
+Every entry uses the same fields: victimology, broad MO/pattern, psychological-analysis limits, investigation, capture/time-at-large chronology, confidence and source. Confession totals, conviction totals, suspected victims and disputed claims must not be blended. In particular, Samuel Little's 93 confessions are not 93 individually confirmed murders; the FBI and Texas DPS have published different confirmation snapshots as the investigation progressed.
+
+The archive is an expanding research index, not a claim that 29 exhausts the global population. The Radford/FGCU annual report described 5,752 offender records and 15,088 victim records as of March 1, 2023; the underlying researcher database is access-controlled and its victim coverage is not globally complete. Do not scrape or redistribute restricted data. Continue expansion from public court decisions, official inquiries, law-enforcement releases, reputable archives and peer-reviewed research, with provenance and confidence labels.
+
+The term “Pinkerton” was not added because the intended person could not be reliably identified from that name alone. Confirm the full name or alias before creating a dossier; do not guess and accidentally attach a false identity.
