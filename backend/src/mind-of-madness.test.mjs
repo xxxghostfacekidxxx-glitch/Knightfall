@@ -19,7 +19,7 @@ test("Project Sydney source records are searchable and shared",()=>{
 
 test("Osiris platform and AI reliability research remains private to the owner archive",()=>{
  const ids=["ai-reliabilitybench","ai-tool-invocation-reliability","ai-agent-failure-synthesis","ai-mem2actbench","ai-timlmembench","ai-toolbenchx-reliability","ai-tau-bench","ai-bfcl","ai-agentbench","ai-toolsandbox","ai-memoryagentbench","cloudflare-workers-limits","cloudflare-d1-analytics","cloudflare-d1-free-limits","cloudflare-d1-expensive-queries"];
- for(const id of ids){
+ for(const id of ids.filter(id=>id!=="serial-sickert-camden-town-art")){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
   assert.equal(row.category,"Osiris Personal Archive",id);
@@ -219,6 +219,10 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
   assert.ok(!relevantMindResearch("serial killer victimology modus operandi").some(x=>x.id===id),id);
  }
+ const artRecord=mindResearch.find(x=>x.id==="serial-sickert-camden-town-art");
+ assert.ok(artRecord);
+ assert.equal(artRecord.category,"Serial Killer Archive");
+ assert.ok(!sharedScienceReferences.some(x=>x.id===artRecord.id));
  const privateResults=relevantOsirisResearch("serial killer victimology modus operandi investigation capture");
  assert.ok(privateResults.length>0);
  assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Osiris Personal Archive"));
