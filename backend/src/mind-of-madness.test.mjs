@@ -292,6 +292,16 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
 
 
 
+
+test("Richard Chase dossier preserves six-count conviction and separate legal-sanity finding",()=>{
+ const row=searchMindResearch("Richard Trenton Chase Vampire of Sacramento FBI Vault KCRA trial footage six first degree murder convictions","Serial Killer Archive").find(x=>x.id==="serial-chase-1977-1978");
+ assert.ok(row);
+ assert.match(row.title,/Vampire of Sacramento/);
+ assert.match(row.description,/six first-degree murders/);
+ assert.match(row.description,/jury separately found him legally sane/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/RICHARD-CHASE-DOSSIER.md"));
+});
+
 test("Angelo Buono has a separate Hillside Strangler dossier and qualified verdict history",()=>{
  const row=searchMindResearch("Hillside Strangler Angelo Buono nine convictions one acquittal trial 1981 1983 appellate affirmance","Serial Killer Archive").find(x=>x.id==="serial-hillside-buono-1977-1978");
  assert.ok(row);
