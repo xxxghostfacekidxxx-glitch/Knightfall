@@ -158,6 +158,10 @@ h1 span{color:var(--accent)}
 .member-follow:disabled{opacity:.65;cursor:default}
 @media(max-width:600px){.member-follow{flex:1 1 100%;width:100%}}
 
+/* Shared group context is shown only when both members are active in the same active group. */
+.member-shared-groups{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border:1px solid rgba(178,91,104,.3);border-radius:999px;background:rgba(178,91,104,.08);color:#d8b8b0;font-size:.7rem;font-weight:750}
+@media(max-width:600px){.member-shared-groups{flex:1 1 100%;width:100%;justify-content:center}}
+
 /* Server-side relationship filters stay hidden for guests until identity is known. */
 .relationship-filter[hidden]{display:none!important}
 @media(max-width:600px){.members-page .directory-toolbar>.relationship-filter{grid-column:1/-1}}
