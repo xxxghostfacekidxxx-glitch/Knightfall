@@ -8,11 +8,16 @@
   const status = document.querySelector("#directory-status");
   const count = document.querySelector("#member-count");
   const onlineCount = document.querySelector("#online-count");
+  const loadMoreButton = document.querySelector("#load-more-members");
+  const paginationStatus = document.querySelector("#pagination-status");
   const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
   const isOnline = user => Boolean(user.last_seen_at && Date.now() - new Date(user.last_seen_at).getTime() < 300000);
+  const PAGE_SIZE = 50;
   let users = [];
+  let hasMore = false;
+  let loadingMore = false;
   let requestNumber = 0;
   let activeController = null;
   let timer;
@@ -67,41 +72,67 @@
     status.textContent = "Showing " + list.length + " " + (list.length === 1 ? "member" : "members") + ".";
   }
 
-  async function load() {
+  async function load({ append = false } = {}) {
+    if (loadingMore) return;
     const currentRequest = ++requestNumber;
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
+    const offset = append ? users.length : 0;
+    if (!append) {
+      users = [];
+      hasMore = false;
+      root.replaceChildren();
+    }
     root.setAttribute("aria-busy", "true");
-    status.textContent = "Searching the inhabitants…";
+    status.textContent = append ? "Loading more members…" : "Searching the inhabitants…";
+    loadMoreButton.hidden = true;
+    loadMoreButton.disabled = true;
     try {
       const query = encodeURIComponent(search.value.trim());
-      const allUsers = [];
-      let offset = 0;
-      while (offset < 10000) {
-        const response = await fetch(API + "/api/discover?q=" + query + "&limit=50&offset=" + offset, { credentials:"include", cache:"no-store", signal:controller.signal });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "Member directory returned " + response.status + ".");
-        if (currentRequest !== requestNumber) return;
-        const batch = Array.isArray(data.users) ? data.users : [];
-        allUsers.push(...batch);
-        if (batch.length < 50) break;
-        offset += batch.length;
-        status.textContent = "Loading the inhabitants… " + allUsers.length + " found";
-      }
+      const response = await fetch(API + "/api/discover?q=" + query + "&limit=" + PAGE_SIZE + "&offset=" + offset, { credentials:"include", cache:"no-store", signal:controller.signal });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Member directory returned " + response.status + ".");
       if (currentRequest !== requestNumber) return;
-      users = allUsers;
+      const batch = Array.isArray(data.users) ? data.users : [];
+      users = append ? users.concat(batch) : batch;
+      hasMore = batch.length === PAGE_SIZE;
       render();
+      loadMoreButton.hidden = !hasMore;
+      loadMoreButton.disabled = false;
+      paginationStatus.textContent = hasMore ? "Showing " + users.length + " members. More are available." : "You've reached the end of the directory.";
     } catch (error) {
       if (currentRequest !== requestNumber || error.name === "AbortError") return;
       root.setAttribute("aria-busy", "false");
-      root.innerHTML = '<div class="directory-empty"><span aria-hidden="true">⚠</span><h2>The directory is being difficult.</h2><p>' + esc(error.message || "Unable to load members.") + '</p><button type="button" id="retry-members">Try again</button></div>';
-      status.textContent = "Could not load members.";
-      document.querySelector("#retry-members").addEventListener("click", load);
+      if (!append) {
+        root.innerHTML = '<div class="directory-empty"><span aria-hidden="true">⚠</span><h2>The directory is being difficult.</h2><p>' + esc(error.message || "Unable to load members.") + '</p><button type="button" id="retry-members">Try again</button></div>';
+        document.querySelector("#retry-members").addEventListener("click", () => load());
+      } else {
+        status.textContent = "More members could not be loaded: " + (error.message || "Please try again.");
+        loadMoreButton.hidden = false;
+        loadMoreButton.disabled = false;
+        loadMoreButton.textContent = "Retry loading more";
+      }
+      if (!append) status.textContent = "Could not load members.";
     } finally {
       if (activeController === controller) activeController = null;
+      if (currentRequest === requestNumber) {
+        root.setAttribute("aria-busy", "false");
+        loadingMore = false;
+      }
     }
   }
+
+  async function loadMore() {
+    if (loadingMore || !hasMore) return;
+    loadingMore = true;
+    loadMoreButton.disabled = true;
+    loadMoreButton.textContent = "Loading…";
+    await load({ append: true });
+    if (!loadMoreButton.hidden) loadMoreButton.textContent = "Load more members";
+  }
+
+  loadMoreButton.addEventListener("click", loadMore);
 
   search.addEventListener("input", () => {
     clearTimeout(timer);
