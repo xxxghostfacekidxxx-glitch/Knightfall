@@ -280,6 +280,13 @@ test("Arthur Shawcross and Zodiac have dedicated offender archives",()=>{
 test("Zodiac cipher data preserves exact canonical lengths and complete Z340 grid",()=>{
  const data=JSON.parse(readFileSync(new URL("../../data/zodiac-ciphers.json",import.meta.url),"utf8"));
  assert.equal(data.ciphers.Z408.ciphertext.length,408);
+ assert.equal(data.ciphers.Z408.plaintext_character_count,390);
+ assert.equal(data.ciphers.Z408.plaintext.replace(/[^A-Z]/g,"").length,390);
+ assert.equal(data.ciphers.Z408.unresolved_tail,"EBEORIETEMETHHPITI");
+ assert.equal(data.ciphers.Z408.unresolved_tail_character_count,18);
+ assert.equal(data.ciphers.Z340.plaintext.length,340);
+ assert.equal(data.ciphers.Z13.status,"unsolved");
+ assert.equal(data.ciphers.Z32.status,"unsolved");
  assert.equal(data.ciphers.Z340.ciphertext.length,340);
  assert.equal(data.ciphers.Z340.grid.length,20);
  assert.ok(data.ciphers.Z340.grid.every(row=>row.length===17));
