@@ -36,6 +36,14 @@
       (disabled ? "disabled " : "") + 'aria-label="' + esc(label + " with " + (user.display_name || user.username)) + '">' + label + '</button>';
   }
 
+  function followControl(user) {
+    if (!canConnect || Number(user.id) === Number(viewerId)) return "";
+    const blocked = !!user.is_blocked_by;
+    const label = user.is_following ? "Following" : "Follow";
+    return '<button type="button" class="member-follow" data-follow-user="' + esc(user.username) + '" ' +
+      (blocked ? "disabled " : "") + 'aria-label="' + esc(label + " " + (user.display_name || user.username)) + '">' + label + '</button>';
+  }
+
   function memberCard(user) {
     const online = isOnline(user);
     const displayName = user.display_name || user.username || "Unknown member";
@@ -51,7 +59,7 @@
         (bio ? '<span class="member-bio">' + esc(bio) + '</span>' : '<span class="member-bio member-bio-empty">Keeping their lore mysterious.</span>') +
         '<span class="member-meta"><span class="presence-dot ' + (online ? "online" : "") + '"></span>' + (online ? "Recently active" : "Away") + '<span class="meta-divider">·</span>' + esc(user.public_title || (user.role === "god" ? "God" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member")) + '</span>' +
       '</span></a>' +
-      '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span><a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a>' + connectionControl(user) + '</div>' +
+      '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span><a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a>' + followControl(user) + connectionControl(user) + '</div>' +
     '</article>';
   }
 
@@ -147,6 +155,29 @@
     await load({ append: true });
     if (!loadMoreButton.hidden) loadMoreButton.textContent = "Load more members";
   }
+
+  root.addEventListener("click", async event => {
+    const button = event.target.closest("[data-follow-user]");
+    if (!button || !root.contains(button) || button.disabled) return;
+    const member = users.find(user => user.username === button.dataset.followUser);
+    if (!member || member.is_blocked_by) return;
+    button.disabled = true;
+    try {
+      const result = await friendRequest("/api/users/" + encodeURIComponent(member.username) + "/follow", {
+        method: member.is_following ? "DELETE" : "POST"
+      });
+      const wasFollowing = !!member.is_following;
+      member.is_following = !!result.following;
+      if (wasFollowing !== member.is_following) {
+        member.followers = Math.max(0, Number(member.followers || 0) + (member.is_following ? 1 : -1));
+      }
+      render();
+      status.textContent = member.is_following ? "You're following @" + member.username + "." : "You unfollowed @" + member.username + ".";
+    } catch (error) {
+      button.disabled = false;
+      status.textContent = error.message || "That follow could not be updated.";
+    }
+  });
 
   root.addEventListener("click", async event => {
     const button = event.target.closest("[data-friend-user]");
