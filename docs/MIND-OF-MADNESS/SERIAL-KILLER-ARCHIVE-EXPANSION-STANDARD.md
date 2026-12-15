@@ -2,7 +2,7 @@
 
 **Collection identity:** Valley of Kings  
 **Access:** Osiris-private research archive  
-**Current indexed records:** 35 (index count, not a claim that all dossiers are complete)  
+**Current indexed records:** 38 (36 offender dossiers, one artwork catalogue and one cipher collection; index count, not a claim that all dossiers are complete)  
 **Editorial rule:** offender-centered; no individual victim biographies, memorial cards or victim trading-card layouts.
 
 ## Mission
@@ -93,7 +93,7 @@ Forensic conclusions must be quoted in their proper terms. A compatible profile 
 
 ## Current indexed offender register
 
-The following 35 records are indexed in the private Serial Killer Archive. Their index presence does not mean every required section, image or primary document has been acquired.
+The following 38 records are indexed in the private Serial Killer Archive. Their index presence does not mean every required section, image or primary document has been acquired.
 
 | Dossier ID | Subject |
 |---|---|
@@ -132,10 +132,24 @@ The following 35 records are indexed in the private Serial Killer Archive. Their
 | `serial-berdella-1984-1988` | Robert Berdella |
 | `serial-sickert-cornwell-1888` | Walter Richard Sickert — dedicated dossier |
 | `serial-sickert-camden-town-art` | Walter Sickert — Camden Town Murder art catalogue |
+| `serial-shawcross-1972-1990` | Arthur John Shawcross |
+| `serial-zodiac-1968-1974` | Zodiac (unidentified offender) |
+| `serial-zodiac-cipher-room` | Zodiac — four-cipher collection (Z408, Z340, Z13, Z32) |
 
 ## Priority expansion sequence
 
 ### Priority 1 — Sickert / Whitechapel / Camden Town
+- Maintain the standalone Walter Sickert dossier and expand the complete Camden Town Murder corpus with collection-verified object records.
+
+### Priority 1A — Zodiac correspondence and cipher archive
+- Maintain the dedicated Zodiac offender dossier and full correspondence register.
+- Preserve Z408's three original newspaper portions and combined 408-character sequence.
+- Preserve Z340 as the complete 340-character, 20 × 17 grid with the original facsimile, ciphertext, key, transposition and verified plaintext.
+- Preserve Z13 and Z32 as unsolved, with all candidate readings attributed and unverified.
+- Index FBI Vault files, police bulletins, sketches, letters, envelopes, laboratory records and image provenance.
+
+### Priority 1B — Arthur Shawcross
+- Expand the separate Watertown, Monroe County and Wayne County proceedings; acquire original indictments, plea records, trial transcript, expert testimony, sentence, appeals and custody records.
 - Complete the dedicated Sickert dossier and connect it directly to the Whitechapel case file.
 - Reconcile the two principal Camden Town Murder canvases, their alternative titles and exhibition history.
 - Acquire the complete object-level list of related paintings, drawings and etchings from the catalogue raisonné and collection catalogues.
@@ -147,7 +161,7 @@ The following 35 records are indexed in the private Serial Killer Archive. Their
 Gary Ridgway; Ted Bundy; John Wayne Gacy; Jeffrey Dahmer; Dennis Rader; Joseph James DeAngelo; Robert Pickton; Charles Cullen; Hillside Stranglers; Richard Chase; Robert Berdella. Acquire judgments, charging documents, plea records, transcripts, sentencing materials and appellate records.
 
 ### Priority 3 — cases with substantial archival and investigative records
-Samuel Little; Andrei Chikatilo; Peter Sutcliffe; Fred and Rose West; Ian Brady and Myra Hindley; Richard Ramirez; Israel Keyes; Ivan Milat; Peter Kürten; Albert Fish; David Berkowitz; Aileen Wuornos; Edmund Kemper.
+Arthur Shawcross; Zodiac; Samuel Little; Andrei Chikatilo; Peter Sutcliffe; Fred and Rose West; Ian Brady and Myra Hindley; Richard Ramirez; Israel Keyes; Ivan Milat; Peter Kürten; Albert Fish; David Berkowitz; Aileen Wuornos; Edmund Kemper.
 
 ### Priority 4 — older, cross-border and difficult-to-source records
 H. H. Holmes; Donald Henry Gaskins; Daniel Camargo Barbosa; Carl Panzram; Gerald Eugene Stano; Andrew Cunanan; Harold Shipman. Use national archives, court repositories, institutional collections, contemporaneous newspapers and peer-reviewed historical work.
