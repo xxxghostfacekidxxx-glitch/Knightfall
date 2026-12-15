@@ -1391,6 +1391,7 @@ export default { async queue(batch, env) {
   const groupJoinParts=url.pathname.split("/"); const groupJoinId=groupJoinParts[4]; const groupJoinMatch=groupJoinParts.length===6&&groupJoinParts[1]==="api"&&groupJoinParts[2]==="social"&&groupJoinParts[3]==="groups"&&groupJoinParts[5]==="join"&&typeof groupJoinId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupJoinId)?[null,groupJoinId]:null;
   if(groupJoinMatch&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to join a group."},401,origin);
+    if(!await rateLimit(env,request,"social-group-join",20,300,user.id))return json({error:"Too many group join attempts. Try again shortly."},429,origin);
     const group=await env.DB.prepare("SELECT id,visibility,join_policy,status FROM social_groups WHERE id=?").bind(groupJoinMatch[1]).first();
     if(!group||group.status!=="active")return json({error:"Group not found."},404,origin);
     if(group.visibility==="invite"||group.join_policy==="invite")return json({error:"This group is invite-only."},403,origin);
