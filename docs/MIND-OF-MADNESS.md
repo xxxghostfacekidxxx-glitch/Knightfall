@@ -609,7 +609,7 @@ These are approximate elapsed intervals between the earliest documented or estim
 | Harold Shipman | Inquiry-estimated offending period 1975–1998; arrested 1998 | Approximately twenty-three years of estimated offending, not a precise police-evasion duration. |
 | Dennis Rader (BTK) | Known murders 1974–1991; arrested 2005 | About thirty-one years from first known offense to arrest, including roughly fourteen years after the last known murder; not a thirty-one-year active series. |
 
-The archive records **investigative and institutional factors** at a high level: fragmented jurisdictions, missing-person response, social prejudice, professional oversight, evidence quality, forensic limitations, and failures to connect reports. It does not provide escape methods, concealment techniques, counter-forensic methods, or actionable advice for avoiding detection. Psychological sections distinguish documented clinical evidence from offender claims, media mythology and retrospective speculation. Victims remain the center of each record.
+The archive records **investigative and institutional factors** at a high level: fragmented jurisdictions, missing-person response, social prejudice, professional oversight, evidence quality, forensic limitations, and failures to connect reports. It does not provide escape methods, concealment techniques, counter-forensic methods, or actionable advice for avoiding detection. Psychological sections distinguish documented clinical evidence from offender claims, media mythology and retrospective speculation. Victim information is limited to concise aggregate statistics and case context; the archive contains no individual victim biographies or memorial sections.
 
 ### Verification
 
@@ -625,3 +625,24 @@ Every entry uses the same fields: victimology, broad MO/pattern, psychological-a
 The archive is an expanding research index, not a claim that 29 exhausts the global population. The Radford/FGCU annual report described 5,752 offender records and 15,088 victim records as of March 1, 2023; the underlying researcher database is access-controlled and its victim coverage is not globally complete. Do not scrape or redistribute restricted data. Continue expansion from public court decisions, official inquiries, law-enforcement releases, reputable archives and peer-reviewed research, with provenance and confidence labels.
 
 The term “Pinkerton” was not added because the intended person could not be reliably identified from that name alone. Confirm the full name or alias before creating a dossier; do not guess and accidentally attach a false identity.
+
+
+### Expansion update — 33 offender dossiers and primary-record workflow
+
+The private archive now indexes the Hillside Strangler cases as separate offender dossiers for **Angelo Buono** and **Kenneth Bianchi**, plus **Richard Trenton Chase (the Vampire of Sacramento)** and **Robert Berdella (the Kansas City Butcher)**. The combined Hillside investigation is represented without merging the two men's separate charges, pleas, convictions or jurisdictions.
+
+The archive is offender-focused. Victim information is limited to concise aggregate statistics and essential case context. No individual victim biographies, memorial pages or victim trading-card entries are part of this collection.
+
+#### Primary records located
+
+- **Hillside Stranglers:** *People v. Buono*, 188 Cal. App. 3d 1090 (1987), an appellate opinion discussing the conviction and corroboration of Bianchi's testimony: https://law.justia.com/cases/california/court-of-appeal/3d/188/1090.html
+- **Hillside Stranglers:** Washington Court of Appeals, No. 82123-7-I (2022), which summarizes Bianchi's Washington sentence and California pleas: https://law.justia.com/cases/washington/court-of-appeals-division-i/2022/82123-7.html
+- **Hillside Stranglers:** Justice Roger W. Boren's first-person retrospective, *The Hillside Strangler Trial*, 33 Loyola of Los Angeles Law Review 707 (2000), and California Appellate Court Legacy Project interview transcripts. These are valuable legal-history sources, not substitutes for the complete 56,000-page trial transcript.
+- **Richard Chase:** FBI Vault investigative file: https://vault.fbi.gov/richard-chase/Richard%20Chase%20Part%2001%20%28Final%29 ; Center for Sacramento History's KCRA-TV trial footage: https://www.youtube.com/watch?v=cmWcjfw8EKk . The film is authentic trial-era audiovisual material, not a verbatim transcript.
+- **Robert Berdella:** *Howell v. Murphy*, 844 S.W.2d 42 (Mo. Ct. App. 1992), identifies the Jackson County criminal case numbers and plea outcomes: https://law.justia.com/cases/missouri/court-of-appeals/1992/844-s-w-2d-42-2.html . The opinion is a civil appeal, not the criminal trial transcript. The criminal matters are identified as CR88-4273, CR88-6148 and CR88-6151.
+
+#### Transcript acquisition status
+
+A transcript is not considered obtained merely because an appellate opinion quotes testimony or a news archive contains courtroom footage. For Berdella, the next primary-record request should target the Jackson County Circuit Court criminal files and guilty-plea hearing transcripts under the case numbers above. For Chase, the archived KCRA film and FBI Vault file are available online, but a complete verbatim trial transcript has not been located in an openly digitized source. For Buono, the published appellate opinion, legal-history article and judicial interview transcripts are available; the full trial transcript is reported as extensive and requires archival/court-record access.
+
+The archive must label every source as **verbatim transcript**, **appellate opinion**, **court filing**, **official investigative file**, **archival footage**, or **secondary account**. No source type may be silently upgraded.
