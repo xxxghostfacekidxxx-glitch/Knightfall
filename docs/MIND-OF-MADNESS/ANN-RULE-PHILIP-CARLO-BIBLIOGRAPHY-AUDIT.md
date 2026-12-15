@@ -7,9 +7,9 @@
 ## Findings at a glance
 
 - Ann Rule's official catalogue currently lists 35 titles. Her Crime Files sequence contains 17 numbered volumes. Her early true-crime books were also published under the Andy Stack name.
-- The three confirmed standalone serial-offender matches in the current archive remain Ted Bundy (*The Stranger Beside Me*), Gary Ridgway (*Green River, Running Red*) and Jerry Brudos (*Lust Killer*).
-- Rule's *The Want-Ad Killer* covers Harvey Carignan and *The I-5 Killer* covers Randall Woodfield. Neither has a separate entry in the current serial archive index; both belong in the candidate-expansion queue.
-- Philip Carlo's directly relevant serial-offender books are *The Night Stalker* (Richard Ramirez) and *The Ice Man* (Richard Kuklinski). His other prominent books concern Mafia figures Tommy Pitera (*The Butcher*) and Anthony Casso (*Gaspipe*), not automatic serial-killer entries.
+- The confirmed standalone Ann Rule matches now include Ted Bundy (*The Stranger Beside Me*), Gary Ridgway (*Green River, Running Red*), Jerry Brudos (*Lust Killer*), Randall Woodfield (*The I-5 Killer*) and Harvey Carignan (*The Want-Ad Killer*). Woodfield and Carignan have now been added as separate dossiers in the broader Violent Crime & Criminal Psychology collection.
+- Rule's *The Want-Ad Killer* covers Harvey Carignan and *The I-5 Killer* covers Randall Woodfield. Both now have separate dossiers in the broader Violent Crime & Criminal Psychology collection; they remain outside the legacy 44-record Serial Killer Archive count.
+- Philip Carlo's directly relevant serial-offender books are *The Night Stalker* (Richard Ramirez) and *The Ice Man* (Richard Kuklinski). His books about Mafia figures Tommy Pitera (*The Butcher*) and Anthony Casso (*Gaspipe*) are now represented by separate organized-crime dossiers in the broader archive, not automatically classified as conventional serial-killer entries.
 - Carlo's *The Killer Within* is a memoir/reflective work. It must not be treated as independent corroboration of case facts without identifying the exact passage and its underlying source.
 
 ## Ann Rule — numbered Crime Files inventory
@@ -95,3 +95,8 @@ Carlo's bibliography also includes fiction. Fiction titles are excluded from the
 - Philip Carlo Open Library bibliography: https://openlibrary.org/authors/OL193738A/Philip_Carlo
 
 **Status:** This is a bibliographic audit and acquisition map. It does not claim that all anthology contents have been read or that all current offender dossiers have already received their full author-specific expansions.
+
+
+## 2026-12-15 — Archive expansion update
+
+The broader Violent Crime & Criminal Psychology collection now contains dossiers for Randall Woodfield, Harvey Carignan, Todd Kohlhepp, Thomas Pitera and Anthony Casso. This follows the direct Ann Rule and Philip Carlo matches above. The legacy Serial Killer Archive count remains separate. See [VIOLENT-CRIME-RESEARCH-ATLAS.md](VIOLENT-CRIME-RESEARCH-ATLAS.md).
