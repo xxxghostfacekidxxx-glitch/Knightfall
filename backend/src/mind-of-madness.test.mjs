@@ -282,7 +282,8 @@ test("Pee Wee Gaskins has a dedicated dossier and separate adjudicated proceedin
  assert.ok(row);
  assert.equal(row.category,"Serial Killer Archive");
  assert.match(row.title,/South Carolina case archive/);
- assert.match(row.description,/eight prior murder guilty pleas/);
+ assert.match(row.description,/seven additional murder pleas detailed in the 1985 opinion/);
+ assert.match(row.description,/introductory reference to eight prior guilty pleas conflicts with its detailed account/);
  assert.match(row.description,/separate convictions in the Dennis Bellamy case and the 1982 prison murder of Rudolph Tyner/);
  assert.match(row.description,/1978 appellate opinion affirmed the Bellamy conviction/);
  assert.match(row.description,/1985 opinion affirmed the Tyner conviction/);
