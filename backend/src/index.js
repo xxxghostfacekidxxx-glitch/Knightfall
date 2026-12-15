@@ -1441,7 +1441,7 @@ export default { async queue(batch, env) {
   }
   if(groupDetailBase&&groupDetailParts.length===7&&groupDetailParts[5]==="members"&&request.method==="PATCH"){
     const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to manage group members."},401,origin);
-    const targetId=Number(groupDetailParts[6]);if(!Number.isSafeInteger(targetId)||targetId<=0)return json({error:"Invalid member ID."},400,origin);
+    const targetId=/^\\d+$/.test(groupDetailParts[6])?Number(groupDetailParts[6]):NaN;if(!Number.isSafeInteger(targetId)||targetId<=0)return json({error:"Invalid member ID."},400,origin);
     if(!await rateLimit(env,request,"social-group-moderate",30,300,viewer.id))return json({error:"Too many moderation actions. Try again shortly."},429,origin);
     const moderator=await env.DB.prepare("SELECT role FROM social_group_members WHERE group_id=? AND user_id=? AND status='active'").bind(groupDetailId,viewer.id).first();
     if(!moderator||!["owner","moderator"].includes(moderator.role))return json({error:"Only group owners and moderators can manage members."},403,origin);
