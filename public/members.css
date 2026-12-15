@@ -157,3 +157,7 @@ h1 span{color:var(--accent)}
 .member-follow:hover:not(:disabled){border-color:#b25b68;background:rgba(178,91,104,.12)}
 .member-follow:disabled{opacity:.65;cursor:default}
 @media(max-width:600px){.member-follow{flex:1 1 100%;width:100%}}
+
+/* Server-side relationship filters stay hidden for guests until identity is known. */
+.relationship-filter[hidden]{display:none!important}
+@media(max-width:600px){.members-page .directory-toolbar>.relationship-filter{grid-column:1/-1}}
