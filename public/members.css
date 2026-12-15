@@ -150,3 +150,10 @@ h1 span{color:var(--accent)}
 .member-connect:hover:not(:disabled){border-color:#b25b68;background:rgba(178,91,104,.16)}
 .member-connect:disabled{opacity:.65;cursor:default}
 @media(max-width:600px){.member-connect{flex:1 1 100%;width:100%}}
+
+
+/* Follow controls use the same privacy-aware, in-place action pattern as friendships. */
+.member-follow{min-height:38px;padding:8px 13px;border:1px solid #604b35;border-radius:8px;background:rgba(96,75,53,.18);color:#eadfce;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
+.member-follow:hover:not(:disabled){border-color:#b25b68;background:rgba(178,91,104,.12)}
+.member-follow:disabled{opacity:.65;cursor:default}
+@media(max-width:600px){.member-follow{flex:1 1 100%;width:100%}}
