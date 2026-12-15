@@ -191,3 +191,28 @@ test("Osiris research retrieval ranks private archive material without sharing i
  }
  assert.deepEqual(relevantOsirisResearch(""),[]);
 });
+
+\ntest("serial killer dossiers are grouped in one private archive and excluded from shared learning",()=>{
+ const ids=[
+  "serial-whitechapel-1888","serial-holmes-1890s","serial-bundy-1970s","serial-gacy-1970s",
+  "serial-dahmer-1978-1991","serial-wuornos-1989-1991","serial-shipman-1975-1998","serial-rader-1974-2005"
+ ];
+ const records=searchMindResearch("","Serial Killer Archive");
+ assert.equal(records.length,8);
+ for(const id of ids){
+  const row=mindResearch.find(x=>x.id===id);
+  assert.ok(row,id);
+  assert.equal(row.category,"Serial Killer Archive",id);
+  assert.ok(row.description.includes("VICTIMOLOGY:"),id);
+  assert.ok(row.description.includes("MO / PATTERN:"),id);
+  assert.ok(row.description.includes("PSYCHOLOGICAL ASSESSMENT:"),id);
+  assert.ok(row.description.includes("CAPTURE / TIME AT LARGE:"),id);
+  assert.ok(row.url.startsWith("https://"),id);
+  assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(!relevantMindResearch("serial killer victimology modus operandi").some(x=>x.id===id),id);
+ }
+ const privateResults=relevantOsirisResearch("serial killer victimology modus operandi investigation capture");
+ assert.ok(privateResults.length>0);
+ assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Osiris Personal Archive"));
+ assert.equal(searchMindResearch("serial killer","Quantum physics").length,0);
+});
