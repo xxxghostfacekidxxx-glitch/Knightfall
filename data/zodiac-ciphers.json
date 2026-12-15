@@ -10,7 +10,23 @@
       "status": "solved-1969",
       "delivery_parts": 3,
       "ciphertext": "9%P/Z/UB%kOR=pX=BWV+eGYF69HP@K!qYeMJY^UIk7qTtNQYD5)S(/9#BPORAU%fRlqEk^LMZJdr\\pFHVWe8Y@+qGD9KI)6qX85zS(RNtIYElO8qGBTQS#BLd/P#B@XqEHMU^RRkcZKqpI)Wq!85LMr9#BPDR+j=6\\N(eEUHkFZcpOVWI5+tL)l^R6HI9DR_TYr\\de/@XJQAP5M8RUt%L)NVEKH=GrI!Jk598LMlNA)Z(PzUpkA9#BVW\\+VTtOP^=SrlfUe67DzG%%IMNk)ScE/9%%ZfAP#BVpeXqWq_F#8c+@9A9B%OT5RUc+_dYq_^SqWVZeGYKE_TYA9%#Lt_H!FBX9zXADd\\7L!=q_ed##6e5PORXQF%GcZ@JTtq_8JI+rBPQW6VEXr9WI6qEHM)=UIk",
-      "display_rows": []
+      "display_rows": [],
+      "plaintext": "I LIKE KILLING PEOPLE BECAUSE IT IS SO MUCH FUN IT IS MORE FUN THAN KILLING WILD GAME IN THE FORREST BECAUSE MAN IS THE MOST DANGEROUS ANAMAL OF ALL TO KILL SOMETHING GIVES ME THE MOST THRILLING EXPERENCE IT IS EVEN BETTER THAN GETTING YOUR ROCKS OFF WITH A GIRL THE BEST PART OF IT IS THAE WHEN I DIE I WILL BE REBORN IN PARADICE AND ALL THE I HAVE KILLED WILL BECOME MY SLAVES I WILL NOT GIVE YOU MY NAME BECAUSE YOU WILL TRY TO SLOW DOWN OR STOP MY COLLECTING OF SLAVES FOR MY AFTERLIFE",
+      "plaintext_character_count": 390,
+      "unresolved_tail": "EBEORIETEMETHHPITI",
+      "unresolved_tail_character_count": 18,
+      "translation_note": "Donald and Bettye Harden's accepted homophonic-substitution solution decodes the first 390 characters. Applying the same key to the final 18 characters yields EBEORIETEMETHHPITI, which has no generally accepted plaintext. Preserve the decoded spelling errors exactly; do not present speculative anagrams as a solution.",
+      "solvers": [
+        "Donald Harden",
+        "Bettye Harden"
+      ],
+      "solved": "1969-08",
+      "method": "homophonic substitution; the repeated-symbol structure and crib KILL helped establish the key",
+      "references": [
+        "https://thezodiacarchive.com/ciphers",
+        "https://zodiackillerciphers.com/wiki/index.php?title=Solved_408-character_cipher",
+        "https://opencryptology.org/2023/982/text"
+      ]
     },
     "Z340": {
       "length": 340,
