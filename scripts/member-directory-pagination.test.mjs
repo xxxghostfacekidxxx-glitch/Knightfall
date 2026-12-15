@@ -69,3 +69,18 @@ test("directory cards support follow and unfollow with viewer-scoped block prote
  assert.match(backend,/AS is_following/);
  assert.doesNotThrow(()=>new vm.Script(js,{filename:"members.js"}));
 });
+
+ 
+test("member directory relationship filters are server-side, authenticated, and reset pagination",()=>{
+ assert.match(html,/id="relationship-filter"/);
+ assert.match(html,/value="friends"/);
+ assert.match(html,/value="following"/);
+ assert.match(html,/value="not_connected"/);
+ assert.match(js,/relationshipFilter\.addEventListener\("change", \(\) => load\(\)\)/);
+ assert.match(js,/relationshipFilter\.closest\("\.relationship-filter"\)\.hidden = !canConnect/);
+ assert.match(js,/relationship=" \+ relationship/);
+ assert.match(backend,/relationship!==\"all\"&&!user/);
+ assert.match(backend,/frf\.status='accepted'/);
+ assert.match(backend,/ff\.follower_id=\?/);
+ assert.match(backend,/relationship\},200,origin/);
+});
