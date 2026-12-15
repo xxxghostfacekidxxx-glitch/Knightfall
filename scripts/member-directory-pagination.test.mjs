@@ -116,7 +116,7 @@ test("group discovery supports server-side scopes, sorting, and safe join states
  assert.match(backend,/sort==="recent"\?/);
  assert.match(backend,/sort==="name"\?/);
  assert.match(backend,/scope==="mine"\?/);
- assert.match(backend,/scope\?\?""/);
+ assert.match(backend,/return json\(\{groups:rows\.results\|\|\[\],sort,scope,viewer_authenticated:!!viewer\}/);
  assert.match(backend,/scope==="mine"\?\(viewer\?/);
  assert.match(backend,/AND 1=0/);
  assert.match(backend,/visibility='public' OR EXISTS/);
