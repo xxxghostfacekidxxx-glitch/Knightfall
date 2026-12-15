@@ -93,6 +93,8 @@ The table below covers every serial archive record in the index as checked on 20
 
 ## Initial bibliography and verification sources
 
+- Collection-wide title and anthology audit: [ANN-RULE-PHILIP-CARLO-BIBLIOGRAPHY-AUDIT.md](ANN-RULE-PHILIP-CARLO-BIBLIOGRAPHY-AUDIT.md)
+
 - Ann Rule, official books catalogue: https://ann-rule.com/books/
 - Ann Rule, official biography and research history: https://ann-rule.com/about/
 - Ann Rule, *The Stranger Beside Me* and Green River background: https://ann-rule.com/
