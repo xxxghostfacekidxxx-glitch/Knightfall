@@ -3113,9 +3113,9 @@ For complex questions, organize the answer clearly and provide actionable detail
       : relationship==="following"
         ? " AND EXISTS(SELECT 1 FROM follows ff WHERE ff.follower_id=? AND ff.following_id=u.id)"
         : relationship==="not_connected"
-          ? " AND NOT EXISTS(SELECT 1 FROM friend_requests frf WHERE frf.status='accepted' AND ((frf.requester_id=? AND frf.addressee_id=u.id) OR (frf.requester_id=u.id AND frf.addressee_id=?))) AND NOT EXISTS(SELECT 1 FROM follows ff WHERE ff.follower_id=? AND ff.following_id=u.id)"
+          ? " AND NOT EXISTS(SELECT 1 FROM friend_requests frf WHERE (frf.requester_id=? AND frf.addressee_id=u.id) OR (frf.requester_id=u.id AND frf.addressee_id=?)) AND NOT EXISTS(SELECT 1 FROM follows ff WHERE ff.follower_id=? AND ff.following_id=u.id) AND NOT EXISTS(SELECT 1 FROM follows fb WHERE fb.follower_id=u.id AND fb.following_id=?)"
           : "";
-    const filterParams=relationship==="friends"||relationship==="not_connected"?[user.id,user.id,...(relationship==="not_connected"?[user.id]:[])]:relationship==="following"?[user.id]:[];
+    const filterParams=relationship==="friends"||relationship==="not_connected"?[user.id,user.id,...(relationship==="not_connected"?[user.id,user.id]:[])]:relationship==="following"?[user.id]:[];
     const params=user?[...relationshipParams,user.id,...filterParams,like,like,like,like,limit,offset]:[like,like,like,like,limit,offset];
     const sql="SELECT u.id,u.username,u.display_name,u.role,(SELECT title FROM member_bot_creator_privileges WHERE user_id=u.id) AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='accepted' AND ap.user_id=u.id) AS is_isis,u.bio,u.avatar_url,u.location,u.pronouns,u.created_at,u.last_seen_at,(SELECT COUNT(*) FROM follows f WHERE f.following_id=u.id) AS followers"+relationshipFields
       +" FROM users u "+(user?"LEFT JOIN user_blocks b ON b.blocker_id=? AND b.blocked_id=u.id WHERE b.blocked_id IS NULL AND ":"WHERE ")
