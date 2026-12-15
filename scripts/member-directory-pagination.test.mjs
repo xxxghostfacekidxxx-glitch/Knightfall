@@ -106,3 +106,29 @@ test("profile shared groups are visible only to authorized non-blocked viewers",
  assert.match(profileJs,/Groups you share/);
  assert.doesNotThrow(()=>new vm.Script(profileJs,{filename:"profile.js"}));
 });
+
+
+test("group discovery supports server-side scopes, sorting, and safe join states",()=>{
+ const social=read("public/social-hub.js");
+ const page=read("public/social.html");
+ const style=read("public/social-hub.css");
+ assert.match(backend,/sort=String\(url\.searchParams\.get\("sort"\)\|\|"popular"\)/);
+ assert.match(backend,/sort==="recent"\?/);
+ assert.match(backend,/sort==="name"\?/);
+ assert.match(backend,/scope==="mine"\?/);
+ assert.match(backend,/scope\?\?""/);
+ assert.match(backend,/scope==="mine"\?\(viewer\?/);
+ assert.match(backend,/AND 1=0/);
+ assert.match(backend,/visibility='public' OR EXISTS/);
+ assert.match(page,/id="group-scope"/);
+ assert.match(page,/id="group-sort"/);
+ assert.match(social,/data-group-join/);
+ assert.match(social,/membership_status==="pending"/);
+ assert.match(social,/groupRequestController\.abort\(\)/);
+ assert.match(social,/URLSearchParams/);
+ assert.match(social,/replaceChildren\(\.\.\.groups\.map/);
+ assert.match(social,/\/api\/social\/groups\/"\+encodeURIComponent\(button\.dataset\.groupJoin\)\+"\/join/);
+ assert.match(style,/\.group-discovery-controls/);
+ assert.match(style,/\.group-membership-state/);
+ assert.doesNotThrow(()=>new vm.Script(social,{filename:"social-hub.js"}));
+});
