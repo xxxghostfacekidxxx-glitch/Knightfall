@@ -106,7 +106,7 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 ### Production release read-back
 - Cloudflare Pages project `knightfall` reports canonical production deployment `c61e013a-9b0c-46dc-8329-24ade9616dcb` from commit `e00b4138185d30b042d93af5d5b4cdea9cba3b38`, with successful deploy stage and production aliases `https://ash-fall.com` and `https://www.ash-fall.com`. This release includes the member-home page and the Between the Flames project-directory link.
 - Follow-up asset cache-version commit `5427a8203493afcbb4b84dae13e6bdf5523fa51d` was in the Pages build stage at the last read-back; it is not yet confirmed as canonical.
-- GitHub smoke/regression workflow for `e00b4138` was still running at the last check. The Pages preflight workflow had been cancelled by a subsequent push; Cloudflare's canonical successful Pages deployment confirms its configured build command completed for `e00b4138`.
+- GitHub smoke/regression workflow for `e00b4138` completed with a failure outside this project: `backend/src/mind-of-madness.mjs` throws a TypeError while loading its case-record data, which prevents two unrelated test files from importing. The 17 focused social/member regression tests had passed in the earlier run. The CSS/navigation release guard's duplicate-link complaint was addressed by `e00b4138`; the Pages preflight workflow was cancelled by a subsequent push. Cloudflare's canonical successful Pages deployment confirms its configured build command completed for `e00b4138`.
 - No live Android/iOS/desktop browser acceptance has been performed in this batch.
 
 ## Definition of done
