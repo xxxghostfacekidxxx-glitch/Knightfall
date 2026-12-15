@@ -3106,8 +3106,9 @@ For complex questions, organize the answer clearly and provide actionable detail
         + ",(SELECT CASE WHEN fr.requester_id=? THEN 'outgoing' ELSE 'incoming' END FROM friend_requests fr WHERE ((fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?)) AND fr.status='pending' ORDER BY fr.id DESC LIMIT 1) AS friend_request_direction"
         + ",EXISTS(SELECT 1 FROM follows fx WHERE fx.follower_id=? AND fx.following_id=u.id) AS is_following"
         + ",EXISTS(SELECT 1 FROM user_blocks bx WHERE bx.blocker_id=u.id AND bx.blocked_id=?) AS is_blocked_by"
-      : ",'none' AS friend_status,NULL AS friend_request_id,NULL AS friend_request_direction,0 AS is_following,0 AS is_blocked_by";
-    const relationshipParams=user?[user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id]:[];
+        + ",(SELECT COUNT(*) FROM social_group_members gm1 JOIN social_group_members gm2 ON gm2.group_id=gm1.group_id JOIN social_groups sg ON sg.id=gm1.group_id WHERE gm1.user_id=? AND gm1.status='active' AND gm2.user_id=u.id AND gm2.status='active' AND sg.status='active') AS shared_group_count"
+      : ",'none' AS friend_status,NULL AS friend_request_id,NULL AS friend_request_direction,0 AS is_following,0 AS is_blocked_by,0 AS shared_group_count";
+    const relationshipParams=user?[user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id]:[];
     const filterSql=relationship==="friends"
       ? " AND EXISTS(SELECT 1 FROM friend_requests frf WHERE frf.status='accepted' AND ((frf.requester_id=? AND frf.addressee_id=u.id) OR (frf.requester_id=u.id AND frf.addressee_id=?)))"
       : relationship==="following"
