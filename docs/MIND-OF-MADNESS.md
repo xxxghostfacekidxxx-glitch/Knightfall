@@ -841,3 +841,8 @@ Expanded the Richard Kuklinski dossier with a claim-by-claim audit of the 200-pl
 ## 2026-12-14 — Collection-wide author research crosswalk
 
 Added [AUTHOR-RESEARCH-CROSSWALK.md](MIND-OF-MADNESS/AUTHOR-RESEARCH-CROSSWALK.md), covering all 44 current Serial Killer Archive index entries. It maps confirmed direct Ann Rule sources for Ted Bundy, Gary Ridgway and Jerry Brudos, and Philip Carlo sources for Richard Ramirez and Richard Kuklinski. It also records Rule's Andy Stack titles concerning Harvey Carignan and Randall Woodfield as candidates for future archive additions, and distinguishes Carlo's organized-crime books from serial-killer case biographies. The crosswalk sets a consistent workflow for expanding every dossier with case-appropriate authors and primary sources, without falsely attributing coverage or treating offender interviews as verified fact.
+
+
+## 2026-12-15 — Ann Rule / Philip Carlo anthology audit
+
+Added [ANN-RULE-PHILIP-CARLO-BIBLIOGRAPHY-AUDIT.md](MIND-OF-MADNESS/ANN-RULE-PHILIP-CARLO-BIBLIOGRAPHY-AUDIT.md). The audit enumerates all 17 Ann Rule Crime Files volumes, records the partial contents checks available for *Kiss Me, Kill Me* and *Without Pity*, and maps Rule's standalone direct-case books and Andy Stack titles. It also separates Philip Carlo's Ramirez and Kuklinski books from his Mafia biographies and memoir. Contents previews and search-index terms are treated as leads, not proof of chapter coverage; the anthology-by-anthology subject audit remains open.
