@@ -100,7 +100,7 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - Added **My Knightfall Home** to the signed-in My Account navigation.
 - Added a direct project-breakdown link to the Between the Flames Project directory in `public/ai-handoff.js`.
 - Source commits: `f88d3085` (project brief), `744b8bee` (Between the Flames project-directory link), `a496593a` (member-home page), `9c78b7fc` (responsive styles), `4701dc02` (identity greeting), `9dc18525` (signed-in navigation), `843cdfe7` (remove restricted Creator Foundry link from general member home), `8edfbcd3` (reuse shared identity bootstrap), `cc6e6e90` (keyboard focus and color fallback).
-- Verification at commit `9dc1852518176f1946df028f949dac9fcd38ab35`: GitHub push workflows were queued/in progress at the time of inspection; no completed CI, Pages deployment or live-device acceptance was confirmed. The final follow-up HTML adjustment is commit `843cdfe705cdf11c17b9f6ac0f415b6e98b1e748` and requires its own CI/release read-back.
+- Verification: the 17 focused smoke/regression tests passed on the earlier run, but the overall job failed because the Pages release guard found duplicate `/members.html` and `/messages.html` destinations on the new page. The hero actions were changed to distinct profile/settings destinations in commit `e00b4138`. Push workflows for that fix were pending at the last read-back; no successful final CI, Pages deployment or live-device acceptance has yet been confirmed.
 - The Between the Flames project-directory link is committed in source; it will appear on the live board only after the corresponding Pages deployment. No live D1 task record was created or altered in this batch.
 
 ## Definition of done
