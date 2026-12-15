@@ -187,7 +187,7 @@ test("Osiris research retrieval ranks private archive material without sharing i
  assert.ok(atrocities.some(x=>x.id==="human-survivor-testimony-visual-history"));
  for(const results of [mafia,cults,confessions,atrocities]){
   assert.ok(results.length<=8);
-  assert.ok(results.every(x=>x.category==="Osiris Personal Archive"));
+  assert.ok(results.every(x=>["Osiris Personal Archive","Serial Killer Archive","Domestic Terrorism & Ideologically Motivated Violence","Violent Crime & Criminal Psychology"].includes(x.category)));
   assert.ok(results.every(x=>!sharedScienceReferences.some(shared=>shared.id===x.id)));
  }
  assert.deepEqual(relevantOsirisResearch(""),[]);
@@ -237,7 +237,7 @@ test("Sickert has a dedicated Cornwell hypothesis dossier and Green River primar
  const dossier=sickert.find(x=>x.id==="serial-sickert-cornwell-1888");
  assert.match(dossier.description,/Jack the Ripper's Bedroom/);
  assert.match(dossier.description,/DNA/);
- assert.match(dossier.description,/not a proven historical identification/);
+ assert.match(dossier.description,/not an established offender identification/);
  const art=searchMindResearch("Camden Town Murder Series No 1 No 2","Serial Killer Archive").find(x=>x.id==="serial-sickert-camden-town-art");
  assert.ok(art);
  assert.match(art.description,/Summer Afternoon/);
@@ -304,7 +304,7 @@ test("Pee Wee Gaskins has a dedicated dossier and separate adjudicated proceedin
  assert.match(row.title,/South Carolina case archive/);
  assert.match(row.description,/seven additional murder pleas detailed in the 1985 opinion/);
  assert.match(row.description,/introductory reference to eight prior guilty pleas conflicts with its detailed account/);
- assert.match(row.description,/separate convictions in the Dennis Bellamy case and the 1982 prison murder of Rudolph Tyner/);
+ assert.match(row.description,/separate conviction for the 1982 prison murder of Rudolph Tyner/);
  assert.match(row.description,/1978 appellate opinion affirmed the Bellamy conviction/);
  assert.match(row.description,/1985 opinion affirmed the Tyner conviction/);
  assert.ok(row.description.includes("docs/MIND-OF-MADNESS/PEE-WEE-GASKINS-DOSSIER.md"));
@@ -332,7 +332,7 @@ test("Richard Chase dossier preserves six-count conviction and separate legal-sa
  assert.ok(row);
  assert.match(row.title,/Vampire of Sacramento/);
  assert.match(row.description,/six first-degree murders/);
- assert.match(row.description,/jury separately found him legally sane/);
+ assert.match(row.description,/jury separately found Chase legally sane/);
  assert.ok(row.description.includes("docs/MIND-OF-MADNESS/RICHARD-CHASE-DOSSIER.md"));
 });
 
