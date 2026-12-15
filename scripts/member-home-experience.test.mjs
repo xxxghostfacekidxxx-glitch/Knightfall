@@ -42,6 +42,15 @@ test("first-session checklist is resumable and dismissible without blocking acce
  assert.match(html,/href="\/social\.html"/);
 });
 
+test("member-home static anchors have unique destinations and button navigation is bound safely",()=>{
+ const anchors=[...html.matchAll(/<a\\b[^>]*href="([^"]+)"/g)].map(match=>match[1]);
+ const duplicates=anchors.filter((href,index)=>anchors.indexOf(href)!==index);
+ assert.deepEqual(duplicates,[]);
+ assert.match(html,/data-member-home-nav="\\/social\\.html"/);
+ assert.match(js,/function bindLocalNavButtons/);
+ assert.match(js,/target\.startsWith\("\/"\)&&!target\.startsWith\("\/\/"\)/);
+});
+
 test("member home script parses and the layout supports narrow screens and reduced motion",()=>{
  assert.doesNotThrow(()=>new vm.Script(js,{filename:"member-home.js"}));
  assert.match(css,/@media\(max-width:760px\)/);
