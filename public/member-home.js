@@ -4,8 +4,8 @@ const $=id=>document.getElementById(id);
 const text=(node,value)=>{if(node)node.textContent=String(value??"")};
 const make=(tag,className,value)=>{const node=document.createElement(tag);if(className)node.className=className;if(value!==undefined)node.textContent=String(value);return node};
 const safeStore={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,value){try{localStorage.setItem(key,value)}catch{} }};
-const CHECK_KEY="kf:member-home-checklist:v1";
-const HIDE_KEY="kf:member-home-checklist-hidden:v1";
+const CHECK_KEY=()=>"kf:member-home-checklist:v1:"+String(identity?.username||"member").toLowerCase();
+const HIDE_KEY=()=>"kf:member-home-checklist-hidden:v1:"+String(identity?.username||"member").toLowerCase();
 let identity=null,refreshing=false;
 function guestView(){
  text($("member-home-status"),"You're viewing the public preview.");
@@ -49,20 +49,20 @@ function renderGroups(groups){
  }
 }
 function checklistState(){
- let saved={};try{saved=JSON.parse(safeStore.get(CHECK_KEY)||"{}")}catch{}
+ let saved={};try{saved=JSON.parse(safeStore.get(CHECK_KEY())||"{}")}catch{}
  const checks=[...document.querySelectorAll("#member-home-checklist input[type=checkbox]")];
  for(const input of checks)input.checked=saved[input.value]===true;
  const update=()=>{
   const state={};for(const input of checks)state[input.value]=input.checked;
-  safeStore.set(CHECK_KEY,JSON.stringify(state));
+  safeStore.set(CHECK_KEY(),JSON.stringify(state));
   const done=checks.filter(input=>input.checked).length;
   text($("member-home-checklist-progress"),done+" of "+checks.length+" steps checked");
  };
  checks.forEach(input=>input.addEventListener("change",update));update();
  const panel=$("member-home-onboarding"),hide=$("member-home-hide-checklist");
- const hidden=safeStore.get(HIDE_KEY)==="1";
+ const hidden=safeStore.get(HIDE_KEY())==="1";
  panel.hidden=hidden;
- hide.addEventListener("click",()=>{panel.hidden=true;safeStore.set(HIDE_KEY,"1");let restore=$("member-home-show-checklist");if(!restore){restore=make("button","member-home-text-button","Show first-steps checklist");restore.id="member-home-show-checklist";restore.type="button";panel.after(restore);restore.addEventListener("click",()=>{panel.hidden=false;safeStore.set(HIDE_KEY,"0");restore.remove()})}});
+ hide.addEventListener("click",()=>{panel.hidden=true;safeStore.set(HIDE_KEY(),"1");let restore=$("member-home-show-checklist");if(!restore){restore=make("button","member-home-text-button","Show first-steps checklist");restore.id="member-home-show-checklist";restore.type="button";panel.after(restore);restore.addEventListener("click",()=>{panel.hidden=false;safeStore.set(HIDE_KEY(),"0");restore.remove()})}});
 }
 async function request(path){
  const response=await fetch(API+path,{credentials:"include",cache:"no-store"});
