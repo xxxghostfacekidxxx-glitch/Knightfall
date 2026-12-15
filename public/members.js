@@ -73,7 +73,7 @@
   }
 
   async function load({ append = false } = {}) {
-    if (loadingMore) return;
+    if (!append) loadingMore = false;
     const currentRequest = ++requestNumber;
     activeController?.abort();
     const controller = new AbortController();
