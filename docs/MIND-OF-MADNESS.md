@@ -822,3 +822,12 @@ The research atlas now includes a distinct **Domestic Terrorism & Ideologically 
 Both entries are Osiris-private research records and are excluded from the shared science-reference collection. Retrieval through the owner research path includes this new category. Regression coverage asserts both distinct IDs, category membership, private retrieval, dossier links, legal distinctions and exclusion from the serial-killer category.
 
 **Safety and editorial scope:** these are historical, legal and prevention-focused records. No bomb construction, device specifications, delivery methods, target-selection guidance, attack sequences, evasion methods or other operational details are included. The McVeigh dossier centers victims, survivors and community recovery; the Kaczynski dossier treats his writings as evidence of stated ideology, not as an endorsement or blueprint. This expansion adds two records to the broader research atlas. The previously verified count of 43 referred to the serial-killer collection, not the entire multi-category atlas; that serial-killer count is unchanged. The total atlas count has not been recalculated. Automated tests and production deployment remain unverified until workflow results are available.
+
+
+## 2026-12-14 — Richard “The Iceman” Kuklinski evidence-separated dossier
+
+Added Richard Leonard Kuklinski as a dedicated offender record and created [Richard Kuklinski — The Iceman dossier](MIND-OF-MADNESS/RICHARD-KUKLINSKI-ICEMAN-DOSSIER.md). The dossier separates the four first-degree murder convictions in the principal New Jersey prosecution from his later guilty plea in the Peter Calabro case, and keeps the unprosecuted Hoffman confession in its own category.
+
+It also preserves Kuklinski's claims of 100–200-plus victims and his stories about Jimmy Hoffa, Carmine Galante, Paul Castellano, Roy DeMeo and Mafia contract work, but labels them as uncorroborated, disputed or contradicted rather than established crimes. Retired undercover ATF agent Dominick Polifrone's skepticism and estimate are attributed to him, not converted into an official victim count. The Sammy Gravano allegation is explicitly separated from Kuklinski's Calabro guilty plea; the charge against Gravano was dropped and never adjudicated.
+
+The entry is private to the existing Serial Killer Archive and excluded from shared science references. A regression assertion checks the dossier link, legal-status distinctions and separation of claims. Test execution and production deployment remain unverified until workflow results are available.
