@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const html=read("public/members.html");
+const backend=read("backend/src/index.js");
 const js=read("public/members.js");
 const css=read("public/members.css");
 
@@ -30,5 +31,29 @@ test("member directory cancels stale requests and announces pagination state",()
  assert.match(js,/paginationStatus\.textContent/);
  assert.match(js,/loadMoreButton\.disabled = true/);
  assert.match(css,/\.directory-pagination/);
+ assert.doesNotThrow(()=>new vm.Script(js,{filename:"members.js"}));
+});
+
+
+test("member discovery returns viewer-scoped connection state without exposing it to guests",()=>{
+ assert.match(backend,/const relationshipFields=user\?/);
+ assert.match(backend,/AS friend_status/);
+ assert.match(backend,/AS friend_request_id/);
+ assert.match(backend,/AS friend_request_direction/);
+ assert.match(backend,/AS is_following/);
+ assert.match(backend,/AS is_blocked_by/);
+ assert.match(backend,/viewer_authenticated:!!user/);
+ assert.match(backend,/viewer_id:user\?\.id\|\|null/);
+});
+
+test("directory cards support safe friend request, accept, cancel, and block states",()=>{
+ assert.match(js,/function connectionControl\(user\)/);
+ assert.match(js,/data-friend-user/);
+ assert.match(js,/user\.is_blocked_by/);
+ assert.match(js,/friendRequest\("\/api\/friends\/request"/);
+ assert.match(js,/method:"PATCH",body:JSON\.stringify\(\{action:"accept"\}\)/);
+ assert.match(js,/method:"DELETE"/);
+ assert.match(js,/Number\(user\.id\) === Number\(viewerId\)/);
+ assert.match(css,/\.member-connect/);
  assert.doesNotThrow(()=>new vm.Script(js,{filename:"members.js"}));
 });
