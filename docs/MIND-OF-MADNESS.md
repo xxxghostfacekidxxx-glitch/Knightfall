@@ -785,3 +785,10 @@ Expanded the existing separate Angelo Buono and Kenneth Bianchi records with ind
 - [Kenneth Bianchi — Hillside Strangler and Washington cases](MIND-OF-MADNESS/KENNETH-BIANCHI-HILLSIDE-STRANGLER-DOSSIER.md): two Washington guilty pleas and five California guilty pleas, separate sentencing, competency evidence and later legal challenges.
 
 The dossiers deliberately do not merge the two men's separate pleas, convictions, jurisdictions or sentences. Two regression assertions check their distinct records and dossier links. The archive remains at **43 indexed records**; these are expansions of existing entries, not duplicate offender records. Test execution and deployment remain unverified.
+
+
+## 2026-12-14 — Richard Chase dossier expansion
+
+Expanded the existing Richard Trenton Chase entry with [Richard Chase — The Vampire of Sacramento dossier](MIND-OF-MADNESS/RICHARD-CHASE-DOSSIER.md). The dossier covers the six-count conviction, separate jury sanity finding, three-phase trial, FBI Vault correspondence, KCRA-TV trial footage and a primary-record acquisition queue. It distinguishes behavioral profiling from evidence and legal findings. A regression assertion checks the dossier link and six-count/legal-sanity distinction.
+
+The archive remains at **43 indexed records**; this is an expansion of an existing offender entry, not a duplicate. Automated test execution and deployment remain unverified.
