@@ -1391,6 +1391,37 @@ export default { async queue(batch, env) {
     await audit(env,user,"social.group.create","social_group",null,{group_id:id,visibility});
     return json({ok:true,group:{id,name,slug,description,visibility,join_policy:joinPolicy,created_at:now}},201,origin);
   }
+  const groupDetailParts=url.pathname.split("/"),groupDetailId=groupDetailParts[4],groupDetailBase=groupDetailParts.length>=5&&groupDetailParts[1]==="api"&&groupDetailParts[2]==="social"&&groupDetailParts[3]==="groups"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupDetailId||"");
+  if(groupDetailBase&&groupDetailParts.length===5&&request.method==="GET"){
+    const viewer=await requireUser(request,env);
+    const group=await env.DB.prepare("SELECT g.id,g.name,g.slug,g.description,g.visibility,g.join_policy,g.created_at,g.owner_id,u.username AS owner_username,(SELECT COUNT(*) FROM social_group_members gm WHERE gm.group_id=g.id AND gm.status='active') AS member_count,(SELECT gm.status FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? LIMIT 1) AS membership_status,(SELECT gm.role FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? AND gm.status='active' LIMIT 1) AS viewer_role FROM social_groups g JOIN users u ON u.id=g.owner_id WHERE g.id=? AND g.status='active'").bind(viewer?.id||0,viewer?.id||0,groupDetailId).first();
+    if(!group||((group.visibility!=="public")&&group.membership_status!=="active"))return json({error:"Group not found."},404,origin);
+    return json({group,viewer_authenticated:!!viewer},200,origin);
+  }
+  if(groupDetailBase&&groupDetailParts.length===6&&groupDetailParts[5]==="members"&&request.method==="GET"){
+    const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to view group members."},401,origin);
+    const access=await env.DB.prepare("SELECT g.id,g.visibility FROM social_groups g JOIN social_group_members gm ON gm.group_id=g.id AND gm.user_id=? AND gm.status='active' WHERE g.id=? AND g.status='active'").bind(viewer.id,groupDetailId).first();
+    if(!access)return json({error:"Join this group to view its member roster."},403,origin);
+    const rows=await env.DB.prepare("SELECT u.id,u.username,u.display_name,u.avatar_url,gm.role,gm.joined_at FROM social_group_members gm JOIN users u ON u.id=gm.user_id WHERE gm.group_id=? AND gm.status='active' AND u.status='active' AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=?)) ORDER BY CASE gm.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END,gm.joined_at ASC LIMIT 100").bind(groupDetailId,viewer.id,viewer.id).all();
+    return json({members:rows.results||[]},200,origin);
+  }
+  if(groupDetailBase&&groupDetailParts.length===6&&groupDetailParts[5]==="activity"&&(request.method==="GET"||request.method==="POST")){
+    const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to view group activity."},401,origin);
+    const access=await env.DB.prepare("SELECT g.id FROM social_groups g JOIN social_group_members gm ON gm.group_id=g.id AND gm.user_id=? AND gm.status='active' WHERE g.id=? AND g.status='active'").bind(viewer.id,groupDetailId).first();
+    if(!access)return json({error:"Join this group to view its activity."},403,origin);
+    if(request.method==="GET"){
+      const before=boundedInt(url.searchParams.get("before"),Number.MAX_SAFE_INTEGER,1,Number.MAX_SAFE_INTEGER),limit=boundedInt(url.searchParams.get("limit"),30,1,50);
+      const rows=await env.DB.prepare("SELECT a.id,a.body,a.created_at,u.id AS user_id,u.username,u.display_name,u.avatar_url FROM social_activity a JOIN users u ON u.id=a.user_id JOIN social_group_members gm ON gm.group_id=a.group_id AND gm.user_id=a.user_id AND gm.status='active' WHERE a.group_id=? AND a.activity_type='group_post' AND a.visibility='group' AND a.deleted_at IS NULL AND a.id<? AND u.status='active' AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=?)) ORDER BY a.id DESC LIMIT ?").bind(groupDetailId,before,viewer.id,viewer.id,limit).all();
+      return json({activities:rows.results||[],next_before:rows.results?.length===limit?rows.results[rows.results.length-1].id:null},200,origin);
+    }
+    if(!await rateLimit(env,request,"social-group-post",20,300,viewer.id))return json({error:"Too many group posts. Wait a few minutes."},429,origin);
+    let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
+    const text=typeof body.body==="string"?body.body.trim():"";
+    if(!validText(text,5000))return json({error:"Write a group post up to 5,000 characters."},400,origin);
+    const now=new Date().toISOString(),result=await env.DB.prepare("INSERT INTO social_activity (user_id,activity_type,body,visibility,group_id,created_at,updated_at) VALUES (?,'group_post',?,'group',?,?,?)").bind(viewer.id,text,groupDetailId,now,now).run();
+    await audit(env,viewer,"social.group.post","social_activity",result.meta?.last_row_id,{group_id:groupDetailId});
+    return json({ok:true,id:result.meta?.last_row_id,created_at:now},201,origin);
+  }
   const groupJoinParts=url.pathname.split("/"); const groupJoinId=groupJoinParts[4]; const groupJoinMatch=groupJoinParts.length===6&&groupJoinParts[1]==="api"&&groupJoinParts[2]==="social"&&groupJoinParts[3]==="groups"&&groupJoinParts[5]==="join"&&typeof groupJoinId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupJoinId)?[null,groupJoinId]:null;
   if(groupJoinMatch&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to join a group."},401,origin);
