@@ -192,7 +192,8 @@ test("Osiris research retrieval ranks private archive material without sharing i
  assert.deepEqual(relevantOsirisResearch(""),[]);
 });
 
-\ntest("serial killer dossiers are grouped in one private archive and excluded from shared learning",()=>{
+
+test("serial killer dossiers are grouped in one private archive and excluded from shared learning",()=>{
  const ids=[
   "serial-whitechapel-1888","serial-holmes-1890s","serial-bundy-1970s","serial-gacy-1970s",
   "serial-dahmer-1978-1991","serial-wuornos-1989-1991","serial-shipman-1975-1998","serial-rader-1974-2005"
