@@ -836,3 +836,8 @@ The entry is private to the existing Serial Killer Archive and excluded from sha
 ### 2026-12-14 — Expanded Kuklinski source and claim audit
 
 Expanded the Richard Kuklinski dossier with a claim-by-claim audit of the 200-plus victim total, Jimmy Hoffa, Paul Castellano, Carmine Galante, Roy DeMeo, alleged Gotti/Gravano contract relationships, Robert Prongay, the Bucks County cave stories, alleged teenage murders and the family-man media narrative. Added source criticism for Philip Carlo's jailhouse-interview-based book and a clear correction that Ann Rule has no Kuklinski title in her official bibliography; Rule is cited only as a victim-centered research-method model. Added an acquisition queue for Carlo edition comparison, original court and task-force files, Capeci's reporting and a structured claim ledger. The expanded dossier distinguishes statements from proof and does not treat unverified claims as victim count.
+
+
+## 2026-12-14 — Collection-wide author research crosswalk
+
+Added [AUTHOR-RESEARCH-CROSSWALK.md](MIND-OF-MADNESS/AUTHOR-RESEARCH-CROSSWALK.md), covering all 44 current Serial Killer Archive index entries. It maps confirmed direct Ann Rule sources for Ted Bundy, Gary Ridgway and Jerry Brudos, and Philip Carlo sources for Richard Ramirez and Richard Kuklinski. It also records Rule's Andy Stack titles concerning Harvey Carignan and Randall Woodfield as candidates for future archive additions, and distinguishes Carlo's organized-crime books from serial-killer case biographies. The crosswalk sets a consistent workflow for expanding every dossier with case-appropriate authors and primary sources, without falsely attributing coverage or treating offender interviews as verified fact.
