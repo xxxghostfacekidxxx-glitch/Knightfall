@@ -237,7 +237,7 @@ test("Sickert has a dedicated Cornwell hypothesis dossier and Green River primar
  assert.ok(art);
  assert.match(art.description,/Summer Afternoon/);
  assert.match(art.description,/What Shall We Do for the Rent/);
- assert.match(art.description,/docs\\/MIND-OF-MADNESS\\/WALTER-SICKERT-DOSSIER/);
+ assert.ok(art.description.includes("docs/MIND-OF-MADNESS/WALTER-SICKERT-DOSSIER.md"));
  const whitechapel=searchMindResearch("Walter Sickert Jack the Ripper","Serial Killer Archive").find(x=>x.id==="serial-whitechapel-1888");
  assert.ok(whitechapel);
  assert.match(whitechapel.description,/sole suspect theory developed in this archive section/);
