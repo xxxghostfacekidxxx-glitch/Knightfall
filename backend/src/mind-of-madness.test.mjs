@@ -291,6 +291,22 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
 
 
 
+
+test("Angelo Buono has a separate Hillside Strangler dossier and qualified verdict history",()=>{
+ const row=searchMindResearch("Hillside Strangler Angelo Buono nine convictions one acquittal trial 1981 1983 appellate affirmance","Serial Killer Archive").find(x=>x.id==="serial-hillside-buono-1977-1978");
+ assert.ok(row);
+ assert.match(row.title,/Angelo Buono/);
+ assert.match(row.description,/nine convictions and one acquittal/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/ANGELO-BUONO-HILLSIDE-STRANGLER-DOSSIER.md"));
+});
+test("Kenneth Bianchi has a separate dossier distinguishing Washington and California pleas",()=>{
+ const row=searchMindResearch("Kenneth Bianchi Hillside Strangler Washington California guilty pleas appellate opinion","Serial Killer Archive").find(x=>x.id==="serial-hillside-bianchi-1977-1979");
+ assert.ok(row);
+ assert.match(row.title,/Kenneth Bianchi/);
+ assert.match(row.description,/two Washington murders and five California murders/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/KENNETH-BIANCHI-HILLSIDE-STRANGLER-DOSSIER.md"));
+});
+
 test("Samuel Little record links the expanded dossier and separates confessions from matched cases",()=>{
  const row=searchMindResearch("Samuel Little FBI ViCAP Texas Rangers 93 confessions multi-state cold cases","Serial Killer Archive").find(x=>x.id==="serial-little-1970-2005");
  assert.ok(row);
