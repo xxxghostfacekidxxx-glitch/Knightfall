@@ -121,6 +121,14 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - Read-back confirmed all changed source and test files exist on the default branch. The workflow run for the CI integration commit was not yet returned by GitHub at the time of this check; tests are wired but not claimed as executed or passing. Cloudflare production deployment and live-device acceptance for this batch remain unverified.
 - Email work remains explicitly deferred. No migration, paid service, email setting or entitlement was changed.
 
+### December 15, 2026 — group detail, roster, and private activity
+- Added a dedicated `/group.html?id=...` experience linked from every discovery card.
+- Added group detail API with public-group metadata access and private-group visibility restricted to active members.
+- Added active-member-only roster endpoint, with banned/inactive accounts and either-direction blocked relationships excluded from results.
+- Added group-only activity retrieval and posting. The API verifies active membership on both reads and writes, scopes every post to its group, rate-limits publishing, and never mixes group posts into the public status feed.
+- The page displays membership state, join/request controls, group activity, and member roles; guests and pending members cannot see the roster or group feed.
+- Regression coverage added for the authorization boundaries and client script parsing. Deployment and CI verification pending.
+
 ### December 15, 2026 — group discovery and membership actions
 - Extended the existing authenticated group-discovery response with each viewer's membership state, using the existing group-membership table and viewer ID. The response now distinguishes active members, pending requests and banned members without exposing private groups to non-members.
 - Added direct Join group / Request to join actions to the member-home group cards. Invite-only groups remain non-joinable from the public listing. Successful joins update the card in place; failed requests remain retryable with an announced error.
