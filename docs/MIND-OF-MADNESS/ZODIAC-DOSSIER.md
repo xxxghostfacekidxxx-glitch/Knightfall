@@ -195,3 +195,86 @@ For each image, preserve photographer, date, repository, accession or file ident
 ## 11. Editorial rule
 
 This is an offender-centered research archive, not a victim memorial collection. Keep case facts and aggregate context sufficient to understand the investigation. Do not create individual victim profiles or memorial cards. The Zodiac's letters, ciphers, investigations, evidence, photographs and unresolved identity form the core of this dossier.
+
+
+## 12. Cipher translations — solved text versus unresolved text
+
+### Z408 — accepted 1969 decryption
+
+Donald and Bettye Harden solved the homophonic-substitution cipher in August 1969. The accepted key yields **390 readable plaintext characters**, followed by an 18-character tail that does not decode into accepted English under that key. The complete decoded text is reproduced below with the writer's spelling, grammatical errors and omissions preserved. Editorial corrections must never overwrite this transcription.
+
+```text
+I LIKE KILLING PEOPLE BECAUSE IT IS SO MUCH FUN
+IT IS MORE FUN THAN KILLING WILD GAME IN THE FORREST
+BECAUSE MAN IS THE MOST DANGEROUS ANAMAL OF ALL
+TO KILL SOMETHING GIVES ME THE MOST THRILLING EXPERENCE
+IT IS EVEN BETTER THAN GETTING YOUR ROCKS OFF WITH A GIRL
+THE BEST PART OF IT IS THAE WHEN I DIE I WILL BE REBORN IN PARADICE
+AND ALL THE I HAVE KILLED WILL BECOME MY SLAVES
+I WILL NOT GIVE YOU MY NAME
+BECAUSE YOU WILL TRY TO SLOW DOWN OR STOP MY COLLECTING OF SLAVES
+FOR MY AFTERLIFE
+EBEORIETEMETHHPITI
+```
+
+**Translation status:** the first 390 letters are the accepted decryption. The final line, `EBEORIETEMETHHPITI`, is not a solved name or a verified hidden message. The usual padding explanation is a hypothesis, not a plaintext translation. Preserve it as an unresolved tail. Do not promote the circulating “Robert Emmet the hippie” anagram: its letter count does not match the 18-character sequence.
+
+### Z340 — accepted 2020 decryption
+
+The complete decoded message is already recorded in Section 3 and in `data/zodiac-ciphers.json`. Its plaintext should be displayed alongside the original 20 × 17 ciphertext grid and a readable line-broken version. Preserve original errors such as `FAN`, `BRING`, `BECAASE`, `PARADLCE` and `SOOHER` in the literal transcription; an editorial reading may put likely intended words in brackets, but must remain a separate layer.
+
+The 2020 solution by David Oranchak, Sam Blake and Jarl Van Eycke uses a transposition procedure combined with homophonic substitution. The decoded text denies that the writer was the caller on the October 1969 television programme. It supplies no name, address or independently verifiable identity.
+
+### Z13 and Z32 — no accepted translation
+
+Neither cipher has a verified plaintext. Their pages must show the original symbols, exact transcription, known repeated-symbol constraints and every published proposal in an attributed claim ledger. A proposed name, phrase, anagram or map location is not a translation merely because it can be made to fit after arbitrary spelling changes, omitted characters or invented encoding errors.
+
+For each proposal, record:
+- exact plaintext claimed, including spaces and punctuation;
+- author, date, publication or forum, and a stable source;
+- encoding model and every discretionary assumption;
+- whether repeated cipher symbols always map to the same plaintext character;
+- whether the claimed reading reproduces the entire cipher at exact length;
+- whether the method was specified before the answer was selected;
+- independent replication status and a plain-language verdict.
+
+Verdicts: **fails a hard constraint**, **possible but underdetermined**, **not reproducible**, or **independently validated**. The last label is reserved for a genuinely reproducible solution, not a popular theory.
+
+## 13. Public suspect claims, conspiracy theories and the evidence gap
+
+This is a catalogue of public accusations and speculative identity theories, not a list of established suspects. No person named below has been convicted or charged as the Zodiac. The archive must attribute each theory to the person, author, investigator or group that advanced it. It must not imply that law enforcement endorsed a theory simply because police interviewed, searched or considered someone.
+
+| Name or claim | Who advanced it / why it circulated | Evidence assessment for this archive |
+|---|---|---|
+| **Arthur Leigh Allen** | Popularised by Robert Graysmith; investigated by police and repeatedly featured in books and film. Circumstantial claims included an acquaintance's account, a Zodiac-brand watch and proximity. | Serious historical person of interest, never charged. Reported handwriting, fingerprint and partial stamp-DNA comparisons did not identify him. Keep the disputed circumstantial claims separate from forensic exclusions and document the limitations of each test. |
+| **Lawrence Kane** | Advanced by retired investigator Harvey Hines and other researchers; arguments cite circumstantial associations, witness identifications and a claimed Z13 reading. | No charge and no established physical-evidence link. A claimed cipher name is not a solution. Attribute each witness account and preserve its date and conditions. |
+| **Ross Sullivan** | Advanced by researchers focused on the 1966 Cheri Jo Bates murder and Riverside City College recollections. | No established Zodiac forensic link. Riverside Police later formally de-linked the Bates homicide from the Zodiac investigation; do not use that old linkage as established evidence. |
+| **Richard Gaikowski** | Accused by a former co-worker known as “Goldcatcher”; later promoted through voice-comparison claims and cipher interpretations. | No charge and no demonstrated forensic identification. The accuser's credibility and the limits of voice comparison must be explicit. |
+| **Richard Marshall** | Advanced by researchers based on residence, interests, equipment and circumstantial similarities. | No charge; a veteran Napa investigator publicly expressed skepticism. Similar possessions or interests are not individual identification. |
+| **Earl Van Best Jr.** | Named by his son Gary L. Stewart in a book and later documentary coverage. | No charge; handwriting-based claims are disputed and have not established identity. Family relationship is not evidence of guilt. |
+| **Gary Francis Poste** | Named in 2021 by the private Case Breakers group, using scar comparisons, circumstantial claims and a proposed cipher interpretation. | Not identified by the FBI; the agency said the case remained open. The cipher claim is not an accepted decryption. Treat the press announcement as the source of the accusation, not official confirmation. |
+| **Paul Doerr** | Proposed by author Jarett Kobek through biographical, writing and circumstantial comparisons. | No charge and no established physical link. Catalogue as a published author hypothesis, not a law-enforcement finding. |
+| **Jack Tarrance** | Promoted by stepson Dennis Kaufman, who claimed family and physical evidence. | No charge; claims remain unverified. Require original records and independent forensic examination before elevating any assertion. |
+| **Ted Kaczynski** | Internet and documentary speculation, often based on his interest in cryptography and anonymous communications. | The theory is contradicted by documented whereabouts during relevant periods; shared interest in ciphers is not evidence of identity. |
+| **BTK / Dennis Rader** | Internet speculation linking two notorious offenders through broad behavioral similarities. | No credible evidentiary link; treat as unsupported cross-case speculation. |
+| **Charles Manson or Manson-family members** | Conspiracy-style speculation amplified in popular culture and online discussions. | No substantiated link to the Zodiac correspondence or confirmed case evidence. |
+| **Ted Cruz** | Social-media joke/hoax repeated as an absurd allegation. | Chronologically impossible: he was born after the first confirmed Zodiac attacks. Retain only as an example of internet misinformation, not as a genuine suspect file. |
+| **“The FBI already knows and is covering it up”** | A recurring conspiracy claim, often attached to private suspect announcements or selective readings of redacted records. | No public evidence establishes a concealed official identification. Redactions and an open investigation do not prove a cover-up. Record the source of each specific allegation and the actual agency statement. |
+
+### Required handling rules for the theory register
+
+1. **No suspect becomes “the Zodiac” by repetition.** The offender identity remains unidentified unless a competent authority establishes it with evidence.
+2. **Separate official investigative attention from public accusation.** Being interviewed, searched, investigated or named in a book does not establish guilt.
+3. **No cipher laundering.** Z13 and Z32 cannot be used to “confirm” a suspect when their plaintexts are unknown. A theory that first chooses a name and then bends the cipher to spell it is circular.
+4. **No guilt by resemblance or hobby.** Similar handwriting, a watch logo, a scar, geographic proximity, military service, cryptography interest or an alleged voice resemblance must be described with its actual evidentiary limits.
+5. **Preserve the debunking trail.** Store the original claim, its author, publication date, later corrections, contrary evidence and current status. Do not silently delete a discredited theory; mark it clearly as rejected, unsupported or impossible.
+6. **Avoid false equivalence.** A well-documented police person of interest and a viral joke do not deserve the same evidentiary weight.
+7. **Use neutral labels in the interface.** “Public theory,” “historical person of interest,” “unsupported claim” and “contradicted claim” are acceptable. “Confirmed suspect” is not.
+
+**Research references**
+- [HISTORY — Could Any of These Men Have Been the Zodiac Killer?](https://www.history.com/articles/could-any-of-these-men-have-been-the-zodiac-killer)
+- [ABC News — The Zodiac Killer case and the Gary Poste claim](https://www.abc.net.au/news/2021-10-07/zodiac-killer-could-be-gary-poste/100520022)
+- [ABC News — Suspect theories and the case's continuing uncertainty](https://www.abc.net.au/news/2024-12-22/the-zodiac-killer-case-continues-to-mystify-audiences/104721684)
+- [FBI Vault — The Zodiac Killer](https://vault.fbi.gov/The%20Zodiac%20Killer)
+- [Zodiac Killer Ciphers Wiki — Z408 solution and unresolved final 18 characters](https://zodiackillerciphers.com/wiki/index.php?title=Solved_408-character_cipher)
+- [Open Cryptology — On the 32-Character Zodiac Cipher](https://opencryptology.org/2023/982/text)
