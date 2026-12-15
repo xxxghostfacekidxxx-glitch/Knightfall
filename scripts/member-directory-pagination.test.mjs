@@ -180,6 +180,12 @@ test("group moderation protects role hierarchy and audits owner or moderator act
  assert.match(groupJs,/group\.viewer_role==="moderator"/);
  assert.doesNotThrow(()=>new vm.Script(groupJs,{filename:"group.js"}));
  assert.match(backend,/request\.method==="PATCH"/);
+ assert.match(backend,/action==="promote"\|\|action==="demote"/);
+ assert.match(backend,/Only the group owner can change moderator roles/);
+ assert.match(backend,/group_moderator_promoted/);
+ assert.match(backend,/group_moderator_demoted/);
+ assert.match(groupJs,/moderate\(member\.id,"promote",promote\)/);
+ assert.match(groupJs,/moderate\(member\.id,"demote",demote\)/);
  assert.match(backend,/social-group-settings",10,300,viewer\.id/);
  assert.match(backend,/Only the active group owner can change group settings/);
  assert.match(groupPage,/id="group-settings-form"/);
