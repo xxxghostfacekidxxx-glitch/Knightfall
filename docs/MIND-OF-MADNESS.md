@@ -694,3 +694,13 @@ These collections include historical material that may be graphic. The catalog s
 ### Google Drive source recovery status
 
 The connected tools available in this session do not expose a Google Drive file-search action. Library search and Gmail searches did not return the user's Green River transcript files. The public documents above were located independently; they are not being represented as files recovered from the user's Drive. Once the Drive files are available in the conversation or through an authorized Drive connection, match them against the case number and document titles, then index the exact transcript pages and source metadata.
+
+
+### Green River historical photo index
+
+- [Seattle Post-Intelligencer / MOHAI archive gallery: Ridgway and Green River investigation](https://www.seattlepi.com/local/article/Green-River-Killer-Gary-Ridgway-Photos-from-the-4954198.php) — period images of Ridgway, investigators, searches, excavation scenes, court appearances and evidence recovery. The article credits the Museum of History & Industry (MOHAI), the Seattle P-I Collection and named photographers.
+- [Seattle P-I archive: Green River task-force photo collection](https://www.seattlepi.com/local/article/Green-River-Killer-Gary-Ridgway-s-victims-in-4954284.php) — companion photo archive. This includes case-era identification and recovery imagery; it is not a complete police evidence file.
+- [King County Sheriff's Office official Green River investigation history](https://kingcounty.gov/depts/sheriff/about-us/enforcement/investigations/green-river.aspx) — official case chronology and investigation context.
+- [Prosecutor's Summary of the Evidence, alternate archived copy](https://www.microtrace.com/wp/wp-content/uploads/2013/09/GreenRiverProsSummary.pdf) — includes the State's account of forensic comparisons and investigative chronology.
+
+Photo cataloguing rules: classify each image as offender portrait, booking/court image, investigator/search scene, property/evidence image, recovery scene, forensic reconstruction or crime-scene image. Preserve photographer, original collection, date, rights and whether the image is an original or later reproduction. Do not label a search-site photograph as a murder-scene photograph unless the source establishes that distinction.
