@@ -7,7 +7,7 @@ const read=path=>readFileSync(new URL("../public/"+path,import.meta.url),"utf8")
 const social=read("social-hub.js"),html=read("social.html"),friends=read("friends.js"),messages=read("messages.html");
 test("group discovery uses authenticated server search and prevents stale results",()=>{
  assert.match(html,/id="group-search"/);
- assert.match(social,/encodeURIComponent\(query\)/);
+ assert.match(social,/params\.set\("q",query\)/);
  assert.match(social,/epoch!==groupSearchEpoch/);
  assert.match(social,/groupSearchTimer=setTimeout\(loadGroups,250\)/);
  assert.match(social,/credentials:"include"/);
