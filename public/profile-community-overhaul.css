@@ -1,6 +1,10 @@
 /* Knightfall member profile presentation, November 2026.
    Respects per-member --profile-accent, existing photos and game features. */
 .profile-shell{width:min(1120px,calc(100% - 2rem));max-width:1120px}
+#profile .profile-shared-groups{margin:1rem 0;padding:clamp(1rem,2.3vw,1.4rem);border:1px solid color-mix(in srgb,var(--profile-accent,#b25b68) 32%,#38314a);border-radius:15px;background:linear-gradient(145deg,#1a1425,#10101a)}
+#profile .profile-shared-groups h2{margin:.2rem 0 .8rem;font-size:1.15rem}
+#profile .profile-shared-groups ul{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;list-style:none}
+#profile .profile-shared-groups li{padding:.55rem .8rem;border:1px solid rgba(178,91,104,.3);border-radius:999px;background:rgba(178,91,104,.08);color:#e5d7ce;font-size:.82rem}
 .profile-quick-links[hidden]{display:none!important}
 .profile-shell .profile-quick-links{
   display:flex;gap:.55rem;align-items:center;max-width:100%;
