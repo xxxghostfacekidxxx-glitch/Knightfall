@@ -188,6 +188,20 @@ function render(d,adminView=false,ownProfile=false,signedIn=true){
   const stats=root.querySelector(".profile-stats");
   if(stats)stats.after(about);
   else root.append(about);
+  if(!adminView&&Array.isArray(d.shared_groups)&&d.shared_groups.length){
+    const groupsSection=document.createElement("section");
+    groupsSection.className="profile-shared-groups";
+    const kicker=document.createElement("p");kicker.className="eyebrow";kicker.textContent="COMMON GROUND";
+    const title=document.createElement("h2");title.textContent="Groups you share";
+    const list=document.createElement("ul");list.setAttribute("aria-label","Groups shared with this member");
+    for(const group of d.shared_groups.slice(0,8)){
+      if(!group||typeof group.name!=="string")continue;
+      const item=document.createElement("li");
+      const name=document.createElement("strong");name.textContent=group.name;
+      item.append(name);list.append(item);
+    }
+    if(list.children.length){groupsSection.append(kicker,title,list);about.after(groupsSection);}
+  }
   const walletPanel=document.querySelector("#profile-wallet");
   if(walletPanel)about.after(walletPanel);
   if(walletPanel&&ownProfile&&!adminView){
