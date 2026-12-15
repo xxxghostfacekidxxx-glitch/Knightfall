@@ -198,7 +198,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
  const ids=[
   "serial-whitechapel-1888","serial-holmes-1890s","serial-bundy-1970s","serial-gacy-1970s",
   "serial-dahmer-1978-1991","serial-wuornos-1989-1991","serial-shipman-1975-1998","serial-rader-1974-2005",
-  "serial-boston-strangler-1962-1964","serial-little-1970-2005","serial-gaskins-1950s-1982","serial-chikatilo-1978-1990","serial-kurten-1929-1930",
+  "serial-boston-strangler-1962-1964","serial-jack-unterweger-1974-1994","serial-little-1970-2005","serial-gaskins-1950s-1982","serial-chikatilo-1978-1990","serial-kurten-1929-1930",
   "serial-ridgeway-1982-2001","serial-kemper-1964-1973","serial-ramirez-1984-1985","serial-sutcliffe-1975-1980",
   "serial-west-1967-1987","serial-brady-hindley-1963-1965","serial-fish-1924-1934","serial-berkowitz-1976-1977",
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
@@ -207,7 +207,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,40);
+ assert.equal(records.length,41);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -284,6 +284,18 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
  assert.match(row.description,/People v. Seda/);
  assert.ok(row.description.includes("docs/MIND-OF-MADNESS/HERIBERTO-SEDA-NEW-YORK-ZODIAC-DOSSIER.md"));
  assert.equal(row.category,"Serial Killer Archive");
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
+
+
+test("Jack Unterweger has a dedicated dossier and legally qualified case record",()=>{
+ const row=searchMindResearch("Jack Unterweger Austrian Murder Poet Miami arrest Graz trial","Serial Killer Archive").find(x=>x.id==="serial-jack-unterweger-1974-1994");
+ assert.ok(row);
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.match(row.title,/Jack Unterweger/);
+ assert.match(row.description,/died before appellate review/);
+ assert.match(row.description,/nine but died/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/JACK-UNTERWEGER-DOSSIER.md"));
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
 });
 
