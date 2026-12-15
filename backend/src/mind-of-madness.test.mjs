@@ -237,7 +237,7 @@ test("Sickert has a dedicated Cornwell hypothesis dossier and Green River primar
  const dossier=sickert.find(x=>x.id==="serial-sickert-cornwell-1888");
  assert.match(dossier.description,/Jack the Ripper's Bedroom/);
  assert.match(dossier.description,/DNA/);
- assert.match(dossier.description,/not an established offender identification/);
+ assert.match(dossier.description,/not a claim that Sickert was convicted or officially identified/);
  const art=searchMindResearch("Camden Town Murder Series No 1 No 2","Serial Killer Archive").find(x=>x.id==="serial-sickert-camden-town-art");
  assert.ok(art);
  assert.match(art.description,/Summer Afternoon/);
