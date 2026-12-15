@@ -18,12 +18,12 @@ test("profile connection control supports request, accept, cancel, and accepted 
  assert.match(profile,/u\.friend_request_direction==="incoming"/);
  assert.match(profile,/method:"PATCH",body:JSON\.stringify\(\{action:"accept"\}\)/);
  assert.match(profile,/method:"DELETE"/);
- assert.match(profile,/friendButton\.textContent="Cancel request"/);
+ assert.match(profile,/friendButton\.textContent=u\.friend_status==="accepted"\?"Friends ✓":"Cancel request"/);
 });
 
 test("blocked relationships cannot initiate profile follow or messaging",()=>{
  assert.match(profile,/friendButton\.disabled=!!u\.is_blocked\|\|!!u\.is_blocked_by/);
  assert.match(profile,/f\.disabled=!!u\.is_blocked\|\|!!u\.is_blocked_by/);
- assert.match(profile,/message\.disabled=u\.is_blocked\|\|u\.is_blocked_by/);
+ assert.match(profile,/if\(message\)message\.disabled=u\.is_blocked\|\|u\.is_blocked_by/);
  assert.doesNotThrow(()=>new vm.Script(profile,{filename:"profile.js"}));
 });
