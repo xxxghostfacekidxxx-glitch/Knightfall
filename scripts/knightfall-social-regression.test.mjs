@@ -11,7 +11,7 @@ test("group discovery uses authenticated server search and prevents stale result
  assert.match(social,/epoch!==groupSearchEpoch/);
  assert.match(social,/groupSearchTimer=setTimeout\(loadGroups,250\)/);
  assert.match(social,/credentials:"include"/);
- assert.match(social,/groupLink\.href="\\/group\.html\\?id="/);
+ assert.match(social,/groupLink\.href="\/group\.html\?id="/);
 });
 test("social feed prevents duplicate pagination and recovers its loading state",()=>{
  assert.match(social,/if\(loadingFeed\|\|\(older&&!before\)\)return/);
