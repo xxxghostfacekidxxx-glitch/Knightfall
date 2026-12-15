@@ -40,12 +40,35 @@ function renderGroups(groups){
  const valid=Array.isArray(groups)?groups.slice(0,4):[];
  if(!valid.length){root.append(make("p","member-home-empty","No public groups are listed yet. Visit Groups & Activity to explore."));return}
  for(const group of valid){
-  const link=make("a","member-home-group");
-  link.href="/social.html";
+  const card=make("article","member-home-group");
   const title=make("strong","",group.name||"Interest group");
   const description=make("span","",group.description||"A place to meet people with shared interests.");
-  const meta=make("small","",String(Number(group.member_count)||0)+" members · "+(group.join_policy==="approval"?"Request to join":"Open community"));
-  link.append(title,description,meta);root.append(link);
+  const meta=make("small","",String(Number(group.member_count)||0)+" members");
+  const footer=make("div","member-home-group-footer");
+  const feedback=make("small","member-home-group-feedback","");
+  feedback.setAttribute("role","status");
+  const membership=String(group.membership_status||"");
+  if(membership==="active")text(feedback,"You're a member");
+  else if(membership==="pending")text(feedback,"Your request is pending");
+  else if(membership==="banned")text(feedback,"Access restricted");
+  else if(group.visibility==="invite"||group.join_policy==="invite")text(feedback,"Invite only");
+  else{
+   const label=group.join_policy==="approval"?"Request to join":"Join group";
+   const button=make("button","member-home-join",label);button.type="button";
+   button.addEventListener("click",async()=>{
+    if(!group.id||button.disabled)return;
+    button.disabled=true;button.textContent=group.join_policy==="approval"?"Sending request…":"Joining…";
+    try{
+     const result=await request("/api/social/groups/"+encodeURIComponent(group.id)+"/join",{method:"POST"});
+     group.membership_status=result.status||"pending";
+     text(feedback,group.membership_status==="active"?"You're a member":"Your request is pending");
+     button.remove();
+    }catch(error){button.disabled=false;button.textContent=label;text(feedback,error.message)}
+   });
+   footer.append(button);
+  }
+  footer.append(feedback);
+  card.append(title,description,meta,footer);root.append(card);
  }
 }
 function checklistState(){
@@ -64,8 +87,8 @@ function checklistState(){
  panel.hidden=hidden;
  hide.addEventListener("click",()=>{panel.hidden=true;safeStore.set(HIDE_KEY(),"1");let restore=$("member-home-show-checklist");if(!restore){restore=make("button","member-home-text-button","Show first-steps checklist");restore.id="member-home-show-checklist";restore.type="button";panel.after(restore);restore.addEventListener("click",()=>{panel.hidden=false;safeStore.set(HIDE_KEY(),"0");restore.remove()})}});
 }
-async function request(path){
- const response=await fetch(API+path,{credentials:"include",cache:"no-store"});
+async function request(path,options={}){
+ const response=await fetch(API+path,{credentials:"include",cache:"no-store",...options});
  const data=await response.json().catch(()=>({}));
  if(!response.ok){const error=Error(data.error||"Request failed ("+response.status+").");error.status=response.status;throw error}
  return data;
