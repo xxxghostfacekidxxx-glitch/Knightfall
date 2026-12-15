@@ -775,3 +775,13 @@ Automated test execution and production deployment remain to be verified.
 Expanded the existing Samuel Little catalog entry rather than creating a duplicate offender. Added [Samuel Little — multi-state cold-case dossier](MIND-OF-MADNESS/SAMUEL-LITTLE-DOSSIER.md), covering the three California murder convictions, the LAPD DNA links, FBI ViCAP and Texas Rangers case matching, the 93 confessions, dated agency match totals, and the unresolved case-by-case research queue.
 
 The record explicitly separates convictions, matched cases, corroborated leads and unmatched confessions. The archive remains at **43 indexed records**; this is a substantive dossier expansion, not a new offender count. A regression test checks the dossier link and legal/evidentiary distinctions. Automated test execution and deployment remain unverified.
+
+
+## 2026-12-14 — Hillside Strangler dossier expansion
+
+Expanded the existing separate Angelo Buono and Kenneth Bianchi records with individual dossiers:
+
+- [Angelo Buono Jr. — Hillside Strangler case](MIND-OF-MADNESS/ANGELO-BUONO-HILLSIDE-STRANGLER-DOSSIER.md): nine California murder convictions, one acquittal, trial and appellate history.
+- [Kenneth Bianchi — Hillside Strangler and Washington cases](MIND-OF-MADNESS/KENNETH-BIANCHI-HILLSIDE-STRANGLER-DOSSIER.md): two Washington guilty pleas and five California guilty pleas, separate sentencing, competency evidence and later legal challenges.
+
+The dossiers deliberately do not merge the two men's separate pleas, convictions, jurisdictions or sentences. Two regression assertions check their distinct records and dossier links. The archive remains at **43 indexed records**; these are expansions of existing entries, not duplicate offender records. Test execution and deployment remain unverified.
