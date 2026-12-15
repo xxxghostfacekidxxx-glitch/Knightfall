@@ -133,6 +133,7 @@ test("group discovery supports server-side scopes, sorting, and safe join states
 
 
 test("group detail APIs enforce membership privacy and expose group-only activity",()=>{
+ const social=read("public/social-hub.js");
  const groupPage=read("public/group.html");
  const groupJs=read("public/group.js");
  assert.match(backend,/groupDetailBase&&groupDetailParts\.length===5&&request\.method==="GET"/);
