@@ -202,10 +202,11 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-west-1967-1987","serial-brady-hindley-1963-1965","serial-fish-1924-1934","serial-berkowitz-1976-1977",
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
   "serial-camargo-1970s-1980s","serial-panzram-1910s-1920s","serial-stano-1969-1980","serial-milat-1989-1993",
-  "serial-keyes-2001-2012"
+  "serial-keyes-2001-2012",
+  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,29);
+ assert.equal(records.length,33);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
