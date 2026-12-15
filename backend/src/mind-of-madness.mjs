@@ -373,4 +373,4 @@ export function relevantMindResearch(message){
 }
 
 // Shared research references (including AI case studies) are separate from CC0 metadata and private owner collections.
-export const sharedScienceReferences=Object.freeze(mindResearch.filter(r=>r.category!=="Military history"&&r.category!=="Osiris Personal Archive"&&r.category!=="Serial Killer Archive"&&r.category!=="Domestic Terrorism & Ideologically Motivated Violence"));
+export const sharedScienceReferences=Object.freeze(mindResearch.filter(r=>r.category!=="Military history"&&r.category!=="Osiris Personal Archive"&&r.category!=="Serial Killer Archive"&&r.category!=="Domestic Terrorism & Ideologically Motivated Violence"&&r.category!=="Violent Crime & Criminal Psychology"));
