@@ -1463,7 +1463,7 @@ export default { async queue(batch, env) {
     const noticeKind=action==="remove"?"group_member_removed":action==="approve"?"group_join_approved":"group_join_declined";
     const noticeTitle=action==="remove"?"You were removed from a group":action==="approve"?"Your group request was approved":"Your group request was declined";
     const noticeBody=action==="remove"?"Your membership in "+moderator.group_name+" was removed.":action==="approve"?"Your request to join "+moderator.group_name+" was approved.":"Your request to join "+moderator.group_name+" was declined.";
-    try{await createNotification(env,{userId:targetId,actorId:viewer.id,kind:noticeKind,targetType:"group",title:noticeTitle,body:noticeBody,url:action==="remove"?"/social.html":"/group.html?id="+encodeURIComponent(groupDetailId)});}catch(error){console.warn("group_moderation_notification_failed",String(error));}
+    try{await createNotification(env,{userId:targetId,actorId:viewer.id,kind:noticeKind,targetType:"group",title:noticeTitle,body:noticeBody,url:action==="approve"?"/group.html?id="+encodeURIComponent(groupDetailId):"/social.html"});}catch(error){console.warn("group_moderation_notification_failed",String(error));}
     return json({ok:true,action,user_id:targetId},200,origin);
   }
   const groupJoinParts=url.pathname.split("/"); const groupJoinId=groupJoinParts[4]; const groupJoinMatch=groupJoinParts.length===6&&groupJoinParts[1]==="api"&&groupJoinParts[2]==="social"&&groupJoinParts[3]==="groups"&&groupJoinParts[5]==="join"&&typeof groupJoinId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupJoinId)?[null,groupJoinId]:null;
