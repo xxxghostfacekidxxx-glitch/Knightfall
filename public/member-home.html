@@ -25,6 +25,43 @@
       </div>
     </section>
 
+
+    <section class="member-home-section member-home-personal" id="member-home-personal" aria-labelledby="member-home-personal-title" hidden>
+      <div class="member-home-section-heading">
+        <p class="member-home-eyebrow">YOUR KNIGHTFALL PULSE</p>
+        <h2 id="member-home-personal-title">Your world, at a glance.</h2>
+        <p>Real updates from your account and the community. Private activity stays private.</p>
+      </div>
+      <div class="member-home-pulse-grid" aria-label="Your account summary">
+        <a class="member-home-pulse-card" href="/notifications.html"><span class="member-home-pulse-label">Unread alerts</span><strong id="member-home-unread">—</strong><span>Open notifications ↗</span></a>
+        <a class="member-home-pulse-card" href="/social.html"><span class="member-home-pulse-label">Community</span><strong id="member-home-activity-count">—</strong><span>Recent public activity ↗</span></a>
+        <a class="member-home-pulse-card" href="/social.html"><span class="member-home-pulse-label">Find your people</span><strong>Groups</strong><span>Discover interest spaces ↗</span></a>
+      </div>
+      <div class="member-home-live-grid">
+        <section class="member-home-live-panel" aria-labelledby="member-home-feed-title">
+          <div class="member-home-panel-heading"><div><p class="member-home-eyebrow">FROM THE COMMUNITY</p><h3 id="member-home-feed-title">Recent activity</h3></div><a href="/social.html">Open feed ↗</a></div>
+          <p class="member-home-live-status" id="member-home-feed-status" role="status" aria-live="polite">Loading community activity…</p>
+          <div id="member-home-feed" class="member-home-feed"></div>
+        </section>
+        <section class="member-home-live-panel" aria-labelledby="member-home-groups-title">
+          <div class="member-home-panel-heading"><div><p class="member-home-eyebrow">FIND YOUR CORNER</p><h3 id="member-home-groups-title">Interest groups</h3></div><a href="/social.html">Explore all ↗</a></div>
+          <p class="member-home-live-status" id="member-home-groups-status" role="status" aria-live="polite">Finding public groups…</p>
+          <div id="member-home-groups" class="member-home-groups"></div>
+        </section>
+      </div>
+      <div class="member-home-refresh-row"><span id="member-home-refresh-status" role="status" aria-live="polite">Your personal panels load when you open this page.</span><button id="member-home-refresh" type="button">Refresh my updates ↻</button></div>
+    </section>
+
+    <section class="member-home-section member-home-onboarding member-home-personal" id="member-home-onboarding" aria-labelledby="member-home-onboarding-title" hidden>
+      <div class="member-home-section-heading"><p class="member-home-eyebrow">YOUR FIRST FEW STEPS</p><h2 id="member-home-onboarding-title">Make this place yours.</h2><p>A lightweight checklist you control. Check off what you've done, hide it when you're ready, and bring it back whenever you need it.</p></div>
+      <div class="member-home-checklist" id="member-home-checklist">
+        <label><input type="checkbox" value="profile"><span><strong>Shape your profile</strong><small>Add the bio and interests you want people to see.</small></span><a href="/profile-edit.html">Edit profile ↗</a></label>
+        <label><input type="checkbox" value="people"><span><strong>Meet the members</strong><small>Find people whose interests overlap with yours.</small></span><a href="/members.html">Browse members ↗</a></label>
+        <label><input type="checkbox" value="community"><span><strong>Join a conversation</strong><small>Visit the Madhouse and find a discussion.</small></span><a href="/community.html">Enter the Madhouse ↗</a></label>
+        <label><input type="checkbox" value="group"><span><strong>Explore an interest group</strong><small>Find a corner of Knightfall that feels like yours.</small></span><a href="/social.html">Find groups ↗</a></label>
+      </div>
+      <div class="member-home-checklist-footer"><span id="member-home-checklist-progress" role="status" aria-live="polite">0 of 4 steps checked</span><button id="member-home-hide-checklist" type="button" class="member-home-text-button">Hide checklist</button></div>
+    </section>
     <section class="member-home-section" aria-labelledby="member-home-start-title">
       <div class="member-home-section-heading">
         <p class="member-home-eyebrow">A GOOD PLACE TO BEGIN</p>
