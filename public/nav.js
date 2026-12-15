@@ -396,6 +396,7 @@
       <details class="kf-nav-group kf-profile-group" hidden>
         <summary>My Account <span aria-hidden="true">⌄</span></summary>
         <div class="kf-nav-menu">
+          <a href="/member-home.html">My Knightfall Home</a>
           <a href="/friends.html">Friends</a>
           <a class="kf-notify" href="/notifications.html">Notifications <span class="kf-notify-badge" hidden>0</span></a>
           <a class="kf-account-link" href="/account.html">Settings &amp; Tools</a>
