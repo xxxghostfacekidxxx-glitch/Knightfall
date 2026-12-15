@@ -362,7 +362,7 @@ export function relevantOsirisResearch(message){
   const hay=[r.title,r.tags,r.description,r.source,r.type,r.category].join(" ").toLowerCase().replaceAll("-"," ");
   const score=words.reduce((n,w)=>n+(hay.includes(w)?(r.title.toLowerCase().includes(w)?4:r.tags.toLowerCase().includes(w)?3:1):0),0);
   return {r,score};
- }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.r.title.localeCompare(b.r.title)).slice(0,8).map(x=>x.r);
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.r.title.localeCompare(b.r.title)).slice(0,12).map(x=>x.r);
 }
 export function relevantMindResearch(message){
  const q=String(message||"").toLowerCase().slice(0,3000);
