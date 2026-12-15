@@ -215,5 +215,5 @@ A phase is not complete because a design or source commit exists. It requires:
 ### December 15, 2026 — group moderation
 - Added owner/moderator-only access to pending join requests and audited approve, decline, and member-removal actions.
 - Owners and moderators can review pending requests. Moderators may remove regular members; only owners may remove moderators. The owner account is protected from member-removal actions.
-- Moderation actions are authenticated, rate-limited, role-checked server-side, and recorded in the existing audit stream. Request and roster details continue to honor profile visibility and block relationships.
+- Moderation actions are authenticated, rate-limited, role-checked server-side, and recorded in the existing audit stream. Members receive in-app notifications when requests are approved or declined or membership is removed. Request and roster details continue to honor profile visibility and block relationships.
 - Added a group detail moderation panel, request controls, and eligible member-removal controls. No schema migration or paid service was introduced. Deployment and CI verification remain pending.
