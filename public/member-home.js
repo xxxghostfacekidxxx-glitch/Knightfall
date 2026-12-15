@@ -1,38 +1,105 @@
 (()=>{"use strict";
-const status=document.getElementById("member-home-status");
-const intro=document.getElementById("member-home-intro");
 const API="https://api.ash-fall.com";
-function setGuest(){
- status.textContent="You're viewing the public preview.";
- intro.textContent="Sign in to make this your personal starting point, then find your people, conversations and favorite corners of Knightfall.";
+const $=id=>document.getElementById(id);
+const text=(node,value)=>{if(node)node.textContent=String(value??"")};
+const make=(tag,className,value)=>{const node=document.createElement(tag);if(className)node.className=className;if(value!==undefined)node.textContent=String(value);return node};
+const safeStore={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,value){try{localStorage.setItem(key,value)}catch{} }};
+const CHECK_KEY="kf:member-home-checklist:v1";
+const HIDE_KEY="kf:member-home-checklist-hidden:v1";
+let identity=null,refreshing=false;
+function guestView(){
+ text($("member-home-status"),"You're viewing the public preview.");
+ text($("member-home-intro"),"Sign in to make this your personal starting point, then find your people, conversations and favorite corners of Knightfall.");
+ document.querySelectorAll(".member-home-personal").forEach(section=>section.hidden=true);
  const actions=document.querySelector(".member-home-hero-actions");
- if(actions){
-  actions.replaceChildren();
-  const sign=document.createElement("a");sign.className="member-home-button primary";sign.href="/auth.html?next=%2Fmember-home.html";sign.textContent="Sign in to Knightfall";
-  const explore=document.createElement("a");explore.className="member-home-button";explore.href="/chaos-cartridge.html";explore.textContent="Explore the arcade";
-  actions.append(sign,explore);
+ if(actions){actions.replaceChildren();const sign=make("a","member-home-button primary","Sign in to Knightfall");sign.href="/auth.html?next=%2Fmember-home.html";const explore=make("a","member-home-button","Explore the arcade");explore.href="/chaos-cartridge.html";actions.append(sign,explore)}
+}
+function formatDate(value){
+ if(!value)return "";
+ const date=new Date(String(value).replace(" ","T")+(String(value).includes("Z")||/[+-]\d\d:\d\d$/.test(String(value))?"":"Z"));
+ return Number.isFinite(date.getTime())?date.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Recently";
+}
+function renderActivity(items){
+ const root=$("member-home-feed");root.replaceChildren();
+ const valid=Array.isArray(items)?items.slice(0,5):[];
+ text($("member-home-activity-count"),valid.length?String(valid.length):"—");
+ if(!valid.length){root.append(make("p","member-home-empty","No public community posts to show yet. Start the first conversation."));return}
+ for(const item of valid){
+  const article=make("article","member-home-feed-item");
+  const meta=make("div","member-home-feed-meta");
+  const author=make("strong","",item.display_name||item.username||"Knightfall member");
+  const handle=make("span","",item.username?"@"+item.username:"");
+  const time=make("time","",formatDate(item.created_at));if(item.created_at)time.dateTime=String(item.created_at);
+  meta.append(author,handle,time);
+  article.append(meta,make("p","",item.body||""));
+  root.append(article);
  }
 }
-async function load(){
+function renderGroups(groups){
+ const root=$("member-home-groups");root.replaceChildren();
+ const valid=Array.isArray(groups)?groups.slice(0,4):[];
+ if(!valid.length){root.append(make("p","member-home-empty","No public groups are listed yet. Visit Groups & Activity to explore."));return}
+ for(const group of valid){
+  const link=make("a","member-home-group");
+  link.href="/social.html";
+  const title=make("strong","",group.name||"Interest group");
+  const description=make("span","",group.description||"A place to meet people with shared interests.");
+  const meta=make("small","",String(Number(group.member_count)||0)+" members · "+(group.join_policy==="approval"?"Request to join":"Open community"));
+  link.append(title,description,meta);root.append(link);
+ }
+}
+function checklistState(){
+ let saved={};try{saved=JSON.parse(safeStore.get(CHECK_KEY)||"{}")}catch{}
+ const checks=[...document.querySelectorAll("#member-home-checklist input[type=checkbox]")];
+ for(const input of checks)input.checked=saved[input.value]===true;
+ const update=()=>{
+  const state={};for(const input of checks)state[input.value]=input.checked;
+  safeStore.set(CHECK_KEY,JSON.stringify(state));
+  const done=checks.filter(input=>input.checked).length;
+  text($("member-home-checklist-progress"),done+" of "+checks.length+" steps checked");
+ };
+ checks.forEach(input=>input.addEventListener("change",update));update();
+ const panel=$("member-home-onboarding"),hide=$("member-home-hide-checklist");
+ const hidden=safeStore.get(HIDE_KEY)==="1";
+ panel.hidden=hidden;
+ hide.addEventListener("click",()=>{panel.hidden=true;safeStore.set(HIDE_KEY,"1");let restore=$("member-home-show-checklist");if(!restore){restore=make("button","member-home-text-button","Show first-steps checklist");restore.id="member-home-show-checklist";restore.type="button";panel.after(restore);restore.addEventListener("click",()=>{panel.hidden=false;safeStore.set(HIDE_KEY,"0");restore.remove()})}});
+}
+async function request(path){
+ const response=await fetch(API+path,{credentials:"include",cache:"no-store"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){const error=Error(data.error||"Request failed ("+response.status+").");error.status=response.status;throw error}
+ return data;
+}
+async function loadPanels(){
+ if(refreshing||!identity)return;
+ refreshing=true;
+ const refresh=$("member-home-refresh");refresh.disabled=true;text($("member-home-refresh-status"),"Refreshing your Knightfall pulse…");
+ const jobs=[
+  request("/api/notifications?unread=true&limit=1").then(data=>{text($("member-home-unread"),Number(data.unread_count)||0)}).catch(error=>{text($("member-home-unread"),"—");text($("member-home-refresh-status"),"Alerts unavailable: "+error.message)}),
+  request("/api/social/activity?limit=5").then(data=>{renderActivity(data.activities);text($("member-home-feed-status"),data.activities?.length?"Latest public community posts.":"No public posts available yet.")}).catch(error=>{text($("member-home-feed-status"),"Community feed unavailable: "+error.message);$("member-home-feed").replaceChildren(make("p","member-home-empty","Open Groups & Activity to try again."));text($("member-home-activity-count"),"—")}),
+  request("/api/social/groups").then(data=>{renderGroups(data.groups);text($("member-home-groups-status"),data.groups?.length?"A few spaces worth exploring.":"No public groups available yet.")}).catch(error=>{text($("member-home-groups-status"),"Group discovery unavailable: "+error.message);$("member-home-groups").replaceChildren(make("p","member-home-empty","Open Groups & Activity to try again."))})
+ ];
+ await Promise.allSettled(jobs);
+ if($("member-home-refresh-status").textContent==="Refreshing your Knightfall pulse…")text($("member-home-refresh-status"),"Your updates are current.");
+ refreshing=false;refresh.disabled=false;
+}
+async function start(){
  try{
-  let data=null;
-  if(window.KnightfallIdentity?.initial){
-   data=await window.KnightfallIdentity.initial();
-  }else{
-   const response=await fetch(API+"/api/auth/me",{credentials:"include",cache:"no-store"});
-   if(response.status===401||response.status===403){setGuest();return}
-   if(!response.ok)throw new Error("Account details are temporarily unavailable.");
-   data=await response.json();
-  }
-  const user=data?.user;
-  if(!user||user.status!=="active"){setGuest();return}
-  const name=String(user.display_name||user.username||"member").trim().slice(0,80);
-  status.textContent="Signed in as @"+String(user.username||"member").trim().slice(0,40);
-  intro.textContent="Welcome back, "+name+". Your people, conversations, games and creative spaces are one step away.";
- }catch{
-  status.textContent="Your member home is ready.";
-  intro.textContent="Your people, conversations, games and creative spaces start here.";
+  const data=window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await request("/api/auth/me");
+  identity=data?.user||null;
+  if(!identity||identity.status!=="active"){guestView();return}
+  const name=String(identity.display_name||identity.username||"member").trim().slice(0,80);
+  text($("member-home-status"),"Signed in as @"+String(identity.username||"member").trim().slice(0,40));
+  text($("member-home-intro"),"Welcome back, "+name+". Your people, conversations, games and creative spaces are one step away.");
+  document.querySelectorAll(".member-home-personal").forEach(section=>section.hidden=false);
+  checklistState();
+  $("member-home-refresh").addEventListener("click",loadPanels);
+  await loadPanels();
+ }catch(error){
+  text($("member-home-status"),"Your member home is ready.");
+  text($("member-home-intro"),"Your account details are temporarily unavailable. You can still explore Knightfall while we reconnect.");
+  text($("member-home-refresh-status"),"Member data could not be loaded: "+error.message);
  }
 }
-void load();
+void start();
 })();
