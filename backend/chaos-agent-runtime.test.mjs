@@ -353,7 +353,7 @@ test("OpenAlex lookup validates public queries, bounds results and keeps only ca
  assert.equal(out.results.length,1);assert.equal(out.results[0].title,"Reliable retrieval evaluation");
  assert.equal(out.results[0].doi,"https://doi.org/10.1000/test");assert.equal(out.results[0].oa_landing_url,"https://publisher.example/paper");assert.equal(out.results[0].oa_pdf_url,"https://repository.example/paper.pdf");
  assert.equal(out.results[0].open_access,true);
- await assert.rejects(findOpenAlexWorks({query:"private@example.com"},{fetcher}),/public information/);
+ await assert.rejects(findOpenAlexWorks({query:"private@example.com"},{fetcher}),/not private information/);
  await assert.rejects(findOpenAlexWorks({query:"x"},{fetcher}),/2–100/);
 });
 
