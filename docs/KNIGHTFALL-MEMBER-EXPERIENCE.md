@@ -121,6 +121,14 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - Read-back confirmed all changed source and test files exist on the default branch. The workflow run for the CI integration commit was not yet returned by GitHub at the time of this check; tests are wired but not claimed as executed or passing. Cloudflare production deployment and live-device acceptance for this batch remain unverified.
 - Email work remains explicitly deferred. No migration, paid service, email setting or entitlement was changed.
 
+### December 15, 2026 — group discovery and membership actions
+- Extended the existing authenticated group-discovery response with each viewer's membership state, using the existing group-membership table and viewer ID. The response now distinguishes active members, pending requests and banned members without exposing private groups to non-members.
+- Added direct Join group / Request to join actions to the member-home group cards. Invite-only groups remain non-joinable from the public listing. Successful joins update the card in place; failed requests remain retryable with an announced error.
+- Hardened the existing group-join endpoint: banned members now receive a server-side 403 and cannot overwrite their banned membership row by submitting another join request. Existing active memberships and pending approval requests are idempotent.
+- No new database migration was needed; this uses the existing social-group schema.
+- Source commits: `9d7978e5` (membership-state API and banned-member guard), `9a7b29b2` (member-home join/request actions), `703bb3d0` (responsive action styling), `d2700236` and `3692eaf4` (membership regression coverage and corrected route assertion).
+- The focused test is included in the Knightfall regression workflow. Its execution result and the latest Pages deployment are still pending read-back; no production success is claimed yet.
+
 ## Definition of done
 A phase is not complete because a design or source commit exists. It requires:
 - implementation in the canonical source;
