@@ -7,6 +7,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const html=read("public/members.html");
 const backend=read("backend/src/index.js");
 const js=read("public/members.js");
+const profileJs=read("public/profile.js");
 const css=read("public/members.css");
 
 test("member directory requests one bounded page instead of crawling the full directory",()=>{
@@ -93,4 +94,15 @@ test("member directory relationship filters are server-side, authenticated, and 
  assert.match(backend,/frf\.status='accepted'/);
  assert.match(backend,/ff\.follower_id=\?/);
  assert.match(backend,/relationship\},200,origin/);
+});
+
+
+test("profile shared groups are visible only to authorized non-blocked viewers",()=>{
+ assert.match(backend,/profileViewer&&profileViewer\.id!==user\.id&&!isBlocked&&!isBlockedBy\?await env\.DB\.prepare\("SELECT g\.id,g\.name,g\.slug FROM social_groups/);
+ assert.match(backend,/shared_groups:sharedGroups\.results\|\|\[\]/);
+ assert.match(backend,/mine\.status='active'.*theirs\.status='active'.*g\.status='active'/);
+ assert.match(profileJs,/Array\.isArray\(d\.shared_groups\)/);
+ assert.match(profileJs,/textContent=group\.name/);
+ assert.match(profileJs,/Groups you share/);
+ assert.doesNotThrow(()=>new vm.Script(profileJs,{filename:"profile.js"}));
 });
