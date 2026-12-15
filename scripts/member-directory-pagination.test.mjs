@@ -42,6 +42,8 @@ test("member discovery returns viewer-scoped connection state without exposing i
  assert.match(backend,/AS friend_request_direction/);
  assert.match(backend,/AS is_following/);
  assert.match(backend,/AS is_blocked_by/);
+ assert.match(backend,/AS shared_group_count/);
+ assert.match(backend,/gm1\.status='active'.*gm2\.status='active'.*sg\.status='active'/);
  assert.match(backend,/viewer_authenticated:!!user/);
  assert.match(backend,/viewer_id:user\?\.id\|\|null/);
 });
@@ -65,6 +67,9 @@ test("directory cards support follow and unfollow with viewer-scoped block prote
  assert.ok(js.includes('method: member.is_following ? "DELETE" : "POST"'));
  assert.ok(js.includes("member.followers = Math.max"));
  assert.ok(js.includes("member.is_blocked_by"));
+ assert.ok(js.includes("shared_group_count"));
+ assert.ok(js.includes("groups' + (sharedGroups === 1 ? '' : 's') + ' in common"));
+ assert.ok(css.includes(".member-shared-groups"));
  assert.ok(css.includes(".member-follow"));
  assert.match(backend,/AS is_following/);
  assert.doesNotThrow(()=>new vm.Script(js,{filename:"members.js"}));
