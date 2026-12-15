@@ -156,3 +156,14 @@ test("group detail APIs enforce membership privacy and expose group-only activit
  assert.doesNotThrow(()=>new vm.Script(groupJs,{filename:"group.js"}));
  assert.match(js,/groupLink\.href="\/group\.html\?id="/);
 });
+
+test("group moderation protects role hierarchy and audits owner or moderator actions",()=>{
+ assert.match(backend,/groupDetailParts\[5\]==="requests"/);
+ assert.match(backend,/gm\.role IN \('owner','moderator'\)/);
+ assert.match(backend,/groupDetailParts\.length===7&&groupDetailParts\[5\]==="members"/);
+ assert.match(backend,/social-group-moderate",30,300,viewer\.id/);
+ assert.match(backend,/target\.role==="owner"/);
+ assert.match(backend,/moderator\.role!=="owner"&&target\.role!=="member"/);
+ assert.match(backend,/status='pending'/);
+ assert.match(backend,/social\.group\.member\."/);
+});
