@@ -810,3 +810,15 @@ Expanded the existing `serial-gaskins-1950s-1982` entry with [Donald Henry “Pe
 The dossier separates the Dennis Bellamy conviction, the seven additional murder pleas described in the detailed portion of the 1985 opinion, and the later Rudolph Tyner prison-murder conviction. It flags an internal discrepancy in the 1985 opinion: its introductory summary says eight prior guilty pleas, while its detailed account identifies seven pleas and separately discusses the Bellamy conviction. The original plea agreement, judgments, 341-page confession, trial transcripts and authenticated images are prioritized for archival acquisition. Memoir and media claims beyond the adjudicated record remain unverified.
 
 A regression test now requires the dossier link and the distinction between the Bellamy and Tyner proceedings. Automated test execution and production deployment remain unverified.
+
+
+## 2026-12-14 — Expansion beyond serial killers: domestic terrorism and ideologically motivated violence
+
+The research atlas now includes a distinct **Domestic Terrorism & Ideologically Motivated Violence** collection, separate from the Serial Killer Archive and from shared science references. Two dedicated dossiers were added:
+
+- [Timothy James McVeigh — Oklahoma City bombing case](MIND-OF-MADNESS/TIMOTHY-MCVEIGH-OKLAHOMA-CITY-DOSSIER.md). Covers anti-government extremism and stated motive, FBI OKBOMB investigation, separate legal proceedings for McVeigh, Terry Nichols and Michael Fortier, federal trial and appeals, execution, and the DOJ Office of Inspector General's 2002 review of belated document disclosure. The disclosure review is not misrepresented as overturning the verdict.
+- [Theodore John “Ted” Kaczynski — Unabomber case](MIND-OF-MADNESS/TED-KACZYNSKI-UNABOMBER-DOSSIER.md). Covers anti-industrial ideology, FBI/ATF/U.S. Postal Inspection Service investigation, family-provided writing samples and linguistic evidence at a high level, guilty plea, consecutive life sentences plus 30 years, restitution, later appellate litigation and archival provenance.
+
+Both entries are Osiris-private research records and are excluded from the shared science-reference collection. Retrieval through the owner research path includes this new category. Regression coverage asserts both distinct IDs, category membership, private retrieval, dossier links, legal distinctions and exclusion from the serial-killer category.
+
+**Safety and editorial scope:** these are historical, legal and prevention-focused records. No bomb construction, device specifications, delivery methods, target-selection guidance, attack sequences, evasion methods or other operational details are included. The McVeigh dossier centers victims, survivors and community recovery; the Kaczynski dossier treats his writings as evidence of stated ideology, not as an endorsement or blueprint. This expansion adds two records, bringing the research atlas to 45 indexed records based on the prior verified count of 43. Automated tests and production deployment remain unverified until workflow results are available.
