@@ -106,7 +106,14 @@ async function loadPanels(){
  if($("member-home-refresh-status").textContent==="Refreshing your Knightfall pulse…")text($("member-home-refresh-status"),"Your updates are current.");
  refreshing=false;refresh.disabled=false;
 }
+function bindLocalNavButtons(){
+ document.querySelectorAll("[data-member-home-nav]").forEach(button=>button.addEventListener("click",()=>{
+  const target=button.dataset.memberHomeNav;
+  if(typeof target==="string"&&target.startsWith("/")&&!target.startsWith("//")&&!target.includes("\\\\"))window.location.assign(target);
+ }));
+}
 async function start(){
+ bindLocalNavButtons();
  try{
   const data=window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await request("/api/auth/me");
   identity=data?.user||null;
