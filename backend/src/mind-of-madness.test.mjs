@@ -207,7 +207,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,41);
+ assert.equal(records.length,42);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -287,6 +287,18 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
 });
 
+
+
+test("Jerry Brudos Shoe Fetish Slayer has a dedicated dossier and conviction distinction",()=>{
+ const row=searchMindResearch("Jerry Brudos Shoe Fetish Slayer Lust Killer Oregon 1969","Serial Killer Archive").find(x=>x.id==="serial-jerry-brudos-1968-1969");
+ assert.ok(row);
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.match(row.title,/Shoe Fetish Slayer/);
+ assert.match(row.description,/three consecutive life sentences/);
+ assert.match(row.description,/fourth murder associated with his confession, not a fourth conviction/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/JERRY-BRUDOS-SHOE-FETISH-SLAYER-DOSSIER.md"));
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
 
 test("Jack Unterweger has a dedicated dossier and legally qualified case record",()=>{
  const row=searchMindResearch("Jack Unterweger Austrian Murder Poet Miami arrest Graz trial","Serial Killer Archive").find(x=>x.id==="serial-jack-unterweger-1974-1994");
