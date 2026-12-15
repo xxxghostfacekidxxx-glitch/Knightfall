@@ -792,3 +792,12 @@ The dossiers deliberately do not merge the two men's separate pleas, convictions
 Expanded the existing Richard Trenton Chase entry with [Richard Chase — The Vampire of Sacramento dossier](MIND-OF-MADNESS/RICHARD-CHASE-DOSSIER.md). The dossier covers the six-count conviction, separate jury sanity finding, three-phase trial, FBI Vault correspondence, KCRA-TV trial footage and a primary-record acquisition queue. It distinguishes behavioral profiling from evidence and legal findings. A regression assertion checks the dossier link and six-count/legal-sanity distinction.
 
 The archive remains at **43 indexed records**; this is an expansion of an existing offender entry, not a duplicate. Automated test execution and deployment remain unverified.
+
+
+## 2026-12-14 — Robert Berdella dossier expansion
+
+Expanded the existing `serial-berdella-1984-1988` record with [Robert Berdella — The Kansas City Butcher dossier](MIND-OF-MADNESS/ROBERT-BERDELLA-KANSAS-CITY-BUTCHER-DOSSIER.md). The dossier adds biography, a qualified six-plea legal record, a dated chronology, aggregate victimology, investigation and forensic-record context, appellate proceedings, image provenance requirements, and an acquisition queue for the original Jackson County criminal files.
+
+The source audit distinguishes *Howell v. Murphy* (a civil wrongful-death appeal) from the criminal plea proceedings, and separates the Missouri trustee appeal and Eighth Circuit prison litigation from direct review of the murder convictions. The exact count-by-count degree and sentence structure remain subject to original criminal judgments and plea transcripts. No new offender index entry was created; the existing entry now links to its dossier.
+
+A regression test was added for private-index retrieval and the dossier link. The archive register now reports 43 indexed records. Automated test execution and deployment remain unverified.
