@@ -188,3 +188,10 @@ A phase is not complete because a design or source commit exists. It requires:
 - Changing the relationship filter starts a fresh request and resets pagination; existing search, presence, sorting, follow and friend controls remain intact.
 - Regression coverage checks the UI options, authenticated filter gate, SQL relationship predicates and pagination-reset behavior.
 - Source commit: `58dcce4a` adds the API filter. UI, CSS, tests and documentation are completed in this batch; production deployment and full regression results remain unverified.
+
+
+### December 15, 2026 — shared community context in member discovery
+- Added a viewer-scoped shared-group count to directory results. It counts only groups where both the viewer and listed member have active memberships and the group itself is active; private or invite-only groups are not exposed to non-members.
+- Member cards now show a small “groups in common” indicator when a shared active group exists. Guests receive a neutral zero count, and no group names or membership graph are disclosed.
+- Uses the existing `social_group_members` and `social_groups` tables; no migration, new endpoint, paid service or email integration was added.
+- Added regression assertions for the active-membership and active-group privacy predicates. Deployment and complete CI verification are pending.
