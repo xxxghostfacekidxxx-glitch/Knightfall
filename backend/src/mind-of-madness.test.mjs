@@ -447,7 +447,7 @@ test("Kuklinski dossier separates adjudicated murders from his disputed claims",
  assert.ok(row.description.includes("Peter Calabro"));
  assert.ok(row.description.includes("unprosecuted Hoffman confession"));
  assert.ok(row.description.includes("100–200"));
- assert.ok(row.description.includes("unverified claims"));
+ assert.ok(row.description.includes("uncorroborated or disputed"));
  assert.ok(row.description.includes("Full dossier: docs/MIND-OF-MADNESS/RICHARD-KUKLINSKI-ICEMAN-DOSSIER.md"));
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
  assert.ok(relevantOsirisResearch("Richard Kuklinski Iceman claims").some(x=>x.id===row.id));
