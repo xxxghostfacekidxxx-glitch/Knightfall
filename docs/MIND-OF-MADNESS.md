@@ -768,3 +768,10 @@ Added David Parker Ray as a separate offender record and created [David Parker R
 The entry documents his kidnapping and sexual-offense convictions, 2001 plea and sentence, FBI evidence-image release and unresolved missing-person leads. It prominently records that Ray was never convicted of murder and that his claimed victim count is unverified. The regression test enforces those distinctions.
 
 Automated test execution and production deployment remain to be verified.
+
+
+## 2026-12-14 — Samuel Little dossier expansion
+
+Expanded the existing Samuel Little catalog entry rather than creating a duplicate offender. Added [Samuel Little — multi-state cold-case dossier](MIND-OF-MADNESS/SAMUEL-LITTLE-DOSSIER.md), covering the three California murder convictions, the LAPD DNA links, FBI ViCAP and Texas Rangers case matching, the 93 confessions, dated agency match totals, and the unresolved case-by-case research queue.
+
+The record explicitly separates convictions, matched cases, corroborated leads and unmatched confessions. The archive remains at **43 indexed records**; this is a substantive dossier expansion, not a new offender count. A regression test checks the dossier link and legal/evidentiary distinctions. Automated test execution and deployment remain unverified.
