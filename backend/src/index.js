@@ -1372,7 +1372,7 @@ export default { async queue(batch, env) {
   if(url.pathname==="/api/social/groups"&&(request.method==="GET"||request.method==="POST")){
     if(request.method==="GET"){
       const viewer=await requireUser(request,env),q=String(url.searchParams.get("q")||"").trim().slice(0,80);
-      const rows=await env.DB.prepare("SELECT g.id,g.name,g.slug,g.description,g.visibility,g.join_policy,g.created_at,u.username AS owner_username,(SELECT COUNT(*) FROM social_group_members gm WHERE gm.group_id=g.id AND gm.status='active') AS member_count FROM social_groups g JOIN users u ON u.id=g.owner_id WHERE g.status='active' AND (g.visibility='public' OR EXISTS(SELECT 1 FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? AND gm.status='active')) AND (?='' OR g.name LIKE ? OR g.description LIKE ?) ORDER BY member_count DESC,g.created_at DESC LIMIT 100").bind(viewer?.id||0,q,"%"+q+"%","%"+q+"%").all();
+      const rows=await env.DB.prepare("SELECT g.id,g.name,g.slug,g.description,g.visibility,g.join_policy,g.created_at,u.username AS owner_username,(SELECT COUNT(*) FROM social_group_members gm WHERE gm.group_id=g.id AND gm.status='active') AS member_count,(SELECT gm.status FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? LIMIT 1) AS membership_status FROM social_groups g JOIN users u ON u.id=g.owner_id WHERE g.status='active' AND (g.visibility='public' OR EXISTS(SELECT 1 FROM social_group_members gm WHERE gm.group_id=g.id AND gm.user_id=? AND gm.status='active')) AND (?='' OR g.name LIKE ? OR g.description LIKE ?) ORDER BY member_count DESC,g.created_at DESC LIMIT 100").bind(viewer?.id||0,viewer?.id||0,q,"%"+q+"%","%"+q+"%").all();
       return json({groups:rows.results||[]},200,origin);
     }
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to create an interest group."},401,origin);
@@ -1394,6 +1394,10 @@ export default { async queue(batch, env) {
     const group=await env.DB.prepare("SELECT id,visibility,join_policy,status FROM social_groups WHERE id=?").bind(groupJoinMatch[1]).first();
     if(!group||group.status!=="active")return json({error:"Group not found."},404,origin);
     if(group.visibility==="invite"||group.join_policy==="invite")return json({error:"This group is invite-only."},403,origin);
+    const membership=await env.DB.prepare("SELECT status FROM social_group_members WHERE group_id=? AND user_id=?").bind(group.id,user.id).first();
+    if(membership?.status==="banned")return json({error:"You cannot rejoin this group."},403,origin);
+    if(membership?.status==="active")return json({ok:true,status:"active",already_member:true},200,origin);
+    if(membership?.status==="pending"&&group.join_policy==="approval")return json({ok:true,status:"pending",already_member:true},200,origin);
     const status=group.join_policy==="approval"?"pending":"active",now=new Date().toISOString();
     await env.DB.prepare("INSERT INTO social_group_members (group_id,user_id,role,status,joined_at) VALUES (?,?,'member',?,?) ON CONFLICT(group_id,user_id) DO UPDATE SET status=excluded.status,joined_at=excluded.joined_at").bind(group.id,user.id,status,now).run();
     return json({ok:true,status},200,origin);
