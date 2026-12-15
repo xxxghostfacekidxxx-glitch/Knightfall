@@ -2,7 +2,7 @@
 
 **Collection identity:** Valley of Kings  
 **Access:** Osiris-private research archive  
-**Current indexed records:** 38 (36 offender dossiers, one artwork catalogue and one cipher collection; index count, not a claim that all dossiers are complete)  
+**Current indexed records:** 43 (index count, not a claim that all dossiers are complete)  
 **Editorial rule:** offender-centered; no individual victim biographies, memorial cards or victim trading-card layouts.
 
 ## Mission
@@ -129,7 +129,7 @@ The following 38 records are indexed in the private Serial Killer Archive. Their
 | `serial-hillside-buono-1977-1978` | Angelo Buono |
 | `serial-hillside-bianchi-1977-1979` | Kenneth Bianchi |
 | `serial-chase-1977-1978` | Richard Trenton Chase |
-| `serial-berdella-1984-1988` | Robert Berdella |
+| `serial-berdella-1984-1988` | Robert Berdella ([dedicated dossier](ROBERT-BERDELLA-KANSAS-CITY-BUTCHER-DOSSIER.md)) |
 | `serial-sickert-cornwell-1888` | Walter Richard Sickert — dedicated dossier |
 | `serial-sickert-camden-town-art` | Walter Sickert — Camden Town Murder art catalogue |
 | `serial-shawcross-1972-1990` | Arthur John Shawcross |
