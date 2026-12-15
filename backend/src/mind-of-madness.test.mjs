@@ -277,6 +277,26 @@ test("Arthur Shawcross and Zodiac have dedicated offender archives",()=>{
  }
 });
 
+test("domestic terrorism collection indexes McVeigh and Kaczynski as separate non-serial cases",()=>{
+ const category="Domestic Terrorism & Ideologically Motivated Violence";
+ const mcveigh=searchMindResearch("Timothy McVeigh Oklahoma City bombing OKBOMB","Domestic Terrorism & Ideologically Motivated Violence").find(x=>x.id==="domestic-terrorism-mcveigh-oklahoma-city-1995");
+ const kaczynski=searchMindResearch("Ted Kaczynski Unabomber UNABOM guilty plea","Domestic Terrorism & Ideologically Motivated Violence").find(x=>x.id==="domestic-terrorism-kaczynski-unabomber-1978-1995");
+ for(const row of [mcveigh,kaczynski]){
+  assert.ok(row);
+  assert.equal(row.category,category);
+  assert.ok(row.description.includes("not a serial-killer record"));
+  assert.ok(row.description.includes("Full dossier: docs/MIND-OF-MADNESS/"));
+  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+  assert.ok(relevantOsirisResearch(row.title).some(x=>x.id===row.id));
+ }
+ assert.ok(mcveigh.description.includes("DOJ OIG"));
+ assert.ok(mcveigh.description.includes("Terry Nichols and Michael Fortier"));
+ assert.ok(kaczynski.description.includes("four consecutive life terms plus 30 years"));
+ assert.ok(kaczynski.description.includes("OPERATIONAL DETAILS AND BOMB-MAKING CONTENT EXCLUDED"));
+ assert.notEqual(mcveigh.id,kaczynski.id);
+ assert.equal(searchMindResearch("Unabomber","Serial Killer Archive").length,0);
+});
+
 test("Pee Wee Gaskins has a dedicated dossier and separate adjudicated proceedings",()=>{
  const row=searchMindResearch("Pee Wee Gaskins South Carolina eight murder pleas Dennis Bellamy Rudolph Tyner","Serial Killer Archive").find(x=>x.id==="serial-gaskins-1950s-1982");
  assert.ok(row);
