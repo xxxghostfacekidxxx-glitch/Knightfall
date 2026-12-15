@@ -57,3 +57,15 @@ test("directory cards support safe friend request, accept, cancel, and block sta
  assert.match(css,/\.member-connect/);
  assert.doesNotThrow(()=>new vm.Script(js,{filename:"members.js"}));
 });
+
+
+test("directory cards support follow and unfollow with viewer-scoped block protection",()=>{
+ assert.match(js,/function followControl\\(user\\)/);
+ assert.match(js,/data-follow-user/);
+ assert.match(js,/member\\.is_following \\? "DELETE" : "POST"/);
+ assert.match(js,/member\\.followers = Math\\.max/);
+ assert.match(js,/member\\.is_blocked_by/);
+ assert.match(css,/\\.member-follow/);
+ assert.match(backend,/AS is_following/);
+ assert.doesNotThrow(()=>new vm.Script(js,{filename:"members.js"}));
+});
