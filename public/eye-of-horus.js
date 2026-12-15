@@ -291,6 +291,7 @@ async function loadMind(next=false){
 }
 $("mind-search").addEventListener("submit",e=>{e.preventDefault();void loadMind();});
 $("mind-category").addEventListener("change",()=>void loadMind());
+$("mind-serial-tab").addEventListener("click",()=>{$("mind-category").value="Serial Killer Archive";$("mind-query").value="";void loadMind();});
 $("mind-next").addEventListener("click",()=>void loadMind(true));
 const privateViews=new Set(["forge","models","art","fleet","upstream"]),viewTitles={forge:"Independent Forge",models:"AI laboratory",art:"Art studio",fleet:"Fist of Chaos",upstream:"Integration workbench",messages:"Message Archive"};
 async function openView(view,{hash=true}={}){
