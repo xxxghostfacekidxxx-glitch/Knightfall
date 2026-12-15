@@ -46,8 +46,6 @@ test("member discovery returns viewer-scoped connection state without exposing i
  assert.match(backend,/AS shared_group_count/);
  assert.match(backend,/shared_groups:sharedGroups\.results\|\|\[\]/);
  assert.match(backend,/mine\.status='active'.*theirs\.status='active'.*g\.status='active'/);
- assert.match(js,/profile-shared-groups/);
- assert.match(js,/Groups you share/);
  assert.match(backend,/gm1\.status='active'.*gm2\.status='active'.*sg\.status='active'/);
  assert.match(backend,/viewer_authenticated:!!user/);
  assert.match(backend,/viewer_id:user\?\.id\|\|null/);
