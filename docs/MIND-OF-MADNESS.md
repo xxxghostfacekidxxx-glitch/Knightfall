@@ -801,3 +801,12 @@ Expanded the existing `serial-berdella-1984-1988` record with [Robert Berdella �
 The source audit distinguishes *Howell v. Murphy* (a civil wrongful-death appeal) from the criminal plea proceedings, and separates the Missouri trustee appeal and Eighth Circuit prison litigation from direct review of the murder convictions. The exact count-by-count degree and sentence structure remain subject to original criminal judgments and plea transcripts. No new offender index entry was created; the existing entry now links to its dossier.
 
 A regression test was added for private-index retrieval and the dossier link. The archive register now reports 43 indexed records. Automated test execution and deployment remain unverified.
+
+
+## 2026-12-14 — Pee Wee Gaskins dedicated dossier
+
+Expanded the existing `serial-gaskins-1950s-1982` entry with [Donald Henry “Pee Wee” Gaskins — South Carolina Case Dossier](MIND-OF-MADNESS/PEE-WEE-GASKINS-DOSSIER.md). Gaskins was already present in the index; this work adds the missing dedicated dossier and does not create a duplicate offender record or change the 43-record count.
+
+The dossier separates the eight earlier murder guilty pleas from the Dennis Bellamy conviction and the later Rudolph Tyner prison-murder conviction. It links the 1978 South Carolina Supreme Court appellate opinion and the 1985 Tyner appeal, records the seven additional pleas named in the 1985 opinion, and flags the original plea agreement, judgments, 341-page confession, trial transcripts and authenticated images for archival acquisition. Memoir and media claims beyond the adjudicated record remain unverified.
+
+A regression test now requires the dossier link and the distinction between the Bellamy and Tyner proceedings. Automated test execution and production deployment remain unverified.
