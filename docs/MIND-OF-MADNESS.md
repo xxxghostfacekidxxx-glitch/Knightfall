@@ -759,3 +759,12 @@ Added Jerome Henry “Jerry” Brudos as a separate offender record and created 
 The record distinguishes his three 1969 first-degree murder convictions and consecutive life sentences from the fourth murder associated with his confession. It links the 1970 appellate affirmance and prioritizes the original Marion County docket, plea and sentencing records, police evidence, forensic reports and authenticated photographs. A regression assertion checks the entry, dossier link and conviction distinction.
 
 Automated test execution and production deployment remain to be verified.
+
+
+## 2026-12-14 — David Parker Ray / Toy-Box Killer dossier
+
+Added David Parker Ray as a separate offender record and created [David Parker Ray — Toy-Box Killer dossier](MIND-OF-MADNESS/DAVID-PARKER-RAY-TOY-BOX-KILLER-DOSSIER.md). The private serial archive now contains **43 indexed records**.
+
+The entry documents his kidnapping and sexual-offense convictions, 2001 plea and sentence, FBI evidence-image release and unresolved missing-person leads. It prominently records that Ray was never convicted of murder and that his claimed victim count is unverified. The regression test enforces those distinctions.
+
+Automated test execution and production deployment remain to be verified.
