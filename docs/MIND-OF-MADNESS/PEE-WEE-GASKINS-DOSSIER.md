@@ -9,7 +9,7 @@
 
 Donald Henry Gaskins Jr. (1933–1991), widely known as “Pee Wee,” was a South Carolina offender whose criminal record spans multiple prosecutions. This file separates the cases established in court from the broader claims in his memoir and interviews. The nickname is an identifier, not a substitute for the legal name in court records.
 
-The archive's core established murder record is **eight murder guilty pleas** documented by the South Carolina Supreme Court in its 1985 opinion, plus a **separate conviction and death sentence** for the 1982 prison murder of Rudolph Tyner. The eight pleas and Tyner conviction must not be collapsed into one proceeding.
+The archive's core established record includes the Dennis Bellamy murder conviction, a 1978 plea arrangement tied to seven additional murder pleas, and a separate conviction and death sentence for the 1982 prison murder of Rudolph Tyner. The 1985 opinion's opening summary refers to eight earlier guilty pleas, but its later detailed account identifies seven pleas in the 1978 arrangement and separately discusses the Bellamy conviction. Until the original plea judgments and docket resolve that internal discrepancy, this dossier does **not** treat “eight guilty pleas” as settled.
 
 ## Legal record and conviction distinctions
 
@@ -19,7 +19,7 @@ In *State v. Gaskins*, 270 S.C. 296, 242 S.E.2d 220 (1978), the South Carolina S
 
 ### Seven additional murder pleas
 
-The 1985 *State v. Gaskins* opinion explains that, during a 1978 plea arrangement in Florence County, Gaskins gave former solicitor Kenneth Summerford a detailed confession over four days. The opinion describes a 341-page statement and identifies seven murder victims connected to seven guilty pleas:
+The 1985 *State v. Gaskins* opinion explains that, during a 1978 plea arrangement in Florence County, Gaskins gave former solicitor Kenneth Summerford a detailed confession over four days. The opinion describes a 341-page statement and identifies seven murder victims connected to seven guilty pleas. Its introductory paragraph separately says Gaskins had pleaded guilty to eight murder counts by September 1982. Because the detailed discussion describes seven pleas and the Bellamy case was separately affirmed as a jury conviction in the 1978 appeal, the published opinion alone does not reconcile the count. The original plea judgments and docket must settle it before the archive publishes a definitive total. The seven victims named in the detailed discussion are:
 
 - Doreen Dempsey
 - Michelle Dempsey
@@ -112,9 +112,9 @@ The Tyner opinion references recordings, witness testimony, prison records and f
 
 ## Confidence and unresolved questions
 
-- **High confidence:** Bellamy murder conviction and 1978 appellate disposition; seven additional murder pleas described by the Supreme Court; eight prior murder pleas in total by September 1982; separate Tyner murder conviction and 1985 affirmance.
-- **High confidence:** the Tyner appeal is a distinct prosecution from the earlier pleas.
-- **Requires primary-record confirmation:** exact count-by-count plea and sentence structure, complete terms of the 1978 agreement, full contents and pagination of the 341-page confession, and complete trial transcript availability.
+- **High confidence:** Bellamy murder conviction and 1978 appellate disposition; seven additional murder pleas described by the Supreme Court; the prior Bellamy conviction and 1978 plea proceedings in total by September 1982; separate Tyner murder conviction and 1985 affirmance.
+- **High confidence:** the Tyner appeal is a distinct prosecution from the earlier pleas and Bellamy conviction.
+- **Requires primary-record confirmation:** the discrepancy between the opinion's eight-plea introductory summary and its detailed account of seven 1978 pleas plus the Bellamy conviction; exact count-by-count plea and sentence structure, complete terms of the 1978 agreement, full contents and pagination of the 341-page confession, and complete trial transcript availability.
 - **Unverified:** larger totals promoted in memoirs or media narratives beyond the adjudicated record.
 
 ## Editorial rules
