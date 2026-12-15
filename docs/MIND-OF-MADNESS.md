@@ -616,7 +616,7 @@ The archive records **investigative and institutional factors** at a high level:
 The backend catalog tests assert all eight records are present under the dedicated category, contain the common analytical fields, remain excluded from shared learning and general-agent retrieval, and are discoverable through private Osiris retrieval. The Eye of Horus collection selector exposes the private category. Run `node --test backend/src/mind-of-madness.test.mjs` and the existing Eye of Horus authorization/browser tests; production deployment and live owner/non-owner verification remain separate requirements.
 
 
-### Expansion update — 34 indexed dossiers
+### Expansion update — 35 indexed records (34 offender dossiers + 1 artwork catalogue)
 
 The private Serial Killer Archive now contains 29 individual dossiers. The original eight remain, with 21 additions: Samuel Little, Donald Henry “Pee Wee” Gaskins, Andrei Chikatilo, Peter Kürten (“Vampire of Düsseldorf”), Gary Ridgway, Edmund Kemper, Richard Ramirez, Peter Sutcliffe, Fred and Rosemary West, Ian Brady and Myra Hindley, Albert Fish, David Berkowitz, Joseph James DeAngelo, Robert Pickton, Charles Cullen, Andrew Cunanan, Daniel Camargo Barbosa, Carl Panzram, Gerald Eugene Stano, Ivan Milat and Israel Keyes.
 
@@ -704,3 +704,14 @@ The connected tools available in this session do not expose a Google Drive file-
 - [Prosecutor's Summary of the Evidence, alternate archived copy](https://www.microtrace.com/wp/wp-content/uploads/2013/09/GreenRiverProsSummary.pdf) — includes the State's account of forensic comparisons and investigative chronology.
 
 Photo cataloguing rules: classify each image as offender portrait, booking/court image, investigator/search scene, property/evidence image, recovery scene, forensic reconstruction or crime-scene image. Preserve photographer, original collection, date, rights and whether the image is an original or later reproduction. Do not label a search-site photograph as a murder-scene photograph unless the source establishes that distinction.
+
+
+### Valley of Kings expansion standard — Walter Sickert and Camden Town
+
+The private Serial Killer Archive now indexes **35 records: 34 offender dossiers and one dedicated artwork catalogue**. Walter Sickert has his own dossier, separate from the Whitechapel case file, and a linked Camden Town Murder art catalogue. The full research document is [Walter Sickert — Dedicated Artist, Evidence & Camden Town Dossier](MIND-OF-MADNESS/WALTER-SICKERT-DOSSIER.md). It includes Sickert's biography; Cornwell's evidence propositions; an object-level register for the two principal Camden Town Murder Series canvases and their alternate titles; the wider drawings/etchings acquisition queue; *Jack the Ripper's Bedroom* as a separate artwork; forensic mtDNA interpretation standards; chronology requirements; and a provenance-based photographic archive plan.
+
+The art catalogue distinguishes the two principal canvases and their alternate titles rather than counting every exhibition title as a separate work. The scholarly record describes a wider corpus of approximately four or five paintings plus drawings and etchings, but warns that the corpus boundaries are hazy. The archive therefore records known works and marks unresolved object identification instead of inventing a complete list.
+
+A reusable **Valley of Kings** dossier standard now defines the required biography, adjudicated record, chronology, broad behavioral pattern, aggregate victimology, clinical evidence, investigation, forensics, court records, image provenance, source ledger and acquisition queue for every offender. It explicitly labels the 35 records as indexed, not all fully researched or complete. See [Serial Killer Archive Expansion Standard](MIND-OF-MADNESS/SERIAL-KILLER-ARCHIVE-EXPANSION-STANDARD.md).
+
+Forensic note: the Sickert file preserves Cornwell's reported DNA argument and requires the exact laboratory report, sampled object, chain of custody, sequence data and population-frequency calculation. It does not turn a general mtDNA accuracy or exclusion percentage into a 99.8% probability of authorship or guilt. DOJ and FBI guidance explain that mtDNA inclusion is not individual identification and may be shared by maternal relatives and unrelated people. This is an interpretation standard for the underlying evidence, not a deletion of the evidence from the case file.
