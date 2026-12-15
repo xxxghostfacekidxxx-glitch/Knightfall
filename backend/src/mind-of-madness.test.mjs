@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {mindResearch,searchMindResearch,relevantMindResearch,relevantOsirisResearch,sharedScienceReferences} from "./mind-of-madness.mjs";
 test("unique, secure canonical reference entries",()=>{assert.equal(new Set(mindResearch.map(x=>x.id)).size,mindResearch.length);for(const x of mindResearch){assert.equal(new URL(x.url).protocol,"https:");assert.ok(x.description&&x.source&&x.type);}});
 test("search, category and no matches",()=>{assert.ok(searchMindResearch("double slit","Quantum physics").some(x=>x.id==="electron-double-slit"));assert.equal(searchMindResearch("double slit","Cosmology").length,0);assert.deepEqual(searchMindResearch("nonsensezz"),[]);});
@@ -203,10 +204,10 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
   "serial-camargo-1970s-1980s","serial-panzram-1910s-1920s","serial-stano-1969-1980","serial-milat-1989-1993",
   "serial-keyes-2001-2012",
-  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888","serial-sickert-camden-town-art"
+  "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,35);
+ assert.equal(records.length,38);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -250,4 +251,39 @@ test("Sickert has a dedicated Cornwell hypothesis dossier and Green River primar
  assert.match(green.description,/Statement of Defendant on Plea of Guilty/);
  assert.match(green.description,/133-page Prosecutor's Summary/);
  assert.match(green.description,/did not undergo a conventional contested murder trial/);
+});
+
+test("Arthur Shawcross and Zodiac have dedicated offender archives",()=>{
+ const shawcross=searchMindResearch("Arthur Shawcross Genesee River Rochester","Serial Killer Archive").find(x=>x.id==="serial-shawcross-1972-1990");
+ assert.ok(shawcross);
+ assert.match(shawcross.description,/Monroe County/);
+ assert.match(shawcross.description,/Wayne County/);
+ assert.match(shawcross.description,/1972/);
+ assert.ok(shawcross.description.includes("docs/MIND-OF-MADNESS/ARTHUR-SHAWCROSS-DOSSIER.md"));
+ const zodiac=searchMindResearch("Zodiac Killer letters cipher investigation","Serial Killer Archive").find(x=>x.id==="serial-zodiac-1968-1974");
+ assert.ok(zodiac);
+ assert.match(zodiac.description,/Z408/);
+ assert.match(zodiac.description,/Z340/);
+ assert.match(zodiac.description,/Z13/);
+ assert.match(zodiac.description,/Z32/);
+ assert.ok(zodiac.description.includes("docs/MIND-OF-MADNESS/ZODIAC-DOSSIER.md"));
+ const cipher=searchMindResearch("Zodiac Z340 complete 340 symbol grid","Serial Killer Archive").find(x=>x.id==="serial-zodiac-cipher-room");
+ assert.ok(cipher);
+ assert.match(cipher.description,/20-by-17/);
+ assert.ok(cipher.description.includes("data/zodiac-ciphers.json"));
+ for(const row of [shawcross,zodiac,cipher]){
+  assert.equal(row.category,"Serial Killer Archive");
+  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+ }
+});
+
+test("Zodiac cipher data preserves exact canonical lengths and complete Z340 grid",()=>{
+ const data=JSON.parse(readFileSync(new URL("../../data/zodiac-ciphers.json",import.meta.url),"utf8"));
+ assert.equal(data.ciphers.Z408.ciphertext.length,408);
+ assert.equal(data.ciphers.Z340.ciphertext.length,340);
+ assert.equal(data.ciphers.Z340.grid.length,20);
+ assert.ok(data.ciphers.Z340.grid.every(row=>row.length===17));
+ assert.equal(data.ciphers.Z340.grid.join(""),data.ciphers.Z340.ciphertext);
+ assert.equal(data.ciphers.Z13.ciphertext.length,13);
+ assert.equal(data.ciphers.Z32.ciphertext.length,32);
 });
