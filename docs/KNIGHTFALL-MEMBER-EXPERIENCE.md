@@ -150,3 +150,12 @@ A phase is not complete because a design or source commit exists. It requires:
 - New paid infrastructure or subscriptions: not authorized.
 - Unverified marketplace payments, autonomous posting or fabricated social activity: excluded.
 - Replacing the existing member/forum/messaging systems wholesale: not authorized without evidence that incremental work cannot solve the problem.
+
+
+### December 15, 2026 — bounded member discovery
+- Replaced the directory's serial crawl of up to 10,000 profiles with a single 50-member request per page using the existing authenticated /api/discover endpoint and offset contract.
+- Added an accessible Load more members control and live pagination status. Search starts a fresh first page; presence and sort filters continue to operate on the loaded set without triggering network requests.
+- Added abort/stale-response protection so a new search supersedes an in-flight page request, and append failures preserve already-loaded cards with a retry path.
+- Added scripts/member-directory-pagination.test.mjs and wired it into the Knightfall regression workflow.
+- Source commits: b0a4fae7 (pagination control), e4cdc932 (bounded page loading), 45cd1392 (pagination styling), 079e2dba (regression coverage), ba606833 (CI integration), and 7b81ae45 (allow new searches to supersede in-flight pagination).
+- Verification: the latest Pages deployment for 7b81ae45 was queued at read-back. GitHub had not yet returned a workflow run for the latest commit. Automated test execution, deployment success and live-device acceptance are not yet confirmed.
