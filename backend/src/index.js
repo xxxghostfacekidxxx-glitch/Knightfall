@@ -3096,7 +3096,10 @@ For complex questions, organize the answer clearly and provide actionable detail
     const q=String(url.searchParams.get("q")||"").trim().slice(0,80);
     const limit=boundedInt(url.searchParams.get("limit"),24,1,50);
     const offset=boundedInt(url.searchParams.get("offset"),0,0,1000000);
-    const like="%"+q.replace(/[%_]/g,"\\$&")+"%";
+    const relationship=String(url.searchParams.get("relationship")||"all").trim().toLowerCase();
+    if(!["all","friends","following","not_connected"].includes(relationship))return json({error:"Choose a valid member relationship filter."},400,origin);
+    if(relationship!=="all"&&!user)return json({error:"Sign in to filter your connections."},401,origin);
+    const like="%"+q.replace(/[%_]/g,"\\\\$&")+"%";
     const relationshipFields=user
       ? ",COALESCE((SELECT fr.status FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1),'none') AS friend_status"
         + ",(SELECT fr.id FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1) AS friend_request_id"
@@ -3105,12 +3108,20 @@ For complex questions, organize the answer clearly and provide actionable detail
         + ",EXISTS(SELECT 1 FROM user_blocks bx WHERE bx.blocker_id=u.id AND bx.blocked_id=?) AS is_blocked_by"
       : ",'none' AS friend_status,NULL AS friend_request_id,NULL AS friend_request_direction,0 AS is_following,0 AS is_blocked_by";
     const relationshipParams=user?[user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id,user.id]:[];
-    const params=user?[...relationshipParams,user.id,like,like,like,like,limit,offset]:[like,like,like,like,limit,offset];
+    const filterSql=relationship==="friends"
+      ? " AND EXISTS(SELECT 1 FROM friend_requests frf WHERE frf.status='accepted' AND ((frf.requester_id=? AND frf.addressee_id=u.id) OR (frf.requester_id=u.id AND frf.addressee_id=?)))"
+      : relationship==="following"
+        ? " AND EXISTS(SELECT 1 FROM follows ff WHERE ff.follower_id=? AND ff.following_id=u.id)"
+        : relationship==="not_connected"
+          ? " AND NOT EXISTS(SELECT 1 FROM friend_requests frf WHERE frf.status='accepted' AND ((frf.requester_id=? AND frf.addressee_id=u.id) OR (frf.requester_id=u.id AND frf.addressee_id=?))) AND NOT EXISTS(SELECT 1 FROM follows ff WHERE ff.follower_id=? AND ff.following_id=u.id)"
+          : "";
+    const filterParams=relationship==="friends"||relationship==="not_connected"?[user.id,user.id,...(relationship==="not_connected"?[user.id]:[])]:relationship==="following"?[user.id]:[];
+    const params=user?[...relationshipParams,user.id,...filterParams,like,like,like,like,limit,offset]:[like,like,like,like,limit,offset];
     const sql="SELECT u.id,u.username,u.display_name,u.role,(SELECT title FROM member_bot_creator_privileges WHERE user_id=u.id) AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='accepted' AND ap.user_id=u.id) AS is_isis,u.bio,u.avatar_url,u.location,u.pronouns,u.created_at,u.last_seen_at,(SELECT COUNT(*) FROM follows f WHERE f.following_id=u.id) AS followers"+relationshipFields
       +" FROM users u "+(user?"LEFT JOIN user_blocks b ON b.blocker_id=? AND b.blocked_id=u.id WHERE b.blocked_id IS NULL AND ":"WHERE ")
-      +"u.status='active' AND (u.username LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\' OR COALESCE(u.bio,'') LIKE ? ESCAPE '\\' OR COALESCE(u.location,'') LIKE ? ESCAPE '\\') ORDER BY u.created_at DESC LIMIT ? OFFSET ?";
+      +"u.status='active'"+filterSql+" AND (u.username LIKE ? ESCAPE '\\\\' OR u.display_name LIKE ? ESCAPE '\\\\' OR COALESCE(u.bio,'') LIKE ? ESCAPE '\\\\' OR COALESCE(u.location,'') LIKE ? ESCAPE '\\\\') ORDER BY u.created_at DESC LIMIT ? OFFSET ?";
     const {results}=await env.DB.prepare(sql).bind(...params).all();
-    return json({users:results,viewer_id:user?.id||null,viewer_authenticated:!!user},200,origin);
+    return json({users:results,viewer_id:user?.id||null,viewer_authenticated:!!user,relationship},200,origin);
   }
   const messageSummary=await handleMessageSummary(request,env,url,{getUser:requireUser,json,origin});
   if(messageSummary)return messageSummary;
