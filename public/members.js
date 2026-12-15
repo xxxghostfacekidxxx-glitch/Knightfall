@@ -4,6 +4,7 @@
   const root = document.querySelector("#members");
   const search = document.querySelector("#search");
   const presenceFilter = document.querySelector("#presence-filter");
+  const relationshipFilter = document.querySelector("#relationship-filter");
   const sortFilter = document.querySelector("#sort-filter");
   const status = document.querySelector("#directory-status");
   const count = document.querySelector("#member-count");
@@ -85,7 +86,7 @@
     if (!list.length) {
       root.innerHTML = '<div class="directory-empty"><span aria-hidden="true">☻</span><h2>No matching weirdos.</h2><p>Try a different search or loosen the filters. The void is not usually this empty.</p><button type="button" id="clear-filters">Clear filters</button></div>';
       document.querySelector("#clear-filters").addEventListener("click", () => {
-        search.value = ""; presenceFilter.value = "all"; sortFilter.value = "active"; load();
+        search.value = ""; presenceFilter.value = "all"; relationshipFilter.value = "all"; sortFilter.value = "active"; load();
       });
       status.textContent = users.length ? "No members match these filters." : "No members found yet.";
       return;
@@ -112,11 +113,13 @@
     loadMoreButton.disabled = true;
     try {
       const query = encodeURIComponent(search.value.trim());
-      const response = await fetch(API + "/api/discover?q=" + query + "&limit=" + PAGE_SIZE + "&offset=" + offset, { credentials:"include", cache:"no-store", signal:controller.signal });
+      const relationship = encodeURIComponent(relationshipFilter.value);
+      const response = await fetch(API + "/api/discover?q=" + query + "&relationship=" + relationship + "&limit=" + PAGE_SIZE + "&offset=" + offset, { credentials:"include", cache:"no-store", signal:controller.signal });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Member directory returned " + response.status + ".");
       if (currentRequest !== requestNumber) return;
       canConnect = !!data.viewer_authenticated;
+      relationshipFilter.closest(".relationship-filter").hidden = !canConnect;
       viewerId = data.viewer_id ?? null;
       const batch = Array.isArray(data.users) ? data.users : [];
       users = append ? users.concat(batch) : batch;
@@ -228,6 +231,7 @@
     clearTimeout(timer);
     timer = setTimeout(load, 220);
   });
+  relationshipFilter.addEventListener("change", () => load());
   presenceFilter.addEventListener("change", render);
   sortFilter.addEventListener("change", render);
   load();
