@@ -586,3 +586,31 @@ The new entries are searchable through Miss Chaos's Osiris-only retrieval comman
 
 
 Three further new-religious-movement records add the San Diego State University Peoples Temple Collection, the U.S. Department of Justice's Waco report and Japan's public-authority retrospective on Aum Shinrikyo. Each is labelled by source type and must be read alongside survivor accounts, court records and independent scholarship rather than treated as a complete account on its own.
+
+
+## 2026-12-14 — Unified Serial Killer Archive
+
+The Eye of Horus Mind of Madness collection selector now includes one dedicated **Serial Killer Archive · private** category. Eight existing case dossiers are indexed together in the authenticated Osiris-only research catalog rather than remaining only in the long-form reference document. The collection contains the Whitechapel murders (unidentified offender), H. H. Holmes, Ted Bundy, John Wayne Gacy, Jeffrey Dahmer, Aileen Wuornos, Harold Shipman and Dennis Rader (BTK).
+
+Every dossier follows the same reading order: **victimology; MO and broad behavioral pattern; psychological assessment and limits; investigation and institutional context; capture / time-at-large chronology; confidence and disputed claims; source provenance.** Search and Miss Chaos's private Osiris retrieval can find the category. The eight records are excluded from shared specialist-learning references and general-agent retrieval. The dashboard remains Osiris-only; this does not widen permissions or train model weights.
+
+### Capture chronology and interpretation
+
+These are approximate elapsed intervals between the earliest documented or estimated offense and arrest, not measured periods of active police pursuit. A precise day count is not defensible where the beginning of a series, linkage, or arrest context is uncertain.
+
+| Case | Publicly documented interval | Interpretation |
+|---|---|---|
+| Whitechapel murders | 1888; offender never identified or arrested | No capture duration can be calculated. |
+| H. H. Holmes | Arrested in 1894 on a fraud matter; murder case developed afterward | Not a straightforward serial-murder apprehension interval. |
+| Ted Bundy | Earliest known crimes 1974; first arrest 1975; final arrest 1978 | Roughly four calendar years from earliest known crime to final arrest, with intervening custody; not continuous time at large. |
+| John Wayne Gacy | Earliest established murders 1972; arrested 1978 | Approximately six years from earliest known offense to arrest. |
+| Jeffrey Dahmer | First known murder 1978; arrested 1991 | Approximately thirteen years. |
+| Aileen Wuornos | Series began 1989; arrested 1991 | Approximately one to two years; exact interval depends on which case date is used. |
+| Harold Shipman | Inquiry-estimated offending period 1975–1998; arrested 1998 | Approximately twenty-three years of estimated offending, not a precise police-evasion duration. |
+| Dennis Rader (BTK) | Known murders 1974–1991; arrested 2005 | About thirty-one years from first known offense to arrest, including roughly fourteen years after the last known murder; not a thirty-one-year active series. |
+
+The archive records **investigative and institutional factors** at a high level: fragmented jurisdictions, missing-person response, social prejudice, professional oversight, evidence quality, forensic limitations, and failures to connect reports. It does not provide escape methods, concealment techniques, counter-forensic methods, or actionable advice for avoiding detection. Psychological sections distinguish documented clinical evidence from offender claims, media mythology and retrospective speculation. Victims remain the center of each record.
+
+### Verification
+
+The backend catalog tests assert all eight records are present under the dedicated category, contain the common analytical fields, remain excluded from shared learning and general-agent retrieval, and are discoverable through private Osiris retrieval. The Eye of Horus collection selector exposes the private category. Run `node --test backend/src/mind-of-madness.test.mjs` and the existing Eye of Horus authorization/browser tests; production deployment and live owner/non-owner verification remain separate requirements.
