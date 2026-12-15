@@ -126,7 +126,7 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - Added group detail API with public-group metadata access and private-group visibility restricted to active members.
 - Added active-member-only roster endpoint, with banned/inactive accounts and either-direction blocked relationships excluded from results.
 - Added group-only activity retrieval and posting. The API verifies active membership on both reads and writes, scopes every post to its group, rate-limits publishing, and never mixes group posts into the public status feed.
-- The page displays membership state, join/request controls, group activity, and member roles; guests and pending members cannot see the roster or group feed.
+- The page displays membership state, join/request controls, group activity, and member roles; guests and pending members cannot see the roster or group feed. Members can leave or cancel a pending request; owners are protected from accidentally orphaning their group. Profile-visibility settings are respected in roster and activity queries.
 - Regression coverage added for the authorization boundaries and client script parsing. Deployment and CI verification pending.
 
 ### December 15, 2026 — group discovery and membership actions
