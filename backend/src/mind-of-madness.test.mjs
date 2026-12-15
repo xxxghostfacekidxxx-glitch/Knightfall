@@ -226,7 +226,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
  assert.ok(!sharedScienceReferences.some(x=>x.id===artRecord.id));
  const privateResults=relevantOsirisResearch("serial killer victimology modus operandi investigation capture");
  assert.ok(privateResults.length>0);
- assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Osiris Personal Archive"));
+ assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Osiris Personal Archive"));
  assert.equal(searchMindResearch("serial killer","Quantum physics").length,0);
 });
 
@@ -452,4 +452,41 @@ test("Kuklinski dossier separates adjudicated murders from his disputed claims",
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
  assert.ok(relevantOsirisResearch("Richard Kuklinski Iceman claims").some(x=>x.id===row.id));
  assert.equal(searchMindResearch("Richard Kuklinski","Domestic Terrorism & Ideologically Motivated Violence").length,0);
+});
+
+
+test("violent crime and criminal psychology archive adds Rule, Carlo, Vronsky and LPOTL research without changing serial-killer classification",()=>{
+ const category="Violent Crime & Criminal Psychology";
+ const expected=[
+  ["violent-woodfield-i5-1980-1981","Randall Woodfield I-5 Killer Ann Rule"],
+  ["violent-carignan-want-ad-1970s","Harvey Carignan Want Ad Killer Ann Rule"],
+  ["violent-kohlhepp-amazon-review-2003-2016","Todd Kohlhepp Amazon Review Killer"],
+  ["violent-pitera-tommy-butcher-mafia","Tommy Pitera Philip Carlo Bonanno"],
+  ["violent-casso-gaspipe-lucchese-mafia","Anthony Casso Gaspipe Philip Carlo Lucchese"],
+  ["reference-vronsky-method-madness","Peter Vronsky Serial Killers Method and Madness"],
+  ["reference-lpotl-case-index","Last Podcast on the Left LPOTL serial killer podcast"]
+ ];
+ assert.equal(searchMindResearch("",category).length,expected.length);
+ for(const [id,q] of expected){
+  const row=mindResearch.find(x=>x.id===id);
+  assert.ok(row,id);
+  assert.equal(row.category,category,id);
+  assert.ok(row.description.length>100,id);
+  assert.ok(searchMindResearch(q,category).some(x=>x.id===id),q);
+  assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
+  assert.ok(!relevantMindResearch(q).some(x=>x.id===id),id);
+ }
+ assert.equal(searchMindResearch("","Serial Killer Archive").length,44,"new collection must not inflate the legacy serial-killer count");
+ const woodfield=searchMindResearch("Randall Woodfield I-5 Killer Ann Rule","Violent Crime & Criminal Psychology").find(x=>x.id==="violent-woodfield-i5-1980-1981");
+ assert.match(woodfield.description,/DNA associations/);
+ const kohlhepp=searchMindResearch("Todd Kohlhepp Amazon Review Killer","Violent Crime & Criminal Psychology").find(x=>x.id==="violent-kohlhepp-amazon-review-2003-2016");
+ assert.match(kohlhepp.description,/seven consecutive life terms/);
+ const casso=searchMindResearch("Anthony Casso Gaspipe Lucchese","Violent Crime & Criminal Psychology").find(x=>x.id==="violent-casso-gaspipe-lucchese-mafia");
+ assert.match(casso.description,/70 federal offenses/);
+ const pitera=searchMindResearch("Tommy Pitera Bonanno","Violent Crime & Criminal Psychology").find(x=>x.id==="violent-pitera-tommy-butcher-mafia");
+ assert.match(pitera.description,/verdict sheet and judgment/);
+ const privateResults=relevantOsirisResearch("serial murder criminal psychology mafia organized crime violence");
+ assert.ok(privateResults.some(x=>x.id==="violent-woodfield-i5-1980-1981"));
+ assert.ok(privateResults.some(x=>x.id==="violent-pitera-tommy-butcher-mafia"));
+ assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Osiris Personal Archive"));
 });
