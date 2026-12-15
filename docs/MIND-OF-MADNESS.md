@@ -750,3 +750,12 @@ Added Johann “Jack” Unterweger as a separate offender record and created [Ja
 The dossier distinguishes his final 1976 murder conviction from the nine guilty findings in the 1994 Graz trial, which did not become final after his death before appellate review. It covers the prison-writing/public rehabilitation narrative, early release, cross-border investigation, Miami arrest, forensic record and a primary-document acquisition queue. The new regression assertion checks the dedicated record, dossier link and legal-status qualification.
 
 Automated test execution and production deployment remain to be verified.
+
+
+## 2026-12-14 — Jerry Brudos / Shoe Fetish Slayer dossier
+
+Added Jerome Henry “Jerry” Brudos as a separate offender record and created [Jerry Brudos — Shoe Fetish Slayer dossier](MIND-OF-MADNESS/JERRY-BRUDOS-SHOE-FETISH-SLAYER-DOSSIER.md). The private serial archive now contains **42 indexed records**.
+
+The record distinguishes his three 1969 first-degree murder convictions and consecutive life sentences from the fourth murder associated with his confession. It links the 1970 appellate affirmance and prioritizes the original Marion County docket, plea and sentencing records, police evidence, forensic reports and authenticated photographs. A regression assertion checks the entry, dossier link and conviction distinction.
+
+Automated test execution and production deployment remain to be verified.
