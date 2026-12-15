@@ -15,10 +15,15 @@ function setGuest(){
 }
 async function load(){
  try{
-  const response=await fetch(API+"/api/auth/me",{credentials:"include",cache:"no-store"});
-  if(response.status===401||response.status===403){setGuest();return}
-  if(!response.ok)throw new Error("Account details are temporarily unavailable.");
-  const data=await response.json();
+  let data=null;
+  if(window.KnightfallIdentity?.initial){
+   data=await window.KnightfallIdentity.initial();
+  }else{
+   const response=await fetch(API+"/api/auth/me",{credentials:"include",cache:"no-store"});
+   if(response.status===401||response.status===403){setGuest();return}
+   if(!response.ok)throw new Error("Account details are temporarily unavailable.");
+   data=await response.json();
+  }
   const user=data?.user;
   if(!user||user.status!=="active"){setGuest();return}
   const name=String(user.display_name||user.username||"member").trim().slice(0,80);
