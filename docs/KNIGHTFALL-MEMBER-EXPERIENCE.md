@@ -159,3 +159,10 @@ A phase is not complete because a design or source commit exists. It requires:
 - Added scripts/member-directory-pagination.test.mjs and wired it into the Knightfall regression workflow.
 - Source commits: b0a4fae7 (pagination control), e4cdc932 (bounded page loading), 45cd1392 (pagination styling), 079e2dba (regression coverage), ba606833 (CI integration), and 7b81ae45 (allow new searches to supersede in-flight pagination).
 - Verification: the latest Pages deployment for 7b81ae45 was queued at read-back. GitHub had not yet returned a workflow run for the latest commit. Automated test execution, deployment success and live-device acceptance are not yet confirmed.
+
+
+### December 15, 2026 — profile connection states
+- Extended the existing profile response with the signed-in viewer's relationship to the profile owner: accepted friendship, pending incoming/outgoing request, no request, and whether either account has blocked the other. This is viewer-scoped and adds no public exposure of another member's relationship graph.
+- Profile connection controls now reflect actual server state. Members can accept an incoming request, cancel their own pending request, send a new request, and see accepted friendships accurately. Following and messaging are disabled when either account has blocked the other; a member's own block remains reversible.
+- Added a focused profile connection regression test and included it in the existing regression workflow.
+- This change uses the existing friend_requests and user_blocks tables and endpoints; no schema migration or new service is introduced. CI and deployment are pending verification.
