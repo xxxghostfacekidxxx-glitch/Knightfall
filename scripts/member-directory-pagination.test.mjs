@@ -169,6 +169,10 @@ test("group moderation protects role hierarchy and audits owner or moderator act
  assert.match(backend,/moderator\.role!=="owner"&&target\.role!=="member"/);
  assert.match(backend,/status='pending'/);
  assert.match(backend,/social\.group\.member\."/);
+ assert.match(backend,/group_join_approved/);
+ assert.match(backend,/group_join_declined/);
+ assert.match(backend,/group_member_removed/);
+ assert.match(backend,/createNotification\(env,\{userId:targetId/);
  assert.match(groupPage,/id="group-moderation"/);
  assert.match(groupJs,/async function loadRequests\(\)/);
  assert.match(groupJs,/moderate\(person\.id,action,button\)/);
