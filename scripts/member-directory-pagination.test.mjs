@@ -36,7 +36,7 @@ test("member directory cancels stale requests and announces pagination state",()
 
 
 test("member discovery returns viewer-scoped connection state without exposing it to guests",()=>{
- assert.match(backend,/const relationshipFields=user\\s*\\?/);
+ assert.match(backend,/const relationshipFields=user\s*\?/);
  assert.match(backend,/AS friend_status/);
  assert.match(backend,/AS friend_request_id/);
  assert.match(backend,/AS friend_request_direction/);
