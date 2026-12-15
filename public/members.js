@@ -53,6 +53,8 @@
       ? '<img class="member-avatar-image" src="' + esc(user.avatar_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
       : '<span class="member-avatar-fallback" aria-hidden="true">' + esc(initials) + '</span>';
     const bio = String(user.bio || "").trim();
+    const sharedGroups = Number(user.shared_group_count || 0);
+    const sharedGroupsLabel = sharedGroups > 0 ? '<span class="member-shared-groups">' + sharedGroups + ' group' + (sharedGroups === 1 ? '' : 's') + ' in common</span>' : '';
     return '<article class="member-card">' +
       '<a class="member-main" href="/profile.html?username=' + encodeURIComponent(user.username || "") + '" aria-label="View ' + esc(displayName) + '’s profile">' +
         '<span class="member-avatar ' + (online ? "is-online" : "") + '">' + avatar + '</span>' +
@@ -60,7 +62,7 @@
         (bio ? '<span class="member-bio">' + esc(bio) + '</span>' : '<span class="member-bio member-bio-empty">Keeping their lore mysterious.</span>') +
         '<span class="member-meta"><span class="presence-dot ' + (online ? "online" : "") + '"></span>' + (online ? "Recently active" : "Away") + '<span class="meta-divider">·</span>' + esc(user.public_title || (user.role === "god" ? "God" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member")) + '</span>' +
       '</span></a>' +
-      '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span><a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a>' + followControl(user) + connectionControl(user) + '</div>' +
+      '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span>' + sharedGroupsLabel + '<a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a>' + followControl(user) + connectionControl(user) + '</div>' +
     '</article>';
   }
 
