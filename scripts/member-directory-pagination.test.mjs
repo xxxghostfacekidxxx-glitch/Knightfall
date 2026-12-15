@@ -158,6 +158,8 @@ test("group detail APIs enforce membership privacy and expose group-only activit
 });
 
 test("group moderation protects role hierarchy and audits owner or moderator actions",()=>{
+ const groupPage=read("public/group.html");
+ const groupJs=read("public/group.js");
  assert.match(backend,/groupDetailParts\[5\]==="requests"/);
  assert.match(backend,/gm\.role IN \('owner','moderator'\)/);
  assert.match(backend,/groupDetailParts\.length===7&&groupDetailParts\[5\]==="members"/);
@@ -166,4 +168,10 @@ test("group moderation protects role hierarchy and audits owner or moderator act
  assert.match(backend,/moderator\.role!=="owner"&&target\.role!=="member"/);
  assert.match(backend,/status='pending'/);
  assert.match(backend,/social\.group\.member\."/);
+ assert.match(groupPage,/id="group-moderation"/);
+ assert.match(groupJs,/async function loadRequests\(\)/);
+ assert.match(groupJs,/moderate\(person\.id,action,button\)/);
+ assert.match(groupJs,/moderate\(member\.id,"remove",remove\)/);
+ assert.match(groupJs,/group\.viewer_role==="moderator"/);
+ assert.doesNotThrow(()=>new vm.Script(groupJs,{filename:"group.js"}));
 });
