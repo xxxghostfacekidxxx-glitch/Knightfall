@@ -203,11 +203,11 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
   "serial-west-1967-1987","serial-brady-hindley-1963-1965","serial-fish-1924-1934","serial-berkowitz-1976-1977",
   "serial-deangelo-1974-1986","serial-pickton-1990-2002","serial-cullen-1980-2003","serial-cunanan-1997",
   "serial-camargo-1970s-1980s","serial-panzram-1910s-1920s","serial-stano-1969-1980","serial-milat-1989-1993",
-  "serial-keyes-2001-2012",
+  "serial-keyes-2001-2012","serial-new-york-zodiac-1990-1996",
   "serial-hillside-buono-1977-1978","serial-hillside-bianchi-1977-1979","serial-chase-1977-1978","serial-berdella-1984-1988","serial-sickert-cornwell-1888"
  ];
  const records=searchMindResearch("","Serial Killer Archive");
- assert.equal(records.length,38);
+ assert.equal(records.length,39);
  for(const id of ids){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
@@ -277,6 +277,15 @@ test("Arthur Shawcross and Zodiac have dedicated offender archives",()=>{
  }
 });
 
+test("New York Zodiac copycat has a separate Seda dossier",()=>{
+ const row=searchMindResearch("Heriberto Seda New York Zodiac Brooklyn Sniper","Serial Killer Archive").find(x=>x.id==="serial-new-york-zodiac-1990-1996");
+ assert.ok(row);
+ assert.match(row.description,/not the unidentified San Francisco Bay Area Zodiac/);
+ assert.match(row.description,/People v. Seda/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/HERIBERTO-SEDA-NEW-YORK-ZODIAC-DOSSIER.md"));
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
 test("Zodiac cipher data preserves exact canonical lengths and complete Z340 grid",()=>{
  const data=JSON.parse(readFileSync(new URL("../../data/zodiac-ciphers.json",import.meta.url),"utf8"));
  assert.equal(data.ciphers.Z408.ciphertext.length,408);
