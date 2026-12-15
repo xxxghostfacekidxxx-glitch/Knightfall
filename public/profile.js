@@ -88,7 +88,7 @@ function render(d,adminView=false,ownProfile=false,signedIn=true){
   const badgeTitle=rankTitle||u.public_title||(u.role==="admin"?"Administrator":u.role==="moderator"?"Moderator":"Member");
   const avatar=safeExternalUrl(u.avatar_url)?'<img class="avatar-img" src="'+esc(safeExternalUrl(u.avatar_url))+'" alt="Profile picture of '+esc(u.display_name||u.username)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="avatar" aria-hidden="true">'+esc((u.display_name||u.username).slice(0,1).toUpperCase())+'</div>';
   const safeWebsite = safeExternalUrl(u.website_url);const online=u.is_online?'<span class="presence online">● online</span>':'<span class="presence">● offline</span>';
-  const actions=adminView?'<span class="admin-view">READ-ONLY ADMIN INSPECTION</span>':ownProfile?'<div class="profile-actions"><a class="action" href="/profile-edit.html">Edit profile</a><a class="action" href="/profile-edit.html#studio-appearance">🎨 Themes</a><a class="action primary" href="/avatar-studio.html">Design my misfit</a><a class="action" href="/die-ary.html">Open my Die-ary</a><a class="action" href="/friends.html">Manage friends</a></div>':!signedIn?'<div class="profile-actions"><a class="action primary" href="/auth.html?next=%2Fprofile.html">Sign in to connect</a></div>':'<div class="profile-actions"><button id="friend" class="action primary">Add friend</button><button id="follow" class="action">'+(u.is_following?"Following":"Follow")+'</button><button id="block" class="action">'+(u.is_blocked?"Unblock":"Block")+'</button><button class="action" data-message-user="'+esc(u.username)+'">Message</button></div>';
+  const actions=adminView?'<span class="admin-view">READ-ONLY ADMIN INSPECTION</span>':ownProfile?'<div class="profile-actions"><a class="action" href="/profile-edit.html">Edit profile</a><a class="action" href="/profile-edit.html#studio-appearance">🎨 Themes</a><a class="action primary" href="/avatar-studio.html">Design my misfit</a><a class="action" href="/die-ary.html">Open my Die-ary</a><a class="action" href="/friends.html">Manage friends</a></div>':!signedIn?'<div class="profile-actions"><a class="action primary" href="/auth.html?next=%2Fprofile.html">Sign in to connect</a></div>':'<div class="profile-actions"><button id="friend" class="action primary">' + (u.is_blocked?"Blocked":u.is_blocked_by?"Unavailable":u.friend_status==="accepted"?"Friends ✓":u.friend_status==="pending"&&u.friend_request_direction==="incoming"?"Accept request":u.friend_status==="pending"?"Cancel request":"Add friend") + '</button><button id="follow" class="action">'+(u.is_following?"Following":"Follow")+'</button><button id="block" class="action">'+(u.is_blocked?"Unblock":"Block")+'</button><button class="action" data-message-user="'+esc(u.username)+'">Message</button></div>';
   root.innerHTML='<div class="profile-top">'+avatar+'<div class="profile-heading"><p class="eyebrow">COMMUNITY MEMBER</p><h1>'+esc(u.display_name)+'</h1><p class="handle">@'+esc(u.username)+' <span class="profile-title-badge '+rankClass+'">'+esc(badgeTitle)+'</span></p>'+(ownProfile && u.public_title === "Digital Creator" ? '<a class="action" href="/devil-tools.html">Open Creator Foundry</a>' : '')+online+'</div></div>'+
     '<section class="wallet-card" id="profile-wallet"><div class="wallet-main"><span class="wallet-kicker">ASH-FALL ARCADE WALLET</span><strong class="wallet-balance">✦ '+(u.credits==null?"—":Number(u.credits).toLocaleString())+' <small>CINDERS</small></strong><p>One shared, fictional currency for arcade perks and future game unlocks.</p></div>'+(ownProfile?'<div class="wallet-claims"><button class="action primary" id="claim-daily" type="button">Claim daily · +250</button><button class="action" id="claim-online" type="button">Online bonus · +50</button><button class="action" id="claim-quest" type="button">Daily arcade mission · +100</button><p id="wallet-status" role="status" aria-live="polite">Loading reward availability…</p></div>':'<p class="wallet-public-note">Member balance</p>')+'</section>'+'<div class="profile-stats"><div><b>'+(u.thread_count||0)+'</b><span>Threads</span></div><div><b>'+(u.post_count||0)+'</b><span>Replies</span></div><div><b>'+(u.followers||0)+'</b><span>Followers</span></div><div><b>'+(u.following_count||0)+'</b><span>Following</span></div><div><b id="profile-friend-stat">'+(u.friend_count||0)+'</b><span>Friends</span></div></div>'+
     '<div class="profile-actions-wrap">'+actions+'<button type="button" class="action profile-share" id="share-profile">Share profile</button><span class="profile-share-status" id="profile-share-status" role="status" aria-live="polite"></span></div>'+
@@ -199,13 +199,52 @@ function render(d,adminView=false,ownProfile=false,signedIn=true){
   if(ownProfile&&!adminView)loadProfileFriends();
   if(!ownProfile&&!adminView){
     const friendButton=root.querySelector("#friend");
-    if(friendButton)friendButton.onclick=async()=>{friendButton.disabled=true;const previous=friendButton.textContent;try{const result=await api("/api/friends/request",{method:"POST",body:JSON.stringify({username:u.username})});friendButton.textContent=result.status==="accepted"?"Friends ✓":"Request sent ✓";friendButton.classList.add("primary");friendButton.disabled=true;}catch(error){friendButton.textContent=error.message;setTimeout(()=>{friendButton.textContent=previous;friendButton.disabled=false;},2400);}};
+    if(friendButton){
+      friendButton.disabled=!!u.is_blocked||!!u.is_blocked_by||u.friend_status==="accepted";
+      friendButton.onclick=async()=>{
+        if(friendButton.disabled)return;
+        friendButton.disabled=true;
+        const previous=friendButton.textContent;
+        try{
+          if(u.friend_status==="pending"&&u.friend_request_direction==="incoming"){
+            const result=await api("/api/friends/"+encodeURIComponent(u.friend_request_id),{method:"PATCH",body:JSON.stringify({action:"accept"})});
+            u.friend_status=result.status||"accepted";
+            u.friend_request_direction=null;
+            friendButton.textContent="Friends ✓";
+            friendButton.disabled=true;
+            const stat=root.querySelector("#profile-friend-stat");
+            if(stat)stat.textContent=String(Number(u.friend_count||0)+1);
+            u.friend_count=Number(u.friend_count||0)+1;
+          }else if(u.friend_status==="pending"&&u.friend_request_direction==="outgoing"){
+            await api("/api/friends/"+encodeURIComponent(u.friend_request_id),{method:"DELETE"});
+            u.friend_status="none";u.friend_request_id=null;u.friend_request_direction=null;
+            friendButton.textContent="Add friend";friendButton.disabled=false;
+          }else{
+            const result=await api("/api/friends/request",{method:"POST",body:JSON.stringify({username:u.username})});
+            u.friend_status=result.status||"pending";
+            u.friend_request_id=result.request_id||null;
+            u.friend_request_direction=u.friend_status==="pending"?"outgoing":null;
+            friendButton.textContent=u.friend_status==="accepted"?"Friends ✓":"Cancel request";
+            friendButton.disabled=u.friend_status==="accepted";
+          }
+          const line=root.querySelector("#profile-action-status");
+          if(line)line.textContent=u.friend_status==="accepted"?"You are friends now.":u.friend_status==="pending"?"Friend request updated.":"Friend request cancelled.";
+        }catch(error){
+          friendButton.textContent=previous;
+          friendButton.disabled=!!u.is_blocked||!!u.is_blocked_by;
+          const line=root.querySelector("#profile-action-status")||document.createElement("p");
+          line.id="profile-action-status";line.className="profile-action-status";line.setAttribute("role","status");line.setAttribute("aria-live","polite");
+          line.textContent=error.message;
+          if(!line.parentNode)root.querySelector(".profile-actions-wrap")?.append(line);
+        }
+      };
+    }
   }
   if(adminView){const meta=document.createElement("div");meta.className="admin-meta";meta.innerHTML="<span>Account: "+esc(u.status||"unknown")+"</span><span>Email: "+esc(u.email||"not exposed")+"</span><span>Reports filed: "+((d.reports||[]).length)+"</span>";root.querySelector(".profile-actions-wrap").after(meta);}
   if(!adminView){
     const f=root.querySelector("#follow"),b=root.querySelector("#block");
-    if(f){f.disabled=!!u.is_blocked;f.onclick=async()=>{if(f.disabled)return;f.disabled=true;try{const r=await api("/api/users/"+encodeURIComponent(u.username)+"/follow",{method:u.is_following?"DELETE":"POST"});const wasFollowing=!!u.is_following;u.is_following=!!r.following;f.textContent=u.is_following?"Following":"Follow";if(wasFollowing!==u.is_following){u.followers=Math.max(0,Number(u.followers||0)+(u.is_following?1:-1));const count=root.querySelector(".profile-stats div:nth-child(3) b");if(count)count.textContent=u.followers;}}catch(e){alert(e.message)}finally{f.disabled=!!u.is_blocked;}};}
-    if(b)b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{const r=await api("/api/users/"+encodeURIComponent(u.username)+"/block",{method:u.is_blocked?"DELETE":"POST"});u.is_blocked=!!r.blocked;b.textContent=u.is_blocked?"Unblock":"Block";if(f){f.disabled=u.is_blocked;f.textContent=u.is_blocked?"Blocked":u.is_following?"Following":"Follow";}const message=root.querySelector("[data-message-user]");if(message)message.disabled=u.is_blocked;const friend=root.querySelector("#friend");if(friend)friend.disabled=u.is_blocked;}catch(e){alert(e.message)}finally{b.disabled=false}};
+    if(f){f.disabled=!!u.is_blocked||!!u.is_blocked_by;f.onclick=async()=>{if(f.disabled)return;f.disabled=true;try{const r=await api("/api/users/"+encodeURIComponent(u.username)+"/follow",{method:u.is_following?"DELETE":"POST"});const wasFollowing=!!u.is_following;u.is_following=!!r.following;f.textContent=u.is_following?"Following":"Follow";if(wasFollowing!==u.is_following){u.followers=Math.max(0,Number(u.followers||0)+(u.is_following?1:-1));const count=root.querySelector(".profile-stats div:nth-child(3) b");if(count)count.textContent=u.followers;}}catch(e){alert(e.message)}finally{f.disabled=!!u.is_blocked||!!u.is_blocked_by;}};}
+    if(b)b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{const r=await api("/api/users/"+encodeURIComponent(u.username)+"/block",{method:u.is_blocked?"DELETE":"POST"});u.is_blocked=!!r.blocked;b.textContent=u.is_blocked?"Unblock":"Block";if(f){f.disabled=u.is_blocked;f.textContent=u.is_blocked?"Blocked":u.is_following?"Following":"Follow";}const message=root.querySelector("[data-message-user]");if(message)message.disabled=u.is_blocked||u.is_blocked_by;const friend=root.querySelector("#friend");if(friend)friend.disabled=u.is_blocked;}catch(e){alert(e.message)}finally{b.disabled=false}};
   }
 }
 function renderDeveloperControls(){
