@@ -846,3 +846,12 @@ Added [AUTHOR-RESEARCH-CROSSWALK.md](MIND-OF-MADNESS/AUTHOR-RESEARCH-CROSSWALK.m
 ## 2026-12-15 — Ann Rule / Philip Carlo anthology audit
 
 Added [ANN-RULE-PHILIP-CARLO-BIBLIOGRAPHY-AUDIT.md](MIND-OF-MADNESS/ANN-RULE-PHILIP-CARLO-BIBLIOGRAPHY-AUDIT.md). The audit enumerates all 17 Ann Rule Crime Files volumes, records the partial contents checks available for *Kiss Me, Kill Me* and *Without Pity*, and maps Rule's standalone direct-case books and Andy Stack titles. It also separates Philip Carlo's Ramirez and Kuklinski books from his Mafia biographies and memoir. Contents previews and search-index terms are treated as leads, not proof of chapter coverage; the anthology-by-anthology subject audit remains open.
+
+
+## 2026-12-15 — Expansion to Violent Crime & Criminal Psychology
+
+Expanded the research atlas beyond serial killers while preserving the legacy Serial Killer Archive as a distinct classification. Added the private backend category `Violent Crime & Criminal Psychology` and source-linked dossiers for Randall Woodfield (I-5 Killer), Harvey Carignan (Want-Ad Killer), Todd Kohlhepp (Amazon Review Killer), Thomas “Tommy” Pitera (The Butcher / Bonanno crime family) and Anthony “Gaspipe” Casso (Lucchese crime family). Pitera and Casso have separate records; Mafia-related homicide is not automatically labeled conventional serial murder.
+
+Added Peter Vronsky's *Serial Killers: The Method and Madness of Monsters* as a comparative research reference and a Last Podcast on the Left case-discovery register based on public playlists and the episode catalogue. The first-pass LPOTL leads include Clifford Olson, the Dnepropetrovsk Maniacs, Snowtown, Armin Meiwes and Jimmy Savile, while existing archive subjects are cross-referenced instead of duplicated. Podcast content is treated as a discovery lead, never as evidence.
+
+Created [VIOLENT-CRIME-RESEARCH-ATLAS.md](MIND-OF-MADNESS/VIOLENT-CRIME-RESEARCH-ATLAS.md) to define the expanded scope, collection lanes, source hierarchy, classification rules and safety standards. The legacy Serial Killer Archive remains at 44 indexed records; the new category contains five offender dossiers plus two research-reference records. Automated test changes were added to enforce privacy, category separation and dossier discoverability. Test execution and deployment status remain pending workflow verification.
