@@ -43,6 +43,10 @@ test("member discovery returns viewer-scoped connection state without exposing i
  assert.match(backend,/AS is_following/);
  assert.match(backend,/AS is_blocked_by/);
  assert.match(backend,/AS shared_group_count/);
+ assert.match(backend,/shared_groups:sharedGroups\.results\|\|\[\]/);
+ assert.match(backend,/mine\.status='active'.*theirs\.status='active'.*g\.status='active'/);
+ assert.match(js,/profile-shared-groups/);
+ assert.match(js,/Groups you share/);
  assert.match(backend,/gm1\.status='active'.*gm2\.status='active'.*sg\.status='active'/);
  assert.match(backend,/viewer_authenticated:!!user/);
  assert.match(backend,/viewer_id:user\?\.id\|\|null/);
@@ -68,7 +72,8 @@ test("directory cards support follow and unfollow with viewer-scoped block prote
  assert.ok(js.includes("member.followers = Math.max"));
  assert.ok(js.includes("member.is_blocked_by"));
  assert.ok(js.includes("shared_group_count"));
- assert.ok(js.includes("groups' + (sharedGroups === 1 ? '' : 's') + ' in common"));
+ assert.ok(js.includes("sharedGroupsLabel"));
+ assert.ok(js.includes("in common"));
  assert.ok(css.includes(".member-shared-groups"));
  assert.ok(css.includes(".member-follow"));
  assert.match(backend,/AS is_following/);
