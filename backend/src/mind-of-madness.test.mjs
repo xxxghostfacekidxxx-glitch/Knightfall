@@ -290,6 +290,16 @@ test("New York Zodiac copycat has a separate Seda dossier",()=>{
 
 
 
+
+test("Samuel Little record links the expanded dossier and separates confessions from matched cases",()=>{
+ const row=searchMindResearch("Samuel Little FBI ViCAP Texas Rangers 93 confessions multi-state cold cases","Serial Killer Archive").find(x=>x.id==="serial-little-1970-2005");
+ assert.ok(row);
+ assert.match(row.title,/multi-state cold-case archive/);
+ assert.match(row.description,/three consecutive life terms without parole/);
+ assert.match(row.description,/dated agency snapshots, not conviction totals/);
+ assert.ok(row.description.includes("docs/MIND-OF-MADNESS/SAMUEL-LITTLE-DOSSIER.md"));
+});
+
 test("David Parker Ray Toy-Box Killer record preserves conviction and homicide distinctions",()=>{
  const row=searchMindResearch("David Parker Ray Toy Box Killer New Mexico Elephant Butte FBI 1999 arrest 2001 conviction","Serial Killer Archive").find(x=>x.id==="serial-david-parker-ray-1996-2002");
  assert.ok(row);
