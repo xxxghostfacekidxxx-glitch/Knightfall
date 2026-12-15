@@ -741,3 +741,12 @@ Added a dedicated **Boston Strangler** case archive and expanded Peter Sutcliffe
 - [Peter Sutcliffe — Yorkshire Ripper dossier](MIND-OF-MADNESS/YORKSHIRE-RIPPER-DOSSIER.md): expands the existing Sutcliffe catalog entry with the Byford Inquiry, investigation failures, conviction record, record-retention history and primary-record acquisition queue.
 
 The Yorkshire Ripper was already represented by the Sutcliffe record; this update gives that record its explicit alias and a dedicated dossier rather than creating a duplicate offender entry. Backend assertions now require both records, their dossier links and the Boston attribution caveat. Automated test execution and production deployment remain to be verified.
+
+
+## 2026-12-14 — Jack Unterweger dossier
+
+Added Johann “Jack” Unterweger as a separate offender record and created [Jack Unterweger — Austrian “Murder Poet” dossier](MIND-OF-MADNESS/JACK-UNTERWEGER-DOSSIER.md). The private serial archive now contains **41 indexed records**.
+
+The dossier distinguishes his final 1976 murder conviction from the nine guilty findings in the 1994 Graz trial, which did not become final after his death before appellate review. It covers the prison-writing/public rehabilitation narrative, early release, cross-border investigation, Miami arrest, forensic record and a primary-document acquisition queue. The new regression assertion checks the dedicated record, dossier link and legal-status qualification.
+
+Automated test execution and production deployment remain to be verified.
