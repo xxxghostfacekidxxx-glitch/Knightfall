@@ -166,3 +166,10 @@ A phase is not complete because a design or source commit exists. It requires:
 - Profile connection controls now reflect actual server state. Members can accept an incoming request, cancel their own pending request, send a new request, and see accepted friendships accurately. Following and messaging are disabled when either account has blocked the other; a member's own block remains reversible.
 - Added a focused profile connection regression test and included it in the existing regression workflow.
 - This change uses the existing friend_requests and user_blocks tables and endpoints; no schema migration or new service is introduced. CI and deployment are pending verification.
+
+
+### December 15, 2026 — member directory connections
+- Extended the authenticated /api/discover response with viewer-scoped friend status, request ID/direction, follow state, and whether the listed member has blocked the viewer. Guest responses receive neutral relationship fields and no viewer ID.
+- Added Add friend, Accept request, Cancel request, and Friends states to directory cards. The card action uses the existing friend-request endpoints, updates the loaded card in place, and does not create a separate friendship path.
+- The directory hides connection actions for guests and the viewer's own profile, and disables actions when the listed member has blocked the viewer. Server-side friend-request validation remains authoritative.
+- Added regression coverage for relationship fields, request actions, block state, and script parsing.
