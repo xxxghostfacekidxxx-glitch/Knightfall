@@ -54,6 +54,7 @@ test("group discovery exposes membership state and blocks banned-member rejoin",
  assert.match(backend,/AS membership_status FROM social_groups/);
  assert.match(backend,/membership\?\.status==="banned"/);
  assert.match(backend,/You cannot rejoin this group/);
+ assert.match(backend,/social-group-join",20,300,user\.id/);
  assert.match(backend,/already_member:true/);
  assert.ok(js.includes('request("/api/social/groups/"+encodeURIComponent(group.id)+"/join"'));
  assert.match(js,/group\.membership_status=result\.status/);
