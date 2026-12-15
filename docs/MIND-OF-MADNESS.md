@@ -616,7 +616,7 @@ The archive records **investigative and institutional factors** at a high level:
 The backend catalog tests assert all eight records are present under the dedicated category, contain the common analytical fields, remain excluded from shared learning and general-agent retrieval, and are discoverable through private Osiris retrieval. The Eye of Horus collection selector exposes the private category. Run `node --test backend/src/mind-of-madness.test.mjs` and the existing Eye of Horus authorization/browser tests; production deployment and live owner/non-owner verification remain separate requirements.
 
 
-### Expansion update — 29 indexed dossiers
+### Expansion update — 34 indexed dossiers
 
 The private Serial Killer Archive now contains 29 individual dossiers. The original eight remain, with 21 additions: Samuel Little, Donald Henry “Pee Wee” Gaskins, Andrei Chikatilo, Peter Kürten (“Vampire of Düsseldorf”), Gary Ridgway, Edmund Kemper, Richard Ramirez, Peter Sutcliffe, Fred and Rosemary West, Ian Brady and Myra Hindley, Albert Fish, David Berkowitz, Joseph James DeAngelo, Robert Pickton, Charles Cullen, Andrew Cunanan, Daniel Camargo Barbosa, Carl Panzram, Gerald Eugene Stano, Ivan Milat and Israel Keyes.
 
@@ -646,3 +646,51 @@ The archive is offender-focused. Victim information is limited to concise aggreg
 A transcript is not considered obtained merely because an appellate opinion quotes testimony or a news archive contains courtroom footage. For Berdella, the next primary-record request should target the Jackson County Circuit Court criminal files and guilty-plea hearing transcripts under the case numbers above. For Chase, the archived KCRA film and FBI Vault file are available online, but a complete verbatim trial transcript has not been located in an openly digitized source. For Buono, the published appellate opinion, legal-history article and judicial interview transcripts are available; the full trial transcript is reported as extensive and requires archival/court-record access.
 
 The archive must label every source as **verbatim transcript**, **appellate opinion**, **court filing**, **official investigative file**, **archival footage**, or **secondary account**. No source type may be silently upgraded.
+
+
+## Deep-dive update — Green River court file and Walter Sickert
+
+### Gary Ridgway — primary court records
+
+Case: *State of Washington v. Gary Leon Ridgway*, King County Superior Court No. **01-1-10270-9 SEA**.
+
+The publicly located core court-file documents are:
+
+- [Statement of Defendant on Plea of Guilty (16 pages)](https://murderpedia.org/male.R/images/ridgway_gary/reports/statement.pdf). Filed November 5, 2003. This is the defendant's signed plea statement, not a verbatim court reporter transcript.
+- [Prosecutor's Summary of the Evidence (133 pages)](https://murderpedia.org/male.R/images/ridgway_gary/reports/summary.pdf). This is the State's evidentiary narrative, with interview summaries, investigative history and count-by-count material. It is a prosecution filing, not a neutral transcript.
+- [Plea agreement](https://murderpedia.org/male.R/images/ridgway_gary/reports/agreement.pdf).
+- [CNN December 18, 2003 sentencing transcript](https://transcripts.cnn.com/show/se/date/2003-12-18/segment/03). This is a contemporaneous broadcast rush transcript, not the official court reporter's complete transcript.
+- [HistoryLink case chronology and original court-document citations](https://www.historylink.org/File/4262).
+
+Critical distinction: Ridgway pleaded guilty to 48 counts rather than undergoing a conventional contested murder trial on those counts. The phrase “trial transcript” is therefore not interchangeable with the plea statement, prosecutor's summary, plea colloquy or sentencing transcript. The official reporter's transcript of the plea and sentencing proceedings is a separate record to request from King County Superior Court under the cause number above.
+
+### Walter Sickert / Jack the Ripper — dedicated hypothesis file
+
+The archive now contains a separate Walter Sickert dossier and a Whitechapel case-file entry focused on **Patricia Cornwell's** argument in *Portrait of a Killer: Jack the Ripper — Case Closed* (2002). It does not include a catalogue of competing suspect theories.
+
+Primary and archival research links:
+
+- [Patricia Cornwell's official book page](https://www.patriciacornwell.com/other-books/portrait-of-a-killer) — her stated conclusion and summary of the investigation.
+- [New York Public Library: Patricia Cornwell Collection](https://archives.nypl.org/mss/18365) — finding aid for correspondence, photographs, research documents and collected material associated with her Ripper research.
+- [Cornwell interview, Publishers Weekly (2002)](https://www.publishersweekly.com/pw/print/20021111/27659-on-the-trail-of-jack-the-ripper.html).
+- [Library of Congress interview transcript (2012)](https://www.loc.gov/static/managed-content/uploads/sites/22/2024/07/Patricia_Cornwell.pdf) — Cornwell explains why she focused on Sickert and states that she remains convinced.
+- [Tate research: Walter Sickert, the Camden Town Murder and tabloid crime](https://www.tate.org.uk/art/research-publications/camden-town-group/lisa-tickner-walter-sickert-the-camden-town-murder-and-tabloid-crime-r1104355).
+- [Jack the Ripper's Bedroom — Wikimedia Commons artwork record](https://commons.wikimedia.org/wiki/File:Walter_Sickert_-_Jack_the_Ripper%27s_Bedroom.jpg).
+- [L'Affaire de Camden Town — Wikimedia Commons artwork record](https://commons.wikimedia.org/wiki/File:L%27Affaire_de_Camden_Town.jpg).
+- [The Camden Town Murder series, no. 1 — Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sickert,_Walter_The_Camden_Town_Murder_Series_No._1.png).
+
+The painting catalogue is part of Sickert's dossier. The paintings are treated as artworks and as material Cornwell discusses, not as literal crime-scene records. Their later dates matter.
+
+The archive will document Cornwell's argument in detail while keeping the evidentiary distinction explicit: her theory is a named, developed hypothesis, but no court or accepted forensic finding establishes Sickert's guilt. The DNA question must account for letter authenticity, chain of custody, mitochondrial DNA's limited identifying power and the absence of a verified reference sample from Sickert.
+
+### Historical crime-scene and case photographs
+
+- [Jack the Ripper Photo Archive](https://photos.casebook.org/) — a large indexed collection of period location photographs, officials, documents and historical case imagery.
+- [Casebook research on surviving Whitechapel photographs](https://www.casebook.org/dissertations/rip-wallwriting/) — discusses the National Archives and City of London Police Museum holdings and the provenance of surviving images.
+- [Bart's Health archive record: photograph of a knife allegedly linked to the Whitechapel investigation](https://www.calmview.co.uk/bartshealth/calmview/Record.aspx?id=RLHMC%2FPM%2F5%2F2%2F2%2F11&src=CalmView.Catalog).
+
+These collections include historical material that may be graphic. The catalog should retain repository provenance, image date, photographer where known, original/copy status and access rights. Do not relabel later reconstructions or modern location photographs as original crime-scene images.
+
+### Google Drive source recovery status
+
+The connected tools available in this session do not expose a Google Drive file-search action. Library search and Gmail searches did not return the user's Green River transcript files. The public documents above were located independently; they are not being represented as files recovered from the user's Drive. Once the Drive files are available in the conversation or through an authorized Drive connection, match them against the case number and document titles, then index the exact transcript pages and source metadata.
