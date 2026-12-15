@@ -135,3 +135,11 @@ h1 span{color:var(--accent)}
     text-overflow:ellipsis;
   }
 }
+
+
+/* Bounded member discovery pagination. */
+.directory-pagination{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:22px 0 8px;color:#999;font-size:.78rem}
+.directory-pagination button{min-height:44px;padding:10px 20px;border:1px solid #56306b;border-radius:9px;background:var(--accent-soft,#281b30);color:#f1e9f5;font:inherit;font-weight:800;cursor:pointer}
+.directory-pagination button:hover:not(:disabled){border-color:var(--accent);filter:brightness(1.12)}
+.directory-pagination button:disabled{opacity:.6;cursor:wait}
+.directory-pagination button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
