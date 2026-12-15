@@ -1471,11 +1471,18 @@ export default { async queue(batch, env) {
       if(target.status!=="active")return json({error:"Only active members can be removed."},409,origin);
       if(moderator.role!=="owner"&&target.role!=="member")return json({error:"Moderators can only remove regular members."},403,origin);
       await env.DB.prepare("DELETE FROM social_group_members WHERE group_id=? AND user_id=? AND status='active' AND role<>'owner'").bind(groupDetailId,targetId).run();
-    }else return json({error:"Choose approve, reject, or remove."},400,origin);
+    }else if(action==="promote"||action==="demote"){
+      if(moderator.role!=="owner")return json({error:"Only the group owner can change moderator roles."},403,origin);
+      if(target.status!=="active"||target.role==="owner")return json({error:"Only active non-owner members can have their role changed."},409,origin);
+      if(action==="promote"&&target.role!=="member")return json({error:"This member is already a moderator."},409,origin);
+      if(action==="demote"&&target.role!=="moderator")return json({error:"This member is not a moderator."},409,origin);
+      const nextRole=action==="promote"?"moderator":"member";
+      await env.DB.prepare("UPDATE social_group_members SET role=? WHERE group_id=? AND user_id=? AND status='active' AND role=?").bind(nextRole,groupDetailId,targetId,target.role).run();
+    }else return json({error:"Choose approve, reject, remove, promote, or demote."},400,origin);
     await audit(env,viewer,"social.group.member."+action,"social_group",null,{group_id:groupDetailId,target_user_id:targetId,target_role:target.role});
-    const noticeKind=action==="remove"?"group_member_removed":action==="approve"?"group_join_approved":"group_join_declined";
-    const noticeTitle=action==="remove"?"You were removed from a group":action==="approve"?"Your group request was approved":"Your group request was declined";
-    const noticeBody=action==="remove"?"Your membership in "+moderator.group_name+" was removed.":action==="approve"?"Your request to join "+moderator.group_name+" was approved.":"Your request to join "+moderator.group_name+" was declined.";
+    const noticeKind=action==="remove"?"group_member_removed":action==="approve"?"group_join_approved":action==="reject"?"group_join_declined":action==="promote"?"group_moderator_promoted":"group_moderator_demoted";
+    const noticeTitle=action==="remove"?"You were removed from a group":action==="approve"?"Your group request was approved":action==="reject"?"Your group request was declined":action==="promote"?"You are now a group moderator":"Your group moderator role changed";
+    const noticeBody=action==="remove"?"Your membership in "+moderator.group_name+" was removed.":action==="approve"?"Your request to join "+moderator.group_name+" was approved.":action==="reject"?"Your request to join "+moderator.group_name+" was declined.":action==="promote"?"You were appointed a moderator of "+moderator.group_name+".":"Your moderator role in "+moderator.group_name+" was changed to member.";
     try{await createNotification(env,{userId:targetId,actorId:viewer.id,kind:noticeKind,targetType:"group",title:noticeTitle,body:noticeBody,url:action==="approve"?"/group.html?id="+encodeURIComponent(groupDetailId):"/social.html"});}catch(error){console.warn("group_moderation_notification_failed",String(error));}
     return json({ok:true,action,user_id:targetId},200,origin);
   }
