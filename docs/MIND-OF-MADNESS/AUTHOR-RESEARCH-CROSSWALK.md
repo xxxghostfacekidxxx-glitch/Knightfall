@@ -109,3 +109,19 @@ The table below covers every serial archive record in the index as checked on 20
 - Philip Carlo, Open Library bibliography: https://openlibrary.org/authors/OL193738A/Philip_Carlo
 
 **Status:** Crosswalk is a collection-wide starting inventory, not a claim that all 44 dossiers have already been rewritten. Direct-source dossiers are the first expansion batch; the remaining cases proceed through case-specific source authorities and primary records.
+
+
+## 2026-12-15 — Expanded archive scope and additional author matches
+
+The archive now includes a separate **Violent Crime & Criminal Psychology** collection lane. This is not a reclassification of the 44-record legacy Serial Killer Archive. New Rule/Carlo direct matches added as distinct offender records:
+
+| Subject | Author source | Archive classification |
+|---|---|---|
+| Randall Brent Woodfield | Ann Rule, *The I-5 Killer* (1984; revised editions; originally Andy Stack) | Serial-offender case; distinguish murder conviction from later forensic associations. |
+| Harvey Louis Carignan | Ann Rule, *The Want-Ad Killer* (1983; Andy Stack editions) | Serial-offender case; separate convictions from uncharged suspicions and prior vacated proceedings. |
+| Thomas “Tommy” Pitera | Philip Carlo, *The Butcher: Anatomy of a Mafia Psychopath* (2009) | Organized-crime and homicide dossier; do not assume serial-killer classification or infer verdict counts from publisher copy. |
+| Anthony “Gaspipe” Casso | Philip Carlo, *Gaspipe: Confessions of a Mafia Boss* (2008) | Organized-crime dossier; separate plea admissions, cooperation claims and third-party allegations. |
+
+Todd Kohlhepp's Amazon Review Killer dossier was added from official South Carolina court/sentencing material and the Channel 4 documentary lead; the documentary is not treated as primary evidence.
+
+The broader comparative reference set now includes Peter Vronsky's *Serial Killers: The Method and Madness of Monsters* (2004) and a Last Podcast on the Left case-discovery register. The podcast register is based on public user-curated Spotify playlists and a third-party episode catalogue, so its coverage is a first-pass discovery scan rather than a complete official transcript audit. New candidate cases are kept distinct from existing dossiers and will be added only after source verification. See [Violent Crime & Criminal Psychology Research Atlas](VIOLENT-CRIME-RESEARCH-ATLAS.md) and [LPOTL Case Discovery Register](LPOTL-CASE-DISCOVERY-REGISTER.md).
