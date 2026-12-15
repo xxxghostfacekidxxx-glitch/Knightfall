@@ -210,3 +210,10 @@ A phase is not complete because a design or source commit exists. It requires:
 - Member cards now show a small “groups in common” indicator when a shared active group exists. Guests receive a neutral zero count, and no group names or membership graph are disclosed.
 - Uses the existing `social_group_members` and `social_groups` tables; no migration, new endpoint, paid service or email integration was added.
 - Added regression assertions for the active-membership and active-group privacy predicates. Directory count display is now complemented by a profile section listing up to eight group names only when the profile viewer and profile owner are both active members of those active groups. Blocked relationships do not receive this context. The profile uses text-only DOM construction. Deployment and complete CI verification are pending.
+
+
+### December 15, 2026 — group moderation
+- Added owner/moderator-only access to pending join requests and audited approve, decline, and member-removal actions.
+- Owners and moderators can review pending requests. Moderators may remove regular members; only owners may remove moderators. The owner account is protected from member-removal actions.
+- Moderation actions are authenticated, rate-limited, role-checked server-side, and recorded in the existing audit stream. Request and roster details continue to honor profile visibility and block relationships.
+- Added a group detail moderation panel, request controls, and eligible member-removal controls. No schema migration or paid service was introduced. Deployment and CI verification remain pending.
