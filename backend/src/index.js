@@ -1422,6 +1422,16 @@ export default { async queue(batch, env) {
     await audit(env,viewer,"social.group.post","social_activity",result.meta?.last_row_id,{group_id:groupDetailId});
     return json({ok:true,id:result.meta?.last_row_id,created_at:now},201,origin);
   }
+  if(groupDetailBase&&groupDetailParts.length===6&&groupDetailParts[5]==="membership"&&request.method==="DELETE"){
+    const viewer=await requireUser(request,env);if(!viewer)return json({error:"Sign in to change group membership."},401,origin);
+    if(!await rateLimit(env,request,"social-group-leave",20,300,viewer.id))return json({error:"Too many membership changes. Try again shortly."},429,origin);
+    const membership=await env.DB.prepare("SELECT role,status FROM social_group_members WHERE group_id=? AND user_id=?").bind(groupDetailId,viewer.id).first();
+    if(!membership||!["active","pending"].includes(membership.status))return json({error:"You are not a member of this group."},404,origin);
+    if(membership.role==="owner")return json({error:"The group owner cannot leave until ownership is transferred."},409,origin);
+    await env.DB.prepare("DELETE FROM social_group_members WHERE group_id=? AND user_id=? AND role<>'owner'").bind(groupDetailId,viewer.id).run();
+    await audit(env,viewer,"social.group.leave","social_group",null,{group_id:groupDetailId});
+    return json({ok:true,left:true},200,origin);
+  }
   const groupJoinParts=url.pathname.split("/"); const groupJoinId=groupJoinParts[4]; const groupJoinMatch=groupJoinParts.length===6&&groupJoinParts[1]==="api"&&groupJoinParts[2]==="social"&&groupJoinParts[3]==="groups"&&groupJoinParts[5]==="join"&&typeof groupJoinId==="string"&&/^[A-Za-z0-9_-]{8,80}$/.test(groupJoinId)?[null,groupJoinId]:null;
   if(groupJoinMatch&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to join a group."},401,origin);
