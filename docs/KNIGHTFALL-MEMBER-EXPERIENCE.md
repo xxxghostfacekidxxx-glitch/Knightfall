@@ -180,3 +180,11 @@ A phase is not complete because a design or source commit exists. It requires:
 - Follow state comes from the viewer-scoped `is_following` field already returned by `/api/discover`; successful actions update the card and follower count in place without a page reload.
 - Follow controls are hidden for guests and the viewer's own card, and disabled when the other member has blocked the viewer. Existing server-side block checks remain authoritative.
 - Added matching responsive button styling and regression assertions. No new API route, database table, migration, paid service or email work was introduced.
+
+
+### December 15, 2026 — relationship-aware member discovery
+- Added server-side directory filters for all members, accepted friends, accounts the viewer follows, and members with no accepted friendship or outgoing follow relationship.
+- Relationship filters require authentication and are hidden from guests after the directory identity response. Invalid filter values are rejected by the API. Filtering occurs before SQL pagination, so pages are filtered across the full directory rather than only the currently loaded 50 cards.
+- Changing the relationship filter starts a fresh request and resets pagination; existing search, presence, sorting, follow and friend controls remain intact.
+- Regression coverage checks the UI options, authenticated filter gate, SQL relationship predicates and pagination-reset behavior.
+- Source commit: `58dcce4a` adds the API filter. UI, CSS, tests and documentation are completed in this batch; production deployment and full regression results remain unverified.
