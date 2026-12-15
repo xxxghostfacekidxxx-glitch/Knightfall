@@ -129,6 +129,12 @@ The free experience must remain genuinely useful. Premium and Creator capabiliti
 - Source commits: `9d7978e5` (membership-state API and banned-member guard), `9a7b29b2` (member-home join/request actions), `703bb3d0` (responsive action styling), `d2700236`, `3692eaf4`, and `5dc958c3` (membership, banned-member, rate-limit regression coverage and corrected route assertion); `372cba6d` (join-attempt rate limiting).
 - The focused test is included in the Knightfall regression workflow. Its execution result and the latest Pages deployment are still pending read-back; no production success is claimed yet.
 
+### December 15, 2026 — release-guard cleanup
+- The first Pages preflight for the new group-membership API failed at the existing site-wide internal-navigation guard, not at the new API or member-home logic. It identified repeated static destinations in the expanded dashboard (`/social.html`, `/notifications.html`, `/profile-edit.html`, `/members.html`, `/community.html`).
+- Removed repeated static anchors while preserving the actions as accessible buttons bound to safe same-site paths. The static anchor regression now checks that every member-home anchor destination is unique.
+- Follow-up commits: `6094db88` (remove repeated static destinations), `9d66bb55` (button-based navigation), `5bc74ff7` (button styling), `8b216bf8` and `097ca47d` (duplicate-destination test and assertion correction).
+- The failed preflight ran 62 of 63 checks successfully; the sole failure was the duplicate-anchor audit. A new Pages deployment was queued after the correction. Successful rerun and production promotion remain pending read-back.
+
 ## Definition of done
 A phase is not complete because a design or source commit exists. It requires:
 - implementation in the canonical source;
