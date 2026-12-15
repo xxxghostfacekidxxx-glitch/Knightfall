@@ -43,11 +43,11 @@ test("first-session checklist is resumable and dismissible without blocking acce
 });
 
 test("member-home static anchors have unique destinations and button navigation is bound safely",()=>{
- const anchors=[...html.matchAll(/<a\\b[^>]*href="([^"]+)"/g)].map(match=>match[1]);
+ const anchors=html.split("<a ").slice(1).map(part=>part.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
  assert.equal(new Set(anchors).size,anchors.length);
  assert.ok(html.includes('data-member-home-nav="/social.html"'));
  assert.match(js,/function bindLocalNavButtons/);
- assert.match(js,/target\.startsWith\("\/"\)&&!target\.startsWith\("\/\/"\)/);
+ assert.ok(js.includes('target.startsWith("/")&&!target.startsWith("//")'));
 });
 
 test("member home script parses and the layout supports narrow screens and reduced motion",()=>{
