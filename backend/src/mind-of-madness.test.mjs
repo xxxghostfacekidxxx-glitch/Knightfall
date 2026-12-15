@@ -393,3 +393,14 @@ test("Zodiac cipher data preserves exact canonical lengths and complete Z340 gri
  assert.equal(data.ciphers.Z13.ciphertext.length,13);
  assert.equal(data.ciphers.Z32.ciphertext.length,32);
 });
+
+
+test("Berdella dossier is linked from the private offender index",()=>{
+ const row=searchMindResearch("Robert Berdella Kansas City Butcher guilty pleas","Serial Killer Archive").find(x=>x.id==="serial-berdella-1984-1988");
+ assert.ok(row);
+ assert.ok(row.description.includes("ROBERT-BERDELLA-KANSAS-CITY-BUTCHER-DOSSIER.md"));
+ assert.match(row.description,/six murder pleas/i);
+ assert.match(row.description,/original Jackson County judgments/i);
+ assert.equal(row.category,"Serial Killer Archive");
+ assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
+});
