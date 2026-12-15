@@ -245,7 +245,7 @@ test("Sickert has a dedicated Cornwell hypothesis dossier and Green River primar
  assert.ok(art.description.includes("docs/MIND-OF-MADNESS/WALTER-SICKERT-DOSSIER.md"));
  const whitechapel=searchMindResearch("Walter Sickert Jack the Ripper","Serial Killer Archive").find(x=>x.id==="serial-whitechapel-1888");
  assert.ok(whitechapel);
- assert.match(whitechapel.description,/sole suspect theory developed in this archive section/);
+ assert.match(whitechapel.description,/dedicated hypothesis dossier without presenting disputed attribution as adjudicated fact/);
  const green=searchMindResearch("Gary Ridgway plea statement prosecutor summary","Serial Killer Archive").find(x=>x.id==="serial-ridgeway-1982-2001");
  assert.ok(green);
  assert.match(green.description,/Statement of Defendant on Plea of Guilty/);
