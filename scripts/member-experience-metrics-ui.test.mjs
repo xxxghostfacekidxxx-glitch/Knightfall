@@ -8,7 +8,7 @@ const client=read("public/member-experience-metrics.js");
 const css=read("public/admin.css");
 
 test("member experience report is inside the admin Business Metrics workspace",()=>{
- assert.match(page,/<section class="member-experience-metrics"/);
+ assert.match(page,/<section id="member-experience-metrics" class="member-experience-metrics"/);
  assert.match(page,/id="member-experience-metrics-summary"/);
  assert.match(page,/id="member-experience-cohorts"/);
  assert.match(page,/id="refresh-member-experience-metrics"/);
