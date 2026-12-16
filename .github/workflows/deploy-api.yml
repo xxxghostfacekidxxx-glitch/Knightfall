@@ -107,6 +107,9 @@ jobs:
       - name: Check profile photo deletion cleanup
         run: node --test scripts/profile-photo-studio.test.mjs scripts/profile-link-hub.test.mjs backend/src/profile-links.test.mjs
 
+      - name: Validate profile showcase layout preferences
+        run: node --test scripts/member-profile-showcase-layout.test.mjs scripts/profile-navigation.test.mjs
+
       - name: Validate profile wall access, reactions, comments and D1 schema
         run: |
           node --test backend/src/profile-wall.test.mjs scripts/profile-wall-ui.test.mjs
