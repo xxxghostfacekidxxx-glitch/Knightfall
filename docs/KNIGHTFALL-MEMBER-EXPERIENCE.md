@@ -270,3 +270,12 @@ A phase is not complete because a design or source commit exists. It requires:
 - Added a responsive Member Experience report under Admin Dashboard → System → Business Metrics, including cohort table and small-group suppression labels. Added a focused regression suite for access control, rate limiting, suppression, aggregate-only output and failure behavior.
 - **Release boundary:** source code and Pages UI do not prove the API Worker has deployed. The route uses existing tables and does not depend on new schema; production Worker deployment and authenticated administrator read-back remain pending.
 
+### December 16, 2026 — optional profile showcase controls (source implementation)
+- Extended the existing cross-device `profile_layouts` preference instead of adding a table or migration. Members can independently show or hide **Featured creations** and **Milestones & achievements** from Profile Studio → Profile layout.
+- New showcase sections default to hidden for profiles with no saved layout and for legacy four-section layouts. Existing saved section order and visibility remain intact. The Profile Studio editor normalizes older layouts in the browser by appending both optional sections as hidden; the **Showcase** preset explicitly enables both.
+- The authenticated layout API continues accepting the legacy four required sections and now also accepts either or both optional showcase sections. Null entries, duplicate IDs, unknown sections and non-boolean visibility flags are rejected.
+- Public profile rendering applies the saved layout after the asynchronous showcase module mounts, so the saved preference is not accidentally overwritten by dynamically created sections.
+- This is a display preference only. It does not grant access to private content or change profile visibility, photo permissions, friend-only access or API privacy checks.
+- Added static regression coverage for API validation, legacy layout compatibility, hidden defaults, the Showcase preset and dynamic profile rendering. Added the same checks to the production Worker pre-deploy validation.
+- **Remaining dependency:** the seven new member-home award-ledger milestones still need the reviewed production D1 migration before their awards can be wired into this public profile showcase. The existing profile milestone panel remains distinct.
+
