@@ -53,6 +53,7 @@ async function openTestPage(context,{user=member,joinedState={value:false},diagn
     }
     return route.fulfill({status,headers:{"access-control-allow-origin":origin,"access-control-allow-credentials":"true","cache-control":"no-store"},json:data});
   });
+  await context.addInitScript(()=>{window.__KF_MEMBER_HOME_TEST__=true;});
   const page=await context.newPage();
   await page.goto(origin+"/member-home.html",{waitUntil:"domcontentloaded"});
   return page;
