@@ -279,3 +279,8 @@ A phase is not complete because a design or source commit exists. It requires:
 - Added static regression coverage for API validation, legacy layout compatibility, hidden defaults, the Showcase preset and dynamic profile rendering. Added the same checks to the production Worker pre-deploy validation.
 - **Remaining dependency:** the seven new member-home award-ledger milestones still need the reviewed production D1 migration before their awards can be wired into this public profile showcase. The existing profile milestone panel remains distinct.
 
+
+### December 16, 2026 — profile showcase browser-smoke correction
+- Runtime smoke #11391 passed its static audit and deployed-arcade check, but its local profile browser job failed because the Playwright test used the default visible wait for optional showcase sections that are intentionally hidden for legacy and unsaved layouts.
+- The product behavior is correct and covered by layout tests: both optional sections default hidden unless the saved layout explicitly enables them. Updated the browser smoke to wait for DOM attachment, then assert visibility from the saved layout, including opted-in showcase.
+- Re-run browser acceptance before claiming the full runtime smoke green. No profile access or layout defaults were changed by this test-only correction.
