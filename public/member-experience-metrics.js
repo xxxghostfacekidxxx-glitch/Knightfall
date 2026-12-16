@@ -16,7 +16,7 @@ function suppressReturnBucket(bucket){
  const eligible=Number(bucket.eligible),returned=Number(bucket.returned);
  if(!Number.isSafeInteger(eligible)||!Number.isSafeInteger(returned)||eligible<5||returned<0||returned>eligible)return true;
  const notReturned=eligible-returned;
- return (returned>0&&returned<5)||(notReturned>0&&notReturned<5);
+ return returned<5||notReturned<5;
 }
 function returnLabel(bucket){
  if(suppressReturnBucket(bucket))return "Suppressed (<5 in a cell)";
