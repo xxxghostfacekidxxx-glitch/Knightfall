@@ -41,7 +41,8 @@ function renderGroups(groups){
  if(!valid.length){root.append(make("p","member-home-empty","No public groups are listed yet. Visit Groups & Activity to explore."));return}
  for(const group of valid){
   const card=make("article","member-home-group");
-  const title=make("strong","",group.name||"Interest group");
+  const title=group.id?make("a","member-home-group-title",group.name||"Interest group"):make("strong","",group.name||"Interest group");
+  if(group.id)title.href="/group.html?id="+encodeURIComponent(group.id);
   const description=make("span","",group.description||"A place to meet people with shared interests.");
   const meta=make("small","",String(Number(group.member_count)||0)+" members");
   const footer=make("div","member-home-group-footer");
