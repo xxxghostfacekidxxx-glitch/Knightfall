@@ -7,7 +7,7 @@
   <meta name="description" content="Your Knightfall home: find your people, conversations, games and creative spaces.">
   <title>My Knightfall | Knightfall</title>
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/member-home.css?v=20261215-member-home2">
+  <link rel="stylesheet" href="/member-home.css?v=20261216-checklist-accessibility">
   <script src="/nav.js" defer></script>
   <script src="/member-home.js?v=20261215-member-home2" defer></script>
 </head>
@@ -53,14 +53,16 @@
     </section>
 
     <section class="member-home-section member-home-onboarding member-home-personal" id="member-home-onboarding" aria-labelledby="member-home-onboarding-title" hidden>
-      <div class="member-home-section-heading"><p class="member-home-eyebrow">YOUR FIRST FEW STEPS</p><h2 id="member-home-onboarding-title">Make this place yours.</h2><p>A lightweight checklist you control. Check off what you've done, hide it when you're ready, and bring it back whenever you need it.</p></div>
+      <div class="member-home-section-heading"><p class="member-home-eyebrow">YOUR FIRST FEW STEPS</p><h2 id="member-home-onboarding-title">Make this place yours.</h2><p>A lightweight checklist you control. Check off what you've done, hide it when you're ready, and bring it back whenever you need it. Progress is saved on this device.</p></div>
       <div class="member-home-checklist" id="member-home-checklist">
-        <label><input type="checkbox" value="profile"><span><strong>Shape your profile</strong><small>Add the bio and interests you want people to see.</small></span><button class="member-home-nav-button" type="button" data-member-home-nav="/profile-edit.html">Edit profile ↗</button></label>
-        <label><input type="checkbox" value="people"><span><strong>Meet the members</strong><small>Find people whose interests overlap with yours.</small></span><button class="member-home-nav-button" type="button" data-member-home-nav="/members.html">Browse members ↗</button></label>
-        <label><input type="checkbox" value="community"><span><strong>Join a conversation</strong><small>Visit the Madhouse and find a discussion.</small></span><button class="member-home-nav-button" type="button" data-member-home-nav="/community.html">Enter the Madhouse ↗</button></label>
-        <label><input type="checkbox" value="group"><span><strong>Explore an interest group</strong><small>Find a corner of Knightfall that feels like yours.</small></span><button class="member-home-nav-button" type="button" data-member-home-nav="/social.html">Find groups ↗</button></label>
+        <div class="member-home-checklist-item"><label><input type="checkbox" value="profile"><span><strong>Shape your profile</strong><small>Add the bio and interests you want people to see.</small></span></label><button class="member-home-nav-button" type="button" data-member-home-nav="/profile-edit.html">Edit profile ↗</button></div>
+        <div class="member-home-checklist-item"><label><input type="checkbox" value="people"><span><strong>Meet the members</strong><small>Find people whose interests overlap with yours.</small></span></label><button class="member-home-nav-button" type="button" data-member-home-nav="/members.html">Browse members ↗</button></div>
+        <div class="member-home-checklist-item"><label><input type="checkbox" value="community"><span><strong>Join a conversation</strong><small>Visit the Madhouse and find a discussion.</small></span></label><button class="member-home-nav-button" type="button" data-member-home-nav="/community.html">Enter the Madhouse ↗</button></div>
+        <div class="member-home-checklist-item"><label><input type="checkbox" value="group"><span><strong>Explore an interest group</strong><small>Find a corner of Knightfall that feels like yours.</small></span></label><button class="member-home-nav-button" type="button" data-member-home-nav="/social.html">Find groups ↗</button></div>
+        <div class="member-home-checklist-item"><label><input type="checkbox" value="conversation"><span><strong>Say hello in Chaosphere</strong><small>Open your conversations and connect with someone.</small></span></label><button class="member-home-nav-button" type="button" data-member-home-nav="/messages.html">Open Chaosphere ↗</button></div>
+        <div class="member-home-checklist-item"><label><input type="checkbox" value="arcade"><span><strong>Try the arcade</strong><small>Find a game that makes you want one more round.</small></span></label><button class="member-home-nav-button" type="button" data-member-home-nav="/chaos-cartridge.html">Explore games ↗</button></div>
       </div>
-      <div class="member-home-checklist-footer"><span id="member-home-checklist-progress" role="status" aria-live="polite">0 of 4 steps checked</span><button id="member-home-hide-checklist" type="button" class="member-home-text-button">Hide checklist</button></div>
+      <div class="member-home-checklist-footer"><span id="member-home-checklist-progress" role="status" aria-live="polite">0 of 6 steps checked</span><button id="member-home-hide-checklist" type="button" class="member-home-text-button">Hide checklist</button></div>
     </section>
 
     <section class="member-home-section member-home-personal member-home-achievements" id="member-home-achievements" aria-labelledby="member-home-achievements-title" hidden>
