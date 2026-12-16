@@ -84,6 +84,8 @@ jobs:
         run: node --test scripts/member-home-experience.test.mjs
       - name: Validate bounded member directory pagination
         run: node --test scripts/member-directory-pagination.test.mjs
+      - name: Validate group invitation D1 schema
+        run: python3 scripts/test_social_group_invitations_sql.py
       - name: Validate profile connection states
         run: node --test scripts/profile-connection-state.test.mjs
       - name: Inventory live stylesheet references and duplicate arcade entry links
