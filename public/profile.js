@@ -567,7 +567,7 @@ function refreshProfileJump(){
   }else {profileJumpObserver?.disconnect();profileJumpObserver=null;old?.remove();}
 }
 
-function applyProfileLayout(layout){if(!Array.isArray(layout)){refreshProfileJump();return;}const selectors={favorites:".profile-favorites",activity:".activity-grid",updates:".profile-social-panel",photos:"#profile-photo-gallery"};for(const item of layout){if(!item||typeof item.id!=="string"||typeof item.visible!=="boolean"||!Object.hasOwn(selectors,item.id))continue;const section=root.querySelector(selectors[item.id]);if(!section)continue;section.hidden=item.visible===false;root.append(section);}refreshProfileJump();}
+function applyProfileLayout(layout){const selectors={favorites:".profile-favorites",activity:".activity-grid",updates:".profile-social-panel",photos:"#profile-photo-gallery",featured:"#profile-featured",achievements:"#profile-achievements"};const valid=Array.isArray(layout)?layout.filter(item=>item&&typeof item.id==="string"&&typeof item.visible==="boolean"&&Object.hasOwn(selectors,item.id)):[];const byId=new Map(valid.map(item=>[item.id,item]));for(const [id,selector] of Object.entries(selectors)){const section=root.querySelector(selector);if(!section)continue;const item=byId.get(id);if(item){section.hidden=item.visible===false;root.append(section);}else if(id==="featured"||id==="achievements"){section.hidden=true;}}refreshProfileJump();}
 
 async function load(){
  let identity;
@@ -619,6 +619,7 @@ async function load(){
    try{await loadProfilePhotos(d.user.username,ownProfile)}catch(error){console.warn("Profile photos unavailable",error)}
    applyProfileLayout(d.profile_layout);
    try{await window.KnightfallProfileHighlights?.mount(root,d.user,ownProfile)}catch(error){console.warn("Profile highlights unavailable",error)}
+   applyProfileLayout(d.profile_layout);
    try{await window.KnightfallRenderProfileLinks?.(d.user.username,root)}catch(error){console.warn("Profile links unavailable",error)}
    refreshProfileJump();
    if(me.user&&String(me.user.id)!==String(d.user.id)){try{
