@@ -44,7 +44,7 @@ test("member home renders achievement data as text with bounded progress",()=>{
  assert.match(client,/Math\.max\(0,Math\.min\(100,Number\(achievement\.progress_percent\)\|\|0\)\)/);
  assert.match(client,/achievement\.earned_at/);
  assert.ok(client.includes('addEventListener("click",()=>refreshAchievements(true))'));
- assert.match(client,/error\\.status===429/);
+ assert.ok(client.includes("error.status===429"));
  assert.match(client,/Showing saved milestones/);
  assert.match(client,/request\(shouldSync\?"\/api\/member\/achievements\/sync":"\/api\/member\/achievements"/);
  assert.doesNotMatch(client,/\.innerHTML\s*=/);
