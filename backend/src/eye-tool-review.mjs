@@ -91,7 +91,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
   if(!["miss-chaos",...RESEARCH_FLEET.map(a=>a.key)].includes(agent))return respond({error:"Unknown research specialist."},400);
   if(!q.trim())return respond({error:"Provide a research question."},400);
-  const items=relevantOsirisResearch(q);
+  const items=relevantOsirisResearch(q).map(item=>({...item,source_category:item.category,category:"Osiris Personal Archive"}));
   return respond({agent,items,total:items.length,visibility:"Osiris-only",mode:"owner-authorized retrieval context; source-linked summaries only",modelWeightsUpdated:false,notice:"Private archive material is returned only through this owner-gated route. It is not added to shared specialist learning or public research feeds."});
  }
  if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
