@@ -49,6 +49,7 @@ const workerApiSurface = worker + "\n" + await Promise.all([
   "god-trash.js",
   "staff-capabilities.js",
   "business-metrics.js",
+  "member-experience-metrics.js",
   "creator-ideas.js",
   "creator-art-submissions.js",
   "cloudflare-services.js",
@@ -64,6 +65,8 @@ const saveScript = await readFile(path.join(publicDir, "arcade-save.js"), "utf8"
 const workerCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: worker, encoding: "utf8" });
 if (workerCheck.status !== 0) fail("Worker module syntax error: " + (workerCheck.stderr || workerCheck.stdout).trim());
 else ok("Worker module syntax");
+if (!worker.includes('import { handleMemberExperienceMetrics } from "./member-experience-metrics.js";') || !worker.includes("handleMemberExperienceMetrics(request,env,url")) fail("Member experience metrics handler must be explicitly imported and dispatched by the API Worker.");
+else ok("Member experience metrics API handler is wired through the Worker.");
 const deployWorkflow = await readFile(path.join(root, ".github/workflows/deploy-api.yml"), "utf8");
 const migrationWorkflow = await readFile(path.join(root, ".github/workflows/apply-d1-migrations.yml"), "utf8");
 if (deployWorkflow.includes("d1 migrations apply")) fail("Routine API deployments must never auto-apply production D1 migrations.");
