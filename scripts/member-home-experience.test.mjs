@@ -38,6 +38,8 @@ test("first-session checklist saves per member, restores after reload, and cover
  assert.match(js,/kf:member-home-checklist-hidden:v1/);
  assert.match(js,/localStorage\.setItem/);
  assert.match(js,/member-home-hide-checklist/);
+ assert.match(js,/document\.readyState===\"loading\"/);
+ assert.match(js,/DOMContentLoaded/);
  assert.match(js,/const ensureRestoreButton=\(\)=>/);
  assert.match(js,/if\(hidden\)ensureRestoreButton\(\)/);
  assert.match(js,/safeStore\.set\(HIDE_KEY\(\),\"0\"\)/);
