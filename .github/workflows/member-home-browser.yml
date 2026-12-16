@@ -1,0 +1,39 @@
+name: Knightfall Member Home Browser Acceptance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/member-home.html'
+      - 'public/member-home.js'
+      - 'public/member-home.css'
+      - 'public/nav.js'
+      - 'scripts/member-home-browser-smoke.mjs'
+      - '.github/workflows/member-home-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: knightfall-member-home-browser
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Member home / mobile and desktop Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Exercise member home onboarding, group discovery and guest privacy
+        run: node scripts/member-home-browser-smoke.mjs
