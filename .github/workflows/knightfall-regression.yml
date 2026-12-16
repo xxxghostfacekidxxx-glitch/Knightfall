@@ -46,6 +46,7 @@ jobs:
           node --check backend/src/home-activity-feed.js
           node --check public/home-activity.js
           node --check public/member-home.js
+          node --check public/member-experience-metrics.js
           node --check backend/src/index.js
           node --check backend/src/session-revocation.js
           node --check backend/src/account-access-revocation.js
