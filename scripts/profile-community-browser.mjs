@@ -22,7 +22,7 @@ const activity={
   posts:[{thread_id:3,thread_title:"Building a miniature starship",body:"Version two is almost ready",created_at:"2026-11-03T13:00:00Z"}],
   profile_layout:null,birth_chart:null
 };
-async function scenario(title,viewport,own){
+async function scenario(title,viewport,own,profileLayout=null){
   const context=await browser.newContext({viewport});
   const page=await context.newPage(),errors=[];
   let wallPosts=[{id:55,user_id:77,username:"nebula",display_name:"Nebula Maker",
@@ -47,7 +47,7 @@ async function scenario(title,viewport,own){
     const answer=(status,data)=>route.fulfill({status,headers,body:JSON.stringify(data)});
     if(request.method()==="OPTIONS")return route.fulfill({status:204,headers});
     if(path==="/api/auth/me")return answer(200,{user:own?member:{id:88,username:"outsider",role:"member"}});
-    if(path==="/api/users/nebula")return answer(200,activity);
+    if(path==="/api/users/nebula")return answer(200,{...activity,profile_layout:profileLayout});
     if(path==="/api/avatars/profile/nebula")return answer(200,{avatar:null});
     if(path==="/api/profile-wall/saved"&&request.method()==="GET")
       return answer(200,{posts:savedPosts,limit:30});
@@ -91,6 +91,7 @@ async function scenario(title,viewport,own){
       return answer(201,{ok:true,id:56});
     }
     if(path==="/api/social/activity")return answer(200,{activities:[{id:1,body:"Trying a new drawing style",created_at:"2026-11-08T14:00:00Z",visibility:"public"}]});
+    if(path==="/api/profile-showcase"&&request.method()==="GET")return answer(200,{earned_total:1,achievement_total:6,featured:[],achievements:[{id:"profile_foundation",icon:"✦",label:"Make Your Mark",description:"Complete your member profile.",earned:true,progress:1,goal:1}]});
     if(path==="/api/profile/photos")return answer(200,{photos:[]});
     if(path==="/api/profile/links")return answer(200,{links:[{label:"Pixel art portfolio",url:"https://example.com/portfolio"},{label:"My writing",url:"https://example.com/writing"}],limit:8});
     if(path==="/api/mascot-pets/profile/nebula")return answer(200,{pets:[],own_profile:own,badges:[]});
@@ -103,6 +104,12 @@ async function scenario(title,viewport,own){
   try{
     await page.goto(base+"/profile.html?username=nebula",{waitUntil:"domcontentloaded"});
     await page.locator("#profile-about").waitFor({timeout:12000});
+    await page.locator("#profile-featured").waitFor({timeout:12000});
+    await page.locator("#profile-achievements").waitFor({timeout:12000});
+    await page.locator(".profile-achievements-count").filter({hasText:"1 / 6 earned"}).waitFor({timeout:12000});
+    const optedIn=Array.isArray(profileLayout)&&profileLayout.some(item=>item.id==="featured"&&item.visible)&&profileLayout.some(item=>item.id==="achievements"&&item.visible);
+    assert.equal(await page.locator("#profile-featured").isVisible(),optedIn,"Featured creations visibility follows the saved layout");
+    assert.equal(await page.locator("#profile-achievements").isVisible(),optedIn,"Milestones visibility follows the saved layout");
     assert.equal(await page.locator("#profile-about .bio").textContent(),member.bio);
     assert.match(await page.locator("#profile-about").textContent(),/Iowa/);
     assert.equal(await page.locator(".profile-title-badge").first().textContent(),"Digital Creator");
@@ -168,10 +175,14 @@ async function scenario(title,viewport,own){
   }catch(error){failures.push(title+": "+error.message);console.error("FAIL",title,error);}
   finally{await context.close()}
 }
+const legacyLayout=[{id:"favorites",visible:true},{id:"activity",visible:true},{id:"updates",visible:true},{id:"photos",visible:true}];
+const showcaseLayout=[...legacyLayout,{id:"featured",visible:true},{id:"achievements",visible:true}];
 try{
   for(const [name,viewport] of [["desktop",{width:1365,height:900}],["Android",{width:390,height:844}]]){
-    await scenario("Profile owner "+name,viewport,true);
-    await scenario("Profile visitor "+name,viewport,false);
+    await scenario("Profile owner with legacy layout "+name,viewport,true,legacyLayout);
+    await scenario("Profile visitor with legacy layout "+name,viewport,false,legacyLayout);
   }
+  await scenario("Profile visitor with no saved layout", {width:1365,height:900},false,null);
+  await scenario("Profile visitor with opted-in showcase", {width:1365,height:900},false,showcaseLayout);
 }finally{await browser.close()}
 if(failures.length){console.error(failures.join("\n"));process.exitCode=1}
