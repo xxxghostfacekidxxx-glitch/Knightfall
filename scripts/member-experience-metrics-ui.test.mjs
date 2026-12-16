@@ -8,7 +8,7 @@ const client=read("public/member-experience-metrics.js");
 const css=read("public/admin.css");
 
 test("member experience report is inside the admin Business Metrics workspace",()=>{
- assert.match(page,/id="member-experience-metrics"/);
+ assert.match(page,/<section class="member-experience-metrics"/);
  assert.match(page,/id="member-experience-metrics-summary"/);
  assert.match(page,/id="member-experience-cohorts"/);
  assert.match(page,/id="refresh-member-experience-metrics"/);
@@ -22,7 +22,7 @@ test("member experience client renders only aggregates using safe text nodes",()
  assert.match(client,/cache:"no-store"/);
  assert.match(client,/document\.createElement/);
  assert.match(client,/\.textContent=/);
- assert.match(client,/Suppressed \(<5 eligible accounts\)/);
+ assert.match(client,/Suppressed \(<5\)/);
  assert.match(client,/public_community_contributors_7d/);
  assert.match(client,/seven_plus_day_return/);
  assert.match(client,/thirty_plus_day_return/);
