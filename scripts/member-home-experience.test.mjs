@@ -31,17 +31,28 @@ test("member activity and group content are rendered as text, not injected marku
  assert.doesNotMatch(js,/insertAdjacentHTML/);
 });
 
-test("first-session checklist is resumable and dismissible without blocking access",()=>{
+test("first-session checklist saves per member, restores after reload, and covers core destinations",()=>{
  assert.match(js,/kf:member-home-checklist:v1/);
  assert.match(js,/kf:member-home-checklist-hidden:v1/);
  assert.match(js,/localStorage\.setItem/);
  assert.match(js,/member-home-hide-checklist/);
+ assert.match(js,/function ensureRestoreButton/);
+ assert.match(js,/if\(hidden\)ensureRestoreButton\(\)/);
+ assert.match(js,/safeStore\.set\(HIDE_KEY\(\),\"0\"\)/);
+ assert.match(js,/done\+\" of \"\+checks\.length\+\" steps checked\"/);
  assert.match(html,/href="\/profile-edit\.html"/);
  assert.match(html,/href="\/members\.html"/);
  assert.match(html,/href="\/community\.html"/);
  assert.match(html,/href="\/social\.html"/);
+ assert.match(html,/data-member-home-nav="\/messages\.html"/);
+ assert.match(html,/data-member-home-nav="\/chaos-cartridge\.html"/);
+ assert.match(html,/value="conversation"/);
+ assert.match(html,/value="arcade"/);
+ assert.match(html,/0 of 6 steps checked/);
+ assert.match(html,/Progress is saved on this device/);
+ assert.match(html,/class="member-home-checklist-item"/);
+ assert.doesNotMatch(html,/<label[^>]*>[^\n]*<button/);
 });
-
 test("member-home static anchors have unique destinations and button navigation is bound safely",()=>{
  const anchors=html.split("<a ").slice(1).map(part=>part.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
  assert.equal(new Set(anchors).size,anchors.length);
