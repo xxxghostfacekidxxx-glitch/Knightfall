@@ -137,3 +137,8 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Production D1 read-only aggregate query checks succeeded; no rows were written. Worker release #2249 succeeded at 100% for version `90f39a18-d2ed-473f-aa4e-922786d0c8b3`.
 - Runtime smoke #11392 passed, including member profile owner/visitor layouts, Profile Studio and PWA browser checks on desktop and Android-sized Chromium, plus the deployed arcade smoke. This is not native iOS device acceptance.
 - Runtime smoke #11395 is in progress to check anonymous 401 behavior from the production member-metrics and achievement endpoints. Authenticated role-based production acceptance and protected D1 migrations remain open.
+
+## December 16, 2026 — member metrics scoping and dashboard completeness
+- Scoped accepted connections to active member-to-member requests and active group joins to active member accounts, excluding staff and inactive users from member experience counts. Production D1 read-only execution confirmed both revised queries run.
+- Added the 30-day active-member activity metric to the report UI and a regression assertion. The API had already supplied this value; it was not previously shown in the summary cards.
+- Runtime smoke #11392 and deployed authorization smoke #11395 passed, including anonymous 401 checks for member-experience metrics and achievements. Latest regression #8633 and Pages preflight #3302 are queued; Worker deployment #2251 is pending.
