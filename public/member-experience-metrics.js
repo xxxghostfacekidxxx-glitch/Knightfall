@@ -11,8 +11,15 @@ function metricCard(label,entry,detail){
  const note=document.createElement("small");note.textContent=entry?.suppressed?"Hidden to protect small groups":detail;
  card.append(title,value,note);return card;
 }
+function suppressReturnBucket(bucket){
+ if(!bucket||bucket.suppressed)return true;
+ const eligible=Number(bucket.eligible),returned=Number(bucket.returned);
+ if(!Number.isSafeInteger(eligible)||!Number.isSafeInteger(returned)||eligible<5||returned<0||returned>eligible)return true;
+ const notReturned=eligible-returned;
+ return (returned>0&&returned<5)||(notReturned>0&&notReturned<5);
+}
 function returnLabel(bucket){
- if(!bucket||bucket.suppressed)return "Suppressed (<5 eligible accounts)";
+ if(suppressReturnBucket(bucket))return "Suppressed (<5 in a cell)";
  return bucket.returned+" / "+bucket.eligible+" · "+bucket.rate_percent+"%";
 }
 function cohortRow(cohort){
@@ -43,8 +50,8 @@ async function load(){
   for(const [label,bucket] of [["7+ day return signal",seven],["30+ day return signal",thirty]]){
    const card=document.createElement("article");card.className="member-retention-card";
    const title=document.createElement("span");title.textContent=label;
-   const value=document.createElement("strong");value.textContent=bucket?.suppressed?"Suppressed (<5)":String(bucket.rate_percent)+"%";
-   const note=document.createElement("small");note.textContent=bucket?.suppressed?"Not enough eligible accounts to show":bucket.returned+" of "+bucket.eligible+" eligible accounts";
+   const value=document.createElement("strong");value.textContent=suppressReturnBucket(bucket)?"Suppressed (<5)":String(bucket.rate_percent)+"%";
+   const note=document.createElement("small");note.textContent=suppressReturnBucket(bucket)?"Small return cells are hidden":bucket.returned+" of "+bucket.eligible+" eligible accounts";
    card.append(title,value,note);cards.push(card);
   }
   summary.replaceChildren(...cards);
