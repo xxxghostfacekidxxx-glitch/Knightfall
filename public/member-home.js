@@ -79,13 +79,24 @@ function checklistState(){
   const state={};for(const input of checks)state[input.value]=input.checked;
   safeStore.set(CHECK_KEY(),JSON.stringify(state));
   const done=checks.filter(input=>input.checked).length;
-  text($("member-home-checklist-progress"),done+" of "+checks.length+" steps checked");
+  text($("#member-home-checklist-progress"),done+" of "+checks.length+" steps checked");
  };
  checks.forEach(input=>input.addEventListener("change",update));update();
- const panel=$("member-home-onboarding"),hide=$("member-home-hide-checklist");
+ const panel=$("#member-home-onboarding"),hide=$("#member-home-hide-checklist");
  const hidden=safeStore.get(HIDE_KEY())==="1";
+ const ensureRestoreButton=()=>{
+  let restore=$("#member-home-show-checklist");
+  if(restore)return restore;
+  restore=make("button","member-home-text-button","Show first-steps checklist");
+  restore.id="member-home-show-checklist";restore.type="button";
+  restore.setAttribute("aria-controls","member-home-onboarding");
+  panel.after(restore);
+  restore.addEventListener("click",()=>{panel.hidden=false;safeStore.set(HIDE_KEY(),"0");restore.remove()});
+  return restore;
+ };
  panel.hidden=hidden;
- hide.addEventListener("click",()=>{panel.hidden=true;safeStore.set(HIDE_KEY(),"1");let restore=$("member-home-show-checklist");if(!restore){restore=make("button","member-home-text-button","Show first-steps checklist");restore.id="member-home-show-checklist";restore.type="button";panel.after(restore);restore.addEventListener("click",()=>{panel.hidden=false;safeStore.set(HIDE_KEY(),"0");restore.remove()})}});
+ if(hidden)ensureRestoreButton();
+ hide.addEventListener("click",()=>{panel.hidden=true;safeStore.set(HIDE_KEY(),"1");ensureRestoreButton()});
 }
 async function request(path,options={}){
  const response=await fetch(API+path,{credentials:"include",cache:"no-store",...options});
