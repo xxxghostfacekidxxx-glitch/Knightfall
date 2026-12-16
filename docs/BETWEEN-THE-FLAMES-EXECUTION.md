@@ -131,3 +131,9 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 ## December 16, 2026 — profile showcase runtime-smoke correction
 - Diagnosed runtime smoke #11391: profile showcase UI was correctly hidden for legacy/no-layout profiles, but browser test incorrectly waited for visibility before checking preference state.
 - Updated scripts/profile-community-browser.mjs to wait for attachment and assert the saved layout controls visibility. Re-run browser smoke is required before marking acceptance complete.
+
+## December 16, 2026 — metrics hardening and runtime browser acceptance
+- Full regression #8627 passed after summary counts of zero through four were changed to be suppressed consistently with the minimum cohort threshold.
+- Production D1 read-only aggregate query checks succeeded; no rows were written. Worker release #2249 succeeded at 100% for version `90f39a18-d2ed-473f-aa4e-922786d0c8b3`.
+- Runtime smoke #11392 passed, including member profile owner/visitor layouts, Profile Studio and PWA browser checks on desktop and Android-sized Chromium, plus the deployed arcade smoke. This is not native iOS device acceptance.
+- Runtime smoke #11395 is in progress to check anonymous 401 behavior from the production member-metrics and achievement endpoints. Authenticated role-based production acceptance and protected D1 migrations remain open.
