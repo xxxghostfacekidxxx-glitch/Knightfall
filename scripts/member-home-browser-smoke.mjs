@@ -65,10 +65,15 @@ try{
     try{
       const diagnostics={apiRequests:[],pageErrors:[],consoleErrors:[]};
       const page=await openTestPage(context,{diagnostics});
-      await page.waitForFunction(()=>{
-        const status=document.querySelector("#member-home-status")?.textContent||"";
-        return status!=="Checking your account…"&&status.length>0;
-      },{timeout:10000});
+      try{
+        await page.waitForFunction(()=>{
+          const status=document.querySelector("#member-home-status")?.textContent||"";
+          return status!=="Checking your account…"&&status.length>0;
+        },{timeout:10000});
+      }catch{
+        const identityStatus=await page.locator("#member-home-status").textContent().catch(()=>"<missing>");
+        throw new Error("member-home identity bootstrap did not complete: "+JSON.stringify({identityStatus,...diagnostics}));
+      }
       const identityStatus=await page.locator("#member-home-status").textContent();
       assert.match(identityStatus,/Signed in as @member-home-qa/,
         "member identity failed: "+JSON.stringify({identityStatus,...diagnostics}));
