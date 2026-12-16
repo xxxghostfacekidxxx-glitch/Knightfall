@@ -26,6 +26,9 @@ test("member experience client renders only aggregates using safe text nodes",()
  assert.match(client,/public_community_contributors_7d/);
  assert.match(client,/seven_plus_day_return/);
  assert.match(client,/thirty_plus_day_return/);
+ assert.match(client,/function suppressReturnBucket\(bucket\)/);
+ assert.match(client,/notReturned=eligible-returned/);
+ assert.match(client,/Suppressed \(<5 in a cell\)/);
  assert.doesNotMatch(client,/\.innerHTML\s*=/);
  assert.doesNotMatch(client,/insertAdjacentHTML/);
  assert.doesNotMatch(client,/email|username|user_id|display_name/i);
