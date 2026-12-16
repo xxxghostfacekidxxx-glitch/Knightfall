@@ -64,10 +64,13 @@ const suppress = value => {
 };
 export function retentionBucket(eligibleValue, returnedValue) {
   const eligible = count(eligibleValue), returned = count(returnedValue);
-  if (eligible === null || returned === null || eligible < MIN_GROUP_SIZE) {
+  const safeReturned = eligible === null || returned === null ? null : Math.min(returned, eligible);
+  const safeNotReturned = safeReturned === null || eligible === null ? null : eligible - safeReturned;
+  if (eligible === null || safeReturned === null || eligible < MIN_GROUP_SIZE
+      || (safeReturned > 0 && safeReturned < MIN_GROUP_SIZE)
+      || (safeNotReturned > 0 && safeNotReturned < MIN_GROUP_SIZE)) {
     return { eligible: null, returned: null, rate_percent: null, suppressed: true };
   }
-  const safeReturned = Math.min(returned, eligible);
   return {
     eligible,
     returned: safeReturned,
