@@ -75,8 +75,9 @@ try{
         throw new Error("member-home identity bootstrap did not complete: "+JSON.stringify({identityStatus,...diagnostics}));
       }
       const identityStatus=await page.locator("#member-home-status").textContent();
+      const fallbackMessage=await page.locator("#member-home-refresh-status").textContent();
       assert.match(identityStatus,/Signed in as @member-home-qa/,
-        "member identity failed: "+JSON.stringify({identityStatus,...diagnostics}));
+        "member home bootstrap failed: "+JSON.stringify({identityStatus,fallbackMessage,...diagnostics}));
       await page.locator("#member-home-onboarding").waitFor({state:"visible"});
       assert.equal(await page.locator("#member-home-checklist input[type=checkbox]").count(),6,"six onboarding actions render");
       assert.equal(await page.locator("#member-home-unread").textContent(),"3","notification response is rendered");
