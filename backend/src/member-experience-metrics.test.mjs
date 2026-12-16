@@ -114,6 +114,15 @@ test("database errors fail closed without replacing missing data with zero",asyn
  assert.deepEqual(await response.json(),{error:"Member experience metrics are unavailable. No figures were substituted."});
 });
 
+test("connection and group-join counts exclude staff and inactive accounts",()=>{
+ assert.match(memberExperienceMetricSql.connections,/requester\.role='member'/);
+ assert.match(memberExperienceMetricSql.connections,/addressee\.role='member'/);
+ assert.match(memberExperienceMetricSql.connections,/requester\.status='active'/);
+ assert.match(memberExperienceMetricSql.connections,/addressee\.status='active'/);
+ assert.match(memberExperienceMetricSql.groupJoins,/u\.role='member'/);
+ assert.match(memberExperienceMetricSql.groupJoins,/u\.status='active'/);
+});
+
 test("cohort query has a fixed 180-day window and no member detail projection",()=>{
  assert.match(memberExperienceMetricSql.cohorts,/datetime\('now','-180 days'\)/);
  assert.match(memberExperienceMetricSql.cohorts,/GROUP BY cohort_week/);
