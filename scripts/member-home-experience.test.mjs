@@ -70,6 +70,14 @@ test("member home script parses and the layout supports narrow screens and reduc
  assert.match(css,/focus-visible/);
 });
 
+test("member-home group cards link directly to the existing group detail page",()=>{
+ assert.match(js,/group\.id\?make\("a","member-home-group-title"/);
+ assert.match(js,/title\.href="\/group\.html\?id="\+encodeURIComponent\(group\.id\)/);
+ assert.match(html,/href="\/social\.html"/);
+ assert.match(js,/membership==="active"/);
+ assert.match(js,/membership==="pending"/);
+});
+
 test("group discovery exposes membership state and blocks banned-member rejoin",()=>{
  const backend=read("backend/src/index.js");
  assert.match(backend,/AS membership_status FROM social_groups/);
