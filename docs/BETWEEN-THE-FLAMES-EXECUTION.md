@@ -117,6 +117,6 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 
 ## December 16, 2026 — member return metrics implementation
 - Added source implementation for admin-only aggregate return signals in `backend/src/member-experience-metrics.js` and a Member Experience report in the Admin Dashboard Business Metrics workspace.
-- No new schema or paid dependency. Counts are role-scoped, member-level rows are never returned, and any aggregate bucket with fewer than five eligible members is suppressed.
+- No new schema or paid dependency. Counts are role-scoped, member-level rows are never returned, and any aggregate return bucket with a count below five, including a small returned subgroup or its complement, is suppressed.
 - The return indicators are explicitly coarse: `last_seen_at` is the latest activity ping, not an event history. They are not exact D7/D30 retention. Avoid using them as a performance target or individual-level member score.
 - Regression coverage checks anonymous/member/moderator denial, admin/GOD access, rate limits, query failure behavior, cohort suppression and absence of identity fields. Wait for source CI and API deployment read-back before calling the endpoint live.
