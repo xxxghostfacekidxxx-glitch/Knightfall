@@ -122,7 +122,7 @@ function renderAchievements(payload){
 async function refreshAchievements(sync=false){
  const status=$("member-home-achievements-status"),root=$("member-home-achievement-grid"),section=$("member-home-achievements");
  if(!identity||!section)return;
- const shouldSync=sync&&!achievementSyncAttempted;
+ const shouldSync=sync;
  if(shouldSync)achievementSyncAttempted=true;
  text(status,"Checking your milestones…");
  try{
@@ -165,7 +165,7 @@ async function start(){
   text($("member-home-intro"),"Welcome back, "+name+". Your people, conversations, games and creative spaces are one step away.");
   document.querySelectorAll(".member-home-personal").forEach(section=>section.hidden=false);
   checklistState();
-  $("member-home-achievements-refresh")?.addEventListener("click",()=>refreshAchievements(false));
+  $("member-home-achievements-refresh")?.addEventListener("click",()=>refreshAchievements(true));
   $("member-home-refresh").addEventListener("click",loadPanels);
   await loadPanels();
  }catch(error){
