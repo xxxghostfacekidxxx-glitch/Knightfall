@@ -37,8 +37,11 @@ function setup(user,options={}){
 }
 
 test("retention buckets calculate only with at least five eligible accounts",()=>{
- assert.deepEqual(retentionBucket(10,4),{eligible:10,returned:4,rate_percent:40,suppressed:false});
+ assert.deepEqual(retentionBucket(10,5),{eligible:10,returned:5,rate_percent:50,suppressed:false});
  assert.deepEqual(retentionBucket(4,2),{eligible:null,returned:null,rate_percent:null,suppressed:true});
+ assert.equal(retentionBucket(10,2).suppressed,true);
+ assert.equal(retentionBucket(10,8).suppressed,true);
+ assert.equal(retentionBucket(10,0).rate_percent,0);
  assert.equal(retentionBucket(0,0).suppressed,true);
 });
 
@@ -65,9 +68,8 @@ test("admin receives aggregate-only metrics with small counts suppressed",async(
  assert.deepEqual(body.overview.active_group_joins_7d,{value:null,suppressed:true});
  assert.equal(body.retention.seven_plus_day_return.rate_percent,55);
  assert.equal(body.retention.thirty_plus_day_return.rate_percent,50);
- assert.equal(body.cohorts.length,2);
+ assert.equal(body.cohorts.length,1);
  assert.equal(body.cohorts[0].cohort_week,"2026-10-05");
- assert.equal(body.cohorts[1].thirty_plus_day_return.suppressed,true);
  assert.equal(JSON.stringify(body).includes("username"),false);
  assert.equal(JSON.stringify(body).includes("email"),false);
  assert.equal(JSON.stringify(body).includes("user_id"),false);
