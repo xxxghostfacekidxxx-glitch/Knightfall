@@ -194,5 +194,9 @@ async function start(){
   text($("member-home-refresh-status"),"Member data could not be loaded: "+error.message);
  }
 }
-void start();
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",()=>{void start()},{once:true});
+}else{
+ void start();
+}
 })();
