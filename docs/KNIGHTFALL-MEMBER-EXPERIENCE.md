@@ -284,3 +284,11 @@ A phase is not complete because a design or source commit exists. It requires:
 - Runtime smoke #11391 passed its static audit and deployed-arcade check, but its local profile browser job failed because the Playwright test used the default visible wait for optional showcase sections that are intentionally hidden for legacy and unsaved layouts.
 - The product behavior is correct and covered by layout tests: both optional sections default hidden unless the saved layout explicitly enables them. Updated the browser smoke to wait for DOM attachment, then assert visibility from the saved layout, including opted-in showcase.
 - Re-run browser acceptance before claiming the full runtime smoke green. No profile access or layout defaults were changed by this test-only correction.
+
+### December 16, 2026 — metrics privacy hardening and deployed browser acceptance
+- Changed the aggregate summary suppression helper so **zero, one, two, three and four** are all hidden, matching the documented minimum group size. Added API regression coverage for zero and 1–4 summary counts; the cohort return buckets already suppress when the returned or complementary subgroup is below five.
+- Added the member-experience API check suite to the production Worker pre-deploy workflow. Regression run #8627 passed.
+- Read-only production D1 execution of all six aggregate queries succeeded with no writes; this confirms query/schema compatibility, not a member-level data export. Production Worker deployment #2249 succeeded at 100% on version `90f39a18-d2ed-473f-aa4e-922786d0c8b3`.
+- Runtime smoke #11392 passed, including profile owner/visitor showcase visibility on desktop and Android-sized Chromium, Profile Studio, PWA, static and live API smoke, and deployed arcade browser checks. This is browser emulation, not physical iOS-device acceptance.
+- Runtime smoke #11395 is running with additional unauthenticated production checks expecting 401 from the member-experience metrics and achievement endpoints. Authenticated admin/member production read-back remains outstanding.
+- Production D1 still does not contain `social_group_invitations` or `member_achievement_awards`. Do not expose invitation or award-ledger dependent behavior until the protected migration process is explicitly approved and completed.
