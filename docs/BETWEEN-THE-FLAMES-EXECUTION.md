@@ -142,3 +142,11 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Scoped accepted connections to active member-to-member requests and active group joins to active member accounts, excluding staff and inactive users from member experience counts. Production D1 read-only execution confirmed both revised queries run.
 - Added the 30-day active-member activity metric to the report UI and a regression assertion. The API had already supplied this value; it was not previously shown in the summary cards.
 - Runtime smoke #11392 and deployed authorization smoke #11395 passed, including anonymous 401 checks for member-experience metrics and achievements. Latest regression #8633 and Pages preflight #3302 are queued; Worker deployment #2251 is pending.
+
+
+## December 16, 2026 — member-home checklist recovery and six-step onboarding
+- Fixed the reload edge case where a dismissed checklist had no restore control on the next visit. Its saved hidden state now recreates the restore button at page initialization.
+- Expanded first-session actions to include Chaosphere and Chaos Cartridge, taking the guided checklist from four to six actions. Checklist progress remains per-member and device-local; the page now says so explicitly.
+- Corrected invalid interactive nesting by moving navigation buttons outside their associated labels. Added responsive layout and targeted regression assertions.
+- Regression **#8642** passed on `bc9c308f`; Pages preflight **#3311** passed. Production Pages deployment `f499479f-561a-427b-af46-2df92c398cef` succeeded for commit `d938bbac` and has both production aliases attached. Worker deployment **#2251** remains at 100% on version `92e36b22-e58a-4c7e-9e88-93f5eecc7fe4`.
+- Still open: authenticated Admin/member production acceptance, physical Android/iOS acceptance, and explicit protected migration approval for the group-invitation and achievement-award tables. No migration was applied in this batch.
