@@ -23,6 +23,8 @@ test("member experience client renders only aggregates using safe text nodes",()
  assert.match(client,/document\.createElement/);
  assert.match(client,/\.textContent=/);
  assert.match(client,/Suppressed \(<5\)/);
+ assert.match(client,/members_seen_7d/);
+ assert.match(client,/members_seen_30d/);
  assert.match(client,/public_community_contributors_7d/);
  assert.match(client,/seven_plus_day_return/);
  assert.match(client,/thirty_plus_day_return/);
