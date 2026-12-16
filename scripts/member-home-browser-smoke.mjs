@@ -9,7 +9,11 @@ const root=resolve("public");
 const member={id:91001,username:"member-home-qa",display_name:"Member Home QA",status:"active",role:"member",staff_access:{can_admin:false}};
 const contentTypes={".html":"text/html; charset=utf-8",".js":"application/javascript; charset=utf-8",".mjs":"application/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".json":"application/json; charset=utf-8",".webmanifest":"application/manifest+json; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".webp":"image/webp",".woff2":"font/woff2"};
 
-async function openTestPage(context,{user=member,joinedState={value:false}}={}){
+async function openTestPage(context,{user=member,joinedState={value:false},diagnostics={apiRequests:[],pageErrors:[],consoleErrors:[]}}={}){
+  context.on("page",page=>{
+    page.on("pageerror",error=>diagnostics.pageErrors.push(error.message));
+    page.on("console",message=>{if(message.type()==="error")diagnostics.consoleErrors.push(message.text());});
+  });
   await context.route("**/*",async route=>{
     const url=new URL(route.request().url());
     if(url.origin===origin){
@@ -25,6 +29,7 @@ async function openTestPage(context,{user=member,joinedState={value:false}}={}){
     }
     if(url.origin!==apiOrigin)return route.abort();
     const path=url.pathname,method=route.request().method();
+    diagnostics.apiRequests.push(method+" "+path);
     let status=200,data={};
     if(path==="/api/auth/me"){
       data={user,session_pending:false};
@@ -58,8 +63,15 @@ try{
   for(const width of [390,1440]){
     const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:"block"});
     try{
-      const page=await openTestPage(context);
-      await page.waitForFunction(()=>document.querySelector("#member-home-status")?.textContent.includes("Signed in as @member-home-qa"));
+      const diagnostics={apiRequests:[],pageErrors:[],consoleErrors:[]};
+      const page=await openTestPage(context,{diagnostics});
+      await page.waitForFunction(()=>{
+        const status=document.querySelector("#member-home-status")?.textContent||"";
+        return status!=="Checking your account…"&&status.length>0;
+      },{timeout:10000});
+      const identityStatus=await page.locator("#member-home-status").textContent();
+      assert.match(identityStatus,/Signed in as @member-home-qa/,
+        "member identity failed: "+JSON.stringify({identityStatus,...diagnostics}));
       await page.locator("#member-home-onboarding").waitFor({state:"visible"});
       assert.equal(await page.locator("#member-home-checklist input[type=checkbox]").count(),6,"six onboarding actions render");
       assert.equal(await page.locator("#member-home-unread").textContent(),"3","notification response is rendered");
@@ -92,7 +104,8 @@ try{
 
   const guestContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:"block"});
   try{
-    const guest=await openTestPage(guestContext,{user:null});
+    const guestDiagnostics={apiRequests:[],pageErrors:[],consoleErrors:[]};
+    const guest=await openTestPage(guestContext,{user:null,diagnostics:guestDiagnostics});
     await guest.waitForFunction(()=>document.querySelector("#member-home-status")?.textContent.includes("public preview"));
     assert.equal(await guest.locator("#member-home-personal").evaluate(el=>el.hidden),true,"guest cannot see personalized panels");
     assert.equal(await guest.locator("#member-home-onboarding").evaluate(el=>el.hidden),true,"guest cannot see personal onboarding checklist");
