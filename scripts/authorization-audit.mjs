@@ -7,6 +7,7 @@ if (configuredApi.protocol !== "https:" || configuredApi.hostname !== QA_HOST ||
 const API = configuredApi.origin;
 const adminRoutes = [
   ["/api/admin/overview", "GET"],
+  ["/api/admin/member-experience-metrics", "GET"],
   ["/api/admin/health", "GET"],
   ["/api/admin/users", "GET"],
   ["/api/admin/content?type=threads&include_deleted=0&q=", "GET"],
