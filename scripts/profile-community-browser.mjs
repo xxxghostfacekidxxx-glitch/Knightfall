@@ -104,9 +104,11 @@ async function scenario(title,viewport,own,profileLayout=null){
   try{
     await page.goto(base+"/profile.html?username=nebula",{waitUntil:"domcontentloaded"});
     await page.locator("#profile-about").waitFor({timeout:12000});
-    await page.locator("#profile-featured").waitFor({timeout:12000});
-    await page.locator("#profile-achievements").waitFor({timeout:12000});
-    await page.locator(".profile-achievements-count").filter({hasText:"1 / 6 earned"}).waitFor({timeout:12000});
+    // Optional showcase sections are intentionally hidden for absent and legacy layouts.
+    // Wait for the mounted nodes, then assert the saved preference controls visibility.
+    await page.locator("#profile-featured").waitFor({state:"attached",timeout:12000});
+    await page.locator("#profile-achievements").waitFor({state:"attached",timeout:12000});
+    await page.locator(".profile-achievements-count").filter({hasText:"1 / 6 earned"}).waitFor({state:"attached",timeout:12000});
     const optedIn=Array.isArray(profileLayout)&&profileLayout.some(item=>item.id==="featured"&&item.visible)&&profileLayout.some(item=>item.id==="achievements"&&item.visible);
     assert.equal(await page.locator("#profile-featured").isVisible(),optedIn,"Featured creations visibility follows the saved layout");
     assert.equal(await page.locator("#profile-achievements").isVisible(),optedIn,"Milestones visibility follows the saved layout");
