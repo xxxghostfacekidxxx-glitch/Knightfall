@@ -67,8 +67,7 @@ export function retentionBucket(eligibleValue, returnedValue) {
   const safeReturned = eligible === null || returned === null ? null : Math.min(returned, eligible);
   const safeNotReturned = safeReturned === null || eligible === null ? null : eligible - safeReturned;
   if (eligible === null || safeReturned === null || eligible < MIN_GROUP_SIZE
-      || (safeReturned > 0 && safeReturned < MIN_GROUP_SIZE)
-      || (safeNotReturned > 0 && safeNotReturned < MIN_GROUP_SIZE)) {
+      || safeReturned < MIN_GROUP_SIZE || safeNotReturned < MIN_GROUP_SIZE) {
     return { eligible: null, returned: null, rate_percent: null, suppressed: true };
   }
   return {
