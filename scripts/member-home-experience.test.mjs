@@ -7,6 +7,8 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const html=read("public/member-home.html");
 const js=read("public/member-home.js");
 const css=read("public/member-home.css");
+const browserSmoke=read("scripts/member-home-browser-smoke.mjs");
+const runtimeWorkflow=read(".github/workflows/smoke-test.yml");
 
 test("member home exposes personalized panels without leaking them to guests",()=>{
  assert.match(html,/id="member-home-personal"[^>]*hidden/);
@@ -55,6 +57,16 @@ test("first-session checklist saves per member, restores after reload, and cover
  assert.equal(checklistLabels.length,6);
  assert.ok(checklistLabels.every(([,contents])=>!contents.includes("<button")));
 });
+
+test("member home browser acceptance covers authenticated member, guest privacy, checklist recovery and group discovery",()=>{
+ assert.match(browserSmoke,/for\(const width of \[390,1440\]\)/);
+ assert.match(browserSmoke,/member-home-show-checklist/);
+ assert.match(browserSmoke,/member-home-group-title/);
+ assert.match(browserSmoke,/member-home-group\/42\/join/);
+ assert.match(browserSmoke,/guest cannot see personalized panels/);
+ assert.match(runtimeWorkflow,/scripts\/member-home-browser-smoke\.mjs/);
+});
+
 test("member-home static anchors have unique destinations and button navigation is bound safely",()=>{
  const anchors=html.split("<a ").slice(1).map(part=>part.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
  assert.equal(new Set(anchors).size,anchors.length);
