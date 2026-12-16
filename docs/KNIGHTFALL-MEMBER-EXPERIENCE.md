@@ -253,3 +253,11 @@ A phase is not complete because a design or source commit exists. It requires:
 - Added a responsive milestone panel to My Knightfall Home. It renders server-provided text safely, shows bounded progress bars, earned state and timestamps, offers manual refresh, and degrades gracefully when the API or migration is not available.
 - Added Node regression coverage for authentication, server-derived evidence, idempotency, audit behavior, safe rendering and reduced-motion layout; added a SQLite migration test for uniqueness, allowed keys, foreign keys, index and account deletion; wired both into the main Knightfall regression workflow.
 - **Release boundary:** the migration is source-only until reviewed and applied through the protected D1 migration workflow. The API fails closed while the ledger is absent. Worker deployment and live account acceptance are not claimed by the source commit alone.
+
+
+
+### December 15, 2026 — milestone refresh and graceful fallback
+- Updated the member-home milestone refresh control to request a fresh server-side sync, so activity completed after first page load can earn its milestone without requiring a sign-out or full-page reload.
+- If the sync endpoint rate-limits a refresh, the page falls back to the read-only earned-award endpoint and keeps previously saved milestones visible. The server remains the sole authority for eligibility and awards.
+- Added regression assertions for explicit resync and the rate-limit fallback. Latest test-fix commit: `0863073b500bafc010ff5e1dcc53ffce2394f7fc`.
+- GitHub Actions for the latest source revision were still queued at the time of this note; no passing CI or Worker deployment is claimed.
