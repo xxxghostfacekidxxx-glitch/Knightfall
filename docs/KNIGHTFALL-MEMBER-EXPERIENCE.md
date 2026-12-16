@@ -220,3 +220,10 @@ A phase is not complete because a design or source commit exists. It requires:
 
 
 - Group owners can appoint active members as moderators and return moderators to regular member status. Only owners can change moderator roles; owners cannot demote or remove themselves through member controls. Both changes notify the affected member and are recorded in the audit stream.
+
+
+### December 15, 2026 — group safety reporting
+- Added a signed-in member-facing **Report group** control to the group detail page. It submits a bounded reason through the existing authenticated `/api/social/report` endpoint using `object_type: "group"` and the group's ID.
+- Reports enter the existing `safety_reports` queue for administrator review; the UI confirms submission and exposes server-side rate-limit or validation errors. Guests do not see the control.
+- Reused the existing safety-report schema and moderation queue. No migration, paid service, email integration or new reporting system was added.
+- Added focused regression coverage for the route contract, queue insertion and report control. CI and Pages deployment verification remain pending.
