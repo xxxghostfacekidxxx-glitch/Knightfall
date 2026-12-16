@@ -51,7 +51,7 @@ test("first-session checklist saves per member, restores after reload, and cover
  assert.match(html,/0 of 6 steps checked/);
  assert.match(html,/Progress is saved on this device/);
  assert.match(html,/class="member-home-checklist-item"/);
- const checklistLabels=[...html.matchAll(/<label\\b[^>]*>([\\s\\S]*?)<\\/label>/g)];
+ const checklistLabels=[...html.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)];
  assert.equal(checklistLabels.length,6);
  assert.ok(checklistLabels.every(([,contents])=>!contents.includes("<button")));
 });
