@@ -129,6 +129,14 @@ async function refreshAchievements(sync=false){
   const data=await request(shouldSync?"/api/member/achievements/sync":"/api/member/achievements",shouldSync?{method:"POST"}:{});
   renderAchievements(data);
  }catch(error){
+  if(shouldSync&&error.status===429){
+   try{
+    const saved=await request("/api/member/achievements");
+    renderAchievements(saved);
+    text(status,"Showing saved milestones. New progress can sync after the refresh limit resets.");
+    return;
+   }catch{}
+  }
   section.hidden=false;root.replaceChildren();
   text(status,"Milestones are temporarily unavailable: "+error.message);
  }
