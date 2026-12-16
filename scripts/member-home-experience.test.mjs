@@ -62,7 +62,7 @@ test("member home browser acceptance covers authenticated member, guest privacy,
  assert.match(browserSmoke,/for\(const width of \[390,1440\]\)/);
  assert.match(browserSmoke,/member-home-show-checklist/);
  assert.match(browserSmoke,/member-home-group-title/);
- assert.match(browserSmoke,/api\\/social\\/groups\\/42\\/join/);
+ assert.match(browserSmoke,/api\/social\/groups\/42\/join/);
  assert.match(browserSmoke,/guest cannot see personalized panels/);
  assert.match(runtimeWorkflow,/scripts\/member-home-browser-smoke\.mjs/);
 });
