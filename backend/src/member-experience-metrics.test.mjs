@@ -5,7 +5,7 @@ import {handleMemberExperienceMetrics,retentionBucket,memberExperienceMetricSql}
 const ROUTE="/api/admin/member-experience-metrics";
 const sample={
  overview:{registrations_30d:12,members_seen_7d:9,members_seen_30d:18},
- contributors:{members:8},connections:{n:5},groups:{n:3},
+ contributors:{members:8},connections:{n:5},groups:{n:0},
  returns:{eligible_7d:20,returned_7d_plus:11,eligible_30d:12,returned_30d_plus:6},
  cohorts:{results:[
   {cohort_week:"2026-10-05",eligible_7d:10,returned_7d_plus:5,eligible_30d:8,returned_30d_plus:4},
@@ -19,7 +19,7 @@ function setup(user,options={}){
   queries.push(sql);
   const key=Object.keys(memberExperienceMetricSql).find(k=>memberExperienceMetricSql[k]===sql);
   return {
-   first:async()=>{calls.push(key);if(options.failAt===key)throw Error("D1 failure");return sample[key==="groupJoins"?"groups":key]||null},
+   first:async()=>{calls.push(key);if(options.failAt===key)throw Error("D1 failure");if(key==="groupJoins"&&Number.isInteger(options.groupCount))return {n:options.groupCount};return sample[key==="groupJoins"?"groups":key]||null},
    all:async()=>{calls.push(key);if(options.failAt===key)throw Error("D1 failure");return sample[key]||{results:[]}}
   };
  }};
@@ -44,6 +44,14 @@ test("retention buckets calculate only with at least five eligible accounts",()=
  assert.equal(retentionBucket(10,0).suppressed,true);
  assert.equal(retentionBucket(10,10).suppressed,true);
  assert.equal(retentionBucket(0,0).suppressed,true);
+});
+
+test("summary aggregate cells suppress zero and one-to-four counts",async()=>{
+ for(const groupCount of [0,1,4]){
+  const x=setup({id:7,role:"admin"},{groupCount});
+  const body=await (await x.call()).json();
+  assert.deepEqual(body.overview.active_group_joins_7d,{value:null,suppressed:true});
+ }
 });
 
 test("anonymous, member and moderator sessions cannot query aggregate metrics",async()=>{
