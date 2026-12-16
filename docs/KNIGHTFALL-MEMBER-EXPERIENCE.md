@@ -292,3 +292,10 @@ A phase is not complete because a design or source commit exists. It requires:
 - Runtime smoke #11392 passed, including profile owner/visitor showcase visibility on desktop and Android-sized Chromium, Profile Studio, PWA, static and live API smoke, and deployed arcade browser checks. This is browser emulation, not physical iOS-device acceptance.
 - Runtime smoke #11395 is running with additional unauthenticated production checks expecting 401 from the member-experience metrics and achievement endpoints. Authenticated admin/member production read-back remains outstanding.
 - Production D1 still does not contain `social_group_invitations` or `member_achievement_awards`. Do not expose invitation or award-ledger dependent behavior until the protected migration process is explicitly approved and completed.
+
+### December 16, 2026 — member-scope and report completeness pass
+- Tightened the 7-day accepted-connection aggregate to require both endpoints to be active member accounts. Tightened active group-join totals to active member accounts only; staff, GOD and inactive accounts no longer inflate member experience counts. The exact updated queries were run read-only against production D1 and returned successfully.
+- Added a regression assertion for member-role and active-status scoping on both aggregates.
+- Added the already-returned 30-day activity count to the Admin → System → Business Metrics → Member Experience summary cards, with a corresponding UI regression assertion. This closes the gap where the API supplied the figure but the report did not display it.
+- Production smoke #11395 passed: anonymous requests to both `/api/admin/member-experience-metrics` and `/api/member/achievements` returned 401 after Worker deployment #2249. Runtime browser smoke #11392 also passed all jobs.
+- Latest source commits: `c8e4dc3f` (member-only aggregate scoping), `87078aba` (query tests), `ca563a31` (30-day UI card), `5f8ecc04` (UI test). Regression #8633 and Pages preflight #3302 are queued; Worker deployment #2251 is pending the backend validation gate.
