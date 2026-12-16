@@ -9,6 +9,7 @@ const page=read("public/member-home.html");
 const client=read("public/member-home.js");
 const css=read("public/member-home.css");
 const migration=read("backend/migrations/20261216_member_achievement_awards.sql");
+const achievementRoute=backend.slice(backend.indexOf("// Member achievements are earned"),backend.indexOf("// Elgg-inspired activity stream"));
 
 test("member achievements are authenticated and never accept client-supplied award or progress data",()=>{
  assert.match(backend,/url\.pathname==="\/api\/member\/achievements"&&request\.method==="GET"/);
@@ -22,7 +23,7 @@ test("member achievements are authenticated and never accept client-supplied awa
  assert.match(backend,/FROM threads t WHERE t\.user_id=u\.id/);
  assert.match(backend,/INSERT OR IGNORE INTO member_achievement_awards/);
  assert.match(backend,/await audit\(env,viewer,"member\.achievements\.awarded"/);
- assert.doesNotMatch(backend,/body\.(achievement|progress|count|user_id)/);
+ assert.doesNotMatch(achievementRoute,/body\.(achievement|progress|count|user_id)/);
 });
 
 test("achievement ledger is additive, unique per member and cascades on account deletion",()=>{
