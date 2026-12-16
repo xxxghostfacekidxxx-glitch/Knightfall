@@ -69,6 +69,8 @@ jobs:
         run: |
           node --test scripts/bot-creator-access.test.mjs backend/src/home-activity-feed.test.mjs backend/src/staff-capabilities.test.mjs backend/src/eye-of-horus.test.mjs backend/src/god-trash.test.mjs
           node --test backend/src/business-metrics.test.mjs
+          node --check backend/src/member-experience-metrics.js
+          node --test backend/src/member-experience-metrics.test.mjs
           node --test backend/src/eye-of-chaos.test.mjs
           node --test backend/src/theme-crew.test.mjs scripts/theme-crew-route.test.mjs
           node --check backend/src/theme-crew.js
