@@ -189,25 +189,19 @@ function bindLocalNavButtons(){
 }
 async function start(){
  bindLocalNavButtons();
- let startupPhase="identity";
  try{
   const data=window.KnightfallIdentity?.initial?await window.KnightfallIdentity.initial():await request("/api/auth/me");
   identity=data?.user||null;
   if(!identity||identity.status!=="active"){guestView();return}
-  startupPhase="member-home visibility";
   const name=String(identity.display_name||identity.username||"member").trim().slice(0,80);
   text($("member-home-status"),"Signed in as @"+String(identity.username||"member").trim().slice(0,40));
   text($("member-home-intro"),"Welcome back, "+name+". Your people, conversations, games and creative spaces are one step away.");
   document.querySelectorAll(".member-home-personal").forEach(section=>section.hidden=false);
-  startupPhase="checklist";
   await checklistState();
-  startupPhase="event bindings";
   $("member-home-achievements-refresh")?.addEventListener("click",()=>refreshAchievements(true));
   $("member-home-refresh").addEventListener("click",loadPanels);
-  startupPhase="member panels";
   await loadPanels();
  }catch(error){
-  if(window.__KF_MEMBER_HOME_TEST__===true)console.error("[member-home startup]",startupPhase,error?.stack||error?.message||String(error));
   text($("member-home-status"),"Your member home is ready.");
   text($("member-home-intro"),"Your account details are temporarily unavailable. You can still explore Knightfall while we reconnect.");
   text($("member-home-refresh-status"),"Member data could not be loaded: "+error.message);
