@@ -52,6 +52,7 @@ on:
       - 'scripts/profile-navigation.test.mjs'
       - 'scripts/profile-community-overhaul.test.mjs'
       - 'scripts/profile-community-browser.mjs'
+      - 'scripts/member-home-browser-smoke.mjs'
       - 'scripts/profile-wall-ui.test.mjs'
       - 'backend/src/profile-wall.test.mjs'
       - 'scripts/profile-studio-next.test.mjs'
@@ -255,6 +256,8 @@ jobs:
         run: node scripts/profile-studio-browser.mjs
       - name: Exercise member profile hub owner and visitor on Android and desktop
         run: node scripts/profile-community-browser.mjs
+      - name: Exercise member home onboarding, group discovery and guest privacy on mobile and desktop
+        run: node scripts/member-home-browser-smoke.mjs
       - name: Exercise PWA start page, icons, shortcuts, and mobile policy pages
         run: node scripts/pwa-browser-smoke.mjs
       - name: Check approved Gothic Creator theme across mobile and desktop
