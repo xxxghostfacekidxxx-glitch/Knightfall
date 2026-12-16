@@ -108,6 +108,9 @@ async function scenario(name,viewport){
   await page.waitForFunction(()=>document.querySelector("#studio-save-indicator")?.dataset.state==="saved");
   assert.equal(savedProfiles.length,1,"Profile update request must be sent once");
   assert.equal(savedLayouts.length,1,"Main Save profile should save pending layout");
+  assert.equal(savedLayouts[0].layout.length,6,"Profile layout should persist both optional showcase controls");
+  assert.equal(savedLayouts[0].layout.find(item=>item.id==="featured")?.visible,true,"Showcase preset should opt into featured creations");
+  assert.equal(savedLayouts[0].layout.find(item=>item.id==="achievements")?.visible,true,"Showcase preset should opt into milestones");
   assert.equal(user.display_name,"Neon Archivist");
   assert.match(page.url(),/\/profile-edit\.html$/,"Save must not throw user out of studio");
   await page.locator('#form [name="bio"]').fill("A draft that should not publish.");
