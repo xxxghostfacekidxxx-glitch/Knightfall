@@ -23,11 +23,18 @@ const SQL = Object.freeze({
     ) activity
     JOIN users u ON u.id=activity.user_id
     WHERE u.role='member' AND u.status='active'`,
-  connections: `SELECT COUNT(*) AS n FROM friend_requests
-    WHERE status='accepted' AND datetime(updated_at)>=datetime('now','-7 days')`,
+  connections: `SELECT COUNT(*) AS n FROM friend_requests fr
+    JOIN users requester ON requester.id=fr.requester_id
+    JOIN users addressee ON addressee.id=fr.addressee_id
+    WHERE fr.status='accepted'
+      AND requester.role='member' AND requester.status='active'
+      AND addressee.role='member' AND addressee.status='active'
+      AND datetime(fr.updated_at)>=datetime('now','-7 days')`,
   groupJoins: `SELECT COUNT(*) AS n FROM social_group_members gm
     JOIN social_groups g ON g.id=gm.group_id
+    JOIN users u ON u.id=gm.user_id
     WHERE gm.status='active' AND g.status='active'
+      AND u.role='member' AND u.status='active'
       AND datetime(gm.joined_at)>=datetime('now','-7 days')`,
   returns: `SELECT
     COALESCE(SUM(CASE WHEN datetime(created_at)<=datetime('now','-7 days') THEN 1 ELSE 0 END),0) AS eligible_7d,
