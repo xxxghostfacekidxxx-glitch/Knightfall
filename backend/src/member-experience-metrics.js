@@ -60,7 +60,7 @@ const count = value => {
 };
 const suppress = value => {
   const n = count(value);
-  return n !== null && n > 0 && n < MIN_GROUP_SIZE ? null : n;
+  return n !== null && n < MIN_GROUP_SIZE ? null : n;
 };
 export function retentionBucket(eligibleValue, returnedValue) {
   const eligible = count(eligibleValue), returned = count(returnedValue);
