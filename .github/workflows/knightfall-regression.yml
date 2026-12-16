@@ -93,6 +93,8 @@ jobs:
         run: python3 scripts/test_member_achievement_awards_sql.py
       - name: Validate profile connection states
         run: node --test scripts/profile-connection-state.test.mjs
+      - name: Validate opt-in profile showcase layout
+        run: node --test scripts/member-profile-showcase-layout.test.mjs
       - name: Validate privacy-preserving member return metrics
         run: node --test backend/src/member-experience-metrics.test.mjs scripts/member-experience-metrics-ui.test.mjs
       - name: Inventory live stylesheet references and duplicate arcade entry links
