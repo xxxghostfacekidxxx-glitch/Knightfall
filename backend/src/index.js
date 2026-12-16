@@ -60,6 +60,7 @@ import {listThemeEntitlements} from "./theme-entitlements.js";
 import { handleGodTrash } from "./god-trash.js";
 import { handleHomeActivityFeed } from "./home-activity-feed.js";
 import { handleBusinessMetrics } from "./business-metrics.js";
+import { handleMemberExperienceMetrics } from "./member-experience-metrics.js";
 import { getStarterPublicBot, listStarterPublicBots, starterPublicSummary } from "./starter-public-bots.js";
 import { handleMascotPets } from "./mascot-pets.js";
 import { handlePersonalAvatars } from "./personal-avatars.js";
@@ -1713,6 +1714,8 @@ export default { async queue(batch, env) {
   if (profilePhotoResponse) return profilePhotoResponse;
   const businessMetricsResponse = await handleBusinessMetrics(request,env,url,{requireUser,json,origin});
   if(businessMetricsResponse)return businessMetricsResponse;
+  const memberExperienceMetricsResponse = await handleMemberExperienceMetrics(request,env,url,{requireUser,json,origin,rateLimit,audit});
+  if(memberExperienceMetricsResponse)return memberExperienceMetricsResponse;
   const creatorIdeasResponse = await handleCreatorIdeas(request,env,url,{requireUser,isAdmin,rateLimit,randomToken,json,audit,origin});
   if(creatorIdeasResponse)return creatorIdeasResponse;
   const creatorArtResponse = await handleCreatorArtSubmissions(request,env,url,{requireUser,isAdmin,rateLimit,randomToken,json,audit,origin});
