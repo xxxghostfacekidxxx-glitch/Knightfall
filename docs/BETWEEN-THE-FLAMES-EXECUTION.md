@@ -120,3 +120,10 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - No new schema or paid dependency. Counts are role-scoped, member-level rows are never returned, and any aggregate return bucket with a count below five, including a small returned subgroup or its complement, is suppressed.
 - The return indicators are explicitly coarse: `last_seen_at` is the latest activity ping, not an event history. They are not exact D7/D30 retention. Avoid using them as a performance target or individual-level member score.
 - Regression coverage checks anonymous/member/moderator denial, admin/GOD access, rate limits, query failure behavior, cohort suppression and absence of identity fields. Wait for source CI and API deployment read-back before calling the endpoint live.
+
+## December 16, 2026 — opt-in profile showcase layout
+- Reused the existing per-member `profile_layouts` store; no schema migration or paid service. Two optional sections were added: Featured creations and Milestones & achievements.
+- Both default hidden on profiles without a saved preference or with legacy four-section layouts. Old layouts remain readable and writable; new Profile Studio sessions normalize them by appending the two hidden options. The **Showcase** preset enables both and saves the preference across devices.
+- Public profile JavaScript applies the saved preference after the asynchronous showcase component mounts. This avoids a race where a component could be reinserted after the layout had already been applied.
+- Hiding sections is presentation only; all underlying profile visibility, friend/block checks and media authorization continue to apply.
+- The new seven award-ledger milestones are not yet added to the public profile showcase because the required production D1 migration is still pending its protected approval/application workflow.
