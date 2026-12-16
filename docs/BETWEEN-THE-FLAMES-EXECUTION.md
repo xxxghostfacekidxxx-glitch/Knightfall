@@ -99,3 +99,10 @@ Keep this work under the existing Arcade Reliability / Arcade Originals / Cards 
 Source-of-truth implementation log: [Knightfall member experience](KNIGHTFALL-MEMBER-EXPERIENCE.md). The latest code batch adds group reporting and moderator roles, then implements group invitations in source: owners/moderators invite active members by username; recipients accept or decline from the invitation notification's group link. The invitation D1 schema is migration 0152. It is intentionally **not yet production-enabled** until migration 0152 is reviewed and applied through the protected migration workflow and the exact-commit regression/deployment checks pass.
 
 Keep the existing live task IDs and versions authoritative. Do not create a duplicate task from this document. Refresh the authenticated Between the Flames board before changing task status or creating follow-up cards. Next acceptance: verify migration ledger/table/indexes, run invitation send/accept/decline/block/duplicate tests, test private invite links and mobile group page, then reconcile the existing member-experience task with evidence and remaining gaps.
+
+
+## Member experience verification read-back — December 16, 2026
+
+- The member-experience implementation log is maintained in [KNIGHTFALL-MEMBER-EXPERIENCE.md](KNIGHTFALL-MEMBER-EXPERIENCE.md). Production Pages deployment and live smoke succeeded for commit `f96a9144`; the broad regression run exposed a malformed regex in the member-directory test after the social/Chaospheres (17) and member-home (7) tests passed. The assertion was repaired in `490f6bad`; rerun status is pending.
+- Production D1 read-back confirms migration `0152_social_group_invitations.sql` is not applied and the invitation table does not exist. Keep the invitation API fail-closed until the protected migration review/application and behavior tests are complete.
+- Existing live task #184 was updated to version 4, remains in progress, and now tracks the regression repair, migration review, invitation behavior verification and mobile acceptance. Do not create a duplicate member-experience task.
