@@ -86,6 +86,10 @@ jobs:
         run: node --test scripts/member-directory-pagination.test.mjs
       - name: Validate group invitation D1 schema
         run: python3 scripts/test_social_group_invitations_sql.py
+      - name: Validate member achievement experience
+        run: node --test scripts/member-achievements.test.mjs
+      - name: Validate member achievement D1 ledger
+        run: python3 scripts/test_member_achievement_awards_sql.py
       - name: Validate profile connection states
         run: node --test scripts/profile-connection-state.test.mjs
       - name: Inventory live stylesheet references and duplicate arcade entry links
