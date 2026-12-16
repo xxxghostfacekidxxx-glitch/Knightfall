@@ -299,3 +299,14 @@ A phase is not complete because a design or source commit exists. It requires:
 - Added the already-returned 30-day activity count to the Admin → System → Business Metrics → Member Experience summary cards, with a corresponding UI regression assertion. This closes the gap where the API supplied the figure but the report did not display it.
 - Production smoke #11395 passed: anonymous requests to both `/api/admin/member-experience-metrics` and `/api/member/achievements` returned 401 after Worker deployment #2249. Runtime browser smoke #11392 also passed all jobs.
 - Latest source commits: `c8e4dc3f` (member-only aggregate scoping), `87078aba` (query tests), `ca563a31` (30-day UI card), `5f8ecc04` (UI test). Regression #8633 and Pages preflight #3302 are queued; Worker deployment #2251 is pending the backend validation gate.
+
+
+### December 16, 2026 — first-session checklist recovery and core-path expansion
+- Fixed a real dismissal-state bug: when a member hid the first-session checklist and later reloaded the page, the checklist stayed hidden but the restore control was not recreated. The member home now restores the **Show first-steps checklist** control from the saved per-member, per-device state on every load.
+- Expanded the checklist from four to six useful actions: profile setup, member discovery, Madhouse participation, group discovery, opening Chaosphere, and trying Chaos Cartridge. The progress count is derived from the actual checklist items.
+- Corrected the checklist structure so navigation buttons are siblings of their labels instead of interactive descendants of a label. Updated the desktop/mobile grid treatment and cache-busted the stylesheet reference.
+- Clarified that checklist progress is saved on the current device. It is not represented as a cross-device server preference.
+- Updated `scripts/member-home-experience.test.mjs` to cover persisted dismissal restoration, all six actions, and valid label/button structure.
+- Verification: regression **#8642** passed on `bc9c308f`; Pages preflight **#3311** passed. Cloudflare Pages production deployment `f499479f-561a-427b-af46-2df92c398cef` completed successfully for ancestor commit `d938bbac`, which includes the complete HTML/CSS/JS checklist batch, and carries the production aliases `https://ash-fall.com` and `https://www.ash-fall.com`.
+- The latest API Worker remains deployed at 100% traffic on version `92e36b22-e58a-4c7e-9e88-93f5eecc7fe4` from Worker deployment **#2251**. No new backend migration or paid service was introduced by this onboarding batch.
+- Remaining acceptance: authenticated production Admin-versus-member read-back and physical Android/iOS device testing. Existing browser emulation is not a substitute for physical device testing. Keep `social_group_invitations` and `member_achievement_awards` fail-closed until their protected migrations are explicitly approved and applied.
