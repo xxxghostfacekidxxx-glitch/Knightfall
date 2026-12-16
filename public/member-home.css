@@ -36,3 +36,23 @@
 
 .member-home-pulse-button{width:100%;text-align:left;font:inherit;cursor:pointer}.member-home-portal-grid button{font:inherit;text-align:left;cursor:pointer}.member-home-panel-heading>button{padding:0;border:0;background:transparent;color:var(--accent,#c6a1ff);font-size:.85rem;font-weight:750;cursor:pointer}.member-home-nav-button{padding:0;border:0;background:transparent;color:var(--accent,#c6a1ff);font:inherit;font-size:.83rem;font-weight:750;text-align:left;cursor:pointer}.member-home-portal-button{display:flex;min-width:0;flex-direction:column;gap:10px;padding:20px;border:1px solid var(--border,#ffffff20);border-radius:18px;background:#17151c;color:var(--text,#f2edf7);text-decoration:none;transition:transform .18s ease,border-color .18s ease}.member-home-portal-button:hover{transform:translateY(-2px);border-color:var(--accent,#b78cff)}.member-home-portal-button span{color:var(--muted,#b8afc4);font-size:.94rem;line-height:1.55}
 @media(prefers-reduced-motion:reduce){.member-home-portal-button{transition:none}.member-home-portal-button:hover{transform:none}}
+
+
+.member-home-achievement-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:14px 16px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:var(--panel,rgba(20,17,27,.72))}
+.member-home-achievement-summary strong{font-size:1.35rem;color:var(--accent,#e66a2c);font-variant-numeric:tabular-nums}
+.member-home-achievement-summary span{color:var(--muted,#aaa1b2);flex:1}
+.member-home-achievement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.member-home-achievement{min-width:0;padding:16px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:var(--panel,rgba(20,17,27,.72));display:flex;flex-direction:column;gap:9px}
+.member-home-achievement.is-earned{border-color:color-mix(in srgb,var(--accent,#e66a2c) 55%,var(--line,rgba(255,255,255,.12)))}
+.member-home-achievement-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.member-home-achievement-category,.member-home-achievement-state{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted,#aaa1b2)}
+.member-home-achievement-state{color:var(--accent,#e66a2c)}
+.member-home-achievement h3{font-size:1rem;line-height:1.25;margin:0}
+.member-home-achievement p{font-size:.88rem;line-height:1.45;color:var(--muted,#aaa1b2);margin:0;min-height:2.6em}
+.member-home-achievement-progress-label{font-size:.78rem;color:var(--muted,#aaa1b2);font-variant-numeric:tabular-nums}
+.member-home-achievement-track{height:7px;overflow:hidden;border-radius:999px;background:rgba(255,255,255,.1)}
+.member-home-achievement-fill{display:block;height:100%;border-radius:inherit;background:var(--accent,#e66a2c);transition:width .25s ease}
+.member-home-achievement-earned{color:var(--muted,#aaa1b2);font-size:.73rem}
+@media(max-width:850px){.member-home-achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.member-home-achievement-grid{grid-template-columns:1fr}.member-home-achievement p{min-height:0}.member-home-achievement-summary{align-items:flex-start}.member-home-achievement-summary span{flex-basis:calc(100% - 100px)}}
+@media(prefers-reduced-motion:reduce){.member-home-achievement-fill{transition:none}}
