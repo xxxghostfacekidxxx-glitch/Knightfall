@@ -72,8 +72,22 @@ function renderGroups(groups){
   card.append(title,description,meta,footer);root.append(card);
  }
 }
-function checklistState(){
+function waitForNode(id,timeoutMs=2500){
+ const current=$(id);if(current)return Promise.resolve(current);
+ return new Promise(resolve=>{
+  const observer=new MutationObserver(()=>{
+   const found=$(id);
+   if(found){observer.disconnect();clearTimeout(timer);resolve(found)}
+  });
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  const timer=setTimeout(()=>{observer.disconnect();resolve(null)},timeoutMs);
+ });
+}
+async function checklistState(){
  let saved={};try{saved=JSON.parse(safeStore.get(CHECK_KEY())||"{}")}catch{}
+ const panel=await waitForNode("member-home-onboarding");
+ const hide=await waitForNode("member-home-hide-checklist");
+ if(!panel||!hide)throw Error("Member-home onboarding controls did not mount before checklist initialization (readyState: "+document.readyState+").");
  const checks=[...document.querySelectorAll("#member-home-checklist input[type=checkbox]")];
  for(const input of checks)input.checked=saved[input.value]===true;
  const update=()=>{
@@ -83,7 +97,6 @@ function checklistState(){
   text($("#member-home-checklist-progress"),done+" of "+checks.length+" steps checked");
  };
  checks.forEach(input=>input.addEventListener("change",update));update();
- const panel=$("#member-home-onboarding"),hide=$("#member-home-hide-checklist");
  const hidden=safeStore.get(HIDE_KEY())==="1";
  const ensureRestoreButton=()=>{
   let restore=$("#member-home-show-checklist");
@@ -187,7 +200,7 @@ async function start(){
   text($("member-home-intro"),"Welcome back, "+name+". Your people, conversations, games and creative spaces are one step away.");
   document.querySelectorAll(".member-home-personal").forEach(section=>section.hidden=false);
   startupPhase="checklist";
-  checklistState();
+  await checklistState();
   startupPhase="event bindings";
   $("member-home-achievements-refresh")?.addEventListener("click",()=>refreshAchievements(true));
   $("member-home-refresh").addEventListener("click",loadPanels);
