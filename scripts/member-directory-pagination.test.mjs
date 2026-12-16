@@ -161,7 +161,7 @@ test("group detail APIs enforce membership privacy and expose group-only activit
 test("members can report a group through the existing safety-report queue",()=>{
  const groupPage=read("public/group.html");
  const groupJs=read("public/group.js");
- assert.match(backend,/url\.pathname==="\\/api\\/social\\/report"&&request\.method==="POST"/);
+  assert.ok(backend.includes('url.pathname==="/api/social/report"&&request.method==="POST"'));
  assert.match(backend,/\["profile","activity","group","creator_post","dating_profile","message"\]/);
  assert.match(backend,/INSERT INTO safety_reports/);
  assert.match(groupPage,/id="group-report"/);
