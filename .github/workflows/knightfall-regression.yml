@@ -94,7 +94,7 @@ jobs:
       - name: Validate profile connection states
         run: node --test scripts/profile-connection-state.test.mjs
       - name: Validate privacy-preserving member return metrics
-        run: node --test backend/src/member-experience-metrics.test.mjs
+        run: node --test backend/src/member-experience-metrics.test.mjs scripts/member-experience-metrics-ui.test.mjs
       - name: Inventory live stylesheet references and duplicate arcade entry links
         run: node scripts/css-route-inventory.mjs
       - name: Inventory exact CSS rule duplication
