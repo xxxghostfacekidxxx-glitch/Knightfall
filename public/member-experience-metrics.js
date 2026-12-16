@@ -41,6 +41,7 @@ async function load(){
   const cards=[
    metricCard("New member accounts · 30 days",m.registrations_30d,"New member-role account records"),
    metricCard("Members seen · 7 days",m.members_seen_7d,"Active accounts with a recent activity ping"),
+   metricCard("Members seen · 30 days",m.members_seen_30d,"Active accounts with an activity ping in the last 30 days"),
    metricCard("Public community contributors · 7 days",m.public_community_contributors_7d,"Distinct members with public posts or forum activity"),
    metricCard("Accepted friend connections · 7 days",m.accepted_friend_connections_7d,"Accepted connection records"),
    metricCard("Active group joins · 7 days",m.active_group_joins_7d,"Active memberships created recently")
