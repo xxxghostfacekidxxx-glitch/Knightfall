@@ -158,6 +158,21 @@ test("group detail APIs enforce membership privacy and expose group-only activit
  assert.match(social,/groupLink\.href="\/group\.html\?id="/);
 });
 
+test("members can report a group through the existing safety-report queue",()=>{
+ const groupPage=read("public/group.html");
+ const groupJs=read("public/group.js");
+ assert.match(backend,/url\.pathname==="\\/api\\/social\\/report"&&request\.method==="POST"/);
+ assert.match(backend,/\["profile","activity","group","creator_post","dating_profile","message"\]/);
+ assert.match(backend,/INSERT INTO safety_reports/);
+ assert.match(groupPage,/id="group-report"/);
+ assert.match(groupPage,/id="group-report-status"/);
+ assert.match(groupJs,/async function reportGroup\(\)/);
+ assert.match(groupJs,/object_type:"group",object_id:id,reason:reason\.trim\(\)/);
+ assert.match(groupJs,/viewer_authenticated/);
+ assert.match(groupJs,/group-report-status/);
+ assert.doesNotThrow(()=>new vm.Script(groupJs,{filename:"group.js"}));
+});
+
 test("group moderation protects role hierarchy and audits owner or moderator actions",()=>{
  const groupPage=read("public/group.html");
  const groupJs=read("public/group.js");
