@@ -142,3 +142,21 @@ tbody tr:hover{background:rgba(178,91,104,.035)}
 .admin-overview { margin-block: 1rem; }
 .admin-overview > summary { cursor: pointer; color: var(--kf-accent-bright); padding-block: .6rem; }
 .admin-tool-section { border-top: 1px solid #633978; margin-top: 1.1rem; padding-top: 1rem; }
+
+
+/* Aggregate member experience metrics */
+.member-experience-metrics{margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.14)}
+.member-experience-metrics>.panel-head{align-items:flex-start}
+.member-retention-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:1rem 0}
+.member-retention-card{display:flex;min-width:0;flex-direction:column;gap:8px;padding:15px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:14px;background:var(--panel,rgba(20,17,27,.72))}
+.member-retention-card>span{font-size:.82rem;color:var(--muted,#aaa1b2);line-height:1.35}
+.member-retention-card>strong{font-size:1.45rem;color:var(--accent,#e66a2c);font-variant-numeric:tabular-nums}
+.member-retention-card>small{font-size:.75rem;color:var(--muted,#aaa1b2);line-height:1.4}
+.member-retention-cohorts{margin-top:1.4rem}
+.member-retention-cohorts h3{margin:.5rem 0 .8rem;font-size:1rem}
+.member-retention-cohorts .table-wrap{max-width:100%;overflow-x:auto}
+.member-retention-cohorts table{width:100%;border-collapse:collapse}
+.member-retention-cohorts th,.member-retention-cohorts td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;vertical-align:top;font-size:.84rem}
+.member-retention-cohorts thead th{color:var(--muted,#aaa1b2);font-weight:700}
+.member-retention-cohorts tbody th{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:620px){.member-experience-metrics>.panel-head{flex-direction:column}.member-experience-metrics>.panel-head button{width:100%}.member-retention-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.member-retention-cohorts th,.member-retention-cohorts td{min-width:145px}}
