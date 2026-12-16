@@ -1351,6 +1351,51 @@ export default { async queue(batch, env) {
   const profileWallResponse=await handleProfileWall(request,env,url,{requireUser,json,origin,rateLimit,audit,isModerator,isAdmin,createNotification});
   if(profileWallResponse)return profileWallResponse;
 
+
+  // Member achievements are earned from server-side records only; clients cannot submit counts or award keys.
+  if((url.pathname==="/api/member/achievements"&&request.method==="GET")||(url.pathname==="/api/member/achievements/sync"&&request.method==="POST")){
+    const viewer=await requireUser(request,env);
+    if(!viewer)return json({error:"Sign in to view your milestones."},401,origin);
+    const sync=request.method==="POST";
+    if(sync&&!await rateLimit(env,request,"member-achievement-sync",8,3600,viewer.id))return json({error:"Milestone refresh limit reached. Your progress is still saved; try again later."},429,origin);
+    try{
+      const stats=await env.DB.prepare("SELECT CASE WHEN length(trim(u.bio))>=20 AND length(trim(u.interests))>=3 THEN 1 ELSE 0 END AS profile_ready,(SELECT COUNT(*) FROM friend_requests fr WHERE fr.status='accepted' AND (fr.requester_id=u.id OR fr.addressee_id=u.id)) AS friend_count,(SELECT COUNT(*) FROM social_activity sa WHERE sa.user_id=u.id AND sa.activity_type='status' AND sa.deleted_at IS NULL) AS post_count,(SELECT COUNT(*) FROM social_group_members gm JOIN social_groups g ON g.id=gm.group_id WHERE gm.user_id=u.id AND gm.status='active' AND g.status='active') AS group_count,(SELECT COUNT(*) FROM threads t WHERE t.user_id=u.id AND t.deleted_at IS NULL) AS thread_count FROM users u WHERE u.id=? AND u.status='active'").bind(viewer.id).first();
+      if(!stats)return json({error:"Your active member account could not be found."},404,origin);
+      const definitions=[
+        {key:"profile_foundation",title:"Make Your Mark",description:"Add a bio and interests so people can get to know you.",stat:"profile_ready",target:1,category:"Identity",evidence:"profile"},
+        {key:"first_friend",title:"First Connection",description:"Build your first accepted friendship.",stat:"friend_count",target:1,category:"Connection",evidence:"friendship"},
+        {key:"circle_builder",title:"Build Your Circle",description:"Connect with five members through accepted friendships.",stat:"friend_count",target:5,category:"Connection",evidence:"friendship"},
+        {key:"first_post",title:"Break the Silence",description:"Share your first member status update.",stat:"post_count",target:1,category:"Community",evidence:"status"},
+        {key:"community_voice",title:"A Familiar Voice",description:"Share five member status updates.",stat:"post_count",target:5,category:"Community",evidence:"status"},
+        {key:"first_group",title:"Find Your Corner",description:"Become an active member of an interest group.",stat:"group_count",target:1,category:"Community",evidence:"group_membership"},
+        {key:"madhouse_voice",title:"Into the Madhouse",description:"Publish your first forum thread.",stat:"thread_count",target:1,category:"Community",evidence:"forum_thread"}
+      ];
+      let newlyEarned=0;
+      if(sync){
+        const now=new Date().toISOString();
+        const eligible=definitions.filter(item=>Number(stats[item.stat]||0)>=item.target);
+        if(eligible.length){
+          const writes=eligible.map(item=>env.DB.prepare("INSERT OR IGNORE INTO member_achievement_awards (user_id,achievement_key,awarded_at,evidence_type) VALUES (?,?,?,?)").bind(viewer.id,item.key,now,item.evidence));
+          const results=await env.DB.batch(writes);
+          newlyEarned=results.reduce((total,result)=>total+Number(result.meta?.changes||0),0);
+          if(newlyEarned)await audit(env,viewer,"member.achievements.awarded","member_achievement_award",null,{count:newlyEarned});
+        }
+      }
+      const rows=await env.DB.prepare("SELECT achievement_key,awarded_at FROM member_achievement_awards WHERE user_id=? ORDER BY awarded_at DESC,id DESC").bind(viewer.id).all();
+      const awarded=new Map((rows.results||[]).map(row=>[row.achievement_key,row.awarded_at]));
+      const achievements=definitions.map(item=>{
+        const current=Math.max(0,Number(stats[item.stat]||0));
+        const earnedAt=awarded.get(item.key)||null;
+        return {...item,current,target:item.target,progress_percent:Math.min(100,Math.round(current/item.target*100)),unlocked:Boolean(earnedAt),earned_at:earnedAt};
+      });
+      const earnedCount=achievements.filter(item=>item.unlocked).length;
+      return json({achievements,earned_count:earnedCount,total_count:achievements.length,newly_earned:newlyEarned,refreshed_at:new Date().toISOString()},200,origin,{"cache-control":"private, no-store"});
+    }catch(error){
+      console.warn("member_achievements_unavailable",String(error));
+      return json({error:"Member milestones are not available until the community update is installed. Your activity is unaffected."},503,origin,{"cache-control":"private, no-store"});
+    }
+  }
+
   // Elgg-inspired activity stream, interest groups, adult gate, creator memberships, and dating foundation.
   if(url.pathname==="/api/social/activity"&&(request.method==="GET"||request.method==="POST")){
     const viewer=await requireUser(request,env);
