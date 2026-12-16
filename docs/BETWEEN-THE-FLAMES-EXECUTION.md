@@ -127,3 +127,7 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Public profile JavaScript applies the saved preference after the asynchronous showcase component mounts. This avoids a race where a component could be reinserted after the layout had already been applied.
 - Hiding sections is presentation only; all underlying profile visibility, friend/block checks and media authorization continue to apply.
 - The new seven award-ledger milestones are not yet added to the public profile showcase because the required production D1 migration is still pending its protected approval/application workflow.
+
+## December 16, 2026 — profile showcase runtime-smoke correction
+- Diagnosed runtime smoke #11391: profile showcase UI was correctly hidden for legacy/no-layout profiles, but browser test incorrectly waited for visibility before checking preference state.
+- Updated scripts/profile-community-browser.mjs to wait for attachment and assert the saved layout controls visibility. Re-run browser smoke is required before marking acceptance complete.
