@@ -6,7 +6,7 @@ const make=(tag,className,value)=>{const node=document.createElement(tag);if(cla
 const safeStore={get(key){try{return localStorage.getItem(key)}catch{return null}},set(key,value){try{localStorage.setItem(key,value)}catch{} }};
 const CHECK_KEY=()=>"kf:member-home-checklist:v1:"+String(identity?.username||"member").toLowerCase();
 const HIDE_KEY=()=>"kf:member-home-checklist-hidden:v1:"+String(identity?.username||"member").toLowerCase();
-let identity=null,refreshing=false;
+let identity=null,refreshing=false,achievementSyncAttempted=false;
 function guestView(){
  text($("member-home-status"),"You're viewing the public preview.");
  text($("member-home-intro"),"Sign in to make this your personal starting point, then find your people, conversations and favorite corners of Knightfall.");
@@ -93,6 +93,47 @@ async function request(path,options={}){
  if(!response.ok){const error=Error(data.error||"Request failed ("+response.status+").");error.status=response.status;throw error}
  return data;
 }
+
+function renderAchievements(payload){
+ const section=$("member-home-achievements"),root=$("member-home-achievement-grid");
+ if(!section||!root)return;
+ section.hidden=false;root.replaceChildren();
+ const achievements=Array.isArray(payload?.achievements)?payload.achievements:[];
+ const earned=Math.max(0,Number(payload?.earned_count)||0),total=Math.max(0,Number(payload?.total_count)||achievements.length);
+ text($("member-home-achievement-count"),earned+" / "+total);
+ text($("member-home-achievements-status"),Number(payload?.newly_earned)>0?"You earned "+Number(payload.newly_earned)+" new milestone"+(Number(payload.newly_earned)===1?"!":"s!"):"Your progress is up to date.");
+ if(!achievements.length){root.append(make("p","member-home-empty","Your milestones will appear here when progress is available."));return}
+ for(const achievement of achievements){
+  const card=make("article","member-home-achievement"+(achievement.unlocked?" is-earned":""));
+  const top=make("div","member-home-achievement-top");
+  top.append(make("span","member-home-achievement-category",achievement.category||"Milestone"),make("span","member-home-achievement-state",achievement.unlocked?"Earned":"In progress"));
+  const heading=make("h3","",achievement.title||"Member milestone");
+  const description=make("p","",achievement.description||"Keep participating in Knightfall.");
+  const current=Math.max(0,Number(achievement.current)||0),target=Math.max(1,Number(achievement.target)||1);
+  const progress=make("div","member-home-achievement-progress-label",Math.min(current,target)+" / "+target+" completed");
+  const track=make("div","member-home-achievement-track");
+  track.setAttribute("role","progressbar");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(target));track.setAttribute("aria-valuenow",String(Math.min(current,target)));track.setAttribute("aria-label",(achievement.title||"Milestone")+" progress");
+  const fill=make("span","member-home-achievement-fill");fill.style.width=Math.max(0,Math.min(100,Number(achievement.progress_percent)||0))+"%";track.append(fill);
+  card.append(top,heading,description,progress,track);
+  if(achievement.unlocked&&achievement.earned_at)card.append(make("small","member-home-achievement-earned","Earned "+formatDate(achievement.earned_at)));
+  root.append(card);
+ }
+}
+async function refreshAchievements(sync=false){
+ const status=$("member-home-achievements-status"),root=$("member-home-achievement-grid"),section=$("member-home-achievements");
+ if(!identity||!section)return;
+ const shouldSync=sync&&!achievementSyncAttempted;
+ if(shouldSync)achievementSyncAttempted=true;
+ text(status,"Checking your milestones…");
+ try{
+  const data=await request(shouldSync?"/api/member/achievements/sync":"/api/member/achievements",shouldSync?{method:"POST"}:{});
+  renderAchievements(data);
+ }catch(error){
+  section.hidden=false;root.replaceChildren();
+  text(status,"Milestones are temporarily unavailable: "+error.message);
+ }
+}
+
 async function loadPanels(){
  if(refreshing||!identity)return;
  refreshing=true;
@@ -100,7 +141,8 @@ async function loadPanels(){
  const jobs=[
   request("/api/notifications?unread=true&limit=1").then(data=>{text($("member-home-unread"),Number(data.unread_count)||0)}).catch(error=>{text($("member-home-unread"),"—");text($("member-home-refresh-status"),"Alerts unavailable: "+error.message)}),
   request("/api/social/activity?limit=5").then(data=>{renderActivity(data.activities);text($("member-home-feed-status"),data.activities?.length?"Latest public community posts.":"No public posts available yet.")}).catch(error=>{text($("member-home-feed-status"),"Community feed unavailable: "+error.message);$("member-home-feed").replaceChildren(make("p","member-home-empty","Open Groups & Activity to try again."));text($("member-home-activity-count"),"—")}),
-  request("/api/social/groups").then(data=>{renderGroups(data.groups);text($("member-home-groups-status"),data.groups?.length?"A few spaces worth exploring.":"No public groups available yet.")}).catch(error=>{text($("member-home-groups-status"),"Group discovery unavailable: "+error.message);$("member-home-groups").replaceChildren(make("p","member-home-empty","Open Groups & Activity to try again."))})
+  request("/api/social/groups").then(data=>{renderGroups(data.groups);text($("member-home-groups-status"),data.groups?.length?"A few spaces worth exploring.":"No public groups available yet.")}).catch(error=>{text($("member-home-groups-status"),"Group discovery unavailable: "+error.message);$("member-home-groups").replaceChildren(make("p","member-home-empty","Open Groups & Activity to try again."))}),
+  refreshAchievements(!achievementSyncAttempted)
  ];
  await Promise.allSettled(jobs);
  if($("member-home-refresh-status").textContent==="Refreshing your Knightfall pulse…")text($("member-home-refresh-status"),"Your updates are current.");
@@ -123,6 +165,7 @@ async function start(){
   text($("member-home-intro"),"Welcome back, "+name+". Your people, conversations, games and creative spaces are one step away.");
   document.querySelectorAll(".member-home-personal").forEach(section=>section.hidden=false);
   checklistState();
+  $("member-home-achievements-refresh")?.addEventListener("click",()=>refreshAchievements(false));
   $("member-home-refresh").addEventListener("click",loadPanels);
   await loadPanels();
  }catch(error){
