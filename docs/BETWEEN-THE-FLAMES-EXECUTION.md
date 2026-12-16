@@ -150,3 +150,12 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Corrected invalid interactive nesting by moving navigation buttons outside their associated labels. Added responsive layout and targeted regression assertions.
 - Regression **#8642** passed on `bc9c308f`; Pages preflight **#3311** passed. Production Pages deployment `f499479f-561a-427b-af46-2df92c398cef` succeeded for commit `d938bbac` and has both production aliases attached. Worker deployment **#2251** remains at 100% on version `92e36b22-e58a-4c7e-9e88-93f5eecc7fe4`.
 - Still open: authenticated Admin/member production acceptance, physical Android/iOS acceptance, and explicit protected migration approval for the group-invitation and achievement-award tables. No migration was applied in this batch.
+
+
+## December 16, 2026 — group deep links and authenticated member-metrics authorization
+- Member-home group titles now link to the existing group detail page using a URL-encoded group ID. Missing IDs produce a plain title instead of a broken link; server-side group authorization remains unchanged.
+- Added a dedicated member-home Playwright browser acceptance script for a signed-in member at 390px and 1440px, plus a guest case. It exercises notification/activity/group panels, group detail link, public-group join, checklist state restoration after reload, and guest privacy. The script is integrated into the existing Chromium runtime smoke workflow; its API responses are test fixtures, not production writes.
+- Regression **#8655** and Pages preflight **#3324** passed. Production Pages deployment for commit `46fdbe89` completed successfully with both public aliases. Worker #2251 remains at 100% on version `92e36b22-e58a-4c7e-9e88-93f5eecc7fe4`.
+- Authorization audit **#2595** passed against the isolated QA Worker using ephemeral OIDC fixture sessions: `/api/admin/member-experience-metrics` returned 401 to anonymous, 403 to Member/Premium/Creator/Moderator, and 200 to Admin.
+- Runtime browser run **#11410** is still queued behind run **#11409**; do not count this new Playwright scenario as passed until its run completes.
+- Production authenticated read-back and physical Android/iOS acceptance remain open. Group-invitation and achievement-award migrations remain unapplied and must stay behind explicit protected-workflow approval.
