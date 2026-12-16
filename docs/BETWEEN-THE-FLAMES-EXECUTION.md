@@ -111,3 +111,6 @@ Keep the existing live task IDs and versions authoritative. Do not create a dupl
 ## Member experience — participation milestone batch (December 16, 2026)
 
 See [KNIGHTFALL-MEMBER-EXPERIENCE.md](KNIGHTFALL-MEMBER-EXPERIENCE.md) for the full implementation log. The member-home expansion now includes a server-earned, auditable milestone panel and a per-member award ledger migration. Achievements derive from real profile, friendship, post, group and Madhouse records; client-supplied counts/award keys are not accepted. Seven starter milestones provide recognition only, with no currency or streak pressure. CI checks cover the backend contract, UI rendering and migration constraints. Migration `20261216_member_achievement_awards.sql` is source-only until reviewed/applied through the protected D1 workflow; production awards remain unavailable until then. Keep all work under existing member experience task #184.
+
+
+Member milestone refresh has been hardened: explicit refresh performs a server-side sync, and HTTP 429 falls back to showing saved awards. Regression coverage was added. See the implementation log in [KNIGHTFALL-MEMBER-EXPERIENCE.md](KNIGHTFALL-MEMBER-EXPERIENCE.md). Latest fix commit: `0863073b`; CI remains pending.
