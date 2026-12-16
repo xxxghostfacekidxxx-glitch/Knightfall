@@ -44,6 +44,7 @@ test("Miss Chaos owner-context retrieval returns bounded private citations and n
  assert.equal(body.agent,"miss-chaos");
  assert.ok(body.items.length>0&&body.items.length<=8);
  assert.ok(body.items.every(row=>row.category==="Osiris Personal Archive"));
+ assert.ok(body.items.every(row=>typeof row.source_category==="string"&&row.source_category.length>0));
  assert.ok(body.items.some(row=>row.id==="human-mafia-pentitismo-social-life"));
  assert.equal(body.modelWeightsUpdated,false);
  assert.match(body.notice,/not added to shared specialist learning/);
