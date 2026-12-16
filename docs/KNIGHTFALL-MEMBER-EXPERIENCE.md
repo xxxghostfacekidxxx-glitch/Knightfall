@@ -261,3 +261,12 @@ A phase is not complete because a design or source commit exists. It requires:
 - If the sync endpoint rate-limits a refresh, the page falls back to the read-only earned-award endpoint and keeps previously saved milestones visible. The server remains the sole authority for eligibility and awards.
 - Added regression assertions for explicit resync and the rate-limit fallback. Latest test-fix commit: `0863073b500bafc010ff5e1dcc53ffce2394f7fc`.
 - GitHub Actions for the latest source revision were still queued at the time of this note; no passing CI or Worker deployment is claimed.
+
+### December 16, 2026 — privacy-preserving member return signals (source implementation)
+- Added admin/GOD-only `GET /api/admin/member-experience-metrics`, using existing member accounts, last-seen pings, public social activity, forum threads/replies, accepted friend connections and active group memberships. No new database table or migration is required.
+- The endpoint returns aggregate counts and signup-week cohorts only. It returns no usernames, account IDs, email addresses, message bodies, post text or profile fields. Cohort and count values for groups with fewer than five eligible members are suppressed. The endpoint is rate-limited and records an aggregate-read audit event.
+- Reports registration and recent-seen counts, public community contributors, accepted friend connections, group joins, and coarse 7+/30+ day return signals by signup cohort.
+- **Interpretation limit:** `last_seen_at` stores the latest activity ping, not a complete visit history. The 7+/30+ measures mean an account has a recorded ping at least that long after signup; they are not exact day-7/day-30 retention. The UI explains this and does not label the figures as exact retention.
+- Added a responsive Member Experience report under Admin Dashboard → System → Business Metrics, including cohort table and small-group suppression labels. Added a focused regression suite for access control, rate limiting, suppression, aggregate-only output and failure behavior.
+- **Release boundary:** source code and Pages UI do not prove the API Worker has deployed. The route uses existing tables and does not depend on new schema; production Worker deployment and authenticated administrator read-back remain pending.
+
