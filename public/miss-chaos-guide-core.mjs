@@ -49,6 +49,20 @@ export const GUIDE_AREAS=Object.freeze([
   prompt:"Show me where the Creator Foundry is, give me a link I can tap, and teach me how to use its tools one step at a time. Explain what each tool does in plain language, ask what I want to make, then guide me through the workspace without pretending you clicked anything.",
   route:"/chaos-cartridge.html",routeLabel:"Explore arcade",
   capabilities:["site.help","site.games","site.search","utility.calculate","utility.word_count","utility.now"]
+ }),
+ Object.freeze({
+  id:"social",icon:"🕸️",title:"Social & Community",
+  detail:"Find members, explore visible profiles, follow people, send friend requests, discover interest groups, share activity posts and find Chaosphere conversations. Miss Chaos can guide and draft; the member controls every social action.",
+  prompt:"Help me find my way into the Knightfall community. Show me Members, Activity & Groups, The Madhouse and Chaosphere, explain what each is for, and help me draft a friendly introduction without publishing or sending it.",
+  route:"/social.html",routeLabel:"Open Activity & Groups",
+  capabilities:["site.help","site.search"]
+ }),
+ Object.freeze({
+  id:"map",icon:"🗺️",title:"Knightfall Site Map",
+  detail:"Explore Knightfall by realm and purpose: community, games, creator tools, personal space, learning archives and Miss Chaos. Search for a destination and receive direct links to public pages.",
+  prompt:"Show me the Knightfall site map. Group the destinations by what they are for and help me choose where to go next.",
+  route:"/miss-chaos-guide.html",routeLabel:"Open Miss Chaos Guide",
+  capabilities:["site.help","site.search"]
  })
 ]);
 export const GUIDE_DEMOS=Object.freeze({
