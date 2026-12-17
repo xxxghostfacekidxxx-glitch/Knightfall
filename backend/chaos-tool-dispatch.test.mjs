@@ -8,7 +8,7 @@ test("anonymous users only see public capabilities",()=>{
 test("signed-in users do not see God Mode capabilities",()=>{
   const names=describeChaosTools({id:"member",role:"user"});
   assert.ok(names.includes("user.memories"));
-  assert.ok(names.includes("user.member_discovery"));
+  assert.ok(names.includes("user.member_discovery"));\n  assert.ok(!describeChaosTools(null).includes("user.member_discovery"));
   assert.ok(!names.includes("god.diagnostics"));
   assert.ok(names.includes("research.dictionary"));
   assert.ok(names.includes("design.palette_build"));
