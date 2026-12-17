@@ -29,6 +29,13 @@ test("Miss Chaos site index parses and contains nonduplicate working destination
 test("site index must remain source-parseable for the deployed Worker",()=>{
  const raw=read("backend/chaos-public-tools.mjs");
  assert.match(raw,/export const PUBLIC_PAGES/);
+ const chat=read("public/miss-chaos.js");
+ assert.match(chat,/const pagePath=location\.pathname/);
+ assert.match(chat,/page_path:pagePath/);
+ const backend=read("backend/src/index.js");
+ assert.match(backend,/describePublicPage\(\{path:typeof body\.page_path/);
+ assert.match(backend,/UNTRUSTED CURRENT PAGE HINT/);
+ assert.doesNotMatch(backend,/page_path.*(?:requireUser|isAdmin|role=)/);
  assert.doesNotMatch(raw,/\}\s*\n\s*\{title:/,"site catalog objects require commas to avoid Worker syntax failures");
 });
 
