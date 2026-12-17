@@ -14,7 +14,7 @@ export async function searchPublicMembers(env,input={},principal){
   "WHERE u.status='active' AND u.profile_visibility='public' "+
   "AND u.id<>? "+
   "AND NOT EXISTS(SELECT 1 FROM user_blocks b WHERE (b.blocker_id=? AND b.blocked_id=u.id) OR (b.blocker_id=u.id AND b.blocked_id=?)) "+
-  "AND (u.username LIKE ? ESCAPE '\\\\' OR COALESCE(u.display_name,'') LIKE ? ESCAPE '\\\\' OR COALESCE(u.bio,'') LIKE ? ESCAPE '\\\\') "+
+  "AND (u.username LIKE ? ESCAPE '\\' OR COALESCE(u.display_name,'') LIKE ? ESCAPE '\\' OR COALESCE(u.bio,'') LIKE ? ESCAPE '\\') "+
   "ORDER BY u.created_at DESC LIMIT ?"
  ).bind(principal.id,principal.id,principal.id,like,like,like,limit).all();
  return {source:"Knightfall public member directory",read_only:true,results:results.map(row=>({
