@@ -236,3 +236,8 @@ https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-c
 4. Add same-tab destination opening as an explicit user-triggered navigation action, then build verified multi-step workflows with a visible result for every completed step.
 
 **Regression coverage added:** public catalog/map destinations and exclusions, social-guide routing, intent routing for site-map and community requests, and voice rules for privacy, consent and honest navigation. GitHub Actions is the verification gate; a commit is not evidence of a passing workflow or production deployment.
+**Current-page awareness added (December 17, 2026):**
+- The Miss Chaos chat client now sends only `location.pathname` as `page_path` with streaming requests and the non-streaming fallback. It does not send query strings, fragments, form contents or page DOM.
+- `describePublicPage()` resolves that value only when it exactly matches a maintained `PUBLIC_PAGES` path and returns a small title/path/summary record. Unknown, private, arbitrary URL, query-string and fragment values return null.
+- The chat Worker includes a catalog-matched page hint in the system context as untrusted navigation context only. It cannot grant access, establish role, prove that the member is still on that route, or prove an action occurred.
+- Regression tests cover valid routes, protected/unlisted paths, arbitrary URLs, query strings, and the frontend/server handoff.
