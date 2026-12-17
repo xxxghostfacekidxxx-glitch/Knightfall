@@ -77,7 +77,7 @@ function blocks(value){
  if(code)out.push({type:"code",text:code.lines.join("\n"),lang:code.lang});flush();return out;
 }
 function inline(node,value){
- const token=/(`[^`\n]+`|\*\*[^*\n]+\*\*|https:\/\/[^\s<>"']+)/g;let end=0;
+ const token=/(`[^`\n]+`|\*\*[^*\n]+\*\*|https:\/\/[^\s<>"']+|\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html(?:\?[a-z0-9_=&%-]+)?(?:#[a-z0-9-]+)?)/gi;let end=0;
  for(const m of value.matchAll(token)){node.append(value.slice(end,m.index));const raw=m[0];if(raw.startsWith("`")){const e=document.createElement("code");e.textContent=raw.slice(1,-1);node.append(e);}else if(raw.startsWith("**")){const e=document.createElement("strong");e.textContent=raw.slice(2,-2);node.append(e);}else{const trimmed=raw.replace(/[.,;:!?)}\]]+$/g,""),url=safeUrl(trimmed);if(url){const a=document.createElement("a");a.href=url;
  if(new URL(url).origin===siteOrigin||new URL(url).origin==="https://www.ash-fall.com"){
   a.className="mc-site-navigation-link";a.textContent=navigationLabel(url);a.setAttribute("aria-label",navigationLabel(url)+" page in Knightfall");
