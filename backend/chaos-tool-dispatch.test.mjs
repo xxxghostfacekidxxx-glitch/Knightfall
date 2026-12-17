@@ -8,7 +8,8 @@ test("anonymous users only see public capabilities",()=>{
 test("signed-in users do not see God Mode capabilities",()=>{
   const names=describeChaosTools({id:"member",role:"user"});
   assert.ok(names.includes("user.memories"));
-  assert.ok(names.includes("user.member_discovery"));\n  assert.ok(!describeChaosTools(null).includes("user.member_discovery"));
+  assert.ok(names.includes("user.member_discovery"));
+  assert.ok(!describeChaosTools(null).includes("user.member_discovery"));
   assert.ok(!names.includes("god.diagnostics"));
   assert.ok(names.includes("research.dictionary"));
   assert.ok(names.includes("design.palette_build"));
@@ -22,7 +23,10 @@ test("public tool dispatch works without identity",async()=>{
   const result=await dispatchChaosTool({name:"site.search",input:{query:"offline bots"}});
   assert.ok(result.results.some(page=>page.url==="/personal-bots-offline.html"));
 });
-test("member discovery tool requires a verified signed-in principal",async()=>{\n  await assert.rejects(dispatchChaosTool({name:"user.member_discovery",input:{query:"ember"},principal:null}),/Sign-in required/);\n});\ntest("private tools without handlers fail closed",async()=>{
+test("member discovery tool requires a verified signed-in principal",async()=>{
+  await assert.rejects(dispatchChaosTool({name:"user.member_discovery",input:{query:"ember"},principal:null}),/Sign-in required/);
+});
+test("private tools without handlers fail closed",async()=>{
   await assert.rejects(dispatchChaosTool({name:"user.memories",input:{},principal:{id:"member"}}),/not configured/);
 });
 test("normal users cannot execute God Mode tools",async()=>{
