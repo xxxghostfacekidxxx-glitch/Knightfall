@@ -154,8 +154,8 @@ export function searchPublicPages(input={}) {
 export const publicChaosHandlers=Object.freeze({
   "site.help":async({input})=>{
     const topic=String(input?.topic||"").slice(0,160);
-    return {results:searchPublicPages({query:topic}),lesson:foundryLessonResponse(topic),community:findCommunityGuide(topic),map:/\b(?:site\\s+map|map\\s+(?:of\\s+)?(?:knightfall|the\\s+site)|how\\s+is\\s+knightfall\\s+organized)\b/i.test(topic)?mapPublicSite({}):null};
+    return {results:searchPublicPages({query:topic}),lesson:foundryLessonResponse(topic),community:findCommunityGuide(topic),map:/\b(?:site\s+map|map\s+(?:of\s+)?(?:knightfall|the\s+site)|how\s+is\s+knightfall\s+organized)\b/i.test(topic)?mapPublicSite({}):null};
   },
   "site.games":async()=>({results:PUBLIC_PAGES.filter(page=>page.title==="Chaos Cartridge").map(({title,url})=>({title,url}))}),
-  "site.search":async({input})=>{const query=String(input?.query||"");const showMap=/\b(?:site\\s+map|map\\s+(?:of\\s+)?(?:knightfall|the\\s+site)|how\\s+is\\s+knightfall\\s+organized)\b/i.test(query);return {results:searchPublicPages(input),map:showMap?mapPublicSite({}):null,community:findCommunityGuide(query)};}
+  "site.search":async({input})=>{const query=String(input?.query||"");const showMap=/\b(?:site\s+map|map\s+(?:of\s+)?(?:knightfall|the\s+site)|how\s+is\s+knightfall\s+organized)\b/i.test(query);return {results:searchPublicPages(input),map:showMap?mapPublicSite({}):null,community:findCommunityGuide(query)};}
 });
