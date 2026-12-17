@@ -70,10 +70,10 @@ export function mapPublicSite(input={}) {
     note:"Private account pages, staff workspaces and member-only content are intentionally excluded. A listed destination is not a guarantee that every feature on it is available to every account."};
 }
 const COMMUNITY_GUIDES = Object.freeze([
-  {id:"connections",pattern:/\b(?:meet people|meet (?:other )?members|find members|member directory|make friends|friend requests?|follow people|connect with members|find my people|sociali[sz]e)\b/i,
+  {id:"connections",pattern:/\b(?:meet people|meet (?:other )?members|find people|find members|member directory|make friends|friend requests?|follow people|connect with members|find my people|sociali[sz]e)\b/i,
    title:"Find people and make connections",url:"/members.html",
    steps:["Open Members and search the names, handles or profile details members have chosen to show.","Open a profile to learn more from its visible information.","Use Follow or Add friend on the member card when you choose. Friend requests remain pending until accepted."]},
-  {id:"groups",pattern:/\b(?:interest groups?|create a group|join a group|group invitations?|group discovery)\b/i,
+  {id:"groups",pattern:/\b(?:interest groups?|find a group|create a group|join a group|group invitations?|group discovery)\b/i,
    title:"Discover or create an interest group",url:"/social.html",
    steps:["Open Activity & Groups.","Search the available groups or use the group form to create one.","Review the visibility and joining settings before creating or joining. Complete the action yourself in the page."]},
   {id:"activity",pattern:/\b(?:activity feed|share a thought|write a post|publish a post|status update|post something|post an update|publish an update|share a post|post on the feed)\b/i,
