@@ -4,7 +4,7 @@
  */
 export async function searchPublicMembers(env,input={},principal){
  if(!principal?.id)throw new Error("Sign in to discover members.");
- const query=String(input.query||"").trim().slice(0,80);
+ const query=String(input.query||"").trim();
  if(query.length<2)throw new Error("Enter two to eighty characters to search public member profiles.");
  const escaped=query.replace(/[\\%_]/g,"\\$&");
  const like="%"+escaped+"%";
