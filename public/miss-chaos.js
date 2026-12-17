@@ -844,8 +844,9 @@
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); form.requestSubmit(); }
   });
   async function streamChaosReply(conversationId,message,mood,onDelta,image){
-    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({conversation_id:conversationId,message,mood,companion:companionVariant,stream:true,image:image||undefined})});
-    if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")return request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,mood,companion:companionVariant,image:image||undefined})});throw Error(data.error||"Streaming request failed ("+response.status+").");}
+    const pagePath=location.pathname;
+    const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({conversation_id:conversationId,message,mood,companion:companionVariant,stream:true,image:image||undefined,page_path:pagePath})});
+    if(!response.ok){const data=await response.json().catch(()=>({}));if(response.status===502&&data.error==="Streaming is temporarily unavailable. Try sending again.")return request("/api/chaos/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,mood,companion:companionVariant,image:image||undefined,page_path:pagePath})});throw Error(data.error||"Streaming request failed ("+response.status+").");}
     if(!response.body)throw Error("Your browser does not support streamed replies.");
     const reader=response.body.getReader(),decoder=new TextDecoder();
     let pending="",reply="",done=false;
