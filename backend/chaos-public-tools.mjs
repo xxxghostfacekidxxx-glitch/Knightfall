@@ -1,6 +1,6 @@
 /**
- * Small, maintained public-only navigation index. No private pages or member data.
- * These links guide Miss Chaos; they are NOT evidence that a feature is bug-free.
+ * Maintained navigation catalog of public routes and sign-in destinations.
+ * Contains no private content or member data; each page enforces its own access rules.
  */
 export const PUBLIC_PAGES = Object.freeze([
   {title:"Miss Chaos",url:"/miss-chaos.html",terms:"ai assistant conversation history memory voice astrology"},
@@ -66,8 +66,8 @@ export function mapPublicSite(input={}) {
   }).filter(group=>!tokens.length||group.score>0)
     .sort((a,b)=>b.score-a.score)
     .map(({title,items})=>({title,items}));
-  return {title:"Knightfall public site map",scope:"Public destinations only",groups,
-    note:"Private account pages, staff workspaces and member-only content are intentionally excluded. A listed destination is not a guarantee that every feature on it is available to every account."};
+  return {title:"Knightfall site map",scope:"Curated site destinations",groups,
+    note:"This map contains destinations, not protected content. Account-only pages still enforce sign-in and role checks; staff-only destinations and private member data are excluded."};
 }
 const COMMUNITY_GUIDES = Object.freeze([
   {id:"connections",pattern:/\b(?:meet people|meet (?:other )?members|find people|find members|member directory|make friends|friend requests?|follow people|connect with members|find my people|sociali[sz]e)\b/i,
