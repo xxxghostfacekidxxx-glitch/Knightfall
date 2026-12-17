@@ -70,7 +70,7 @@ test("hands-on exercise appears at final lesson step and never claims verified",
 });
 
 
-test("public site map groups only catalogued public destinations",async()=>{
+test("site map groups only catalogued destinations and omits staff-only areas",async()=>{
  const {mapPublicSite,findCommunityGuide}=await import("./chaos-public-tools.mjs");
  const map=mapPublicSite({});
  assert.equal(map.scope,"Curated site destinations");
