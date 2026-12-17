@@ -250,3 +250,13 @@ https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-c
 - This is read-only discovery. It does not follow, friend, message, join groups, or access private profile details. The destination profile endpoint remains responsible for current visibility checks.
 - Added direct tests for authentication, query bounds, output minimization and SQL privacy filters.
 - **Next:** add opt-in same-tab navigation cards, then separately design confirmation-gated follow/friend requests using existing APIs, with CSRF/origin checks, idempotency and post-action read-back. Do not add messaging or group mutations until their own authorization and moderation contracts are proven.
+
+
+## Verified navigation and public member discovery follow-through (December 17, 2026)
+
+- Fixed the oversized-query validation regression in `backend/chaos-member-discovery.mjs`: queries are now rejected outside the documented 2–80 character range rather than being silently truncated.
+- Expanded member-discovery tests to cover result-limit clamping, wildcard escaping, exclusion of the viewer, and both directions of blocked relationships.
+- Added a frontend navigation-link renderer that turns only curated public Knightfall routes and strictly validated public profile links into same-tab, clearly labeled navigation links. Unknown internal paths, arbitrary query parameters, unsafe protocols and untrusted hosts are rejected. External research links remain separately allowlisted and open in a new tab.
+- Added accessible focus/hover styling and cache-busted the formatter and stylesheet so existing clients receive the update.
+- CI for the query-validation fix and navigation work is running; do not call this production-verified until the relevant workflows pass and the API deploy completes.
+- Next: verify existing follow/friend request endpoints and social discovery visibility before implementing any confirmation-gated action from chat. Do not bypass the existing member-page controls or add a parallel relationship API.
