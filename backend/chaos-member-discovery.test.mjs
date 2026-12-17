@@ -23,3 +23,17 @@ test("member discovery rejects short, empty and oversized queries",async()=>{
 test("member discovery never accepts missing session identity",async()=>{
  await assert.rejects(searchPublicMembers({DB:database([])},{query:"ember"},null),/Sign in/);
 });
+
+test("member discovery clamps excessive result limits and rejects query injection wildcards",async()=>{
+ const db=database([]);
+ await searchPublicMembers({DB:db},{query:"a%_b",limit:999},{id:9});
+ assert.equal(db.calls[0].args.at(-1),8);
+ assert.equal(db.calls[0].args[3],"%a\\%\\_b%");
+});
+test("member discovery excludes the viewer and either direction of a block",async()=>{
+ const db=database([]);
+ await searchPublicMembers({DB:db},{query:"art"},{id:9});
+ assert.match(db.calls[0].sql,/u.id<>\?/);
+ assert.match(db.calls[0].sql,/b.blocker_id=\? AND b.blocked_id=u.id/);
+ assert.match(db.calls[0].sql,/b.blocker_id=u.id AND b.blocked_id=\?/);
+});
