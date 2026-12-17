@@ -48,6 +48,7 @@ export const CAPABILITIES = Object.freeze({
   "research.dictionary": Object.freeze({description:"Look up English definitions and synonyms from attributed free Wiktionary data",scope:"public",mutates:false,confirmation:false,maxInputBytes:256}),
   "forge.scale_pattern": Object.freeze({description:"Resize measured rectangular pattern pieces with fixed seam options",scope:"public",mutates:false,confirmation:false,maxInputBytes:6000}),
   "utility.now": Object.freeze({description:"Get current clock and date in an IANA time zone",scope:"public",mutates:false,confirmation:false,maxInputBytes:256}),
+  "user.member_discovery": Object.freeze({description:"Find active public Knightfall member profiles using privacy and block filters",scope:"user",mutates:false,confirmation:false,maxInputBytes:256}),
   "user.bot_fleet": Object.freeze({description:"Read member-owned bots and accepted-partner-accessible published owner bots",scope:"user",mutates:false,confirmation:false,maxInputBytes:128}),
   "user.handoff": Object.freeze({description:"Read only the signed-in member's authorized shared Knightfall handoff board",scope:"user",mutates:false,confirmation:false,maxInputBytes:128}),
   "radar.moon": Object.freeze({description:"Measured moon phase and next quarter",scope:"public",mutates:false,confirmation:false,maxInputBytes:64}),
