@@ -9,6 +9,7 @@ import {makeChaosPatternDraft} from "./chaos-forge-tool.mjs";
 import {estimateFabric} from "./chaos-fabric-estimate.mjs";
 import {handleAiHandoff} from "./src/ai-handoff.js";
 import {companionFleet} from "./src/chaos-companion.mjs";
+import {searchPublicMembers} from "./chaos-member-discovery.mjs";
 /** Trusted read-only model tools. Every personal query binds the VERIFIED session id. */
 export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,readGodAuditSummary,adultConfirmed=false,principalId=null,companionMode="standard"}){
   const safe=(value,max=160)=>String(value||"").trim().slice(0,max);
@@ -76,6 +77,7 @@ export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,
           preview:safe(n.body,300),url:safeUrl(n.url),created_at:n.created_at})),
         read_only:true,notice:"Opening or clearing alerts on the Notifications page marks them read."};
     },
+    "user.member_discovery":async({input,principal})=>searchPublicMembers(env,input,principal),
     "user.profile":async({principal})=>{
       // No email, birthday, billing, secrets, location, or other members' fields.
       const profile=await env.DB.prepare(
