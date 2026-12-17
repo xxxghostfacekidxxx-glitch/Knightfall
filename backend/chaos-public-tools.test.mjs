@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {executeChaosCapability} from "./chaos-capabilities.mjs";
-import {publicChaosHandlers, searchPublicPages} from "./chaos-public-tools.mjs";
+import {publicChaosHandlers, searchPublicPages, describePublicPage} from "./chaos-public-tools.mjs";
 
 test("search only returns curated public URLs", () => {
   const results = searchPublicPages({query:"offline personal bots"});
@@ -96,4 +96,17 @@ test("site help and search expose the map and social guides without executing ac
  assert.equal(social.community?.id,"connections");
  assert.match(social.community.note,/does not follow, friend/);
  assert.equal(social.lesson,null);
+});
+
+
+test("current-page context resolves catalogued paths only and strips query or arbitrary URLs",()=>{
+ assert.deepEqual(describePublicPage({path:"/social.html"}),{
+  title:"Activity & Groups",path:"/social.html",summary:"social activity feed community posts share thoughts status updates interest groups create group join group socializing"
+ });
+ assert.equal(describePublicPage({path:"/messages.html"})?.title,"Chaosphere Messenger");
+ for(const path of [
+  "/social.html?tab=private","/social.html#groups","//evil.example/social.html",
+  "https://ash-fall.com/social.html","/../admin.html","/eye-of-chaos.html",
+  "/account.html?user=123","/not-in-catalog.html"
+ ])assert.equal(describePublicPage({path}),null,path);
 });
