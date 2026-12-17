@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {explicitChaosMemberCall as member,explicitChaosSourceCalls as source,explicitChaosQuickCall as quick,explicitChaosSiteCall as site} from "./chaos-intent-router.mjs";
 test("own-data requests map only to read-only account tools",()=>{
  for(const [query,name] of [
-  ["Show my unread notifications","user.notifications"],\n  ["Find members interested in tattoo art","user.member_discovery"],\n  ["Search people who like gothic art","user.member_discovery"],
+  ["Show my unread notifications","user.notifications"],
+  ["Find members interested in tattoo art","user.member_discovery"],
+  ["Search people who like gothic art","user.member_discovery"],
   ["Find my notes about arcade","user.notes"],
   ["Read my private journal entries about arcade","user.journal"],
   ["Show my Die-ary","user.journal"],
@@ -15,7 +17,8 @@ test("own-data requests map only to read-only account tools",()=>{
   ["Show my messages","user.inbox"]
  ])assert.equal(member(query)?.name,name,query);
  assert.deepEqual(member("Find my notes about arcade").arguments,{query:"arcade"});
- assert.deepEqual(member("Read my private journal entries about arcade").arguments,{query:"arcade"});\n assert.deepEqual(member("Find members interested in tattoo art").arguments,{query:"tattoo art",limit:6});
+ assert.deepEqual(member("Read my private journal entries about arcade").arguments,{query:"arcade"});
+ assert.deepEqual(member("Find members interested in tattoo art").arguments,{query:"tattoo art",limit:6});
 });
 test("prevent private tool use for non-command text or requests about another member",()=>{
  for(const text of [
