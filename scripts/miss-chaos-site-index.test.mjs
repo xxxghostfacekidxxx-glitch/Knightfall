@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {PUBLIC_PAGES,searchPublicPages} from "../backend/chaos-public-tools.mjs";
+import {PUBLIC_PAGES,searchPublicPages,mapPublicSite} from "../backend/chaos-public-tools.mjs";
 import {readFileSync,existsSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("Miss Chaos site index parses and contains nonduplicate working destinations",()=>{
@@ -18,6 +18,13 @@ test("Miss Chaos site index parses and contains nonduplicate working destination
  assert.ok(find("game arcade").includes("/chaos-cartridge.html"));
  assert.ok(find("memo notes").includes("/memo-pad.html"));
  assert.ok(!paths.includes("/creator-foundry.html"));
+ for(const path of ["/social.html","/friends.html","/messages.html"])assert.ok(paths.includes(path),path);
+ const siteMap=mapPublicSite({});
+ const mapUrls=siteMap.groups.flatMap(group=>group.items.map(item=>item.url));
+ assert.ok(mapUrls.includes("/social.html"));
+ assert.ok(mapUrls.includes("/friends.html"));
+ assert.ok(mapUrls.includes("/messages.html"));
+ assert.ok(mapUrls.every(path=>paths.includes(path)), "site map must use only catalogued destinations");
 });
 test("site index must remain source-parseable for the deployed Worker",()=>{
  const raw=read("backend/chaos-public-tools.mjs");
