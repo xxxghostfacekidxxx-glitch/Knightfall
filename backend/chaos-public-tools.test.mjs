@@ -68,3 +68,32 @@ test("hands-on exercise appears at final lesson step and never claims verified",
  const visual=await lesson("Visual Lab step 3");
  assert.match(visual.exercise.check,/64 by 64/);
 });
+
+
+test("public site map groups only catalogued public destinations",async()=>{
+ const {mapPublicSite,findCommunityGuide}=await import("./chaos-public-tools.mjs");
+ const map=mapPublicSite({});
+ assert.equal(map.scope,"Public destinations only");
+ assert.ok(map.groups.some(group=>group.title==="The Madhouse & Community"));
+ const urls=map.groups.flatMap(group=>group.items.map(item=>item.url));
+ assert.ok(urls.includes("/social.html"));
+ assert.ok(urls.includes("/members.html"));
+ assert.ok(urls.includes("/friends.html"));
+ assert.ok(urls.includes("/messages.html"));
+ assert.ok(urls.every(url=>url.startsWith("/")&&!url.startsWith("//")));
+ assert.equal(new Set(urls).size,urls.length);
+ assert.equal(map.groups.some(group=>group.items.some(item=>/admin|eye-of-chaos|ai-handoff/.test(item.url))),false);
+ assert.equal(findCommunityGuide("Help me meet other members")?.url,"/members.html");
+ assert.equal(findCommunityGuide("How do I create an interest group?")?.url,"/social.html");
+ assert.equal(findCommunityGuide("How do I share a thought with everyone?")?.url,"/social.html");
+ assert.equal(findCommunityGuide("How do I send a private message?")?.url,"/messages.html");
+ assert.equal(findCommunityGuide("Show me Samantha's private messages"),null);
+});
+test("site help and search expose the map and social guides without executing actions",async()=>{
+ const map=await publicChaosHandlers["site.search"]({input:{query:"Knightfall site map"}});
+ assert.ok(map.map?.groups.length>=5);
+ const social=await publicChaosHandlers["site.help"]({input:{topic:"How do I make friends?"}});
+ assert.equal(social.community?.id,"connections");
+ assert.match(social.community.note,/does not follow, friend/);
+ assert.equal(social.lesson,null);
+});
