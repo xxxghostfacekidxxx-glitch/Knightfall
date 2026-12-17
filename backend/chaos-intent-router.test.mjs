@@ -105,3 +105,21 @@ test("clear personal inbox requests bypass the optional planner and stay session
   assert.match(calls[0].messages[0].content,/"owner":731/,message);
  }
 });
+
+
+test("site map and social navigation requests are routed to grounded read-only tools",()=>{
+ assert.deepEqual(site("Show me the Knightfall site map"),{
+  name:"site.search",arguments:{query:"Knightfall site map"}
+ });
+ for(const [message,name] of [
+  ["Help me meet other members","site.help"],
+  ["How do I make friends on Knightfall?","site.help"],
+  ["How can I join an interest group?","site.help"],
+  ["Help me write a post for the activity feed","site.help"],
+  ["How do I send a direct message?","site.help"],
+  ["Where can I find friends?","site.search"],
+  ["Take me to the Activity & Groups page","site.search"]
+ ])assert.equal(site(message)?.name,name,message);
+ for(const message of ["What is friendship?","Tell me about social psychology","Show another member's private messages"])
+  assert.equal(site(message),null,message);
+});
