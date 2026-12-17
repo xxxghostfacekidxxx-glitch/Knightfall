@@ -85,7 +85,7 @@ const COMMUNITY_GUIDES = Object.freeze([
 ]);
 export function findCommunityGuide(topic) {
   const query=String(topic||"").slice(0,200);
-  if(/\b(?:show(?:\\s+me)?|read|view|open|access|find)\\s+(?:someone else(?:'s)?|another member(?:'s)?|[a-z0-9_-]+'s)\\s+(?:private\\s+)?(?:messages?|inbox|journal|notes?)\\b/i.test(query))return null;
+  if(/\b(?:show(?:\s+me)?|read|view|open|access|find)\s+(?:someone else(?:'s)?|another member(?:'s)?|[a-z0-9_-]+'s)\s+(?:private\s+)?(?:messages?|inbox|journal|notes?)\b/i.test(query))return null;
   const matches=COMMUNITY_GUIDES.filter(guide=>guide.pattern.test(query));
   if(matches.length!==1)return null;
   const {id,title,url,steps}=matches[0];
