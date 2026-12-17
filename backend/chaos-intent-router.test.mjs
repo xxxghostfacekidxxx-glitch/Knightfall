@@ -123,3 +123,20 @@ test("site map and social navigation requests are routed to grounded read-only t
  for(const message of ["What is friendship?","Tell me about social psychology","Show another member's private messages"])
   assert.equal(site(message),null,message);
 });
+
+
+test("public member discovery runs deterministically through the verified member tool",async()=>{
+ const {inferWithChaosTools}=await import("./chaos-model-tools.mjs");
+ const calls=[];
+ const ai={run:async(_model,options)=>{calls.push(options);return {response:"I found public member profiles."};}};
+ const result=await inferWithChaosTools({
+  ai,model:"test-model",
+  messages:[{role:"system",content:"Base instructions"},{role:"user",content:"Find members interested in tattoo art"}],
+  principal:{id:42,role:"member"},
+  handlers:{"user.member_discovery":async({principal,input})=>({owner:principal.id,query:input.query,results:[{username:"inkwitch",profile_url:"/profile.html?username=inkwitch"}]})}
+ });
+ assert.equal(result.response,"I found public member profiles.");
+ assert.equal(calls.length,1);
+ assert.match(calls[0].messages[0].content,/inkwitch/);
+ assert.match(calls[0].messages[0].content,/"owner":42/);
+});
