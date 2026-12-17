@@ -55,6 +55,14 @@ const SITE_MAP_AREAS = Object.freeze([
   {title:"Miss Chaos",terms:"assistant guide tools help navigation capabilities",urls:["/miss-chaos.html","/miss-chaos-guide.html"]}
 ]);
 const PUBLIC_PAGE_BY_URL = new Map(PUBLIC_PAGES.map(page=>[page.url,page]));
+/** Resolve a client-supplied pathname only when it exactly matches a curated page. */
+export function describePublicPage(input={}) {
+  const path=String(input.path||"").trim().slice(0,120);
+  if(!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.html$/i.test(path))return null;
+  const page=PUBLIC_PAGE_BY_URL.get(path);
+  if(!page)return null;
+  return {title:page.title,path:page.url,summary:String(page.terms||"").slice(0,240)};
+}
 export function mapPublicSite(input={}) {
   const query=String(input.query||"").trim().toLowerCase().slice(0,120);
   const tokens=[...new Set(query.match(/[a-z0-9]{2,}/g)||[])].filter(t=>!["show","me","the","of","please","where","is","are","how","can","i"].includes(t));
