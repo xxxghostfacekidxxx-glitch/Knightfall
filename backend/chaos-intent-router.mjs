@@ -10,8 +10,8 @@ const empty=()=>({});
 const cut=(value)=>String(value||"").trim().replace(/[?!.,]+$/,"").slice(0,100).trim();
 export function explicitChaosMemberCall(message){
  const text=String(message||"").trim();
- if(/^\\s*(?:please\\s+)?(?:find|search|look\\s*up|show|list)\\b/i.test(text)&&/\\b(?:members|people|artists|creators)\\b/i.test(text)){
-  const match=text.match(/\\b(?:interested\\s+in|who\\s+like|who\\s+love|into|for|about)\\s+(.{2,70})/i);
+ if(/^\s*(?:please\s+)?(?:find|search|look\s*up|show|list)\b/i.test(text)&&/\b(?:members|people|artists|creators)\b/i.test(text)){
+  const match=text.match(/\b(?:interested\s+in|who\s+like|who\s+love|into|for|about)\s+(.{2,70})/i);
   if(match)return {name:"user.member_discovery",arguments:{query:cut(match[1]),limit:6}};
  }
  if(!privateVerb.test(text)||!hasSelf.test(text))return null;
