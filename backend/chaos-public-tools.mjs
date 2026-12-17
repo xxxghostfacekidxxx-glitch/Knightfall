@@ -70,16 +70,16 @@ export function mapPublicSite(input={}) {
     note:"Private account pages, staff workspaces and member-only content are intentionally excluded. A listed destination is not a guarantee that every feature on it is available to every account."};
 }
 const COMMUNITY_GUIDES = Object.freeze([
-  {id:"connections",pattern:/\\b(?:meet people|find members|member directory|make friends|friend requests?|follow people|connect with members|find my people|sociali[sz]e)\\b/i,
+  {id:"connections",pattern:/\b(?:meet people|find members|member directory|make friends|friend requests?|follow people|connect with members|find my people|sociali[sz]e)\b/i,
    title:"Find people and make connections",url:"/members.html",
    steps:["Open Members and search the names, handles or profile details members have chosen to show.","Open a profile to learn more from its visible information.","Use Follow or Add friend on the member card when you choose. Friend requests remain pending until accepted."]},
-  {id:"groups",pattern:/\\b(?:interest groups?|create a group|join a group|group invitations?|group discovery)\\b/i,
+  {id:"groups",pattern:/\b(?:interest groups?|create a group|join a group|group invitations?|group discovery)\b/i,
    title:"Discover or create an interest group",url:"/social.html",
    steps:["Open Activity & Groups.","Search the available groups or use the group form to create one.","Review the visibility and joining settings before creating or joining. Complete the action yourself in the page."]},
-  {id:"activity",pattern:/\\b(?:activity feed|share a thought|write a post|publish a post|status update|post something|share a post)\\b/i,
+  {id:"activity",pattern:/\b(?:activity feed|share a thought|write a post|publish a post|status update|post something|share a post)\b/i,
    title:"Share something with the community",url:"/social.html",
    steps:["Open Activity & Groups and use the Drop a thought composer.","Choose who can see the post: Everyone, Followers or Only me.","Review the text and visibility, then press Publish post yourself."]},
-  {id:"messaging",pattern:/\\b(?:send a message|message someone|direct message|\\bdms?\\b|chaosphere|group chat|private message)\\b/i,
+  {id:"messaging",pattern:/\b(?:send a message|message someone|direct message|\bdms?\b|chaosphere|group chat|private message)\b/i,
    title:"Open Chaosphere conversations",url:"/messages.html",
    steps:["Open Chaosphere Messenger to view your conversations.","Choose an existing conversation or use the member search where available.","Write your message and press Send yourself. I can help draft it, but I will not send it silently."]}
 ]);
@@ -154,8 +154,8 @@ export function searchPublicPages(input={}) {
 export const publicChaosHandlers=Object.freeze({
   "site.help":async({input})=>{
     const topic=String(input?.topic||"").slice(0,160);
-    return {results:searchPublicPages({query:topic}),lesson:foundryLessonResponse(topic),community:findCommunityGuide(topic),map:/\\b(?:site\\s+map|map\\s+(?:of\\s+)?(?:knightfall|the\\s+site)|how\\s+is\\s+knightfall\\s+organized)\\b/i.test(topic)?mapPublicSite({}):null};
+    return {results:searchPublicPages({query:topic}),lesson:foundryLessonResponse(topic),community:findCommunityGuide(topic),map:/\b(?:site\\s+map|map\\s+(?:of\\s+)?(?:knightfall|the\\s+site)|how\\s+is\\s+knightfall\\s+organized)\b/i.test(topic)?mapPublicSite({}):null};
   },
   "site.games":async()=>({results:PUBLIC_PAGES.filter(page=>page.title==="Chaos Cartridge").map(({title,url})=>({title,url}))}),
-  "site.search":async({input})=>{const query=String(input?.query||"");const showMap=/\\b(?:site\\s+map|map\\s+(?:of\\s+)?(?:knightfall|the\\s+site)|how\\s+is\\s+knightfall\\s+organized)\\b/i.test(query);return {results:searchPublicPages(input),map:showMap?mapPublicSite({}):null,community:findCommunityGuide(query)};}
+  "site.search":async({input})=>{const query=String(input?.query||"");const showMap=/\b(?:site\\s+map|map\\s+(?:of\\s+)?(?:knightfall|the\\s+site)|how\\s+is\\s+knightfall\\s+organized)\b/i.test(query);return {results:searchPublicPages(input),map:showMap?mapPublicSite({}):null,community:findCommunityGuide(query)};}
 });
