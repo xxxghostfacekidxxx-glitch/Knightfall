@@ -73,7 +73,7 @@ test("hands-on exercise appears at final lesson step and never claims verified",
 test("public site map groups only catalogued public destinations",async()=>{
  const {mapPublicSite,findCommunityGuide}=await import("./chaos-public-tools.mjs");
  const map=mapPublicSite({});
- assert.equal(map.scope,"Public destinations only");
+ assert.equal(map.scope,"Curated site destinations");
  assert.ok(map.groups.some(group=>group.title==="The Madhouse & Community"));
  const urls=map.groups.flatMap(group=>group.items.map(item=>item.url));
  assert.ok(urls.includes("/social.html"));
