@@ -41,7 +41,14 @@ test("second-wave chat controls, expressions and safe formatted replies",()=>{
  for(const state of ["ready","thinking","playful"])assert.match(read("public/assets/knightfall/miss-chaos/expression-"+state+".svg"),/<svg/);
  const ctx={};new Function("globalThis",read("public/miss-chaos-chat-format.js"))(ctx);
  const api=ctx.KnightfallChaosFormat;
+ assert.equal(api.blocks("Open https://ash-fall.com/members.html")[0].text,"Open https://ash-fall.com/members.html");
  assert.equal(api.safeUrl("https://ash-fall.com/miss-chaos.html"),"https://ash-fall.com/miss-chaos.html");
+ assert.equal(api.safeUrl("/members.html"),"https://ash-fall.com/members.html");
+ assert.equal(api.safeUrl("/profile.html?username=ember"),"https://ash-fall.com/profile.html?username=ember");
+ assert.equal(api.safeUrl("/profile.html?username=ember&role=god"),null);
+ assert.equal(api.safeUrl("/admin.html"),null);
+ assert.equal(api.safeUrl("https://ash-fall.com/unknown.html"),null);
+ assert.equal(api.safeUrl("javascript:alert(1)"),null);
  for(const url of ["javascript:alert(1)","https://evil.example","https://ash-fall.com.evil.example","https://user@ash-fall.com"])assert.equal(api.safeUrl(url),null);
  const fence=String.fromCharCode(96).repeat(3);
  const blocks=api.blocks("# Heading\n\n- One\n- Two\n\n"+fence+"js\n<script>alert(1)</script>\n"+fence);
