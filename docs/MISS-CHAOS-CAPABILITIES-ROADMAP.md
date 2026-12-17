@@ -241,3 +241,12 @@ https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-c
 - `describePublicPage()` resolves that value only when it exactly matches a maintained `PUBLIC_PAGES` path and returns a small title/path/summary record. Unknown, private, arbitrary URL, query-string and fragment values return null.
 - The chat Worker includes a catalog-matched page hint in the system context as untrusted navigation context only. It cannot grant access, establish role, prove that the member is still on that route, or prove an action occurred.
 - Regression tests cover valid routes, protected/unlisted paths, arbitrary URLs, query strings, and the frontend/server handoff.
+
+## Social discovery and navigation expansion (December 17, 2026)
+
+- Added a bounded, authenticated `user.member_discovery` capability for Miss Chaos. It searches active **public** member profiles by username, display name or bio, returns at most eight minimal profile cards and links to the existing profile page.
+- The query is scoped to the verified session and excludes the signed-in member, both directions of blocked relationships, and every friends-only or private profile. It returns no member IDs, emails, presence, account roles, or relationship metadata.
+- Clear requests such as “Find members interested in tattoo art” route deterministically to this tool instead of consuming an extra planner call. Tool discovery exposes it only to signed-in users.
+- This is read-only discovery. It does not follow, friend, message, join groups, or access private profile details. The destination profile endpoint remains responsible for current visibility checks.
+- Added direct tests for authentication, query bounds, output minimization and SQL privacy filters.
+- **Next:** add opt-in same-tab navigation cards, then separately design confirmation-gated follow/friend requests using existing APIs, with CSRF/origin checks, idempotency and post-action read-back. Do not add messaging or group mutations until their own authorization and moderation contracts are proven.
