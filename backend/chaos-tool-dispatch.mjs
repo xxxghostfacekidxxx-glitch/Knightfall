@@ -27,7 +27,7 @@ export async function dispatchChaosTool({name,input,principal,handlers={},approv
 }
 export function describeChaosTools(principal) {
   const publicTools = ["site.help","site.games","site.search","utility.calculate","utility.word_count","utility.convert","utility.now","forge.pattern_draft","forge.material_estimate","design.color_contrast","design.palette_build","research.dictionary","research.wikipedia","research.github_repos","research.books","research.papers","research.openalex","resource.met","resource.polyhaven","resource.wikidata","forge.scale_pattern","dev.code_inspect","dev.code_format","dev.diagram_flow","dev.code_diff","dev.json_shape"];
-  if (principal?.id) publicTools.push("user.memories","user.notes","user.journal","user.notifications","user.profile","user.inbox","radar.moon","radar.shadow");
+  if (principal?.id) publicTools.push("user.member_discovery","user.memories","user.notes","user.journal","user.notifications","user.profile","user.inbox","radar.moon","radar.shadow");
   if (principal?.id && principal.companionMode!=="admin") publicTools.push("user.handoff","user.bot_fleet");
   if (principal?.id && ["admin","god"].includes(principal.role)) publicTools.push("staff.repo_file","staff.github_health","staff.source_files");
   if (principal?.id && principal.role==="god") publicTools.push("god.diagnostics","god.audit_summary","god.github_health","god.repo_intake","god.propose_change");
