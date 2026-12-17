@@ -4,8 +4,8 @@ import {explicitChaosMemberCall,explicitChaosSourceCalls,explicitChaosQuickCall,
 // This is a read-only model tool palette, never a code-execution interface.
 // Private handlers are supplied by the trusted Worker after session verification.
 export const CHAOS_MODEL_TOOLS = Object.freeze([
-  {name:"site.search",description:"Find verified public Knightfall pages and navigation links",parameters:{type:"object",properties:{query:{type:"string"}},required:["query"]}},
-  {name:"site.help",description:"Find help or the right public Knightfall feature page",parameters:{type:"object",properties:{topic:{type:"string"}},required:["topic"]}},
+  {name:"site.search",description:"Search verified public Knightfall pages, return the grouped public site map, and locate community destinations",parameters:{type:"object",properties:{query:{type:"string"}},required:["query"]}},
+  {name:"site.help",description:"Find step-by-step tool lessons and social/community workflows with verified public links; this tool does not perform site actions",parameters:{type:"object",properties:{topic:{type:"string"}},required:["topic"]}},
   {name:"site.games",description:"Recommend actual Knightfall arcade games filtered by request, device and session",parameters:{type:"object",properties:{query:{type:"string"},device:{type:"string",enum:["","touch","desktop"]},length:{type:"string",enum:["","mini","games"]}},required:["query"]}},
   {name:"research.wikipedia",description:"Search Wikipedia for a public factual topic and return source URLs, not general web browsing",parameters:{type:"object",properties:{query:{type:"string"}},required:["query"]}},
   {name:"resource.met",description:"Find historical garments, crafted objects and public-domain art in The Met collection",parameters:{type:"object",properties:{query:{type:"string"}},required:["query"]}},
