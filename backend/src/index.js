@@ -13,6 +13,7 @@ import { authDestination } from "../../public/auth-destination.mjs";
 import { arcadePicks, moonBrief, shadowBrief, radarContext } from "./chaos-radar.js";
 import { CHAOS_CONVERSATION_VOICE, chaosReplyGuidance } from "../chaos-voice.mjs";
 import { describePublicPage } from "../chaos-public-tools.mjs";
+import { searchPublicMembers } from "../chaos-member-discovery.mjs";
 import { serveAdminGameArchive } from './admin-game-downloads.js';
 import { dispatchChaosTool, describeChaosTools } from "../chaos-tool-dispatch.mjs";
 import { storeAuditUpload, readGodAuditSummary } from "./developer-audit-ingest.js";
@@ -1976,13 +1977,14 @@ export default { async queue(batch, env) {
     const declaredSize=Number(request.headers.get("content-length")||0);
     if(declaredSize>16000)return json({error:"Utility request too large."},413,origin);
     let body;try{const raw=await request.text();if(raw.length>16000)return json({error:"Utility request too large."},413,origin);body=JSON.parse(raw);}catch{return json({error:"Invalid JSON."},400,origin);}
-    if(!["site.help","site.games","site.search","utility.calculate","utility.word_count","utility.convert","utility.now","forge.pattern_draft","forge.material_estimate","design.color_contrast","design.palette_build","research.dictionary","research.wikipedia","research.github_repos","research.books","research.papers","research.openalex","resource.met","resource.polyhaven","resource.wikidata","forge.scale_pattern","dev.code_inspect","dev.code_format","dev.diagram_flow","dev.code_diff","dev.json_shape","staff.repo_file","staff.github_health","staff.source_files","god.audit_summary","god.github_health","god.repo_intake"].includes(body?.name))return json({error:"Unsupported utility."},400,origin);
+    if(!["site.help","site.games","site.search","user.member_discovery","utility.calculate","utility.word_count","utility.convert","utility.now","forge.pattern_draft","forge.material_estimate","design.color_contrast","design.palette_build","research.dictionary","research.wikipedia","research.github_repos","research.books","research.papers","research.openalex","resource.met","resource.polyhaven","resource.wikidata","forge.scale_pattern","dev.code_inspect","dev.code_format","dev.diagram_flow","dev.code_diff","dev.json_shape","staff.repo_file","staff.github_health","staff.source_files","god.audit_summary","god.github_health","god.repo_intake"].includes(body?.name))return json({error:"Unsupported utility."},400,origin);
     try{
       const result=await dispatchChaosTool({name:body.name,input:body.input,principal:{id:user.id,role:user.role},handlers:{
          "forge.pattern_draft":async ({input})=>makeChaosPatternDraft(input),
          "forge.material_estimate":async ({input})=>estimateFabric(input),
          "god.audit_summary":async ({principal})=>readGodAuditSummary({env,principal}),
-         "god.github_health":async ()=>getKnightfallGithubHealth()
+         "god.github_health":async ()=>getKnightfallGithubHealth(),
+         "user.member_discovery":async ({input,principal})=>searchPublicMembers(env,input,principal)
        }});
       return json({name:body.name,result},200,origin);
     }catch(error){return json({error:String(error.message||"Invalid tool input").slice(0,180)},400,origin);}
