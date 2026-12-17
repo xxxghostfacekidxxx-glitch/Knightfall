@@ -215,3 +215,24 @@ https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-c
 **Security limitations:** Manually dispatched only, read-only GitHub token, persist-credentials disabled, no automatic PR/branch, code commit, Workers deployment, production D1 access, or paid AI service. GitHub Actions inputs and logs may be visible to repository collaborators; only use genuinely public code, NEVER private member data or credentials. A hosted runner with optional code-executing tests is **not** a hardened sandbox for arbitrary hostile code, so only mapped small modules and explicitly approved test cases may be executed.
 
 **Regression tests:** scripts/chaos-review-sandbox.test.mjs and scripts/chaos-review-test-kit.test.mjs cover stale source, tampered digests, invalid Base64 and UTF-8, unsafe paths and symlinks, static syntax failure, source restoration, no implicit workflow dispatch, and UI export. Both are wired into Miss Chaos CI and the Cloudflare Pages release gate.
+
+## Social companion and site cartography (December 17, 2026)
+
+**First implementation layer committed to main:**
+- `backend/chaos-voice.mjs` now defines Miss Chaos as a social companion as well as a task assistant: natural conversation, welcoming newcomers, community participation suggestions, and help drafting introductions, posts, replies and messages without forced questionnaires or manufactured familiarity.
+- The voice contract explicitly forbids impersonation, manipulative pressure, default flirting, claims about another member's feelings, and disclosure of private member information.
+- `backend/chaos-public-tools.mjs` now indexes the actual Activity & Groups page (`/social.html`), Friends (`/friends.html`), member directory (`/members.html`), and the real Chaosphere conversation page (`/messages.html`). `/chaosphere.html` is kept distinct as the install/onboarding destination.
+- The public site map groups catalogued destinations into Community, Games, Creator Foundry, Personal Space, Learning/Archives, Shop and Miss Chaos. The map resolves every item against `PUBLIC_PAGES`; private account data, staff workspaces and member-only destinations are excluded.
+- `site.search` and `site.help` now return the grouped public map when asked for it and provide focused social workflows for member discovery, friend/follow controls, activity posts, interest groups and messaging.
+- `backend/chaos-intent-router.mjs` recognizes direct requests such as “show me the Knightfall site map,” “help me meet other members,” “how do I join a group,” and “how do I send a direct message,” routing them to the existing read-only public tools.
+- `public/miss-chaos-guide-core.mjs` adds Social & Community and Knightfall Site Map guide areas.
+
+**Action boundary — still intentional:** This layer finds pages and explains how to use existing site controls. It does not automatically follow/unfollow, send or accept friend requests, join/create groups, publish posts, react/comment, send messages, edit privacy, block/report, or delete content. It also cannot see a member's screen or claim to have clicked a page. Those actions require a later first-party site-action layer, with the verified session as authority, endpoint-level authorization, explicit member confirmation for each consequential action, CSRF protections, audit receipts, and success read-back. A model instruction or browser-supplied role must never grant those powers.
+
+**Next implementation sequence:**
+1. Add a permission-aware read-only social discovery tool that reuses the same `/api/discover` policy and only exposes profile fields each member chose to make visible.
+2. Add explicit-confirmation action cards for narrowly scoped actions (initially follow/friend request), reusing the current APIs rather than creating parallel social endpoints.
+3. Extend the action layer to groups, posts and Chaosphere messaging only after request ownership, visibility, block/report, moderation and idempotency behavior are covered by tests.
+4. Add same-tab destination opening as an explicit user-triggered navigation action, then build verified multi-step workflows with a visible result for every completed step.
+
+**Regression coverage added:** public catalog/map destinations and exclusions, social-guide routing, intent routing for site-map and community requests, and voice rules for privacy, consent and honest navigation. GitHub Actions is the verification gate; a commit is not evidence of a passing workflow or production deployment.
