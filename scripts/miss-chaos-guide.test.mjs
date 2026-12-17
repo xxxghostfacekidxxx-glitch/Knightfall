@@ -7,8 +7,8 @@ const viewer=(modes,capabilities,permissions={})=>guideViewer({
  modes:[{id:"standard",full_chat:"/miss-chaos.html"},...modes],
  permissions
 },{capabilities});
-test("all seven public guide areas have real Knightfall destinations and safe concrete examples",()=>{
- assert.equal(GUIDE_AREAS.length,7);
+test("all nine public guide areas have real Knightfall destinations and safe concrete examples",()=>{
+ assert.equal(GUIDE_AREAS.length,9);
  const ids=new Set(),routes=new Set();
  for(const area of GUIDE_AREAS){
   assert.ok(!ids.has(area.id));ids.add(area.id);
@@ -21,6 +21,17 @@ test("all seven public guide areas have real Knightfall destinations and safe co
   assert.equal(guideAreaCount(area,[]),0);
   assert.equal(guideAreaCount(area,area.capabilities),area.capabilities.length);
  }
+});
+test("social and map guide areas expose grounded public features",()=>{
+ const social=GUIDE_AREAS.find(area=>area.id==="social");
+ const map=GUIDE_AREAS.find(area=>area.id==="map");
+ assert.equal(social.route,"/social.html");
+ assert.equal(map.route,"/miss-chaos-guide.html");
+ assert.ok(social.detail.includes("friend requests"));
+ assert.ok(social.prompt.includes("without publishing or sending"));
+ assert.ok(map.detail.includes("direct links"));
+ assert.ok(social.capabilities.includes("site.help"));
+ assert.ok(map.capabilities.includes("site.search"));
 });
 test("anonymous and malformed capability responses do not reveal private controls",()=>{
  for(const [modes,tools] of [[{},{}],[{modes:[]},{}],[{modes:[{id:"owner"}]},{capabilities:[]}]]){
