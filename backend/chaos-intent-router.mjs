@@ -76,11 +76,15 @@ export function explicitChaosQuickCall(message){
 }
 export function explicitChaosSiteCall(message){
  const text=String(message||"").trim();
+ if(/\b(?:site\s+map|map\s+(?:of\s+)?(?:knightfall|the\s+site)|how\s+is\s+knightfall\s+organized)\b/i.test(text))
+   return {name:"site.search",arguments:{query:"Knightfall site map"}};
+ if(/^(?:please\s+)?(?:teach\s+me|show\s+me\s+how|how\s+(?:do|can)\s+i\s+(?:use|find)|walk\s+me\s+through|help\s+me\s+(?:use|learn)|how\s+can\s+i)\b/i.test(text) && /\b(?:meet people|find members|member directory|make friends|friend requests?|follow people|connect with members|find my people|sociali[sz]e|interest groups?|create a group|join a group|group invitations?|activity feed|share a thought|write a post|publish a post|status update|chaosphere|direct message|\bdms?\b)\b/i.test(text))
+   return {name:"site.help",arguments:{topic:text.slice(0,160)}};
  if(/^(?:please\s+)?(?:teach\s+me|show\s+me\s+how|how\s+(?:do|can)\s+i\s+use|walk\s+me\s+through|help\s+me\s+(?:use|learn))\b/i.test(text) && /\b(?:foundry|creator|visual\s+lab|code\s+studio|chaos\s+forge|textract|crucible|production\s+lab|pixel\s+studio|atlas\s+packer|tilemap)\b/i.test(text))
    return {name:"site.help",arguments:{topic:text.slice(0,160)}};
  if(!/^(?:please\s+)?(?:where\s+(?:is|are|can\s+i\s+find)|how\s+(?:do|can)\s+i\s+(?:find|open)|find\s+the|show\s+(?:me\s+)?the|open\s+the|take\s+me\s+to)\b/i.test(text))
    return null;
- if(!/\b(?:knightfall|ash.fall|arcade|games?|chaosphere|messenger|forums?|members?|bots?|memo\s+pad|shop|profile|account|install|foundry|creator|chaos\s+forge|moonology|shadow\s+work|notifications?|legendary|families|boogie|specter|bubblemaw|ruckus|nox|visual\s+lab|code\s+studio|textract|crucible|tool\s+workspace)\b/i.test(text))
+ if(!/\b(?:knightfall|ash.fall|arcade|games?|chaosphere|messenger|forums?|members?|friends?|social|groups?|activity|feed|posts?|messenger|messages?|bots?|memo\s+pad|shop|profile|account|install|foundry|creator|chaos\s+forge|moonology|shadow\s+work|notifications?|legendary|families|boogie|specter|bubblemaw|ruckus|nox|visual\s+lab|code\s+studio|textract|crucible|tool\s+workspace)\b/i.test(text))
    return null;
  return {name:"site.search",arguments:{query:text.slice(0,160)}};
 }
