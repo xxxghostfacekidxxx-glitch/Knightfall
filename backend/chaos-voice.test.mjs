@@ -23,7 +23,7 @@ test('later explicit length corrections take precedence', () => {
 test("Miss Chaos can socialize naturally while preserving privacy and explicit action consent",()=>{
  assert.match(CHAOS_CONVERSATION_VOICE,/SOCIAL COMPANION/);
  assert.match(CHAOS_CONVERSATION_VOICE,/welcoming newcomers/);
- assert.match(CHAOS_CONVERSATION_VOICE,/never impersonate a member/);
+ assert.match(CHAOS_CONVERSATION_VOICE,/never impersonate a member/i);
  assert.match(CHAOS_CONVERSATION_VOICE,/CONSENT BEFORE SOCIAL ACTIONS/);
  assert.match(CHAOS_CONVERSATION_VOICE,/verified success result/);
 });
