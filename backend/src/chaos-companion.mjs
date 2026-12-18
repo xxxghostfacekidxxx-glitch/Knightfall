@@ -17,6 +17,17 @@ export async function companionScope(env,user){
  * Never match a display name, email, browser flag or unaccepted invitation.
  * If the invitation table is unavailable, privilege escalation fails closed.
  */
+/** Resolve a requested workspace against the live verified account and invitation. */
+export async function resolveCompanionMode(env,user,requested="standard"){
+ const mode=["standard","admin","partner","owner"].includes(requested)?requested:null;
+ if(!mode||!user?.id)return null;
+ if(mode==="standard")return mode;
+ let scope;try{scope=await companionScope(env,user)}catch{return null}
+ if(mode==="admin"&&user.role==="admin"&&(scope.role==="admin"||scope.role==="partner"))return mode;
+ if(mode==="partner"&&user.role==="admin"&&scope.role==="partner"&&scope.royal_rank==="isis")return mode;
+ if(mode==="owner"&&user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="osiris")return mode;
+ return null;
+}
 export async function acceptedAdminPartner(env,user){
  if(user?.role!=="admin"||!Number.isSafeInteger(Number(user.id))||Number(user.id)<=0)return false;
  try{
