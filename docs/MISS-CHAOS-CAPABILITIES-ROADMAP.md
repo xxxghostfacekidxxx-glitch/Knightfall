@@ -53,6 +53,21 @@ Miss Chaos must provide four distinct, server-authorized workspaces: **Public**,
 
 The current code checkpoint documents Standard, Owner and Partner modes only. A distinct Admin mode, separate admin context and durable mode-specific conversation/memory isolation are still required. Do not describe the four-tier target as already deployed.
 
+## Four-workspace isolation implementation checkpoint (December 18, 2026)
+
+The four-mode source architecture now has an additive storage path in progress. The accepted partner and verified owner relationships are resolved from the live `ai_handoff_partner` record and the authenticated session role; display names and browser flags are not authorization.
+
+- `backend/src/chaos-companion.mjs` now centralizes requested-mode authorization and checks both D1 tables before enabling private storage.
+- `backend/src/index.js` scopes conversation creation, reads, rename, delete, restore, message history, chat persistence and saved-memory CRUD to `companion_mode` when the schema is ready.
+- Existing rows are intentionally migrated into `standard` by the new additive migration `backend/migrations/20261218_chaos_workspace_isolation.sql`; no historical conversation or memory is copied into a private workspace.
+- Both full-chat and floating-dock clients append the active workspace to history and memory requests. Chat turns send the selected mode to the server.
+- Private modes fail closed with a migration-pending response until both columns are present. Standard chat retains the legacy query path until then, and automatically uses the explicit `standard` scope after migration.
+- Regression coverage in `backend/chaos-companion-mode.test.mjs` checks identity boundaries and the migration gate.
+
+**Production state:** the live D1 database `knightfall-forum` was inspected read-only on December 18. Neither `chaos_conversations.companion_mode` nor `chaos_memories.companion_mode` exists yet. The protected `.github/workflows/apply-d1-migrations.yml` workflow is manual and applies all pending migrations, not just this file. Do not run it until the full pending migration set has been reviewed and explicitly approved. The Worker deploy workflow deliberately does not apply D1 migrations. The new source path is therefore migration-gated and is not yet production-enabled.
+
+**Verification status:** safe Worker deployment at `ab2684e534520af60ff7d3a11b29c866b92335b3` completed successfully before this integration batch. The workspace integration commits are on `main`; current Miss Chaos tests and API deployment workflows are queued/pending and must pass before claiming the new code is deployed. Physical Android/iOS two-account privacy acceptance remains outstanding.
+
 ## Conversational intelligence
 - Use stable core identity and style independent of mood. Mood changes expression, not factual standards or access privileges.
 - Retrieve scoped conversation summaries and relevant user-approved memories with retention and deletion controls.
