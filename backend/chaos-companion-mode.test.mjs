@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {resolveCompanionMode} from "./src/chaos-companion.mjs";
+import {resolveCompanionMode,chaosWorkspaceStatus} from "./src/chaos-companion.mjs";
 
 function envFor(invite={user_id:42,invited_by:1,status:"accepted"}){
  return {DB:{prepare(sql){return {async first(){return sql.includes("ai_handoff_partner")?invite:null;}}}}};
@@ -39,4 +39,38 @@ test("Osiris mode requires the recorded GOD owner relationship",async()=>{
 test("unknown modes and invitation lookup failures fail closed",async()=>{
  assert.equal(await resolveCompanionMode(envFor(),{id:42,role:"admin"},"god"),null);
  assert.equal(await resolveCompanionMode({DB:{prepare(){throw Error("offline")}}},{id:42,role:"admin"},"partner"),null);
+});
+
+function readyEnv(invite={user_id:42,invited_by:1,status:"accepted"}){
+ return {DB:{prepare(sql){return {
+  async first(){return sql.includes("ai_handoff_partner")?invite:null;},
+  async all(){return {results:sql.includes("PRAGMA table_info")?[{name:"companion_mode"}]:[]};}
+ };}}};
+}
+
+test("private workspaces fail closed until both storage columns are migrated",async()=>{
+ const user={id:42,role:"admin"};
+ const pending=await chaosWorkspaceStatus(envFor(),user,"partner");
+ assert.equal(pending.ok,false);
+ assert.equal(pending.status,503);
+ assert.equal(pending.migration_required,true);
+ const standard=await chaosWorkspaceStatus(envFor(),{id:99,role:"member"},"standard");
+ assert.equal(standard.ok,true);
+ assert.equal(standard.mode,"standard");
+ assert.equal(standard.scope_filter,false);
+});
+
+test("workspace status enables private modes only after both D1 columns exist",async()=>{
+ const env=readyEnv();
+ const partner=await chaosWorkspaceStatus(env,{id:42,role:"admin"},"partner");
+ assert.equal(partner.ok,true);
+ assert.equal(partner.mode,"partner");
+ assert.equal(partner.scope_filter,true);
+ const owner=await chaosWorkspaceStatus(env,{id:1,role:"god"},"owner");
+ assert.equal(owner.ok,true);
+ assert.equal(owner.mode,"owner");
+ assert.equal(owner.scope_filter,true);
+ const intruder=await chaosWorkspaceStatus(env,{id:99,role:"member"},"owner");
+ assert.equal(intruder.ok,false);
+ assert.equal(intruder.status,403);
 });
