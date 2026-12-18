@@ -43,6 +43,8 @@ export async function chaosWorkspaceStatus(env,user,requested="standard"){
   memories=(m?.results||[]).some(column=>column.name==="companion_mode");
  }catch{}
  const ready=conversations&&memories;
+ if(!ready&&(conversations||memories))
+  return {ok:false,status:503,error:"Miss Chaos workspace storage is only partially migrated. All chat and memory access is paused until the schema is consistent.",migration_required:true};
  if(mode!=="standard"&&!ready)
   return {ok:false,status:503,error:"Private Miss Chaos workspaces are temporarily unavailable while their separate storage migration is pending.",migration_required:true};
  return {ok:true,mode,schema_ready:ready,scope_filter:ready};
