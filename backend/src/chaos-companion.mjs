@@ -233,8 +233,14 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
   // This scope was freshly resolved from the verified session just above.
   // Avoid a second invitation-table query for the same request.
   const permissions=permissionsForScope(user,user.role==="admin"&&scope.accepted===true&&scope.role==="partner");
-  if(url.pathname==="/api/chaos/modes")return respond({ok:true,role:scope.role,
-   staff_role:user.role,permissions,modes:companionModeList(scope),account_bound:true});
+  if(url.pathname==="/api/chaos/modes"){
+   const storage=await chaosWorkspaceStatus(env,user,"standard");
+   const allModes=companionModeList(scope);
+   const modes=storage.ok&&storage.schema_ready?allModes:allModes.filter(mode=>mode.id==="standard");
+   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes,account_bound:true,
+    workspace_storage:storage.ok?(storage.schema_ready?"ready":"migration_pending"):"inconsistent",
+    private_modes_available:storage.ok&&storage.schema_ready});
+  }
   if(!(scope.role==="owner"||scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="isis"))return respond({error:"This page requires an authorized private companion account."},403);
   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Isis Miss Chaos":scope.role==="admin"?"Administrator Miss Chaos":"Osiris Miss Chaos",
    account_bound:true,private_chats:true,private_memories:true,
