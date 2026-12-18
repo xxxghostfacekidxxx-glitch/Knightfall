@@ -2059,16 +2059,9 @@ export default { async queue(batch, env) {
     // User-submitted mode is only a request. Roles come from the verified session.
     if(body.companion!==undefined&&!["standard","owner","partner","admin"].includes(body.companion))
       return json({error:"Unknown Miss Chaos mode."},400,origin);
-    const companionMode=body.companion==="partner"?"partner":body.companion==="owner"?"owner":body.companion==="admin"?"admin":"standard";
-    if(companionMode!=="standard"){
-      const access=await companionScope(env,user);
-      if(companionMode==="partner"&&(access.role!=="partner"||user.role!=="admin"))
-        return json({error:"This private companion requires the accepted Between the Flames collaborator."},403,origin);
-      if(companionMode==="owner"&&(access.role!=="owner"||user.role!=="god"))
-        return json({error:"The private owner companion requires the verified Knightfall GOD account."},403,origin);
-      if(companionMode==="admin"&&(!["admin","partner"].includes(access.role)||user.role!=="admin"))
-        return json({error:"The private administrator companion requires an active, server-verified administrator account."},403,origin);
-    }
+    const workspace=await chaosWorkspaceStatus(env,user,body.companion||"standard");
+    if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const companionMode=workspace.mode,workspaceScoped=workspace.scope_filter;
      const mood=["default","playful","dark","supportive","philosophical","astrology","custom"].includes(body.mood)?body.mood:"default";
     let conversationId=typeof body.conversation_id==="string"?body.conversation_id:"";
     const hasImage=body.image!==undefined;
@@ -2090,14 +2083,14 @@ export default { async queue(batch, env) {
       const question=message.replace(independentPrefix,"").trim();
       if(!question||question.length>3000)return json({error:"Independent question must contain 1–3000 characters."},400,origin);
       // A Forge command can allocate a private artifact. Validate the target before running it.
-      if(conversationId){const own=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!own)return json({error:"Conversation not found."},404,origin);}
+      if(conversationId){const own=workspaceScoped?await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(conversationId,user.id,companionMode).first():await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!own)return json({error:"Conversation not found."},404,origin);}
       let local;try{local=automaticNative||(standalone?await standaloneChaosReply(env,question):await independentAnswer(env,question,user.id));}catch{return json({error:standalone?"Standalone Chaos Core unavailable or prompt exceeds preview limits. No external AI was called.":"Independent Core could not read the local evidence."},503,origin);}
       const reply=local.answer,now=new Date().toISOString();
-      if(!conversationId){conversationId=crypto.randomUUID();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),mood,now,now).run();}
+      if(!conversationId){conversationId=crypto.randomUUID();if(workspaceScoped)await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),mood,now,now,companionMode).run();else await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),mood,now,now).run();}
       await env.DB.batch([
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
-        env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
+        workspaceScoped?env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode):workspaceScoped?env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode):env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
       ]);
       const inference={runtime:"miss-chaos-independent-core",engine:automaticNative?"native":standalone?"standalone":"independent",model:local.method,externalInference:false,fallback:standalone?local.fallback===true:false,...(standalone?{checkpoint:local.checkpoint,experimental:local.experimental===true,route:local.route}: {}),...(local.neuralGeneration===false?{neuralGeneration:false,route:local.route||"native"}:{})};
       if(body.stream===true){const events="event: delta\ndata: "+JSON.stringify({text:reply})+"\n\nevent: done\ndata: "+JSON.stringify({conversation_id:conversationId,mood,inference})+"\n\n";return new Response(events,{headers:{"content-type":"text/event-stream; charset=utf-8","cache-control":"no-cache, no-transform","access-control-allow-origin":origin,"access-control-allow-credentials":"true","x-content-type-options":"nosniff"}});}
@@ -2121,12 +2114,12 @@ export default { async queue(batch, env) {
       }
     }
     let conversation=null;
-    if(conversationId){conversation=await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!conversation)return json({error:"Conversation not found."},404,origin);}
-    else {conversationId=crypto.randomUUID();const now=new Date().toISOString();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now).run();conversation={id:conversationId,title:message.slice(0,64)};}
+    if(conversationId){conversation=workspaceScoped?await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(conversationId,user.id,companionMode).first():await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!conversation)return json({error:"Conversation not found."},404,origin);}
+    else {conversationId=crypto.randomUUID();const now=new Date().toISOString();if(workspaceScoped)await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now,companionMode).run();else await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now).run();conversation={id:conversationId,title:message.slice(0,64)};}
     // Independent, account-scoped reads overlap before inference.
     const [{results:history},{results:allMemories},personality,behaviorConfig]=await Promise.all([
       env.DB.prepare("SELECT role,content FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id DESC LIMIT 12").bind(conversationId,user.id).all(),
-      env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all(),
+      workspaceScoped?env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND companion_mode=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id,companionMode).all():env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all(),
       getSettings(env,CHAOS_PERSONALITY_KEYS),
       readChaosConfig(env,"chaos_behavior_config",DEFAULT_BEHAVIOR_CONFIG)
     ]);
