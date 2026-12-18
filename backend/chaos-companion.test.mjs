@@ -7,7 +7,7 @@ const PUB={id:"a".repeat(32),name:"Public Imp",description:"Published",is_public
 const PRIVATE={id:"b".repeat(32),name:"Private Helper",description:"Private work bot",system_prompt:"INTERNAL_PROMPT_DO_NOT_LEAK",is_public:0,is_nsfw:0,updated_at:"2026-11-19"};
 const ADULT={id:"c".repeat(32),name:"Restricted Imp",description:"Adult-only",system_prompt:"INTERNAL_ADULT_PROMPT_DO_NOT_LEAK",is_public:0,is_nsfw:1,updated_at:"2026-11-19"};
 const json=(v,status=200)=>Response.json(v,{status});
-function fixture({invite={user_id:42,invited_by:1,status:"accepted"},adult=false}={}){
+function fixture({invite={user_id:42,invited_by:1,status:"accepted"},adult=false,workspaceSchema=true}={}){
  const log=[],runs=[];
  const env={
   SESSIONS:{get:async key=>key==="adult-confirmed:42"&&adult?"true":null},
@@ -21,6 +21,10 @@ function fixture({invite={user_id:42,invited_by:1,status:"accepted"},adult=false
      return null;
     },
     async all(){
+     if(sql.startsWith("PRAGMA table_info")){
+      const present=workspaceSchema===true||(workspaceSchema==="partial"&&sql.includes("chaos_conversations"));
+      return {results:present?[{name:"companion_mode"}]:[]};
+     }
      if(sql.includes("FROM god_bot_profiles"))return {results:[{bot_key:"order-66-6",display_name:"Order 66.6",source_name:"Sith News",posting_enabled:0}]};
      if(sql.includes("FROM personal_bot_chat_messages"))return {results:[]};
      if(sql.includes("FROM personal_bots b JOIN users u"))return {results:[PUB,PRIVATE,ADULT]};
@@ -233,4 +237,25 @@ test("Administrator companion cannot discover or dispatch Between the Flames or 
  const isis={id:42,role:"admin",companionMode:"partner"};
  assert.ok(describeChaosTools(isis).includes("user.handoff"));
  assert.ok(describeChaosTools(isis).includes("user.bot_fleet"));
+});
+
+test("private mode choices stay hidden until workspace migration is complete",async()=>{
+ const partner={id:42,role:"admin"};
+ const pending=await run("/api/chaos/modes",fixture({workspaceSchema:false}).env,partner);
+ const pendingData=await pending.json();
+ assert.deepEqual(pendingData.modes.map(mode=>mode.id),["standard"]);
+ assert.equal(pendingData.private_modes_available,false);
+ assert.equal(pendingData.workspace_storage,"migration_pending");
+
+ const partial=await run("/api/chaos/modes",fixture({workspaceSchema:"partial"}).env,partner);
+ const partialData=await partial.json();
+ assert.deepEqual(partialData.modes.map(mode=>mode.id),["standard"]);
+ assert.equal(partialData.private_modes_available,false);
+ assert.equal(partialData.workspace_storage,"inconsistent");
+
+ const ready=await run("/api/chaos/modes",fixture().env,partner);
+ const readyData=await ready.json();
+ assert.deepEqual(readyData.modes.map(mode=>mode.id),["standard","admin","partner"]);
+ assert.equal(readyData.private_modes_available,true);
+ assert.equal(readyData.workspace_storage,"ready");
 });
