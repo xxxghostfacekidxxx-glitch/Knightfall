@@ -28,6 +28,26 @@ export async function resolveCompanionMode(env,user,requested="standard"){
  if(mode==="owner"&&user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="osiris")return mode;
  return null;
 }
+
+/** Detect both additive workspace columns before private chat/history can use them. */
+export async function chaosWorkspaceStatus(env,user,requested="standard"){
+ const mode=await resolveCompanionMode(env,user,requested);
+ if(!mode)return {ok:false,status:403,error:"This Miss Chaos workspace is not available to this account."};
+ let conversations=false,memories=false;
+ try{
+  const [c,m]=await Promise.all([
+   env.DB.prepare("PRAGMA table_info(chaos_conversations)").all(),
+   env.DB.prepare("PRAGMA table_info(chaos_memories)").all()
+  ]);
+  conversations=(c?.results||[]).some(column=>column.name==="companion_mode");
+  memories=(m?.results||[]).some(column=>column.name==="companion_mode");
+ }catch{}
+ const ready=conversations&&memories;
+ if(mode!=="standard"&&!ready)
+  return {ok:false,status:503,error:"Private Miss Chaos workspaces are temporarily unavailable while their separate storage migration is pending.",migration_required:true};
+ return {ok:true,mode,schema_ready:ready,scope_filter:ready};
+}
+
 export async function acceptedAdminPartner(env,user){
  if(user?.role!=="admin"||!Number.isSafeInteger(Number(user.id))||Number(user.id)<=0)return false;
  try{
