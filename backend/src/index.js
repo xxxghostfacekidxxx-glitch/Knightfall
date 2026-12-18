@@ -24,7 +24,7 @@ import { scriptLabIntent, runScriptLab } from "../chaos-script-lab.mjs";
 import { standaloneChaosReply } from "../chaos-standalone.mjs";
 import { ownerNativeChatReply } from "../chaos-owner-native-chat.mjs";
 import { createChaosAgentHandlers } from "../chaos-agent-handlers.mjs";
-import {handleChaosCompanion,companionScope,acceptedAdminPartner} from "./chaos-companion.mjs";
+import {handleChaosCompanion,companionScope,acceptedAdminPartner,chaosWorkspaceStatus} from "./chaos-companion.mjs";
 import {handleIntegrationQueue} from "./chaos-integration-queue.mjs";
 import {handleRepositoryStages} from "./chaos-repository-stages.mjs";
 import {handleChaosDevReviews} from "./chaos-dev-reviews.js";
@@ -1732,22 +1732,30 @@ export default { async queue(batch, env) {
   // Miss Chaos: private, user-controlled long-term memories.
   if(url.pathname==="/api/chaos/memories"&&request.method==="GET"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
-    const {results}=await env.DB.prepare("SELECT id,memory,category,created_at,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all();
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const filter=workspace.scope_filter?" AND companion_mode=?":"";
+    const params=workspace.scope_filter?[user.id,workspace.mode]:[user.id];
+    const {results}=await env.DB.prepare("SELECT id,memory,category,created_at,updated_at FROM chaos_memories WHERE user_id=?"+filter+" AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(...params).all();
     return json({memories:results||[]},200,origin);
   }
   if(url.pathname==="/api/chaos/memories"&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
     if(!(await rateLimit(env,request,"chaos-memory-write",30,60)))return json({error:"Too many memory changes. Try again in a minute."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const filter=workspace.scope_filter?" AND companion_mode=?":"";
+    const params=workspace.scope_filter?[user.id,workspace.mode]:[user.id];
     const memory=typeof body.memory==="string"?body.memory.trim():"";
     const category=["personal","preference","project","other"].includes(body.category)?body.category:"personal";
     if(!memory||memory.length>500)return json({error:"A memory must be between 1 and 500 characters."},400,origin);
-    const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL").bind(user.id).first();
+    const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM chaos_memories WHERE user_id=?"+filter+" AND deleted_at IS NULL").bind(...params).first();
     if(Number(count?.count||0)>=100)return json({error:"Memory limit reached. Delete an old memory before adding another."},409,origin);
-    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL AND lower(memory)=lower(?)").bind(user.id,memory).first();
+    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=?"+filter+" AND deleted_at IS NULL AND lower(memory)=lower(?)").bind(...(workspace.scope_filter?[user.id,workspace.mode,memory]:[user.id,memory])).first();
     if(duplicate)return json({error:"That memory is already saved."},409,origin);
     const now=new Date().toISOString();
-    const row=await env.DB.prepare("INSERT INTO chaos_memories (user_id,memory,category,created_at,updated_at) VALUES (?,?,?,?,?) RETURNING id,memory,category,created_at,updated_at").bind(user.id,memory,category,now,now).first();
+    const row=workspace.scope_filter
+      ?await env.DB.prepare("INSERT INTO chaos_memories (user_id,memory,category,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?) RETURNING id,memory,category,created_at,updated_at").bind(user.id,memory,category,now,now,workspace.mode).first()
+      :await env.DB.prepare("INSERT INTO chaos_memories (user_id,memory,category,created_at,updated_at) VALUES (?,?,?,?,?) RETURNING id,memory,category,created_at,updated_at").bind(user.id,memory,category,now,now).first();
     return json({memory:row},201,origin);
   }
   const chaosMemoryMatch=url.pathname.match(/^\/api\/chaos\/memories\/(\d+)$/);
@@ -1755,20 +1763,27 @@ export default { async queue(batch, env) {
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
     if(!(await rateLimit(env,request,"chaos-memory-write",30,60)))return json({error:"Too many memory changes. Try again in a minute."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
-    const id=Number(chaosMemoryMatch[1]),current=await env.DB.prepare("SELECT id,memory,category FROM chaos_memories WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const filter=workspace.scope_filter?" AND companion_mode=?":"";
+    const id=Number(chaosMemoryMatch[1]),current=await env.DB.prepare("SELECT id,memory,category FROM chaos_memories WHERE id=? AND user_id=?"+filter+" AND deleted_at IS NULL").bind(...(workspace.scope_filter?[id,user.id,workspace.mode]:[id,user.id])).first();
     if(!current)return json({error:"Memory not found."},404,origin);
     const memory=body.memory===undefined?current.memory:(typeof body.memory==="string"?body.memory.trim():"");
     const category=body.category===undefined?current.category:body.category;
     if(!memory||memory.length>500||!["personal","preference","project","other"].includes(category))return json({error:"Invalid memory or category."},400,origin);
-    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL AND lower(memory)=lower(?) AND id<>?").bind(user.id,memory,id).first();
+    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=?"+filter+" AND deleted_at IS NULL AND lower(memory)=lower(?) AND id<>?").bind(...(workspace.scope_filter?[user.id,workspace.mode,memory,id]:[user.id,memory,id])).first();
     if(duplicate)return json({error:"Another saved memory already says that."},409,origin);
     const now=new Date().toISOString();
-    const row=await env.DB.prepare("UPDATE chaos_memories SET memory=?,category=?,updated_at=? WHERE id=? AND user_id=? RETURNING id,memory,category,created_at,updated_at").bind(memory,category,now,id,user.id).first();
+    const row=workspace.scope_filter
+      ?await env.DB.prepare("UPDATE chaos_memories SET memory=?,category=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=? RETURNING id,memory,category,created_at,updated_at").bind(memory,category,now,id,user.id,workspace.mode).first()
+      :await env.DB.prepare("UPDATE chaos_memories SET memory=?,category=?,updated_at=? WHERE id=? AND user_id=? RETURNING id,memory,category,created_at,updated_at").bind(memory,category,now,id,user.id).first();
     return json({memory:row},200,origin);
   }
   if(chaosMemoryMatch&&request.method==="DELETE"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
-    const result=await env.DB.prepare("UPDATE chaos_memories SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(new Date().toISOString(),Number(chaosMemoryMatch[1]),user.id).run();
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const result=workspace.scope_filter
+      ?await env.DB.prepare("UPDATE chaos_memories SET deleted_at=? WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(new Date().toISOString(),Number(chaosMemoryMatch[1]),user.id,workspace.mode).run()
+      :await env.DB.prepare("UPDATE chaos_memories SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(new Date().toISOString(),Number(chaosMemoryMatch[1]),user.id).run();
     if(!result.meta?.changes)return json({error:"Memory not found."},404,origin);
     return json({ok:true},200,origin);
   }
@@ -1843,7 +1858,9 @@ export default { async queue(batch, env) {
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
     const deleted=url.searchParams.get("deleted")==="1";
     const q=String(url.searchParams.get("q")||"").trim().slice(0,100);
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
     const clauses=["user_id=?",deleted?"deleted_at IS NOT NULL":"deleted_at IS NULL"],binds=[user.id];
+    if(workspace.scope_filter){clauses.push("companion_mode=?");binds.push(workspace.mode);}
     if(q){clauses.push("(lower(title) LIKE lower(?) OR EXISTS (SELECT 1 FROM chaos_messages m WHERE m.conversation_id=chaos_conversations.id AND m.user_id=chaos_conversations.user_id AND lower(m.content) LIKE lower(?)))");binds.push("%"+q+"%","%"+q+"%");}
     const {results}=await env.DB.prepare("SELECT id,title,mood,created_at,updated_at,deleted_at FROM chaos_conversations WHERE "+clauses.join(" AND ")+" ORDER BY updated_at DESC LIMIT 100").bind(...binds).all();
     return json({conversations:results||[],query:q},200,origin);
@@ -1852,16 +1869,20 @@ export default { async queue(batch, env) {
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
     if(!(await rateLimit(env,request,"chaos-conversation-create",20,60)))return json({error:"Too many new conversations. Try again in a minute."},429,origin);
     const id=crypto.randomUUID(),now=new Date().toISOString();
-    await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(id,user.id,"New conversation","default",now,now).run();
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    if(workspace.scope_filter)await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(id,user.id,"New conversation","default",now,now,workspace.mode).run();
+    else await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(id,user.id,"New conversation","default",now,now).run();
     return json({conversation:{id,title:"New conversation",mood:"default",created_at:now,updated_at:now}},201,origin);
   }
   const chaosConversationDeleteMatch=url.pathname.match(/^\/api\/chaos\/conversations\/([a-f0-9-]{36})$/i);
   if(chaosConversationDeleteMatch&&request.method==="DELETE"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
     const conversationId=chaosConversationDeleteMatch[1],now=new Date().toISOString();
-    const conversation=await env.DB.prepare("SELECT id,deleted_at FROM chaos_conversations WHERE id=? AND user_id=?").bind(conversationId,user.id).first();
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const conversation=workspace.scope_filter?await env.DB.prepare("SELECT id,deleted_at FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=?").bind(conversationId,user.id,workspace.mode).first():await env.DB.prepare("SELECT id,deleted_at FROM chaos_conversations WHERE id=? AND user_id=?").bind(conversationId,user.id).first();
     if(!conversation||conversation.deleted_at)return json({error:"Conversation not found."},404,origin);
-    await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(now,conversationId,user.id).run();
+    if(workspace.scope_filter)await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=? WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(now,conversationId,user.id,workspace.mode).run();
+    else await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(now,conversationId,user.id).run();
     await audit(env,user,"chaos.conversation.soft_delete","chaos_conversation",conversationId,{retention_days:30});
     return json({ok:true,deleted_at:now,retention_days:30},200,origin);
   }
@@ -1870,17 +1891,18 @@ export default { async queue(batch, env) {
     if(!(await rateLimit(env,request,"chaos-conversation-write",30,60)))return json({error:"Too many conversation changes. Try again in a minute."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
     const id=chaosConversationDeleteMatch[1];
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
     if(body.action==="rename"){
       const title=typeof body.title==="string"?body.title.trim():"";
       if(!title||title.length>80)return json({error:"A conversation title must be between 1 and 80 characters."},400,origin);
-      const row=await env.DB.prepare("UPDATE chaos_conversations SET title=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL RETURNING id,title,updated_at").bind(title,new Date().toISOString(),id,user.id).first();
+      const row=workspace.scope_filter?await env.DB.prepare("UPDATE chaos_conversations SET title=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL RETURNING id,title,updated_at").bind(title,new Date().toISOString(),id,user.id,workspace.mode).first():await env.DB.prepare("UPDATE chaos_conversations SET title=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL RETURNING id,title,updated_at").bind(title,new Date().toISOString(),id,user.id).first();
       if(!row)return json({error:"Conversation not found."},404,origin);
       await audit(env,user,"chaos.conversation.rename","chaos_conversation",id,{title_length:title.length});
       return json({conversation:row},200,origin);
     }
     if(body.action!=="restore")return json({error:"Invalid conversation action."},400,origin);
     const cutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
-    const result=await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=NULL WHERE id=? AND user_id=? AND deleted_at IS NOT NULL AND deleted_at>?").bind(id,user.id,cutoff).run();
+    const result=workspace.scope_filter?await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=NULL WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NOT NULL AND deleted_at>?").bind(id,user.id,workspace.mode,cutoff).run():await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=NULL WHERE id=? AND user_id=? AND deleted_at IS NOT NULL AND deleted_at>?").bind(id,user.id,cutoff).run();
     if(!result.meta?.changes)return json({error:"Conversation not found or its 30-day recovery period has expired."},404,origin);
     await audit(env,user,"chaos.conversation.restore","chaos_conversation",id,{});
     return json({ok:true},200,origin);
@@ -1888,7 +1910,8 @@ export default { async queue(batch, env) {
   const chaosConversationMatch=url.pathname.match(/^\/api\/chaos\/conversations\/([a-f0-9-]{36})\/messages$/i);
   if(chaosConversationMatch&&request.method==="GET"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
-    const conversation=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(chaosConversationMatch[1],user.id).first();
+    const workspace=await chaosWorkspaceStatus(env,user,url.searchParams.get("companion_mode")||"standard");if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
+    const conversation=workspace.scope_filter?await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(chaosConversationMatch[1],user.id,workspace.mode).first():await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(chaosConversationMatch[1],user.id).first();
     if(!conversation)return json({error:"Conversation not found."},404,origin);
     const {results}=await env.DB.prepare("SELECT id,role,content,mood,created_at FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id ASC LIMIT 200").bind(conversation.id,user.id).all();
     return json({messages:results||[]},200,origin);
