@@ -228,7 +228,8 @@
   jump.addEventListener("click",()=>{messages.scrollTop=messages.scrollHeight;input.focus({preventScroll:true});syncJump();});
   messages.addEventListener("scroll",syncJump,{passive:true});
   function add(role,text){const follow=nearBottom();const el=document.createElement("div");el.className="mc-bubble "+role;el.textContent=text;messages.append(el);if(role==="assistant")fieldKit?.decorate(el,text);if(follow||role==="user")messages.scrollTop=messages.scrollHeight;syncJump();return el;}
-  async function request(path,options={}){const r=await fetch(API+path,{credentials:"include",cache:"no-store",...options,headers:{...(options.body==null||options.body instanceof FormData?{}:{"content-type":"application/json"}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok){const err=new Error(d.error||"Request failed ("+r.status+").");err.status=r.status;throw err;}return d;}
+  function workspacePath(path){if(!/^\/api\/chaos\/(?:conversations|memories)(?:\/|$)/.test(path))return path;const url=new URL(path,API);url.searchParams.set("companion_mode",assistantMode||"standard");return url.pathname+url.search;}
+  async function request(path,options={}){path=workspacePath(path);const r=await fetch(API+path,{credentials:"include",cache:"no-store",...options,headers:{...(options.body==null||options.body instanceof FormData?{}:{"content-type":"application/json"}),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok){const err=new Error(d.error||"Request failed ("+r.status+").");err.status=r.status;throw err;}return d;}
   // Consume the same persisted-response event protocol as the full chat.
   async function streamReply(payload,onDelta){
     const response=await fetch(API+"/api/chaos/chat",{method:"POST",credentials:"include",cache:"no-store",headers:{"content-type":"application/json","accept":"text/event-stream"},body:JSON.stringify({...payload,stream:true})});
