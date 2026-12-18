@@ -189,7 +189,12 @@
   });
   const moodNames = {default:"Default",playful:"Playful",dark:"Dark",supportive:"Supportive",philosophical:"Philosophical",astrology:"Astrology",custom:"Custom"};
 
+  function workspacePath(path){
+    if(!/^\/api\/chaos\/(?:conversations|memories)(?:\/|$)/.test(path))return path;
+    const url=new URL(path,API);url.searchParams.set("companion_mode",companionVariant||"standard");return url.pathname+url.search;
+  }
   async function request(path, options = {}) {
+    path=workspacePath(path);
     const response = await fetch(API + path, {
       credentials: "include", cache: "no-store",
       ...options,
