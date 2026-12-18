@@ -51,7 +51,7 @@ The following are wired into the Worker-side capability registry, model-tool pal
 
 Miss Chaos must provide four distinct, server-authorized workspaces: **Public**, **Administrator**, **Private Isis**, and **Private Osiris**. Administrator is a private staff assistant above the public member tier, with approved staff research, moderation/report support, aggregate operational metrics and safe account-management workflows. It does not receive Between the Flames, Isis delegated Development Lead powers, Osiris private files/memories/conversations, owner secrets, or GOD controls. Private Isis requires both accepted partner status and active admin status; Private Osiris requires the verified GOD owner and recorded owner relationship. Between the Flames remains exclusively Osiris and accepted Isis.
 
-The current code checkpoint documents Standard, Owner and Partner modes only. A distinct Admin mode, separate admin context and durable mode-specific conversation/memory isolation are still required. Do not describe the four-tier target as already deployed.
+The current source now defines Standard, Administrator, Private Isis and Private Osiris modes with server-side identity resolution and distinct context instructions. Durable mode-specific conversation/memory isolation is integrated in source but remains gated on the separate D1 migration and successful exact-commit deployment/tests. Do not describe the four-tier system as production-enabled until migration, CI, deployment and two-account device acceptance are complete.
 
 ## Four-workspace isolation implementation checkpoint (December 18, 2026)
 
