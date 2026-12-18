@@ -2075,7 +2075,7 @@ export default { async queue(batch, env) {
       await env.DB.batch([
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
-        env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
+        env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode)
       ]);
       const inference={runtime:"miss-chaos-independent-core",engine:automaticNative?"native":standalone?"standalone":"independent",model:local.method,externalInference:false,fallback:standalone?local.fallback===true:false,...(standalone?{checkpoint:local.checkpoint,experimental:local.experimental===true,route:local.route}: {}),...(local.neuralGeneration===false?{neuralGeneration:false,route:local.route||"native"}:{})};
       if(body.stream===true){const events="event: delta\ndata: "+JSON.stringify({text:reply})+"\n\nevent: done\ndata: "+JSON.stringify({conversation_id:conversationId,mood,inference})+"\n\n";return new Response(events,{headers:{"content-type":"text/event-stream; charset=utf-8","cache-control":"no-cache, no-transform","access-control-allow-origin":origin,"access-control-allow-credentials":"true","x-content-type-options":"nosniff"}});}
@@ -2100,7 +2100,7 @@ export default { async queue(batch, env) {
     }
     let conversation=null;
     if(conversationId){conversation=await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(conversationId,user.id,companionMode).first();if(!conversation)return json({error:"Conversation not found."},404,origin);}
-    else {conversationId=crypto.randomUUID();const now=new Date().toISOString();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now).run();conversation={id:conversationId,title:message.slice(0,64)};}
+    else {conversationId=crypto.randomUUID();const now=new Date().toISOString();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now,companionMode).run();conversation={id:conversationId,title:message.slice(0,64)};}
     // Independent, account-scoped reads overlap before inference.
     const [{results:history},{results:allMemories},personality,behaviorConfig]=await Promise.all([
       env.DB.prepare("SELECT role,content FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id DESC LIMIT 12").bind(conversationId,user.id).all(),
@@ -2264,7 +2264,7 @@ For complex questions, organize the answer clearly and provide actionable detail
             await env.DB.batch([
               env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
               env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply.trim(),mood,new Date(Date.now()+1).toISOString()),
-              env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
+              env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode)
             ]);
             logChatLatency(generatedAt,firstDeltaAt);
             send("done",{conversation_id:conversationId,mood,inference:inference.metadata()});
@@ -2285,7 +2285,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     await env.DB.batch([
       env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
       env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
-      env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
+      env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode)
     ]);
     logChatLatency(generatedAt);
     return json({conversation_id:conversationId,reply,mood,inference:inference.metadata()},200,origin);
