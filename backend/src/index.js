@@ -24,7 +24,7 @@ import { scriptLabIntent, runScriptLab } from "../chaos-script-lab.mjs";
 import { standaloneChaosReply } from "../chaos-standalone.mjs";
 import { ownerNativeChatReply } from "../chaos-owner-native-chat.mjs";
 import { createChaosAgentHandlers } from "../chaos-agent-handlers.mjs";
-import {handleChaosCompanion,companionScope,acceptedAdminPartner,chaosWorkspaceStatus} from "./chaos-companion.mjs";
+import {handleChaosCompanion,acceptedAdminPartner,chaosWorkspaceStatus} from "./chaos-companion.mjs";
 import {handleIntegrationQueue} from "./chaos-integration-queue.mjs";
 import {handleRepositoryStages} from "./chaos-repository-stages.mjs";
 import {handleChaosDevReviews} from "./chaos-dev-reviews.js";
