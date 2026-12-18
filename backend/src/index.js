@@ -24,7 +24,7 @@ import { scriptLabIntent, runScriptLab } from "../chaos-script-lab.mjs";
 import { standaloneChaosReply } from "../chaos-standalone.mjs";
 import { ownerNativeChatReply } from "../chaos-owner-native-chat.mjs";
 import { createChaosAgentHandlers } from "../chaos-agent-handlers.mjs";
-import {handleChaosCompanion,companionScope,acceptedAdminPartner,resolveCompanionMode} from "./chaos-companion.mjs";
+import {handleChaosCompanion,companionScope,acceptedAdminPartner} from "./chaos-companion.mjs";
 import {handleIntegrationQueue} from "./chaos-integration-queue.mjs";
 import {handleRepositoryStages} from "./chaos-repository-stages.mjs";
 import {handleChaosDevReviews} from "./chaos-dev-reviews.js";
@@ -1732,24 +1732,22 @@ export default { async queue(batch, env) {
   // Miss Chaos: private, user-controlled long-term memories.
   if(url.pathname==="/api/chaos/memories"&&request.method==="GET"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
-    const {results}=await env.DB.prepare("SELECT id,memory,category,created_at,updated_at FROM chaos_memories WHERE user_id=? AND companion_mode=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id,companionMode).all();
+    const {results}=await env.DB.prepare("SELECT id,memory,category,created_at,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all();
     return json({memories:results||[]},200,origin);
   }
   if(url.pathname==="/api/chaos/memories"&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
     if(!(await rateLimit(env,request,"chaos-memory-write",30,60)))return json({error:"Too many memory changes. Try again in a minute."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
     const memory=typeof body.memory==="string"?body.memory.trim():"";
     const category=["personal","preference","project","other"].includes(body.category)?body.category:"personal";
     if(!memory||memory.length>500)return json({error:"A memory must be between 1 and 500 characters."},400,origin);
-    const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM chaos_memories WHERE user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(user.id,companionMode).first();
+    const count=await env.DB.prepare("SELECT COUNT(*) AS count FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL").bind(user.id).first();
     if(Number(count?.count||0)>=100)return json({error:"Memory limit reached. Delete an old memory before adding another."},409,origin);
-    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=? AND companion_mode=? AND deleted_at IS NULL AND lower(memory)=lower(?)").bind(user.id,companionMode,memory).first();
+    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL AND lower(memory)=lower(?)").bind(user.id,memory).first();
     if(duplicate)return json({error:"That memory is already saved."},409,origin);
     const now=new Date().toISOString();
-    const row=await env.DB.prepare("INSERT INTO chaos_memories (user_id,memory,category,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?) RETURNING id,memory,category,created_at,updated_at").bind(user.id,memory,category,now,now,companionMode).first();
+    const row=await env.DB.prepare("INSERT INTO chaos_memories (user_id,memory,category,created_at,updated_at) VALUES (?,?,?,?,?) RETURNING id,memory,category,created_at,updated_at").bind(user.id,memory,category,now,now).first();
     return json({memory:row},201,origin);
   }
   const chaosMemoryMatch=url.pathname.match(/^\/api\/chaos\/memories\/(\d+)$/);
@@ -1757,22 +1755,20 @@ export default { async queue(batch, env) {
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
     if(!(await rateLimit(env,request,"chaos-memory-write",30,60)))return json({error:"Too many memory changes. Try again in a minute."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
-    const id=Number(chaosMemoryMatch[1]),current=await env.DB.prepare("SELECT id,memory,category FROM chaos_memories WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(id,user.id,companionMode).first();
+    const id=Number(chaosMemoryMatch[1]),current=await env.DB.prepare("SELECT id,memory,category FROM chaos_memories WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();
     if(!current)return json({error:"Memory not found."},404,origin);
     const memory=body.memory===undefined?current.memory:(typeof body.memory==="string"?body.memory.trim():"");
     const category=body.category===undefined?current.category:body.category;
     if(!memory||memory.length>500||!["personal","preference","project","other"].includes(category))return json({error:"Invalid memory or category."},400,origin);
-    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=? AND companion_mode=? AND deleted_at IS NULL AND lower(memory)=lower(?) AND id<>?").bind(user.id,companionMode,memory,id).first();
+    const duplicate=await env.DB.prepare("SELECT id FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL AND lower(memory)=lower(?) AND id<>?").bind(user.id,memory,id).first();
     if(duplicate)return json({error:"Another saved memory already says that."},409,origin);
     const now=new Date().toISOString();
-    const row=await env.DB.prepare("UPDATE chaos_memories SET memory=?,category=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=? RETURNING id,memory,category,created_at,updated_at").bind(memory,category,now,id,user.id,companionMode).first();
+    const row=await env.DB.prepare("UPDATE chaos_memories SET memory=?,category=?,updated_at=? WHERE id=? AND user_id=? RETURNING id,memory,category,created_at,updated_at").bind(memory,category,now,id,user.id).first();
     return json({memory:row},200,origin);
   }
   if(chaosMemoryMatch&&request.method==="DELETE"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to manage Miss Chaos memories."},401,origin);
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
-    const result=await env.DB.prepare("UPDATE chaos_memories SET deleted_at=? WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(new Date().toISOString(),Number(chaosMemoryMatch[1]),user.id,companionMode).run();
+    const result=await env.DB.prepare("UPDATE chaos_memories SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(new Date().toISOString(),Number(chaosMemoryMatch[1]),user.id).run();
     if(!result.meta?.changes)return json({error:"Memory not found."},404,origin);
     return json({ok:true},200,origin);
   }
@@ -1847,28 +1843,25 @@ export default { async queue(batch, env) {
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
     const deleted=url.searchParams.get("deleted")==="1";
     const q=String(url.searchParams.get("q")||"").trim().slice(0,100);
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
-    const clauses=["user_id=?","companion_mode=?",deleted?"deleted_at IS NOT NULL":"deleted_at IS NULL"],binds=[user.id,companionMode];
+    const clauses=["user_id=?",deleted?"deleted_at IS NOT NULL":"deleted_at IS NULL"],binds=[user.id];
     if(q){clauses.push("(lower(title) LIKE lower(?) OR EXISTS (SELECT 1 FROM chaos_messages m WHERE m.conversation_id=chaos_conversations.id AND m.user_id=chaos_conversations.user_id AND lower(m.content) LIKE lower(?)))");binds.push("%"+q+"%","%"+q+"%");}
     const {results}=await env.DB.prepare("SELECT id,title,mood,created_at,updated_at,deleted_at FROM chaos_conversations WHERE "+clauses.join(" AND ")+" ORDER BY updated_at DESC LIMIT 100").bind(...binds).all();
     return json({conversations:results||[],query:q},200,origin);
   }
   if(url.pathname==="/api/chaos/conversations"&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
     if(!(await rateLimit(env,request,"chaos-conversation-create",20,60)))return json({error:"Too many new conversations. Try again in a minute."},429,origin);
     const id=crypto.randomUUID(),now=new Date().toISOString();
-    await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(id,user.id,"New conversation","default",now,now,companionMode).run();
+    await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(id,user.id,"New conversation","default",now,now).run();
     return json({conversation:{id,title:"New conversation",mood:"default",created_at:now,updated_at:now}},201,origin);
   }
   const chaosConversationDeleteMatch=url.pathname.match(/^\/api\/chaos\/conversations\/([a-f0-9-]{36})$/i);
   if(chaosConversationDeleteMatch&&request.method==="DELETE"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
     const conversationId=chaosConversationDeleteMatch[1],now=new Date().toISOString();
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
-    const conversation=await env.DB.prepare("SELECT id,deleted_at FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=?").bind(conversationId,user.id,companionMode).first();
+    const conversation=await env.DB.prepare("SELECT id,deleted_at FROM chaos_conversations WHERE id=? AND user_id=?").bind(conversationId,user.id).first();
     if(!conversation||conversation.deleted_at)return json({error:"Conversation not found."},404,origin);
-    await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=? WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(now,conversationId,user.id,companionMode).run();
+    await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(now,conversationId,user.id).run();
     await audit(env,user,"chaos.conversation.soft_delete","chaos_conversation",conversationId,{retention_days:30});
     return json({ok:true,deleted_at:now,retention_days:30},200,origin);
   }
@@ -1877,18 +1870,17 @@ export default { async queue(batch, env) {
     if(!(await rateLimit(env,request,"chaos-conversation-write",30,60)))return json({error:"Too many conversation changes. Try again in a minute."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
     const id=chaosConversationDeleteMatch[1];
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
     if(body.action==="rename"){
       const title=typeof body.title==="string"?body.title.trim():"";
       if(!title||title.length>80)return json({error:"A conversation title must be between 1 and 80 characters."},400,origin);
-      const row=await env.DB.prepare("UPDATE chaos_conversations SET title=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL RETURNING id,title,updated_at").bind(title,new Date().toISOString(),id,user.id,companionMode).first();
+      const row=await env.DB.prepare("UPDATE chaos_conversations SET title=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL RETURNING id,title,updated_at").bind(title,new Date().toISOString(),id,user.id).first();
       if(!row)return json({error:"Conversation not found."},404,origin);
       await audit(env,user,"chaos.conversation.rename","chaos_conversation",id,{title_length:title.length});
       return json({conversation:row},200,origin);
     }
     if(body.action!=="restore")return json({error:"Invalid conversation action."},400,origin);
     const cutoff=new Date(Date.now()-30*24*60*60*1000).toISOString();
-    const result=await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=NULL WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NOT NULL AND deleted_at>?").bind(id,user.id,companionMode,cutoff).run();
+    const result=await env.DB.prepare("UPDATE chaos_conversations SET deleted_at=NULL WHERE id=? AND user_id=? AND deleted_at IS NOT NULL AND deleted_at>?").bind(id,user.id,cutoff).run();
     if(!result.meta?.changes)return json({error:"Conversation not found or its 30-day recovery period has expired."},404,origin);
     await audit(env,user,"chaos.conversation.restore","chaos_conversation",id,{});
     return json({ok:true},200,origin);
@@ -1896,8 +1888,7 @@ export default { async queue(batch, env) {
   const chaosConversationMatch=url.pathname.match(/^\/api\/chaos\/conversations\/([a-f0-9-]{36})\/messages$/i);
   if(chaosConversationMatch&&request.method==="GET"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to use Miss Chaos."},401,origin);
-    const companionMode=await resolveCompanionMode(env,user,url.searchParams.get("companion_mode")||"standard");if(!companionMode)return json({error:"This Miss Chaos workspace is not available to this account."},403,origin);
-    const conversation=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(chaosConversationMatch[1],user.id,companionMode).first();
+    const conversation=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(chaosConversationMatch[1],user.id).first();
     if(!conversation)return json({error:"Conversation not found."},404,origin);
     const {results}=await env.DB.prepare("SELECT id,role,content,mood,created_at FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id ASC LIMIT 200").bind(conversation.id,user.id).all();
     return json({messages:results||[]},200,origin);
@@ -2045,8 +2036,16 @@ export default { async queue(batch, env) {
     // User-submitted mode is only a request. Roles come from the verified session.
     if(body.companion!==undefined&&!["standard","owner","partner","admin"].includes(body.companion))
       return json({error:"Unknown Miss Chaos mode."},400,origin);
-    const companionMode=await resolveCompanionMode(env,user,body.companion||"standard");
-    if(!companionMode)return json({error:"This private companion workspace is not available to this account."},403,origin);
+    const companionMode=body.companion==="partner"?"partner":body.companion==="owner"?"owner":body.companion==="admin"?"admin":"standard";
+    if(companionMode!=="standard"){
+      const access=await companionScope(env,user);
+      if(companionMode==="partner"&&(access.role!=="partner"||user.role!=="admin"))
+        return json({error:"This private companion requires the accepted Between the Flames collaborator."},403,origin);
+      if(companionMode==="owner"&&(access.role!=="owner"||user.role!=="god"))
+        return json({error:"The private owner companion requires the verified Knightfall GOD account."},403,origin);
+      if(companionMode==="admin"&&(!["admin","partner"].includes(access.role)||user.role!=="admin"))
+        return json({error:"The private administrator companion requires an active, server-verified administrator account."},403,origin);
+    }
      const mood=["default","playful","dark","supportive","philosophical","astrology","custom"].includes(body.mood)?body.mood:"default";
     let conversationId=typeof body.conversation_id==="string"?body.conversation_id:"";
     const hasImage=body.image!==undefined;
@@ -2068,14 +2067,14 @@ export default { async queue(batch, env) {
       const question=message.replace(independentPrefix,"").trim();
       if(!question||question.length>3000)return json({error:"Independent question must contain 1–3000 characters."},400,origin);
       // A Forge command can allocate a private artifact. Validate the target before running it.
-      if(conversationId){const own=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(conversationId,user.id,companionMode).first();if(!own)return json({error:"Conversation not found."},404,origin);}
+      if(conversationId){const own=await env.DB.prepare("SELECT id FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!own)return json({error:"Conversation not found."},404,origin);}
       let local;try{local=automaticNative||(standalone?await standaloneChaosReply(env,question):await independentAnswer(env,question,user.id));}catch{return json({error:standalone?"Standalone Chaos Core unavailable or prompt exceeds preview limits. No external AI was called.":"Independent Core could not read the local evidence."},503,origin);}
       const reply=local.answer,now=new Date().toISOString();
-      if(!conversationId){conversationId=crypto.randomUUID();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),mood,now,now,companionMode).run();}
+      if(!conversationId){conversationId=crypto.randomUUID();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),mood,now,now).run();}
       await env.DB.batch([
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
         env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
-        env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode)
+        env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
       ]);
       const inference={runtime:"miss-chaos-independent-core",engine:automaticNative?"native":standalone?"standalone":"independent",model:local.method,externalInference:false,fallback:standalone?local.fallback===true:false,...(standalone?{checkpoint:local.checkpoint,experimental:local.experimental===true,route:local.route}: {}),...(local.neuralGeneration===false?{neuralGeneration:false,route:local.route||"native"}:{})};
       if(body.stream===true){const events="event: delta\ndata: "+JSON.stringify({text:reply})+"\n\nevent: done\ndata: "+JSON.stringify({conversation_id:conversationId,mood,inference})+"\n\n";return new Response(events,{headers:{"content-type":"text/event-stream; charset=utf-8","cache-control":"no-cache, no-transform","access-control-allow-origin":origin,"access-control-allow-credentials":"true","x-content-type-options":"nosniff"}});}
@@ -2099,12 +2098,12 @@ export default { async queue(batch, env) {
       }
     }
     let conversation=null;
-    if(conversationId){conversation=await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND companion_mode=? AND deleted_at IS NULL").bind(conversationId,user.id,companionMode).first();if(!conversation)return json({error:"Conversation not found."},404,origin);}
-    else {conversationId=crypto.randomUUID();const now=new Date().toISOString();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at,companion_mode) VALUES (?,?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now,companionMode).run();conversation={id:conversationId,title:message.slice(0,64)};}
+    if(conversationId){conversation=await env.DB.prepare("SELECT id,title FROM chaos_conversations WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(conversationId,user.id).first();if(!conversation)return json({error:"Conversation not found."},404,origin);}
+    else {conversationId=crypto.randomUUID();const now=new Date().toISOString();await env.DB.prepare("INSERT INTO chaos_conversations (id,user_id,title,mood,created_at,updated_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,message.slice(0,64),"default",now,now).run();conversation={id:conversationId,title:message.slice(0,64)};}
     // Independent, account-scoped reads overlap before inference.
     const [{results:history},{results:allMemories},personality,behaviorConfig]=await Promise.all([
       env.DB.prepare("SELECT role,content FROM chaos_messages WHERE conversation_id=? AND user_id=? ORDER BY id DESC LIMIT 12").bind(conversationId,user.id).all(),
-      env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND companion_mode=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id,companionMode).all(),
+      env.DB.prepare("SELECT memory,category,updated_at FROM chaos_memories WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT 100").bind(user.id).all(),
       getSettings(env,CHAOS_PERSONALITY_KEYS),
       readChaosConfig(env,"chaos_behavior_config",DEFAULT_BEHAVIOR_CONFIG)
     ]);
@@ -2264,7 +2263,7 @@ For complex questions, organize the answer clearly and provide actionable detail
             await env.DB.batch([
               env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
               env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply.trim(),mood,new Date(Date.now()+1).toISOString()),
-              env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode)
+              env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
             ]);
             logChatLatency(generatedAt,firstDeltaAt);
             send("done",{conversation_id:conversationId,mood,inference:inference.metadata()});
@@ -2285,7 +2284,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     await env.DB.batch([
       env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"user",message,mood,now),
       env.DB.prepare("INSERT INTO chaos_messages (conversation_id,user_id,role,content,mood,created_at) VALUES (?,?,?,?,?,?)").bind(conversationId,user.id,"assistant",reply,mood,new Date(Date.now()+1).toISOString()),
-      env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=? AND companion_mode=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id,companionMode)
+      env.DB.prepare("UPDATE chaos_conversations SET title=CASE WHEN title='New conversation' THEN ? ELSE title END,mood=?,updated_at=? WHERE id=? AND user_id=?").bind(message.slice(0,64),mood,new Date(Date.now()+1).toISOString(),conversationId,user.id)
     ]);
     logChatLatency(generatedAt);
     return json({conversation_id:conversationId,reply,mood,inference:inference.metadata()},200,origin);
