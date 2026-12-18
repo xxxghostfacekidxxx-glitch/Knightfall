@@ -74,3 +74,14 @@ test("workspace status enables private modes only after both D1 columns exist",a
  assert.equal(intruder.ok,false);
  assert.equal(intruder.status,403);
 });
+
+test("a partially applied workspace schema pauses even Standard access instead of risking mixed storage",async()=>{
+ const env={DB:{prepare(sql){return {
+  async first(){return {user_id:42,invited_by:1,status:"accepted"};},
+  async all(){return {results:sql.includes("chaos_conversations")?[{name:"companion_mode"}]:[]};}
+ };}}};
+ const result=await chaosWorkspaceStatus(env,{id:99,role:"member"},"standard");
+ assert.equal(result.ok,false);
+ assert.equal(result.status,503);
+ assert.equal(result.migration_required,true);
+});
