@@ -171,6 +171,8 @@ html body>.kf-header,.kf-header{position:fixed!important;inset:0 0 auto 0!import
 .kf-ticker-viewport{min-width:0;flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .kf-ticker-track{display:inline-block;white-space:nowrap;padding-left:100%;animation:kf-ticker-scroll 24s linear infinite;will-change:transform}
 .kf-ticker-track span{font-size:.75rem;font-weight:650;color:#e7dce8}
+.kf-leadership-ticker>.kf-ticker-row:first-child .kf-ticker-track span{font-size:.68rem;font-weight:600;color:#aaa6ad}
+.kf-leadership-ticker>.kf-ticker-row:first-child .kf-ticker-label{color:#8f8b93}
 .kf-ticker-row:hover .kf-ticker-track,.kf-ticker-row:focus-within .kf-ticker-track{animation-play-state:paused}
 .kf-ticker-edit{align-self:flex-end;border:1px solid var(--kf-chrome-line,#c38b7859);border-radius:999px;background:var(--kf-crew-surface,var(--kf-panel-2,#261b27));color:var(--kf-accent-bright,#f3d3c8);font-size:.67rem;padding:4px 11px;cursor:pointer}
 @keyframes kf-ticker-scroll{to{transform:translateX(-100%)}}
