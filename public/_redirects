@@ -1,6 +1,3 @@
-# SITE-WIDE MAINTENANCE MODE — remove this rule to reopen Knightfall.
-/* /maintenance.html 200
-
 # Consolidated Foundry: keep legacy bookmarks alive.
 /dev-toolkit /devil-tools.html 301
 /dev-toolkit.html /devil-tools.html 301
@@ -9,10 +6,10 @@
 
 # Knightfall route aliases. Public links should point straight to the canonical pages.
 # Keep homepage.html as a local/offline fallback; Pages handles these HTTP redirects.
-/homepage / 301
-/homepage.html / 301
-/landing / 301
-/landing.html / 301
+/homepage /
+/homepage.html /
+/landing /
+/landing.html /
 
 # One public arcade directory: Chaos Cartridge.
 # Do not redirect playable game pages, the progress page, or the active card rooms.
