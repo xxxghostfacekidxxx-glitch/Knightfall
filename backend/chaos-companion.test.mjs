@@ -7,7 +7,7 @@ const PUB={id:"a".repeat(32),name:"Public Imp",description:"Published",is_public
 const PRIVATE={id:"b".repeat(32),name:"Private Helper",description:"Private work bot",system_prompt:"INTERNAL_PROMPT_DO_NOT_LEAK",is_public:0,is_nsfw:0,updated_at:"2026-11-19"};
 const ADULT={id:"c".repeat(32),name:"Restricted Imp",description:"Adult-only",system_prompt:"INTERNAL_ADULT_PROMPT_DO_NOT_LEAK",is_public:0,is_nsfw:1,updated_at:"2026-11-19"};
 const json=(v,status=200)=>Response.json(v,{status});
-function fixture({invite={user_id:42,invited_by:1,status:"accepted"},adult=false,workspaceSchema=true}={}){
+function fixture({invite={user_id:42,invited_by:1,status:"accepted"},adult=false,workspaceSchema=true,ownerId=1}={}){
  const log=[],runs=[];
  const env={
   SESSIONS:{get:async key=>key==="adult-confirmed:42"&&adult?"true":null},
@@ -16,6 +16,7 @@ function fixture({invite={user_id:42,invited_by:1,status:"accepted"},adult=false
     bind(...args){this.args=args;log.push({sql,args});return this;},
     async first(){
      if(sql.includes("FROM ai_handoff_partner"))return invite;
+     if(sql.includes("FROM site_settings"))return ownerId?{value:String(ownerId)}:null;
      if(sql.includes("FROM god_bot_profiles WHERE bot_key=?"))return {bot_key:"order-66-6",display_name:"Order 66.6",bio:"Sith humor and project news",source_name:"Sith News",posting_enabled:0};
      if(sql.includes("b.system_prompt"))return [PUB,PRIVATE,ADULT].find(b=>b.id===this.args[0]&&this.args[1]===1)||null;
      return null;
@@ -259,4 +260,12 @@ test("private mode choices stay hidden until workspace migration is complete",as
  assert.deepEqual(readyData.modes.map(mode=>mode.id),["standard","admin","partner"]);
  assert.equal(readyData.private_modes_available,true);
  assert.equal(readyData.workspace_storage,"ready");
+});
+
+
+test("Lord Vader identity survives Inquisitor revocation or deletion of the partnership row",async()=>{
+ const {env}=fixture({invite:null,ownerId:1});
+ const scope=await companionScope(env,{id:1,role:"god",status:"active"});
+ assert.equal(scope.role,"owner");assert.equal(scope.royal_rank,"lord_vader");
+ assert.equal((await companionScope(env,{id:99,role:"god",status:"active"})).accepted,false);
 });
