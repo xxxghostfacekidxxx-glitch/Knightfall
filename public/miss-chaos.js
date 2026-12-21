@@ -508,7 +508,7 @@
          document.title=ownerCompanion?"Lord Vader · Private Miss Chaos | Knightfall":"Administrator · Private Miss Chaos | Knightfall";
          const heading=$(".chaos-identity h1"),eyebrow=$(".chaos-identity .eyebrow");
          if(heading)heading.textContent=ownerCompanion?"Lord Vader · Private Miss Chaos":"Administrator · Private Miss Chaos";
-         if(eyebrow)eyebrow.textContent=ownerCompanion?"𓂀 OSIRIS · VERIFIED OWNER WORKSPACE":"⚙ ADMINISTRATOR · VERIFIED STAFF WORKSPACE";
+         if(eyebrow)eyebrow.textContent=ownerCompanion?"𓂀 LORD VADER · VERIFIED OWNER WORKSPACE":"⚙ ADMINISTRATOR · VERIFIED STAFF WORKSPACE";
        }
       isAdmin = ["admin", "god"].includes(me.user.role);
       if(isAdmin&&!advancedBar.querySelector("[data-staff-source]")){
