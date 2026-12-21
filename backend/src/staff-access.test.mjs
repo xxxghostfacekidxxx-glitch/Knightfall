@@ -17,7 +17,7 @@ const { default: worker } = await import("./index.js");
 hooks.deregister();
 
 const godTarget = { id: 2, username: "god-fixture", role: "god", status: "active" };
-const ownerTarget = { ...godTarget, username: "knightfall", role: "admin" };
+const ownerTarget = { ...godTarget, username: "knightfall", role: "admin", is_lord_vader:1 };
 
 function fixture(role, username = "staff-fixture", target = godTarget, isInquisitor = false) {
   const writes = [];
