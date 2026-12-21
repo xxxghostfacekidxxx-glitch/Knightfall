@@ -2941,7 +2941,7 @@ For complex questions, organize the answer clearly and provide actionable detail
   }
   if(url.pathname==="/api/leadership-ticker"&&request.method==="PATCH"){
     const user=await requireUser(request,env);
-    const key=user?.role==="god"?"ticker_lord_vader":Number(user?.is_inquisitor)===1?"ticker_inquisitor":null;
+    const key=user?.staff_access?.can_eye_of_horus===true?"ticker_lord_vader":user?.staff_access?.track==="inquisitor"?"ticker_inquisitor":null;
     if(!key)return json({error:"Lord Vader or Inquisitor access required."},403,origin);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400,origin)}
     const message=String(body?.message??"").trim();
