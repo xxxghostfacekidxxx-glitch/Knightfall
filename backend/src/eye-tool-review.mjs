@@ -33,15 +33,15 @@ import {searchGhostHuntPublicSources} from "./ghost-hunt-search.mjs";
 export function canReviewTools(user,partner){return Boolean(user?.status==="active"&&user.role==="god"&&Number.isSafeInteger(Number(user.id))&&Number(user.id)>0&&Number(partner?.invited_by)===Number(user.id));}
 const registry=Object.freeze([{"id":"alien-eyes","name":"Alien Eyes","description":"Inspect a known public software repository; review declared license and maintenance metadata.","scope":"Public software projects only","execution":"owner-only"},{"id":"tree-sitter","name":"Tree-sitter","description":"Incremental concrete syntax trees and language grammars","source":"https://github.com/tree-sitter/tree-sitter","license":"MIT","division":"Forge / Byte","scope":"Software development research","execution":"not installed"},{"id":"pyright","name":"Pyright","description":"Python static type analysis","source":"https://github.com/microsoft/pyright","license":"MIT","division":"Patch / Forge","scope":"Software development research","execution":"not installed"},{"id":"tokenizers","name":"Hugging Face Tokenizers","description":"Train and evaluate original subword tokenizers","source":"https://github.com/huggingface/tokenizers","license":"Apache-2.0","division":"Tokenizer / Corpus","scope":"Software development research","execution":"not installed"},{"id":"llama-cpp","name":"llama.cpp","description":"Local inference runtime for compatible independently licensed weights","source":"https://github.com/ggml-org/llama.cpp","license":"MIT","division":"Relay / Quant","scope":"Software development research","execution":"not installed"},{"id":"lm-evaluation-harness","name":"LM Evaluation Harness","description":"Reproducible model benchmarking","source":"https://github.com/EleutherAI/lm-evaluation-harness","license":"MIT","division":"Baseline / Distill","scope":"Software development research","execution":"not installed"},{"id":"wasmtime","name":"Wasmtime","description":"WebAssembly runtime candidate for isolated execution research","source":"https://github.com/bytecodealliance/wasmtime","license":"Apache-2.0 with LLVM exception (verify exact revision)","division":"Kernel / Warden","scope":"Software development research","execution":"not installed"}]);
 const key=id=>"eye_tool_review:"+id;
-const allowed=new Set(["osiris","scrapped"]);
-// Legacy distribution intents never granted access. Existing seven tools are authorized for Osiris only.
-function normalizeDecision(row){let x;try{x=JSON.parse(row?.value||"null");}catch{}return {decision:x?.decision==="scrapped"?"scrapped":"osiris",updatedAt:typeof x?.updatedAt==="string"?x.updatedAt:null};}
+const allowed=new Set(["lord_vader","osiris","scrapped"]);
+// Legacy distribution intents never granted access. The registered owner-only tools are authorized for Lord Vader only.
+function normalizeDecision(row){let x;try{x=JSON.parse(row?.value||"null");}catch{}return {decision:x?.decision==="scrapped"?"scrapped":"lord_vader",updatedAt:typeof x?.updatedAt==="string"?x.updatedAt:null};}
 export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=(...args)=>globalThis.fetch(...args)}={}){
  const prefix="/api/god/eye/tools";
  if(url.pathname!==prefix&&!url.pathname.startsWith(prefix+"/"))return null;
  try{
  const partner=await env.DB.prepare("SELECT invited_by FROM ai_handoff_partner WHERE slot=1").first();
- if(!canReviewTools(user,partner))return respond({error:"Verified Osiris owner access required."},403);
+ if(!canReviewTools(user,partner))return respond({error:"Verified Lord Vader owner access required."},403);
  const mindFile=url.pathname.match(/^\/api\/god\/eye\/tools\/mind-file\/(research|military-curated|military-archive)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})$/);
  if(mindFile)return await handleMindFile(request,env,user,mindFile[1],mindFile[2],respond);
  if(url.pathname===prefix+"/ghost-hunt"&&request.method==="GET")return respond({capabilities:GHOST_HUNT_CAPABILITIES,notice:"Private owner-only public-source investigation and evidence-reference tools, including self-search of published web pages. Search phrases are sent to DuckDuckGo; report text and evidence references are not sent. No private-account access, person-location search, or device tracking."});
@@ -75,7 +75,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   const experiencesByAgent=Object.fromEntries(gathered.map(x=>[x.agent.key,x.experiences]));
   const livePapers=gathered.flatMap(x=>x.papers);
   const brief=buildKnowledgeBrief({query:q,agents,references,privateResearch,livePapers,experiencesByAgent});
-  return respond({visibility:"Osiris-only",brief,retrieval:{specialistsQueried:gathered.length,referenceCandidates:references.length,privateArchiveCandidates:privateResearch.length,livePaperCandidates:livePapers.length},modelWeightsUpdated:false,notice:"This endpoint builds an evidence packet for Miss Chaos. It does not train weights, certify facts, or execute code."});
+  return respond({visibility:"Lord-Vader-only",brief,retrieval:{specialistsQueried:gathered.length,referenceCandidates:references.length,privateArchiveCandidates:privateResearch.length,livePaperCandidates:livePapers.length},modelWeightsUpdated:false,notice:"This endpoint builds an evidence packet for Miss Chaos. It does not train weights, certify facts, or execute code."});
  }
  if(url.pathname===prefix+"/knowledge/action"&&request.method==="POST"){
   const source=request.headers.get("origin");
@@ -84,14 +84,14 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   let input;try{const raw=await request.text();if(raw.length>2500)throw Error("Request too large.");input=JSON.parse(raw);}catch{return respond({error:"Invalid or oversized knowledge-action request."},400);}
   try{
    const proposal=await createKnowledgeActionProposal(env,{ownerId:user.id,query:input?.query,target:input?.target});
-   return respond({proposal,notice:"Research-backed candidate saved to the pending Osiris review docket. It is not approved, integrated, deployed or model training."},201);
+   return respond({proposal,notice:"Research-backed candidate saved to the pending Lord Vader review docket. It is not approved, integrated, deployed or model training."},201);
   }catch(error){return respond({error:String(error?.message||"Knowledge-action proposal failed.").slice(0,240)},422);}
  }
  if(url.pathname===prefix+"/mind-of-madness/osiris-context"&&request.method==="GET"){
   const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
   if(!["miss-chaos",...RESEARCH_FLEET.map(a=>a.key)].includes(agent))return respond({error:"Unknown research specialist."},400);
   if(!q.trim())return respond({error:"Provide a research question."},400);
-  const items=relevantOsirisResearch(q).map(item=>({...item,source_category:item.category,category:"Osiris Personal Archive"}));
+  const items=relevantOsirisResearch(q).map(item=>({...item,source_category:item.category,category:"Lord Vader Personal Archive"}));
   return respond({agent,items,total:items.length,visibility:"Osiris-only",mode:"owner-authorized retrieval context; source-linked summaries only",modelWeightsUpdated:false,notice:"Private archive material is returned only through this owner-gated route. It is not added to shared specialist learning or public research feeds."});
  }
  if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
@@ -177,7 +177,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(url.pathname===prefix+"/format-classify"&&request.method==="POST"){const source=request.headers.get("origin");if(source!=="https://ash-fall.com"&&source!=="https://www.ash-fall.com")return respond({error:"Invalid request origin."},403);if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||""))return respond({error:"JSON required."},415);const raw=await request.text();if(raw.length>6500)return respond({error:"Input too large."},413);try{return respond(order66Format(JSON.parse(raw).text));}catch{return respond({error:"Provide 1–1000 characters of text."},400);}}
  const read=async id=>normalizeDecision(await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(key(id)).first());
  const cachedReport=async reference=>{const project=(reference.owner+"/"+reference.repo).toLowerCase();const reports=await readAlienCatalog(env).catch(()=>[]);return reports.find(x=>String(x.project).toLowerCase()===project&&typeof x.checkedAt==="string"&&Number.isFinite(Date.parse(x.checkedAt)))||null;};
- if(url.pathname===prefix&&request.method==="GET"){const tools=await Promise.all(registry.map(async t=>({...t,...await read(t.id),native:nativeCapabilities.find(n=>n.id===t.id)||null})));return respond({tools,publication:"Osiris-only implementation authorized. Installation and execution status are tracked separately; no public or Isis access."});}
+ if(url.pathname===prefix&&request.method==="GET"){const tools=await Promise.all(registry.map(async t=>({...t,...await read(t.id),native:nativeCapabilities.find(n=>n.id===t.id)||null})));return respond({tools,publication:"Lord-Vader-only implementation authorized. Installation and execution status are tracked separately; no public or Inquisitor access."});}
  if(url.pathname===prefix+"/alien-eyes/catalog"&&request.method==="GET"){if((await read("alien-eyes")).decision==="scrapped")return respond({error:"Tool disabled."},403);return respond({reports:await readAlienCatalog(env)});}
  if(url.pathname===prefix+"/alien-eyes/inspect"&&request.method==="GET"){
  if((await read("alien-eyes")).decision==="scrapped")return respond({error:"This candidate has been scrapped."},403);
@@ -203,7 +203,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
  if(!allowed.has(input?.decision))return respond({error:"Invalid review decision."},400);
  const updatedAt=new Date().toISOString(),value=JSON.stringify({decision:input.decision,updatedAt});
  await env.DB.prepare("INSERT INTO site_settings (key,value,updated_by,updated_at) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(key(id),value,user.id,updatedAt).run();
- return respond({id,...await read(id),publication:"Osiris-only setting saved. No public or Isis access."});
+ return respond({id,...await read(id),publication:"Lord-Vader-only setting saved. No public or Inquisitor access."});
  }
  return respond({error:"Unknown tool review operation."},404);
  }catch{return respond({error:"Tool review unavailable."},503);}
