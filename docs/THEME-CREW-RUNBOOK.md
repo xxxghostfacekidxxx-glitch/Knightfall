@@ -12,7 +12,7 @@ alter game pixels, member-customized profile palettes, private messages or user 
   Iron Eclipse, Royal Abyss. Recipes are built from reviewed local CSS, not
   untrusted LLM output or arbitrary member-provided CSS.
 - The front end reads `GET /api/theme` without credentials; this reveals only
-  preset, revision and update time. All writes require an authenticated GOD account.
+  preset, revision and update time. All writes require an authenticated Lord Vader account or a server-verified Inquisitor with an accepted partner record and active Administrator status.
 
 ## Four specialists
 
