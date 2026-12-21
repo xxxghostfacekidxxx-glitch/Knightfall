@@ -9,7 +9,7 @@
 
 The custom GPT retirement/migration issue is answered in the [current Samantha handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). Samantha is not shown as the GPT creator in her own My GPTs page. The creator must verify ownership and handle any migration. The old custom QA Action does not transfer; do not issue a new Action token or repeat Action setup until the replacement plan is confirmed. Samantha can continue QA from **Admin Dashboard → System → QA Accounts** as verified Inquisitor. Official guidance: [OpenAI migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq).
 
-For the employee-style guided tour and skill progression, read [Inquisitor Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). The GPT should lead implementation, teach through the actual task and move Samantha toward independent feature ownership.
+For the employee-style guided tour and skill progression, read [Inquisitor Development Apprenticeship](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). The GPT should lead implementation, teach through the actual task and move Samantha toward independent feature ownership.
 
 ## The five places to start
 
@@ -156,7 +156,7 @@ Samantha's active verified-Inquisitor admin account can use the following existi
 
 ## Samantha's first required coding sprint
 
-The GPT must follow the [Celestial-focused 72-hour delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). T+30m: join the shared workflow and identify the current Celestial task/version plus Moonology V24 acceptance state; T+24h: complete the next assigned Celestial acceptance/refinement slice with focused tests and a reviewed commit when authorized; T+48h: read back evidence, verify the actual deployment and continue the next Celestial batch; T+72h: map native Celestial study assistance only if #220 remains open and its current criteria support it. Do not claim #217 is the next task without checking the live board. No Miss Chaos work. This is an execution target, not a fake timer; GPT cannot run in the background.
+The GPT must follow the [Celestial-focused 72-hour delivery sprint](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). T+30m: join the shared workflow and identify the current Celestial task/version plus Moonology V24 acceptance state; T+24h: complete the next assigned Celestial acceptance/refinement slice with focused tests and a reviewed commit when authorized; T+48h: read back evidence, verify the actual deployment and continue the next Celestial batch; T+72h: map native Celestial study assistance only if #220 remains open and its current criteria support it. Do not claim #217 is the next task without checking the live board. No Miss Chaos work. This is an execution target, not a fake timer; GPT cannot run in the background.
 
 
 ## Manual deployment and scope boundary
