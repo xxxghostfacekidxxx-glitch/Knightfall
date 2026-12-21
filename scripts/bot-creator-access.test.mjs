@@ -7,7 +7,7 @@ assert.equal(botAccessPolicy({role:"member"},3).limit,8);
 assert.equal(botAccessPolicy({role:"member"},0,null,true).limit,10);
 assert.equal(botAccessPolicy({role:"member"},2,null,true).limit,12);
 for(const role of ["god","admin","moderator"]){
- const policy=botAccessPolicy(role==="god"?{role,is_lord_vader:1}:{role});
+ const policy=botAccessPolicy(role==="god"?{role,status:"active",is_lord_vader:1}:{role,status:"active"});
  assert.deepEqual([policy.limit,policy.unlimited,policy.advanced_builder,policy.tier],[null,true,role!=="moderator","staff"]);
  if(role==="god")assert.equal(policy.title,"Lord Vader");
 }
