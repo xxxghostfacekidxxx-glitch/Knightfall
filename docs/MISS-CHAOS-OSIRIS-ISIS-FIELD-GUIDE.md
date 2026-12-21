@@ -1,3 +1,5 @@
+> **Current access status (2026-12-21):** This is a historical target-state handoff. Samantha is currently a standard Member, not an Inquisitor; her delegated assignment is paused. Do not treat the Inquisitor capabilities below as an active grant to Samantha. External GPT, GitHub, and Cloudflare access must be separately verified. Only Lord Vader may reauthorize an account as Inquisitor.
+
 # Knightfall Field Guide: Miss Chaos, Lord Vader, Inquisitor, and Between the Flames
 **Audience:** Samantha, her ChatGPT, Ronnie's ChatGPT, authorized Knightfall collaborators.
 **Updated:** November 19, 2026. **Status:** engineering handoff, not certification of live production behavior.
