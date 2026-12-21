@@ -48,7 +48,7 @@ import { handleStripeBilling } from "./stripe-billing.js";
 import { handleStripeInvoiceDraft } from "./stripe-invoicing.js";
 import { handleShopCommerce } from "./shop-commerce.js";
 import { botAccessPolicy } from "./bot-creator-access.js";
-import { staffCapabilities, canAccessCreatorFoundry } from "./staff-capabilities.js";
+import { staffCapabilities, canAccessCreatorFoundry, initialCindersBalance } from "./staff-capabilities.js";
 import { handleQaAccountManagement } from "./qa-account-management.js";
 import { handleEyeOfHorus } from "./eye-of-horus.js";
 import { handleEyeOfChaos, runEyeChaosScheduledResearch } from "./eye-of-chaos.js";
@@ -150,7 +150,7 @@ async function getUser(request, env) { const session = await getSession(request,
 async function requireUser(request, env) { return getUser(request, env); }
 function isAdmin(user) { return staffCapabilities(user).can_admin===true; }
 function isModerator(user) { return staffCapabilities(user).can_moderate===true; }
-function startingWalletBalance(user) { const access=staffCapabilities(user); return user && (access.level>=2||access.track==="moderation") ? 1000000 : 2000; }
+function startingWalletBalance(user) { return initialCindersBalance(user); }
 async function ensureWallet(env, user) { await env.DB.prepare("INSERT OR IGNORE INTO user_wallets (user_id,balance) VALUES (?,?)").bind(user.id, startingWalletBalance(user)).run(); }
 async function audit(env, user, action, targetType = null, targetId = null, details = {}) { try { await env.DB.prepare("INSERT INTO audit_logs (actor_id,action,target_type,target_id,details,created_at) VALUES (?,?,?,?,?,?)").bind(user?.id ?? null,String(action).slice(0,120),targetType ? String(targetType).slice(0,40) : null,targetId != null && Number.isFinite(Number(targetId)) ? Number(targetId) : null,JSON.stringify(details).slice(0,4000),new Date().toISOString()).run(); } catch (error) { console.error("audit_log_failed", error); } }
 
