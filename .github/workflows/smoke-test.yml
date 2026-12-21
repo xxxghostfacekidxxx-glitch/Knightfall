@@ -112,7 +112,7 @@ concurrency:
 
 jobs:
   static-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -211,7 +211,7 @@ jobs:
 
   arcade-browser-smoke:
     if: github.event_name != 'workflow_run'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -279,7 +279,7 @@ jobs:
 
   deployed-arcade-browser-smoke:
     if: github.event_name != 'workflow_run' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Checkout
@@ -300,7 +300,7 @@ jobs:
   live-smoke:
     needs: static-audit
     if: github.event_name != 'pull_request' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check public API, bot/shop directories, CORS, and security headers
