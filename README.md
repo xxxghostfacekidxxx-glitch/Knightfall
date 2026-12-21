@@ -5,7 +5,7 @@ The Ash-Fall community site and its Cloudflare Pages frontend.
 ## Current layout
 
 - `public/` - static site files served by Cloudflare Pages
-- `public/index.html` - login gateway at `/`; logged-out visitors are sent to `/auth.html`, and successful sign-in lands on the member's own `/profile.html`
+- `public/index.html` - minimal session-aware entry gateway at `/`; active sessions go straight to their own `/profile.html`, visitors go to the standalone `/auth.html` sign-in screen, and PWA registration remains available without loading the sitewide navigation
 - `public/homepage.html` - retired legacy landing page retained only as an offline compatibility artifact; the public root is no longer a browseable marketing homepage
 - `public/*.css` - page styles
 - `backend/` - Cloudflare Worker API and D1 migrations; excluded from the public Pages output
