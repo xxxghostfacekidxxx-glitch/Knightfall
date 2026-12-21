@@ -6,7 +6,7 @@ import {botAccessPolicy} from "./bot-creator-access.js";
 const origin="https://ash-fall.com";
 const json=(body,status=200)=>({body,status});
 const request=(method="GET")=>new Request("https://api.ash-fall.com/api/admin/qa-accounts",{method});
-const actor=(role,extra={})=>({id:7,role,status:"active",...extra});
+const actor=(role,extra={})=>({id:7,role,status:"active",...(role==="god"?{is_lord_vader:1}:{}),...extra});
 
 test("the five QA fixtures preserve the approved names and distinct permissions",()=>{
  assert.deepEqual(QA_FIXTURES.map(x=>[x.display_name,x.role,x.tier,x.bot_slots]),[
