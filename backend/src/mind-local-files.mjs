@@ -1,4 +1,4 @@
-// Private originals supplied by Osiris; no external fetching or public object URLs.
+// Private originals supplied by Lord Vader; no external fetching or public object URLs.
 export const MAX_MIND_FILE=10*1024*1024;
 const origins=new Set(["https://ash-fall.com","https://www.ash-fall.com"]);
 export function mindFileKey(owner,scope,id){
