@@ -161,7 +161,7 @@ test("staff submit immutable proposal, version review and audited GOD approval w
  assert.deepEqual(f.events.map(e=>e.action),["submitted","approved"]);
 });
 test("accepted admin Inquisitor can sign; ordinary admin cannot, and GOD-only control stays separate",async()=>{
- const f=fixture({role:"admin",delegated:true,policy:["inquisitor"]});
+ const f=fixture({role:"admin",delegated:true,policy:["isis"]});
  const {data}=await f.call("/api/chaos/dev-reviews","POST",sample());
  assert.equal(data.status,"pending");
  const approve=await f.call("/api/chaos/dev-reviews/"+data.id+"/reject","POST",
