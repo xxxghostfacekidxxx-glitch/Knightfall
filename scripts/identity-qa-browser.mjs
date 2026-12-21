@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import {stat} from "node:fs/promises";
 import {staffCapabilities} from "../backend/src/staff-capabilities.js";
 const origin="https://ash-fall.com",root=resolve("public");
-const matrix=[["guest",null],["member",{role:"member"}],["creator",{role:"member",public_title:"Digital Creator"}],["moderator",{role:"moderator"}],["admin",{role:"admin"}],["Inquisitor",{role:"admin",is_isis:1}],["Lord Vader",{role:"god"}],["revoked",{role:"admin",username:"knightfallsamantha"}],["pending",{role:"member",handoff_invited:1}],["suspended",{role:"god",status:"suspended"}]];
+const matrix=[["guest",null],["member",{role:"member"}],["creator",{role:"member",public_title:"Digital Creator"}],["moderator",{role:"moderator"}],["admin",{role:"admin"}],["Inquisitor",{role:"admin",is_inquisitor:1}],["Lord Vader",{role:"god",is_lord_vader:1}],["revoked",{role:"admin",username:"knightfallsamantha"}],["pending",{role:"member",handoff_invited:1}],["suspended",{role:"god",status:"suspended",is_lord_vader:1}]];
 const browser=await chromium.launch();
 try{
  for(const width of [390,1440])for(const [label,attrs] of matrix){
