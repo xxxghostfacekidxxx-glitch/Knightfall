@@ -90,7 +90,7 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
  if(!canAccessEyeOfChaos(user))return reply({error:"Admin/Lord Vader/Inquisitor permissions required."},403);
  const owner=canAccessEyeOfHorus(user);
  const policyKey="chaos_dev_review_delegation";
- let delegation=[];try{const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(policyKey).first();const parsed=JSON.parse(row?.value||"[]");if(Array.isArray(parsed))delegation=[...new Set(parsed.map(x=>x==="isis"?"inquisitor":x).filter(x=>["inquisitor","admin"].includes(x)))];}catch{}
+ let delegation=[];try{const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(policyKey).first();const parsed=JSON.parse(row?.value||"[]");if(Array.isArray(parsed))delegation=[...new Set(parsed.filter(x=>["inquisitor","admin"].includes(x)))];}catch{}
  const canApprove=owner||(delegation.includes("admin")&&user.role==="admin")||(delegation.includes("inquisitor")&&await acceptedAdminPartner(env,user));
  if(!["GET","POST"].includes(request.method))return reply({error:"Method not allowed."},405);
  if(request.method==="POST"&&(!ORIGINS.has(request.headers.get("Origin"))||
