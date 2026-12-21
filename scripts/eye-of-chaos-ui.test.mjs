@@ -35,8 +35,8 @@ test("GOD's approve, reject and edit controls never claim to publish",()=>{
  assert.match(js,/\/approve/);
  assert.match(js,/\/reject/);
  assert.match(js,/\/drafts/);
- assert.match(js,/Osiris approve/);
- assert.match(js,/Isis approve/);
+ assert.match(js,/Lord Vader approve/);
+ assert.match(js,/Inquisitor approve/);
 });
 test("every bot posting path requires explicitly authorized staff action",()=>{
  assert.match(api,/approved_version=version/);
