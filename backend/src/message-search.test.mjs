@@ -44,7 +44,7 @@ test("search must include at least two characters; query text remains parameter-
  assert.equal(query.args[2],"%\\%'\\_%");
 });
 test("conversation-scoped search requires membership, even for an administrator",async()=>{
- const h=setup({user:{id:1,role:"god"},member:false});
+ const h=setup({user:{id:1,role:"god",is_lord_vader:1},member:false});
  const r=await h.find("/api/messages/search?q=secret&conversation_id=42");
  assert.equal(r.status,404);
  assert.equal(h.calls.length,1);
