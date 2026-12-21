@@ -677,7 +677,8 @@
         }
       } else {
         existingMaintenance?.remove();
-      }    }).catch(() => {});
+      }
+    }).catch(() => {});
 
   initialIdentity
     .then(d => {
