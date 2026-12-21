@@ -10,10 +10,10 @@ const matrix=[
  ["creator",{role:"member",public_title:"Digital Creator"},["can_create"]],
  ["moderator",{role:"moderator"},["can_moderate"]],
  ["administrator",{role:"admin"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]],
- ["Inquisitor",{role:"admin",is_isis:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
+ ["Inquisitor",{role:"admin",is_inquisitor:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
  ["Lord Vader",{role:"god"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
  ["pending invite",{role:"member",handoff_invited:1},["can_handoff"]],
- ["accepted member",{role:"member",is_isis:1},[]],
+ ["accepted member",{role:"member",is_inquisitor:1},[]],
  ["revoked partner",{role:"member",username:"knightfallsamantha"},[]],
  ["owner-lookalike",{role:"admin",username:"knightfall"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]]
 ];
@@ -45,14 +45,14 @@ test("admin search and direct tab requests cannot reactivate owner-only tabs",()
 });
 test("accepted Inquisitor partnership is resolved into the authenticated QA-button capability",()=>{
  const source=read("backend/src/index.js");
- assert.match(source,/ai_handoff_partner ap WHERE ap\.slot=1 AND ap\.status='accepted' AND ap\.user_id=users\.id\) AS is_isis/);
+ assert.match(source,/ai_handoff_partner ap WHERE ap\.slot=1 AND ap\.status='accepted' AND ap\.user_id=users\.id\) AS is_inquisitor/);
  assert.match(source,/staff_access:access/);
- const inquisitor=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ const inquisitor=staffCapabilities({status:"active",role:"admin",is_inquisitor:1});
  assert.equal(inquisitor.can_manage_qa_accounts,true);
 });
 
 test("verified Inquisitor receives the same QA Accounts button as Lord Vader",()=>{
- const inquisitor=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ const inquisitor=staffCapabilities({status:"active",role:"admin",is_inquisitor:1});
  const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
  const gate=new Function("canManageOwner","canManageQaAccounts",fn+";return allowedAdminTab");
  const qaTab={hasAttribute:key=>key==="data-qa-account-tab"};
@@ -92,21 +92,21 @@ test("navigation retries temporary session failures without trusting unverified 
 
 
 test("accepted partner without active administrator status is not an Inquisitor and cannot access the shared board",()=>{
- const member=staffCapabilities({status:"active",role:"member",is_isis:1});
+ const member=staffCapabilities({status:"active",role:"member",is_inquisitor:1});
  assert.equal(member.rank_code,"member");assert.equal(member.can_handoff,false);assert.equal(member.can_read_handoff,false);assert.equal(member.can_manage_handoff,false);
 });
 
 test("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
  const cases=[
   ["Lord Vader",{role:"god"},true],
-  ["verified Inquisitor",{role:"admin",is_isis:1},true],
+  ["verified Inquisitor",{role:"admin",is_inquisitor:1},true],
   ["ordinary administrator",{role:"admin"},false],
   ["administrator with lookalike username",{role:"admin",username:"knightfall"},false],
   ["moderator",{role:"moderator"},false],
   ["digital creator",{role:"member",public_title:"Digital Creator"},false],
   ["member",{role:"member"},false],
   ["suspended Lord Vader",{role:"god",status:"suspended"},false],
-  ["suspended Inquisitor",{role:"admin",is_isis:1,status:"suspended"},false]
+  ["suspended Inquisitor",{role:"admin",is_inquisitor:1,status:"suspended"},false]
  ];
  for(const [name,attrs,expected] of cases){
   const user={status:"active",...attrs};
