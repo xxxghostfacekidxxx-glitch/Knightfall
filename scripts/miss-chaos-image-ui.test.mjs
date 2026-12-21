@@ -11,7 +11,7 @@ const isisHtml=load("public/samantha-chaos.html");
 const library=load("public/devil-tools.html");
 const libraryJs=load("public/creator-art-studio.js");
 const imageModule=load("public/chaos-chat-image-picker.mjs");
-test("dock has a verified Osiris/Isis mode switch, distinct per-mode draft and conversation state",()=>{
+test("dock has a verified Lord Vader/Inquisitor mode switch, distinct per-mode draft and conversation state",()=>{
  assert.match(popup,/id="mc-private-switch"/);
  assert.match(popup,/privateToggle\.addEventListener\("click"/);
  assert.match(popup,/availableModes\.find\(m=>m\.id!=="standard"\)/);
