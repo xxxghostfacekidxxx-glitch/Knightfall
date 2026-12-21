@@ -72,7 +72,7 @@ if(root){
    const panel=$("#mc-guide-private");
    panel.hidden=true;
    if(!view.verified||!view.mode)return;
-   const owner=view.role==="osiris";
+   const owner=view.role==="lord_vader";
    const partner=view.role==="partner";
    if(!owner&&!partner)return;
    const permissions=view.permissions||{};
