@@ -72,3 +72,13 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 - Identity QA capability matrix passed; Theme Crew workflow passed; Pages release guard passed; focused Knightfall smoke/regression tests passed.
 - Miss Chaos focused tests passed after updating private-context and delegated-review role labels.
 - The only active Inquisitor count remains zero; the accepted partner account is still a standard Member. No reactivation was performed.
+
+
+## Additional protected surfaces and profile boundary
+
+- Owner-only Eye of Horus research now calls the shared `canAccessEyeOfHorus` capability, which requires the explicit Lord Vader identity projection as well as active GOD rank and the paired owner record.
+- Cloudflare voice/video meeting override and private broadcast controls use the same Lord Vader capability; a second account carrying a stale `god` role cannot end another member's room.
+- Quota Guardian is Lord Vader-only. A verified Inquisitor remains an administrator for delegated workflows but cannot inspect private infrastructure diagnostics.
+- The Theme Crew, Eye of Chaos, QA management, and developer review modules consume server-derived capabilities or the accepted active Inquisitor record. They do not accept client-provided role flags.
+- Members can update only their own profile's allowlisted `profile_theme`, accent and cover settings through `/api/profile`; the route binds updates to the authenticated account ID. It exposes no CSS text, Theme Crew settings or shared stylesheet writes.
+- Member directory and account profile labels now display Lord Vader and Inquisitor rather than generic GOD/admin labels. The shared ticker uses the new leadership labels and setting keys.
