@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {handleEyeToolReview} from "./eye-tool-review.mjs";
 
 const respond=(body,status=200)=>Response.json(body,{status});
-const owner={id:7,status:"active",role:"god"};
+const owner={id:7,status:"active",role:"god",is_lord_vader:1};
 function env(invitedBy=7){return {DB:{prepare(sql){assert.match(sql,/SELECT invited_by FROM ai_handoff_partner WHERE slot=1/);return {first:async()=>({invited_by:invitedBy})};}}};}
 const base="https://api.ash-fall.com/api/god/eye/tools/ghost-hunt";
 
@@ -60,7 +60,7 @@ test("public search endpoint is owner-gated, same-site, and returns discovery le
 
 test("Ghost Hunt rejects unauthenticated, inactive, and non-GOD sessions",async()=>{
  const url=new URL(base);
- for(const user of [null,{id:7,status:"inactive",role:"god"},{id:7,status:"active",role:"admin"}]){
+ for(const user of [null,{id:7,status:"inactive",role:"god",is_lord_vader:1},{id:7,status:"active",role:"admin"}]){
   const response=await handleEyeToolReview(new Request(url),env(),url,user,respond);
   assert.equal(response.status,403);
   assert.match((await response.json()).error,/Verified Lord Vader owner access required/);
