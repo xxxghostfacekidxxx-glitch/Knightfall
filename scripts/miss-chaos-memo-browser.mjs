@@ -1,5 +1,6 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {staffCapabilities} from '../backend/src/staff-capabilities.js';
 const base=process.env.MEMO_TEST_BASE||'http://127.0.0.1:8765';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const failures=[];
@@ -11,11 +12,11 @@ async function run(name,width,height){
   const origin=req.headers().origin||base,headers={'access-control-allow-origin':origin,'access-control-allow-credentials':'true','access-control-allow-methods':'GET,POST,PATCH,DELETE,OPTIONS','access-control-allow-headers':'content-type','content-type':'application/json'};
   const respond=async(status,data)=>route.fulfill({status,headers,body:JSON.stringify(data)});
   if(method==='OPTIONS')return route.fulfill({status:204,headers});
-  if(path==='/api/auth/me')return respond(200,{user:{id:7,username:'memo_tester',role:'god'}});
+  if(path==='/api/auth/me'){const user={id:7,username:'memo_tester',role:'god',status:'active',is_lord_vader:1};return respond(200,{user:{...user,staff_access:staffCapabilities(user)}});}
   if(path==='/api/chaos/modes')return respond(200,{modes:[
    {id:'standard',label:'Miss Chaos',full_chat:'/miss-chaos.html'},
-   {id:'owner',label:'Osiris · Private Miss Chaos',full_chat:'/miss-chaos.html?companion=owner'}
-  ],permissions:{can_admin:true,can_eye_of_chaos:true,can_eye_of_horus:true,can_master_control:true,can_theme_publish:true}});
+   {id:'owner',label:'Lord Vader · Private Miss Chaos',full_chat:'/miss-chaos.html?companion=owner'}
+  ],permissions:staffCapabilities({id:7,username:'memo_tester',role:'god',status:'active',is_lord_vader:1})});
   if(path==='/api/chaos/tools'&&method==='GET')return respond(200,{capabilities:['utility.calculate','utility.word_count','site.help','user.notes','staff.repo_file','god.github_health']});
   if(path==='/api/chaos/tools/execute'&&method==='POST'){
    const body=JSON.parse(req.postData()||'{}');toolProbes.push(body);
@@ -264,7 +265,7 @@ async function run(name,width,height){
   assert.equal(guideRes.status(),200);
   await page.waitForFunction(()=>document.querySelector('#mc-guide-auth-status')?.textContent.includes('Signed-in account checked'));
   assert.equal(await page.locator('#mc-guide-private').isVisible(),true);
-  assert.match(await page.locator('#mc-guide-private-title').textContent(),/Osiris/);
+  assert.match(await page.locator('#mc-guide-private-title').textContent(),/Lord Vader/);
   assert.equal(await page.locator('#mc-guide-private-links a[href="/eye-of-horus.html"]').count(),1);
   const aiBeforeGuide=aiRequests.length;
   await page.locator('#mc-guide-tool-input').fill('(12*4)+7');
