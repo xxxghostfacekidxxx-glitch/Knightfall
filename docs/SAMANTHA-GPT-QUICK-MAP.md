@@ -83,7 +83,7 @@ Do not assume every feature has only one file. Follow its page imports, API rout
 Samantha's verified **Inquisitor** account is explicitly authorized for the QA Account Management feature. The permission is not granted by a username or by merely being an administrator.
 
 The source-of-truth chain is:
-1. The accepted partner record is resolved server-side into the authenticated account's verified `is_isis` status.
+1. The accepted partner record is resolved server-side into the authenticated account's verified `is_inquisitor` projection.
 2. `backend/src/staff-capabilities.js` sets `can_manage_qa_accounts` for active Lord Vader or active verified Inquisitor only.
 3. `public/admin.html` reads `/api/auth/me` and reveals the **QA Accounts** tab and panel only when `staff_access.can_manage_qa_accounts === true`.
 4. `backend/src/qa-account-management.js` independently enforces active Lord Vader/verified-Inquisitor authorization on the API and console. Hiding/showing the button is not the security boundary.
