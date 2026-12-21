@@ -637,7 +637,7 @@
     if (event.data?.type === "KF_NOTIFICATIONS_CHANGED") refreshNotifications();
   });
 
-  (cloudAccountAvailable ? fetch("https://api.ash-fall.com/api/site-settings", {credentials:"include",cache:"no-store"}) : Promise.resolve(null))
+  (cloudAccountAvailable ? fetch("https://api.ash-fall.com/api/site-settings?__kf_refresh="+Date.now(), {credentials:"include",cache:"no-store",headers:{"Cache-Control":"no-cache, no-store","Pragma":"no-cache"}}) : Promise.resolve(null))
     .then(r => r?.ok ? r.json() : null)
     .then(d => {
       const siteSettings = d?.settings;
@@ -665,15 +665,19 @@
         scheduleMenuBounds();
         window.dispatchEvent(new Event("kf:ticker-ready"));
       }
+      // A fresh, explicit server "true" is required for the public maintenance notice.
+      const existingMaintenance = document.getElementById("kf-shared-maintenance");
       if (siteSettings.maintenance_mode === "true") {
-        const banner = document.createElement("aside");
-        banner.className = "kf-maintenance";
-        banner.textContent = "Knightfall is in maintenance mode. Administrator access remains available.";
-        banner.id="kf-shared-maintenance";
-        banner.classList.add("kf-shared-maintenance");
-        header.append(banner);
-      }
-    }).catch(() => {});
+        if (!existingMaintenance) {
+          const banner = document.createElement("aside");
+          banner.className = "kf-maintenance kf-shared-maintenance";
+          banner.textContent = "Knightfall is in maintenance mode. Administrator access remains available.";
+          banner.id = "kf-shared-maintenance";
+          header.append(banner);
+        }
+      } else {
+        existingMaintenance?.remove();
+      }    }).catch(() => {});
 
   initialIdentity
     .then(d => {
