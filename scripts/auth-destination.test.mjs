@@ -43,6 +43,8 @@ test("root sends active sessions to profiles and visitors to the login screen", 
   assert.doesNotMatch(auth, /nav\.js|kf-header/);
   assert.match(auth, /class="entry-brand"/);
   assert.match(auth, /class="entry-card"/);
+  assert.match(auth, /id="auth-intro"/);
+  assert.match(auth, /Claim your place in Knightfall/);
   assert.match(auth, /prefers-reduced-motion/);
   assert.match(auth, /id="login-panel"/);
   assert.match(auth, /id="register-panel"/);
