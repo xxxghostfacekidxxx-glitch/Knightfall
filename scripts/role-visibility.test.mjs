@@ -11,6 +11,7 @@ const matrix=[
  ["moderator",{role:"moderator"},["can_moderate"]],
  ["administrator",{role:"admin"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]],
  ["Inquisitor",{role:"admin",is_inquisitor:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
+ ["Grand Inquisitor",{role:"admin",is_inquisitor:1,is_grand_inquisitor:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
  ["Lord Vader",{role:"god",is_lord_vader:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
  ["pending invite",{role:"member",handoff_invited:1},["can_handoff"]],
  ["accepted member",{role:"member",is_inquisitor:1},[]],
@@ -46,6 +47,7 @@ test("admin search and direct tab requests cannot reactivate owner-only tabs",()
 test("accepted Inquisitor partnership is resolved into the authenticated QA-button capability",()=>{
  const source=read("backend/src/index.js");
  assert.match(source,/ai_handoff_partner ap WHERE ap\.slot=1 AND ap\.status='accepted' AND ap\.user_id=users\.id\) AS is_inquisitor/);
+ assert.match(source,/site_settings gi WHERE gi\.key='grand_inquisitor_user_id'/);
  assert.match(source,/staff_access:access/);
  assert.match(source,/AS is_lord_vader/);
  assert.match(source,/if\(user\.role===\"god\"&&Number\(user\.is_lord_vader\)!==1\)return null/);
@@ -92,6 +94,17 @@ test("navigation retries temporary session failures without trusting unverified 
  assert.deepEqual(await run([],false),{data:null,calls:0});
 });
 
+
+test("Grand Inquisitor is above Inquisitor but remains below Lord Vader",()=>{
+ const grand=staffCapabilities({status:"active",role:"admin",is_inquisitor:1,is_grand_inquisitor:1});
+ const inquisitor=staffCapabilities({status:"active",role:"admin",is_inquisitor:1});
+ const lord=staffCapabilities({status:"active",role:"god",is_lord_vader:1});
+ assert.equal(grand.rank_code,"grand_inquisitor");assert.equal(grand.rank_name,"Grand Inquisitor");
+ assert.ok(grand.level>inquisitor.level&&grand.level<lord.level);
+ assert.equal(grand.can_eye_of_horus,false);assert.equal(grand.can_private_vault,false);assert.equal(grand.can_owner_mailbox,false);
+ assert.equal(staffCapabilities({status:"active",role:"member",is_inquisitor:1,is_grand_inquisitor:1}).rank_code,"member");
+ assert.equal(staffCapabilities({status:"active",role:"admin",is_grand_inquisitor:1}).rank_code,"admin");
+});
 
 test("accepted partner without active administrator status is not an Inquisitor and cannot access the shared board",()=>{
  const member=staffCapabilities({status:"active",role:"member",is_inquisitor:1});
