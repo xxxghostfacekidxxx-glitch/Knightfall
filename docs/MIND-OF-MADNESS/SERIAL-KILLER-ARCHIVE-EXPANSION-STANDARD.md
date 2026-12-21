@@ -1,7 +1,7 @@
 # Mind of Madness — Serial Killer Archive Expansion Standard
 
 **Collection identity:** Valley of Kings  
-**Access:** Osiris-private research archive  
+**Access:** Lord Vader-private research archive  
 **Current indexed records:** 43 (index count, not a claim that all dossiers are complete)  
 **Editorial rule:** offender-centered; no individual victim biographies, memorial cards or victim trading-card layouts.
 
