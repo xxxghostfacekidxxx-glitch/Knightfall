@@ -7,14 +7,14 @@ const owner={id:7,status:"active",role:"god"};
 function env(invitedBy=7){return {DB:{prepare(sql){assert.match(sql,/SELECT invited_by FROM ai_handoff_partner WHERE slot=1/);return {first:async()=>({invited_by:invitedBy})};}}};}
 const base="https://api.ash-fall.com/api/god/eye/tools/ghost-hunt";
 
-test("Ghost Hunt capabilities are visible only to the verified Osiris owner",async()=>{
+test("Ghost Hunt capabilities are visible only to the verified Lord Vader owner",async()=>{
  const url=new URL(base);
  const denied=await handleEyeToolReview(new Request(url),env(),url,{id:8,status:"active",role:"admin"},respond);
  assert.equal(denied.status,403);
  const allowed=await handleEyeToolReview(new Request(url),env(),url,owner,respond);
  assert.equal(allowed.status,200);
  const body=await allowed.json();
- assert.equal(body.capabilities.visibility,"Osiris-only");
+ assert.equal(body.capabilities.visibility,"Lord-Vader-only");
  assert.equal(body.capabilities.externalDisclosure,true);
  assert.match(body.capabilities.externalDisclosureDetails,/DuckDuckGo/);
  assert.equal(body.capabilities.integrations.agencyLocationFeed.available,false);
@@ -63,7 +63,7 @@ test("Ghost Hunt rejects unauthenticated, inactive, and non-GOD sessions",async(
  for(const user of [null,{id:7,status:"inactive",role:"god"},{id:7,status:"active",role:"admin"}]){
   const response=await handleEyeToolReview(new Request(url),env(),url,user,respond);
   assert.equal(response.status,403);
-  assert.match((await response.json()).error,/Verified Osiris owner access required/);
+  assert.match((await response.json()).error,/Verified Lord Vader owner access required/);
  }
 });
 
@@ -71,5 +71,5 @@ test("Ghost Hunt rejects a GOD account that does not match the authorized owner 
  const url=new URL(base);
  const response=await handleEyeToolReview(new Request(url),env(99),url,owner,respond);
  assert.equal(response.status,403);
- assert.match((await response.json()).error,/Verified Osiris owner access required/);
+ assert.match((await response.json()).error,/Verified Lord Vader owner access required/);
 });
