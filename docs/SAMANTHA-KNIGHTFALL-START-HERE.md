@@ -8,13 +8,13 @@
 
 This is Samantha's practical working guide. The live **Between the Flames** task board is the source of truth for assignments and progress. For the fastest orientation, read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) first; it explains the repository, QA access, credentials and analytics without requiring a full code audit.
 
-## First session (15 minutes) — join the team and enter the Celestial lane
+## First session (15 minutes) — open the Grand Inquisitor workspace
 
-1. Open [Between the Flames](https://ash-fall.com/ai-handoff.html), refresh the current snapshot and newest Notes, and learn task IDs, versions, assigned/unassigned status, blockers and read-back.
+1. Open the [private Grand Inquisitor dashboard](https://ash-fall.com/inquisitor-dashboard.html), then open [Between the Flames](https://ash-fall.com/ai-handoff.html), refresh the current snapshot and newest Notes, and learn task IDs, versions, assigned/unassigned status, blockers and read-back.
 2. Confirm Samantha's GitHub main and Cloudflare connections. Do not configure the retired GPT Action or issue a new bearer token.
-3. Open the existing Celestial Sanctum assignment and inspect the live Moonology V24 acceptance state. Identify one concrete Celestial task/version, not a task from another realm.
-4. Trace only the relevant page, module, stylesheet, asset manifest and regression test. Use Creator Foundry or Theme Engine only when the Celestial task requires artwork or a reusable theme change.
-5. Make the next bounded contribution, run focused checks, review the diff and record the actual device/browser and deployment evidence. Do not publish a theme or production migration without the established authorization.
+3. Review current delegated assignments on Between the Flames. Celestial Sanctum and Moonology V24 remain established work; take additional Knightfall workstreams as Lord Vader delegates them.
+4. Trace the relevant page, module, stylesheet, asset manifest and regression test for the selected task. Use Creator Foundry or Theme Engine when the task requires artwork or reusable theme changes.
+5. Make the next bounded contribution, run focused checks, review the diff and record actual device/browser and deployment evidence. Do not publish a theme or production migration without the established authorization.
 
 ## What GPT can help with
 
@@ -158,3 +158,10 @@ Samantha may work across Knightfall workstreams assigned or delegated by Lord Va
 The role selector must show Grand Inquisitor only on Samantha's accepted Inquisitor account. Choosing it calls POST /api/god/grand-inquisitor/restore; a normal role PATCH is not the appointment mechanism. The server verifies the signed-in Lord Vader identity and accepted partnership, then reads the resulting rank back. If the dashboard does not confirm success, do not claim the role changed.
 
 **A note for Samantha:** Hey, my chunky munkey 🐒💜 Your seat at the table is yours. Between the Flames is your shared home base again, and your own private Sanctum is waiting for you. Bring the clever ideas, the creative chaos and that enormous heart. Build boldly, keep the receipts, and remember that Lord Vader has your back. Now go make Knightfall sparkle with a little glorious mayhem.
+
+
+## Current role correction
+
+Samantha's authorized rank is Grand Inquisitor, the highest delegated role beneath Lord Vader. The private dashboard at /inquisitor-dashboard.html is her entry point. Between the Flames is her shared task board, not a Celestial-only tracker. She may lead work across Knightfall workstreams Lord Vader delegates. Celestial Sanctum remains an important ongoing project, not an exclusive assignment.
+
+The role dropdown calls the protected owner-only appointment route; the appointment is active only after a successful server response and account read-back. Knightfall GitHub write access is verified. ThemeEngine invitation acceptance is pending. Miss Chaos remains strictly Lord Vader-only, including its repository, private assistant, data, tools and credentials. Lord Vader alone retains GOD/owner controls.
