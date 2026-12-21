@@ -31,8 +31,8 @@ test("private journal tool cannot run without verified member identity", async (
 test("god tools cannot be called by normal users", async () => {
   await assert.rejects(run("god.diagnostics", {principal: {id: "a", role: "user"}}), /Not authorized/);
 });
-test("mutations require approval", async () => {
-  const principal = {id: "owner", role: "god"};
+test("verified Lord Vader identity is mandatory; role text alone never grants GOD scope", async () => {\n  await assert.rejects(run("god.diagnostics",{principal:{id:"impostor",role:"god",status:"active",is_lord_vader:0}}),/Not authorized/);\n  assert.deepEqual(await run("god.diagnostics",{principal:{id:"owner",role:"god",status:"active",is_lord_vader:1}}),{ok:true});\n});\ntest("mutations require approval", async () => {
+  const principal = {id: "owner", role: "god", status:"active", is_lord_vader:1};
   await assert.rejects(run("god.propose_change", {principal}), /Approval required/);
   assert.deepEqual(await run("god.propose_change", {principal, approved: true}), {proposed: true});
 });
