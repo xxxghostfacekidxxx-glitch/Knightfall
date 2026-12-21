@@ -40,6 +40,10 @@ test("the site root is a login gateway and auth forms remain on the auth page", 
   assert.doesNotMatch(root, /id="ecosystem"|kf-realm-atlas|home-activity-list/);
   assert.doesNotMatch(root + legacy, /id="(?:login-panel|register-panel)"/);
   assert.match(legacy, /location\.replace\("\/" \+ location\.search \+ location\.hash\)/);
+  assert.doesNotMatch(auth, /nav\.js|kf-header/);
+  assert.match(auth, /class="entry-brand"/);
+  assert.match(auth, /class="entry-card"/);
+  assert.match(auth, /prefers-reduced-motion/);
   assert.match(auth, /id="login-panel"/);
   assert.match(auth, /id="register-panel"/);
   assert.match(auth, /href="\/reset-password\.html"/);
