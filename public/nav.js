@@ -647,6 +647,7 @@
       const tickerRows=[
         ["ANNOUNCEMENT",siteSettings.announcements_enabled==="true"?(siteSettings.announcement_title||"Knightfall")+" · "+(siteSettings.announcement_body||""):"",null],
         ["LORD VADER",siteSettings.ticker_lord_vader||"","lord_vader"],
+        ["GRAND INQUISITOR",siteSettings.ticker_grand_inquisitor||"","grand_inquisitor"],
         ["INQUISITOR",siteSettings.ticker_inquisitor||"","inquisitor"]
       ];
       {
