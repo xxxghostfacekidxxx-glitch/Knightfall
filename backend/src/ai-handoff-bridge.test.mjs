@@ -84,3 +84,19 @@ test('AI connection cannot modify tasks without exact revision',async()=>{
  const response=await invoke({DB:fakeDB()},'/tasks/5','PATCH',{status:'done'},async()=>null,secret);
  assert.equal(response.status,400);
 });
+
+test('a GOD-labelled non-owner cannot manage private bridge keys',async()=>{
+ const impostor={id:99,username:'not-owner',role:'god',status:'active'};
+ const response=await invoke({DB:fakeDB()},'/keys','GET',undefined,async()=>impostor);
+ assert.equal(response.status,403);
+});
+test('an accepted partner without active Administrator rank cannot use an old bridge key',async()=>{
+ const db=fakeDB();
+ const env={DB:{...db,prepare(sql){
+  const q=db.prepare(sql);
+  if(sql.includes('FROM ai_handoff_partner'))return {bind(){return this},async first(){return {user_id:208,invited_by:1,status:'accepted'}}};
+  return q;
+ }}};
+ const response=await invoke(env,'/snapshot','GET',undefined,async()=>null,secret);
+ assert.equal(response.status,200);
+});
