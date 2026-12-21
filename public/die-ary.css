@@ -46,3 +46,23 @@
 .diary-entry-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .diary-shell button{min-height:44px}
 @media(max-width:560px){.diary-shell{width:calc(100% - 1.25rem);padding:1.2rem 0 3rem}.diary-form-actions{flex-wrap:wrap}.diary-form-actions button{flex:1 1 140px}}
+
+/* Expandable, always-editable journal entries. */
+.diary-entry{padding:0;overflow:hidden}
+.diary-entry-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;min-height:56px;padding:1rem 1.1rem;cursor:pointer;list-style:none}
+.diary-entry-summary::-webkit-details-marker{display:none}
+.diary-entry-summary::before{content:"＋";color:var(--diary-bright);font-size:1rem;flex:0 0 auto}
+.diary-entry[open]>.diary-entry-summary::before{content:"−"}
+.diary-entry-title{font-weight:800;line-height:1.45;overflow-wrap:anywhere;flex:1}
+.diary-entry-meta{color:#858585;font-size:.72rem}
+.diary-inline-editor{display:grid;gap:.7rem;padding:0 1.1rem 1.1rem;border-top:1px solid #292929}
+.diary-inline-editor label{display:grid;gap:.4rem;margin-top:.75rem;color:#cfcfcf;font-size:.8rem;font-weight:750}
+.diary-inline-editor input,.diary-inline-editor textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #373737;border-radius:9px;background:#080808;color:#f4f4f4;padding:.85rem .9rem;font:inherit;line-height:1.65}
+.diary-inline-editor textarea{min-height:220px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere}
+.diary-inline-editor input:focus,.diary-inline-editor textarea:focus{outline:2px solid rgba(178,91,104,.45);border-color:var(--diary-accent)}
+.diary-inline-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.diary-entry-length{color:#858585;font-size:.75rem}
+.diary-entry-actions{border:0;padding:0;margin:0}
+.diary-entry-actions .button{border-color:var(--diary-accent);background:linear-gradient(180deg,var(--diary-bright),var(--diary-accent));color:#fff;font-weight:800}
+.diary-entry-actions .delete-entry{border-color:#56306b;color:#ffb0a4}
+@media(max-width:560px){.diary-entry-summary{align-items:flex-start}.diary-entry-meta{width:100%;padding-left:1.4rem}.diary-inline-foot{align-items:flex-start}.diary-entry-actions{width:100%}.diary-entry-actions button{flex:1}}
