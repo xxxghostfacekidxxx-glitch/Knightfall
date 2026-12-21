@@ -15,8 +15,8 @@ const sessions = [
   { name: "creator", user: { role: "member", public_title: "Digital Creator" } },
   { name: "moderator", user: { role: "moderator" } },
   { name: "admin", user: { role: "admin" } },
-  { name: "Inquisitor", user: { role: "admin", is_isis:1 } },
-  { name: "revoked partner", user:{role:"admin",username:"knightfallsamantha",is_isis:0} },
+  { name: "Inquisitor", user: { role: "admin", is_inquisitor:1 } },
+  { name: "revoked partner", user:{role:"admin",username:"knightfallsamantha",is_inquisitor:0} },
   { name: "pending invitation", user:{role:"member",handoff_invited:1} },
   { name: "owner", user: { role: "god", username: "knightfall" } }
 ];
@@ -57,7 +57,7 @@ try {
       }
       if(url.pathname==="/api/site-settings")return route.fulfill({headers,json:{settings:{
         announcements_enabled:"true",announcement_title:"Navigation regression",announcement_body:"A long announcement should not cover navigation links.",
-        ticker_osiris:"Osiris fixture announcement",ticker_isis:"Isis fixture announcement"
+        ticker_lord_vader:"Lord Vader fixture announcement",ticker_inquisitor:"Inquisitor fixture announcement"
       }}});
       return route.fulfill({ headers, json: { unread_count: 3, settings: {} } });
     });
