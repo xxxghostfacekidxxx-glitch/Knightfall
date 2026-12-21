@@ -1,6 +1,8 @@
+> **CURRENT AUTHORITY — 2026-12-21:** Samantha is authorized for Grand Inquisitor restoration, the highest delegated rank below Lord Vader. Knightfall GitHub write access is verified; ThemeEngine invitation sent, acceptance pending. The corrected role selector uses the owner-only appointment endpoint. Latest Pages deployment and live role read-back remain pending. Her private dashboard is https://ash-fall.com/inquisitor-dashboard.html. Between the Flames is her shared board and full delegated collaboration returns after the appointment is verified. Miss Chaos is Lord Vader-only. Do not rely on the older Celestial-only scope or Member-status notes below.
+
 # Samantha GPT — Knightfall quick map and operating guide
 
-**Updated:** 2026-12-07  
+**Updated:** 2026-12-21  
 **Audience:** Samantha and her GPT  
 **Purpose:** A short map of the system so a new collaborator can navigate and work without auditing thousands of files first.
 
@@ -13,15 +15,15 @@ For the employee-style guided tour and skill progression, read [Inquisitor Devel
 
 ## The five places to start
 
-1. **Live task board:** https://ash-fall.com/ai-handoff.html  
+1. **Private dashboard:** https://ash-fall.com/inquisitor-dashboard.html\n   Samantha's identity-gated Grand Inquisitor workspace and starting point.\n2. **Live task board:** https://ash-fall.com/ai-handoff.html  
    The shared Between the Flames board is the live authority for task IDs, status, current version, next step, blockers and notes. Refresh it before choosing work.
-2. **Source code:** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main  
+3. **Source code:** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main  
    The `main` branch is the code authority.
-3. **Samantha GPT onboarding:** [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md)  
+4. **Samantha GPT onboarding:** [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md)  
    Current migration/QA continuity guidance and historical Action reference. The old Action/token setup is paused; do not execute it.
-4. **Current handoff:** [SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md)  
+5. **Current handoff:** [SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md)  
    Current project priorities, architecture, decisions and collaboration authority.
-5. **Detailed file index:** [KNIGHTFALL-REPOSITORY-TREE.md](KNIGHTFALL-REPOSITORY-TREE.md)  
+6. **Detailed file index:** [KNIGHTFALL-REPOSITORY-TREE.md](KNIGHTFALL-REPOSITORY-TREE.md)  
    Huge generated directory/file index. Use it only after this quick map points you to the right area.
 
 
@@ -29,7 +31,7 @@ For the employee-style guided tour and skill progression, read [Inquisitor Devel
 
 - **GitHub repository (main):** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/tree/main
 - **GitHub Actions:** https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions
-- **Cloudflare Dashboard:** https://dash.cloudflare.com/ (Samantha has access; use the connected Cloudflare integration/tools for API-level inspection and operations)
+- **Cloudflare Dashboard:** https://dash.cloudflare.com/ (verify Samantha's own connected account and exact permission scope before claiming access)
 - **QA Account Command console:** https://api.ash-fall.com/api/admin/qa-accounts/console
 - **GPT setup / QA instructions:** [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md)
 
@@ -178,3 +180,14 @@ Verify the authorized Cloudflare account and target first. Pages and Worker are 
 ## Assignment boundary — current and explicit
 
 Samantha's current assigned realm is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have **no Miss Chaos tasks**. Do not use this quick map to start a Miss Chaos architecture tour. Other tasks shown on the global board may be unassigned or belong to other collaborators; Ronnie/Lord Vader handles the overall project overview and cross-realm coordination. The Celestial assignment guide and current live board version determine the next actionable work.
+
+
+## December 21 scope correction
+
+Samantha is authorized as Grand Inquisitor, the senior delegated lead beneath Lord Vader. When active, she has the full Inquisitor delegated permission set, including shared Between the Flames, admin/moderation, Creator Foundry, Theme Forge, Eye of Chaos, QA Accounts and delegated development leadership. She may work across Knightfall workstreams Lord Vader assigns; Celestial Sanctum remains an active project, not her exclusive lane.
+
+Her private dashboard is /inquisitor-dashboard.html. Her Knightfall GitHub write access is verified. ThemeEngine collaborator acceptance remains pending. Do not assume Cloudflare or ChatGPT integration access until her own connection is verified.
+
+Miss Chaos remains strictly Lord Vader-only. No access, repository, secrets, data, assistant configuration or work assignment is to be given to Samantha.
+
+The Grand Inquisitor rank is not an ordinary role string. The Admin Dashboard dropdown now calls the protected POST /api/god/grand-inquisitor/restore route for Samantha's accepted Inquisitor account. The route requires Lord Vader's authenticated session and verifies the assignment. Do not use a generic role PATCH or direct database write.
