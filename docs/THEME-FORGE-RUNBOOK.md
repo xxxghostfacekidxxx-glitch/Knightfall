@@ -3,8 +3,8 @@ Updated 2026-11-20. CSS ownership migration reviewed in the 2026-11-21 UTC deplo
 
 ## Switch a published theme (no redeploy)
 
-1. Sign in as Osiris/GOD or an explicitly delegated, accepted admin partner.
-2. Open **/theme-crew.html** in Knightfall's production domain, then select **Knightfall / Shared**, **The Madhouse**, **Chaos Cartridge**, **Chaosphere**, **Celestial Sanctum**, or **Eye of Chaos / Osiris & Isis**.
+1. Sign in as Lord Vader/GOD or an explicitly delegated, accepted admin partner.
+2. Open **/theme-crew.html** in Knightfall's production domain, then select **Knightfall / Shared**, **The Madhouse**, **Chaos Cartridge**, **Chaosphere**, **Celestial Sanctum**, or **Eye of Chaos / Lord Vader & Inquisitor**.
 3. Click one of the reviewed visual cards. The current tab previews it immediately; this is private to this browser session.
 4. Use **Open homepage preview** or **Copy preview link** for a full-page example. Query previews cannot publish.
 5. Press **Publish selected realm** and confirm. Only that realm changes; untouched realms inherit the shared appearance. The backend enforces Origin, role, revision, and a compare-and-swap database update. Other open tabs on the same device refresh immediately through BroadcastChannel/storage signals; other visible devices check every 20 seconds.
@@ -77,9 +77,9 @@ After the Sanctum's new visual identity is complete, create a second, separate s
 
 ## Realm isolation and API contract
 
-There are six selectors: `site` (shared site), `madhouse`, `arcade`, `chaosphere`, `sanctum` (Celestial Sanctum), and `admin` (Eye of Chaos, Osiris and Isis). The public `GET /api/theme` response retains its original top-level preset and revision fields and adds the `realms` map. Realms without a published override inherit the current shared theme. The first independent publish snapshots the inherited preset. Subsequent changes and rollback use a separate `theme_crew_realm_<realm>` row and revision in the existing D1 `site_settings` table.
+There are six selectors: `site` (shared site), `madhouse`, `arcade`, `chaosphere`, `sanctum` (Celestial Sanctum), and `admin` (Eye of Chaos, Lord Vader and Inquisitor). The public `GET /api/theme` response retains its original top-level preset and revision fields and adds the `realms` map. Realms without a published override inherit the current shared theme. The first independent publish snapshots the inherited preset. Subsequent changes and rollback use a separate `theme_crew_realm_<realm>` row and revision in the existing D1 `site_settings` table.
 
-Authorized staff POST the chosen `realm` and `expectedRevision` to the existing `/api/god/theme/activate` or `/rollback` API. The backend still enforces the original GOD or verified delegated admin partner permission, allowed origins, vetted preset names, compare-and-swap, and audit log. The admin **appearance** is shared by Osiris and Isis; this is not a new authorization role.
+Authorized staff POST the chosen `realm` and `expectedRevision` to the existing `/api/god/theme/activate` or `/rollback` API. The backend still enforces the original GOD or verified delegated admin partner permission, allowed origins, vetted preset names, compare-and-swap, and audit log. The admin **appearance** is shared by Lord Vader and Inquisitor; this is not a new authorization role.
 
 `public/theme-crew-runtime.js` chooses the known realm from the current route, not from user-supplied custom CSS, and applies one active preset. The Sanctum hub, Moonology, Shadow Work, and dedicated astrology/birth-chart routes resolve to `sanctum`; the existing Profile Studio birth-chart tool remains on the profile route so the rest of Profile Studio is not rethemed. Preview state is per-realm and session-only, and preview URLs are accepted only on matching realm routes. Hosted arcade games, individual profile palettes, and offline pages remain isolated. The small new `realm-theme-engine.css` adds scoped chrome identity without adding `!important` rules. Celestial Sanctum uses the existing moon-realm artwork token; its V21 visual preset and page-specific design work are separate future steps. ### Current stylesheet migration and rollback
 
@@ -141,4 +141,4 @@ Latest follow-up: `011699b725b3dcf3b46f8d15aef9e1bf9812beeb` also falls back to 
 - `cosmic_black_hole` preserves the current Celestial Sanctum lunar/black-hole atmosphere as a named, independently selectable preset.
 - `celestial_sanctum` is the companion site-wide adaptation. It translates the Sanctum's near-black space, lunar light, lavender, rose and muted-gold palette to shared Knightfall chrome; it does not reuse Sanctum page layout CSS.
 - Both keys are registered in the server allowlist, browser runtime allowlist, Theme Crew preview catalog and canonical Theme Engine stylesheet. They remain independently selectable in the `site` and `sanctum` scopes. Do not overwrite either preset when the Sanctum evolves; add a new named version if the visual identity materially changes.
-- Shared publication remains restricted to Osiris and verified Isis. Profile themes remain member-owned and game canvases remain excluded.
+- Shared publication is available to Lord Vader and the verified Inquisitor; only Lord Vader controls GOD authority and Inquisitor assignments. Profile themes remain member-owned and game canvases remain excluded.
