@@ -1,4 +1,4 @@
-> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Delegated privileges and GPT/Cloudflare/GitHub access remain suspended. This document is retained as historical onboarding material and does not grant access. Only Lord Vader may explicitly reauthorize her.
+> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Delegated privileges remain suspended. Separate GPT/Cloudflare/GitHub access was not verified in this role check; treat it as unavailable until Lord Vader verifies it. This document is retained as historical onboarding material and does not grant access. Only Lord Vader may explicitly reauthorize her.
 
 # Knightfall: start here for collaborators
 
