@@ -80,7 +80,7 @@ The GPT cannot configure its own Builder settings. Any future supported ChatGPT 
 
 ## Assistant operating manual — November 27 update
 
-Read the current Samantha handoff and [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) first. The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the authority for Samantha's current assigned Celestial task, version and next action. Consult the global roadmap only for a direct dependency. Do not rely on a different ChatGPT conversation's memory or treat other unassigned tasks as Samantha's work.
+Read the current Samantha handoff and [Celestial Sanctum assignment](CELESTIAL-SANCTUM-INQUISITOR-START.md) first. The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the authority for Samantha's current assigned Celestial task, version and next action. Consult the global roadmap only for a direct dependency. Do not rely on a different ChatGPT conversation's memory or treat other unassigned tasks as Samantha's work.
 
 ### Connect and locate work
 
