@@ -1,4 +1,4 @@
-import {initialCindersBalance} from "./staff-capabilities.js";
+import {initialCindersBalance,staffCapabilities} from "./staff-capabilities.js";
 import {handleMascotProvisions} from './mascot-provisions.js';
 /**
  * Neon Nuisances Sanctuary: first-party, persistent member-owned profile pets.
@@ -309,7 +309,7 @@ export async function handleMascotPets(request,env,url,{getUser,json,rateLimit,o
   ).bind(pub[1]).first();
   if(!owner)return respond({error:'Profile not found.'},404);
   const viewer=await getUser(request,env),self=viewer&&Number(viewer.id)===Number(owner.id);
-  const staff=viewer&&['moderator','admin','god'].includes(viewer.role);
+  const staff=staffCapabilities(viewer).can_moderate===true;
   if(!self&&!staff){
    const blocked=viewer?await env.DB.prepare(
     'SELECT 1 FROM user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) UNION SELECT 1 FROM social_user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?) LIMIT 1'
