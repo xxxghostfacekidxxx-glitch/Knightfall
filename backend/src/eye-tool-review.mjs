@@ -24,7 +24,7 @@ import {localModelReply,chaosModelCatalog,CHAOS_MODEL_CANDIDATE} from "../miss-c
 import {originalTutor} from "../miss-chaos-original-tutor.mjs";
 import {agentEvidence,sharedReviewedKnowledge,reviewedTutorAnswer} from "../chaos-order66-context.mjs";
 import {agentSoftwareReferences} from "./order66-software-sharing.mjs";
-import {searchMindResearch,mindResearch,sharedScienceReferences,relevantOsirisResearch} from "./mind-of-madness.mjs";
+import {searchMindResearch,mindResearch,sharedScienceReferences,relevantLordVaderResearch} from "./mind-of-madness.mjs";
 import {searchMilitaryLibrary as mindMilitaryLibrary} from "./military-public-library.mjs";
 import {intelligenceRecords,intelligenceCategories,searchIntelligence,liveArxivPapers} from "./ai-intelligence.mjs";
 import {handleMindFile} from "./mind-local-files.mjs";
@@ -68,7 +68,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   const q=(url.searchParams.get("q")||"").slice(0,1200);
   if(q.trim().length<3)return respond({error:"Provide a research question of at least three characters."},400);
   const agents=selectResearchSpecialists(q,RESEARCH_FLEET,{limit:4});
-  const [references,privateResearch]=await Promise.all([curatedReferences(env,q).catch(()=>[]),Promise.resolve(relevantOsirisResearch(q))]);
+  const [references,privateResearch]=await Promise.all([curatedReferences(env,q).catch(()=>[]),Promise.resolve(relevantLordVaderResearch(q))]);
   const gathered=await Promise.all(agents.map(async agent=>{
    const [experiences,papers]=await Promise.all([retrieveExperiences(env,agent.key,q,{limit:4}).catch(()=>[]),readLiveResearch(env,agent.key).catch(()=>[])]);
    return {agent,experiences,papers};
@@ -92,7 +92,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
   const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
   if(!["miss-chaos",...RESEARCH_FLEET.map(a=>a.key)].includes(agent))return respond({error:"Unknown research specialist."},400);
   if(!q.trim())return respond({error:"Provide a research question."},400);
-  const items=relevantOsirisResearch(q).map(item=>({...item,source_category:item.category,category:"Lord Vader Personal Archive"}));
+  const items=relevantLordVaderResearch(q).map(item=>({...item,source_category:item.category,category:"Lord Vader Personal Archive"}));
   return respond({agent,items,total:items.length,visibility:"Lord-Vader-only",mode:"owner-authorized retrieval context; source-linked summaries only",modelWeightsUpdated:false,notice:"Private archive material is returned only through this owner-gated route. It is not added to shared specialist learning or public research feeds."});
  }
  if(url.pathname===prefix+"/mind-of-madness"&&request.method==="GET"){
