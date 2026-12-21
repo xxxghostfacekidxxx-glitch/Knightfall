@@ -4,7 +4,8 @@ export async function companionScope(env,user){
  if(!user?.id||user.status!==undefined&&user.status!=="active")return {role:"guest",accepted:false};
  const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1").first();
  const accepted=row?.status==="accepted";
- if(user.role==="god"&&Number(row?.invited_by)===Number(user.id))
+ let ownerId=null;try{const saved=await env.DB.prepare("SELECT value FROM site_settings WHERE key='lord_vader_user_id'").first();ownerId=Number(saved?.value)||null}catch{}
+ if(user.role==="god"&&(Number(row?.invited_by)===Number(user.id)||ownerId===Number(user.id)))
   return {role:"owner",accepted:true,owner_id:Number(user.id),royal_rank:"lord_vader"};
  if(accepted&&Number(row.user_id)===Number(user.id))
   return {role:"partner",accepted:true,owner_id:Number(row.invited_by),royal_rank:user.role==="admin"?"inquisitor":null};
