@@ -37,8 +37,8 @@ test('bot control uses the API host and verified owner/Isis session',async()=>{
  const run=new AsyncFunction('document','fetch',source);
  const scenarios=[
   [{role:'god',status:'active',staff_access:{can_eye_of_horus:true}},true],
-  [{role:'admin',status:'active',is_isis:1},true],
-  [{role:'admin',status:'active',is_isis:0},false],
+  [{role:'admin',status:'active',is_inquisitor:1},true],
+  [{role:'admin',status:'active',is_inquisitor:0},false],
   [{role:'member',status:'active'},false],
   [{role:'god',status:'suspended',staff_access:{can_eye_of_horus:true}},false],
   [null,false]
