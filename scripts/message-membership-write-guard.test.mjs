@@ -43,7 +43,7 @@ test("report creation cannot bypass inbox membership through staff rank",()=>{
   assert.ok(!report.includes("isAdmin(user)"));
 });
 
-test("unrestricted message and conversation archive reads are Osiris-only",()=>{
+test("unrestricted message and conversation archive reads are Lord-Vader-only",()=>{
   for(const path of ["/api/admin/messages","/api/admin/conversations"]){
     const start=source.indexOf('if(url.pathname==="'+path+'"&&request.method==="GET")');
     assert.ok(start>=0);
@@ -82,8 +82,8 @@ const roleMatrix=[
   ["digital creator",{role:"member",public_title:"Digital Creator"}],
   ["moderator",{role:"moderator"}],
   ["admin",{role:"admin"}],
-  ["Inquisitor",{role:"admin",is_isis:1}],
-  ["Osiris",{role:"god"}],
+  ["Inquisitor",{role:"admin",is_inquisitor:1}],
+  ["Lord Vader",{role:"god"}],
   ["pending partner",{role:"member",handoff_invited:1}],
   ["suspended God",{role:"god",status:"suspended"}]
 ];
@@ -112,11 +112,11 @@ test("server permission matrix preserves role separation and owner-only powers",
   assert.equal(rights["pending partner"].can_read_handoff,false);
   assert.equal(rights["pending partner"].can_development_lead,false);
   assert.equal(rights["pending partner"].can_manage_handoff,false);
-  assert.equal(rights.Osiris.can_eye_of_horus,true);
-  assert.equal(rights.Osiris.can_private_vault,true);
-  assert.equal(rights.Osiris.can_owner_mailbox,true);
-  assert.equal(rights.Osiris.can_development_lead,false);
-  assert.equal(rights.Osiris.can_manage_handoff,true);
+  assert.equal(rights["Lord Vader"].can_eye_of_horus,true);
+  assert.equal(rights["Lord Vader"].can_private_vault,true);
+  assert.equal(rights["Lord Vader"].can_owner_mailbox,true);
+  assert.equal(rights["Lord Vader"].can_development_lead,false);
+  assert.equal(rights["Lord Vader"].can_manage_handoff,true);
   assert.equal(rights["suspended God"].can_eye_of_horus,false);
 });
 
@@ -125,7 +125,7 @@ test("owner mailbox requires the active literal GOD role, not a display title",(
   for(const user of [
     {role:"admin",status:"active"},
     {role:"moderator",status:"active"},
-    {role:"member",status:"active",public_title:"Osiris"},
+    {role:"member",status:"active",public_title:"Lord Vader"},
     {role:"god",status:"suspended"},
     {role:"god",status:"deleted"}
   ]) assert.equal(canAccessOwnerMailbox(user),false,JSON.stringify(user));
