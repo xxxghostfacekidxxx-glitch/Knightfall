@@ -90,7 +90,7 @@ The following older project-wide priorities are retained for Ronnie/Lord Vader's
 2. #211 — legendary family gallery / Creator Foundry indexing.
 3. #290 — authenticated ownership and authorization audit.
 4. #44 — sitewide Gothic theme audit.
-These are not Samantha's current priorities. Her active queue is the Celestial realms, Celestial Sanctum and Moonology V24 acceptance/refinement, using the live board's current assigned Celestial task/version. Do not let this historical overview override that lane.
+These are not Samantha's current priorities. Her active queue is defined by Lord Vader's current delegations on Between the Flames. Celestial Sanctum and Moonology V24 remain established workstreams, but they are not her exclusive lane. Do not treat historical roadmap ordering as a live assignment.
 
 ### Miss Chaos / independent AI — OWNER-ONLY CONTEXT, NOT SAMANTHA'S WORK
 **The following material is retained for Ronnie/Lord Vader's project overview only. It is not a Samantha assignment, architecture lesson, research task or implementation queue. Any older Samantha-facing instruction in this section or later Miss Chaos sections is superseded by the Celestial-only assignment at the top of this handoff. Samantha's GPT must not inspect or work on these systems.**
