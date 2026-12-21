@@ -2,7 +2,7 @@
 
 **Archive ID:** `serial-berdella-1984-1988`  
 **Collection:** Valley of Kings / Mind of Madness  
-**Access:** Osiris-private research archive  
+**Access:** Lord Vader-private research archive  
 **Status:** Expanded historical dossier; primary criminal-file acquisition remains open.
 
 ## 1. Identity and biography
