@@ -1,7 +1,7 @@
 import {staffCapabilities} from "./staff-capabilities.js";
 /** Knightfall companion and bot relay. All identities come from the verified session. */
 export async function companionScope(env,user){
- if(!user?.id||user.status!==undefined&&user.status!=="active")return {role:"guest",accepted:false};
+ if(!user?.id||user.status!=="active")return {role:"guest",accepted:false};
  const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1").first();
  const accepted=row?.status==="accepted";
  let ownerId=null;try{const saved=await env.DB.prepare("SELECT value FROM site_settings WHERE key='lord_vader_user_id'").first();ownerId=Number(saved?.value)||null}catch{}
@@ -52,7 +52,7 @@ export async function chaosWorkspaceStatus(env,user,requested="standard"){
 }
 
 export async function acceptedAdminPartner(env,user){
- if(user?.role!=="admin"||user.status!==undefined&&user.status!=="active"||!Number.isSafeInteger(Number(user.id))||Number(user.id)<=0)return false;
+ if(user?.role!=="admin"||user.status!=="active"||!Number.isSafeInteger(Number(user.id))||Number(user.id)<=0)return false;
  try{
    const scope=await companionScope(env,user);
    return scope.accepted===true&&scope.role==="partner";
