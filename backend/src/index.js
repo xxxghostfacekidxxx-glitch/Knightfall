@@ -2078,7 +2078,7 @@ export default { async queue(batch, env) {
     const automaticNative=ownerNativeChatReply({companionMode,hasImage,standalone,engine:body.engine,message,forgeIntent,explicitIndependent:independentPrefix.test(message)});
     const independent=Boolean(automaticNative)||standalone||body.engine==="independent"||independentPrefix.test(message)||(companionMode==="owner"&&forgeIntent);
     if(independent){
-      if(companionMode!=="owner")return json({error:"Independent Core preview requires verified Osiris mode."},403,origin);
+      if(companionMode!=="owner")return json({error:"Independent Core preview requires verified Lord Vader mode."},403,origin);
       if(hasImage)return json({error:"Independent Core does not process photos."},400,origin);
       const question=message.replace(independentPrefix,"").trim();
       if(!question||question.length>3000)return json({error:"Independent question must contain 1–3000 characters."},400,origin);
@@ -2097,7 +2097,7 @@ export default { async queue(batch, env) {
       return json({conversation_id:conversationId,reply,mood,inference},200,origin);
     }
     const scriptLab=hasImage?null:scriptLabIntent(message);
-    if(scriptLab&&companionMode!=="owner")return json({error:"Script Lab requires verified Osiris mode."},403,origin);
+    if(scriptLab&&companionMode!=="owner")return json({error:"Script Lab requires verified Lord Vader mode."},403,origin);
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"The AI engine is not enabled yet. Use Independent Core in Osiris mode for supported technical questions."},503,origin);
     if(hasImage){
       if(!await rateLimit(env,request,"chaos-chat-vision",4,3600,user.id))
@@ -2941,7 +2941,7 @@ For complex questions, organize the answer clearly and provide actionable detail
   }
   if(url.pathname==="/api/leadership-ticker"&&request.method==="PATCH"){
     const user=await requireUser(request,env);
-    const key=user?.role==="god"?"ticker_osiris":Number(user?.is_isis)===1?"ticker_isis":null;
+    const key=user?.role==="god"?"ticker_osiris":Number(user?.is_inquisitor)===1?"ticker_isis":null;
     if(!key)return json({error:"Lord Vader or Inquisitor access required."},403,origin);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400,origin)}
     const message=String(body?.message??"").trim();
