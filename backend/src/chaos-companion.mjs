@@ -62,7 +62,7 @@ function permissionsForScope(user,delegated){
  return {
    can_admin:base.can_admin,can_eye_of_chaos:base.can_eye_of_chaos,
    // The accepted-partner lookup is the authoritative Inquisitor grant. The users table
-   // intentionally has no is_isis column, so never rely on a copied session flag.
+   // intentionally has no is_inquisitor projection, so never rely on a copied session flag.
    can_development_lead:delegated,can_manage_handoff:base.can_eye_of_horus||delegated,
    can_create:base.can_create,can_approve_drafts:base.can_eye_of_horus||delegated,
    can_theme_publish:base.can_eye_of_horus||delegated,
