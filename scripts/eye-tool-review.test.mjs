@@ -66,7 +66,7 @@ test("Osiris can retrieve the private human-history catalog while every other id
  assert.ok(result.data.items.every(row=>row.category==="Osiris Personal Archive"));
  assert.equal(result.data.mode,"curated study references and AI intelligence; summaries and links, not full text");
  const html=readFileSync(new URL("../public/eye-of-horus.html",import.meta.url),"utf8");
- assert.match(html,/<option value="Osiris Personal Archive">Osiris Personal Archive · private<\/option>/);
+ assert.match(html,/<option value="Osiris Personal Archive">Lord Vader Personal Archive · private<\/option>/);
  const history=readFileSync(new URL("../docs/MIND-OF-MADNESS-HUMAN-HISTORY-COLLECTIONS.md",import.meta.url),"utf8");
  const eras=["Late nineteenth century","Early twentieth century","1933–1945","1945–1991","1991–2001","2001–present"].map(label=>history.indexOf("#### "+label));
  assert.ok(eras.every(index=>index>=0));
