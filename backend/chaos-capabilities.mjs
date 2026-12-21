@@ -1,3 +1,4 @@
+import {staffCapabilities} from "./src/staff-capabilities.js";
 /**
  * Miss Chaos capability registry, framework-independent and safe by default.
  * Import into the Worker router when its authenticated session and model adapter
@@ -117,8 +118,8 @@ export async function executeChaosCapability({name, input, principal, handlers, 
   if (!Number.isInteger(usedCalls) || usedCalls < 0 || usedCalls >= LIMIT) throw new Error("Tool call limit reached.");
   if (!ALLOWED_SCOPES.has(capability.scope)) throw new Error("Invalid capability scope.");
   if (capability.scope !== "public" && !principal?.id) throw new Error("Sign-in required.");
-  if (capability.scope === "staff" && !["admin", "god"].includes(principal?.role)) throw new Error("Not authorized.");
-  if (capability.scope === "god" && principal?.role !== "god") throw new Error("Not authorized.");
+  if (capability.scope === "staff" && staffCapabilities(principal).can_admin!==true) throw new Error("Not authorized.");
+  if (capability.scope === "god" && staffCapabilities(principal).can_eye_of_horus!==true) throw new Error("Not authorized.");
   if (capability.mutates && (!capability.confirmation || approved !== true)) throw new Error("Approval required.");
   const args = safeInput(input, capability.maxInputBytes);
   const handler = handlers?.[name];
