@@ -29,9 +29,9 @@ test("Public GitHub failures do not fabricate workflow results",async()=>{
 test("Only verified GOD role can retrieve owner diagnostics",async()=>{
  const handlers={"god.github_health":async()=>getKnightfallGithubHealth({fetcher:async()=>response()})};
  assert.ok(!describeChaosTools({id:3,role:"member"}).includes("god.github_health"));
- assert.ok(describeChaosTools({id:1,role:"god"}).includes("god.github_health"));
+ assert.ok(describeChaosTools({id:1,role:"god",is_lord_vader:1}).includes("god.github_health"));
  await assert.rejects(dispatchChaosTool({name:"god.github_health",input:{},principal:{id:3,role:"member"},handlers}),/Not authorized/);
- const result=await dispatchChaosTool({name:"god.github_health",input:{},principal:{id:1,role:"god"},handlers});
+ const result=await dispatchChaosTool({name:"god.github_health",input:{},principal:{id:1,role:"god",is_lord_vader:1},handlers});
  assert.equal(result.checked_count,3);
 });
 test("Owner explicit GitHub status request bypasses planner with trusted data",async()=>{
@@ -39,7 +39,7 @@ test("Owner explicit GitHub status request bypasses planner with trusted data",a
  const ai={run:async(_,opts)=>{count++;last=opts;return{response:"Here are checks."};}};
  const handlers={"god.github_health":async()=>({source:"mock",workflows:[{name:"Miss Chaos Tests",conclusion:"success"}]})};
  await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"BASE"},
-  {role:"user",content:"Check Knightfall GitHub workflow status"}],principal:{id:1,role:"god"},handlers});
+  {role:"user",content:"Check Knightfall GitHub workflow status"}],principal:{id:1,role:"god",is_lord_vader:1},handlers});
  assert.equal(count,1);
  assert.match(last.messages[0].content,/Miss Chaos Tests/);
 });
