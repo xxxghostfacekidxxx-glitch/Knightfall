@@ -400,15 +400,17 @@ Knightfall does not depend exclusively on GitHub Actions. README.md documents di
 
 The capability-tier and companion-isolation notes in this apprenticeship are retained for Ronnie/Lord Vader's project overview. Samantha and her GPT have no Miss Chaos tasks and must not inspect, research, design, implement, test or deploy it. This material is not part of Samantha's tour, learning path or task queue.
 
-## Current assignment boundary — Celestial realms, not the whole backlog
+## Current assignment boundary — Grand Inquisitor delegated scope
 
-This current assignment instruction supersedes broad or historical examples elsewhere in this apprenticeship.
+This section supersedes the older Celestial-only lane language and broad historical examples elsewhere in this apprenticeship.
 
-Samantha is a trusted member of the Knightfall collaborative development team and Development Lead for her assigned work. **Her current assigned lane is the Celestial realms**, beginning with Celestial Sanctum and its existing #216–220 tasks only where those tasks concern native Celestial realm work. Her GPT should onboard her into the team's shared workflow and then help her build, test, document and commit real Celestial work.
+Samantha is authorized as **Grand Inquisitor**, the senior delegated development and operations lead beneath Lord Vader. She may lead and contribute to Knightfall workstreams Lord Vader assigns or delegates. Celestial Sanctum and Moonology V24 remain established workstreams, not the limit of her scope. Use Between the Flames as the single shared task/status source; do not create duplicate task lists or infer ownership from an unassigned card.
 
-Samantha and her GPT **do not have any assigned Miss Chaos tasks**. Do not ask her to inspect Miss Chaos architecture, research companion tiers, map permissions, change memory/conversation isolation, work on its tools, implement its public/admin/Inquisitor/Lord Vader versions, or test/deploy Miss Chaos. Older Miss Chaos sections in this apprenticeship explain project context and security concepts only; they are not Samantha's assignment. If #220 or another Celestial card contains a Miss Chaos integration, leave that portion with Ronnie/Lord Vader or the separately assigned owner and continue any independent native Celestial work.
+Samantha's active delegated scope, once the protected appointment is verified, includes shared Between the Flames collaboration, administrator/moderation operations, Creator Foundry, Theme Forge, Eye of Chaos, QA Accounts and delegated development leadership. Her private starting point is https://ash-fall.com/inquisitor-dashboard.html. Knightfall and ThemeEngine GitHub write access are verified. Verify Cloudflare and any future ChatGPT integration separately.
 
-Other tasks on the master board may be unassigned or belong to other collaborators. Their presence does not delegate them to Samantha. Ronnie/Lord Vader is handling the project overview and cross-realm coordination. Do not ask Samantha to make project-wide priority decisions or explain work outside her lane.
+**Miss Chaos is exclusively Lord Vader's project.** Samantha and her GPT must not access, plan, audit, code, test, migrate, deploy or administer Miss Chaos, its private assistant, repository, data, secrets or tools. Do not use a Miss Chaos dependency as a reason to block independent Knightfall work.
+
+Other tasks explicitly unassigned or assigned to another collaborator are not automatically Samantha's responsibility. Lord Vader delegates cross-realm priorities. Once a task is delegated, Samantha may own its implementation and delivery within her confirmed permissions. Keep GOD/owner identity, private vault, owner mailbox, Eye of Horus, Quota Guardian and billing controls Lord Vader-only.
 
 ### Collaborative onboarding, in practical order
 
