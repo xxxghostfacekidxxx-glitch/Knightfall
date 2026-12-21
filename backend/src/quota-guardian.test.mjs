@@ -10,7 +10,7 @@ const db = { prepare(sql) {
 const env = { DB: db, SESSIONS: {}, AI: {} };
 const json = (body, status) => ({ body, status });
 const request = { method: "GET" };
-const deps = role => ({ requireUser: async () => role ? { role,status:"active",is_lord_vader:role==="god"?1:0 } : null, json, origin: "https://ash-fall.com" });
+const deps = (role,isInquisitor=false) => ({ requireUser: async () => role ? { role,status:"active",is_lord_vader:role==="god"?1:0,is_inquisitor:isInquisitor?1:0 } : null, json, origin: "https://ash-fall.com" });
 
 test("GOD sees read-only diagnostics, not fabricated account usage", async () => {
   const result = await handleQuotaGuardian(request, env, url, deps("god"));
@@ -26,6 +26,7 @@ test("Inquisitor, admins and anonymous users cannot access Lord Vader quota diag
     const result = await handleQuotaGuardian(request, env, url, deps(role));
     assert.equal(result.status, 403);
   }
+  assert.equal((await handleQuotaGuardian(request,env,url,deps("admin",true))).status,403,"verified Inquisitor remains outside owner-only infrastructure diagnostics");
 });
 test("route ignores other endpoints and rejects mutation", async () => {
   assert.equal(await handleQuotaGuardian(request, env, new URL("https://api.ash-fall.com/api/other"), deps("god")), null);
