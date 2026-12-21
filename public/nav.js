@@ -452,7 +452,6 @@
       ["/sanctum-of-inferno", "/the-veil"],
       ["/bots", "/chatbots"],
       ["/personal-bots", "/chatbots"],
-      ["/miss-chaos", "/chatbots"]
     ]);
     const sectionPath = sectionAliases.get(currentPath) ||
       (currentPath.startsWith("/arcade/") || currentPath.startsWith("/arcade-") ? "/chaos-cartridge" : currentPath);
