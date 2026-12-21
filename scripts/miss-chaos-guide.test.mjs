@@ -46,7 +46,7 @@ test("server-verified owner session has Lord Vader controls and safe owner chat 
    ["god.github_health","staff.repo_file","user.notes","utility.calculate"],
    {can_eye_of_horus:true,can_master_control:true});
  assert.equal(r.verified,true);
- assert.equal(r.role,"osiris");
+ assert.equal(r.role,"lord_vader");
  assert.equal(r.mode.full_chat,"/miss-chaos.html?companion=owner");
  assert.ok(r.capabilities.includes("god.github_health"));
  assert.equal(r.permissions.can_master_control,true);
