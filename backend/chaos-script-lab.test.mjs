@@ -66,8 +66,7 @@ test("Worker keeps the script lab behind server-verified owner mode and keeps or
  const code=readFileSync(new URL("./src/index.js",import.meta.url),"utf8");
  const start=code.indexOf('url.pathname==="/api/chaos/chat"');
  const route=code.slice(start,code.indexOf("// Arcade persistence:",start));
- assert.match(route,/access.role!=="owner"\|\|user.role!=="god"/);
- assert.match(route,/if\(scriptLab&&companionMode!=="owner"\)return json\([^\n]+,403,origin\)/);
+ assert.match(route,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);\n assert.match(route,/if\(!workspace\.ok\)return json\(\{error:workspace\.error,migration_required:workspace\.migration_required===true\},workspace\.status,origin\)/);\n assert.match(route,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);\n assert.match(route,/if\(scriptLab&&companionMode!=="owner"\)return json\([^\n]+,403,origin\)/);
  assert.match(route,/mode:scriptLab\?"economy":env.CHAOS_INFERENCE_MODE/);
  assert.equal((route.match(/scriptLab\?runScriptLab/g)||[]).length,2);
 });
