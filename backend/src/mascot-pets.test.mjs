@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {MASCOT_SPECIES,SPECIES_PERSONALITIES,petLevel,petVitals,petMood,petBond,serializePet,handleMascotPets} from './mascot-pets.js';
 
-const owner={id:17,username:'test-user',role:'member'};
+const owner={id:17,username:'test-user',role:'member',status:'active'};
 const now=Date.parse('2026-11-02T20:00:00.000Z');
 const sample={id:5,user_id:17,species:'bloop',nickname:'Gilly',adopted_at:'2026-11-01T20:00:00.000Z',fed_at:null,played_at:null,rested_at:null,experience:140,featured:1};
 const url=s=>new URL('https://api.ash-fall.com'+s);
