@@ -21,7 +21,7 @@ finally { hook.deregister(); }
 const origin = "https://ash-fall.com";
 const command = exampleCoderReply("script from examples").answer.split("\n").find(line=>line.startsWith("script from examples:"));
 const build = "independent: build "+command;
-const migrations = ["0009_miss_chaos.sql","0011_chaos_soft_delete.sql","0152_request_rate_limits.sql","20261128_chaos_forge_artifacts.sql"];
+const migrations = ["0009_miss_chaos.sql","0011_chaos_soft_delete.sql","0152_request_rate_limits.sql","20261128_chaos_forge_artifacts.sql","20261218_chaos_workspace_isolation.sql"];
 
 function fixture(t) {
   const db = new DatabaseSync(":memory:");
