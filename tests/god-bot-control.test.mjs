@@ -31,16 +31,16 @@ test('God bot profile route uses full prefix length rather than a hard-coded off
  assert.equal('/api/god/bots/'.length,14);
 });
 
-test('bot control uses the API host and verified owner/Isis session',async()=>{
+test('bot control uses the API host and verified Lord Vader/Inquisitor session',async()=>{
  const source=dashboard.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
  const run=new AsyncFunction('document','fetch',source);
  const scenarios=[
-  [{role:'god',status:'active',staff_access:{can_eye_of_horus:true}},true],
-  [{role:'admin',status:'active',is_inquisitor:1},true],
-  [{role:'admin',status:'active',is_inquisitor:0},false],
+  [{role:'god',status:'active',staff_access:{can_eye_of_horus:true,can_theme_forge:true}},true],
+  [{role:'admin',status:'active',is_inquisitor:1,staff_access:{can_theme_forge:true}},true],
+  [{role:'admin',status:'active',is_inquisitor:0,staff_access:{can_theme_forge:false}},false],
   [{role:'member',status:'active'},false],
-  [{role:'god',status:'suspended',staff_access:{can_eye_of_horus:true}},false],
+  [{role:'god',status:'suspended',staff_access:{can_eye_of_horus:true,can_theme_forge:true}},false],
   [null,false]
  ];
  for(const [user,allowed] of scenarios){
