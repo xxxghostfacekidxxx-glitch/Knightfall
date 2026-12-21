@@ -17,7 +17,7 @@ const deprecatedDiscoveryPaths = new Set([
   "/arcade-30-games", "/arcade-30-games.html",
   "/arcade-card-board", "/arcade-card-board.html",
   "/arcade-vault", "/arcade-vault.html",
-  "/homepage", "/homepage.html", "/landing", "/landing.html", "/welcome", "/welcome.html",
+  "/homepage", "/homepage.html", "/homepage/", "/landing", "/landing.html", "/landing/", "/welcome", "/welcome.html", "/welcome/",
   "/arcade", "/arcade.html", "/games", "/games.html"
 ]);
 const validPath = path => {
