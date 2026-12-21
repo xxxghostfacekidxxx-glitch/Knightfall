@@ -215,7 +215,7 @@ proposeButton.addEventListener("click",async()=>{
    "Proposal: +"+Number(result.added_lines||0)+" / -"+Number(result.removed_lines||0)+" excerpt lines",
    "Preflight: "+preflight,
    "Status: NEEDS REVIEW. No candidate tests, code commit or deployment.",
-   "Osiris/authorized Isis next: get exact proposed text from the author,",
+   "Lord Vader/authorized Inquisitor next: get exact proposed text from the author,",
    "review with full-file context, check base SHA, run isolated tests,",
    "explicitly approve integrated code, then verify exact deployed commit.",
    "Original source: "+snapshot.sourceUrl
@@ -305,7 +305,7 @@ devSubmit.addEventListener("click",async()=>{
    clearReview("The editor changed; the old review candidate is no longer valid.");
    note(devStatus,"Editor changed. Re-stage the exact proposal before submitting.");return;
  }
- if(!window.confirm("Submit this full-file source change to the Osiris/Isis review docket? The proposal will be stored for staff review. This will NOT commit, run CI or deploy code."))return;
+ if(!window.confirm("Submit this full-file source change to the Lord Vader/Inquisitor review docket? The proposal will be stored for staff review. This will NOT commit, run CI or deploy code."))return;
  devSubmit.disabled=true;
  note(devStatus,"Rechecking the immutable main file on the server, then saving a pending review…");
  try{
@@ -337,7 +337,7 @@ reviewHandoff.addEventListener("click",async()=>{
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw Error(response.status===403?
-   "Only Osiris and the accepted Between the Flames partner can post here.":
+   "Only Lord Vader and the accepted Inquisitor can post here.":
    String(data.error||"Private handoff post failed.").slice(0,180));
   if(!data.note?.id)throw Error("Board did not confirm a saved note.");
   note(reviewStatus,"Between the Flames saved review request #"+data.note.id+
