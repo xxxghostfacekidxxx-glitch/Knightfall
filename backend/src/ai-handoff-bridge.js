@@ -1,3 +1,4 @@
+import {staffCapabilities} from "./staff-capabilities.js";
 // Individually authorized ChatGPT/GPT Action bridge for the private Knightfall handoff.
 // Browser session cookies manage keys; Bearer secrets are used only by remote assistants.
 // No shared master key, no public reads, no hidden cross-account ChatGPT access.
@@ -39,8 +40,12 @@ async function schemaReady(env){
 async function acceptedUser(env,user){
  if(!user||user.status!=='active')return false;
  if(user.role==='god')return true;
- const row=await env.DB.prepare("SELECT 1 AS ok FROM ai_handoff_partner WHERE slot=1 AND user_id=? AND status='accepted' LIMIT 1").bind(user.id).first();
- return !!row;
+ const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1 LIMIT 1").first();
+ if(!row)return false;
+ const owner=Number(row.invited_by)===Number(user.id)&&user.role==='god';
+ if(owner)return staffCapabilities({...user,is_lord_vader:1}).can_eye_of_horus===true;
+ const inquisitor=Number(row.user_id)===Number(user.id)&&row.status==='accepted'&&user.role==='admin';
+ return inquisitor&&staffCapabilities({...user,is_inquisitor:1}).can_handoff===true;
 }
 async function parseJson(request){
  if(!String(request.headers.get('content-type')||'').startsWith('application/json'))return null;
