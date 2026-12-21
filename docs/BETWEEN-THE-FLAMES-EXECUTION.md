@@ -191,3 +191,5 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Advanced the service-worker shell to `knightfall-shell-v141` so installed clients receive the entry-routing correction.
 - The service worker now bypasses the browser HTTP cache for root, `/index.html`, and standalone `/auth.html` navigations. It remains network-first and retains the cached root only as the offline fallback. This prevents a stale cached public landing document from overriding the new login/profile entry flow while online.
 - Added regression assertions for the shell version and fresh-navigation behavior.
+
+- Extended the same bounded session retry behavior to direct visits to `/auth.html`. A member who opens the login URL while the new session is briefly propagating is redirected to the intended destination once verified; confirmed guests remain on the login page. Added corresponding authentication-routing regression assertions.
