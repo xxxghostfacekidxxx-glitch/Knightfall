@@ -20,7 +20,7 @@ test("administrator mode requires a live administrator role",async()=>{
  assert.equal(await resolveCompanionMode(env,{id:1,role:"god",status:"active",is_lord_vader:1},"admin"),null);
 });
 
-test("Isis mode requires both accepted invitation and active administrator role",async()=>{
+test("Inquisitor mode requires both accepted invitation and active administrator role",async()=>{
  const env=envFor();
  assert.equal(await resolveCompanionMode(env,{id:42,role:"admin",status:"active"},"partner"),"partner");
  assert.equal(await resolveCompanionMode(env,{id:42,role:"member",status:"active"},"partner"),null);
