@@ -1,3 +1,4 @@
+import {initialCindersBalance} from "./staff-capabilities.js";
 const SKIN=new Set(['porcelain','peach','honey','olive','cocoa','violet']);
 const FACE_SHAPE=new Set(['round','soft_square','heart_face','long']);
 const HAIR=new Set(['shag','spikes','bob','mohawk','horns','buns','flop']);
@@ -59,7 +60,7 @@ export async function canViewPersonalAvatar(env,owner,viewer){
  return Boolean(await env.DB.prepare("SELECT 1 FROM friend_requests WHERE status='accepted' AND ((requester_id=? AND addressee_id=?) OR (requester_id=? AND addressee_id=?)) LIMIT 1").bind(viewer.id,owner.id,owner.id,viewer.id).first());
 }
 async function wallet(env,user){
- await env.DB.prepare('INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)').bind(user.id,(user.username==='knightfall'||['admin','moderator','god'].includes(user.role))?1000000:2000).run();
+ await env.DB.prepare('INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)').bind(user.id,initialCindersBalance(user)).run();
  const row=await env.DB.prepare('SELECT balance FROM user_wallets WHERE user_id=?').bind(user.id).first();return Number(row?.balance||0);
 }
 async function slotsFor(env,userId){
