@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import {handleThemeCrew,normalizeThemeState,normalizeGlobalControls,themePlan,THEME_CREW_PRESETS,THEME_CREW_BOTS,THEME_GLOBAL_OPTIONS} from "./theme-crew.js";
 const json=(obj,status=200,_origin,headers={})=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json",...headers}});
 function fixture(user={id:1,role:"god",status:"active",is_lord_vader:1},delegated=false){
+ const actor=user?{status:"active",...user}:null;
  const saved=new Map(),logged=[],snapshots=[];
  const env={DB:{prepare(sql){
-  return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:user.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
+  return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:actor.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
    async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:user.id,invited_by:1,status:"accepted"}:null;if(sql.startsWith("SELECT value"))return saved.has(params[0])?{value:saved.get(params[0])}:null;return null},
    async all(){
     if(sql.startsWith("SELECT key,value FROM site_settings WHERE key IN (")){
@@ -24,7 +25,7 @@ function fixture(user={id:1,role:"god",status:"active",is_lord_vader:1},delegate
    }
   }}};
  }}};
- const deps={requireUser:async()=>user,json,origin:"https://ash-fall.com",audit:async(_env,actor,_action,_target,_id,details)=>{
+ const deps={requireUser:async()=>actor,json,origin:"https://ash-fall.com",audit:async(_env,actor,_action,_target,_id,details)=>{
   logged.unshift({created_at:new Date().toISOString(),actor_id:actor.id,details});
  }};
  const req=(path,method="GET",data,origin="https://ash-fall.com")=>
