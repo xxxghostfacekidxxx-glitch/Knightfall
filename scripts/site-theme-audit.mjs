@@ -35,7 +35,7 @@ for (const path of ["community.html"]) {
 }
 const standaloneAuth=read("../public/auth.html");
 assert.doesNotMatch(standaloneAuth,/#ff55d8|#c6ff45|#a8ff3e/i,"Neon auth styling must not return");
-assert.doesNotMatch(standaloneAuth,/nav\\.js|kf-header/,"Login must stay free of the full site navigation and floating member chrome");
+assert.doesNotMatch(standaloneAuth,/nav\.js|kf-header/,"Login must stay free of the full site navigation and floating member chrome");
 assert.match(standaloneAuth,/class="entry-brand"/,"Standalone login needs its own lightweight brand mark");
 assert.doesNotMatch(read("../public/realm-polish.css"),/inset:0 -4vw auto/,"Directory decorations must not overflow mobile viewport");
 assert.match(css,/knightfall-crest-192\.png/);
