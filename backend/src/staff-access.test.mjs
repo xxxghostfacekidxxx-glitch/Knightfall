@@ -31,8 +31,10 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
       async delete() {}
     },
     DB: {
+      async batch(statements) { for (const statement of statements) writes.push(statement.sql || "BATCH"); return statements.map(() => ({ success: true, meta: { changes: 1 } })); },
       prepare(sql) {
         const query = {
+          sql,
           bind: () => query,
           async first() {
             if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: isInquisitor ? 1 : 0 };
