@@ -180,18 +180,18 @@ export async function handleThemeCrew(request,env,url,{requireUser,json,origin,a
  const user=await requireUser(request,env);
  if(!user)return reply({error:"Sign in as Knightfall staff."},401);
  // Theme authority is deliberately narrower than general administration:
- // only Osiris (GOD) or the server-verified, accepted Isis partner may inspect,
+ // only Lord Vader (GOD) or the server-verified, accepted Inquisitor may inspect,
  // preview, plan, publish, or roll back shared and realm themes. This check is
  // performed before status data or mutation handlers are exposed to the client.
  const canManageTheme=canAccessEyeOfHorus(user)||await acceptedAdminPartner(env,user);
- if(!canManageTheme)return reply({error:"Theme Engine access is restricted to Osiris and the verified Isis partner."},403);
+ if(!canManageTheme)return reply({error:"Theme Engine access is restricted to Lord Vader and the verified Inquisitor."},403);
  const canPublish=true;
  if(path==="/api/god/theme/status"&&request.method==="GET"){
   const {site,realms,globalControls}=await readThemeSnapshot(env);
   return reply({current:site,realms,globalControls,globalOptions:THEME_GLOBAL_OPTIONS,realmMeta:THEME_CREW_REALMS,presets:THEME_CREW_PRESETS,bots:THEME_CREW_BOTS,
     history:await history(env),workflow:"https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/theme-crew.yml",
     permissions:{can_view:true,can_plan:true,can_preview:true,can_publish:canPublish,can_rollback:canPublish},
-    policy:"Only Osiris and the server-verified accepted Isis partner may inspect, preview, plan, publish, or roll back themes. Every update is versioned, audited, and reversible. No arbitrary CSS endpoint."});
+    policy:"Only Lord Vader and the server-verified accepted Inquisitor may inspect, preview, plan, publish, or roll back themes. Every update is versioned, audited, and reversible. No arbitrary CSS endpoint."});
  }
  if(request.method!=="POST")return reply({error:"Unsupported Theme Crew action."},405);
  if(!allowedOrigin.has(request.headers.get("Origin")))return reply({error:"Open the staff theme console on Knightfall."},403);
