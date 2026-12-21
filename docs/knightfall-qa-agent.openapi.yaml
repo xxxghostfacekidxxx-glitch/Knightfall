@@ -3,7 +3,7 @@ info:
   title: Knightfall QA Agent API
   version: 1.0.0
   description: >-
-    Restricted QA account operations for an Osiris- or verified-Isis-issued
+    Restricted QA account operations for an Lord-Vader- or verified-Inquisitor-issued
     short-lived bearer session. Tokens must be configured as the GPT Action
     bearer secret, never pasted into a conversation.
 servers:
