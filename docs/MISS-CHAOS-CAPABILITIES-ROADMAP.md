@@ -133,7 +133,7 @@ Use the existing Cloudflare stack, cache nonpersonal public data, cap retrieval 
 4. Only after separate server-verified authorization integrate the actual reviewed code; follow `main`-only repo policy, avoid automatic branch/PR creation, confirm CI on the integrated commit, verify Pages/Worker deployment SHA, and test the resulting behavior on a real device.
 5. Monitor GitHub public API rate limits: no guarantee of unlimited no-cost HEAD inspections. Any lookup failure leaves proposals unverified, not silently accepted.
 
-**Field guide for Samantha's GPT:** `docs/MISS-CHAOS-OSIRIS-ISIS-FIELD-GUIDE.md`. Review the live authenticated Between the Flames board for newer decisions.
+**Field guide for Samantha's GPT:** `docs/MISS-CHAOS-LORD-VADER-INQUISITOR-FIELD-GUIDE.md`. Review the live authenticated Between the Flames board for newer decisions.
 
 ## Member maker extensions and staff source index (November 19, 2026)
 
