@@ -215,7 +215,7 @@ test("accepted admin partner alone receives delegated Eye of Chaos draft and rev
  assert.equal(god.can_master_control,true);
 });
 
-test("administrator mode is denied to non-admins and cannot impersonate Isis or Osiris",async()=>{
+test("administrator mode is denied to non-admins and cannot impersonate Lord Vader or Inquisitor",async()=>{
  const f=fixture();
  assert.equal((await run("/api/chaos/modes",f.env,{id:99,role:"member"})).status,200);
  assert.deepEqual((await (await run("/api/chaos/modes",f.env,{id:99,role:"member"})).json()).modes.map(m=>m.id),["standard"]);
