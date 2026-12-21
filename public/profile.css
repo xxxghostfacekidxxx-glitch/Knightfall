@@ -430,7 +430,7 @@
 /* Visible account rank, separate from authority: creator title grants no moderation rights. */
 .profile-title-badge{display:inline-flex;align-items:center;vertical-align:middle;max-width:100%;margin-left:.4rem;padding:.24rem .6rem;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.045);color:#e9e2ef;font-size:.68rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase;line-height:1.45;box-shadow:inset 0 0 18px rgba(255,255,255,.035)}
 .profile-title-badge.creator{color:#ffb4eb;background:linear-gradient(100deg,rgba(255,78,198,.15),rgba(155,74,255,.09));border-color:rgba(255,84,216,.58);box-shadow:0 0 20px rgba(255,78,198,.13)}
-.profile-title-badge.god{color:#bcff88;background:linear-gradient(100deg,rgba(172,255,98,.11),rgba(255,78,198,.12));border-color:rgba(172,255,98,.54);box-shadow:0 0 20px rgba(172,255,98,.12)}
+.profile-title-badge.lord-vader{color:#bcff88;background:linear-gradient(100deg,rgba(172,255,98,.11),rgba(255,78,198,.12));border-color:rgba(172,255,98,.54);box-shadow:0 0 20px rgba(172,255,98,.12)}
 @media(max-width:440px){.profile-title-badge{margin:.4rem 0 .1rem;display:table;width:max-content}}
 .personal-avatar-frame{width:116px;flex:0 0 116px;display:grid;justify-items:center;gap:.4rem}.personal-avatar{width:96px;height:100px;display:grid;place-items:center;overflow:hidden;border:1px solid #684372;border-radius:25px;background:radial-gradient(circle at 50% 40%,#b25b682b,transparent 70%),linear-gradient(145deg,#201326,#100d16);box-shadow:0 0 0 4px #b25b680d,0 0 28px #b25b6824}.personal-avatar svg{width:108px;height:124px;max-width:none}.personal-avatar-label{max-width:100%;padding:.2rem .55rem;border:1px solid #4c3154;border-radius:999px;background:#100d16;color:#ece1d3;font-size:.65rem;font-weight:800;letter-spacing:.07em;text-align:center;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 
@@ -457,11 +457,11 @@
 @media(prefers-reduced-motion:reduce){.profile-top .personal-avatar svg{transition:none}}
 
 /* Egyptian royal ranks are server-verified, not member-editable profile titles. */
-.profile-title-badge.isis{
+.profile-title-badge.inquisitor{
   color:#f7e0a1;background:linear-gradient(110deg,rgba(29,91,120,.4),rgba(106,51,135,.35));
   border-color:#d7a85c;box-shadow:0 0 22px rgba(215,168,92,.22);
 }
-.profile-title-badge.god{
+.profile-title-badge.lord-vader{
   color:#fbe5a0;background:linear-gradient(105deg,rgba(9,98,86,.26),rgba(164,111,43,.3));
   border-color:#e2b861;box-shadow:0 0 24px rgba(226,184,97,.25);
 }
