@@ -1,3 +1,4 @@
+import {staffCapabilities} from "./src/staff-capabilities.js";
 import {dispatchChaosTool} from "./chaos-tool-dispatch.mjs";
 import {explicitChaosMemberCall,explicitChaosSourceCalls,explicitChaosQuickCall,explicitChaosSiteCall} from "./chaos-intent-router.mjs";
 
@@ -55,9 +56,9 @@ const GOD=new Set(["god.audit_summary","god.github_health"]);
 const TOOL_INTENT=/\b(fabric|yardage|material estimates?|cost estimates?|profile|inbox|conversations?|dms?|direct messages?|convert|conversion|measurements?|inches|centimeters?|fahrenheit|celsius|notifications?|unread|alerts?|search|look\s*up|find|where|navigation|navigate|pages?|features?|games?|arcade|play|recommend|calculate|math|count|words?|reading\s*time|notes?|memos?|remember|memories|recall|moon|lunar|shadow|journal|audit|diagnostics?|report|scan|security|latest|wikipedia|research|facts?|news|today|clock|date|time|handoff|tasks?|to.do|board|tool history|tool activity|craft|patterns?|clothing|fashion|fabric|blueprints?|materials?|textures?|models?|3d|museum|artifact|wikidata|poly\s*haven|books?|novels?|literature|papers?|studies|doi|journals?|sewing|draft|cut\s*list|tote|pouch|apron|skirt|contrast|accessibility|palette|colors?|swatches?|define|dictionary|definitions?|synonyms?|resize|scaling|scale|legibility|github|open.source|repositories|code|javascript|syntax|lint|json|debug|format|prettify|flowchart|diagram|workflow|compare|diff|schema|typescript|tsx|jsx)\b/i;
 function visibleTools(principal) {
   return CHAOS_MODEL_TOOLS.filter(tool=>!MEMBER.has(tool.name)&&!GOD.has(tool.name)&&!STAFF.has(tool.name)||
-    (STAFF.has(tool.name)&&Boolean(principal?.id)&&["admin","god"].includes(principal.role))||
+    (STAFF.has(tool.name)&&Boolean(principal?.id)&&staffCapabilities(principal).can_admin)||
     (MEMBER.has(tool.name)&&Boolean(principal?.id))||
-    (GOD.has(tool.name)&&Boolean(principal?.id)&&principal.role==="god"));
+    (GOD.has(tool.name)&&Boolean(principal?.id)&&staffCapabilities(principal).can_eye_of_horus));
 }
 /** Three narrowly scoped calls at most, with server-verified identities and handlers. */
 export async function runChaosModelCalls(calls,principal,handlers={}) {
@@ -243,8 +244,8 @@ export async function inferWithChaosTools({ai,model,messages,principal,handlers=
   const base={messages,max_tokens,temperature};
   const answer=content=>ai.run(model,{...base,messages:content,...(stream?{stream:true}:{})});
   const latest=messages.filter(item=>item.role==="user").at(-1)?.content||"";
-  const staff=principal?.id&&["admin","god"].includes(principal.role)?explicitStaffFileIndexRequest(latest)||explicitStaffFileRequest(latest)||(principal.role==="admin"?explicitStaffGithubRequest(latest):null):null;
-  const obvious=staff||explicitDiffRequest(latest)||explicitJSONShapeRequest(latest)||(principal?.id&&principal.role==="god"?explicitGodGithubRequest(latest):null)||explicitGithubRequest(latest)||explicitFormatRequest(latest)||explicitFlowRequest(latest)||explicitCodeRequest(latest)||explicitContrastRequest(latest)||explicitPaletteRequest(latest)||explicitDictionaryRequest(latest)||explicitCreatorRequest(latest)||explicitMeasurementRequest(latest);
+  const staff=principal?.id&&staffCapabilities(principal).can_admin?explicitStaffFileIndexRequest(latest)||explicitStaffFileRequest(latest)||(!staffCapabilities(principal).can_eye_of_horus?explicitStaffGithubRequest(latest):null):null;
+  const obvious=staff||explicitDiffRequest(latest)||explicitJSONShapeRequest(latest)||(principal?.id&&staffCapabilities(principal).can_eye_of_horus?explicitGodGithubRequest(latest):null)||explicitGithubRequest(latest)||explicitFormatRequest(latest)||explicitFlowRequest(latest)||explicitCodeRequest(latest)||explicitContrastRequest(latest)||explicitPaletteRequest(latest)||explicitDictionaryRequest(latest)||explicitCreatorRequest(latest)||explicitMeasurementRequest(latest);
   const directMember=principal?.id?explicitChaosMemberCall(latest):null;
   const sourceCalls=explicitChaosSourceCalls(latest);
   // Pure deterministic helpers run before optional expensive model planning.
