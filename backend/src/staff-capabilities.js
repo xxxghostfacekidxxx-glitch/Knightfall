@@ -51,3 +51,9 @@ export function canAccessOwnerMailbox(user){
  // external correspondence. The owner must be the active GOD identity.
  return Boolean(user && user.status==='active' && user.role==='god' && staffCapabilities(user).can_owner_mailbox);
 }
+
+/** Preserve the established staff starting balance without trusting usernames or raw GOD labels. */
+export function initialCindersBalance(user){
+ const access=staffCapabilities(user);
+ return user&&(access.level>=2||access.track==="moderation")?1000000:2000;
+}
