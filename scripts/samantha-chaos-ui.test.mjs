@@ -23,7 +23,8 @@ test("private Samantha shell inherits real account-bound Miss Chaos with gated d
  assert.match(js,/\/api\/chaos\/companion/);
  assert.match(chat,/const companionVariant = partnerCompanion \? "partner" : ownerCompanion \? "owner"/);
  assert.match(chat,/companion:companionVariant/);
- assert.match(backend,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);\n assert.match(backend,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);
+ assert.match(backend,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
+ assert.match(backend,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);
  assert.match(companion,/mode==="partner"&&user\.role==="admin"&&scope\.role==="partner"&&scope\.royal_rank==="isis"/);
  assert.match(companion,/mode==="owner"&&user\.role==="god"&&scope\.role==="owner"&&scope\.royal_rank==="osiris"/);
 });
