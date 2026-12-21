@@ -167,7 +167,7 @@ html body>.kf-header,.kf-header{position:fixed!important;inset:0 0 auto 0!import
 .kf-ticker-row{display:flex;align-items:center;min-height:25px;gap:10px;width:100%;overflow:hidden}
 .kf-ticker-row[hidden]{display:none!important}
 .kf-ticker-label{flex:0 0 112px;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.15em;color:var(--kf-accent-bright,#f3bb80);text-align:right}
-.kf-ticker-row[data-ticker-owner="isis"] .kf-ticker-label{color:color-mix(in srgb,var(--kf-accent-bright) 55%,var(--kf-text))}
+.kf-ticker-row[data-ticker-owner="inquisitor"] .kf-ticker-label{color:color-mix(in srgb,var(--kf-accent-bright) 55%,var(--kf-text))}
 .kf-ticker-viewport{min-width:0;flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .kf-ticker-track{display:inline-block;white-space:nowrap;padding-left:100%;animation:kf-ticker-scroll 24s linear infinite;will-change:transform}
 .kf-ticker-track span{font-size:.75rem;font-weight:650;color:#e7dce8}
