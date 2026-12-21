@@ -74,7 +74,7 @@ If a required tool or connection is unavailable, state the exact blocker and con
 
 ## Samantha GPT first-time setup and QA access
 
-**Brand-new GPT? Start with [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md) for repository navigation and QA continuity, not for the paused legacy Action setup.** Samantha's current assigned work is the Celestial realms, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have no Miss Chaos tasks. Ronnie/Lord Vader handles the project overview and cross-realm coordination.
+**Brand-new GPT? Start with [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md) for repository navigation and QA continuity, not for the paused legacy Action setup.** Samantha is authorized as Grand Inquisitor and may lead Knightfall workstreams Lord Vader delegates. Celestial Sanctum and Moonology remain established work, not her exclusive assignment. Miss Chaos is Lord Vader-only.
 
 The old GPT Action installation and one-hour bearer-token procedure are paused during the custom-GPT migration. Do not configure the old Action, issue a token or repeat its setup sequence. When a Celestial task genuinely needs test fixtures, Samantha can use her own verified-Inquisitor browser session: **Admin Dashboard → System → QA Accounts**, or the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console). List first, reactivate suspended fixtures only, then verify by listing again. Never bulk-create duplicates or share passwords/tokens in chat.
 
