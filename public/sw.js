@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v139";
+const CACHE_NAME = "knightfall-shell-v140";
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -264,6 +264,8 @@ const ESSENTIAL_SHELL = [
   "/offline.html",
   "/theme.css",
   "/design-system.css",
+  "/homepage.css",
+  "/home-responsive.css",
   "/nav.js",
   "/icons/knightfall-crest-192.png"
 ];
