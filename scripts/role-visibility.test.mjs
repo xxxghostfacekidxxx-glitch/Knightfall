@@ -204,3 +204,16 @@ test("ordinary admins cannot promote, reset, revoke, or edit a pending Inquisito
  assert.match(source,/Number\(user\?\.is_inquisitor_candidate\)===1/);
  assert.match(admin,/Number\(user\.is_inquisitor_candidate\)===1/);
 });
+
+test("owner-only and delegated staff surfaces use canonical capability checks",()=>{
+ const stages=read("backend/src/chaos-repository-stages.mjs");
+ assert.match(stages,/canAccessEyeOfHorus\(user\)/);
+ const home=read("backend/src/home-activity-feed.js");
+ assert.match(home,/staffCapabilities\(user\)/);
+ const downloads=read("backend/src/admin-game-downloads.js");
+ assert.match(downloads,/staffCapabilities\(user\)\.can_admin===true/);
+ const profile=read("public/profile.js");
+ assert.match(profile,/staff_access\?\.can_eye_of_horus===true/);
+ const admin=read("public/admin.html");
+ assert.match(admin,/canManageOwner/);
+});
