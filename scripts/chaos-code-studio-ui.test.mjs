@@ -75,5 +75,5 @@ test("Between the Flames requires an explicit staff click and only sends non-cod
  assert.match(js,/Status: NEEDS REVIEW/);
  assert.match(js,/category:"update",body:reviewSummary/);
  assert.match(js,/data\.note\?\.id/);
- assert.match(js,/Only Osiris and the accepted Between the Flames partner/);
+ assert.match(js,/Only Lord Vader and the accepted Inquisitor/);
 });
