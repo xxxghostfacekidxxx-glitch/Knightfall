@@ -4,7 +4,7 @@ import {handleAiHandoffBridge} from './ai-handoff-bridge.js';
 
 const BASE='https://api.ash-fall.com/api/ai-handoff/bridge';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
-const owner={id:1,username:'knightfall',role:'god',status:'active'};
+const owner={id:1,username:'knightfall',role:'god',status:'active',is_lord_vader:1};
 const sam={id:208,username:'knightfallsamantha',role:'admin',status:'active'};
 const auth=(getUser=async()=>owner)=>({getUser,json,origin:'https://ash-fall.com',rateLimit:async()=>true});
 function request(path,method='GET',payload,token){
