@@ -10,7 +10,7 @@ const db = { prepare(sql) {
 const env = { DB: db, SESSIONS: {}, AI: {} };
 const json = (body, status) => ({ body, status });
 const request = { method: "GET" };
-const deps = role => ({ requireUser: async () => role ? { role } : null, json, origin: "https://ash-fall.com" });
+const deps = role => ({ requireUser: async () => role ? { role,status:"active",is_lord_vader:role==="god"?1:0 } : null, json, origin: "https://ash-fall.com" });
 
 test("GOD sees read-only diagnostics, not fabricated account usage", async () => {
   const result = await handleQuotaGuardian(request, env, url, deps("god"));
@@ -21,8 +21,8 @@ test("GOD sees read-only diagnostics, not fabricated account usage", async () =>
   assert.equal(result.body.worker_background_policy.mode, "unknown");
   assert.equal(result.body.free_tier_reference.kv_writes_daily, 1000);
 });
-test("ISIS, admins and anonymous users cannot access quota diagnostics", async () => {
-  for (const role of ["admin", "moderator", "member", null]) {
+test("Inquisitor, admins and anonymous users cannot access Lord Vader quota diagnostics", async () => {
+  for (const role of ["admin", "moderator", "member", "inquisitor", null]) {
     const result = await handleQuotaGuardian(request, env, url, deps(role));
     assert.equal(result.status, 403);
   }
