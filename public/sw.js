@@ -1,11 +1,10 @@
-const CACHE_NAME = "knightfall-shell-v137";
+const CACHE_NAME = "knightfall-shell-v138";
 const APP_SHELL = [
   "/",
   "/offline.html",
   "/personal-bots-offline.html",
   "/personal-bots-offline.js",
   "/theme.css","/celestial-theme-presets.css",
-  "/homepage.css",
   "/library.html",
   "/library.css",
   "/library.js",
@@ -19,7 +18,6 @@ const APP_SHELL = [
   "/force-encyclopedia.html",
   "/force-advanced-studies.html",
   "/force-practices.html",
-  "/home-responsive.css",
   "/design-system.css",
   "/section-directory.css",
   "/visual-refresh.css",
