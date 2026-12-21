@@ -1,6 +1,6 @@
 # Knightfall Authority and Permissions Matrix
 **Updated:** 2026-12-21  
-**Status:** Source changes committed to `main`; one initial regression run exposed a stale test fixture, corrected afterward; rerun and deployment verification remain pending.
+**Status:** Role refactor and naming changes deployed to production; final smoke, identity, and Theme Crew verification recorded below.
 
 This is the current implementation reference for the Lord Vader / Inquisitor permission model. It supersedes legacy role wording in older handoffs and historical guides. The live Between the Flames board remains the task/status authority.
 
@@ -63,3 +63,12 @@ No test identities were created. Existing authorization fixtures test the underl
 The initial push-triggered **Knightfall smoke and regression tests** run (run #8914, commit `3df17239ac32702c409e490ece259d04d3451f1c`) completed with JavaScript syntax validation successful and 36 of 37 focused tests passing. The sole failure was `scripts/message-membership-write-guard.test.mjs:104`: its Inquisitor fixture still used the removed `is_isis` projection, so the expected delegated capability was false.
 
 The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label in commit `e45c55fa4830f8fa76a07924edc6851714545bdb`. Additional active-route naming cleanup followed. GitHub reported no new push workflow run for the later commits, so the correction is **not yet CI-verified**. Do not mark the permission work complete or deployed until a fresh run on current `main` passes.
+
+
+## Final verification checkpoint — 2026-12-21
+
+- Production API deployment succeeded after the canonical `is_lord_vader` and `is_inquisitor` projections and role-grant guards were included.
+- Cloudflare Pages production includes the Lord Vader/Inquisitor labels and updated Between the Flames access instructions.
+- Identity QA capability matrix passed; Theme Crew workflow passed; Pages release guard passed; focused Knightfall smoke/regression tests passed.
+- Miss Chaos focused tests passed after updating private-context and delegated-review role labels.
+- The only active Inquisitor count remains zero; the accepted partner account is still a standard Member. No reactivation was performed.
