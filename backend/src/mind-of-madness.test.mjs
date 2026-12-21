@@ -23,14 +23,14 @@ test("Osiris platform and AI reliability research remains private to the owner a
  for(const id of ids.filter(id=>id!=="serial-sickert-camden-town-art")){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
-  assert.equal(row.category,"Osiris Personal Archive",id);
+  assert.equal(row.category,"Lord Vader Personal Archive",id);
   assert.ok(row.url.startsWith("https://"),id);
   assert.ok(row.description.length>100,id);
   assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
   assert.ok(!relevantMindResearch("agent reliability").some(x=>x.id===id),id);
  }
- assert.equal(searchMindResearch("cloudflare d1","Osiris Personal Archive").length,4);
- assert.ok(searchMindResearch("agent reliability","Osiris Personal Archive").length>=1);
+ assert.equal(searchMindResearch("cloudflare d1","Lord Vader Personal Archive").length,4);
+ assert.ok(searchMindResearch("agent reliability","Lord Vader Personal Archive").length>=1);
 });
 
 test("expanded local research dossiers and AI study notes remain discoverable",()=>{
@@ -128,15 +128,15 @@ test("human history collections remain indexed and private to the Osiris archive
 
  ];;
  assert.equal(expected.length,64,"the private human-history register should contain 64 unique curated records");
- assert.equal(mindResearch.filter(row=>row.category==="Osiris Personal Archive"&&row.id.startsWith("human-")).length,64,"all owner-private records must remain in the owner archive");
+ assert.equal(mindResearch.filter(row=>row.category==="Lord Vader Personal Archive"&&row.id.startsWith("human-")).length,64,"all owner-private records must remain in the owner archive");
  for(const [id,query] of expected){
   const row=mindResearch.find(x=>x.id===id);
   assert.ok(row,id);
-  assert.equal(row.category,"Osiris Personal Archive",id);
+  assert.equal(row.category,"Lord Vader Personal Archive",id);
   assert.ok(row.url.startsWith("https://"),id);
   assert.ok(row.description.length>100,id);
   assert.ok(!sharedScienceReferences.some(x=>x.id===id),id);
-  assert.ok(searchMindResearch(query,"Osiris Personal Archive").some(x=>x.id===id),query);
+  assert.ok(searchMindResearch(query,"Lord Vader Personal Archive").some(x=>x.id===id),query);
  }
  for(const query of ["brainwashing and cult history","mafia interrogation","atrocities genocide crimes against humanity"]){
   const results=relevantMindResearch(query);
@@ -148,11 +148,11 @@ test("human history collections remain indexed and private to the Osiris archive
 test("thought-reform research remains owner-private and scientifically qualified",()=>{
  const row=mindResearch.find(x=>x.id==="mind-cult-frameworks-critique");
  assert.ok(row);
- assert.equal(row.category,"Osiris Personal Archive");
+ assert.equal(row.category,"Lord Vader Personal Archive");
  assert.ok(row.description.includes("not a validated diagnostic checklist"));
  assert.ok(row.description.includes("civil liberties"));
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
- assert.ok(searchMindResearch("thought reform lifton coercive persuasion scientific debate","Osiris Personal Archive").some(x=>x.id===row.id));
+ assert.ok(searchMindResearch("thought reform lifton coercive persuasion scientific debate","Lord Vader Personal Archive").some(x=>x.id===row.id));
 });
 
 
@@ -187,7 +187,7 @@ test("Osiris research retrieval ranks private archive material without sharing i
  assert.ok(atrocities.some(x=>x.id==="human-survivor-testimony-visual-history"));
  for(const results of [mafia,cults,confessions,atrocities]){
   assert.ok(results.length<=8);
-  assert.ok(results.every(x=>["Osiris Personal Archive","Serial Killer Archive","Domestic Terrorism & Ideologically Motivated Violence","Violent Crime & Criminal Psychology"].includes(x.category)));
+  assert.ok(results.every(x=>["Lord Vader Personal Archive","Serial Killer Archive","Domestic Terrorism & Ideologically Motivated Violence","Violent Crime & Criminal Psychology"].includes(x.category)));
   assert.ok(results.every(x=>!sharedScienceReferences.some(shared=>shared.id===x.id)));
  }
  assert.deepEqual(relevantOsirisResearch(""),[]);
@@ -226,7 +226,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
  assert.ok(!sharedScienceReferences.some(x=>x.id===artRecord.id));
  const privateResults=relevantOsirisResearch("serial killer victimology modus operandi investigation capture");
  assert.ok(privateResults.length>0);
- assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Osiris Personal Archive"));
+ assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Lord Vader Personal Archive"));
  assert.equal(searchMindResearch("serial killer","Quantum physics").length,0);
 });
 
@@ -488,5 +488,5 @@ test("violent crime and criminal psychology archive adds Rule, Carlo, Vronsky an
  const privateResults=relevantOsirisResearch("serial murder criminal psychology mafia organized crime violence");
  assert.ok(privateResults.some(x=>x.id==="violent-woodfield-i5-1980-1981"));
  assert.ok(privateResults.some(x=>x.id==="violent-pitera-tommy-butcher-mafia"));
- assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Osiris Personal Archive"));
+ assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Lord Vader Personal Archive"));
 });
