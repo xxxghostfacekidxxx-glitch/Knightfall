@@ -14,6 +14,6 @@ test('global private message archive remains restricted to GOD, not administrato
 });
 test('mail rollout never represents forwarding as a Resend receiving inbox',()=>{
  assert.ok(docs.includes('receiving remains disabled'));
- assert.ok(docs.includes('OSIRIS-ONLY'));
+ assert.ok(docs.includes('LORD VADER ONLY'));
  assert.ok(docs.includes('Never auto-enroll all accounts'));
 });
