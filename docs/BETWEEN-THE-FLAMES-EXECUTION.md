@@ -178,3 +178,10 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Added regression coverage in `scripts/home-start.test.mjs` for those profile-entry guarantees.
 - Re-ran the failed smoke/regression and Pages preflight jobs. Both retries again completed in seconds with `runner_id: 0`, blank runner name, and zero executed steps. GitHub Actions runner provisioning remains the blocker; no test pass or deployment acceptance is claimed.
 - Live Pages/browser/device behavior remains unverified because the production host could not be inspected from the available session. Recheck the deployed root-to-login/profile flow and CI as soon as the runner environment is available.
+
+## Profile-first session resilience — 2026-12-21
+
+- Hardened the root entry gateway to retry transient session/API/KV reads with bounded delays (0, 600, 1,800 ms), while treating explicit 401/403 and confirmed `session_pending:false` guest responses as definitive sign-out states. A member whose session is briefly not visible is no longer immediately bounced to login.
+- Updated the profile loader to reuse the shared navigation identity bootstrap only when it is available, including a confirmed guest result. This avoids issuing a second `/api/auth/me` request just because the shared bootstrap correctly resolved to `null`.
+- Expanded `scripts/home-start.test.mjs` to cover retry timing, definitive guest responses, pending-session handling, and shared identity reuse.
+- These are source changes committed on `main`; CI runner provisioning and live Pages/browser acceptance remain separate required checks. No deployment or test pass is claimed until those checks actually execute.
