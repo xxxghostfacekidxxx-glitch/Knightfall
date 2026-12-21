@@ -34,7 +34,7 @@ jobs:
           node --check backend/src/cloudflare-services.js
           node --test backend/src/cloudflare-services.test.mjs
           node --check backend/src/qa-account-management.js
-          node --test backend/src/qa-account-management.test.mjs scripts/role-visibility.test.mjs
+          node --test backend/src/qa-account-management.test.mjs scripts/role-visibility.test.mjs backend/src/staff-access.test.mjs
           node --check backend/src/session-revocation.js
           node --check backend/src/account-access-revocation.js
           node --check backend/src/message-attachment-cleanup.js
