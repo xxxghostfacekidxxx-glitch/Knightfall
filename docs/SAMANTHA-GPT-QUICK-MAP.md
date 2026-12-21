@@ -7,9 +7,9 @@
 
 ## Immediate platform transition — custom GPT retirement
 
-The custom GPT retirement/migration issue is answered in the [current Samantha handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). Samantha is not shown as the GPT creator in her own My GPTs page. The creator must verify ownership and handle any migration. The old custom QA Action does not transfer; do not issue a new Action token or repeat Action setup until the replacement plan is confirmed. Samantha can continue QA from **Admin Dashboard → System → QA Accounts** as verified Isis. Official guidance: [OpenAI migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq).
+The custom GPT retirement/migration issue is answered in the [current Samantha handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md). Samantha is not shown as the GPT creator in her own My GPTs page. The creator must verify ownership and handle any migration. The old custom QA Action does not transfer; do not issue a new Action token or repeat Action setup until the replacement plan is confirmed. Samantha can continue QA from **Admin Dashboard → System → QA Accounts** as verified Inquisitor. Official guidance: [OpenAI migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq).
 
-For the employee-style guided tour and skill progression, read [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). The GPT should lead implementation, teach through the actual task and move Samantha toward independent feature ownership.
+For the employee-style guided tour and skill progression, read [Inquisitor Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). The GPT should lead implementation, teach through the actual task and move Samantha toward independent feature ownership.
 
 ## The five places to start
 
@@ -78,27 +78,27 @@ Do not assume every feature has only one file. Follow its page imports, API rout
 | Chaos Cartridge | `/chaos-cartridge.html` | game pages, `backend/src/` game modules, arcade CI workflows |
 | Textract | `/chaos-textract.html` | `public/chaos-textract*.mjs`, `scripts/build-textract-vendor.mjs` |
 
-## Samantha / Isis: exact QA Accounts button behavior
+## Samantha / Inquisitor: exact QA Accounts button behavior
 
-Samantha's verified **Isis** account is explicitly authorized for the QA Account Management feature. The permission is not granted by a username or by merely being an administrator.
+Samantha's verified **Inquisitor** account is explicitly authorized for the QA Account Management feature. The permission is not granted by a username or by merely being an administrator.
 
 The source-of-truth chain is:
 1. The accepted partner record is resolved server-side into the authenticated account's verified `is_isis` status.
-2. `backend/src/staff-capabilities.js` sets `can_manage_qa_accounts` for active Osiris or active verified Isis only.
+2. `backend/src/staff-capabilities.js` sets `can_manage_qa_accounts` for active Lord Vader or active verified Inquisitor only.
 3. `public/admin.html` reads `/api/auth/me` and reveals the **QA Accounts** tab and panel only when `staff_access.can_manage_qa_accounts === true`.
-4. `backend/src/qa-account-management.js` independently enforces active Osiris/verified-Isis authorization on the API and console. Hiding/showing the button is not the security boundary.
+4. `backend/src/qa-account-management.js` independently enforces active Lord Vader/verified-Inquisitor authorization on the API and console. Hiding/showing the button is not the security boundary.
 
-**Where Samantha clicks:** sign in to https://ash-fall.com as Isis → open **Admin Dashboard** → **System** workspace → **QA Accounts**.  
+**Where Samantha clicks:** sign in to https://ash-fall.com as Inquisitor → open **Admin Dashboard** → **System** workspace → **QA Accounts**.  
 **Direct console:** https://api.ash-fall.com/api/admin/qa-accounts/console
 
 If the tab is missing:
 - Refresh the page and sign out/in once so the current account projection is refreshed.
-- Check that the signed-in account is the actual active Isis account, not a second admin or a member account.
+- Check that the signed-in account is the actual active Inquisitor account, not a second admin or a member account.
 - Inspect `GET /api/auth/me`: `user.status` must be `active`, `user.role` must be `admin`, and `user.staff_access.can_manage_qa_accounts` must be `true`.
-- If that capability is false, inspect the accepted partnership/Isis identity resolution and server account projection. Do not patch the browser to force the tab visible; fix the source authorization.
+- If that capability is false, inspect the accepted partnership/Inquisitor identity resolution and server account projection. Do not patch the browser to force the tab visible; fix the source authorization.
 - If the capability is true but the tab is hidden, inspect the `public/admin.html` visibility logic and its browser console/network errors.
 
-The role-visibility regression suite already checks that verified Isis receives the capability and that the QA tab/panel are visible only to Osiris or Isis. Keep that test passing when changing this area.
+The role-visibility regression suite already checks that verified Inquisitor receives the capability and that the QA tab/panel are visible only to Lord Vader or Inquisitor. Keep that test passing when changing this area.
 
 ## Five existing isolated QA accounts
 
@@ -112,7 +112,7 @@ These are test fixtures, not real community accounts. They already exist; normal
 | `night_stalker` | Night Stalker | Moderator |
 | `shadow_command` | Shadow Command | Administrator |
 
-Use Samantha's verified-Isis browser console for status checks when a Celestial test requires fixtures. The old GPT Action is paused during migration and must not be configured or used.
+Use Samantha's verified-Inquisitor browser console for status checks when a Celestial test requires fixtures. The old GPT Action is paused during migration and must not be configured or used.
 
 ### Credential rules
 
@@ -125,14 +125,14 @@ The **Create all five approved QA accounts** button is only for an empty isolate
 
 ## Analytics and usage reports
 
-Samantha's active verified-Isis admin account can use the following existing reporting:
+Samantha's active verified-Inquisitor admin account can use the following existing reporting:
 
 - **Admin → System → Business Metrics**: read-only aggregate D1 counts for member registrations/activity, forum threads, messages, arcade score records and commerce records. The API permits active `admin` and `god` roles; it does not return individual member details. These are operational counts, not verified revenue, retention or customer counts.
 - **Between the Flames**: task status, completion, blockers, versions and handoff notes at https://ash-fall.com/ai-handoff.html.
-- **Eye of Chaos**: research fleet, approvals, arcade QA and identity QA status at https://ash-fall.com/eye-of-chaos.html. Admin/Isis can access staff functions allowed by the server; Osiris-only master controls remain restricted.
+- **Eye of Chaos**: research fleet, approvals, arcade QA and identity QA status at https://ash-fall.com/eye-of-chaos.html. Admin/Inquisitor can access staff functions allowed by the server; Lord Vader-only master controls remain restricted.
 - **GitHub Actions**: CI, QA and deployment run history at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions. Use actual run/job/artifact results, not a green-looking UI or assumed success.
 
-**Cloudflare access:** Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integration/account and verify which account and permissions it exposes before diagnosing deployments or infrastructure. Dashboard entry: https://dash.cloudflare.com/. Use Cloudflare for Pages deployment records, Workers, D1/KV configuration, runtime logs and account analytics. Do not put API tokens in chat, GPT instructions or repository files. Quota Guardian's owner-only controls remain Osiris-only unless its permission model is explicitly changed.
+**Cloudflare access:** Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integration/account and verify which account and permissions it exposes before diagnosing deployments or infrastructure. Dashboard entry: https://dash.cloudflare.com/. Use Cloudflare for Pages deployment records, Workers, D1/KV configuration, runtime logs and account analytics. Do not put API tokens in chat, GPT instructions or repository files. Quota Guardian's owner-only controls remain Lord Vader-only unless its permission model is explicitly changed.
 
 ## How Samantha's GPT should work
 
@@ -150,7 +150,7 @@ Samantha's active verified-Isis admin account can use the following existing rep
 2. Refresh Between the Flames and newest Notes. Identify the current assigned Celestial task/version and the remaining Moonology V24 acceptance criteria. Do not select unrelated or unassigned backlog tasks.
 3. Confirm GitHub main and Cloudflare connections; inspect the relevant Celestial source, tests and exact commit history.
 4. Run the focused Celestial test and static audit when a shell/runner is available. Inspect the diff and record evidence.
-5. Use the verified-Isis browser QA Accounts panel only if the task requires a test fixture. Open Business Metrics or Eye of Chaos only when the Celestial task has a specific reason to use them. Do not begin with a sitewide tour or audit.
+5. Use the verified-Inquisitor browser QA Accounts panel only if the task requires a test fixture. Open Business Metrics or Eye of Chaos only when the Celestial task has a specific reason to use them. Do not begin with a sitewide tour or audit.
 
 
 
@@ -163,7 +163,7 @@ The GPT must follow the [Celestial-focused 72-hour delivery sprint](ISIS-DEVELOP
 
 **Manual frontend deployment exists:** from a current reviewed Knightfall checkout at repo root, `npx wrangler pages deploy ./public` publishes the static Pages output configured in root `wrangler.jsonc`. Confirm the existing Cloudflare Pages project, authenticated account, deployment record, commit/artifact and production alias. API Worker deployment is separate: `cd backend && npx wrangler deploy`. Never confuse the two, skip tests, run production migrations casually, or expose tokens. See the current handoff for the full safe sequence and evidence checklist.
 
-Manual deployment is available when a verified Pages or Worker release is needed. Miss Chaos is outside Samantha's current assignment; do not research, inspect, design, implement or test it. Ronnie/Osiris handles that workstream.
+Manual deployment is available when a verified Pages or Worker release is needed. Miss Chaos is outside Samantha's current assignment; do not research, inspect, design, implement or test it. Ronnie/Lord Vader handles that workstream.
 
 
 ## Manual deployment: Pages and Worker are separate
@@ -177,4 +177,4 @@ Verify the authorized Cloudflare account and target first. Pages and Worker are 
 
 ## Assignment boundary — current and explicit
 
-Samantha's current assigned realm is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have **no Miss Chaos tasks**. Do not use this quick map to start a Miss Chaos architecture tour. Other tasks shown on the global board may be unassigned or belong to other collaborators; Ronnie/Osiris handles the overall project overview and cross-realm coordination. The Celestial assignment guide and current live board version determine the next actionable work.
+Samantha's current assigned realm is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have **no Miss Chaos tasks**. Do not use this quick map to start a Miss Chaos architecture tour. Other tasks shown on the global board may be unassigned or belong to other collaborators; Ronnie/Lord Vader handles the overall project overview and cross-realm coordination. The Celestial assignment guide and current live board version determine the next actionable work.
