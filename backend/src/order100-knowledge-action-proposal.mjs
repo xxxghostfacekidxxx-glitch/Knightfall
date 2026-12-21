@@ -8,7 +8,7 @@ import {RESEARCH_FLEET} from "./chaos-knowledge-fleet.mjs";
 import {curatedReferences} from "./order100-review-council.mjs";
 import {retrieveExperiences} from "./order100-experience-memory.mjs";
 import {readLiveResearch} from "./order100-live-research.mjs";
-import {relevantOsirisResearch} from "./mind-of-madness.mjs";
+import {relevantLordVaderResearch} from "./mind-of-madness.mjs";
 import {buildKnowledgeBrief,selectResearchSpecialists} from "./order100-knowledge-to-action.mjs";
 
 const TARGETS=Object.freeze(INTEGRATION_PATHS);
@@ -26,7 +26,7 @@ export function parseKnowledgeActionCandidate(raw){
  if(!value||typeof value.candidate!=="string"||typeof value.summary!=="string")throw Error("Candidate generator returned an incomplete result.");
  return {candidate:value.candidate,summary:value.summary.trim()};
 }
-export async function createKnowledgeActionProposal(env,{ownerId,query,target},{readSource=readKnightfallFile,inspect=inspectDevReviewCandidate,generate,getReferences=curatedReferences,getExperiences=retrieveExperiences,getLivePapers=readLiveResearch,getPrivateResearch=relevantOsirisResearch,getPeerLessons=approvedPeerLessons}={}){
+export async function createKnowledgeActionProposal(env,{ownerId,query,target},{readSource=readKnightfallFile,inspect=inspectDevReviewCandidate,generate,getReferences=curatedReferences,getExperiences=retrieveExperiences,getLivePapers=readLiveResearch,getPrivateResearch=relevantLordVaderResearch,getPeerLessons=approvedPeerLessons}={}){
  const author=Number(ownerId),objective=String(query||"").trim(),path=String(target||"");
  if(!Number.isSafeInteger(author)||author<1)throw Error("Verified Osiris owner identity required.");
  if(objective.length<12||objective.length>1000)throw Error("Describe a concrete coding objective in 12–1000 characters.");
