@@ -22,7 +22,7 @@ function setup(){
 test("registered real tools are discoverable to signed-in users only",()=>{
   assert.ok(describeChaosTools({id:42,role:"member"}).includes("user.notes"));
   assert.ok(!describeChaosTools(null).includes("user.notes"));
-  assert.ok(describeChaosTools({id:42,role:"god"}).includes("god.audit_summary"));
+  assert.ok(describeChaosTools({id:42,role:"god",is_lord_vader:1}).includes("god.audit_summary"));
 });
 test("AI can use own memory and memo titles through session-scoped D1",async()=>{
   const {handlers,sqlLog}=setup();
@@ -40,7 +40,7 @@ test("AI can use own memory and memo titles through session-scoped D1",async()=>
 test("non-GOD user cannot get GOD diagnostics",async()=>{
   const {handlers}=setup();
   await assert.rejects(runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:42,role:"member"},handlers),/authorized/);
-  const res=await runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:1,role:"god"},handlers);
+  const res=await runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:1,role:"god",is_lord_vader:1},handlers);
   assert.equal(res[0].result.total,3);
 });
 test("arcade, moon and shadow work tools return real wired results",async()=>{
