@@ -6,6 +6,7 @@ const html=read("../public/samantha-chaos.html");
 const js=read("../public/samantha-chaos.js");
 const chat=read("../public/miss-chaos.js");
 const backend=read("../backend/src/index.js");
+const companion=read("../backend/src/chaos-companion.mjs");
 test("private Samantha shell inherits real account-bound Miss Chaos with gated display",()=>{
  assert.match(html,/id="samantha-companion-gate"/);
  assert.match(html,/id="samantha-private-chat" hidden/);
@@ -23,8 +24,8 @@ test("private Samantha shell inherits real account-bound Miss Chaos with gated d
  assert.match(chat,/const companionVariant = partnerCompanion \? "partner" : ownerCompanion \? "owner"/);
  assert.match(chat,/companion:companionVariant/);
  assert.match(backend,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);\n assert.match(backend,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);
- assert.match(backend,/access\.role!=="partner"/);
- assert.match(backend,/access\.role!=="owner"\|\|user\.role!=="god"/);
+ assert.match(companion,/mode==="partner"&&user\.role==="admin"&&scope\.role==="partner"&&scope\.royal_rank==="isis"/);
+ assert.match(companion,/mode==="owner"&&user\.role==="god"&&scope\.role==="owner"&&scope\.royal_rank==="osiris"/);
 });
 test("shared board and published bot chat use explicit signed-in actions, no auto-post",()=>{
  assert.match(js,/credentials:"include"/);
