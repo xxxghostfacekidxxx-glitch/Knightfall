@@ -172,8 +172,8 @@ export async function handleEyeOfChaos(request,env,url,{requireUser,json,origin,
   // GOD retains the master execution lock. Only the accepted, already-admin
   // Between the Flames partner additionally receives versioned draft approval.
   const canApprove=isGod||await acceptedAdminPartner(env,user);
-  // Order 100 is private Osiris R&D, even when using legacy API paths.
-  if((url.pathname===API+"/knowledge"||url.pathname.startsWith(API+"/knowledge/"))&&!isGod)return respond({error:"Osiris-only research access required."},403);
+  // Order 100 is private Lord Vader R&D, even when using legacy API paths.
+  if((url.pathname===API+"/knowledge"||url.pathname.startsWith(API+"/knowledge/"))&&!isGod)return respond({error:"Lord-Vader-only research access required."},403);
  if(request.method!=="GET"){
   const incoming=request.headers.get("Origin");
   if(incoming!=="https://ash-fall.com"&&incoming!=="https://www.ash-fall.com")
