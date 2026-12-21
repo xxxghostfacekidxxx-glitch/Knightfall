@@ -177,6 +177,7 @@ test("accepted admin partner alone receives delegated Eye of Chaos draft and rev
  const f=fixture();
  const partner={id:42,role:"admin"};
  assert.equal(await acceptedAdminPartner(f.env,partner),true);
+ assert.equal(await acceptedAdminPartner(f.env,{...partner,status:"suspended"}),false,"suspended accepted partner loses delegated authority immediately");
  const rights=await companionPermissions(f.env,partner);
  assert.deepEqual(rights,{
   can_admin:true,can_eye_of_chaos:true,can_development_lead:true,can_manage_handoff:true,can_create:true,can_approve_drafts:true,
