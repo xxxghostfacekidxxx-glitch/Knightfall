@@ -142,3 +142,13 @@ test("only the owner recorded as the collaboration inviter can retain GOD authen
  assert.equal(caps.can_owner_mailbox,false);
  assert.equal(caps.can_theme_forge,false);
 });
+
+test("legacy is_isis data cannot grant rank or leadership ticker write access",()=>{
+ const caps=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ assert.equal(caps.track,"admin");
+ assert.equal(caps.can_theme_forge,false);
+ assert.equal(caps.can_publish_theme,false);
+ const source=read("backend/src/index.js");
+ assert.match(source,/staff_access.*track==="inquisitor".*ticker_inquisitor/);
+ assert.doesNotMatch(source,/Number\(user\?\.is_inquisitor\)===1\?"ticker_inquisitor"/);
+});
