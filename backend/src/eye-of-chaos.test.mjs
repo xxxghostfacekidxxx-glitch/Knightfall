@@ -65,7 +65,7 @@ function fixture(role="god",ready=true,delegated=false){
   return q;
  }};
  const env={DB:db};
- const deps={requireUser:async()=>role==="guest"?null:{id:11,role,status:"active"},rateLimit:async()=>true,
+ const deps={requireUser:async()=>role==="guest"?null:{id:11,role,status:"active",is_lord_vader:role==="god"?1:0},rateLimit:async()=>true,
   json:(data,status=200,origin,headers={})=>new Response(JSON.stringify(data),{status,headers}),origin:"https://ash-fall.com"};
  function call(path,method="GET",payload=null,from="https://ash-fall.com"){
   const options={method,headers:{origin:from,...(method!=="GET"?{"content-type":"application/json"}:{})}};
