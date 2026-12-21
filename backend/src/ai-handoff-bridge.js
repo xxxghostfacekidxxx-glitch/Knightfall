@@ -40,10 +40,10 @@ async function schemaReady(env){
 async function acceptedUser(env,user){
  if(!user||user.status!=='active')return false;
  const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1 LIMIT 1").first();
- if(!row)return false;
- const owner=Number(row.invited_by)===Number(user.id)&&user.role==='god';
+ let ownerId=null;try{const saved=await env.DB.prepare("SELECT value FROM site_settings WHERE key='lord_vader_user_id'").first();ownerId=Number(saved?.value)||null}catch{}
+ const owner=user.role==='god'&&(Number(row?.invited_by)===Number(user.id)||ownerId===Number(user.id));
  if(owner)return staffCapabilities(user).can_eye_of_horus===true;
- const inquisitor=Number(row.user_id)===Number(user.id)&&row.status==='accepted'&&user.role==='admin';
+ const inquisitor=Number(row?.user_id)===Number(user.id)&&row?.status==='accepted'&&user.role==='admin';
  return inquisitor&&staffCapabilities(user).can_handoff===true;
 }
 async function parseJson(request){
