@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {handleThemeCrew,normalizeThemeState,normalizeGlobalControls,themePlan,THEME_CREW_PRESETS,THEME_CREW_BOTS,THEME_GLOBAL_OPTIONS} from "./theme-crew.js";
 const json=(obj,status=200,_origin,headers={})=>new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json",...headers}});
-function fixture(user={id:1,role:"god"},delegated=false){
+function fixture(user={id:1,role:"god",status:"active",is_lord_vader:1},delegated=false){
  const saved=new Map(),logged=[],snapshots=[];
  const env={DB:{prepare(sql){
   return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:user.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
@@ -286,4 +286,11 @@ test("theme readers can reuse public state briefly without caching staff control
  assert.equal((await f.call("/api/theme")).cache,"private, max-age=15");
  assert.equal((await f.call("/api/god/theme/status")).cache,"private, no-store");
  assert.equal((await f.call("/api/theme","POST",{})).cache,"private, no-store");
+});
+
+
+test("a second GOD-role account without the owner identity projection is denied every Theme Crew route",async()=>{
+ const impostor=fixture({id:99,role:"god",status:"active",is_lord_vader:0});
+ for(const [path,method] of [["/api/god/theme/status","GET"],["/api/god/theme/plan","POST"],["/api/god/theme/activate","POST"],["/api/god/theme/rollback","POST"],["/api/god/theme/global","POST"],["/api/god/theme/global/rollback","POST"]])
+  assert.equal((await impostor.call(path,method,{mood:"cathedral",realm:"site",preset:"blood_moon",expectedRevision:0,controls:{density:"compact",corners:"soft",typography:"standard",effects:"subtle"}})).status,403,path);
 });
