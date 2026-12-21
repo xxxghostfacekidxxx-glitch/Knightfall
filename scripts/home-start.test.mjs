@@ -22,7 +22,7 @@ test("Knightfall root is a session-aware entry point, not a public homepage",()=
 });
 
 test("legacy landing and welcome URLs permanently return to the entry gateway",()=>{
-  for(const route of ["/homepage","/homepage.html","/landing","/landing.html","/welcome","/welcome.html"])
+  for(const route of ["/homepage","/homepage.html","/landing","/landing.html","/welcome","/welcome.html","/homepage/","/landing/","/welcome/"])
     assert.match(redirects,new RegExp("^"+route.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" \\/ 301$","m"),route);
   assert.ok(existsSync("public/auth.html"));
   assert.ok(existsSync("public/profile.html"));
