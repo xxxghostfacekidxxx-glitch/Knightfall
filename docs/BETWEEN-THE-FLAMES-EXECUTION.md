@@ -193,3 +193,13 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Added regression assertions for the shell version and fresh-navigation behavior.
 
 - Extended the same bounded session retry behavior to direct visits to `/auth.html`. A member who opens the login URL while the new session is briefly propagating is redirected to the intended destination once verified; confirmed guests remain on the login page. Added corresponding authentication-routing regression assertions.
+
+## Lord Vader / Inquisitor permissions and Samantha connection restoration — December 21, 2026
+
+- Current authority model: Lord Vader is the only GOD account. Inquisitor replaces Isis as the accepted, active Administrator partner. Only Lord Vader and verified Inquisitors can manage or publish shared Theme Crew/global CSS; member theme choices remain profile-scoped.
+- Authorization source and regression work is recorded in `docs/KNIGHTFALL-AUTHORITY-MATRIX-2026-12-21.md`. The Theme Crew route matrix now checks inactive, demoted, pending, revoked, ordinary-admin and false-GOD identities, including no-write/no-audit assertions on denied access.
+- Fixed the staff account-update test fixture after the deploy log exposed a missing mock for the role-based wallet lookup and session revocation list. Commit: `44120f8b669b48ba3d35e2fe772e81144e5c86d1`.
+- GitHub Actions accepted retries but the new attempts again failed before executing steps; no runner output or logs were produced. The earlier actionable 47/48 staff-access failure is fixed in source, but a passing full suite and API Worker deployment are still required.
+- Samantha's GitHub identity is `knightfallsamantha-Glitch`; her current `Knightfall` repository permission is already `write`. Her Cloudflare invitation has been reissued with her prior scoped developer roles and is pending acceptance. No broad account administrator access was granted.
+- Samantha's Knightfall member account remains active Member with an accepted partner record; no active Inquisitor authority and no private bridge keys are present. Do not silently promote her. Restoring private ChatGPT bridge access requires an explicit Lord Vader Inquisitor activation and a fresh connection key generated from her authenticated session.
+- Live task #290 is still the authoritative permissions work item but its old Osiris/Isis label and next-step text remain to be reconciled through the authenticated handoff API. Do not bypass task versioning/audit with direct database writes.
