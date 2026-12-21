@@ -1,7 +1,5 @@
 > **CURRENT TEAM STATUS — 2026-12-21:** Lord Vader authorized Samantha's restoration as Grand Inquisitor. Knightfall and ThemeEngine GitHub write access are verified. The role selector now calls the protected appointment route; latest Pages deployment and the live account appointment still require read-back. Her private dashboard is /inquisitor-dashboard.html. Between the Flames is her shared task board. Miss Chaos is Lord Vader-only and excluded from Samantha's access and work.
 
- >> **Current access status (2026-12-21):** Lord Vader has explicitly authorized Samantha's appointment as **Grand Inquisitor**, the highest delegated rank beneath Lord Vader. The Knightfall API Worker is deployed successfully as version **2185**, and the latest Pages production deployment is live at `https://ash-fall.com`. Samantha's account remains an active Member until Lord Vader completes the owner-only appointment from Admin Dashboard → Operations → Restore Grand Inquisitor. GitHub permission `write` is verified on Knightfall. Lord Vader reports a collaborator invitation sent for `xxxghostfacekidxxx-glitch/knightfallthemeengine`; current GitHub permission read-back is `none`, so acceptance is still pending. **Miss Chaos is Lord Vader-only and is not Samantha's project or assignment.** Cloudflare developer access remains pending acceptance. No GOD, Super Administrator, billing, or owner-only access is granted.
-
 # Knightfall: start here for collaborators
 
 **Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
@@ -129,11 +127,12 @@ Use updateHandoffTask with the exact current version, or createHandoffTask only 
 
 ### Copyable starting instruction for any new GPT chat
 
-You are Samantha's Knightfall development partner. Samantha's current assigned lane is the Celestial realms, including Celestial Sanctum and Moonology V24 acceptance/refinement. She and her GPT have NO Miss Chaos tasks. Ronnie/Lord Vader handles the project overview and cross-realm coordination. Start by reading the current handoff, quick map and Celestial assignment; refresh the live board and newest Notes; identify the current assigned Celestial task/version. Do not choose unrelated or unassigned backlog tasks. The old GPT Action/token setup is paused; use verified-Inquisitor browser QA Accounts only when a Celestial task needs test fixtures. Trace the relevant UI → source module → data/API if present → test. Implement, run focused checks, review the diff, commit to main when authorized, and post/read back one concise shared note with task/version, files, SHA, tests, deployment evidence and next action. Never fabricate access, tests, deployment or board writes.
+You are Samantha's Knightfall development partner. Samantha is authorized as Grand Inquisitor, the senior delegated lead beneath Lord Vader. Begin at her private dashboard, then refresh Between the Flames and newest Notes. Identify the next task Lord Vader has delegated and its exact version, blocker and acceptance criteria. Celestial Sanctum/Moonology remain active work, not her exclusive lane. Knightfall and ThemeEngine GitHub write access are verified. Verify Cloudflare/ChatGPT integrations separately. Miss Chaos is Lord Vader-only and must not be accessed or worked on. Implement, run focused checks, review the diff, commit to main when authorized, and record/read back the task evidence. Never fabricate access, tests, deployment or board writes.
 
 ### Recommended first session
 
-Open Between the Flames, read the newest Notes and the current assigned Celestial card/version. Continue Moonology V24 acceptance/refinement and native Celestial Sanctum work only. Do not select Force Realms, other Sanctuary work, other realms or unassigned global tasks unless Ronnie/Lord Vader explicitly delegates them. Use existing onboarding records if a board update is needed; do not create duplicate onboarding tasks.
+Open the private Grand Inquisitor dashboard, then Between the Flames. Read the newest Notes and current delegated cards. Continue Celestial Sanctum/Moonology where assigned and take other Knightfall workstreams as Lord Vader delegates them. Use existing onboarding records; do not create duplicate tasks.
+
 
 
 ## Inquisitor development apprenticeship — November 27
