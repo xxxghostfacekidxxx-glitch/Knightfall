@@ -133,7 +133,7 @@ test("QA account manager tab is separately hidden from every role except Lord Va
 
 test("only the owner recorded as the collaboration inviter can retain GOD authentication",()=>{
  const source=read("backend/src/index.js");
- assert.match(source,/ap\.slot=1 AND ap\.invited_by=users\.id\) AS is_lord_vader/);
+ assert.match(source,/ap\.slot=1 AND ap\.invited_by=users\.id\) OR EXISTS\(SELECT 1 FROM site_settings lv WHERE lv\.key='lord_vader_user_id'/);
  assert.match(source,/user\.role===\"god\"&&Number\(user\.is_lord_vader\)!==1\)return null/);
  const nonOwnerGod={status:"active",role:"god",is_lord_vader:0};
  const caps=staffCapabilities(nonOwnerGod);
