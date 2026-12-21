@@ -15,30 +15,30 @@ test("standard mode is available to every authenticated account without granting
 
 test("administrator mode requires a live administrator role",async()=>{
  const env=envFor();
- assert.equal(await resolveCompanionMode(env,{id:77,role:"admin"},"admin"),"admin");
- assert.equal(await resolveCompanionMode(env,{id:42,role:"member"},"admin"),null);
+ assert.equal(await resolveCompanionMode(env,{id:77,role:"admin",status:"active"},"admin"),"admin");
+ assert.equal(await resolveCompanionMode(env,{id:42,role:"member",status:"active"},"admin"),null);
  assert.equal(await resolveCompanionMode(env,{id:1,role:"god",status:"active",is_lord_vader:1},"admin"),null);
 });
 
 test("Isis mode requires both accepted invitation and active administrator role",async()=>{
  const env=envFor();
- assert.equal(await resolveCompanionMode(env,{id:42,role:"admin"},"partner"),"partner");
- assert.equal(await resolveCompanionMode(env,{id:42,role:"member"},"partner"),null);
- assert.equal(await resolveCompanionMode(env,{id:77,role:"admin"},"partner"),null);
- assert.equal(await resolveCompanionMode(envFor({user_id:42,invited_by:1,status:"pending"}),{id:42,role:"admin"},"partner"),null);
- assert.equal(await resolveCompanionMode(envFor({user_id:42,invited_by:1,status:"revoked"}),{id:42,role:"admin"},"partner"),null);
+ assert.equal(await resolveCompanionMode(env,{id:42,role:"admin",status:"active"},"partner"),"partner");
+ assert.equal(await resolveCompanionMode(env,{id:42,role:"member",status:"active"},"partner"),null);
+ assert.equal(await resolveCompanionMode(env,{id:77,role:"admin",status:"active"},"partner"),null);
+ assert.equal(await resolveCompanionMode(envFor({user_id:42,invited_by:1,status:"pending"}),{id:42,role:"admin",status:"active"},"partner"),null);
+ assert.equal(await resolveCompanionMode(envFor({user_id:42,invited_by:1,status:"revoked"}),{id:42,role:"admin",status:"active"},"partner"),null);
 });
 
 test("Osiris mode requires the recorded GOD owner relationship",async()=>{
  const env=envFor();
  assert.equal(await resolveCompanionMode(env,{id:1,role:"god",status:"active",is_lord_vader:1},"owner"),"owner");
  assert.equal(await resolveCompanionMode(env,{id:99,role:"god",status:"active",is_lord_vader:0},"owner"),null);
- assert.equal(await resolveCompanionMode(env,{id:1,role:"admin"},"owner"),null);
+ assert.equal(await resolveCompanionMode(env,{id:1,role:"admin",status:"active"},"owner"),null);
 });
 
 test("unknown modes and invitation lookup failures fail closed",async()=>{
- assert.equal(await resolveCompanionMode(envFor(),{id:42,role:"admin"},"god"),null);
- assert.equal(await resolveCompanionMode({DB:{prepare(){throw Error("offline")}}},{id:42,role:"admin"},"partner"),null);
+ assert.equal(await resolveCompanionMode(envFor(),{id:42,role:"admin",status:"active"},"god"),null);
+ assert.equal(await resolveCompanionMode({DB:{prepare(){throw Error("offline")}}},{id:42,role:"admin",status:"active"},"partner"),null);
 });
 
 function readyEnv(invite={user_id:42,invited_by:1,status:"accepted"}){
@@ -49,12 +49,12 @@ function readyEnv(invite={user_id:42,invited_by:1,status:"accepted"}){
 }
 
 test("private workspaces fail closed until both storage columns are migrated",async()=>{
- const user={id:42,role:"admin"};
+ const user={id:42,role:"admin",status:"active"};
  const pending=await chaosWorkspaceStatus(envFor(),user,"partner");
  assert.equal(pending.ok,false);
  assert.equal(pending.status,503);
  assert.equal(pending.migration_required,true);
- const standard=await chaosWorkspaceStatus(envFor(),{id:99,role:"member"},"standard");
+ const standard=await chaosWorkspaceStatus(envFor(),{id:99,role:"member",status:"active"},"standard");
  assert.equal(standard.ok,true);
  assert.equal(standard.mode,"standard");
  assert.equal(standard.scope_filter,false);
@@ -62,7 +62,7 @@ test("private workspaces fail closed until both storage columns are migrated",as
 
 test("workspace status enables private modes only after both D1 columns exist",async()=>{
  const env=readyEnv();
- const partner=await chaosWorkspaceStatus(env,{id:42,role:"admin"},"partner");
+ const partner=await chaosWorkspaceStatus(env,{id:42,role:"admin",status:"active"},"partner");
  assert.equal(partner.ok,true);
  assert.equal(partner.mode,"partner");
  assert.equal(partner.scope_filter,true);
@@ -70,7 +70,7 @@ test("workspace status enables private modes only after both D1 columns exist",a
  assert.equal(owner.ok,true);
  assert.equal(owner.mode,"owner");
  assert.equal(owner.scope_filter,true);
- const intruder=await chaosWorkspaceStatus(env,{id:99,role:"member"},"owner");
+ const intruder=await chaosWorkspaceStatus(env,{id:99,role:"member",status:"active"},"owner");
  assert.equal(intruder.ok,false);
  assert.equal(intruder.status,403);
 });
@@ -80,7 +80,7 @@ test("a partially applied workspace schema pauses even Standard access instead o
   async first(){return {user_id:42,invited_by:1,status:"accepted"};},
   async all(){return {results:sql.includes("chaos_conversations")?[{name:"companion_mode"}]:[]};}
  };}}};
- const result=await chaosWorkspaceStatus(env,{id:99,role:"member"},"standard");
+ const result=await chaosWorkspaceStatus(env,{id:99,role:"member",status:"active"},"standard");
  assert.equal(result.ok,false);
  assert.equal(result.status,503);
  assert.equal(result.migration_required,true);
