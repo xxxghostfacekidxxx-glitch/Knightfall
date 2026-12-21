@@ -1,7 +1,7 @@
 # Between the Flames — project roadmap and continuation register
 Updated 2026-11-27. Start here for both project collaborators and their assistants.
 
-> **Current role and access policy (2026-12-21):** Lord Vader is the sole GOD-mode authority. Inquisitor replaces the former Isis delegated rank and retains its full permission set, including Theme Crew editing, publishing, rollback, delegated development review, and approved project workflows. Inquisitor requires both the accepted partner record and active Administrator status. Members may select available themes and customize only their own profile. The live account check found one active GOD account and no active Inquisitor; the former partner account remains a standard Member with delegated access suspended. Its accepted partnership record is retained for history and grants no Inquisitor/shared-handoff powers while the account is a Member. Samantha's external GPT, Cloudflare, and GitHub access were not verified in this role check; do not assume access or restore it. Historical Osiris/Isis references are legacy labels, not permission grants.
+> **Current role and access policy (2026-12-21):** Lord Vader is the sole GOD-mode authority. Inquisitor replaces the former Isis delegated rank and retains its full permission set, including Theme Crew editing, publishing, rollback, delegated development review, and approved project workflows. Inquisitor requires both the accepted partner record and active Administrator status. Members may select available themes and customize only their own profile. The live account check found one active GOD account and no active Inquisitor; the former partner account remains a standard Member with delegated access suspended. Its accepted partnership record is retained for history and grants no Inquisitor/shared-handoff powers while the account is a Member. Samantha's external GPT, Cloudflare, and GitHub access were not verified in this role check; do not assume access or restore it. Retired role labels are historical only and grant no permissions.
 
 **Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
 
@@ -111,7 +111,7 @@ Start with the [mentoring and system-navigation manual](INQUISITOR-DEVELOPMENT-A
 
 
 ## Assigned starting workstream — November 27
-Osiris has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-ISIS-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
+Lord Vader has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-ISIS-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
 
 
 ### 14. The Veil — Kemet and occult reference collections
@@ -145,11 +145,11 @@ Osiris has designated Celestial Sanctum as Samantha and her GPT's first developm
 ## November 27 — executable compiler and code interpretation
 - Iron Crucible: real WebAssembly emitter, no-import execution, VM comparison and binary export. Six native emitter fixtures passed on Node 22.16.0; full integration and deployment pending.
 - Miss Chaos existing code inspection: structural AST summaries, functions/classes/loops/branches/import/export counts, async signatures, regression fixtures committed; dependency-backed tests pending CI.
-- Osiris tool quarantine: six individually reviewable source candidates (Tree-sitter, Pyright, Tokenizers, llama.cpp, LM Evaluation Harness, Wasmtime). No installation or publication. Alien Eyes remains software-project inspection, not personal account correlation.
+- Lord Vader tool quarantine: six individually reviewable source candidates (Tree-sitter, Pyright, Tokenizers, llama.cpp, LM Evaluation Harness, Wasmtime). No installation or publication. Alien Eyes remains software-project inspection, not personal account correlation.
 - Research roster cadence remains three assignments per hour (72/day maximum attempted, 22 hours per rotation); live successful run rate and neural quality not verified. No live task board write.
 
-## November 28 — Osiris-only authorization and Order 66 activation
-- All seven registered tools authorized for Osiris only; prior distribution intents normalize to Osiris, and explicitly scrapped tools remain disabled. Six upstream readiness checks and owner-only per-agent evidence ledger implemented; six external engines still require installation and runtime integration.
+## November 28 — Lord Vader-only authorization and Order 66 activation
+- All seven registered tools authorized for Lord Vader only; prior distribution intents normalize to Lord Vader, and explicitly scrapped tools remain disabled. Six upstream readiness checks and owner-only per-agent evidence ledger implemented; six external engines still require installation and runtime integration.
 - Dedicated collector activation migration, peer sharing independent of successful network collection, daily synthetic training cadence. Global master pause retained. Live migration, authenticated runtime, actual learning counts and CI remain pending. See [implementation record](OSIRIS-ORDER66-2026-11-28.md).
 
 ## November 28 — Order 66 live bootstrap and continuation
@@ -166,7 +166,7 @@ Osiris has designated Celestial Sanctum as Samantha and her GPT's first developm
 
 - Direct D1 fallback credentials returned HTTP 403. Replaced with exact-repository/workflow/main-branch GitHub OIDC, fixed current-slot public discovery results, canonical source validation, replay reservation, pause enforcement and one retry per failed claim. No runner database credential or arbitrary SQL access. Production OIDC acceptance pending.
 
-- Restored dedicated Alien Eyes software workspace with owner verification, readable metadata, catalog cards, report export and direct Osiris link. Research fallback first deployed upload returned HTTP 401; added boolean-only runner OIDC diagnostics. Do not claim automatic collection successful before production readback.
+- Restored dedicated Alien Eyes software workspace with owner verification, readable metadata, catalog cards, report export and direct Lord Vader link. Research fallback first deployed upload returned HTTP 401; added boolean-only runner OIDC diagnostics. Do not claim automatic collection successful before production readback.
 
 - All six native engine acceptance jobs confirmed successful at run 46112183898, including the corrected llama.cpp headless build and fixture inference. This confirms isolated runner execution, not production callable integration.
 
@@ -184,7 +184,7 @@ Osiris has designated Celestial Sanctum as Samantha and her GPT's first developm
 
 - Original specialist trainer optimization: sequentially accumulate client weights into one Float64Array instead of holding 66 full model copies; typed numeric buffers and allocation-light softmax. All 66 client updates and existing summation order retained. Checkpoint format unchanged; numeric parity and workflow verification required. No paid compute.
 
-- Original curriculum tutor: deterministic BM25-style retrieval over 72 authored lessons with evidence IDs and abstention for unsupported terms. Independent of external AI and third-party libraries. Explicit Osiris-only endpoint and console; no replacement of public chat, no account-scanning functions. Test/deployment pending.
+- Original curriculum tutor: deterministic BM25-style retrieval over 72 authored lessons with evidence IDs and abstention for unsupported terms. Independent of external AI and third-party libraries. Explicit Lord Vader-only endpoint and console; no replacement of public chat, no account-scanning functions. Test/deployment pending.
 
 - Context 003 original eight-position language model: 120 authored technical sentences, separate validation and one-time initial evaluation; transfer previous two-position weights, train 66 simulated clients, streaming aggregation. Candidate gate requires lower known-token loss and nondecreasing known-token accuracy. Initial test not used for daily selection. No external model or paid compute. Checkpoint and actual initial metrics in repository; serving remains unchanged.
 
@@ -258,7 +258,7 @@ Owner command `build composed script:` accepts explicit acyclic steps (add/sub/m
 - Follow-up stabilization: parallel independent specialist practice receipts and archive counts, same-request private companion scope reuse (no permission changes), standalone Cinder Sequences provenance inventory includes its actual module and shared deck assets. Hourly read-only Fist of Chaos monitoring configured. Production recovery run 46312658118 processed 15/15 assignments; latest readback 89 successful, 67 specialists with success, 214 tool references and 9,525 coding peer exchanges. Runtime/arcade CI still subject to full verification.
 
 ### 2026-11-29 Eye of Horus command center
-- Overview, Forge, AI laboratory, Art studio, Fist of Chaos, Integrations, Fractured Mind and Records separated into lazy-loaded workspaces. No default retained member-record query. Existing Osiris tool gate and GOD records gate preserved. Local workbench uses Acorn, original numeric Python frontend, original BPE tokenizer, Chaos Core inference, authored benchmark and WebAssembly validation. Six upstream runtimes remain uninstalled; exact source intake remains through Build Insight. No submitted code executed; no publication or role changes. Native CI and real browser acceptance pending.
+- Overview, Forge, AI laboratory, Art studio, Fist of Chaos, Integrations, Fractured Mind and Records separated into lazy-loaded workspaces. No default retained member-record query. Existing Lord Vader tool gate and GOD records gate preserved. Local workbench uses Acorn, original numeric Python frontend, original BPE tokenizer, Chaos Core inference, authored benchmark and WebAssembly validation. Six upstream runtimes remain uninstalled; exact source intake remains through Build Insight. No submitted code executed; no publication or role changes. Native CI and real browser acceptance pending.
 
 ### 2026-11-29 continued command center cleanup
 - Preserved all 59 Forge command examples, searchable categories, draft-safe filters and upload race guard. Artifact list refresh only when a result creates an artifact.
@@ -269,10 +269,10 @@ Owner command `build composed script:` accepts explicit acyclic steps (add/sub/m
 - Corrected theme VM browser API fixture and dock click contract assertions following the previous failed release guard. Eye of Horus uses in-flight read coalescing, read-only 20s deadline, and page-local request timing counters. Scope remains server-authorized. Hidden/offline floating chat polling is stopped and resumed without altering realtime transport. Quiet unchanged handoff snapshots no longer rebuild the task DOM. Order 100 council reuses immutable mission tokens; scheduled research batch size unchanged. Mobile Eye styles scoped to the dashboard. Live task-board acceptance, Worker/KV usage metrics and physical-device latency remain unverified. Do not mark completed before CI and deployment readback.
 
 ### 2026-11-29 Fist of Chaos command center
-- Eye of Horus #fleet consolidates Order 100 research operations, manual bounded runs, evidence and software review, export, master control, specialist learning ledger, local council and coding coverage. Both staff and owner dashboards use one shared research component; staff retains existing delegated permissions. Private tooling remains Osiris-gated. Existing Forge, model, native integration and art workbenches are reused rather than duplicated. Per-specialist independent D1 reads run concurrently. Actual upstream installation, live device and deployment checks remain pending.
+- Eye of Horus #fleet consolidates Order 100 research operations, manual bounded runs, evidence and software review, export, master control, specialist learning ledger, local council and coding coverage. Both staff and owner dashboards use one shared research component; staff retains existing delegated permissions. Private tooling remains Lord Vader-gated. Existing Forge, model, native integration and art workbenches are reused rather than duplicated. Per-specialist independent D1 reads run concurrently. Actual upstream installation, live device and deployment checks remain pending.
 
 ### Correction: strict separation of the Eyes
-Eye of Chaos retains shared staff operations and existing Isis/Osiris approvals. Order 100 research UI is exclusive to Eye of Horus; legacy research API paths reject non-GOD users, including delegated Isis. Arcade QA remains independent. This supersedes the earlier shared research component decision.
+Eye of Chaos retains shared staff operations and existing Lord Vader/Inquisitor approvals. Order 100 research UI is exclusive to Eye of Horus; legacy research API paths reject non-GOD users, including delegated Inquisitor. Arcade QA remains independent. This supersedes the earlier shared research component decision.
 
 ### Private repository implementation workbench
 Moved the developer docket and repository intake from Eye of Chaos to Eye of Horus. Miss Chaos chat points to the private workbench. Repository URLs trigger pinned intake and compatible candidate preparation, with explicit review before the existing isolated CI queue applies to main. Large upstream repositories fall back to bounded partial inventory; Python/Rust/C/C++ source can be reviewed for adaptation. Native upstream installation is not established by this change.
@@ -300,7 +300,7 @@ Moved the developer docket and repository intake from Eye of Chaos to Eye of Hor
 ### Shared archive streamlining and repair briefs
 - Indexed specialist reference retrieval by learner and newest receipt, with deterministic entity tie-breaker. Added exact outstanding metadata review counts independent of unrelated archive reviews, evidence-derived repair briefs with explicit verification and no automatic code execution, and aligned peer knowledge labels with automatic archive screening. No software permission changes.
 
-### Mind of Madness — Osiris research atlas (2026-11-30)
+### Mind of Madness — Lord Vader research atlas (2026-11-30)
 - Source-present: owner-only research workspace, existing live military catalog, quantum/particle physics, astrophysics and cosmology reference collection, shared science references for specialist learning views, topic-based Miss Chaos retrieval. [Scope and verification](MIND-OF-MADNESS.md).
 - Next: verify CI, deployed route and role denial, mobile acceptance; inventory further owner-designated collections with provenance. Do not claim live task-board synchronization until verified.
 
@@ -404,7 +404,7 @@ Original 3-block, 4-head causal attention decoder with tied embeddings, byte voc
 
 
 ## December 2 — Strict standalone text-chat preview
-Verified Osiris owner chat supports engine=standalone using fixed private CHAOS_LOCAL service binding and SHA-256 pinned checkpoint. Server CHAOS_INFERENCE_MODE=standalone forces this branch and rejects non-owner access in this experimental phase. Missing binding, missing pin, bad checkpoint, offline service, oversize prompt, empty result and photos fail closed; no hosted model, tool planner, retry or external inference. Existing hosted adapter explicitly rejects standalone mode. Local service only receives the current bounded prompt, not private memory/history or account credentials. Standard chat configuration remains unchanged until deployment and quality acceptance. Binding and hosted infrastructure not yet configured; no production replacement claim. Unit tests cover successful local response and zero hosted fallback on errors.
+Verified Lord Vader owner chat supports engine=standalone using fixed private CHAOS_LOCAL service binding and SHA-256 pinned checkpoint. Server CHAOS_INFERENCE_MODE=standalone forces this branch and rejects non-owner access in this experimental phase. Missing binding, missing pin, bad checkpoint, offline service, oversize prompt, empty result and photos fail closed; no hosted model, tool planner, retry or external inference. Existing hosted adapter explicitly rejects standalone mode. Local service only receives the current bounded prompt, not private memory/history or account credentials. Standard chat configuration remains unchanged until deployment and quality acceptance. Binding and hosted infrastructure not yet configured; no production replacement claim. Unit tests cover successful local response and zero hosted fallback on errors.
 
 
 ## December 2 — Chaos Core 007 continued base-model training
@@ -426,7 +426,7 @@ Original 008 weights preserved and extended to eight residual transformer blocks
 
 For Samantha and her GPT, use [the current GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) as the current permission, project-state and technical continuation guide. This roadmap remains a phase index; the live D1 board remains the only task-status authority.
 
-Recent task knockout: #183 (Osiris/Isis permission reconciliation), #206 (Boogie legendary pet) and #25 (public profiles/custom themes) are done and archived from the active board. Last read-back after those closures: 195 active tasks. #290 remains in progress pending dedicated authenticated ownership/authorization audit credentials; do not close it based on role-matrix or UI-only checks.
+Recent task knockout: #183 (Lord Vader/Inquisitor permission reconciliation), #206 (Boogie legendary pet) and #25 (public profiles/custom themes) are done and archived from the active board. Last read-back after those closures: 195 active tasks. #290 remains in progress pending dedicated authenticated ownership/authorization audit credentials; do not close it based on role-matrix or UI-only checks.
 
 Next focused workstreams: #159 universal pet renderer, #211 legendary family gallery/Creator Foundry indexing, #290 authenticated audit, and #44 sitewide Gothic theme audit. Refresh live task versions and choose no more than three actionable IDs.
 
