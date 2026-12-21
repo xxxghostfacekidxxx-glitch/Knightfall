@@ -16,6 +16,8 @@ test("Knightfall root is a session-aware entry point, not a public homepage",()=
   assert.match(html,/serviceWorker\.register\("\/sw\.js"\)/);
   assert.doesNotMatch(html,/id="start-here"|kf-realm-atlas|home-activity-list|Explore for free/);
   assert.match(html,/href="\/auth\.html\?mode=login&amp;next=%2Fprofile\.html"/);
+  assert.match(nav,/href="\/profile\.html">My Profile</);
+  assert.doesNotMatch(nav,/My Knightfall Home/);
 });
 
 test("legacy landing and welcome URLs permanently return to the entry gateway",()=>{
