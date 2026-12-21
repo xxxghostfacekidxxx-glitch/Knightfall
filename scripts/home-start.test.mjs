@@ -5,6 +5,7 @@ import {readFileSync,existsSync} from "node:fs";
 const read=name=>readFileSync("public/"+name,"utf8");
 const html=read("index.html");
 const redirects=read("_redirects");
+const nav=read("nav.js");
 
 test("Knightfall root is a session-aware entry point, not a public homepage",()=>{
   assert.match(html,/<title>Entering Knightfall<\/title>/);
