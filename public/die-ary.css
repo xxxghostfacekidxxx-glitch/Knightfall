@@ -66,3 +66,30 @@
 .diary-entry-actions .button{border-color:var(--diary-accent);background:linear-gradient(180deg,var(--diary-bright),var(--diary-accent));color:#fff;font-weight:800}
 .diary-entry-actions .delete-entry{border-color:#56306b;color:#ffb0a4}
 @media(max-width:560px){.diary-entry-summary{align-items:flex-start}.diary-entry-meta{width:100%;padding-left:1.4rem}.diary-inline-foot{align-items:flex-start}.diary-entry-actions{width:100%}.diary-entry-actions button{flex:1}}
+
+/* Die-ary visual refinement: dark vellum, ember accents and quiet depth. */
+.diary-shell{width:min(980px,92%);padding-top:clamp(1.5rem,4vw,3.5rem)}
+.diary-hero{position:relative;padding:clamp(1.8rem,5vw,3.5rem);margin:0 0 1.5rem;border:1px solid rgba(178,91,104,.32);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 85% 10%,rgba(178,91,104,.19),transparent 42%),radial-gradient(ellipse at 5% 100%,rgba(91,54,112,.17),transparent 45%),linear-gradient(145deg,rgba(25,19,24,.98),rgba(8,9,14,.98));box-shadow:0 24px 65px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)}
+.diary-hero:after{content:"✦";position:absolute;right:clamp(1rem,5vw,3rem);top:1rem;font-size:clamp(4rem,13vw,9rem);line-height:1;color:rgba(205,150,169,.09);pointer-events:none}
+.diary-hero h1{position:relative;z-index:1;font-size:clamp(2.8rem,9vw,5.4rem);letter-spacing:-.075em;text-shadow:0 8px 35px rgba(0,0,0,.35)}
+.diary-intro{position:relative;z-index:1;max-width:650px;font-size:1rem;color:#d0c4cb}
+.diary-privacy{position:relative;z-index:1;border-color:rgba(178,91,104,.28);border-left-width:3px;background:rgba(7,7,12,.55);backdrop-filter:blur(8px)}
+.diary-card{border-color:rgba(178,91,104,.23);border-radius:17px;background:linear-gradient(150deg,rgba(24,19,25,.98),rgba(9,10,15,.98));box-shadow:0 18px 48px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.025)}
+.diary-card-head h2,.diary-entries-section h2{color:#f2e6ec}
+.diary-entry{border-color:rgba(174,119,145,.24);border-radius:14px;background:linear-gradient(145deg,rgba(24,19,28,.96),rgba(10,11,16,.98));box-shadow:0 9px 24px rgba(0,0,0,.14);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.diary-entry:hover{border-color:rgba(201,126,157,.52);box-shadow:0 12px 28px rgba(0,0,0,.23)}
+.diary-entry[open]{border-color:rgba(201,126,157,.62);box-shadow:0 15px 38px rgba(0,0,0,.25),0 0 25px rgba(178,91,104,.07)}
+.diary-entry-summary{min-height:64px;padding:1.05rem 1.2rem}
+.diary-entry-title{font-size:1rem;letter-spacing:-.01em;color:#f4e9ee}
+.diary-entry-meta{color:#9a8995}
+.diary-inline-editor{border-top-color:rgba(174,119,145,.2);padding:0 1.2rem 1.2rem}
+.diary-inline-editor label{color:#e0d3dc}
+.diary-inline-editor input,.diary-inline-editor textarea{border-color:#493647;background:rgba(5,6,11,.82);border-radius:10px;color:#f7edf2}
+.diary-inline-editor input:focus,.diary-inline-editor textarea:focus{border-color:#b87998;outline-color:rgba(184,121,152,.35)}
+.diary-inline-editor textarea{min-height:260px;line-height:1.8}
+.diary-entry-actions .button{box-shadow:0 7px 18px rgba(178,91,104,.15)}
+.diary-entry-actions .delete-entry{background:rgba(42,17,28,.7)}
+.diary-empty{border-color:rgba(174,119,145,.28);background:rgba(19,15,23,.5);color:#b7a8b4}
+#diary-form input,#diary-form textarea{border-color:#493647;background:rgba(5,6,11,.82);border-radius:10px}
+#diary-form textarea{min-height:220px}
+@media(max-width:560px){.diary-hero{padding:1.5rem 1.1rem;border-radius:16px}.diary-entry-summary{padding:1rem}.diary-inline-editor{padding:0 1rem 1rem}}
