@@ -158,7 +158,7 @@ Samantha's production identity was checked against the live Knightfall D1 databa
 
 The owner-only route `POST /api/god/grand-inquisitor/restore` verifies Lord Vader's authenticated GOD capability, the exact Samantha account email, the active account, and the accepted partner record before it promotes the account to `admin` and writes `grand_inquisitor_user_id`. It then reads the account back and verifies the derived rank. The Admin Dashboard exposes this action only to Lord Vader under Operations. This route does not grant or modify GOD identity, private vault access, owner mailbox access, or Lord Vader's exclusive powers.
 
-The appointment still requires an authenticated Lord Vader browser session and a deployed Worker containing this route. GitHub Actions runner allocation has recently failed before job steps; until deployment succeeds, the dashboard action cannot run against production. Do not manually write the D1 setting or claim the appointment is complete.
+The appointment still requires Lord Vader's authenticated browser session. The API route is deployed in Worker version 2185. The production Admin Dashboard Operations button is the currently deployed path; the corrected Users → role dropdown is committed to main and its latest Pages deployment is still queued. Do not manually write the D1 setting or claim the appointment is complete.
 
 ## Deployment recovery and collaborator scope — 2026-12-21 latest
 
@@ -169,3 +169,15 @@ The appointment still requires an authenticated Lord Vader browser session and a
 - **Remaining appointment gate:** live D1 read-back still shows Samantha as active `member`, accepted slot-1 Inquisitor partner, and `is_grand_inquisitor=0`. The owner-only route is deployed, but the actual appointment has not run. Lord Vader must activate it from Admin Dashboard → Operations → Restore Grand Inquisitor using his authenticated session. Never bypass this with a direct D1 write.
 - **GitHub Actions is a separate issue:** failed jobs still have no runner assignment, steps or logs. This no longer blocks Worker deployment because Cloudflare Workers Builds now provides the working production route.
 - **Collaborator boundaries:** Samantha has verified `write` permission on Knightfall. The invitation to `knightfallthemeengine` is reported sent, but GitHub currently reads her permission as `none`, so acceptance is not yet confirmed. Her permission on the Miss Chaos repository is `none`; Miss Chaos remains Lord Vader-only and is not Samantha's assignment.
+
+
+## Grand Inquisitor dashboard and role-selector correction — 2026-12-21
+
+- The Users role dropdown previously exposed Grand Inquisitor as an ordinary role value and sent it through the generic /api/admin/users/:id PATCH route. That is the wrong operation because Grand Inquisitor is a separately owner-assigned rank stored in site_settings.
+- The selector is now restricted to Samantha's accepted Inquisitor account. Selecting Grand Inquisitor calls the protected POST /api/god/grand-inquisitor/restore endpoint, displays the server result, refreshes the user list, and reloads the account state. It does not send the special rank through the generic role PATCH.
+- Samantha's private dashboard has been added at public/inquisitor-dashboard.html and is served at https://ash-fall.com/inquisitor-dashboard.html. It checks the authenticated session and requires Samantha's exact account identity, active Grand Inquisitor track and shared-handoff capability before showing its workspace.
+- Admin Operations now links to the private dashboard for users with can_manage_handoff. The dashboard links to Between the Flames, Admin, Theme Forge, Eye of Chaos, Celestial work and the two approved GitHub repositories.
+- GitHub collaborator permission read-back now confirms write access for Samantha on both Knightfall and ThemeEngine. Miss Chaos repository permission remains none.
+- Latest read-only production D1 check still shows Samantha (user 208) as active member and grand_inquisitor_user_id is null. No promotion has occurred yet.
+- Latest Pages deployments for the role-selector correction and updated handoff/dashboard changes are queued on main. The already deployed Operations appointment button remains the current production fallback while Cloudflare Pages finishes the newer commits.
+- JavaScript syntax checks passed for public/admin.html, public/inquisitor-dashboard.html and public/ai-handoff.js. The GitHub Actions regression workflows still fail before creating steps/logs, so automated suite execution remains unverified.
