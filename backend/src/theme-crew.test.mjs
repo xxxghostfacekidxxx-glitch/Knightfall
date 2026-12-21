@@ -6,8 +6,8 @@ function fixture(user={id:1,role:"god",status:"active",is_lord_vader:1},delegate
  const actor=user?{status:"active",...user}:null;
  const saved=new Map(),logged=[],snapshots=[];
  const env={DB:{prepare(sql){
-  return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:typeof delegated==="number"?delegated:actor.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
-   async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:typeof delegated==="number"?delegated:user.id,invited_by:1,status:"accepted"}:null;if(sql.startsWith("SELECT value"))return saved.has(params[0])?{value:saved.get(params[0])}:null;return null},
+  return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:typeof delegated==="number"?delegated:delegated&&typeof delegated==="object"?delegated.user_id:actor.id,invited_by:1,status:typeof delegated==="object"?delegated.status:"accepted"}:null;return null;},bind(...params){return {
+   async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:typeof delegated==="number"?delegated:delegated&&typeof delegated==="object"?delegated.user_id:user.id,invited_by:1,status:typeof delegated==="object"?delegated.status:"accepted"}:null;if(sql.startsWith("SELECT value"))return saved.has(params[0])?{value:saved.get(params[0])}:null;return null},
    async all(){
     if(sql.startsWith("SELECT key,value FROM site_settings WHERE key IN (")){
      snapshots.push(params);
@@ -311,8 +311,8 @@ test("Theme Crew rejects stale, inactive, demoted and merely invited Inquisitor 
  const denied=[
   ["suspended accepted Inquisitor",{id:42,role:"admin",status:"suspended"},true],
   ["demoted accepted partner",{id:42,role:"member",status:"active"},true],
-  ["pending administrator",{id:42,role:"admin",status:"active"},false],
-  ["revoked administrator",{id:42,role:"admin",status:"active"},false],
+  ["pending administrator",{id:42,role:"admin",status:"active"},{user_id:42,status:"pending"}],
+  ["revoked administrator",{id:42,role:"admin",status:"active"},{user_id:42,status:"revoked"}],
   ["second GOD identity",{id:99,role:"god",status:"active",is_lord_vader:0},false],
   ["ordinary administrator",{id:9,role:"admin",status:"active"},false]
  ];
