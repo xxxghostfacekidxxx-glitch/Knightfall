@@ -45,7 +45,7 @@ Between the Flames is a two-way handoff, not just a task list. You must use its 
 - Keep working on safe, independent tasks while waiting. Do not turn one unanswered question into a full stop.
 - Never include passwords, bearer tokens, API keys, private messages or sensitive member data in shared notes.
 
-Copy the question/response format from the [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md#two-way-samantha-gpt--osiris-handoff-questions-answers-and-decisions). The shared note is the durable coordination record; GitHub main remains the code record and Cloudflare remains the deployment record.
+Copy the question/response format from the [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md#two-way-samantha-gpt--lord-vader-handoff-questions-answers-and-decisions). The shared note is the durable coordination record; GitHub main remains the code record and Cloudflare remains the deployment record.
 
 
 ## Urgent platform transition: custom GPT retirement and QA continuity
