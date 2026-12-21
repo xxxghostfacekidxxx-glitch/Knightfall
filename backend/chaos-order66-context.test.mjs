@@ -108,6 +108,6 @@ test("live Miss Chaos chat route enforces server-resolved companion boundaries b
  assert.match(route,/else if\(companionMode==="standard"\)\{try\{utilityContext\+=publicKnowledgeToActionContext\(message\)/);
  // Prompt-level restrictions are explicit as well as tool/backend permissions.
  assert.match(route,/PRIVATE ADMINISTRATOR COMPANION:[\s\S]*?You do NOT have access to Between the Flames, Inquisitor's private workspace/);
- assert.match(route,/PRIVATE PARTNER COMPANION:[\s\S]*?The Inquisitor is NOT Lord Vader and does not hold GOD mode/);
+ assert.match(route,/PRIVATE PARTNER COMPANION:[\s\S]*?The Inquisitor is not Lord Vader and does not hold GOD mode/);
  assert.match(route,/PRIVATE OWNER COMPANION:[\s\S]*?Never reveal Samantha's private account conversations/);
 });
