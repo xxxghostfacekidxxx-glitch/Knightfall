@@ -126,7 +126,7 @@ export async function handleAiHandoff(request,env,url,{getUser,json,origin,rateL
  }
  if(path==='/invite'&&request.method==='DELETE'){
    if(!isGod)return respond({error:'Only Ronnie can revoke access.'},403);
-   await env.DB.prepare('DELETE FROM ai_handoff_partner WHERE slot=1').run();
+   await env.DB.prepare("UPDATE ai_handoff_partner SET status='revoked',accepted_at=NULL WHERE slot=1").run();
    return respond({ok:true});
  }
  if(!canRead)return respond({error:'Accept your invitation to access this list.'},403);
