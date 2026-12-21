@@ -46,7 +46,7 @@ test('Accepted Inquisitor receives the handoff with requested message',async()=>
  assert.match(packet,/keep the shared to-do list current/i);
  assert.match(packet,/do not claim an update occurred unless the site confirmed it/i);
 });
-test('Owner writes reject a missing browser Origin',async()=>{
+test('Lord Vader writes reject a missing browser Origin',async()=>{
  const env=stub();
  const url=new URL('https://api.ash-fall.com/api/ai-handoff/tasks');
  const req=request('/tasks','POST',{title:'Test'},'');
