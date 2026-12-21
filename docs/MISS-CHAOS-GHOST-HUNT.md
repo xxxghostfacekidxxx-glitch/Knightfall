@@ -26,7 +26,7 @@ Run:
 A passing local or CI test does not prove that the Cloudflare Worker has deployed the new revision.
 
 ## Report builder
-- The Osiris-only Ghost Hunt page includes a client-side report builder for title, case/reference number, receiving agency/unit, preparer, date, executive summary, observations/chronology, and source references.
+- The Lord Vader-only Ghost Hunt page includes a client-side report builder for title, case/reference number, receiving agency/unit, preparer, date, executive summary, observations/chronology, and source references.
 - Each source is added only after the existing official-domain and timestamp validator responds. The browser keeps report fields and source list in memory only; no report data is posted to the API, saved to local/session storage, or written to D1.
 - The user can preview, print/save as PDF through the browser, or download a standalone HTML report. Nothing is emailed or transmitted to an agency.
 - Public-source discovery accepts organization, business, public-agency, and public-project scopes. It returns up to eight unverified discovery leads; it does not fetch or authenticate the original publisher content. Search excerpts are retained only in the tab-local draft, explicitly labeled as unverified snippets, and HTML-escaped in the report.
