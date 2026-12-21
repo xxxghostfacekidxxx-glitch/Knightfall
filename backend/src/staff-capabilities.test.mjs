@@ -33,23 +33,23 @@ test("Administrator inherits both tracks, God inherits both plus Eye of Horus",(
  assert.equal(god.can_eye_of_horus,true);
  assert.equal(staffCapabilities({role:"member"}).level,0);
 });
-test("Osiris is owner rank, and Isis is only the DB-verified accepted admin partner",()=>{
- const osiris=staffCapabilities({role:"god",username:"knightfall"});
- const isis=staffCapabilities({role:"admin",is_isis:1,username:"knightfallsamantha"});
+test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted admin partner",()=>{
+ const lordVader=staffCapabilities({role:"god",username:"knightfall"});
+ const inquisitor=staffCapabilities({role:"admin",is_isis:1,username:"knightfallsamantha"});
  const ordinaryAdmin=staffCapabilities({role:"admin",is_isis:0});
- assert.deepEqual([osiris.level,isis.level,ordinaryAdmin.level],[4,3,2]);
- assert.deepEqual([osiris.rank_name,isis.rank_name,ordinaryAdmin.rank_name],["Osiris","Isis","Administrator"]);
- assert.deepEqual([osiris.rank_code,isis.rank_code,ordinaryAdmin.rank_code],["osiris","isis","admin"]);
- assert.equal(isis.can_eye_of_chaos,true);
- assert.equal(osiris.can_theme_forge,true);assert.equal(isis.can_theme_forge,true);
- assert.equal(osiris.can_publish_theme,true);assert.equal(isis.can_publish_theme,true);
+ assert.deepEqual([lordVader.level,inquisitor.level,ordinaryAdmin.level],[4,3,2]);
+ assert.deepEqual([lordVader.rank_name,inquisitor.rank_name,ordinaryAdmin.rank_name],["Lord Vader","Inquisitor","Administrator"]);
+ assert.deepEqual([lordVader.rank_code,inquisitor.rank_code,ordinaryAdmin.rank_code],["lord_vader","inquisitor","admin"]);
+ assert.equal(inquisitor.can_eye_of_chaos,true);
+ assert.equal(lordVader.can_theme_forge,true);assert.equal(inquisitor.can_theme_forge,true);
+ assert.equal(lordVader.can_publish_theme,true);assert.equal(inquisitor.can_publish_theme,true);
  assert.equal(ordinaryAdmin.can_theme_forge,false);assert.equal(ordinaryAdmin.can_publish_theme,false);
- assert.equal(isis.can_eye_of_horus,false);
- assert.equal(isis.can_delegate_approval,true);
- assert.equal(osiris.can_eye_of_horus,true);
+ assert.equal(inquisitor.can_eye_of_horus,false);
+ assert.equal(inquisitor.can_delegate_approval,true);
+ assert.equal(lordVader.can_eye_of_horus,true);
  assert.equal(ordinaryAdmin.can_delegate_approval,false);
- for(const fake of [{role:"member",is_isis:1},{role:"moderator",is_isis:1},{role:"admin",public_title:"Isis"}]){
-   assert.notEqual(staffCapabilities(fake).rank_name,"Isis");
+ for(const fake of [{role:"member",is_isis:1},{role:"moderator",is_isis:1},{role:"admin",public_title:"Inquisitor"}]){
+   assert.notEqual(staffCapabilities(fake).rank_name,"Inquisitor");
    assert.equal(staffCapabilities(fake).can_eye_of_horus,false);
  }
 });
