@@ -93,7 +93,7 @@ if(panel){
    }catch(error){note(String(error.message||"Cannot prepare these candidate inputs."),true);}
    finally{button.disabled=false;}
  }
- // Inquisitor replaces the legacy Isis delegated reviewer role.
+ // Inquisitor is the current delegated reviewer role.
 async function expandReview(row,slot,button,canApprove){
    if(slot.dataset.loaded==="true"){slot.hidden=!slot.hidden;return;}
    button.disabled=true;
