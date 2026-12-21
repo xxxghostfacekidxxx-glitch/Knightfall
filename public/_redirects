@@ -12,6 +12,9 @@
 /landing.html / 301
 /welcome / 301
 /welcome.html / 301
+/homepage/ / 301
+/landing/ / 301
+/welcome/ / 301
 
 # One public arcade directory: Chaos Cartridge.
 # Do not redirect playable game pages, the progress page, or the active card rooms.
