@@ -34,7 +34,7 @@ test("Administrator inherits both tracks, God inherits both plus Eye of Horus",(
  assert.equal(staffCapabilities({role:"member"}).level,0);
 });
 test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted admin partner",()=>{
- const lordVader=staffCapabilities({role:"god",username:"knightfall"});
+ const lordVader=staffCapabilities({role:"god",username:"knightfall",is_lord_vader:1});
  const inquisitor=staffCapabilities({role:"admin",is_inquisitor:1,username:"knightfallsamantha"});
  const ordinaryAdmin=staffCapabilities({role:"admin",is_inquisitor:0});
  assert.deepEqual([lordVader.level,inquisitor.level,ordinaryAdmin.level],[4,3,2]);
@@ -86,7 +86,7 @@ test("Admin User Command lists Creator as a separately selectable member track",
 
 test("Private mailbox capability is restricted to an active GOD account",()=>{
  const roles=[
-  [{role:"god",status:"active"},true],
+  [{role:"god",status:"active",is_lord_vader:1},true],
   [{role:"god",status:"suspended"},false],
   [{role:"admin",status:"active",is_inquisitor:1},false],
   [{role:"admin",status:"active"},false],
