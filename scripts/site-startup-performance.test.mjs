@@ -7,14 +7,14 @@ const settings=source.slice(source.indexOf("async function getSettings(env, keys
 const auth=source.match(/async function getUser\(request, env\) \{[^\n]+\}/)?.[0];
 const accountRead=source.match(/async function readAuthenticatedAccount\(env,userId\) \{[^\n]+\}/)?.[0];
 test("public settings preserve defaults and explicit empty values in one bound database read",async()=>{
- const getSettings=new Function("SETTING_DEFAULTS",settings+";return getSettings")({maintenance_mode:"false",site_name:"Knightfall",ticker_osiris:"fallback"});
+ const getSettings=new Function("SETTING_DEFAULTS",settings+";return getSettings")({maintenance_mode:"false",site_name:"Knightfall",ticker_lord_vader:"fallback"});
  let queries=0;
  const env={DB:{prepare(sql){
   queries++;assert.equal(sql,"SELECT key,value FROM site_settings WHERE key IN (?,?,?,?)");
-  return {bind(...args){assert.deepEqual(args,["maintenance_mode","site_name","ticker_osiris","ticker_isis"]);return this},
-   all:async()=>({results:[{key:"site_name",value:"Ash-Fall"},{key:"ticker_osiris",value:""}]})};
+  return {bind(...args){assert.deepEqual(args,["maintenance_mode","site_name","ticker_lord_vader","ticker_inquisitor"]);return this},
+   all:async()=>({results:[{key:"site_name",value:"Ash-Fall"},{key:"ticker_lord_vader",value:""}]})};
  }}};
- assert.deepEqual(await getSettings(env,["maintenance_mode","site_name","ticker_osiris","ticker_isis"]),{maintenance_mode:"false",site_name:"Ash-Fall",ticker_osiris:"",ticker_isis:null});
+ assert.deepEqual(await getSettings(env,["maintenance_mode","site_name","ticker_lord_vader","ticker_inquisitor"]),{maintenance_mode:"false",site_name:"Ash-Fall",ticker_lord_vader:"",ticker_inquisitor:null});
  assert.deepEqual(await getSettings(env,[]),{});assert.equal(queries,1);
 });
 test("authentication uses one account query without allowing suspended or service identities",async()=>{
