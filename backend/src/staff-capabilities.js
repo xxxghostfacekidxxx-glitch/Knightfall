@@ -1,6 +1,6 @@
-// Internal roles stay stable for authentication. Osiris and Isis are VERIFIED
-// Knightfall ceremonial ranks layered on top of the existing permission system.
-// Only the live, accepted partnership record may mark an admin as Isis.
+// Internal account roles and immutable IDs stay stable for authentication.
+// Lord Vader is the sole GOD rank. Inquisitor is the accepted delegated admin rank.
+// The legacy database projection is retained until its schema migration is reviewed.
 export function staffCapabilities(user) {
   // A stale role on a suspended/deleted account must not keep authority when
   // capabilities are evaluated outside the normal session lookup path.
@@ -8,27 +8,27 @@ export function staffCapabilities(user) {
   const role=String(user?.role||"member").trim().toLowerCase();
   const title=String(user?.public_title||"").trim().toLowerCase();
   const god=active&&role==="god",admin=active&&(god||role==="admin");
-  const isis=active&&role==="admin"&&Number(user?.is_isis)===1;
+  const inquisitor=active&&role==="admin"&&Number(user?.is_isis)===1;
   const moderator=active&&role==="moderator";
   const digitalCreator=active&&role==="member" && title==="digital creator";
   const canModerate=admin||moderator;
   // Moderators have the moderation track only. Creator Foundry and advanced
   // bot building are granted to administrators, God, and verified creators.
   const canCreate=admin||digitalCreator;
-  const level=god?4:isis?3:admin?2:moderator||digitalCreator?1:0;
-  const track=god?"osiris":isis?"isis":admin?"admin":moderator?"moderation":digitalCreator?"creation":"member";
-  const rank_name=god?"Osiris":isis?"Isis":admin?"Administrator":moderator?"Moderator":digitalCreator?"Digital Creator":"Member";
+  const level=god?4:inquisitor?3:admin?2:moderator||digitalCreator?1:0;
+  const track=god?"lord_vader":inquisitor?"inquisitor":admin?"admin":moderator?"moderation":digitalCreator?"creation":"member";
+  const rank_name=god?"Lord Vader":inquisitor?"Inquisitor":admin?"Administrator":moderator?"Moderator":digitalCreator?"Digital Creator":"Member";
   return {
     level, track, rank_name, rank_code:track, staff:level>0,
     can_moderate:canModerate, can_create:canCreate, can_admin:admin,
-    // Isis is the accepted partner with delegated development-lead authority.
+    // Inquisitor is the accepted partner with delegated development-lead authority.
     // This is explicit metadata, not a second account role or owner escalation.
-    can_development_lead:isis, can_manage_handoff:god||isis,
+    can_development_lead:inquisitor, can_manage_handoff:god||inquisitor,
     // Dedicated QA fixture administration. Never inherited by ordinary admins.
-    can_manage_qa_accounts:god||isis,
+    can_manage_qa_accounts:god||inquisitor,
     can_eye_of_chaos:admin, can_eye_of_horus:god,
-    can_delegate_approval:god||isis,
-    can_theme_forge:god||isis, can_publish_theme:god||isis,
+    can_delegate_approval:god||inquisitor,
+    can_theme_forge:god||inquisitor, can_publish_theme:god||inquisitor,
     can_private_vault:god,
     can_read_handoff:god||Boolean(active&&user&&Number(user.is_isis)===1),
     can_handoff:god||Boolean(active&&user&&(Number(user.is_isis)===1||Number(user.handoff_invited)===1)),
