@@ -17,7 +17,7 @@ try{
    let status=200,json={};
    if(p==="/api/auth/me"){json=role==="guest"?{}:{user:{id:1,username:"fixture",status:"active",role:"god",staff_access:{can_admin:true}}};status=role==="guest"?401:200;}
    else if(p==="/api/god/eye/status"){status=role==="guest"?401:200;json={god:role!=="guest",datasets:[{id:"direct_messages",label:"Messages"}]};}
-   else if(p==="/api/god/eye/tools"){status=role==="owner"?200:403;json=role==="owner"?{publication:"Osiris only",tools:[{id:"tree-sitter",name:"Tree-sitter",description:"Syntax trees",decision:"osiris",execution:"not installed",native:{engine:"Acorn"}}]}:{error:"Verified Osiris owner required"};}
+   else if(p==="/api/god/eye/tools"){status=role==="owner"?200:403;json=role==="owner"?{publication:"Lord Vader only",tools:[{id:"tree-sitter",name:"Tree-sitter",description:"Syntax trees",decision:"lord_vader",execution:"not installed",native:{engine:"Acorn"}}]}:{error:"Verified Lord Vader owner required"};}
    else if(p==="/api/god/eye/roundtable/progress"&&role==="owner"&&paths.filter(x=>x===p).length===1){status=503;json={error:"Temporary research outage"};}
    else if(p==="/api/god/eye/roundtable/progress")json={kind:"research-aggregate",as_of:new Date().toISOString(),runs:[{status:"complete",n:15}],recent:[{status:"complete",n:15}],tools:[],knowledge:[],lessons:7,enabled:true,verifiedSpecialists:100,peerExchanges:9500};
    else if(p==="/api/god/chaos/status"){assert.equal(role,"owner");json={schema_ready:true,execution_paused:false,permissions:{can_control:true,can_approve:true}};}
