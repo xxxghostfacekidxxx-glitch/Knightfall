@@ -10,7 +10,7 @@ export function staffCapabilities(user) {
   const role=String(user?.role||"member").trim().toLowerCase();
   const title=String(user?.public_title||"").trim().toLowerCase();
   const god=active&&role==="god",admin=active&&(god||role==="admin");
-  const inquisitor=active&&role==="admin"&&Number(user?.is_inquisitor)===1;
+  const inquisitor=active&&role==="admin"&&Number(user?.is_inquisitor??user?.is_isis)===1;
   const moderator=active&&role==="moderator";
   const digitalCreator=active&&role==="member" && title==="digital creator";
   const canModerate=admin||moderator;
