@@ -5,9 +5,9 @@ export async function companionScope(env,user){
  const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1").first();
  const accepted=row?.status==="accepted";
  if(user.role==="god"&&Number(row?.invited_by)===Number(user.id))
-  return {role:"owner",accepted:true,owner_id:Number(user.id),royal_rank:"osiris"};
+  return {role:"owner",accepted:true,owner_id:Number(user.id),royal_rank:"lord_vader"};
  if(accepted&&Number(row.user_id)===Number(user.id))
-  return {role:"partner",accepted:true,owner_id:Number(row.invited_by),royal_rank:user.role==="admin"?"isis":null};
+  return {role:"partner",accepted:true,owner_id:Number(row.invited_by),royal_rank:user.role==="admin"?"inquisitor":null};
  if(user.role==="admin")return {role:"admin",accepted:false,owner_id:null};
  return {role:"member",accepted:false,owner_id:null};
 }
@@ -24,8 +24,8 @@ export async function resolveCompanionMode(env,user,requested="standard"){
  if(mode==="standard")return mode;
  let scope;try{scope=await companionScope(env,user)}catch{return null}
  if(mode==="admin"&&user.role==="admin"&&(scope.role==="admin"||scope.role==="partner"))return mode;
- if(mode==="partner"&&user.role==="admin"&&scope.role==="partner"&&scope.royal_rank==="isis")return mode;
- if(mode==="owner"&&user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="osiris")return mode;
+ if(mode==="partner"&&user.role==="admin"&&scope.role==="partner"&&scope.royal_rank==="inquisitor")return mode;
+ if(mode==="owner"&&user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="lord_vader")return mode;
  return null;
 }
 
@@ -61,7 +61,7 @@ function permissionsForScope(user,delegated){
  const base=staffCapabilities(user);
  return {
    can_admin:base.can_admin,can_eye_of_chaos:base.can_eye_of_chaos,
-   // The accepted-partner lookup is the authoritative Isis grant. The users table
+   // The accepted-partner lookup is the authoritative Inquisitor grant. The users table
    // intentionally has no is_isis column, so never rely on a copied session flag.
    can_development_lead:delegated,can_manage_handoff:base.can_eye_of_horus||delegated,
    can_create:base.can_create,can_approve_drafts:base.can_eye_of_horus||delegated,
@@ -76,12 +76,12 @@ export async function companionPermissions(env,user){
  * The accepted invitation does not grant administrator/GOD permissions. */
 export function companionModeList(scope){
  const modes=[{id:"standard",label:"Miss Chaos",detail:"My regular account-bound assistant",full_chat:"/miss-chaos.html"}];
- if(scope?.role==="admin"||scope?.role==="partner"&&scope?.royal_rank==="isis")modes.push({id:"admin",label:"Administrator · Private Chaos",detail:"Private staff assistant with expanded administrative tools",full_chat:"/miss-chaos.html?companion=admin"});
+ if(scope?.role==="admin"||scope?.role==="partner"&&scope?.royal_rank==="inquisitor")modes.push({id:"admin",label:"Administrator · Private Chaos",detail:"Private staff assistant with expanded administrative tools",full_chat:"/miss-chaos.html?companion=admin"});
  if(scope?.accepted&&scope.role==="owner")modes.push({
-   id:"owner",label:"Osiris · Private Chaos",detail:"Owner-only command workspace and project coordination",full_chat:"/miss-chaos.html?companion=owner"
+   id:"owner",label:"Lord Vader · Private Chaos",detail:"Owner-only command workspace and project coordination",full_chat:"/miss-chaos.html?companion=owner"
  });
- if(scope?.accepted&&scope.role==="partner"&&scope.royal_rank==="isis")modes.push({
-   id:"partner",label:scope.royal_rank==="isis"?"Isis · Private Chaos":"Private Partner",detail:"My private assistant, verified collaborator tools and Between the Flames",full_chat:"/samantha-chaos.html"
+ if(scope?.accepted&&scope.role==="partner"&&scope.royal_rank==="inquisitor")modes.push({
+   id:"partner",label:scope.royal_rank==="inquisitor"?"Inquisitor · Private Chaos":"Private Partner",detail:"My private assistant, verified collaborator tools and Between the Flames",full_chat:"/samantha-chaos.html"
  });
  return modes;
 }
@@ -138,7 +138,7 @@ async function consultOwnerBot(request,env,user,{rateLimit,respond}){
  if(!await rateLimit(env,request,"chaos-partner-bot-chat",6,60,user.id))
   return respond({error:"Bot consultation limit reached. Try again later."},429);
  const scope=await companionScope(env,user);
- if(scope.role!=="partner"||user.role!=="admin")return respond({error:"Accepted Isis administrator access required."},403);
+ if(scope.role!=="partner"||user.role!=="admin")return respond({error:"Accepted Inquisitor administrator access required."},403);
  if(!env.AI||typeof env.AI.run!=="function")return respond({error:"Existing AI service is unavailable."},503);
  const size=Number(request.headers.get("content-length")||0);
  if(size>4400)return respond({error:"Bot prompt is too large."},413);
@@ -241,12 +241,12 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
     workspace_storage:storage.ok?(storage.schema_ready?"ready":"migration_pending"):"inconsistent",
     private_modes_available:storage.ok&&storage.schema_ready});
   }
-  if(!(scope.role==="owner"||scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="isis"))return respond({error:"This page requires an authorized private companion account."},403);
-  return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Isis Miss Chaos":scope.role==="admin"?"Administrator Miss Chaos":"Osiris Miss Chaos",
+  if(!(scope.role==="owner"||scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="inquisitor"))return respond({error:"This page requires an authorized private companion account."},403);
+  return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Inquisitor Miss Chaos":scope.role==="admin"?"Administrator Miss Chaos":"Lord Vader Miss Chaos",
    account_bound:true,private_chats:true,private_memories:true,
    links:{chat:scope.role==="partner"?"/samantha-chaos.html":scope.role==="admin"?"/miss-chaos.html?companion=admin":"/miss-chaos.html?companion=owner",
     ...(scope.role==="partner"||scope.role==="owner"?{board:"/ai-handoff.html"}:{}),bots:"/personal-bots.html",
     ...(permissions.can_admin?{admin:"/admin.html",eye_of_chaos:"/eye-of-chaos.html",foundry:"/devil-tools.html",theme_crew:"/theme-crew.html"}:{})},
-   note:scope.role==="admin"?"Administrator workspace is account-bound. Between the Flames and Isis/Osiris private contexts are not available.":"Your private chat and memory belong only to your account. Share handoff notes only when you submit them."});
+   note:scope.role==="admin"?"Administrator workspace is account-bound. Between the Flames and Inquisitor/Lord Vader private contexts are not available.":"Your private chat and memory belong only to your account. Share handoff notes only when you submit them."});
  }catch{return respond({error:"Companion service temporarily unavailable."},503);}
 }
