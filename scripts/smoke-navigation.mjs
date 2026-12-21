@@ -133,6 +133,7 @@ try {
         const isStaff = admin || session.name === "moderator";
         assert.equal(await staff.isVisible(), isStaff);
         if (isStaff) {
+          await account.click(); // Close the profile menu before opening the staff menu.
           await staff.click();
           assert.equal(await nav.getByRole("link", { name: "Moderation" }).isVisible(), admin || session.name === "moderator");
           assert.equal(await nav.locator(".kf-god-eye-link").isVisible(),rights.can_eye_of_horus);
