@@ -134,3 +134,26 @@ test("public profile owner shortcuts lead to account hub, not scattered tools",(
  assert.match(ownerActions[0],/href=\\"\/account\.html\\"/);
  assert.doesNotMatch(ownerActions[0],/profile-edit\.html|avatar-studio\.html|die-ary\.html|mascot-pets\.html|friends\.html/);
 });
+
+test("generated profile section links use matching space-free fragment IDs",()=>{
+ const start=js.indexOf("function refreshProfileJump(){");
+ const end=js.indexOf("function applyProfileLayout(",start);
+ assert.ok(start>=0&&end>start);
+ const sections=new Map([[".profile-birth-chart",{id:"",hidden:false}],[".activity-grid",{id:"",hidden:false}]]);
+ const nav={children:[],setAttribute(){},append(link){this.children.push(link);}};
+ const root={querySelector(selector){
+   if(selector===".profile-actions-wrap")return {after(node){assert.equal(node,nav);}};
+   return sections.get(selector)||null;
+ }};
+ let connected=false;
+ const document={createElement(tag){return tag==="nav"?nav:{href:"",textContent:""};}};
+ const context={root,document,connectProfileJump(node){assert.equal(node,nav);connected=true;},profileJumpObserver:null};
+ new Script(js.slice(start,end)+"\nrefreshProfileJump();").runInNewContext(context);
+ assert.ok(connected);
+ assert.equal(nav.children.length,2);
+ for(const [index,section] of [...sections.values()].entries()){
+   assert.doesNotMatch(section.id,/\s/);
+   assert.equal(nav.children[index].href,"#"+section.id);
+ }
+ assert.equal(sections.get(".profile-birth-chart").id,"profile-section-birth-chart");
+});
