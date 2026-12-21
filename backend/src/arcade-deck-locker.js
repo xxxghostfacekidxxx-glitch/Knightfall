@@ -1,3 +1,4 @@
+import {initialCindersBalance} from "./staff-capabilities.js";
 /* Deck Locker: private account-scoped cosmetic profile. All current skins free.
  * 0122_deck_locker_accounts.sql must be applied before activating these endpoints.
  * Local arcade play claims are rate-limited cosmetic achievements, NOT security proofs.
@@ -81,7 +82,7 @@ export async function handleArcadeDeckLocker(request,env,url,{getUser,json,rateL
  if(!user)return send({error:"Sign in to sync your Deck Locker."},401);
  const userId=Number(user.id);
  if(request.method==="GET"){
-  await env.DB.prepare("INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)").bind(userId,(user.username==="knightfall"||["admin","moderator","god"].includes(user.role))?1000000:2000).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)").bind(userId,initialCindersBalance(user)).run();
   return send(await readAccount(env,userId));
  }
  if(!await rateLimit(env,request,"deck-locker-write",70,60,userId))
@@ -111,7 +112,7 @@ export async function handleArcadeDeckLocker(request,env,url,{getUser,json,rateL
   const item=CINDER_DECK_SKINS[body.skin_id];
   // The browser supplies only an ID. SQLite validates tier, price, balance and
   // one-purchase-per-account atomically using the 0142 triggers.
-  await env.DB.prepare("INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)").bind(userId,(user.username==="knightfall"||["admin","moderator","god"].includes(user.role))?1000000:2000).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)").bind(userId,initialCindersBalance(user)).run();
   const current=await readAccount(env,userId);
   if(current.owned_cinder_skin_ids.includes(item.id))return send({error:"You already own this deck skin.",...current},409);
   if(item.kind==="vip"&&!current.vip_active)return send({error:"An active VIP membership is required for this design.",...current},403);
