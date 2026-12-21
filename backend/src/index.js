@@ -150,7 +150,7 @@ async function getUser(request, env) { const session = await getSession(request,
 async function requireUser(request, env) { return getUser(request, env); }
 function isAdmin(user) { return staffCapabilities(user).can_admin===true; }
 function isModerator(user) { return staffCapabilities(user).can_moderate===true; }
-function startingWalletBalance(user) { return user && staffCapabilities(user).level>0 ? 1000000 : 2000; }
+function startingWalletBalance(user) { const access=staffCapabilities(user); return user && (access.level>=2||access.track==="moderation") ? 1000000 : 2000; }
 async function ensureWallet(env, user) { await env.DB.prepare("INSERT OR IGNORE INTO user_wallets (user_id,balance) VALUES (?,?)").bind(user.id, startingWalletBalance(user)).run(); }
 async function audit(env, user, action, targetType = null, targetId = null, details = {}) { try { await env.DB.prepare("INSERT INTO audit_logs (actor_id,action,target_type,target_id,details,created_at) VALUES (?,?,?,?,?,?)").bind(user?.id ?? null,String(action).slice(0,120),targetType ? String(targetType).slice(0,40) : null,targetId != null && Number.isFinite(Number(targetId)) ? Number(targetId) : null,JSON.stringify(details).slice(0,4000),new Date().toISOString()).run(); } catch (error) { console.error("audit_log_failed", error); } }
 
@@ -323,7 +323,7 @@ async function uniqueSlug(title, env) { const base=slugify(title); let slug=base
 
 
 function chaosOwner(user){return !!user&&user.role==="god"&&user.status==="active"&&Number(user.is_lord_vader)===1;}
-function isProtectedStaffAccount(user) { const access=staffCapabilities(user); return access.can_eye_of_horus===true||access.rank_code==="inquisitor"; }
+function isProtectedStaffAccount(user) { const access=staffCapabilities(user); return user?.role==="god"||user?.username==="knightfall"||access.rank_code==="inquisitor"; }
 const ADULT_MODE_GUIDANCE="ADULT MODE: The signed-in account has self-attested to being 18 or older. Do not refuse merely because a conversation involves adult sexuality. You may discuss mature sexual topics, sensual romance, and consensual erotic roleplay involving clearly adult fictional participants, with a natural, nonjudgmental tone. Keep consent, boundaries, and adult status clear. Never sexualize minors or age-ambiguous characters, facilitate sexual exploitation or non-consensual abuse, or ignore higher-priority safety requirements. The age gate does not override the AI provider rules.";
 const GENERAL_MODE_GUIDANCE="ADULT MODE IS NOT ENABLED: Keep sexual content non-explicit and do not provide erotic roleplay. Adult access is restricted to explicitly NSFW public bots and personal bots after 18+ confirmation. Always follow higher-priority safety requirements.";
 const MISS_CHAOS_NO_NSFW_GUIDANCE="MISS CHAOS CONTENT BOUNDARY: You are the general-purpose Miss Chaos companion, not an NSFW bot. Do not generate explicit sexual content or erotic roleplay, even if the user confirms they are an adult. Keep sexual topics non-graphic and suitable for general audiences; you may provide respectful, non-explicit relationship, consent, or sexual-health information. If asked for explicit content, briefly explain that this bot is not configured for NSFW and redirect without shaming the user. Follow all higher-priority safety requirements.";
