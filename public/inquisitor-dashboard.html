@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#100c18">
+<title>Grand Inquisitor | Private Knightfall Dashboard</title>
+<link rel="stylesheet" href="/theme.css"><script src="/nav.js" defer></script>
+<style>
+:root{color-scheme:dark}.gi-shell{width:min(1120px,calc(100% - 28px));margin:32px auto 80px;color:var(--kf-text,#f2e9dc)}.gi-hero,.gi-card,.gi-gate{background:linear-gradient(145deg,rgba(47,31,57,.94),rgba(17,16,25,.96));border:1px solid rgba(211,174,120,.32);border-radius:18px;padding:clamp(18px,3vw,30px);box-shadow:0 16px 48px #0005}.gi-hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}.gi-kicker{letter-spacing:.18em;font-size:.75rem;color:#d7b887}.gi-hero h1{font-size:clamp(2rem,5vw,3.7rem);margin:.25em 0}.gi-hero p{max-width:700px;line-height:1.65}.gi-sigil{font-size:clamp(3rem,8vw,6rem);color:#d7b887}.gi-status{padding:12px 15px;border-radius:10px;background:#17131f;margin:16px 0}.gi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}.gi-card h2{font-size:1.1rem;margin:.1rem 0 .6rem}.gi-card p{line-height:1.55;color:#d2c8d9}.gi-card a,.gi-button{display:inline-block;margin-top:10px;color:#f3d7a6;text-decoration:none;border:1px solid #98764f;border-radius:10px;padding:10px 13px}.gi-card a:hover,.gi-button:hover{background:#382a3f}.gi-note{margin-top:18px;color:#e6d6c4;line-height:1.7}.gi-footer{opacity:.75;margin-top:22px;font-size:.9rem}@media(max-width:620px){.gi-hero{grid-template-columns:1fr}.gi-sigil{display:none}}
+</style>
+</head>
+<body><header class="kf-header"></header>
+<main class="gi-shell">
+<nav aria-label="Breadcrumb"><a href="/admin.html">Admin Dashboard</a> / Private Inquisitor Workspace</nav>
+<header class="gi-hero"><div><p class="gi-kicker">KNIGHTFALL · PRIVATE DELEGATED COMMAND</p><h1>Grand Inquisitor's Sanctum</h1><p>Your private starting point for Knightfall collaboration, the shared task board, delegated staff tools, creative systems and your Celestial work. Lord Vader remains the sole GOD authority.</p></div><div class="gi-sigil" aria-hidden="true">✦ 𓂀 ✦</div></header>
+<p id="gi-status" class="gi-status" role="status" aria-live="polite">Checking your private authorization…</p>
+<section id="gi-gate" class="gi-gate" hidden><h2 id="gi-gate-title">Private access</h2><p id="gi-gate-message">Sign in with your Knightfall account.</p><a id="gi-signin" class="gi-button" href="/auth.html?next=%2Finquisitor-dashboard.html">Sign in</a></section>
+<div id="gi-workspace" hidden>
+<section class="gi-grid" aria-label="Private workspace links">
+<article class="gi-card"><h2>🔥 Between the Flames</h2><p>Your shared Knightfall task board, assignments, task history, decisions, blockers and notes with Lord Vader. Refresh it before each work session.</p><a href="/ai-handoff.html">Open shared board ↗</a></article>
+<article class="gi-card"><h2>🛠️ Admin & delegated operations</h2><p>Member support, approved administrative tools, QA access and operational reporting available to the Inquisitor role.</p><a href="/admin.html">Open Admin Dashboard ↗</a></article>
+<article class="gi-card"><h2>🎨 Theme Engine</h2><p>Preview, edit, publish and roll back approved realm themes using the protected Theme Forge workflow. Preserve originals and revision history.</p><a href="/theme-crew.html">Open Theme Forge ↗</a></article>
+<article class="gi-card"><h2>👁️ Eye of Chaos</h2><p>Staff research, missions, approvals and QA tools within your delegated permissions. Lord Vader-only controls remain locked.</p><a href="/eye-of-chaos.html">Open Eye of Chaos ↗</a></article>
+<article class="gi-card"><h2>🌙 Celestial Sanctum</h2><p>Your established Celestial workstream and Moonology acceptance tasks remain part of the wider Knightfall board, not a separate duplicate task list.</p><a href="/ai-handoff.html?realm=Knowledge%20Realms">Open task board ↗</a></article>
+<article class="gi-card"><h2>📚 Knightfall source</h2><p>Collaborate on the main Knightfall repository. ThemeEngine repository access becomes usable once the pending invitation is accepted.</p><a href="https://github.com/xxxghostfacekidxxx-glitch/Knightfall">Knightfall on GitHub ↗</a><a href="https://github.com/xxxghostfacekidxxx-glitch/knightfallthemeengine">ThemeEngine repository ↗</a></article>
+</section>
+<p class="gi-note"><strong>Workspace boundaries:</strong> Miss Chaos is Lord Vader-only. This dashboard does not expose Lord Vader's private vault, owner mailbox, GOD controls, billing authority or Quota Guardian. Use the shared board for collaboration notes and task evidence; keep credentials and private conversations out of it.</p>
+<p class="gi-footer">Private access is checked against your current authenticated Knightfall session on every page load. A hidden link is not a security boundary; the server continues to enforce permissions on protected actions.</p>
+</div>
+</main>
+<script>
+(async()=>{
+ const status=document.getElementById("gi-status"),gate=document.getElementById("gi-gate"),workspace=document.getElementById("gi-workspace");
+ try{
+  const response=await fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store",headers:{accept:"application/json"}});
+  if(response.status===401){gate.hidden=false;status.textContent="Sign-in required.";return;}
+  if(!response.ok)throw new Error("Account verification returned HTTP "+response.status+".");
+  const data=await response.json(),user=data?.user,access=user?.staff_access||{};
+  if(!user||user.status!=="active"){gate.hidden=false;status.textContent="An active Knightfall session is required.";return;}
+  if(String(user.email||"").toLowerCase()!=="knightfall.samantha@gmail.com"||access.track!=="grand_inquisitor"||access.can_manage_handoff!==true){
+   gate.hidden=false;document.getElementById("gi-gate-title").textContent="This workspace is private";
+   document.getElementById("gi-gate-message").textContent="This dashboard is reserved for Samantha's active Grand Inquisitor account.";
+   document.getElementById("gi-signin").hidden=true;status.textContent="Private access not granted.";return;
+  }
+  workspace.hidden=false;status.textContent="Verified · Grand Inquisitor access active.";
+ }catch(error){gate.hidden=false;document.getElementById("gi-gate-title").textContent="Could not verify access";document.getElementById("gi-gate-message").textContent=error.message+" Refresh after signing in; do not use a different account.";document.getElementById("gi-signin").hidden=false;status.textContent="Authorization check unavailable. Access remains closed.";}
+})();
+</script>
+</body></html>
