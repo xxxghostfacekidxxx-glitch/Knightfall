@@ -1,6 +1,6 @@
 # Violent Crime & Criminal Psychology — Research Atlas
 
-**Owner scope:** Osiris-private research collection  
+**Owner scope:** Lord Vader-private research collection  
 **Backend category:** `Violent Crime & Criminal Psychology`  
 **Relationship to legacy collection:** The existing `Serial Killer Archive` remains intact and retains its own classification and count. This atlas is the broader umbrella for new research, cross-links and comparative material.
 
