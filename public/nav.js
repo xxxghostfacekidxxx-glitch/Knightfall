@@ -646,8 +646,8 @@
       // Single shared, accessible ticker with independent leadership lines.
       const tickerRows=[
         ["ANNOUNCEMENT",siteSettings.announcements_enabled==="true"?(siteSettings.announcement_title||"Knightfall")+" · "+(siteSettings.announcement_body||""):"",null],
-        ["OSIRIS",siteSettings.ticker_osiris||"","osiris"],
-        ["ISIS",siteSettings.ticker_isis||"","isis"]
+        ["LORD VADER",siteSettings.ticker_osiris||"","lord_vader"],
+        ["INQUISITOR",siteSettings.ticker_isis||"","inquisitor"]
       ];
       {
         const ticker=document.createElement("aside");
@@ -734,7 +734,7 @@
       const identityLink=nav.querySelector(".kf-sign-in-link");
       if(identityLink){identityLink.hidden=false;identityLink.textContent="@"+String(user.username||"member");identityLink.href="/profile.html";identityLink.classList.add("kf-identity-link");identityLink.setAttribute("aria-label","View your profile, "+String(user.username||"member"));}
       document.querySelector("[data-home-sign-in]")?.setAttribute("hidden", "");
-      const tickerOwner=accessAllowed(user,"can_eye_of_horus")?"osiris":user.staff_access?.rank_code==="isis"?"isis":null;
+      const tickerOwner=accessAllowed(user,"can_eye_of_horus")?"lord_vader":user.staff_access?.rank_code==="inquisitor"?"inquisitor":null;
       if(tickerOwner){
         const mountTickerEditor=()=>{
           const ticker=document.querySelector("#kf-shared-announcement");
@@ -765,7 +765,7 @@
       const admin = accessAllowed(user,"can_admin");
       const rights = user.staff_access || {};
       // Only trusted auth/me rank metadata changes these visible ceremonial titles.
-      const royalRank=rights.rank_code==="osiris"?"Osiris":rights.rank_code==="isis"?"Isis":null;
+      const royalRank=rights.rank_code==="lord_vader"?"Lord Vader":rights.rank_code==="inquisitor"?"Inquisitor":null;
       const staffHeading=nav.querySelector(".kf-staff-group > summary");
       if(staffHeading?.firstChild)staffHeading.firstChild.textContent=royalRank?"𓂀 "+royalRank+" Command ":"Staff ";
       const accountHeading=nav.querySelector(".kf-profile-group > summary");
