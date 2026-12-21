@@ -18,7 +18,7 @@ const sessions = [
   { name: "Inquisitor", user: { role: "admin", is_inquisitor:1 } },
   { name: "revoked partner", user:{role:"admin",username:"knightfallsamantha",is_inquisitor:0} },
   { name: "pending invitation", user:{role:"member",handoff_invited:1} },
-  { name: "owner", user: { role: "god", username: "knightfall" } }
+  { name: "owner", user: { role: "god", username: "knightfall", is_lord_vader:1 } }
 ];
 
 try {
