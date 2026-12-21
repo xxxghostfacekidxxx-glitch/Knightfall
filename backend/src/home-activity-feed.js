@@ -1,8 +1,8 @@
+import {staffCapabilities} from "./staff-capabilities.js";
 // Public homepage news. Staff-only writes are checked here and in D1.
-const STAFF_ROLES = new Set(["god","admin","moderator"]);
 export function canPublishHomeActivity(user) {
-  return !!user && (STAFF_ROLES.has(String(user.role||"").toLowerCase()) ||
-    String(user.public_title||"").trim().toLowerCase()==="digital creator");
+  const access=staffCapabilities(user);
+  return access.can_moderate===true || (access.can_create===true&&String(user?.public_title||"").trim().toLowerCase()==="digital creator");
 }
 export async function handleHomeActivityFeed(request,env,url,{requireUser,json,rateLimit,audit,origin}) {
   const base="/api/home/activity";
@@ -15,14 +15,14 @@ export async function handleHomeActivityFeed(request,env,url,{requireUser,json,r
     const before=rawBefore&&/^\d+$/.test(rawBefore)?Math.min(Number(rawBefore),Number.MAX_SAFE_INTEGER):Number.MAX_SAFE_INTEGER;
     const viewer=await requireUser(request,env);
     const {results}=await env.DB.prepare(
-      "SELECT p.id,p.title,p.body,p.category,p.created_at,u.username,u.display_name,u.avatar_url,u.role,(SELECT title FROM member_bot_creator_privileges WHERE user_id=u.id) AS public_title FROM site_activity_posts p JOIN users u ON u.id=p.user_id WHERE u.status='active' AND p.deleted_at IS NULL AND p.id<? ORDER BY p.id DESC LIMIT ?"
+      "SELECT p.id,p.title,p.body,p.category,p.created_at,u.username,u.display_name,u.avatar_url,u.role,(SELECT title FROM member_bot_creator_privileges WHERE user_id=u.id) AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.invited_by=u.id) OR EXISTS(SELECT 1 FROM site_settings lv WHERE lv.key='lord_vader_user_id' AND CAST(lv.value AS INTEGER)=u.id) AS is_lord_vader,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='accepted' AND ap.user_id=u.id) AS is_inquisitor FROM site_activity_posts p JOIN users u ON u.id=p.user_id WHERE u.status='active' AND p.deleted_at IS NULL AND p.id<? ORDER BY p.id DESC LIMIT ?"
     ).bind(before,limit).all();
     const posts=(results||[]).map(p=>({
       id:p.id,title:p.title,body:p.body,category:p.category,created_at:p.created_at,
       username:p.username,display_name:p.display_name,avatar_url:p.avatar_url,
-      author_title:p.public_title||({god:"God",admin:"Administrator",moderator:"Moderator"}[p.role]||"Staff"),
+      author_title:p.public_title||(Number(p.is_lord_vader)===1?"Lord Vader":Number(p.is_inquisitor)===1&&p.role==="admin"?"Inquisitor":p.role==="god"?"Unverified GOD · blocked":({admin:"Administrator",moderator:"Moderator"}[p.role]||"Staff")),
       can_delete:!!viewer&&canPublishHomeActivity(viewer)&&
-        (STAFF_ROLES.has(String(viewer.role||"").toLowerCase())||viewer.username===p.username)
+        (staffCapabilities(viewer).can_moderate===true||viewer.username===p.username)
     }));
     return json({posts,can_post:canPublishHomeActivity(viewer),
       next_before:posts.length===limit?posts[posts.length-1].id:null},200,origin);
@@ -35,7 +35,7 @@ export async function handleHomeActivityFeed(request,env,url,{requireUser,json,r
     if(!Number.isSafeInteger(id)||id<1)return json({error:"Invalid post ID."},400,origin);
     const record=await env.DB.prepare("SELECT user_id FROM site_activity_posts WHERE id=? AND deleted_at IS NULL").bind(id).first();
     if(!record)return json({error:"Post not found."},404,origin);
-    const canModerate=STAFF_ROLES.has(String(user.role||"").toLowerCase());
+    const canModerate=staffCapabilities(user).can_moderate===true;
     if(!canModerate&&Number(record.user_id)!==Number(user.id))return json({error:"You can only remove your own posts."},403,origin);
     await env.DB.prepare("UPDATE site_activity_posts SET deleted_at=? WHERE id=? AND deleted_at IS NULL").bind(new Date().toISOString(),id).run();
     await audit(env,user,"home_activity.delete","site_activity_post",id);
