@@ -1,3 +1,4 @@
+import {initialCindersBalance} from "./staff-capabilities.js";
 import {handleMascotProvisions} from './mascot-provisions.js';
 /**
  * Neon Nuisances Sanctuary: first-party, persistent member-owned profile pets.
@@ -163,7 +164,7 @@ async function petsFor(env,userId,publicView=false){
 }
 async function walletFor(env,user){
  await env.DB.prepare("INSERT OR IGNORE INTO user_wallets(user_id,balance) VALUES(?,?)").bind(user.id,
- (user.username==='knightfall'||['admin','moderator','god'].includes(user.role))?1000000:2000).run();
+ initialCindersBalance(user)).run();
  const row=await env.DB.prepare('SELECT balance FROM user_wallets WHERE user_id=?').bind(user.id).first();
  return Number(row?.balance||0);
 }
