@@ -63,6 +63,19 @@
             <p class="handle">@${esc(user.username)} · ${esc(user.rank_name || (user.role === "god" ? (Number(user.is_lord_vader)===1 ? "Lord Vader" : "Unverified GOD · blocked") : user.role === "admin" && Number(user.is_inquisitor) === 1 ? "Inquisitor" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member"))}</p>
           </div>
         </div>
+        <section class="account-profile-tools" aria-labelledby="account-profile-tools-title">
+          <div class="account-tools-heading"><p class="eyebrow">YOUR PERSONAL WORKSPACE</p><h2 id="account-profile-tools-title">Profile tools</h2><p>Your profile, appearance and personal spaces, all gathered in one place.</p></div>
+          <div class="account-profile-tool-grid">
+            <a class="account-profile-tool" href="/profile-edit.html"><span aria-hidden="true">✦</span><strong>Profile Studio</strong><small>Edit your bio, interests, privacy and layout.</small></a>
+            <a class="account-profile-tool" href="/profile-edit.html#studio-appearance"><span aria-hidden="true">🎨</span><strong>Appearance &amp; Themes</strong><small>Choose the look of your profile.</small></a>
+            <a class="account-profile-tool" href="/avatar-studio.html"><span aria-hidden="true">☻</span><strong>Avatar Studio</strong><small>Design your profile identity.</small></a>
+            <a class="account-profile-tool" href="/mascot-pets.html"><span aria-hidden="true">♡</span><strong>My Sanctuary</strong><small>Care for your companions.</small></a>
+            <a class="account-profile-tool" href="/mascot-room.html"><span aria-hidden="true">⌂</span><strong>Pet Rooms</strong><small>Decorate your companion spaces.</small></a>
+            <a class="account-profile-tool" href="/friends.html"><span aria-hidden="true">♧</span><strong>Friends</strong><small>Manage your connections.</small></a>
+            <a class="account-profile-tool" href="/profile.html?username=${encodeURIComponent(user.username)}#profile-saved"><span aria-hidden="true">🔖</span><strong>Saved Updates</strong><small>Return to posts you bookmarked.</small></a>
+            <a class="account-profile-tool" href="/die-ary.html"><span aria-hidden="true">✎</span><strong>The Die-ary</strong><small>Your private journal.</small></a>
+          </div>
+        </section>
         <div class="account-grid">
           <div><span>Email</span><strong>${esc(user.email || "Not provided")}</strong></div>
           <div><span>Member since</span><strong>${esc(memberDate(user.created_at))}</strong></div>
@@ -73,13 +86,13 @@
         ${user.bio ? `<div class="bio"><span>Bio</span><p>${esc(user.bio)}</p></div>` : ""}
         <div class="account-actions">
           <a class="button primary" href="/profile.html?username=${encodeURIComponent(user.username)}">View profile</a>
-          <a class="button secondary" href="/profile-edit.html">Edit profile</a>
+          
         </div>
         <section class="directory-group" aria-labelledby="first-steps-heading">
           <h2 id="first-steps-heading">Find your corner of Knightfall</h2>
           <p>Explore at your own pace. These are optional starting points, not a daily streak or a requirement.</p>
           <ul id="first-steps-list">
-            <li><label><input type="checkbox" data-first-step="profile-edit.html" aria-label="Mark Make your profile yours complete"> Done</label> · <a href="/profile-edit.html">Make your profile yours</a> · Add a bio and choose your look.</li>
+            
             <li><label><input type="checkbox" data-first-step="friends.html" aria-label="Mark Find your people complete"> Done</label> · <a href="/friends.html">Find your people</a> · Discover members and manage friend requests.</li>
             <li><label><input type="checkbox" data-first-step="community.html" aria-label="Mark Enter the Madhouse complete"> Done</label> · <a href="/community.html">Enter the Madhouse</a> · Browse conversations and join a topic you enjoy.</li>
             <li><label><input type="checkbox" data-first-step="chaos-cartridge.html" aria-label="Mark Play Chaos Cartridge complete"> Done</label> · <a href="/chaos-cartridge.html">Play Chaos Cartridge</a> · Explore games and return to saved matches.</li>
