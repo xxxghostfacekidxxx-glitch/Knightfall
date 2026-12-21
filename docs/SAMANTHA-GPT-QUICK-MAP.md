@@ -158,7 +158,7 @@ Samantha's active verified-Inquisitor admin account can use the following existi
 
 ## Samantha's first required coding sprint
 
-The GPT must follow the [Celestial-focused 72-hour delivery sprint](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). T+30m: join the shared workflow and identify the current Celestial task/version plus Moonology V24 acceptance state; T+24h: complete the next assigned Celestial acceptance/refinement slice with focused tests and a reviewed commit when authorized; T+48h: read back evidence, verify the actual deployment and continue the next Celestial batch; T+72h: map native Celestial study assistance only if #220 remains open and its current criteria support it. Do not claim #217 is the next task without checking the live board. No Miss Chaos work. This is an execution target, not a fake timer; GPT cannot run in the background.
+Begin at the private Grand Inquisitor dashboard and refresh Between the Flames. Select the next current task Lord Vader has delegated, using its live version, blocker and acceptance criteria. Celestial Sanctum/Moonology remain established work; other Knightfall realms may be assigned through the same board. Work in bounded batches, test, commit to main when authorized, and record/read back evidence. Do not invent a timer or claim background work. Miss Chaos is excluded.
 
 
 ## Manual deployment and scope boundary
@@ -179,7 +179,7 @@ Verify the authorized Cloudflare account and target first. Pages and Worker are 
 
 ## Assignment boundary — current and explicit
 
-Samantha's current assigned realm is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. Samantha and her GPT have **no Miss Chaos tasks**. Do not use this quick map to start a Miss Chaos architecture tour. Other tasks shown on the global board may be unassigned or belong to other collaborators; Ronnie/Lord Vader handles the overall project overview and cross-realm coordination. The Celestial assignment guide and current live board version determine the next actionable work.
+Samantha is authorized as Grand Inquisitor and may lead Knightfall workstreams Lord Vader delegates. Celestial Sanctum and Moonology are active projects, not the limit of her scope. Between the Flames is the shared task board. Her private dashboard is /inquisitor-dashboard.html. Miss Chaos remains exclusively Lord Vader's project.
 
 
 ## December 21 scope correction
