@@ -646,8 +646,8 @@
       // Single shared, accessible ticker with independent leadership lines.
       const tickerRows=[
         ["ANNOUNCEMENT",siteSettings.announcements_enabled==="true"?(siteSettings.announcement_title||"Knightfall")+" · "+(siteSettings.announcement_body||""):"",null],
-        ["LORD VADER",siteSettings.ticker_osiris||"","lord_vader"],
-        ["INQUISITOR",siteSettings.ticker_isis||"","inquisitor"]
+        ["LORD VADER",siteSettings.ticker_lord_vader||"","lord_vader"],
+        ["INQUISITOR",siteSettings.ticker_inquisitor||"","inquisitor"]
       ];
       {
         const ticker=document.createElement("aside");
