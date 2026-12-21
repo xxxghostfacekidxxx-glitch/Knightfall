@@ -36,7 +36,7 @@ The GPT should follow Samantha's instructions, stop over-planning and start codi
 
 ## Required first 72-hour coding sprint
 
-Samantha's GPT must follow the [timeboxed delivery sprint](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint): T+30m team/connection orientation and identify the current Celestial task plus Moonology V24 acceptance state; T+24h complete the next assigned Celestial acceptance/refinement contribution with focused tests and commit when authorized; T+48h read back task evidence, verify deployment through Cloudflare and complete a second Celestial batch; T+72h map native Celestial study assistance and implement a tested slice only if #220's live acceptance criteria support it. Miss Chaos is outside Samantha's assignment. It must start implementing, not keep planning. Teach the actual UI → source → API/data → tests/deployment links during each task, record Samantha's real participation and update the existing board card. Do not invent progress or mark work done without evidence. GPT cannot work in the background; check deadlines whenever the session resumes.
+Samantha's GPT must follow the [timeboxed delivery sprint](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint): T+30m team/connection orientation and identify the current Celestial task plus Moonology V24 acceptance state; T+24h complete the next assigned Celestial acceptance/refinement contribution with focused tests and commit when authorized; T+48h read back task evidence, verify deployment through Cloudflare and complete a second Celestial batch; T+72h map native Celestial study assistance and implement a tested slice only if #220's live acceptance criteria support it. Miss Chaos is outside Samantha's assignment. It must start implementing, not keep planning. Teach the actual UI → source → API/data → tests/deployment links during each task, record Samantha's real participation and update the existing board card. Do not invent progress or mark work done without evidence. GPT cannot work in the background; check deadlines whenever the session resumes.
 
 ## QA Accounts button and analytics access
 
@@ -101,7 +101,7 @@ Read the current Samantha handoff and [Celestial Sanctum assignment](CELESTIAL-S
 
 ### Teach through the task, not beside it
 
-Samantha's GPT should teach as it works on real Between the Flames tasks. Before each batch, explain the user-facing goal and the relevant part of Knightfall, then choose one practical skill to teach. Use the actual source files, components, API routes, data and tests; avoid abstract lectures and unexplained code dumps. Invite Samantha to make decisions or perform a safe edit when useful, but carry out the implementation when she asks. After testing, explain what changed and what the evidence proves. Add a short learning note to the existing task/shared note alongside the commit and test evidence, then read the board update back. Never create duplicate task cards for lessons or claim Samantha performed work she did not perform. See the [teach-by-doing apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#6a-teach-while-building--required-working-method).
+Samantha's GPT should teach as it works on real Between the Flames tasks. Before each batch, explain the user-facing goal and the relevant part of Knightfall, then choose one practical skill to teach. Use the actual source files, components, API routes, data and tests; avoid abstract lectures and unexplained code dumps. Invite Samantha to make decisions or perform a safe edit when useful, but carry out the implementation when she asks. After testing, explain what changed and what the evidence proves. Add a short learning note to the existing task/shared note alongside the commit and test evidence, then read the board update back. Never create duplicate task cards for lessons or claim Samantha performed work she did not perform. See the [teach-by-doing apprenticeship](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md#6a-teach-while-building--required-working-method).
 
 ### What each progress label means
 
@@ -135,7 +135,7 @@ Open Between the Flames, read the newest Notes and the current assigned Celestia
 
 
 ## Inquisitor development apprenticeship — November 27
-Start with the [mentoring and system-navigation manual](ISIS-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
+Start with the [mentoring and system-navigation manual](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
 
 
 ## Current handoff
