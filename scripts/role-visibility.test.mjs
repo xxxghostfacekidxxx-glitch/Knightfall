@@ -230,3 +230,22 @@ test("owner-only and delegated staff surfaces use canonical capability checks",(
  const admin=read("public/admin.html");
  assert.match(admin,/canManageOwner/);
 });
+
+test("Grand Inquisitor appointment is owner-only, identity-bound, partnership-gated and never grants GOD powers",()=>{
+ const source=read("backend/src/index.js"),bridge=read("backend/src/ai-handoff-bridge.js"),profile=read("public/profile.js");
+ const start=source.indexOf('if(url.pathname==="/api/god/grand-inquisitor/restore"&&request.method==="POST")');
+ const end=source.indexOf('if(url.pathname==="/api/site-settings"&&request.method==="GET")',start);
+ assert.ok(start>=0&&end>start,"owner-only appointment route is present");
+ const route=source.slice(start,end);
+ assert.match(route,/actor\?\.staff_access\?\.can_eye_of_horus!==true/);
+ assert.match(route,/lower\(email\)=lower\(\?\)/);
+ assert.match(route,/knightfall\.samantha@gmail\.com/);
+ assert.match(route,/partner\?\.status!=="accepted"/);
+ assert.match(route,/UPDATE users SET role='admin'/);
+ assert.match(route,/grand_inquisitor_user_id/);
+ assert.match(route,/verified\?\.staff_access\?\.track!=="grand_inquisitor"/);
+ assert.doesNotMatch(route,/role='god'|can_eye_of_horus=true/);
+ assert.match(bridge,/AS is_grand_inquisitor/);
+ assert.match(bridge,/is_grand_inquisitor:Number\(connection\.is_grand_inquisitor\)===1\?1:0/);
+ assert.match(profile,/Number\(u\.is_grand_inquisitor\)===1\?"Grand Inquisitor"/);
+});
