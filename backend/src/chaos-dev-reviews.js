@@ -90,8 +90,8 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
  if(!canAccessEyeOfChaos(user))return reply({error:"Admin/Lord Vader/Inquisitor permissions required."},403);
  const owner=canAccessEyeOfHorus(user);
  const policyKey="chaos_dev_review_delegation";
- let delegation=[];try{const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(policyKey).first();const parsed=JSON.parse(row?.value||"[]");if(Array.isArray(parsed))delegation=parsed.filter(x=>["isis","admin"].includes(x));}catch{}
- const canApprove=owner||(delegation.includes("admin")&&user.role==="admin")||(delegation.includes("isis")&&await acceptedAdminPartner(env,user));
+ let delegation=[];try{const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(policyKey).first();const parsed=JSON.parse(row?.value||"[]");if(Array.isArray(parsed))delegation=[...new Set(parsed.map(x=>x==="isis"?"inquisitor":x).filter(x=>["inquisitor","admin"].includes(x)))];}catch{}
+ const canApprove=owner||(delegation.includes("admin")&&user.role==="admin")||(delegation.includes("inquisitor")&&await acceptedAdminPartner(env,user));
  if(!["GET","POST"].includes(request.method))return reply({error:"Method not allowed."},405);
  if(request.method==="POST"&&(!ORIGINS.has(request.headers.get("Origin"))||
      !String(request.headers.get("content-type")||"").startsWith("application/json")))
@@ -100,7 +100,7 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
    if(!owner)return reply({error:"Lord Vader only."},403);
    if(request.method==="GET")return reply({roles:delegation,integration_ready:true});
    if(!await rateLimit(env,request,"chaos-dev-review-policy",5,60,user.id))return reply({error:"Policy rate limit."},429);
-   try{const raw=await request.text();if(raw.length>512)throw Error("Too large");const roles=JSON.parse(raw).roles;if(!Array.isArray(roles)||roles.some(x=>!["isis","admin"].includes(x)))throw Error("Invalid roles");const unique=[...new Set(roles)];await env.DB.prepare("INSERT INTO site_settings(key,value,updated_by,updated_at) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(policyKey,JSON.stringify(unique),user.id,new Date().toISOString()).run();return reply({roles:unique,integration_ready:true});}catch{return reply({error:"Delegation update not confirmed."},400);}
+   try{const raw=await request.text();if(raw.length>512)throw Error("Too large");const roles=JSON.parse(raw).roles;if(!Array.isArray(roles)||roles.some(x=>!["inquisitor","isis","admin"].includes(x)))throw Error("Invalid roles");const unique=[...new Set(roles.map(x=>x==="isis"?"inquisitor":x))];await env.DB.prepare("INSERT INTO site_settings(key,value,updated_by,updated_at) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(policyKey,JSON.stringify(unique),user.id,new Date().toISOString()).run();return reply({roles:unique,integration_ready:true});}catch{return reply({error:"Delegation update not confirmed."},400);}
  }
  if(!canApprove)return reply({error:"Lord Vader-only developer access; delegation must be enabled explicitly."},403);
  const detail=url.pathname.match(/^\/api\/chaos\/dev-reviews\/([a-f0-9-]{36})(?:\/(approve|reject|apply))?$/);
