@@ -48,8 +48,8 @@ test("unrestricted message and conversation archive reads are Lord-Vader-only",(
     const start=source.indexOf('if(url.pathname==="'+path+'"&&request.method==="GET")');
     assert.ok(start>=0);
     const route=source.slice(start,source.indexOf("\n",start));
-    assert.ok(route.includes('if(user?.role!=="god")return json'));
-    assert.ok(route.indexOf('if(user?.role!=="god")')<route.indexOf("env.DB.prepare"));
+    assert.ok(route.includes("if(!chaosOwner(user))return json"));
+    assert.ok(route.indexOf("if(!chaosOwner(user))")<route.indexOf("env.DB.prepare"));
     assert.ok(route.includes('"cache-control":"private, no-store"'));
   }
 });
@@ -58,7 +58,7 @@ test("non-owner administrator deletion is constrained atomically to open reports
   const start=source.indexOf("const adminMessageAction=");
   assert.ok(start>=0);
   const route=source.slice(start,source.indexOf("\n",start));
-  assert.ok(route.includes('if(user.role!=="god"){if(action!=="delete")return json'));
+  assert.ok(route.includes('if(!chaosOwner(user)){if(action!=="delete")return json'));
   assert.ok(route.includes("AND EXISTS (SELECT 1 FROM message_reports r WHERE r.message_id=messages.id AND r.status='open')"));
   assert.ok(route.includes('error:"Reported message not found."'));
   assert.ok(route.indexOf('error:"Reported message not found."')<route.indexOf('SELECT id,deleted_at FROM messages'));
@@ -120,7 +120,7 @@ test("server permission matrix preserves role separation and owner-only powers",
   assert.equal(rights["suspended God"].can_eye_of_horus,false);
 });
 
-test("owner mailbox requires the active literal GOD role, not a display title",()=>{
+test("owner mailbox requires the active verified Lord Vader capability, not a display title",()=>{
   assert.equal(canAccessOwnerMailbox({role:"god",status:"active",is_lord_vader:1}),true);
   for(const user of [
     {role:"admin",status:"active"},
@@ -131,9 +131,9 @@ test("owner mailbox requires the active literal GOD role, not a display title",(
   ]) assert.equal(canAccessOwnerMailbox(user),false,JSON.stringify(user));
 });
 
-test("private archive UI is GOD-only and does not infer authority from admin status",()=>{
+test("private archive UI is Lord-Vader-only and does not infer authority from admin status",()=>{
   const page=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
-  assert.match(page,/admin=me\.user\.role===["']god["']/);
+  assert.match(page,/admin=me\.user\.staff_access\?\.can_owner_mailbox===true/);
   assert.match(page,/if\(!admin\)return/);
   assert.match(page,/\/api\/admin\/messages/);
   assert.match(page,/\/api\/admin\/conversations/);
