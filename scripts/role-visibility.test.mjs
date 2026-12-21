@@ -100,7 +100,7 @@ test("accepted partner without active administrator status is not an Inquisitor 
 
 test("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
  const cases=[
-  ["Lord Vader",{role:"god"},true],
+  ["Lord Vader",{role:"god",is_lord_vader:1},true],
   ["verified Inquisitor",{role:"admin",is_inquisitor:1},true],
   ["ordinary administrator",{role:"admin"},false],
   ["administrator with lookalike username",{role:"admin",username:"knightfall"},false],
