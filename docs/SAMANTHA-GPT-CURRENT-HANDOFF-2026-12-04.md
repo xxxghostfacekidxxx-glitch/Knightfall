@@ -1,3 +1,5 @@
+> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges and GPT/Cloudflare/GitHub access remain suspended. The accepted partner record is retained, but it does not grant shared handoff access or Inquisitor powers while her account is a Member. This notice supersedes older onboarding, task-assignment, and integration instructions below. Only Lord Vader may explicitly restore her Inquisitor status and separately approve integrations.
+
 # Samantha GPT: current Knightfall handoff
 **Updated:** 2026-12-07 (Samantha's Celestial assignment and team onboarding scope clarified)  
 **Audience:** Samantha and her GPT, Ronnie and his GPT, authorized Knightfall collaborators.  
