@@ -163,6 +163,8 @@ test("member appearance controls stay profile-scoped and cannot write shared CSS
  assert.match(profileRoute,/UPDATE users SET[\s\S]*WHERE id=\?/);
  assert.match(profileRoute,/\["ember","midnight","toxic","bubblegum"/);
  assert.doesNotMatch(profileRoute,/theme_crew|site_settings|cssText|insertRule|body\.css/);
+ const eye=read("public/eye-of-chaos.html");
+ assert.match(eye,/data-kf-access="can_theme_forge" hidden/);
  const theme=read("backend/src/theme-crew.js");
  assert.match(theme,/canAccessEyeOfHorus\(user\)\|\|await acceptedAdminPartner\(env,user\)/);
  assert.match(theme,/Unknown Theme Crew operation/);
