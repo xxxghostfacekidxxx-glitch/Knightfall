@@ -35,7 +35,7 @@ test("summary is unavailable without authentication",async()=>{
  assert.equal(h.calls.length,0);
 });
 test("unauthorized member cannot use older-conversation lookup",async()=>{
- const h=harness({member:false,user:{id:1,role:"god"}});
+ const h=harness({member:false,user:{id:1,role:"god",is_lord_vader:1}});
  const r=await h.request();
  assert.equal(r.status,404);
  assert.equal(h.calls.length,1,"membership checked before reading conversation metadata");
