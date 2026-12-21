@@ -83,7 +83,7 @@ const roleMatrix=[
   ["moderator",{role:"moderator"}],
   ["admin",{role:"admin"}],
   ["Inquisitor",{role:"admin",is_inquisitor:1}],
-  ["Lord Vader",{role:"god"}],
+  ["Lord Vader",{role:"god",is_lord_vader:1}],
   ["pending partner",{role:"member",handoff_invited:1}],
   ["suspended God",{role:"god",status:"suspended"}]
 ];
@@ -121,7 +121,7 @@ test("server permission matrix preserves role separation and owner-only powers",
 });
 
 test("owner mailbox requires the active literal GOD role, not a display title",()=>{
-  assert.equal(canAccessOwnerMailbox({role:"god",status:"active"}),true);
+  assert.equal(canAccessOwnerMailbox({role:"god",status:"active",is_lord_vader:1}),true);
   for(const user of [
     {role:"admin",status:"active"},
     {role:"moderator",status:"active"},
