@@ -68,7 +68,7 @@ After the Sanctum's new visual identity is complete, create a second, separate s
 
 ## Limits and safe defaults
 
-- Only GOD and the accepted delegated admin partner can publish; other admins may inspect and preview.
+- Only Lord Vader and the verified accepted Inquisitor can publish; other admins may inspect and preview.
 - Keep `profile-custom-theme`, `#profile[data-theme]`, `.kf-gameplay-page` and `.chaos-glitch-arcade` exclusions. Do not retheme game canvases, private bots, user artwork or their self-selected styles.
 - A remembered theme in localStorage is a visual offline fallback, never authorization. The public API remains the authority for the live theme. Query parameters and clipboard preview links never write server state.
 - Live switches are instant to signal on the same browser and are normally seen within 20 seconds on other visible clients. Server-side publishing still requires an authorized request and a successful response.
@@ -79,7 +79,7 @@ After the Sanctum's new visual identity is complete, create a second, separate s
 
 There are six selectors: `site` (shared site), `madhouse`, `arcade`, `chaosphere`, `sanctum` (Celestial Sanctum), and `admin` (Eye of Chaos, Lord Vader and Inquisitor). The public `GET /api/theme` response retains its original top-level preset and revision fields and adds the `realms` map. Realms without a published override inherit the current shared theme. The first independent publish snapshots the inherited preset. Subsequent changes and rollback use a separate `theme_crew_realm_<realm>` row and revision in the existing D1 `site_settings` table.
 
-Authorized staff POST the chosen `realm` and `expectedRevision` to the existing `/api/god/theme/activate` or `/rollback` API. The backend still enforces the original GOD or verified delegated admin partner permission, allowed origins, vetted preset names, compare-and-swap, and audit log. The admin **appearance** is shared by Lord Vader and Inquisitor; this is not a new authorization role.
+Authorized staff POST the chosen `realm` and `expectedRevision` to the existing `/api/god/theme/activate` or `/rollback` API. The backend enforces the Lord Vader identity or verified accepted Inquisitor permission, allowed origins, vetted preset names, compare-and-swap, and audit log. The admin **appearance** is shared by Lord Vader and Inquisitor; this is not a new authorization role.
 
 `public/theme-crew-runtime.js` chooses the known realm from the current route, not from user-supplied custom CSS, and applies one active preset. The Sanctum hub, Moonology, Shadow Work, and dedicated astrology/birth-chart routes resolve to `sanctum`; the existing Profile Studio birth-chart tool remains on the profile route so the rest of Profile Studio is not rethemed. Preview state is per-realm and session-only, and preview URLs are accepted only on matching realm routes. Hosted arcade games, individual profile palettes, and offline pages remain isolated. The small new `realm-theme-engine.css` adds scoped chrome identity without adding `!important` rules. Celestial Sanctum uses the existing moon-realm artwork token; its V21 visual preset and page-specific design work are separate future steps. ### Current stylesheet migration and rollback
 
