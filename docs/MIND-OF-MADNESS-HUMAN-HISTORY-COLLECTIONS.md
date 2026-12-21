@@ -1,6 +1,6 @@
 # Mind of Madness — Human Coercion, Organized Crime, and Atrocities
 
-**Collection status:** authored research index and analytical framework. This document is intended for the private Mind of Madness / Eye of Horus archive. Preserve its existing Osiris-only access boundary. It does not authorize publication of private research, copying copyrighted works, or model-weight training.
+**Collection status:** authored research index and analytical framework. This document is intended for the private Mind of Madness / Eye of Horus archive. Preserve its existing Lord Vader-only access boundary. It does not authorize publication of private research, copying copyrighted works, or model-weight training.
 
 **Method:** distinguish documented events from allegations, propaganda, memoir, later retellings, and scholarly interpretation. Record region, date range, source type, confidence, contested terminology, victim perspectives, institutional responsibility, and legal aftermath. Avoid treating any society, religion, ethnicity, or political population as inherently violent.
 
