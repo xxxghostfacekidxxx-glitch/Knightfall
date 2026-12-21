@@ -38,7 +38,15 @@ function fixture(t) {
   function prepare(sql) {
     function bind(...args) {
       if (sql.includes("member_bot_creator_privileges") && sql.includes("FROM users WHERE id = ?")) {
-        return {first:async()=>db.prepare("SELECT * FROM users WHERE id=?").get(args[0])??null};
+        return {first:async()=>{
+          const user=db.prepare("SELECT * FROM users WHERE id=?").get(args[0]);
+          if(!user)return null;
+          const partner=db.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1").get();
+          return {...user,public_title:null,
+            is_lord_vader:Number(partner?.invited_by)===Number(user.id)?1:0,
+            is_inquisitor:partner?.status==="accepted"&&Number(partner.user_id)===Number(user.id)?1:0,
+            handoff_invited:partner?.status==="pending"&&Number(partner.user_id)===Number(user.id)?1:0};
+        }};
       }
       const stmt=db.prepare(sql);
       return {first:async()=>stmt.get(...args)??null,all:async()=>({results:stmt.all(...args)}),
