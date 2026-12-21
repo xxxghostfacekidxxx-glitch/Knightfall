@@ -21,7 +21,7 @@ function fakeDB({accepted=true,connection=true,versionConflict=false}={}){
    async first(){
     calls.push({sql,values:this.values});
     if(sql.includes("sqlite_master"))return {ok:1};
-    if(sql.includes("FROM ai_handoff_partner"))return accepted?{ok:1}:null;
+    if(sql.includes("FROM ai_handoff_partner"))return accepted?{user_id:208,invited_by:1,status:"accepted"}:null;
     if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:sam.role,status:'active'}:null;
     if(sql.includes("COUNT(*)"))return {n:0};
     if(sql.includes("INSERT INTO ai_handoff_bridge_keys"))return {id:4,label:'Samantha GPT',created_at:'now',expires_at:'future'};
