@@ -13,18 +13,18 @@ function env(invitedBy){
 
 test("Eye of Horus research access requires active Lord Vader and the paired GPT identity",()=>{
  const partner={invited_by:7};
- assert.equal(canReviewTools({id:7,status:"active",role:"god"},partner),true);
+ assert.equal(canReviewTools({id:7,status:"active",role:"god",is_lord_vader:1},partner),true);
  assert.equal(canReviewTools({id:7,status:"active",role:"admin"},partner),false);
- assert.equal(canReviewTools({id:7,status:"inactive",role:"god"},partner),false);
- assert.equal(canReviewTools({id:8,status:"active",role:"god"},partner),false);
- assert.equal(canReviewTools({id:7,status:"active",role:"god"},{invited_by:8}),false);
+ assert.equal(canReviewTools({id:7,status:"inactive",role:"god",is_lord_vader:1},partner),false);
+ assert.equal(canReviewTools({id:8,status:"active",role:"god",is_lord_vader:1},partner),false);
+ assert.equal(canReviewTools({id:7,status:"active",role:"god",is_lord_vader:1},{invited_by:8}),false);
 });
 
 test("Mind of Madness catalog route denies non-Lord Vader and serves private records only to Lord Vader",async()=>{
  const url=new URL(request().url);
  const denied=await handleEyeToolReview(request(),env(7),url,{id:8,status:"active",role:"admin"},respond);
  assert.equal(denied.status,403);
- const allowed=await handleEyeToolReview(request(),env(7),url,{id:7,status:"active",role:"god"},respond);
+ const allowed=await handleEyeToolReview(request(),env(7),url,{id:7,status:"active",role:"god",is_lord_vader:1},respond);
  assert.equal(allowed.status,200);
  const body=await allowed.json();
  assert.ok(body.items.some(row=>row.id==="human-case-jonestown"));
@@ -37,7 +37,7 @@ test("Miss Chaos owner-context retrieval returns bounded private citations and n
  const req=new Request(url);
  const denied=await handleEyeToolReview(req,env(7),url,{id:8,status:"active",role:"admin"},respond);
  assert.equal(denied.status,403);
- const allowed=await handleEyeToolReview(req,env(7),url,{id:7,status:"active",role:"god"},respond);
+ const allowed=await handleEyeToolReview(req,env(7),url,{id:7,status:"active",role:"god",is_lord_vader:1},respond);
  assert.equal(allowed.status,200);
  const body=await allowed.json();
  assert.equal(body.visibility,"Lord-Vader-only");
@@ -51,7 +51,7 @@ test("Miss Chaos owner-context retrieval returns bounded private citations and n
 });
 
 test("Miss Chaos owner-context retrieval rejects unknown specialists and empty questions",async()=>{
- const owner={id:7,status:"active",role:"god"};
+ const owner={id:7,status:"active",role:"god",is_lord_vader:1};
  const empty=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context");
  const badAgent=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context?q=genocide&agent=rogue");
  assert.equal((await handleEyeToolReview(new Request(empty),env(7),empty,owner,respond)).status,400);
