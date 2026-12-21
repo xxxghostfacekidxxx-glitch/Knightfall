@@ -33,7 +33,7 @@ test("Mind of Madness catalog route denies non-Lord Vader and serves private rec
 
 
 test("Miss Chaos owner-context retrieval returns bounded private citations and never shares them",async()=>{
- const url=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context?q=mafia%20pentiti%20witness%20protection&agent=miss-chaos");
+ const url=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/lord-vader-context?q=mafia%20pentiti%20witness%20protection&agent=miss-chaos");
  const req=new Request(url);
  const denied=await handleEyeToolReview(req,env(7),url,{id:8,status:"active",role:"admin"},respond);
  assert.equal(denied.status,403);
@@ -52,8 +52,15 @@ test("Miss Chaos owner-context retrieval returns bounded private citations and n
 
 test("Miss Chaos owner-context retrieval rejects unknown specialists and empty questions",async()=>{
  const owner={id:7,status:"active",role:"god",is_lord_vader:1};
- const empty=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context");
- const badAgent=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context?q=genocide&agent=rogue");
+ const empty=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/lord-vader-context");
+ const badAgent=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/lord-vader-context?q=genocide&agent=rogue");
  assert.equal((await handleEyeToolReview(new Request(empty),env(7),empty,owner,respond)).status,400);
  assert.equal((await handleEyeToolReview(new Request(badAgent),env(7),badAgent,owner,respond)).status,400);
+});
+
+
+test("legacy osiris-context URL remains owner-gated during route migration",async()=>{
+ const url=new URL("https://api.ash-fall.com/api/god/eye/tools/mind-of-madness/osiris-context?q=mafia&agent=miss-chaos");
+ const denied=await handleEyeToolReview(new Request(url),env(7),url,{id:8,status:"active",role:"admin"},respond);
+ assert.equal(denied.status,403);
 });
