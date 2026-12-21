@@ -5,7 +5,7 @@ import {handleAiHandoffBridge} from './ai-handoff-bridge.js';
 const BASE='https://api.ash-fall.com/api/ai-handoff/bridge';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
 const owner={id:1,username:'knightfall',role:'god',status:'active',is_lord_vader:1};
-const sam={id:208,username:'knightfallsamantha',role:'admin',status:'active'};
+const sam={id:208,username:'knightfallsamantha',role:'admin',status:'active',is_inquisitor:1};
 const auth=(getUser=async()=>owner)=>({getUser,json,origin:'https://ash-fall.com',rateLimit:async()=>true});
 function request(path,method='GET',payload,token){
  const headers={};
@@ -22,7 +22,7 @@ function fakeDB({accepted=true,connection=true,versionConflict=false,connectionR
     calls.push({sql,values:this.values});
     if(sql.includes("sqlite_master"))return {ok:1};
     if(sql.includes("FROM ai_handoff_partner"))return accepted?{user_id:208,invited_by:1,status:"accepted"}:null;
-    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:connectionRole,status:'active'}:null;
+    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:connectionRole,status:'active',is_inquisitor:accepted?1:0}:null;
     if(sql.includes("COUNT(*)"))return {n:0};
     if(sql.includes("INSERT INTO ai_handoff_bridge_keys"))return {id:4,label:'Samantha GPT',created_at:'now',expires_at:'future'};
     if(sql.includes("SELECT title,details,status,priority,area,verification,source_url,next_step,blocker FROM ai_handoff_tasks"))return {title:'Test',details:'',status:'todo',priority:'normal',area:'Arcade Reliability',verification:'needs_review',source_url:'',next_step:'',blocker:''};
