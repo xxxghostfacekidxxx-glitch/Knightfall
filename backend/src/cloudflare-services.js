@@ -1,8 +1,9 @@
+import {canAccessEyeOfHorus} from "./staff-capabilities.js";
 const CF_API = "https://api.cloudflare.com/client/v4";
 const IMAGE_TYPES = new Set(["image/jpeg","image/png","image/gif","image/webp","image/avif"]);
 
-function isOsiris(user) {
-  return !!user && (String(user.username || "").toLowerCase() === "knightfall" || user.role === "god");
+function isLordVader(user) {
+  return canAccessEyeOfHorus(user);
 }
 function safeName(value) {
   return String(value || "creator-art").replace(/[\\/\x00-\x1f\x7f]/g,"_").trim().slice(0,180) || "creator-art";
@@ -203,7 +204,7 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
     if(!realtimeKitToken(env)||!env.CLOUDFLARE_ACCOUNT_ID||!env.REALTIMEKIT_APP_ID)return unavailable(json,origin,"Chaosphere voice and video");
     const row=await env.DB.prepare("SELECT meeting_id,created_by,status FROM chaosphere_realtime_meetings WHERE meeting_id=?").bind(meetingEnd[1]).first();
     if(!row||row.status!=="ACTIVE")return json({error:"Call not found."},404,origin);
-    if(Number(row.created_by)!==Number(user.id)&&!isOsiris(user))return json({error:"Only the call host or Osiris can end this room."},403,origin);
+    if(Number(row.created_by)!==Number(user.id)&&!isLordVader(user))return json({error:"Only the call host or Lord Vader can end this room."},403,origin);
     try {
       await cfRequest(env,meetingPath(env,row.meeting_id),"PATCH",{status:"INACTIVE"},realtimeKitToken(env));
       await env.DB.prepare("UPDATE chaosphere_realtime_meetings SET status='INACTIVE',ended_at=? WHERE meeting_id=? AND status='ACTIVE'").bind(new Date().toISOString(),row.meeting_id).run();
@@ -289,7 +290,7 @@ const creatorImageContent=path.match(/^\/api\/creator\/images\/(r2%3A[a-f0-9-]{3
   if(path==="/api/creator/live"&&request.method==="GET"){
     const user=await getUser(request,env);
     if(!user)return json({error:"Authentication required."},401,origin);
-    if(!isOsiris(user))return json({error:"Only Osiris can access the broadcast control panel."},403,origin);
+    if(!isLordVader(user))return json({error:"Only Lord Vader can access the broadcast control panel."},403,origin);
     if(!env.CLOUDFLARE_API_TOKEN||!env.CLOUDFLARE_ACCOUNT_ID||!env.STREAM_LIVE_INPUT_ID||!env.STREAM_CUSTOMER_CODE)return unavailable(json,origin,"Knightfall live broadcast");
     try {
       const input=await cfRequest(env,"/stream/live_inputs/"+encodeURIComponent(env.STREAM_LIVE_INPUT_ID));
