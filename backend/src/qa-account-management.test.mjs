@@ -74,7 +74,7 @@ test("QA fixture entitlements enforce the actual five and ten bot-slot limits",(
 });
 
 
-test("restricted console is served only after server-side Osiris or verified Inquisitor authorization",async()=>{
+test("restricted console is served only after server-side Lord Vader or verified Inquisitor authorization",async()=>{
  const denied=await handleQaAccountManagement(request(),{QA_DB:{}},{pathname:"/api/admin/qa-accounts/console"},{getUser:async()=>actor("admin"),json,origin});
  assert.equal(denied.status,403);
  const allowed=await handleQaAccountManagement(request(),{QA_DB:{}},{pathname:"/api/admin/qa-accounts/console"},{getUser:async()=>actor("god"),json,origin});
