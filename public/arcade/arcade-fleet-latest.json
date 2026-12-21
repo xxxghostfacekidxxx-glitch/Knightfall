@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:45:19.772Z",
+  "generatedAt": "2026-12-21T04:00:12.340Z",
   "reportsFound": 10,
   "catalogRoutes": 129,
   "targets": {
@@ -12,10 +12,66 @@
       "duplicatedShards": [],
       "duplicatedRoutes": [],
       "malformedReports": [],
-      "failures": [],
-      "coverageOk": true
+      "failures": [
+        {
+          "game": "cinder-reversi",
+          "route": "/arcade/hosted/cinder-reversi/index.html",
+          "profile": "phone",
+          "action": "verify puzzle board paint",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "target": "live",
+          "screenshot": "005.png",
+          "networkErrorCount": 1,
+          "browserErrorCount": 0
+        },
+        {
+          "game": "cinder-hopper",
+          "route": "/arcade/hosted/cinder-hopper/index.html",
+          "profile": "largePhone",
+          "action": "start game",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "target": "live",
+          "screenshot": "004.png",
+          "networkErrorCount": 1,
+          "browserErrorCount": 0
+        },
+        {
+          "game": "bubble-barrage",
+          "route": "/arcade/hosted/bubble-barrage/index.html",
+          "profile": "tablet",
+          "action": "start game",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "target": "live",
+          "screenshot": "002.png",
+          "networkErrorCount": 1,
+          "browserErrorCount": 0
+        },
+        {
+          "game": "cinder-crossing",
+          "route": "/arcade/hosted/cinder-crossing/index.html",
+          "profile": "phone",
+          "action": "start game",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "target": "live",
+          "screenshot": "003.png",
+          "networkErrorCount": 1,
+          "browserErrorCount": 0
+        },
+        {
+          "game": "marshland-marksman",
+          "route": "/arcade/hosted/marshland-marksman/index.html",
+          "profile": "tablet",
+          "action": "start game",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "target": "live",
+          "screenshot": "008.png",
+          "networkErrorCount": 1,
+          "browserErrorCount": 0
+        }
+      ],
+      "coverageOk": false
     }
   },
   "passed": false,
-  "sourceRunId": 50683969034
+  "sourceRunId": 50724621728
 }
