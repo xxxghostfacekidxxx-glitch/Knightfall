@@ -1,4 +1,4 @@
-> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges and GPT/Cloudflare/GitHub access remain suspended. The Celestial onboarding plan below is paused and must not be treated as an active assignment unless Lord Vader explicitly reauthorizes her.
+> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges remain suspended. Separate GPT/Cloudflare/GitHub access was not verified in this role check; treat it as unavailable until Lord Vader verifies it. The Celestial onboarding plan below is paused and must not be treated as an active assignment unless Lord Vader explicitly reauthorizes her.
 
 # Celestial Sanctum — Inquisitor project assignment
 Updated 2026-12-04 | Samantha's first guided development workstream.
