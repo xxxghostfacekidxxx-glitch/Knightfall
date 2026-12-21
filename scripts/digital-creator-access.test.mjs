@@ -12,7 +12,7 @@ test("workshop access follows server-owned capabilities, not one account ID",()=
  assert.ok(backend.includes("AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner"));
  assert.ok(backend.includes("staff_access:access"));
  for(const [role,title,status,expected] of [["member","Digital Creator","active",true],["member","","active",false],["member","Digital Creator","suspended",false],["admin","","active",true],["god","","active",true],["moderator","","active",false]]){
-  assert.equal(staffCapabilities({role,public_title:title,status}).can_create,expected);
+  assert.equal(staffCapabilities({role,public_title:title,status,is_lord_vader:role==="god"?1:0}).can_create,expected);
  }
 });
 test("asset publication remains administrator-only and creator handoff stays available",()=>{
