@@ -1,3 +1,4 @@
+import {staffCapabilities} from "./staff-capabilities.js";
 import catalog from '../../public/arcade/original-creations.json';
 // Private admin game archive delivery. IDs are strictly allowlisted from the reviewed catalog.
 export async function serveAdminGameArchive(request, env, getUser) {
@@ -15,7 +16,7 @@ export async function serveAdminGameArchive(request, env, getUser) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return respond('Method not allowed',405,{allow:'GET, HEAD'});
   const user = await getUser(request, env);
   if (!user) return respond('Sign in required',401);
-  if (!['admin','god'].includes(user.role)) return respond('Administrator access required',403);
+  if (staffCapabilities(user).can_admin!==true) return respond('Administrator access required',403);
   const key = allowed.get(match[1]);
   if (!key) return respond('Unknown game',404);
   if (!env.VAULT) return respond('Private game storage not configured',503);
