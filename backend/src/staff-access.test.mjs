@@ -34,7 +34,7 @@ function fixture(role, username = "staff-fixture", target = godTarget) {
         const query = {
           bind: () => query,
           async first() {
-            if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active" };
+            if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: 0 };
             if (sql === "SELECT 1 FROM god_bot_accounts WHERE user_id=?") return null; // Human session fixture.
             if (sql.includes("FROM site_settings")) return null;
             if (sql.includes("FROM users WHERE id=?")) return target;
@@ -130,7 +130,7 @@ test("Lord Vader is the sole GOD account and cannot delegate or demote GOD mode"
   assert.equal((await second.request("/api/admin/users/2", "PATCH", { role: "god" })).status, 403);
   assert.deepEqual(second.writes, []);
 
-  const selfTarget = { id: 1, username: "knightfall", role: "god", status: "active", is_inquisitor: 0 };
+  const selfTarget = { id: 1, username: "knightfall", role: "god", status: "active", is_inquisitor: 0, is_lord_vader: 1 };
   const self = fixture("god", "knightfall", selfTarget);
   assert.equal((await self.request("/api/admin/users/1", "PATCH", { role: "admin" })).status, 403);
   assert.deepEqual(self.writes, []);
