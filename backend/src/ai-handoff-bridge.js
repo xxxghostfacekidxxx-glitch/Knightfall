@@ -138,9 +138,9 @@ export async function handleAiHandoffBridge(request,env,url,{getUser,json,origin
  if(request.headers.has('Origin')&&!SITE_ORIGINS.has(request.headers.get('Origin')))
   return respond({error:'Untrusted request origin.'},403);
  const hash=await digest(match[1]);
- const connection=await env.DB.prepare("SELECT k.id,k.user_id,u.username,u.role,u.status FROM ai_handoff_bridge_keys k JOIN users u ON u.id=k.user_id WHERE k.token_hash=? AND k.revoked_at IS NULL AND k.expires_at>datetime('now') LIMIT 1").bind(hash).first();
+ const connection=await env.DB.prepare("SELECT k.id,k.user_id,u.username,u.role,u.status,EXISTS(SELECT 1 FROM ai_handoff_partner p WHERE p.slot=1 AND p.status='accepted' AND p.user_id=u.id) AS is_inquisitor FROM ai_handoff_bridge_keys k JOIN users u ON u.id=k.user_id WHERE k.token_hash=? AND k.revoked_at IS NULL AND k.expires_at>datetime('now') LIMIT 1").bind(hash).first();
  if(!connection)return respond({error:'Connection expired or revoked. Reconnect through Knightfall.'},401);
- const user={id:connection.user_id,username:connection.username,role:connection.role,status:connection.status};
+ const user={id:connection.user_id,username:connection.username,role:connection.role,status:connection.status,is_inquisitor:Number(connection.is_inquisitor)===1?1:0};
  if(!await acceptedUser(env,user))return respond({error:'Collaboration access has been revoked.'},403);
  if(!await rateLimit(env,request,'ai-bridge-access',75,60,user.id))return respond({error:'AI bridge rate limit reached.'},429);
  // Rate-limit D1 timestamp writes without losing the meaningful last-used signal.
