@@ -55,3 +55,11 @@ test('bot control uses the API host and verified Lord Vader/Inquisitor session',
   assert.deepEqual(requests,allowed?['https://api.ash-fall.com/api/auth/me','https://api.ash-fall.com/api/god/bots']:['https://api.ash-fall.com/api/auth/me']);
  }
 });
+
+test('Inquisitor and Lord Vader share only the delegated bot editor entry point',()=>{
+ assert.match(dashboard,/staff_access\?\.can_theme_forge===true/);
+ assert.match(backend,/if\(!chaosOwner\(actor\)&&!await acceptedAdminPartner\(env,actor\)\)/);
+ const admin=readFileSync(new URL('../public/admin.html',import.meta.url),'utf8');
+ assert.match(admin,/god-bot-control\.html" data-kf-access="can_theme_forge"/);
+ assert.match(admin,/eye-of-horus\.html" data-god-only hidden/);
+});
