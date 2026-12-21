@@ -10,7 +10,9 @@ const roles = [
   { role: "member", title: "", allowed: false, developer: false },
   { role: "member", title: "Digital Creator", allowed: true, developer: false },
   { role: "admin", title: "", allowed: true, developer: true },
-  { role: "god", title: "", allowed: true, developer: true }
+  { role: "admin", title: "", is_inquisitor: 1, allowed: true, developer: true },
+  { role: "god", title: "", is_lord_vader: 1, allowed: true, developer: true },
+  { role: "god", title: "", is_lord_vader: 0, allowed: false, developer: false }
 ];
 
 try {
@@ -30,7 +32,7 @@ try {
           status: 200,
           contentType: "application/json",
           headers: cors,
-          body: JSON.stringify({ user: { id: 1234, username: "fixture", role: role.role, public_title: role.title, status:"active", staff_access:staffCapabilities({role:role.role,public_title:role.title,status:"active"}) } })
+          body: JSON.stringify({ user: { id: 1234, username: "fixture", role: role.role, public_title: role.title, status:"active", staff_access:staffCapabilities({role:role.role,public_title:role.title,status:"active",is_inquisitor:role.is_inquisitor||0,is_lord_vader:role.is_lord_vader||0}) } })
         });
       }
       return route.fulfill({ status: 403, contentType: "application/json", headers: cors, body: '{"error":"Fixture API denied"}' });
