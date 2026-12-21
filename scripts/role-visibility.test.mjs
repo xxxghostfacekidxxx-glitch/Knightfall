@@ -249,3 +249,11 @@ test("Grand Inquisitor appointment is owner-only, identity-bound, partnership-ga
  assert.match(bridge,/is_grand_inquisitor:Number\(connection\.is_grand_inquisitor\)===1\?1:0/);
  assert.match(profile,/Number\(u\.is_grand_inquisitor\)===1\?"Grand Inquisitor"/);
 });
+
+test("Grand Inquisitor appointment control is only exposed to the Lord Vader dashboard session",()=>{
+ const admin=read("public/admin.html"),source=read("backend/src/index.js");
+ assert.match(admin,/id="restore-grand-inquisitor" data-god-only hidden/);
+ assert.match(admin,/api\("\/api\/god\/grand-inquisitor\/restore"/);
+ assert.match(source,/if\(actor\?\.staff_access\?\.can_eye_of_horus!==true\)/);
+ assert.match(source,/staff\.grand_inquisitor\.appoint/);
+});
