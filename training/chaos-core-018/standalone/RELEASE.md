@@ -9,7 +9,7 @@ The newer [integrity review](INTEGRITY.md) covers what the runtime verifies and 
 ## Resume only when a site cutover is desired
 
 1. Pick two permanent private hosts with separate storage and failure domains. Use the trusted checkpoint and tokenizer hashes in the outage receipt. Keep raw worker ports private; do not point the site straight at a loopback development port exposed over the internet.
-2. Connect a separately authenticated, Osiris-only canary without changing regular chat. Confirm an authenticated owner can use exact tools and other roles cannot. Verify degraded mode, failover across hosts, dual outage with no hosted fallback for the canary, and recovery. Record the private binding and canary acceptance on Between the Flames #267, #268, #294 and #295; never put credentials on the board.
+2. Connect a separately authenticated, Lord Vader-only canary without changing regular chat. Confirm an authenticated owner can use exact tools and other roles cannot. Verify degraded mode, failover across hosts, dual outage with no hosted fallback for the canary, and recovery. Record the private binding and canary acceptance on Between the Flames #267, #268, #294 and #295; never put credentials on the board.
 3. Keep general neural chat behind a separate release gate (#293). Before any general cutover, require a fresh, independently authored conversation benchmark and rehearsal of rollback to the prior known-good route. If the canary fails, disable its route and leave regular chat alone.
 
 There is no unfinished copy or deployment action waiting on this local release. The next site step is choosing permanent private hosts; it can wait while work moves to another project.
