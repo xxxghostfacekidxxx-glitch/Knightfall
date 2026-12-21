@@ -35,7 +35,7 @@ export async function handleRepositoryStages(request,env,url,{requireUser,json,o
  if(!["/api/chaos/repository-stages","/api/chaos/repository-stages/generate"].includes(url.pathname))return null;
  const reply=(body,status=200)=>json(body,status,origin,{"cache-control":"private, no-store"});
  const user=await requireUser(request,env);if(!user)return reply({error:"Sign in required."},401);
- if(user.role!=="god"||user.status!=="active")return reply({error:"Osiris only."},403);
+ if(user.role!=="god"||user.status!=="active")return reply({error:"Lord Vader only."},403);
  if(request.method==="GET"&&!url.pathname.endsWith("/generate"))return reply({stages:await listRepositoryStages(env,user.id),targets:INTEGRATION_PATHS});
  if(request.method!=="POST")return reply({error:"Method not allowed."},405);
  if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("origin"))||!String(request.headers.get("content-type")||"").startsWith("application/json"))return reply({error:"Knightfall origin required."},403);
