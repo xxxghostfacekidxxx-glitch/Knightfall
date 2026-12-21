@@ -75,7 +75,7 @@ Keep her identity, tools and private workspaces reliable as inference changes.
 | Task | Deliverable / acceptance | Current status | Dependencies / existing parent |
 |---|---|---|---|
 | MC-W07-01 — Memory, identity and context continuity | Verify personal chat, streaming, memo, journal, approved memories, inbox and notifications; isolate account context and preserve persona across model changes. | in_progress; source_checked | Authenticated audit credentials missing. Parent: #94. Next: Run signed-in account isolation and migration tests. |
-| MC-W07-02 — Osiris and Isis permission boundaries | Preserve owner-only Eye of Horus and private research/Forge, shared Eye of Chaos, Isis delegated access and member-only personal tools. Verify server authorization and no role escalation. | in_progress; source_checked | Authenticated ownership and authorization audit blocked. Parent: #96, #94. Next: Restore dedicated audit credentials and run role matrix. |
+| MC-W07-02 — Lord Vader and Inquisitor permission boundaries | Preserve owner-only Eye of Horus and private research/Forge, shared Eye of Chaos, Inquisitor delegated access and member-only personal tools. Verify server authorization and no role escalation. | in_progress; source_checked | Authenticated ownership and authorization audit blocked. Parent: #96, #94. Next: Restore dedicated audit credentials and run role matrix. |
 | MC-W07-03 — Site companion and realm interface | Verify dock, guide, navigation, arcade help, lunar radar, shadow-work, theme controls, personal bot builder and accessible mobile/desktop experience. | in_progress; source_checked | Production audience/device acceptance pending. Parent: #93, #95, #101, #169. Next: Run real-device and role-specific acceptance. |
 | MC-W07-04 — Observability and operating budgets | Expose actual model/route, checkpoint, tool/fleet outcomes, latency, resource usage, storage and quotas; enforce bounded compute and explicit error reporting. | todo; needs_review | Independent hosting budget and telemetry pending. Parent: #99, #260. Next: Establish baseline dashboards and operational limits. |
 
@@ -114,10 +114,10 @@ Source commits: `7667ff0313212d2a89a6eb3213f006c4a04bdb9a` (router), `889fc75a8b
 ## December 7 — Knowledge-to-Action integration
 
 Implemented on `main`:
-- `backend/src/order100-knowledge-to-action.mjs` routes a substantive query to up to three matching research specialists and assembles a bounded evidence brief from screened references, approved shared lessons, verified episodic experiences, Osiris-private archive matches (Osiris only), and persisted live-paper metadata.
-- `backend/chaos-order66-context.mjs` injects the brief into Osiris private companion context. Its exported `sharedKnowledgeToActionContext` supplies the shared-only brief to Admin and accepted Isis/partner private companion modes.
-- `backend/src/index.js` wires shared-only retrieval into Admin and Isis companion inference. Public mode does not receive private companion context. Osiris-only archive material is not included in the shared brief.
-- `/api/god/eye/tools/knowledge/brief` (under the existing Eye tool review authorization) provides a read-only Osiris evidence inspection endpoint. It does not train model weights or execute code.
+- `backend/src/order100-knowledge-to-action.mjs` routes a substantive query to up to three matching research specialists and assembles a bounded evidence brief from screened references, approved shared lessons, verified episodic experiences, Lord Vader-private archive matches (Lord Vader only), and persisted live-paper metadata.
+- `backend/chaos-order66-context.mjs` injects the brief into Lord Vader private companion context. Its exported `sharedKnowledgeToActionContext` supplies the shared-only brief to Admin and accepted Inquisitor/partner private companion modes.
+- `backend/src/index.js` wires shared-only retrieval into Admin and Inquisitor companion inference. Public mode does not receive private companion context. Lord Vader-only archive material is not included in the shared brief.
+- `/api/god/eye/tools/knowledge/brief` (under the existing Eye tool review authorization) provides a read-only Lord Vader evidence inspection endpoint. It does not train model weights or execute code.
 - Verified experience memory remains quality-gated: only records explicitly marked verified are eligible for reuse. Coding exercises can create verified episodes after the independent validation cases pass; research collection and peer metadata assessments are recorded as unverified, advisory history.
 
 Verification:
@@ -131,6 +131,6 @@ Verification:
 
 Next acceptance work:
 1. Complete the latest focused regression run and resolve any remaining failures.
-2. Verify the shared and Osiris-only retrieval paths against authenticated Admin, Isis and Osiris sessions, including negative permission checks.
-3. Verify the manual deployment and exercise one substantive request in each private companion; confirm source evidence appears and no Osiris-private archive data crosses into Admin/Isis.
+2. Verify the shared and Lord Vader-only retrieval paths against authenticated Admin, Inquisitor and Lord Vader sessions, including negative permission checks.
+3. Verify the manual deployment and exercise one substantive request in each private companion; confirm source evidence appears and no Lord Vader-private archive data crosses into Admin/Inquisitor.
 4. Keep model-weight training separate. Promote no research metadata or unverified task history into reusable verified experience.
