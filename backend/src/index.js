@@ -2952,6 +2952,26 @@ For complex questions, organize the answer clearly and provide actionable detail
     await audit(env,user,"leadership_ticker.update","site_setting",null,{key,message_length:message.length});
     return json({ok:true,key,message},200,origin);
   }
+  // The sole owner-controlled promotion path. The accepted partner record and exact Samantha account identity are both required.
+  if(url.pathname==="/api/god/grand-inquisitor/restore"&&request.method==="POST"){
+    const actor=await requireUser(request,env);
+    if(actor?.staff_access?.can_eye_of_horus!==true)return json({error:"Only Lord Vader may appoint the Grand Inquisitor."},403,origin);
+    if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("Origin")))return json({error:"Open Knightfall to complete this appointment."},403,origin);
+    if(!await rateLimit(env,request,"grand-inquisitor-appointment",3,3600,actor.id))return json({error:"Appointment rate limit reached."},429,origin);
+    const target=await env.DB.prepare("SELECT id,username,email,role,status FROM users WHERE lower(email)=lower(?) AND status='active' AND NOT EXISTS(SELECT 1 FROM god_bot_accounts WHERE user_id=users.id) LIMIT 1").bind("knightfall.samantha@gmail.com").first();
+    if(!target)return json({error:"Samantha's active member account was not found. No changes were made."},404,origin);
+    const partner=await env.DB.prepare("SELECT user_id,status FROM ai_handoff_partner WHERE slot=1 LIMIT 1").first();
+    if(Number(partner?.user_id)!==Number(target.id)||partner?.status!=="accepted")return json({error:"Samantha's Inquisitor partnership must be accepted before promotion. No changes were made."},409,origin);
+    const now=new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE users SET role='admin' WHERE id=? AND status='active'").bind(target.id),
+      env.DB.prepare("INSERT INTO site_settings(key,value,updated_by,updated_at) VALUES('grand_inquisitor_user_id',?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(String(target.id),actor.id,now)
+    ]);
+    await audit(env,actor,"staff.grand_inquisitor.appoint","user",target.id,{username:target.username,rank:"Grand Inquisitor",owner_only:true});
+    const verified=await readAuthenticatedAccount(env,target.id);
+    if(verified?.staff_access?.track!=="grand_inquisitor")return json({error:"Appointment was written but verification failed. Owner review is required.",verification_failed:true},500,origin);
+    return json({ok:true,appointed:true,rank:verified.staff_access.rank_name,username:verified.username,level:verified.staff_access.level,owner_only_capabilities:verified.staff_access.can_eye_of_horus===true},200,origin,{"cache-control":"private, no-store"});
+  }
   if(url.pathname==="/api/site-settings"&&request.method==="GET"){const keys=["site_name","maintenance_mode","registration_enabled","forum_enabled","announcements_enabled","announcement_title","announcement_body","ticker_lord_vader","ticker_grand_inquisitor","ticker_inquisitor","ticker_osiris","ticker_isis","feature_miss_chaos","feature_profiles"],settings=await getSettings(env,keys);if(settings.ticker_lord_vader==null&&settings.ticker_osiris!=null)settings.ticker_lord_vader=settings.ticker_osiris;if(settings.ticker_inquisitor==null&&settings.ticker_isis!=null)settings.ticker_inquisitor=settings.ticker_isis;delete settings.ticker_osiris;delete settings.ticker_isis;return json({settings},200,origin);}
   if(url.pathname==="/api/adult/status"&&request.method==="GET"){const user=await requireUser(request,env);if(!user)return json({confirmed:false},200,origin);return json({confirmed:(await env.SESSIONS.get("adult-confirmed:"+user.id))==="true"},200,origin);}
   if(url.pathname==="/api/adult/confirm"&&request.method==="POST"){const user=await requireUser(request,env);if(!user)return json({error:"Sign in before confirming 18+ access."},401,origin);let body;try{body=await request.json();}catch{return json({error:"Invalid confirmation."},400,origin);}if(body.confirm!==true)return json({error:"Explicit 18+ confirmation is required."},400,origin);await env.SESSIONS.put("adult-confirmed:"+user.id,"true",{expirationTtl:2592000});await audit(env,user,"adult_access.confirm","account",user.id,{method:"self_attestation",expires_in_days:30});return json({ok:true,confirmed:true,expires_in_days:30},200,origin);}
