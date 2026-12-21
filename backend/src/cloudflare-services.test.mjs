@@ -94,7 +94,7 @@ test("Cloudflare Stream public playback is disabled",async()=>{
 
 test("non-owner GOD cannot use the Lord Vader override to end another member's realtime meeting",async()=>{
  const url=new URL("https://api.ash-fall.com/api/chaosphere/realtime/meetings/12345678-1234-1234-1234-123456789abc/end");
- const env={DB:{prepare(sql){return{bind(){return{first:async()=>sql.includes("sqlite_master")?{ok:1}:{meeting_id:"12345678-1234-1234-1234-123456789abc",created_by:9,status:"ACTIVE"}}}}}}};
+ const env={CLOUDFLARE_API_TOKEN:"unused",CLOUDFLARE_ACCOUNT_ID:"account",REALTIMEKIT_APP_ID:"app",DB:{prepare(sql){return{bind(){return{first:async()=>sql.includes("sqlite_master")?{ok:1}:{meeting_id:"12345678-1234-1234-1234-123456789abc",created_by:9,status:"ACTIVE"}}}}}}};
  const result=await handleCloudflareServices(new Request(url,{method:"POST"}),env,url,{
   getUser:async()=>({id:7,role:"god",status:"active",is_lord_vader:0}),json,origin
  });
