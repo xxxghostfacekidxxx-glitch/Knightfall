@@ -161,7 +161,7 @@ test("staff submit immutable proposal, version review and audited GOD approval w
  assert.deepEqual(f.events.map(e=>e.action),["submitted","approved"]);
 });
 test("accepted admin Inquisitor can sign; ordinary admin cannot, and GOD-only control stays separate",async()=>{
- const f=fixture({role:"admin",delegated:true,policy:["isis"]});
+ const f=fixture({role:"admin",delegated:true,policy:["inquisitor"]});
  const {data}=await f.call("/api/chaos/dev-reviews","POST",sample());
  assert.equal(data.status,"pending");
  const approve=await f.call("/api/chaos/dev-reviews/"+data.id+"/reject","POST",
@@ -206,3 +206,10 @@ test("UI only exposes approval to verified backend and never calls GitHub write"
 });
 
 test("accepted Inquisitor and ordinary admin have no developer docket access by default",async()=>{for(const delegated of [true,false])assert.equal((await fixture({role:"admin",delegated}).call()).status,403);assert.equal((await fixture({role:"god"}).call("/api/chaos/dev-reviews/policy")).status,200);});
+
+test("legacy Isis policy value cannot grant delegated Inquisitor review authority",async()=>{
+ const f=fixture({role:"admin",delegated:true,policy:["isis"]});
+ assert.equal((await f.call()).status,403);
+ const response=await f.call("/api/chaos/dev-reviews/11111111-1111-4111-8111-111111111111/approve","POST",{revision:1,note:"Legacy policy must not authorize this."});
+ assert.equal(response.status,403);
+});
