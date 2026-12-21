@@ -1,4 +1,4 @@
-name: Osiris external engine acceptance
+name: Knightfall external engine acceptance
 on:
   workflow_dispatch:
   schedule:
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: osiris-engine-acceptance
+  group: knightfall-external-engine-acceptance
   cancel-in-progress: true
 jobs:
   lightweight:
