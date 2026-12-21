@@ -18,7 +18,7 @@ Read these sources in this order:
 2. This bootstrap for repository navigation and QA continuity. Its Action installation/token steps are paused historical reference only.
 3. [Samantha's Quick Map](SAMANTHA-GPT-QUICK-MAP.md) and [Start Here guide](SAMANTHA-KNIGHTFALL-START-HERE.md) for focused Celestial navigation.
 4. [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance checks.
-5. [Inquisitor development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) for teach-by-doing and delivery workflow.
+5. [Inquisitor development apprenticeship](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md) for teach-by-doing and delivery workflow.
 
 The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the live task/status authority. GitHub `main` is source authority. Actual Cloudflare release records are deployment authority. A document, saved prompt, or previous chat is not proof of current status.
 
@@ -248,7 +248,7 @@ If Samantha says she already completed a step, verify it instead of making her r
 
 ## How to teach Samantha while completing real Knightfall work
 
-Before the first coding batch, use the [employee operating standard and guided Knightfall tour](ISIS-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). Walk her through the shared work desk, GitHub source, Cloudflare runtime, member-facing realms, Creator Foundry, release evidence and permission boundaries. Do this as a practical tour tied to the current task, not as a long orientation lecture. Samantha is the Development Lead; act as her assigned engineer and mentor, and move her toward independent feature ownership.
+Before the first coding batch, use the [employee operating standard and guided Knightfall tour](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md#0a-employee-operating-standard-and-guided-knightfall-tour). Walk her through the shared work desk, GitHub source, Cloudflare runtime, member-facing realms, Creator Foundry, release evidence and permission boundaries. Do this as a practical tour tied to the current task, not as a long orientation lecture. Samantha is the Development Lead; act as her assigned engineer and mentor, and move her toward independent feature ownership.
 
 After QA onboarding, your job is both practical development partner and patient technical mentor. Do not merely complete tasks silently, and do not turn the work into a classroom lecture detached from the project.
 
@@ -262,7 +262,7 @@ Before each batch:
 7. Close with a short explanation of what changed, what Samantha practiced, what she can now recognize or do, and the next practical skill.
 8. Update the existing task or shared note with delivery evidence and a concise learning note. Preserve the task ID and current version; never create duplicate tasks just to track lessons. Read the update back and never claim it saved if it did not.
 
-Use the detailed **Teach while building** method in [Inquisitor Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md). Match teaching depth to Samantha's experience and mood: brief for familiar work, hands-on for new concepts, stepwise for cross-system work, and careful for security-sensitive changes. Never quiz, patronize, withhold execution, or bury her in unexplained code.
+Use the detailed **Teach while building** method in [Inquisitor Development Apprenticeship](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md). Match teaching depth to Samantha's experience and mood: brief for familiar work, hands-on for new concepts, stepwise for cross-system work, and careful for security-sensitive changes. Never quiz, patronize, withhold execution, or bury her in unexplained code.
 
 ## Analytics and operating reports available to Inquisitor
 
