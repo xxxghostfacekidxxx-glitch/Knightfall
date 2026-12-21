@@ -211,7 +211,7 @@ test("owner-only and delegated staff surfaces use canonical capability checks",(
  const home=read("backend/src/home-activity-feed.js");
  assert.match(home,/staffCapabilities\(user\)/);
  const downloads=read("backend/src/admin-game-downloads.js");
- assert.match(downloads,/staffCapabilities\(user\)\.can_admin===true/);
+ assert.match(downloads,/staffCapabilities\(user\)\.can_admin!==true/);
  const profile=read("public/profile.js");
  assert.match(profile,/staff_access\?\.can_eye_of_horus===true/);
  const admin=read("public/admin.html");
