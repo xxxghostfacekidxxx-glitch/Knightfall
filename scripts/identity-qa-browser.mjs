@@ -31,6 +31,10 @@ try{
     assert.equal(await el.evaluate(x=>x.hidden),!(active&&rights[key]===true),label+" "+width+" "+key);
     assert.equal(await el.isVisible(),Boolean(active&&rights[key]),label+" "+width+" computed visibility "+key);
    }
+   await page.goto(origin+"/eye-of-chaos.html",{waitUntil:"domcontentloaded"});
+   if(active)await page.waitForFunction(()=>window.KnightfallAccess?.can("member")===true);
+   const themeForge=page.locator('[data-kf-access="can_theme_forge"]').first();
+   assert.equal(await themeForge.evaluate(x=>x.hidden),!(active&&rights.can_theme_forge===true),label+" "+width+" Theme Forge permission");
    await page.goto(origin+"/chatbots.html",{waitUntil:"domcontentloaded"});
    if(active)await page.waitForFunction(()=>window.KnightfallAccess?.can("member")===true);
    assert.equal(await page.locator("[data-kf-access=can_create]").isVisible(),Boolean(active&&rights.can_create));
