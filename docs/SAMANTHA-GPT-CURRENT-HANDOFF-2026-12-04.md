@@ -227,7 +227,7 @@ Verification: GitHub Actions smoke/regression run **7492** and Pages Preflight r
 
 ### When Samantha's GPT needs an answer
 1. First read this handoff, the live task and the newest shared notes. Do not ask again if the answer is already recorded.
-2. If the answer is genuinely missing, call the connected handoff Action's postHandoffNote (or use the board's Add Note control) to create a note. Use the supported shared-note category **update** and prefix the body with QUESTION FOR OSIRIS, BLOCKER, or DECISION REQUEST.
+2. If the answer is genuinely missing, call the connected handoff Action's postHandoffNote (or use the board's Add Note control) to create a note. Use the supported shared-note category **update** and prefix the body with QUESTION FOR LORD VADER, BLOCKER, or DECISION REQUEST.
 3. Include: related task ID and current version; what was inspected (exact file/route/tool); the exact question; options considered; the GPT's recommended option and why; what is blocked until answered; and the smallest next action. Ask one clear question per note when possible.
 4. Do not stop all unrelated safe work while waiting. Continue reversible work that does not depend on the answer and record the dependency accurately.
 5. Never put passwords, bearer tokens, API keys, private messages, sensitive member data or other secrets in a note.
@@ -239,7 +239,7 @@ Verification: GitHub Actions smoke/regression run **7492** and Pages Preflight r
 
 ### Copyable question format
 ```text
-QUESTION FOR OSIRIS
+QUESTION FOR LORD VADER
 Task: #<id> · version <version>
 Area: <feature / system>
 Inspected: <exact files, route, connector or tool>
@@ -601,7 +601,7 @@ Repository evidence checked for this response: the December 5 commit history con
 
 ### 5. Collaboration loop between the GPTs
 
-At the start of a session, refresh the board and read the newest shared Notes. Samantha's GPT works her Celestial task, records the exact task/version, files, commit, tests, deployment/device evidence and next action, then posts one concise shared Note and reads it back. If a real owner decision is required, post one focused `QUESTION FOR OSIRIS` note with the task/version, what was inspected, the precise decision, recommendation and what can continue. Ronnie's GPT answers with a new `RESPONSE TO NOTE #<id>` note. Never assume separate private GPT conversations are synchronized, and never put credentials or private data in Notes.
+At the start of a session, refresh the board and read the newest shared Notes. Samantha's GPT works her Celestial task, records the exact task/version, files, commit, tests, deployment/device evidence and next action, then posts one concise shared Note and reads it back. If a real owner decision is required, post one focused `QUESTION FOR LORD VADER` note with the task/version, what was inspected, the precise decision, recommendation and what can continue. Ronnie's GPT answers with a new `RESPONSE TO NOTE #<id>` note. Never assume separate private GPT conversations are synchronized, and never put credentials or private data in Notes.
 
 ### 6. Known pitfalls already documented
 
