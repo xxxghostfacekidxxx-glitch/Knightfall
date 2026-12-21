@@ -54,7 +54,7 @@ test("unauthenticated journal users cannot query the database",async()=>{
 });
 
 test("list and detail reads bind the verified account, not request parameters",async()=>{
-  const h=harness({user:{id:17,role:"god"}});
+  const h=harness({user:{id:17,role:"god",is_lord_vader:1}});
   assert.equal((await h.request("/api/shadow-journal?user_id=29")).status,200);
   assert.equal((await h.request("/api/shadow-journal/"+day+"?user_id=29")).body.entry,null);
   const [list, detail]=h.statements;
