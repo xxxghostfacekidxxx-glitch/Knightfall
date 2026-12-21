@@ -91,7 +91,12 @@ test("navigation retries temporary session failures without trusting unverified 
 });
 
 
-test("accepted partner without active administrator status is not an Inquisitor and cannot access the shared board",()=>{\n const member=staffCapabilities({status:"active",role:"member",is_isis:1});\n assert.equal(member.rank_code,"member");assert.equal(member.can_handoff,false);assert.equal(member.can_read_handoff,false);assert.equal(member.can_manage_handoff,false);\n});\n\ntest("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
+test("accepted partner without active administrator status is not an Inquisitor and cannot access the shared board",()=>{
+ const member=staffCapabilities({status:"active",role:"member",is_isis:1});
+ assert.equal(member.rank_code,"member");assert.equal(member.can_handoff,false);assert.equal(member.can_read_handoff,false);assert.equal(member.can_manage_handoff,false);
+});
+
+test("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
  const cases=[
   ["Lord Vader",{role:"god"},true],
   ["verified Inquisitor",{role:"admin",is_isis:1},true],
