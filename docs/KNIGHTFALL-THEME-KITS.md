@@ -5,7 +5,7 @@
 
 ## Switch a live theme
 
-1. Open **[Eye of Chaos / Theme Forge](https://ash-fall.com/theme-crew.html)** as a verified Osiris/GOD or delegated Isis account.
+1. Open **[Eye of Chaos / Theme Forge](https://ash-fall.com/theme-crew.html)** as a verified Lord Vader/GOD or delegated Inquisitor account.
 2. Select **Knightfall / Shared** to change the public site's main theme, or select a specific realm: Madhouse, Chaos Cartridge, Chaosphere, or Eye of Chaos.
 3. Choose **Original Art Realms**. Nine art-backed presets are available: **Egyptian Eclipse**, **Dark Lord Ascendant**, **Korriban · Red Necropolis**, **Mustafar · Obsidian Forge**, **Jedi Sanctuary**, **Neon Dystopia**, **The Asylum**, **Arcade Anarchy**, and **Astral Dominion**. Selecting a card previews it for your browser session, without publication.
 4. Select **Open selected realm preview**, or **Publish selected realm** if you hold verified publisher permission. Publication requires confirmation and an expected-revision check. The previous preset remains available through **Rollback last change**.
