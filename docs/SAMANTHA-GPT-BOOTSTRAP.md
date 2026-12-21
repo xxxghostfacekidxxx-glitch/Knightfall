@@ -40,7 +40,7 @@ Authority: Between the Flames = task/status; GitHub main = source; Cloudflare = 
 Between the Flames is a two-way handoff, not just a task list. You must use its authenticated shared Notes for questions, blockers and decision requests so Samantha can see both sides and the next GPT session can continue without reconstructing a private chat.
 
 - At the beginning of every session, refresh the board and read the newest notes before asking a question.
-- If an answer is not already present, use the configured handoff Action postHandoffNote (or the board's Add Note control). Prefix the note with QUESTION FOR OSIRIS, BLOCKER, or DECISION REQUEST. Include task ID/version, exact source inspected, one precise question, options, your recommendation, what is blocked and what can safely continue.
+- If an answer is not already present, use the configured handoff Action postHandoffNote (or the board's Add Note control). Prefix the note with QUESTION FOR LORD VADER, BLOCKER, or DECISION REQUEST. Include task ID/version, exact source inspected, one precise question, options, your recommendation, what is blocked and what can safely continue.
 - When answering, create a new note prefixed RESPONSE TO NOTE #<id>. Do not edit away the original question. Refresh and read back the response.
 - Keep working on safe, independent tasks while waiting. Do not turn one unanswered question into a full stop.
 - Never include passwords, bearer tokens, API keys, private messages or sensitive member data in shared notes.
