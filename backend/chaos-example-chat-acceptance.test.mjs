@@ -94,7 +94,7 @@ test("owner chat previews, builds, reloads history, and downloads the exact test
   const link=downloaded.text.match(/https:\/\/api\.ash-fall\.com\/api\/god\/eye\/tools\/forge-download\/[a-f0-9-]+/)?.[0];
   assert.ok(link);
   assert.equal(f.artifacts(),1);
-  const historyPath="/api/chaos/conversations/"+preview.conversation_id+"/messages";
+  const historyPath="/api/chaos/conversations/"+preview.conversation_id+"/messages?companion_mode=owner";
   const history=await (await f.request(historyPath)).json();
   assert.deepEqual(history.messages.map(row=>[row.role,row.content]),[
     ["user",command],["assistant",preview.text],["user",build],["assistant",downloaded.text]
@@ -104,7 +104,7 @@ test("owner chat previews, builds, reloads history, and downloads the exact test
   assert.equal(file.headers.get("content-disposition"),'attachment; filename="miss-chaos-example-script.mjs"');
   assert.equal(file.headers.get("cache-control"),"private, no-store");
   assert.equal(await file.text(),source);
-  assert.equal((await f.request(historyPath,{session:"partner"})).status,404);
+  assert.equal((await f.request(historyPath,{session:"partner"})).status,403);
   assert.equal((await f.request(new URL(link).pathname,{session:"partner"})).status,403);
   assert.equal(f.inferenceCalls(),0);
 });
