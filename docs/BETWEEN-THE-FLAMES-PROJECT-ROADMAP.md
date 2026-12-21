@@ -28,7 +28,7 @@ Tasks #34, #35, #37–42 (existing IDs only), #179; #72–76 for cards/turn game
 Tasks #93–96, #99–101, #168–169, #171, #229; collaboration #147–151, #201, #231.
 - Phase 1 account-private chat, memo and memory; phase 2 site routing and source-aware tools, builder permissions, distinct portraits/themes; phase 3 approved agent research, review, budgets and public directory; phase 4 real-account and mobile acceptance.
 - Current: Chaos Collective is a hub, not another model or database. Preserve private workspaces and owner-only controls. Check tools and route permissions, not only visible buttons; no autonomous publishing without approval.
-- Next: verify existing hub/bot filters and role-controlled creator builder; repair floating UI and test private memory isolation. Guide: [Miss Chaos field guide](MISS-CHAOS-OSIRIS-ISIS-FIELD-GUIDE.md).
+- Next: verify existing hub/bot filters and role-controlled creator builder; repair floating UI and test private memory isolation. Guide: [Miss Chaos field guide](MISS-CHAOS-LORD-VADER-INQUISITOR-FIELD-GUIDE.md).
 
 - December 2, 2026: independent inference resilience source now includes separately pinned first-party primary/standby routing, deterministic recovery and explicit bundled Core 005 reserve, plus a shared CPU serving implementation for Core 008/009. Track under existing Miss Chaos independent-model workstream; no duplicate task. JavaScript regression job for both commits succeeded; targeted Python serving CI and private service provisioning remain pending. General-purpose model quality gate remains open. See [independent core](MISS-CHAOS-INDEPENDENT-CORE.md).
 
@@ -111,7 +111,7 @@ Start with the [mentoring and system-navigation manual](INQUISITOR-DEVELOPMENT-A
 
 
 ## Assigned starting workstream — November 27
-Lord Vader has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-ISIS-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
+Lord Vader has designated Celestial Sanctum as Samantha and her GPT's first development project. Follow the [Celestial Sanctum assignment and first coding task](CELESTIAL-SANCTUM-INQUISITOR-START.md), starting with #217's verified source-metadata gap, then #216–220. This supersedes generic example starter tasks; coordinate overlapping changes with the other development assistant. No role/access changes or completion claims are implied.
 
 
 ### 14. The Veil — Kemet and occult reference collections
@@ -150,7 +150,7 @@ Lord Vader has designated Celestial Sanctum as Samantha and her GPT's first deve
 
 ## November 28 — Lord Vader-only authorization and Order 66 activation
 - All seven registered tools authorized for Lord Vader only; prior distribution intents normalize to Lord Vader, and explicitly scrapped tools remain disabled. Six upstream readiness checks and owner-only per-agent evidence ledger implemented; six external engines still require installation and runtime integration.
-- Dedicated collector activation migration, peer sharing independent of successful network collection, daily synthetic training cadence. Global master pause retained. Live migration, authenticated runtime, actual learning counts and CI remain pending. See [implementation record](OSIRIS-ORDER66-2026-11-28.md).
+- Dedicated collector activation migration, peer sharing independent of successful network collection, daily synthetic training cadence. Global master pause retained. Live migration, authenticated runtime, actual learning counts and CI remain pending. See [implementation record](LORD-VADER-ORDER66-2026-11-28.md).
 
 ## November 28 — Order 66 live bootstrap and continuation
 - D1 confirmed 462 manual-curation delivery receipts (7 concepts for each of 66 agents); do not count as independent discoveries or comprehension. Teacher attribution remains original evidence source.
