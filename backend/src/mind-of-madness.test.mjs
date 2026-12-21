@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {mindResearch,searchMindResearch,relevantMindResearch,relevantOsirisResearch,sharedScienceReferences} from "./mind-of-madness.mjs";
+import {mindResearch,searchMindResearch,relevantMindResearch,relevantLordVaderResearch,sharedScienceReferences} from "./mind-of-madness.mjs";
 test("unique, secure canonical reference entries",()=>{assert.equal(new Set(mindResearch.map(x=>x.id)).size,mindResearch.length);for(const x of mindResearch){assert.equal(new URL(x.url).protocol,"https:");assert.ok(x.description&&x.source&&x.type);}});
 test("search, category and no matches",()=>{assert.ok(searchMindResearch("double slit","Quantum physics").some(x=>x.id==="electron-double-slit"));assert.equal(searchMindResearch("double slit","Cosmology").length,0);assert.deepEqual(searchMindResearch("nonsensezz"),[]);});
 test("relevant science is bounded and excludes military references",()=>{const r=relevantMindResearch("Explain the double-slit experiment");assert.ok(r.some(x=>x.id==="electron-double-slit"));assert.ok(r.length<=8&&r.every(x=>x.category!=="Military history"));assert.deepEqual(relevantMindResearch("ordinary greeting"),[]);});
@@ -157,40 +157,40 @@ test("thought-reform research remains owner-private and scientifically qualified
 
 
 test("Osiris research retrieval ranks private archive material without sharing it",()=>{
- const mafia=relevantOsirisResearch("Mafia history, pentiti, witness protection and anti-mafia reform");
+ const mafia=relevantLordVaderResearch("Mafia history, pentiti, witness protection and anti-mafia reform");
  assert.ok(mafia.some(x=>x.id==="human-mafia-reform-schneider-2018"));
  assert.ok(mafia.some(x=>x.id==="human-mafia-pentitismo-social-life"));
- const cults=relevantOsirisResearch("Cult abuse and new religious movements, coercive control and survivor testimony");
+ const cults=relevantLordVaderResearch("Cult abuse and new religious movements, coercive control and survivor testimony");
  assert.ok(cults.some(x=>x.id==="human-nrm-abuse-harvey-2025"));
- const confessions=relevantOsirisResearch("Interrogation research false confessions and information gathering");
+ const confessions=relevantLordVaderResearch("Interrogation research false confessions and information gathering");
  assert.ok(confessions.some(x=>x.id==="human-interrogation-systematic-review-2024"));
- const exonerations=relevantOsirisResearch("National Registry 2025 exonerations false confessions official misconduct");
+ const exonerations=relevantLordVaderResearch("National Registry 2025 exonerations false confessions official misconduct");
  assert.ok(exonerations.some(x=>x.id==="human-nre-2025-exonerations"));
- const templeArchive=relevantOsirisResearch("Peoples Temple Jonestown primary source archive survivor family recordings");
+ const templeArchive=relevantLordVaderResearch("Peoples Temple Jonestown primary source archive survivor family recordings");
  assert.ok(templeArchive.some(x=>x.id==="human-nrm-peoples-temple-archive"));
- const waco=relevantOsirisResearch("Branch Davidians Waco DOJ report government oversight due process");
+ const waco=relevantLordVaderResearch("Branch Davidians Waco DOJ report government oversight due process");
  assert.ok(waco.some(x=>x.id==="human-nrm-branch-davidian-doj-record"));
- const aum=relevantOsirisResearch("Aum Shinrikyo Japan victim support court records");
+ const aum=relevantLordVaderResearch("Aum Shinrikyo Japan victim support court records");
  assert.ok(aum.some(x=>x.id==="human-nrm-aum-official-record"));
- const thoughtReform=relevantOsirisResearch("Brainwashing thought reform coercive persuasion DIMPAC APA Fishman scientific debate");
+ const thoughtReform=relevantLordVaderResearch("Brainwashing thought reform coercive persuasion DIMPAC APA Fishman scientific debate");
  assert.ok(thoughtReform.some(x=>x.id==="human-thought-reform-dimpac-apa-fishman"));
- const sevenProcesses=relevantOsirisResearch("False confession wrongful conviction tunnel vision seven psychological processes");
+ const sevenProcesses=relevantLordVaderResearch("False confession wrongful conviction tunnel vision seven psychological processes");
  assert.ok(sevenProcesses.some(x=>x.id==="human-false-confession-seven-processes"));
- const polygraph=relevantOsirisResearch("False confession cases polygraph interrogation and exonerations");
+ const polygraph=relevantLordVaderResearch("False confession cases polygraph interrogation and exonerations");
  assert.ok(polygraph.some(x=>x.id==="human-false-confession-polygraph-2026"));
- const mafiaDeepDive=relevantOsirisResearch("Sicilian Mafia Maxi Trial Falcone Buscetta pentiti witness protection");
+ const mafiaDeepDive=relevantLordVaderResearch("Sicilian Mafia Maxi Trial Falcone Buscetta pentiti witness protection");
  assert.ok(mafiaDeepDive.some(x=>x.id==="human-mafia-maxi-trial-falcone"));
- const cultArchive=relevantOsirisResearch("New religious movements primary source archives Rajneeshees Aum Peoples Temple");
+ const cultArchive=relevantLordVaderResearch("New religious movements primary source archives Rajneeshees Aum Peoples Temple");
  assert.ok(cultArchive.some(x=>x.id==="human-nrm-primary-archive-sdsu"));
- assert.ok(relevantOsirisResearch("Heaven's Gate Solar Temple Rajneeshpuram cult history").some(x=>x.id==="human-nrm-solar-temple-review"));
- const atrocities=relevantOsirisResearch("Genocide atrocity survivor oral history testimony");
+ assert.ok(relevantLordVaderResearch("Heaven's Gate Solar Temple Rajneeshpuram cult history").some(x=>x.id==="human-nrm-solar-temple-review"));
+ const atrocities=relevantLordVaderResearch("Genocide atrocity survivor oral history testimony");
  assert.ok(atrocities.some(x=>x.id==="human-survivor-testimony-visual-history"));
  for(const results of [mafia,cults,confessions,atrocities]){
   assert.ok(results.length<=8);
   assert.ok(results.every(x=>["Lord Vader Personal Archive","Serial Killer Archive","Domestic Terrorism & Ideologically Motivated Violence","Violent Crime & Criminal Psychology"].includes(x.category)));
   assert.ok(results.every(x=>!sharedScienceReferences.some(shared=>shared.id===x.id)));
  }
- assert.deepEqual(relevantOsirisResearch(""),[]);
+ assert.deepEqual(relevantLordVaderResearch(""),[]);
 });
 
 
@@ -224,7 +224,7 @@ test("serial killer dossiers are grouped in one private archive and excluded fro
  assert.ok(artRecord);
  assert.equal(artRecord.category,"Serial Killer Archive");
  assert.ok(!sharedScienceReferences.some(x=>x.id===artRecord.id));
- const privateResults=relevantOsirisResearch("serial killer victimology modus operandi investigation capture");
+ const privateResults=relevantLordVaderResearch("serial killer victimology modus operandi investigation capture");
  assert.ok(privateResults.length>0);
  assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Lord Vader Personal Archive"));
  assert.equal(searchMindResearch("serial killer","Quantum physics").length,0);
@@ -287,7 +287,7 @@ test("domestic terrorism collection indexes McVeigh and Kaczynski as separate no
   assert.ok(row.description.includes("not a serial-killer record"));
   assert.ok(row.description.includes("Full dossier: docs/MIND-OF-MADNESS/"));
   assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
-  assert.ok(relevantOsirisResearch(row.title).some(x=>x.id===row.id));
+  assert.ok(relevantLordVaderResearch(row.title).some(x=>x.id===row.id));
  }
  assert.ok(mcveigh.description.includes("DOJ OIG"));
  assert.ok(mcveigh.description.includes("Terry Nichols and Michael Fortier"));
@@ -450,7 +450,7 @@ test("Kuklinski dossier separates adjudicated murders from his disputed claims",
  assert.ok(row.description.includes("uncorroborated or disputed"));
  assert.ok(row.description.includes("Full dossier: docs/MIND-OF-MADNESS/RICHARD-KUKLINSKI-ICEMAN-DOSSIER.md"));
  assert.ok(!sharedScienceReferences.some(x=>x.id===row.id));
- assert.ok(relevantOsirisResearch("Richard Kuklinski Iceman claims").some(x=>x.id===row.id));
+ assert.ok(relevantLordVaderResearch("Richard Kuklinski Iceman claims").some(x=>x.id===row.id));
  assert.equal(searchMindResearch("Richard Kuklinski","Domestic Terrorism & Ideologically Motivated Violence").length,0);
 });
 
@@ -485,7 +485,7 @@ test("violent crime and criminal psychology archive adds Rule, Carlo, Vronsky an
  assert.match(casso.description,/70 federal offenses/);
  const pitera=searchMindResearch("Tommy Pitera Bonanno","Violent Crime & Criminal Psychology").find(x=>x.id==="violent-pitera-tommy-butcher-mafia");
  assert.match(pitera.description,/verdict sheet and judgment/);
- const privateResults=relevantOsirisResearch("serial murder criminal psychology mafia organized crime violence");
+ const privateResults=relevantLordVaderResearch("serial murder criminal psychology mafia organized crime violence");
  assert.ok(privateResults.some(x=>x.id==="violent-woodfield-i5-1980-1981"));
  assert.ok(privateResults.some(x=>x.id==="violent-pitera-tommy-butcher-mafia"));
  assert.ok(privateResults.every(x=>x.category==="Serial Killer Archive"||x.category==="Domestic Terrorism & Ideologically Motivated Violence"||x.category==="Violent Crime & Criminal Psychology"||x.category==="Lord Vader Personal Archive"));
