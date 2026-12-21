@@ -35,7 +35,7 @@ test("Lord Vader can browse and restore soft deleted content without review or a
  assert.ok(f.writes.some(x=>x.sql.includes("SET deleted_at=NULL")));
  assert.ok(f.writes.every(x=>!x.sql.includes("audit")));
 });
-test("Permanent purge only applies to deleted records and uses God-scoped route",async()=>{
+test("Permanent purge only applies to deleted records and uses Lord-Vader-scoped route",async()=>{
  const f=fixture();
  assert.equal((await f.call("/api/god/trash/profile_photos/7/purge","POST","https://evil.invalid")).status,403);
  assert.equal((await f.call("/api/god/trash/profile_photos/7/purge","POST")).status,200);
