@@ -19,7 +19,7 @@ hooks.deregister();
 const godTarget = { id: 2, username: "god-fixture", role: "god", status: "active" };
 const ownerTarget = { ...godTarget, username: "knightfall", role: "admin" };
 
-function fixture(role, username = "staff-fixture", target = godTarget) {
+function fixture(role, username = "staff-fixture", target = godTarget, isInquisitor = false) {
   const writes = [];
   const env = {
     RESEND_API_KEY: "unused-fixture",
@@ -35,7 +35,7 @@ function fixture(role, username = "staff-fixture", target = godTarget) {
         const query = {
           bind: () => query,
           async first() {
-            if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: 0 };
+            if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: isInquisitor ? 1 : 0 };
             if (sql === "SELECT 1 FROM god_bot_accounts WHERE user_id=?") return null; // Human session fixture.
             if (sql.includes("FROM site_settings")) return null;
             if (sql.includes("FROM users WHERE id=?")) return target;
@@ -146,4 +146,17 @@ test("a second GOD-role account cannot authenticate as Lord Vader",async()=>{
  assert.equal((await me.json()).user,null);
  assert.ok([401,403].includes((await request("/api/admin/chaos-lab/config")).status));
  assert.ok([401,403].includes((await request("/api/vault/folders")).status));
+});
+
+test("Inquisitor retains delegated admin work but cannot edit Lord Vader or protected rank accounts",async()=>{
+ const memberTarget={id:3,username:"member-fixture",role:"member",status:"active",is_inquisitor:0};
+ const inquisitor=fixture("admin","inquisitor",memberTarget,true);
+ const update=await inquisitor.request("/api/admin/users/3","PATCH",{status:"suspended"});
+ assert.equal(update.status,200);
+ assert.ok(inquisitor.writes.some(sql=>sql.startsWith("UPDATE users")));
+ for(const target of [godTarget,ownerTarget]){
+  const protectedUser=fixture("admin","inquisitor",target,true);
+  assert.equal((await protectedUser.request("/api/admin/users/2","PATCH",{status:"suspended"})).status,403);
+  assert.deepEqual(protectedUser.writes,[]);
+ }
 });
