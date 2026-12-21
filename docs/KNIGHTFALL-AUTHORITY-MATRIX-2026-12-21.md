@@ -106,3 +106,10 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 - Commits: `2461b5f2` (route matrix), `c7df7d1c` (identity-specific fixture), `7f131191` (pending/revoked partnership states).
 - Verification blocker: the latest available Actions runs on the prior main commit, smoke/regression **#9261** and Pages Preflight **#3930**, both failed before executing steps. Their job records contain no step list or log URL. No test assertion output was produced, so this is not evidence of a source-test failure. A push run has not yet appeared for `7f131191`; do not mark the new tests passed until CI actually executes them.
 - Production Worker/Pages acceptance and live role-based API checks remain separate from source commits and are not claimed here.
+## Role-label cleanup continuation — 2026-12-21
+
+- Updated active Miss Chaos authorization fixtures and regression descriptions to use `Lord Vader` and `Inquisitor` rather than the retired owner/delegate role labels.
+- Updated the progress-summary credential boundary and the open-source integration review policy to name the current roles. Egyptian mythology content and historical records retain their proper names; they are not account-role labels.
+- Source/test commits: `735d3343`, `a82ad912`, `91cd3896`; documentation commits: `d3ad234f`, `d329b6b1`.
+- Read-back confirmed the role-name changes are present on `main`. No new Actions run was returned for the connector-authored commits; the latest available Actions results remain smoke/regression #9261 and Pages Preflight #3930, both with no executed steps or logs. The expanded authorization tests therefore remain unverified.
+- Current main at this note: `d329b6b1a5f9ae01ebe40430c2b5ec31c381fed3`. No live role, partner record, production Worker or Pages deployment was changed by this source-only continuation.
