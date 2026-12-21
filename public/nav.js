@@ -766,7 +766,7 @@
       const admin = accessAllowed(user,"can_admin");
       const rights = user.staff_access || {};
       // Only trusted auth/me rank metadata changes these visible ceremonial titles.
-      const royalRank=rights.rank_code==="lord_vader"?"Lord Vader":rights.rank_code==="inquisitor"?"Inquisitor":null;
+      const royalRank=rights.rank_code==="lord_vader"?"Lord Vader":rights.rank_code==="grand_inquisitor"?"Grand Inquisitor":rights.rank_code==="inquisitor"?"Inquisitor":null;
       const staffHeading=nav.querySelector(".kf-staff-group > summary");
       if(staffHeading?.firstChild)staffHeading.firstChild.textContent=royalRank?"𓂀 "+royalRank+" Command ":"Staff ";
       const accountHeading=nav.querySelector(".kf-profile-group > summary");
