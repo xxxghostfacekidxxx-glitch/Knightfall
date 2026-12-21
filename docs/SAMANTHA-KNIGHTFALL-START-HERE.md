@@ -1,3 +1,5 @@
+> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Delegated privileges and GPT/Cloudflare/GitHub access remain suspended. This document is retained as historical onboarding material and does not grant access. Only Lord Vader may explicitly reauthorize her.
+
 # Knightfall: start here for collaborators
 
 **Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
