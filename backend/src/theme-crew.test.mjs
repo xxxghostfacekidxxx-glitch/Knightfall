@@ -68,7 +68,7 @@ test("A visitor may read current preset but never mutate it",async()=>{
  assert.equal((await f.call("/api/god/theme/status")).status,401);
  assert.equal((await f.call("/api/god/theme/activate","POST",{preset:"blood_moon",expectedRevision:0})).status,401);
 });
-test("only Osiris and the verified Isis partner may inspect, preview, plan, publish or roll back themes",async()=>{
+test("only Lord Vader and the verified Inquisitor may inspect, preview, plan, publish or roll back themes",async()=>{
  const admin=fixture({id:2,role:"admin"});
  for(const endpoint of ["/api/god/theme/status","/api/god/theme/plan","/api/god/theme/activate","/api/god/theme/rollback","/api/god/theme/global"]){
   const denied=await admin.call(endpoint,endpoint.endsWith("/status")?"GET":"POST",{mood:"moss green",preset:"iron_eclipse",expectedRevision:0});
@@ -186,7 +186,7 @@ test("independent realm revisions, inherited defaults, and per-realm rollback ne
  assert.equal(staff.history[0].realm,"madhouse");
  assert.equal(f.logs[0].details.realm,"madhouse");
 });
-test("realm selectors are allowlisted and admin/Isis editing cannot bypass authorization",async()=>{
+test("realm selectors are allowlisted and admin/Inquisitor editing cannot bypass authorization",async()=>{
  const f=fixture();
  for(const realm of ["../../secrets","",42,"realm_test","__proto__"]){
   assert.equal((await f.call("/api/god/theme/activate","POST",{realm,preset:"blood_moon",expectedRevision:0})).status,400);
@@ -243,7 +243,7 @@ test("GOD can publish global chrome without changing any realm, independently ro
  assert.equal((await f.call("/api/theme")).body.realms.chaosphere.preset,"iron_eclipse");
  assert.equal(f.logs[0].details.action,"global_rollback");
 });
-test("global publishing requires GOD or a verified accepted admin partner",async()=>{
+test("global publishing requires Lord Vader or a verified accepted Inquisitor",async()=>{
  const blocked=fixture({id:3,role:"admin"});
  const controls={density:"relaxed",corners:"square",typography:"extra_large",effects:"minimal"};
  assert.equal((await blocked.call("/api/god/theme/status")).status,403,"ordinary admins cannot inspect Theme Crew state");
