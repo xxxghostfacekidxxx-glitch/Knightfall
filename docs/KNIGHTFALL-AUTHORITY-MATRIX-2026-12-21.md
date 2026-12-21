@@ -1,6 +1,6 @@
 # Knightfall Authority and Permissions Matrix
 **Updated:** 2026-12-21  
-**Status:** Source changes committed to `main`; GitHub Actions verification pending.
+**Status:** Source changes committed to `main`; one initial regression run exposed a stale test fixture, corrected afterward; rerun and deployment verification remain pending.
 
 This is the current implementation reference for the Lord Vader / Inquisitor permission model. It supersedes legacy role wording in older handoffs and historical guides. The live Between the Flames board remains the task/status authority.
 
@@ -56,3 +56,10 @@ No test identities were created. Existing authorization fixtures test the underl
 - Inspect any failing job and correct it before claiming the permission refactor is verified.
 - Verify the deployed Worker and Pages revisions separately; GitHub commits and CI do not prove production deployment.
 - Verify the live Lord Vader and Inquisitor sessions, an ordinary Administrator, a Moderator, a Creator and a Member against both navigation visibility and direct API requests. Do not use fabricated Isis/Osiris test profiles.
+
+
+## CI checkpoint — 2026-12-21
+
+The initial push-triggered **Knightfall smoke and regression tests** run (run #8914, commit `3df17239ac32702c409e490ece259d04d3451f1c`) completed with JavaScript syntax validation successful and 36 of 37 focused tests passing. The sole failure was `scripts/message-membership-write-guard.test.mjs:104`: its Inquisitor fixture still used the removed `is_isis` projection, so the expected delegated capability was false.
+
+The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label in commit `e45c55fa4830f8fa76a07924edc6851714545bdb`. Additional active-route naming cleanup followed. GitHub reported no new push workflow run for the later commits, so the correction is **not yet CI-verified**. Do not mark the permission work complete or deployed until a fresh run on current `main` passes.
