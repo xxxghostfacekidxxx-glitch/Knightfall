@@ -152,3 +152,19 @@ test("legacy is_isis data cannot grant rank or leadership ticker write access",(
  assert.match(source,/staff_access.*track==="inquisitor".*ticker_inquisitor/);
  assert.doesNotMatch(source,/Number\(user\?\.is_inquisitor\)===1\?"ticker_inquisitor"/);
 });
+
+test("member appearance controls stay profile-scoped and cannot write shared CSS or Theme Crew state",()=>{
+ const source=read("backend/src/index.js");
+ const start=source.indexOf('if(url.pathname==="/api/profile"&&request.method==="PUT")');
+ const end=source.indexOf('if(url.pathname==="/api/threads"&&request.method==="GET")',start);
+ assert.ok(start>=0&&end>start,"profile update route remains bounded");
+ const profileRoute=source.slice(start,end);
+ assert.match(profileRoute,/profile_theme:\[body\.profile_theme,24\]/);
+ assert.match(profileRoute,/UPDATE users SET[\s\S]*WHERE id=\?/);
+ assert.match(profileRoute,/\["ember","midnight","toxic","bubblegum"/);
+ assert.doesNotMatch(profileRoute,/theme_crew|site_settings|cssText|insertRule|body\.css/);
+ const theme=read("backend/src/theme-crew.js");
+ assert.match(theme,/canAccessEyeOfHorus\(user\)\|\|await acceptedAdminPartner\(env,user\)/);
+ assert.match(theme,/Unknown Theme Crew operation/);
+ assert.doesNotMatch(theme,/data\.css|body\.css|cssText|insertRule/);
+});
