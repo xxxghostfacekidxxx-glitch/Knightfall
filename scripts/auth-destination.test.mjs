@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { authDestination } from "../public/auth-destination.mjs";
 
-test("sign-in returns visitors to their original local page, query and anchor", () => {
+test("sign-in preserves legitimate local destinations", () => {
   for (const route of [
     "/thread.html?id=123#reply-form",
     "/create-thread.html?category_id=5",
@@ -30,16 +30,16 @@ test("sign-in rejects external URLs and avoids redirects back into itself", () =
   ]) assert.equal(authDestination(route), "/profile.html", route);
 });
 
-test("the site root is a login gateway and auth forms remain on the auth page", () => {
+test("root sends active sessions to profiles and visitors to the login screen", () => {
   const read = name => readFileSync(new URL("../public/" + name, import.meta.url), "utf8");
   const root = read("index.html");
   const legacy = read("homepage.html");
   const auth = read("auth.html");
-  assert.match(root, /location\.replace\("\/auth\.html\?" \+ params\.toString\(\)\)/);
-  assert.match(root, /next: "\/profile\.html"/);
+  assert.match(root, /fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
+  assert.match(root, /if\(data\?\.user\)\{location\.replace\(profile\);return;\}/);
+  assert.match(root, /const login="\/auth\.html\?mode=login&next="/);
   assert.doesNotMatch(root, /id="ecosystem"|kf-realm-atlas|home-activity-list/);
   assert.doesNotMatch(root + legacy, /id="(?:login-panel|register-panel)"/);
-  assert.match(legacy, /location\.replace\("\/" \+ location\.search \+ location\.hash\)/);
   assert.doesNotMatch(auth, /nav\.js|kf-header/);
   assert.match(auth, /class="entry-brand"/);
   assert.match(auth, /class="entry-card"/);
