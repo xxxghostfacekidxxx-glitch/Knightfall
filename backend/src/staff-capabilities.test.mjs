@@ -5,8 +5,8 @@ import {staffCapabilities,canAccessCreatorFoundry,canAccessModeration,canAccessE
 import {botAccessPolicy} from "./bot-creator-access.js";
 
 test("Level 1 has two mutually exclusive job tracks at identical rank",()=>{
- const mod={role:"moderator"};
- const creator={role:"member",public_title:"Digital Creator"};
+ const mod={role:"moderator",status:"active"};
+ const creator={role:"member",public_title:"Digital Creator",status:"active"};
  const m=staffCapabilities(mod),c=staffCapabilities(creator);
  assert.equal(m.level,1);assert.equal(c.level,1);
  assert.equal(m.track,"moderation");assert.equal(c.track,"creation");
@@ -18,7 +18,7 @@ test("Level 1 has two mutually exclusive job tracks at identical rank",()=>{
  assert.equal(canAccessEyeOfHorus(creator),false);
 });
 test("Administrator inherits both tracks, God inherits both plus Eye of Horus",()=>{
- const admin=staffCapabilities({role:"admin"});
+ const admin=staffCapabilities({role:"admin",status:"active"});
  const god=staffCapabilities({role:"god",is_lord_vader:1});
  assert.equal(admin.level,2);assert.equal(god.level,4);
  for(const cap of ["can_create","can_moderate","unlimited_bots","advanced_bot_builder"]) {
@@ -26,17 +26,17 @@ test("Administrator inherits both tracks, God inherits both plus Eye of Horus",(
  }
  assert.equal(admin.can_eye_of_chaos,true);
  assert.equal(god.can_eye_of_chaos,true);
- assert.equal(canAccessEyeOfChaos({role:"moderator"}),false);
- assert.equal(canAccessEyeOfChaos({role:"member",public_title:"Digital Creator"}),false);
- assert.equal(canAccessEyeOfChaos({role:"admin"}),true);
+ assert.equal(canAccessEyeOfChaos({role:"moderator",status:"active"}),false);
+ assert.equal(canAccessEyeOfChaos({role:"member",public_title:"Digital Creator",status:"active"}),false);
+ assert.equal(canAccessEyeOfChaos({role:"admin",status:"active"}),true);
  assert.equal(admin.can_eye_of_horus,false);
  assert.equal(god.can_eye_of_horus,true);
- assert.equal(staffCapabilities({role:"member"}).level,0);
+ assert.equal(staffCapabilities({role:"member",status:"active"}).level,0);
 });
 test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted admin partner",()=>{
- const lordVader=staffCapabilities({role:"god",username:"knightfall",is_lord_vader:1});
- const inquisitor=staffCapabilities({role:"admin",is_inquisitor:1,username:"knightfallsamantha"});
- const ordinaryAdmin=staffCapabilities({role:"admin",is_inquisitor:0});
+ const lordVader=staffCapabilities({role:"god",status:"active",username:"knightfall",is_lord_vader:1});
+ const inquisitor=staffCapabilities({role:"admin",status:"active",is_inquisitor:1,username:"knightfallsamantha"});
+ const ordinaryAdmin=staffCapabilities({role:"admin",status:"active",is_inquisitor:0});
  assert.deepEqual([lordVader.level,inquisitor.level,ordinaryAdmin.level],[4,3,2]);
  assert.deepEqual([lordVader.rank_name,inquisitor.rank_name,ordinaryAdmin.rank_name],["Lord Vader","Inquisitor","Administrator"]);
  assert.deepEqual([lordVader.rank_code,inquisitor.rank_code,ordinaryAdmin.rank_code],["lord_vader","inquisitor","admin"]);
@@ -52,17 +52,17 @@ test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted
  const impostorGod=staffCapabilities({role:"god",status:"active",is_lord_vader:0});
  assert.equal(impostorGod.can_eye_of_horus,false);assert.equal(impostorGod.can_owner_mailbox,false);assert.equal(impostorGod.can_theme_forge,false);
  assert.equal(ordinaryAdmin.can_delegate_approval,false);
- for(const fake of [{role:"member",is_inquisitor:1},{role:"moderator",is_inquisitor:1},{role:"admin",public_title:"Inquisitor"}]){
+ for(const fake of [{role:"member",status:"active",is_inquisitor:1},{role:"moderator",status:"active",is_inquisitor:1},{role:"admin",status:"active",public_title:"Inquisitor"}]){
    assert.notEqual(staffCapabilities(fake).rank_name,"Inquisitor");
    assert.equal(staffCapabilities(fake).can_eye_of_horus,false);
  }
 });
 test("a stray creator title must never elevate a moderator into Creator Foundry",()=>{
- const fake={role:"moderator",public_title:"Digital Creator"};
+ const fake={role:"moderator",status:"active",public_title:"Digital Creator"};
  assert.equal(staffCapabilities(fake).can_create,false);
  assert.equal(botAccessPolicy(fake,0,{title:"Digital Creator",unlimited_slots:1,advanced_builder:1}).advanced_builder,false);
  assert.equal(botAccessPolicy(fake).unlimited,true);
- assert.equal(botAccessPolicy({role:"member",public_title:"Digital Creator"}).advanced_builder,true);
+ assert.equal(botAccessPolicy({role:"member",status:"active",public_title:"Digital Creator"}).advanced_builder,true);
 });
 
 
