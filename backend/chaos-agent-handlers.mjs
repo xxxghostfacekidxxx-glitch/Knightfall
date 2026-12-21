@@ -31,7 +31,7 @@ export function createChaosAgentHandlers({env,arcadePicks,moonBrief,shadowBrief,
       // Delegate authorization to the same route as the member's existing shared board.
       const url=new URL("https://api.ash-fall.com/api/ai-handoff/");
       const response=await handleAiHandoff(new Request(url),env,url,{
-        getUser:async()=>({id:principal.id,role:principal.role}),
+        getUser:async()=>principal,
         json:(data,status=200)=>Response.json(data,{status}),
         origin:"https://ash-fall.com",
         rateLimit:async()=>false
