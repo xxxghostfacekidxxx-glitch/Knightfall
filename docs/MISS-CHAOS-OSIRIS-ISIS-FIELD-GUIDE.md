@@ -1,4 +1,4 @@
-# Knightfall Field Guide: Miss Chaos, Osiris, Isis, and Between the Flames
+# Knightfall Field Guide: Miss Chaos, Lord Vader, Inquisitor, and Between the Flames
 **Audience:** Samantha, her ChatGPT, Ronnie's ChatGPT, authorized Knightfall collaborators.
 **Updated:** November 19, 2026. **Status:** engineering handoff, not certification of live production behavior.
 
@@ -12,19 +12,19 @@
 ## 2. Roles and command boundaries
 | Identity | Real authorization | Can do / cannot do |
 | --- | --- | --- |
-| **Osiris / Ronnie** | Server-verified GOD account | Top platform ownership, God diagnostics, Eye of Horus data oversight, Eye of Chaos master execution pause, retained owner-only security controls. Explicit review still required for code and risky changes. |
-| **Isis / Samantha** | Accepted Between the Flames partnership **plus** independent server-verified admin status | Separate Private Isis Miss Chaos; explicit Development Lead capability; full shared-board task/note access; approved Admin Dashboard, Eye of Chaos, delegated review and Theme Crew workflows. Not Eye of Horus, owner secrets, root-role transfers or master lock. |
-| **Other administrators** | Active, verified site admin role | Separate Administrator Miss Chaos tier with expanded staff tools, moderation/report assistance, approved research and aggregate operational reporting. No Between the Flames, Isis delegation, Osiris private data or owner controls. |
-| **Osiris / Ronnie** | Server-verified GOD account and recorded owner relationship | Separate Private Osiris Miss Chaos with owner-authorized tools and private owner context. |
+| **Lord Vader / Ronnie** | Server-verified GOD account | Top platform ownership, God diagnostics, Eye of Horus data oversight, Eye of Chaos master execution pause, retained owner-only security controls. Explicit review still required for code and risky changes. |
+| **Inquisitor / Samantha** | Accepted Between the Flames partnership **plus** independent server-verified admin status | Separate Private Inquisitor Miss Chaos; explicit Development Lead capability; full shared-board task/note access; approved Admin Dashboard, Eye of Chaos, delegated review and Theme Crew workflows. Not Eye of Horus, owner secrets, root-role transfers or master lock. |
+| **Other administrators** | Active, verified site admin role | Separate Administrator Miss Chaos tier with expanded staff tools, moderation/report assistance, approved research and aggregate operational reporting. No Between the Flames, Inquisitor delegation, Lord Vader private data or owner controls. |
+| **Lord Vader / Ronnie** | Server-verified GOD account and recorded owner relationship | Separate Private Lord Vader Miss Chaos with owner-authorized tools and private owner context. |
 | **Digital Creator / Moderator** | Separate Level 1 tracks | Creator Foundry/advanced design tools versus moderation. Neither title grants GOD, site admin, GitHub or Cloudflare rights. |
 | **Member** | Signed-in verified member | Own Miss Chaos conversations/memories, profile, inbox previews and approved personal tools; no cross-user private records. |
 | **AI assistant** | None by default | Only the exact authenticated, allowlisted tool permissions provided by an actual connection. An instruction or nickname is not an access token. |
 
-**Important:** Knightfall site roles do not prove GitHub collaboration, Cloudflare team membership, payment permission, repository-write access, or deployed permissions. Check each external system separately; do not assume Samantha has those accounts connected merely because the site recognizes Isis.
+**Important:** Knightfall site roles do not prove GitHub collaboration, Cloudflare team membership, payment permission, repository-write access, or deployed permissions. Check each external system separately; do not assume Samantha has those accounts connected merely because the site recognizes Inquisitor.
 
 ## 3. Miss Chaos capabilities: real versus planned
 **Current repository-wired, restricted tools:**
-- Conversational AI and streamed chat; saved per-user conversations and member memories; Standard, Administrator, Private Isis and Private Osiris are the approved four-tier target. Current source implements Standard, Administrator, Owner and Partner mode discovery. The dedicated Admin mode is server-verified and exposed in the floating/full-chat UI. Durable database-level mode-bound history isolation remains implementation work; the floating companion must expose only modes verified for the current session. Full history is not yet permanently separated by mode.
+- Conversational AI and streamed chat; saved per-user conversations and member memories; Standard, Administrator, Private Inquisitor and Private Lord Vader are the approved four-tier target. Current source implements Standard, Administrator, Owner and Partner mode discovery. The dedicated Admin mode is server-verified and exposed in the floating/full-chat UI. Durable database-level mode-bound history isolation remains implementation work; the floating companion must expose only modes verified for the current session. Full history is not yet permanently separated by mode.
 - Member-owned read-only profile, inbox previews, unread notifications, notes, memory recall, authorized shared tasks, and permitted bot-fleet metadata. Account data stays bound to the server-verified session.
 - Site help/search/navigation, public arcade recommendations, lunar phase and shadow-work prompts, arithmetic, standard unit conversions, dates/times and word counts.
 - Public-source retrieval from Wikipedia, Wikidata, the Metropolitan Museum collection, Poly Haven, Open Library, Crossref, and licensed-public-GitHub repository metadata. This is *not* unrestricted web browsing; snippets are not full source verification.
@@ -45,7 +45,7 @@
 7. **History:** audit/history view.
 8. **Theme Crew:** reviewed sitewide theme presets and rollback through separate restricted routes.
 
-**Eye of Horus** https://ash-fall.com/eye-of-horus.html is GOD-only retained-data oversight; Isis cannot access it. Owner-only private data and security controls must never be laundered through a bot or shared note.
+**Eye of Horus** https://ash-fall.com/eye-of-horus.html is GOD-only retained-data oversight; Inquisitor cannot access it. Owner-only private data and security controls must never be laundered through a bot or shared note.
 
 ## 5. Where everything lives
 | Area | Member-facing page | Purpose |
@@ -74,14 +74,14 @@ Technical layout: GitHub `xxxghostfacekidxxx-glitch/Knightfall`, primary `main` 
 **P0: Stability and trustworthy releases.** Fix remaining black-screen arcade games, broken fullscreen/mobile controls, stale styles/scripts, install prompts, unread alert dismissal and notification delivery. Confirm a deploy's **exact commit** is live before calling it done. Check mobile devices separately; CI is not a phone.
 
 **P1: Miss Chaos developer mode.** Create a supervised path:
-`read allowlisted main source → record commit/path/line range → propose diff without executing → inspect/format → run project tests in isolated CI → require explicit Osiris/authorized Isis review → release using verified deployment pipeline → verify deployed SHA and roll back if necessary`.
+`read allowlisted main source → record commit/path/line range → propose diff without executing → inspect/format → run project tests in isolated CI → require explicit Lord Vader/authorized Inquisitor review → release using verified deployment pipeline → verify deployed SHA and roll back if necessary`.
 **Never** let model output grant itself permissions, fabricate tests, publish secrets, auto-approve its own changes, or deploy arbitrary snippets. Keep one `main` branch as Ronnie requested; only use protected review mechanisms when explicitly approved. Start with read-only proposals; repository mutation comes later, after an authenticated approval boundary and tests are implemented.
 
 **P2: Arcade/Game polish.** Imp Inferno as a 4-player cartoon-demon fish-table-inspired arcade shooter (avoid real-money gambling mechanics); Hex Whisk as a mobile-first, one-screen merge-cooking game; repair Sudoku and other black-screening titles; improve Rampage-style character play, Rooftop Riot, Not Dead Yet Asshole, Reign's End and Embervale saves; strengthen game QA and consistent fullscreen.
 
 **P3: Creative community.** Improve pet/avatar artwork and evolution mechanics, Creator Foundry tools, design consistency, profile and messaging UX; coordinate shared shop planning and creator catalog workflows. Artistic aspirations are not evidence that integrations are deployed.
 
-**P4: Bot and community intelligence.** Better searchable public resources, member assistance, bot orchestration with consent, task updates and safe publishing workflows. Keep Public, Admin, Private Isis and Private Osiris contexts separate.
+**P4: Bot and community intelligence.** Better searchable public resources, member assistance, bot orchestration with consent, task updates and safe publishing workflows. Keep Public, Admin, Private Inquisitor and Private Lord Vader contexts separate.
 
 ## 7. How to collaborate through Between the Flames
 - On every session, load the live authenticated board; check task **area, priority, status, source_url, next_step, blocker, verification** and newest notes.
@@ -101,11 +101,11 @@ As of a direct Cloudflare Pages inspection on November 19, 2026, `ac1a04a78087c3
 
 **Public announcement, suitable for members:** Miss Chaos is Knightfall's creative AI assistant for conversation, saved user-selected memories, coding help, original art and tattoos, measured craft patterns, optional chat photo analysis, moon-based reflection, arcade navigation, and attributed research from selected public sources. The Crucible provides six project disciplines, editable JSON exports/imports, self-reported milestone trackers, next-step handoffs, and an **opt-in** twelve-project device shelf. The shelf is not encrypted or account-synced; shared-browser users can read it.
 
-**Public handbook:** `/miss-chaos-guide.html` organizes seven real capability areas with copyable examples. A logged-in viewer can check the tool identifiers the server currently offers via `/api/chaos/tools`, and explicitly invoke harmless calculator or word-count examples through `/api/chaos/tools/execute`. The listing is not a guarantee of provider uptime, unrestricted browsing or unlimited Workers AI quota. Any Admin/Isis/Osiris panel requires authenticated `/api/chaos/modes` mode discovery and a separate server-verified capability list. Between the Flames is only for Osiris and accepted Isis. Never use display names, URL query parameters or saved client flags as staff authorization.
+**Public handbook:** `/miss-chaos-guide.html` organizes seven real capability areas with copyable examples. A logged-in viewer can check the tool identifiers the server currently offers via `/api/chaos/tools`, and explicitly invoke harmless calculator or word-count examples through `/api/chaos/tools/execute`. The listing is not a guarantee of provider uptime, unrestricted browsing or unlimited Workers AI quota. Any Admin/Inquisitor/Lord Vader panel requires authenticated `/api/chaos/modes` mode discovery and a separate server-verified capability list. Between the Flames is only for Lord Vader and accepted Inquisitor. Never use display names, URL query parameters or saved client flags as staff authorization.
 
-**Osiris: verified GOD + accepted owner**. Private owner assistant, read-only staff source and GitHub health tools, Eye of Chaos command desk, GOD-only Eye of Horus, owner master execution lock, root diagnostics and approved publication controls. No autonomous code application/deployment from Miss Chaos.
+**Lord Vader: verified GOD + accepted owner**. Private owner assistant, read-only staff source and GitHub health tools, Eye of Chaos command desk, GOD-only Eye of Horus, owner master execution lock, root diagnostics and approved publication controls. No autonomous code application/deployment from Miss Chaos.
 
-**Isis: accepted collaborator + separately verified admin account**. Her own private companion, memories and account history; shared tasks/notes through explicit Between the Flames postings; curated owner bot consultations including permitted private bots with adult gating; admin/creator/moderation tools, Eye of Chaos missions and version-specific draft approvals, reviewed Theme Crew release/rollback. **Never GOD-only Eye of Horus, master execution lock, GOD diagnostics, or implicit GitHub/Cloudflare permissions.** Partnership alone without admin status doesn't grant admin powers.
+**Inquisitor: accepted collaborator + separately verified admin account**. Her own private companion, memories and account history; shared tasks/notes through explicit Between the Flames postings; curated owner bot consultations including permitted private bots with adult gating; admin/creator/moderation tools, Eye of Chaos missions and version-specific draft approvals, reviewed Theme Crew release/rollback. **Never GOD-only Eye of Horus, master execution lock, GOD diagnostics, or implicit GitHub/Cloudflare permissions.** Partnership alone without admin status doesn't grant admin powers.
 
 **Engineering constraints:** `scripts/miss-chaos-guide.test.mjs` checks the seven guide areas, live-demo input validation and fail-closed private roles. `scripts/miss-chaos-site-index.test.mjs` checks public source navigation and forbids retired Creator Foundry links. Both run in the Cloudflare Pages release guard and the Miss Chaos CI workflow. `backend/chaos-public-tools.mjs` must stay syntactically valid, including a comma after every catalog entry. Do not claim mobile or partner-account validation without actual two-account/device testing.
 
@@ -119,7 +119,7 @@ As of a direct Cloudflare Pages inspection on November 19, 2026, `ac1a04a78087c3
 - **Docket and decisions:** `GET /api/chaos/dev-reviews` and `GET /api/chaos/dev-reviews/{id}` display staff-only metadata, actual source comparison and audit history inside **Eye of Chaos → Approval Queue**. Exactly one pending revision can be **approved/rejected** with a human explanation. Approval requires verified GOD **or** independently verified admin **and** accepted partner invitation, an explicit confirmation, and a fresh current-main source validation.
 - **Separation of duties:** Each decision is transactionally logged in `chaos_dev_review_events`. Approved means **human code review only**. Never claim candidate CI, safe execution, GitHub integration, publication or deployed behavior. The Worker has **no GitHub write token or automatic branch/PR**, no shell, no workflow dispatch and no autonomous deployment.
 - **D1 release boundary:** New tables are declared in `backend/migrations/0151_chaos_dev_reviews.sql`. As Knightfall's migration policy requires, routine Worker deployment **does not apply schema**; use the explicitly approved `.github/workflows/apply-d1-migrations.yml` workflow after reviewing SQL and existing production schema. Until confirmed applied, API responds **503 migration pending**, not false success.
-- **Checks:** `backend/src/chaos-dev-reviews.test.mjs` covers role isolation, true immutable source match, stale HEAD fail-closed, malformed proposals, exact review version, delegated Isis, GOD, audit and no auto-integration. `scripts/chaos-dev-review-ui.test.mjs` covers consent and staff UI. `scripts/test_chaos_dev_reviews_sql.py` validates the SQL entirely in memory. Worker CI and Pages release gate include them.
+- **Checks:** `backend/src/chaos-dev-reviews.test.mjs` covers role isolation, true immutable source match, stale HEAD fail-closed, malformed proposals, exact review version, delegated Inquisitor, GOD, audit and no auto-integration. `scripts/chaos-dev-review-ui.test.mjs` covers consent and staff UI. `scripts/test_chaos_dev_reviews_sql.py` validates the SQL entirely in memory. Worker CI and Pages release gate include them.
 - **Next real leap, not yet implemented:** A separately authorized staging/isolated CI pipeline to test an approved candidate; integrate an exact reviewed full-file blob into `main` only with an authorized human-approved commit operation; compare release SHA to deployed Worker/Pages and real device QA; rollback if evidence fails. No model-driven code execution on public Workers.
 
 **Links:** `/chaos-code-studio.html` for private staff proposal creation; `/eye-of-chaos.html` → Approval Queue for verified review; `/ai-handoff.html` for Ronnie/Samantha's explicit shared summary. Site role does not confer GitHub or Cloudflare access.
@@ -128,7 +128,7 @@ As of a direct Cloudflare Pages inspection on November 19, 2026, `ac1a04a78087c3
 
 ## Manual candidate evidence runner (November 19, 2026)
 
-Miss Chaos can prepare a cryptographic test kit for a **verified complete, <=80-line / <=5 KB public source file**. Code Studio now reads up to 80 lines (still rejects clipped lines), captures a SHA-pinned original, computes a real diff and client-side SHA-256, and provides four copyable GitHub Actions inputs plus a portable JSON packet. Editing source after staging invalidates the packet. Eye of Chaos can independently build a kit from an authenticated pending/approved review detail so Isis need not recreate the author's edit.
+Miss Chaos can prepare a cryptographic test kit for a **verified complete, <=80-line / <=5 KB public source file**. Code Studio now reads up to 80 lines (still rejects clipped lines), captures a SHA-pinned original, computes a real diff and client-side SHA-256, and provides four copyable GitHub Actions inputs plus a portable JSON packet. Editing source after staging invalidates the packet. Eye of Chaos can independently build a kit from an authenticated pending/approved review detail so Inquisitor need not recreate the author's edit.
 
 **Manual workflow:** .github/workflows/miss-chaos-candidate-check.yml
 https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-chaos-candidate-check.yml
@@ -137,24 +137,24 @@ https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions/workflows/miss-c
 2. Open the GitHub Actions workflow. Manually choose **Run workflow** on main. Copy base_sha, path, candidate_base64 and candidate_sha256. The run_targeted_tests input defaults to FALSE (non-executing static check). Choose TRUE only for one of the fixed approved test recipes.
 3. The job confirms its own main checkout SHA, the public allowlisted path, exact 5 KB / 80-line limits, canonical UTF-8 Base64 and candidate SHA-256 before static syntax checking. Optional pinned tests execute in the disposable runner with sanitized child-process environment, no retained Git checkout credentials, no deployed service secrets, timeout, and source restoration afterward.
 4. Inspect the GitHub run and its miss-chaos-candidate-evidence artifact. Its status, static_check, targeted_tests and hashes represent **candidate test evidence**, not approved code, integration CI, production deployment or physical phone QA. A stale main SHA requires re-reading/re-staging the proposal.
-5. Separately verify Osiris or authorized-admin Isis decision in the private D1 review docket, manually integrate any specifically approved revision into main under owner's standard review policy, run full integrated CI, verify the exact Pages/Worker release SHAs, then test on devices. Migration 0151 still requires explicit reviewed deployment before the docket becomes writable.
+5. Separately verify Lord Vader or authorized-admin Inquisitor decision in the private D1 review docket, manually integrate any specifically approved revision into main under owner's standard review policy, run full integrated CI, verify the exact Pages/Worker release SHAs, then test on devices. Migration 0151 still requires explicit reviewed deployment before the docket becomes writable.
 
 **Security limitations:** Manually dispatched only, read-only GitHub token, persist-credentials disabled, no automatic PR/branch, code commit, Workers deployment, production D1 access, or paid AI service. GitHub Actions inputs and logs may be visible to repository collaborators; only use genuinely public code, NEVER private member data or credentials. A hosted runner with optional code-executing tests is **not** a hardened sandbox for arbitrary hostile code, so only mapped small modules and explicitly approved test cases may be executed.
 
 **Regression tests:** scripts/chaos-review-sandbox.test.mjs and scripts/chaos-review-test-kit.test.mjs cover stale source, tampered digests, invalid Base64 and UTF-8, unsafe paths and symlinks, static syntax failure, source restoration, no implicit workflow dispatch, and UI export. Both are wired into Miss Chaos CI and the Cloudflare Pages release gate.
 
 
-## Isis development apprenticeship — November 27
+## Inquisitor development apprenticeship — November 27
 Start with the [mentoring and system-navigation manual](ISIS-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
 
 ## Current authority update — December 4, 2026
 
 **This section and [the current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) supersede stale role/status statements elsewhere in this historical guide.** The detailed permission contract is now:
 
-- Samantha/Isis has an accepted Between the Flames partnership and an independently server-verified Administrator account. The companion derives `can_development_lead` and `can_manage_handoff` from the authoritative accepted partnership lookup; do not trust copied session flags.
-- Isis can manage shared project tasks/notes, exercise delegated Development Lead coordination, use approved admin/creator/moderation and Theme Crew workflows, and use the permitted Eye of Chaos mission/draft approval flows.
-- Osiris retains GOD, Eye of Horus, owner secrets, root ownership, owner-only diagnostics, master execution pause and complete private-message archive.
-- Isis, other admins and moderators do **not** have full archive access. They can see their own inbox and messages explicitly reported for staff review only. Do not expose unreported private conversations through AI tools, exports or handoff notes.
+- Samantha/Inquisitor has an accepted Between the Flames partnership and an independently server-verified Administrator account. The companion derives `can_development_lead` and `can_manage_handoff` from the authoritative accepted partnership lookup; do not trust copied session flags.
+- Inquisitor can manage shared project tasks/notes, exercise delegated Development Lead coordination, use approved admin/creator/moderation and Theme Crew workflows, and use the permitted Eye of Chaos mission/draft approval flows.
+- Lord Vader retains GOD, Eye of Horus, owner secrets, root ownership, owner-only diagnostics, master execution pause and complete private-message archive.
+- Inquisitor, other admins and moderators do **not** have full archive access. They can see their own inbox and messages explicitly reported for staff review only. Do not expose unreported private conversations through AI tools, exports or handoff notes.
 - Site role does not grant GitHub, Cloudflare, D1, billing or deployment access. Verify each external connection separately.
 
 December 4 task checkpoint: #183 permissions reconciliation, #206 Boogie legendary pet and #25 public profiles/custom themes were closed and removed from the active board after their recorded evidence. Last read-back showed 195 active tasks. #290 remains open because dedicated authenticated audit credentials were unavailable. Refresh the live board; never use this dated count as current truth.
