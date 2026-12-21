@@ -6,6 +6,7 @@ const read=name=>readFileSync("public/"+name,"utf8");
 const html=read("index.html");
 const redirects=read("_redirects");
 const nav=read("nav.js");
+const sw=read("sw.js");
 
 test("Knightfall root is a session-aware entry point, not a public homepage",()=>{
   assert.match(html,/<title>Entering Knightfall<\/title>/);
@@ -17,6 +18,9 @@ test("Knightfall root is a session-aware entry point, not a public homepage",()=
   assert.match(html,/const profile="\/profile\.html"/);
   assert.match(html,/const login="\/auth\.html\?mode=login&next="/);
   assert.match(html,/serviceWorker\.register\("\/sw\.js"\)/);
+  assert.match(sw,/knightfall-shell-v141/);
+  assert.match(sw,/const freshEntry=url\.pathname===\"\/\"\|\|url\.pathname===\"\/index\.html\"\|\|url\.pathname===\"\/auth\.html\"/);
+  assert.match(sw,/new Request\(request,\{cache:\"no-store\"\}\)/);
   assert.doesNotMatch(html,/id="start-here"|kf-realm-atlas|home-activity-list|Explore for free/);
   assert.doesNotMatch(html,/nav\\.js|kf-header/,"The root gateway must not mount the sitewide navigation.");
   assert.match(html,/href="\/auth\.html\?mode=login&amp;next=%2Fprofile\.html"/);
