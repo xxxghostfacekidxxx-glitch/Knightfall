@@ -28,7 +28,8 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
       async get(key) {
         return key === "session:fixture" ? { user_id: 1, expires_at: Date.now() + 60000 } : null;
       },
-      async delete() {}
+      async delete() {},
+      async list() { return { keys: [] }; }
     },
     DB: {
       async batch(statements) { for (const statement of statements) writes.push(statement.sql || "BATCH"); return statements.map(() => ({ success: true, meta: { changes: 1 } })); },
@@ -39,6 +40,7 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
           async first() {
             if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: isInquisitor ? 1 : 0 };
             if (sql === "SELECT 1 FROM god_bot_accounts WHERE user_id=?") return null; // Human session fixture.
+            if (sql === "SELECT balance FROM user_wallets WHERE user_id=?") return null;
             if (sql.includes("FROM users WHERE id=?")) return target;
             if (sql.includes("FROM site_settings")) return null;
             throw Error("Unexpected SQL: " + sql);
