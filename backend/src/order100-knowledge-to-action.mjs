@@ -48,14 +48,14 @@ export function buildKnowledgeBrief({query,agents=[],references=[],privateResear
   items.push({kind,title,description,url:url||null,agent:agentKey||raw.agent||raw.researcher||null,score,decision:raw.decision||null,quality:Number.isFinite(Number(raw.quality))?Number(raw.quality):null,verified:kind==="verified-experience"&&(raw.verified===true||Number(raw.verified)===1),source:clean(raw.source||raw.teacher||"",80)||null});
  };
  for(const r of references)add("screened-reference",r);
- for(const r of privateResearch)add("osiris-private-archive",r);
+ for(const r of privateResearch)add("lord-vader-private-archive",r);
  for(const r of livePapers)add("live-paper-metadata",r);
  for(const [key,list] of Object.entries(experiencesByAgent||{}))for(const r of Array.isArray(list)?list:[])add("verified-experience",r,key);
  const seen=new Set(),ranked=items.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||(b.verified?1:0)-(a.verified?1:0)||(b.quality||0)-(a.quality||0)).filter(x=>{
   const key=(x.url||"")+"|"+x.title.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;
  }).slice(0,24);
  const verified=ranked.filter(x=>x.kind==="verified-experience"&&x.verified).length;
- const privateCount=ranked.filter(x=>x.kind==="osiris-private-archive").length;
+ const privateCount=ranked.filter(x=>x.kind==="lord-vader-private-archive"||x.kind==="osiris-private-archive").length;
  const referenceCount=ranked.filter(x=>x.kind==="screened-reference").length;
  const paperCount=ranked.filter(x=>x.kind==="live-paper-metadata").length;
  const gaps=[];
