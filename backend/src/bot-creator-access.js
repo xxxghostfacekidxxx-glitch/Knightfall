@@ -15,6 +15,6 @@ export function botAccessPolicy(user,extraSlots=0,grant=null,premium=false) {
     unlimited,
     tier,
     advanced_builder:active&&(permissions.advanced_bot_builder || (role==="member"&&Number(grant?.advanced_builder)===1)),
-    title:title||(role==="god"?"God":role==="admin"?"Administrator":role==="moderator"?"Moderator":premium?"Premium Member":"Member")
+    title:title||(permissions.staff?permissions.rank_name:role==="god"?"Unverified GOD":premium?"Premium Member":"Member")
   };
 }
