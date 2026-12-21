@@ -170,3 +170,15 @@ test("member appearance controls stay profile-scoped and cannot write shared CSS
  assert.match(theme,/Unknown Theme Crew operation/);
  assert.doesNotMatch(theme,/data\.css|body\.css|cssText|insertRule/);
 });
+
+test("private consoles and owner mailbox UI require explicit owner capabilities",()=>{
+ const lab=read("public/chaos-lab.html");
+ assert.match(lab,/rights\.can_eye_of_horus===true/);
+ assert.doesNotMatch(lab,/username === "knightfall"/);
+ assert.match(lab,/rights\.can_admin!==true/);
+ const messages=read("public/messages.html");
+ assert.match(messages,/staff_access\?\.can_owner_mailbox===true/);
+ const admin=read("public/admin.html");
+ assert.match(admin,/el\.hidden=!owner/);
+ assert.match(admin,/const owner=rights\.can_eye_of_horus===true/);
+});
