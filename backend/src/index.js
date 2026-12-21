@@ -2940,13 +2940,16 @@ For complex questions, organize the answer clearly and provide actionable detail
     }
   }
   if(url.pathname==="/api/leadership-ticker"&&request.method==="PATCH"){
+    if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("Origin")))return json({error:"Open the authenticated Knightfall ticker editor."},403,origin);
     const user=await requireUser(request,env);
     const key=user?.staff_access?.can_eye_of_horus===true?"ticker_lord_vader":user?.staff_access?.track==="inquisitor"?"ticker_inquisitor":null;
     if(!key)return json({error:"Lord Vader or Inquisitor access required."},403,origin);
+    if(!await rateLimit(env,request,"leadership-ticker-edit",10,60,user.id))return json({error:"Ticker edit limit reached."},429,origin);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400,origin)}
     const message=String(body?.message??"").trim();
     if(message.length>240)return json({error:"Ticker line must be 240 characters or fewer."},400,origin);
     await env.DB.prepare("INSERT INTO site_settings (key,value,updated_by,updated_at) VALUES (?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(key,message,user.id,new Date().toISOString()).run();
+    await audit(env,user,"leadership_ticker.update","site_setting",null,{key,message_length:message.length});
     return json({ok:true,key,message},200,origin);
   }
   if(url.pathname==="/api/site-settings"&&request.method==="GET"){const keys=["site_name","maintenance_mode","registration_enabled","forum_enabled","announcements_enabled","announcement_title","announcement_body","ticker_lord_vader","ticker_inquisitor","ticker_osiris","ticker_isis","feature_miss_chaos","feature_profiles"],settings=await getSettings(env,keys);if(settings.ticker_lord_vader==null&&settings.ticker_osiris!=null)settings.ticker_lord_vader=settings.ticker_osiris;if(settings.ticker_inquisitor==null&&settings.ticker_isis!=null)settings.ticker_inquisitor=settings.ticker_isis;delete settings.ticker_osiris;delete settings.ticker_isis;return json({settings},200,origin);}
