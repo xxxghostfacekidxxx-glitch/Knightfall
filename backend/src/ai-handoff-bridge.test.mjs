@@ -14,7 +14,7 @@ function request(path,method='GET',payload,token){
  return new Request(BASE+path,{method,headers,body:payload===undefined?undefined:JSON.stringify(payload)});
 }
 const secret='kfai_'+ 'a'.repeat(64);
-function fakeDB({accepted=true,connection=true,versionConflict=false}={}){
+function fakeDB({accepted=true,connection=true,versionConflict=false,connectionRole='admin'}={}){
  const calls=[];
  return {calls,prepare(sql){
   const statement={values:[],bind(...values){this.values=values;return this},
@@ -22,7 +22,7 @@ function fakeDB({accepted=true,connection=true,versionConflict=false}={}){
     calls.push({sql,values:this.values});
     if(sql.includes("sqlite_master"))return {ok:1};
     if(sql.includes("FROM ai_handoff_partner"))return accepted?{user_id:208,invited_by:1,status:"accepted"}:null;
-    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:sam.role,status:'active'}:null;
+    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:connectionRole,status:'active'}:null;
     if(sql.includes("COUNT(*)"))return {n:0};
     if(sql.includes("INSERT INTO ai_handoff_bridge_keys"))return {id:4,label:'Samantha GPT',created_at:'now',expires_at:'future'};
     if(sql.includes("SELECT title,details,status,priority,area,verification,source_url,next_step,blocker FROM ai_handoff_tasks"))return {title:'Test',details:'',status:'todo',priority:'normal',area:'Arcade Reliability',verification:'needs_review',source_url:'',next_step:'',blocker:''};
@@ -91,12 +91,6 @@ test('a GOD-labelled non-owner cannot manage private bridge keys',async()=>{
  assert.equal(response.status,403);
 });
 test('an accepted partner without active Administrator rank cannot use an old bridge key',async()=>{
- const db=fakeDB();
- const env={DB:{...db,prepare(sql){
-  const q=db.prepare(sql);
-  if(sql.includes('FROM ai_handoff_partner'))return {bind(){return this},async first(){return {user_id:208,invited_by:1,status:'accepted'}}};
-  return q;
- }}};
- const response=await invoke(env,'/snapshot','GET',undefined,async()=>null,secret);
- assert.equal(response.status,200);
+ const response=await invoke({DB:fakeDB({connectionRole:'member'})},'/snapshot','GET',undefined,async()=>null,secret);
+ assert.equal(response.status,403);
 });
