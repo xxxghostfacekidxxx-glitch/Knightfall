@@ -104,7 +104,7 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
     if(!(request.headers.get("Cookie")||"").split(";").some(part=>part.trim().startsWith("knightfall_session=")))return json({error:"A fresh Knightfall browser session is required to manage QA agent sessions."},401,origin);
     const actor=await getUser(request,env);
     if(!actor)return json({error:"Sign in required."},401,origin);
-    if(!staffCapabilities(actor).can_manage_qa_accounts)return json({error:"Only active Osiris or verified Isis may manage QA agent sessions."},403,origin);
+    if(!staffCapabilities(actor).can_manage_qa_accounts)return json({error:"Only active Lord Vader or the verified Inquisitor may manage QA agent sessions."},403,origin);
     if(!env.SESSIONS)return json({error:"Session storage is unavailable."},503,origin);
     if(url.pathname==="/api/admin/qa-sessions"&&request.method==="POST"){
       let body={};try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
@@ -135,7 +135,7 @@ export async function handleQaAccountManagement(request,env,url,{getUser,json,or
   if(!url.pathname.startsWith("/api/admin/qa-accounts"))return null;
   const actor=await getUser(request,env);
   if(!actor)return json({error:"Sign in required."},401,origin);
-  if(!staffCapabilities(actor).can_manage_qa_accounts)return json({error:"Only active Osiris or verified Isis may manage QA accounts."},403,origin);
+  if(!staffCapabilities(actor).can_manage_qa_accounts)return json({error:"Only active Lord Vader or the verified Inquisitor may manage QA accounts."},403,origin);
   // Production uses the dedicated QA_DB binding. The isolated QA Worker binds
   // that same QA database as DB, and may use it only with an explicit QA_ENVIRONMENT flag.
   const db=env.QA_DB||(env.QA_ENVIRONMENT==="true"?env.DB:null);
