@@ -235,7 +235,20 @@
         event.preventDefault();
         submitForm(registerForm, "/auth/register", "register-status", form => ({display_name:form.get("display_name"),username:form.get("username"),email:form.get("email"),password:form.get("password"),next:destination}));
       });
-      fetch(API + "/auth/me", {credentials:"include",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.user)window.location.replace(destination)}).catch(()=>{});
+      async function redirectExistingSession(){
+        for(const delay of [0,600,1800]){
+          if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+          try{
+            const response=await fetch(API+"/auth/me",{credentials:"include",cache:"no-store"});
+            if(response.status===401||response.status===403)return;
+            if(!response.ok)continue;
+            const data=await response.json().catch(()=>null);
+            if(data?.user){window.location.replace(destination);return;}
+            if(data?.session_pending===false)return;
+          }catch{}
+        }
+      }
+      void redirectExistingSession();
 
       const oauthErrors = {
         provider_not_configured: "Social sign-in is not configured on the server yet. Use email sign-in for now.",
