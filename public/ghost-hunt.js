@@ -14,7 +14,7 @@ async function call(path="",options={}){
 function showError(error){status.textContent=error.message||"Owner workspace unavailable.";workspace.hidden=true;}
 try{
  const data=await call();
- if(data.capabilities?.visibility!=="Osiris-only")throw Error("Verified Osiris access required.");
+ if(data.capabilities?.visibility!=="Osiris-only")throw Error("Verified Lord Vader access required.");
  workspace.hidden=false;
  status.textContent="Private owner access confirmed. Report drafts are generated locally and are not saved to Knightfall.";
  for(const item of data.capabilities.features||[]){const li=document.createElement("li");li.textContent=item;$("ghost-capabilities").append(li);}
