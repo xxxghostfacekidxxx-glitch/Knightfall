@@ -72,7 +72,7 @@ function fixture({role="god",delegated=false,policy=[],ready=true,readSource=sou
   async batch(statements){const results=[];for(const item of statements)results.push(await item.run());return results;}
  };
  const env={DB:db};
- const deps={requireUser:async()=>role==="guest"?null:{id:role==="god"?1:22,role,status:"active"},
+ const deps={requireUser:async()=>role==="guest"?null:{id:role==="god"?1:22,role,status:"active",username:role==="god"?"knightfall":"inquisitor",is_lord_vader:role==="god"?1:0,is_inquisitor:role==="admin"&&delegated?1:0},
    rateLimit:async()=>true,
    json:(body,status=200,origin,extra={})=>new Response(JSON.stringify(body),
      {status,headers:{"content-type":"application/json",...extra}}),
