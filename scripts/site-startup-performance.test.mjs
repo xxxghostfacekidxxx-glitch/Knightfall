@@ -28,7 +28,9 @@ test("authentication uses one account query without allowing suspended or servic
  assert.equal((await getUser({},env)).rank_name,"Member");assert.equal(queries,1);
  bot=true;assert.equal(await getUser({},env),null);assert.equal(deletes.length,1);
  bot=false;account={...account,status:"suspended"};assert.equal(await getUser({},env),null);assert.equal(deletes.length,2);
- session=false;assert.equal(await getUser({},env),null);assert.equal(queries,3);
+ account={id:7,status:"active",role:"god",is_lord_vader:0};assert.equal(await getUser({},env),null,"a second GOD-role account must not authenticate");assert.equal(deletes.length,3);
+ account={id:7,status:"active",role:"god",is_lord_vader:1};assert.equal((await getUser({},env)).rank_name,"Member","the owner identity remains authenticated");
+ session=false;assert.equal(await getUser({},env),null);assert.equal(queries,5);
 });
 test("optional floating chat tools are gated by panel visibility and coalesce refreshes",()=>{
  const chat=read("public/chat-bubbles.js");
