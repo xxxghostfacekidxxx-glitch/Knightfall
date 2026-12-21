@@ -114,3 +114,24 @@ test("ordinary admins cannot modify or recover owner and God accounts", async ()
   assert.deepEqual(writes,[]);
  }
 });
+
+
+test("only Lord Vader can activate the accepted partner as Inquisitor", async () => {
+  const partnerTarget = { id: 2, username: "partner-fixture", role: "member", status: "active", is_inquisitor: 1 };
+  const { request, writes } = fixture("admin", "staff-fixture", partnerTarget);
+  const response = await request("/api/admin/users/2", "PATCH", { role: "admin" });
+  assert.equal(response.status, 403);
+  assert.deepEqual(writes, []);
+});
+
+test("Lord Vader is the sole GOD account and cannot delegate or demote GOD mode", async () => {
+  const secondGodTarget = { id: 2, username: "second-god-fixture", role: "member", status: "active", is_inquisitor: 0 };
+  const second = fixture("god", "knightfall", secondGodTarget);
+  assert.equal((await second.request("/api/admin/users/2", "PATCH", { role: "god" })).status, 403);
+  assert.deepEqual(second.writes, []);
+
+  const selfTarget = { id: 1, username: "knightfall", role: "god", status: "active", is_inquisitor: 0 };
+  const self = fixture("god", "knightfall", selfTarget);
+  assert.equal((await self.request("/api/admin/users/1", "PATCH", { role: "admin" })).status, 403);
+  assert.deepEqual(self.writes, []);
+});
