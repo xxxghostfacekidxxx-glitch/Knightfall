@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v140";
+const CACHE_NAME = "knightfall-shell-v141";
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -507,7 +507,8 @@ self.addEventListener("fetch", event => {
     // Game HTML can be silently stale on Android/PWA even when all page assets
     // have updated. Always fetch a fresh game *document* while preserving the
     // offline Hex & Whisk fallback. This never touches cloud or local saves.
-    const navigation=request.url.includes("/arcade/hosted/") ?
+    const freshEntry=url.pathname==="/"||url.pathname==="/index.html"||url.pathname==="/auth.html";
+    const navigation=request.url.includes("/arcade/hosted/")||freshEntry ?
       new Request(request,{cache:"no-store"}) : request;
     event.respondWith(fetch(navigation).catch(async () => {
       // The self-hosted merge kitchen is precached and should open while offline.
