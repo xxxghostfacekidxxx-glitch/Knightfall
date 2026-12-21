@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {canReviewTools,handleEyeToolReview} from "../backend/src/eye-tool-review.mjs";
-const owner={id:7,role:"god",status:"active"};
+const owner={id:7,role:"god",status:"active",is_lord_vader:1};
 function fixture(user=owner,partner={invited_by:7}){
  const saved=new Map();let requests=0,writes=0;
  const env={DB:{prepare(sql){return {bind(...args){this.args=args;return this;},async first(){return sql.includes("ai_handoff_partner")?partner:saved.has(this.args?.[0])?{value:saved.get(this.args[0])}:null;},async all(){return{results:sql.includes("learner_key")?[{agent_key:"mc-01",learned:2,teachers:1}]:[{agent_key:"mc-01",completed:3,failed:1,discoveries:4}]};},async run(){writes++;saved.set(this.args[0],this.args[1]);}};}}};
@@ -12,7 +12,7 @@ function fixture(user=owner,partner={invited_by:7}){
  const decision=(value,origin="https://ash-fall.com")=>call("/alien-eyes/decision",{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({decision:value})});
  return {call,decision,counts:()=>({requests,writes})};
 }
-test("verified active owner only, including another GOD identity",async()=>{for(const u of [null,{id:7,role:"admin",status:"active",is_isis:1},{id:8,role:"god",status:"active"},{...owner,status:"suspended"}]){const f=fixture(u);assert.equal((await f.call()).status,403);assert.deepEqual(f.counts(),{requests:0,writes:0});}assert.equal(canReviewTools(owner,null),false);assert.equal(canReviewTools(owner,{invited_by:7}),true);});
+test("verified active owner only, including another GOD identity",async()=>{for(const u of [null,{id:7,role:"admin",status:"active",is_isis:1},{id:8,role:"god",status:"active",is_lord_vader:0},{...owner,status:"suspended"}]){const f=fixture(u);assert.equal((await f.call()).status,403);assert.deepEqual(f.counts(),{requests:0,writes:0});}assert.equal(canReviewTools(owner,null),false);assert.equal(canReviewTools(owner,{invited_by:7}),true);});
 test("authorized Lord Vader by default and no distribution escalation",async()=>{const f=fixture();assert.equal((await f.call()).data.tools[0].decision,"lord_vader");assert.equal((await f.decision("public")).status,400);const t=(await f.call()).data.tools[0];assert.equal(t.decision,"lord_vader");assert.equal(t.execution,"owner-only");assert.equal((await f.decision("inquisitor")).status,400);assert.equal((await f.decision("scrapped")).status,200);assert.equal((await f.call("/alien-eyes/inspect?repository=example/project")).status,403);assert.equal(f.counts().requests,0);});
 test("reject cross-origin writes, invalid decisions and malformed project inputs",async()=>{const f=fixture();assert.equal((await f.decision("public","https://evil.example")).status,403);assert.equal((await f.decision("unknown")).status,400);assert.equal((await f.call("/alien-eyes/inspect?repository=bad")).status,400);assert.deepEqual(f.counts(),{requests:0,writes:0});const r=await f.call("/alien-eyes/inspect?repository=example/project");assert.equal(r.status,200);assert.equal(r.data.report.license,"MIT");assert.equal(f.counts().requests,1);});
 
