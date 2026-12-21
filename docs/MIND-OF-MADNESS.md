@@ -1,20 +1,20 @@
 # Mind of Madness
 
-Eye of Horus / Osiris research atlas. The owner-gated API returns curated original study summaries and links plus the existing paginated military catalog. No private ChatGPT histories, user data, or full texts are copied. Scientific references are available to Miss Chaos through topic-based retrieval and the explicit owner commands `mind of madness: double slit` for shared study references and `mind of madness: osiris mafia pentiti witness protection` for private archive retrieval. This is reference retrieval, not model training or per-agent mastery. Other research rooms remain separate. Military catalog retains its existing public-history/administrative scope, catalog rights checks and 10,000 capacity. Existing software approval gates unchanged.
+Eye of Horus / Lord Vader research atlas. The owner-gated API returns curated original study summaries and links plus the existing paginated military catalog. No private ChatGPT histories, user data, or full texts are copied. Scientific references are available to Miss Chaos through topic-based retrieval and the explicit owner commands `mind of madness: double slit` for shared study references and `mind of madness: lord vader mafia pentiti witness protection` for private archive retrieval. This is reference retrieval, not model training or per-agent mastery. Other research rooms remain separate. Military catalog retains its existing public-history/administrative scope, catalog rights checks and 10,000 capacity. Existing software approval gates unchanged.
 
 Verification: run `node --test backend/src/mind-of-madness.test.mjs` and existing Eye of Horus browser/auth tests; verify deployed authenticated owner route and deny non-owner. After actual deployment and required tests pass, mark the task done and remove it from the active board; Ronnie handles optional owner-only live spot-checks independently. There is no Ready for Verification queue.
 
 Science references are returned separately on the existing authenticated specialist-learning endpoint; no claim of actual agent ingestion, new model weights or mastery. The existing research catalogs are not copied, and no private conversations are published.
 
 ## Artificial Intelligence Research — Project Sydney (2023)
-Six original-source links and authored abstracts are indexed under the AI research filter. Event chronology: Feb 14 conversation; Feb 15 first-week findings and Thompson reporting; Feb 16 Roose transcript and account; Feb 17 chat limits; Mar 14 GPT-4 confirmation. Publisher access terms apply; no copyrighted transcript is copied. The catalog is served by the existing Osiris-only route and its shared research references are returned by the existing specialist learning endpoint. Miss Chaos topic retrieval recognizes Sydney, Bing AI and chatbot queries; this is not autonomous model training.
+Six original-source links and authored abstracts are indexed under the AI research filter. Event chronology: Feb 14 conversation; Feb 15 first-week findings and Thompson reporting; Feb 16 Roose transcript and account; Feb 17 chat limits; Mar 14 GPT-4 confirmation. Publisher access terms apply; no copyrighted transcript is copied. The catalog is served by the existing Lord Vader-only route and its shared research references are returned by the existing specialist learning endpoint. Miss Chaos topic retrieval recognizes Sydney, Bing AI and chatbot queries; this is not autonomous model training.
 
 Research implications for Miss Chaos: test persona continuity across long contexts and summaries; distinguish generated claims from verified tool actions; measure factual grounding and susceptibility to emotional manipulation; keep memory provenance and peer review independent; use reproducible long-conversation evaluations before changing checkpoints. Hypotheses about context drift and reinforcement are not proof of consciousness or independent agency. Maintain existing authorization and software approval boundaries.
 
 Verification: new catalog test covers six entries, AI filtering, topic retrieval and shared references. Live authenticated dashboard and deployment require separate verification.
 
 ## Private local files (2026-12-01)
-All catalog cards support local research-note downloads. Owner-supplied original PDFs can be imported and downloaded using existing authenticated Osiris tool routes and the private VAULT binding, separated by owner and catalog namespace. PDF signature and 10 MiB limit are checked; SHA-256 is retained and overwrite is denied. Original source URLs remain provenance, not the primary action. No source files have been automatically mirrored: publisher access/rights and remote binary acquisition remain unresolved. Existing source records are unchanged. Tests added; live deployment, R2 access and role denial require verification.
+All catalog cards support local research-note downloads. Owner-supplied original PDFs can be imported and downloaded using existing authenticated Lord Vader tool routes and the private VAULT binding, separated by owner and catalog namespace. PDF signature and 10 MiB limit are checked; SHA-256 is retained and overwrite is denied. Original source URLs remain provenance, not the primary action. No source files have been automatically mirrored: publisher access/rights and remote binary acquisition remain unresolved. Existing source records are unchanged. Tests added; live deployment, R2 access and role denial require verification.
 
 
 ## 2026-12-02 — Local research dossiers and AI foundations
@@ -26,11 +26,11 @@ The local catalog is version-controlled and available to Miss Chaos through topi
 Training handoff: use the authored descriptions as provenance-linked candidate curriculum after document-family grouping, license/provenance review and held-out overlap screening. Keep independently authored tests separate. No weights were updated by this archive change; no claim of fleet mastery, production deployment or signed-in UI acceptance without evidence. Regression coverage added for the two dossiers, nine topics, shared reference membership and bounded retrieval; existing Sydney six-source behavior preserved.
 
 
-## 2026-12-02 — Osiris AI intelligence register
+## 2026-12-02 — Lord Vader AI intelligence register
 
 Four curated collections (AI Tool Discovery, AI Engineering Repositories, AI Development News, AI Research Feeds) add 16 records. Six source repository revisions are pinned; five have an exact license blob readback, autoresearch is license-unverified and reference-only. No upstream code or weights imported. Use There's An AI For That (https://theresanaiforthat.com/) as a discovery lead when relevant in both Miss Chaos and collaborating assistants' Knightfall research. Verify individual capabilities against primary sources; directory listings are not licenses, installation authority, or endorsed capabilities. Direct directory access and official API rights could not be verified; no scraper, paid provider, or unofficial API installed.
 
-Owner commands: `AI repositories: training`, `AI research: evaluation`, `AI news`, `There’s An AI For That: coding`, `AI papers: tokenizer`. The latter fetches a fixed arXiv cs.CL RSS URL only on explicit owner request. Local filtering, bounded response, timeout, canonical links, titles only, and 15-minute isolate cache; unavailable/stale state disclosed. No user query or private account data is transmitted to arXiv. Feed results are transient references, not archived paper texts, verified paper findings, or training data. Existing authenticated Osiris route and owner context checks are retained. Private military collections and other roles remain unchanged.
+Owner commands: `AI repositories: training`, `AI research: evaluation`, `AI news`, `There’s An AI For That: coding`, `AI papers: tokenizer`. The latter fetches a fixed arXiv cs.CL RSS URL only on explicit owner request. Local filtering, bounded response, timeout, canonical links, titles only, and 15-minute isolate cache; unavailable/stale state disclosed. No user query or private account data is transmitted to arXiv. Feed results are transient references, not archived paper texts, verified paper findings, or training data. Existing authenticated Lord Vader route and owner context checks are retained. Private military collections and other roles remain unchanged.
 
 Use the new `training/native-eval` offline harness as a diagnostic, not a release approval. Twenty new developer-authored tasks tested actual pinned Core 013 and 014 weights; both free generation 0/20. Exact prompt audit found no overlap with 10,594 prior corpus rows, not proof of semantic independence. See comparison.json. Six local Python tests passed. Registry lookup and XML rejection checks passed on fetched source in isolated JavaScript; Node integration and live feed/deployment still require verification. No paid infrastructure activated.
 
@@ -530,7 +530,7 @@ Sixty-four human-history records are indexed in the Mind of Madness research cat
 
 These are research references and original summaries, not copied full texts. Historical descriptions remain non-operational: the archive documents coercion, abuse and atrocity without turning them into practical instructions. The “cult” label is not treated as a diagnosis; allegations and legal findings remain distinct; mass-atrocity figures retain source and uncertainty metadata.
 
-The forty-nine human-history records are deliberately categorized as **Lord Vader Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Osiris-only boundary; it does not train model weights or grant other agents access.
+The forty-nine human-history records are deliberately categorized as **Lord Vader Personal Archive** and excluded from shared specialist-learning references and general agent topic retrieval. They remain searchable through the owner-gated Mind of Madness catalog. This preserves the existing Lord Vader-only boundary; it does not train model weights or grant other agents access.
 
 Verification: `backend/src/mind-of-madness.test.mjs` checks all sixty-four records, source URLs, private category membership, search indexing, exclusion from shared references and general-agent topic retrieval, and bounded results. The test is now included in the main regression workflow. The catalog is still served through the existing owner-gated API; this documentation and test do not claim a production deployment.
 
@@ -542,7 +542,7 @@ The private human-history register now contains **49 unique records**. Seven new
 Miss Chaos now has a dedicated owner-gated retrieval contract:
 `GET /api/god/eye/tools/mind-of-madness/osiris-context?q=<research question>&agent=miss-chaos`
 
-The route validates the paired active Osiris identity before returning up to eight ranked source-linked records from **Lord Vader Personal Archive**. It accepts Miss Chaos or a registered research specialist key, but the endpoint itself remains Osiris-only. It does not add the returned records to shared learning tables, public research feeds, or model weights. The general specialist endpoint continues to return shared material only. This creates a deliberate, auditable path for private research context without silently widening the archive boundary.
+The route validates the paired active Osiris identity before returning up to eight ranked source-linked records from **Lord Vader Personal Archive**. It accepts Miss Chaos or a registered research specialist key, but the endpoint itself remains Lord Vader-only. It does not add the returned records to shared learning tables, public research feeds, or model weights. The general specialist endpoint continues to return shared material only. This creates a deliberate, auditable path for private research context without silently widening the archive boundary.
 
 The retrieval ranking is a bounded lexical relevance pass, not semantic understanding or proof of research quality. Returned descriptions are summaries; source links must be opened and evaluated before a finding is promoted. Research status must distinguish: catalogued, retrieved, source-opened, corroborated, reviewed, and archived. A successful API response proves retrieval only.
 
@@ -569,7 +569,7 @@ New catalog IDs:
 `human-nrm-rajneeshpuram-context`.
 
 The Miss Chaos private command remains:
-`mind of madness: osiris <research question>`
+`mind of madness: lord vader <research question>`
 
 Its retrieval response is capped at eight relevant records. It is a context-retrieval feature, not a web crawler, source-reading engine, autonomous research agent, or model-training pipeline. A record must move through explicit stages before it can be described as verified: catalogued → retrieved → source opened → claim extracted → independently corroborated → reviewed → archived. Miss Chaos must never silently advance a record's status.
 
@@ -582,7 +582,7 @@ The private register now contains **64 unique human-history records**. Three add
 - Leo and Davis's seven-process analysis of how false confessions can contribute to wrongful convictions and failures of post-conviction relief.
 - A paired institutional/legal dossier on the APA's 1987 DIMPAC memorandum and *United States v. Fishman* (1990), preserving the difference between a rejected task-force report, a court's evidentiary ruling in a particular case, and the broader state of thought-reform research.
 
-The new entries are searchable through Miss Chaos's Osiris-only retrieval command. The retrieval scorer now considers source type and category as well as title, tags, source and summary, so searches such as “scholarly review” can surface relevant literature-review records.
+The new entries are searchable through Miss Chaos's Lord Vader-only retrieval command. The retrieval scorer now considers source type and category as well as title, tags, source and summary, so searches such as “scholarly review” can surface relevant literature-review records.
 
 
 Three further new-religious-movement records add the San Diego State University Peoples Temple Collection, the U.S. Department of Justice's Waco report and Japan's public-authority retrospective on Aum Shinrikyo. Each is labelled by source type and must be read alongside survivor accounts, court records and independent scholarship rather than treated as a complete account on its own.
@@ -590,9 +590,9 @@ Three further new-religious-movement records add the San Diego State University 
 
 ## 2026-12-14 — Unified Serial Killer Archive
 
-The Eye of Horus Mind of Madness collection selector now includes one dedicated **Serial Killer Archive · private** category. Eight existing case dossiers are indexed together in the authenticated Osiris-only research catalog rather than remaining only in the long-form reference document. The collection contains the Whitechapel murders (unidentified offender), H. H. Holmes, Ted Bundy, John Wayne Gacy, Jeffrey Dahmer, Aileen Wuornos, Harold Shipman and Dennis Rader (BTK).
+The Eye of Horus Mind of Madness collection selector now includes one dedicated **Serial Killer Archive · private** category. Eight existing case dossiers are indexed together in the authenticated Lord Vader-only research catalog rather than remaining only in the long-form reference document. The collection contains the Whitechapel murders (unidentified offender), H. H. Holmes, Ted Bundy, John Wayne Gacy, Jeffrey Dahmer, Aileen Wuornos, Harold Shipman and Dennis Rader (BTK).
 
-Every dossier follows the same reading order: **victimology; MO and broad behavioral pattern; psychological assessment and limits; investigation and institutional context; capture / time-at-large chronology; confidence and disputed claims; source provenance.** Search and Miss Chaos's private Osiris retrieval can find the category. The eight records are excluded from shared specialist-learning references and general-agent retrieval. The dashboard remains Osiris-only; this does not widen permissions or train model weights.
+Every dossier follows the same reading order: **victimology; MO and broad behavioral pattern; psychological assessment and limits; investigation and institutional context; capture / time-at-large chronology; confidence and disputed claims; source provenance.** Search and Miss Chaos's private Lord Vader retrieval can find the category. The eight records are excluded from shared specialist-learning references and general-agent retrieval. The dashboard remains Lord Vader-only; this does not widen permissions or train model weights.
 
 ### Capture chronology and interpretation
 
@@ -613,7 +613,7 @@ The archive records **investigative and institutional factors** at a high level:
 
 ### Verification
 
-The backend catalog tests assert all eight records are present under the dedicated category, contain the common analytical fields, remain excluded from shared learning and general-agent retrieval, and are discoverable through private Osiris retrieval. The Eye of Horus collection selector exposes the private category. Run `node --test backend/src/mind-of-madness.test.mjs` and the existing Eye of Horus authorization/browser tests; production deployment and live owner/non-owner verification remain separate requirements.
+The backend catalog tests assert all eight records are present under the dedicated category, contain the common analytical fields, remain excluded from shared learning and general-agent retrieval, and are discoverable through private Lord Vader retrieval. The Eye of Horus collection selector exposes the private category. Run `node --test backend/src/mind-of-madness.test.mjs` and the existing Eye of Horus authorization/browser tests; production deployment and live owner/non-owner verification remain separate requirements.
 
 
 ### Expansion update — 35 indexed records (34 offender dossiers + 1 artwork catalogue)
@@ -819,7 +819,7 @@ The research atlas now includes a distinct **Domestic Terrorism & Ideologically 
 - [Timothy James McVeigh — Oklahoma City bombing case](MIND-OF-MADNESS/TIMOTHY-MCVEIGH-OKLAHOMA-CITY-DOSSIER.md). Covers anti-government extremism and stated motive, FBI OKBOMB investigation, separate legal proceedings for McVeigh, Terry Nichols and Michael Fortier, federal trial and appeals, execution, and the DOJ Office of Inspector General's 2002 review of belated document disclosure. The disclosure review is not misrepresented as overturning the verdict.
 - [Theodore John “Ted” Kaczynski — Unabomber case](MIND-OF-MADNESS/TED-KACZYNSKI-UNABOMBER-DOSSIER.md). Covers anti-industrial ideology, FBI/ATF/U.S. Postal Inspection Service investigation, family-provided writing samples and linguistic evidence at a high level, guilty plea, consecutive life sentences plus 30 years, restitution, later appellate litigation and archival provenance.
 
-Both entries are Osiris-private research records and are excluded from the shared science-reference collection. Retrieval through the owner research path includes this new category. Regression coverage asserts both distinct IDs, category membership, private retrieval, dossier links, legal distinctions and exclusion from the serial-killer category.
+Both entries are Lord Vader-private research records and are excluded from the shared science-reference collection. Retrieval through the owner research path includes this new category. Regression coverage asserts both distinct IDs, category membership, private retrieval, dossier links, legal distinctions and exclusion from the serial-killer category.
 
 **Safety and editorial scope:** these are historical, legal and prevention-focused records. No bomb construction, device specifications, delivery methods, target-selection guidance, attack sequences, evasion methods or other operational details are included. The McVeigh dossier centers victims, survivors and community recovery; the Kaczynski dossier treats his writings as evidence of stated ideology, not as an endorsement or blueprint. This expansion adds two records to the broader research atlas. The previously verified count of 43 referred to the serial-killer collection, not the entire multi-category atlas; that serial-killer count is unchanged. The total atlas count has not been recalculated. Automated tests and production deployment remain unverified until workflow results are available.
 
