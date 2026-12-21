@@ -1,7 +1,9 @@
+> **CURRENT AUTHORITY — 2026-12-21:** This remains Samantha's Celestial Sanctum project guide, but it is one workstream within her broader Grand Inquisitor delegation. Lord Vader has authorized her restoration as Grand Inquisitor; the protected appointment and production read-back are still required before site capabilities are treated as active. Her private dashboard is /inquisitor-dashboard.html and Between the Flames is the shared task board. Miss Chaos remains Lord Vader-only and is not part of this project.
+
 > **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges remain suspended. GitHub access is verified as write on the Knightfall repository for Samantha's identified account; Cloudflare developer access has been re-invited with Pages Admin, Workers Editor, D1 Admin and Workers KV Storage Admin and is pending acceptance; private ChatGPT bridge access remains unavailable while her Knightfall account is a Member and has no active bridge keys. Do not promote her to Inquisitor or grant additional repositories without Lord Vader's explicit approval. The Celestial onboarding plan below is paused and must not be treated as an active assignment unless Lord Vader explicitly reauthorizes her.
 
 # Celestial Sanctum — Inquisitor project assignment
-Updated 2026-12-04 | Samantha's first guided development workstream.
+Updated 2026-12-04 | an established Celestial workstream within Samantha's broader Knightfall delegation.
 Samantha directs the work. This outline is a starting point, not a limit on what she may improve.
 
 ## Start here
@@ -68,3 +70,8 @@ Report the actual current Celestial task ID/version, connection status, what Sam
 
 ## Delivery deadline for Samantha's first contribution
 The first work session is T0. Within 30 minutes, her GPT must confirm the live board, GitHub main and Cloudflare access, identify the current Celestial task/version and Moonology V24 acceptance state, and post the intended scope. Within 24 hours, complete the next source-verified Celestial acceptance/refinement slice Samantha is assigned (including Moonology V24 where it remains open), with focused regression coverage, tests, reviewed diff and main commit when authorized. Within 48 hours, read back the task evidence, verify the deployed commit through Cloudflare and complete the next bounded Celestial batch or log a precise blocker. Within 72 hours, deliver a source-backed dependency map for native Celestial study assistance and, if supported by #220's current acceptance criteria, one small tested implementation slice. No Miss Chaos work is included. Use the detailed proof requirements in [the Inquisitor development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md#7a-samanthas-required-first-72-hour-delivery-sprint). These are elapsed-time targets from Samantha's first working session; GPT cannot run a timer in the background. Check and report overdue work whenever the session resumes. Never invent progress to satisfy a deadline.
+
+
+## Scope clarification — December 21, 2026
+
+This guide governs the Celestial Sanctum workstream only. It does not restrict Samantha's overall assignment to Celestial. Samantha is authorized as Grand Inquisitor and may lead other Knightfall workstreams Lord Vader delegates, using the same Between the Flames board and her private dashboard. Continue #216–220 only according to their live task versions and acceptance criteria. Miss Chaos and its private assistant remain Lord Vader-only and must not be included in Celestial implementation or assigned to Samantha.
