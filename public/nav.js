@@ -135,7 +135,7 @@
     else if (/^\/(?:community|homepage|thread|create-thread|forums|madhouse)(?:-|[./]|$)/.test(path)) realm = "madhouse";
     else if (/^\/(?:chaos-cartridge|chaos-lab|arcade|arcade-vault|casino|card-room)(?:-|[./]|$)/.test(path)) realm = "arcade";
     else if (/^\/(?:devil-tools|dev-toolkit|creator|open-source-arsenal|cinderwild|cinderwind|personal-bots|bots|chatbots)(?:-|[./]|$)/.test(path)) realm = "foundry";
-    else if (/^\/(?:messages|chaosphere|ruinwire|social|friends|notifications|miss-chaos|bot)(?:-|[./]|$)/.test(path)) realm = "messages";
+    else if (/^\/(?:messages|chaosphere|ruinwire|social|friends|notifications|bot)(?:-|[./]|$)/.test(path)) realm = "messages";
     else if (/^\/(?:moonology|shadow-work|astrology|birth-chart|cosmic|celestial-sanctum)(?:-|[./]|$)/.test(path)) realm = "moon";
     else if (/^\/music(?:-|[./]|$)/.test(path)) realm = "music";
     else if (/^\/(?:shops|shop-builder|cinder-shop|my-shop|store|support|billing|stripe-invoicing)(?:-|[./]|$)/.test(path)) realm = "market";
@@ -306,20 +306,6 @@
       if (updateToast) location.reload();
     });
   }
-
-  // A dynamically inserted <head> script can execute before document.body exists.
-  // Mount the floating assistant after DOMContentLoaded on every navigation-enabled route.
-  const mountMissChaos = () => {
-    if (document.getElementById("miss-chaos-presence") || document.querySelector('script[data-miss-chaos-presence]')) return;
-    const companion = document.createElement("script");
-    companion.src = "/miss-chaos-presence.js?v=20261207-admin1";
-    companion.dataset.missChaosPresence = "true";
-    companion.onerror = () => console.warn("Miss Chaos floating tools could not be loaded.");
-    document.body.append(companion);
-  };
-  if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", mountMissChaos, {once:true});
-  else mountMissChaos();
 
   // Defer navigation mounting for PWA pages that load the shared script early.
   const initializeNavigation = () => {
@@ -642,7 +628,6 @@
     .then(d => {
       const siteSettings = d?.settings;
       if (!siteSettings) return;
-      if (siteSettings.feature_miss_chaos === "false") document.querySelector("[data-miss-chaos-directory]")?.setAttribute("hidden", "");
       // Single shared, accessible ticker with independent leadership lines.
       const tickerRows=[
         ["ANNOUNCEMENT",siteSettings.announcements_enabled==="true"?(siteSettings.announcement_title||"Knightfall")+" · "+(siteSettings.announcement_body||""):"",null],
