@@ -6,10 +6,10 @@
 
 # Knightfall route aliases. Public links should point straight to the canonical pages.
 # Keep homepage.html as a local/offline fallback; Pages handles these HTTP redirects.
-/homepage /
-/homepage.html /
-/landing /
-/landing.html /
+/homepage / 301
+/homepage.html / 301
+/landing / 301
+/landing.html / 301
 
 # One public arcade directory: Chaos Cartridge.
 # Do not redirect playable game pages, the progress page, or the active card rooms.
