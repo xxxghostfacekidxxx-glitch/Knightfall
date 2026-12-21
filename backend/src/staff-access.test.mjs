@@ -67,7 +67,7 @@ function fixture(role, username = "staff-fixture", target = godTarget) {
 
 test("both staff roles can read public Chaos Lab settings and update public personality", async () => {
   for (const role of ["admin", "god", "moderator", "member"]) {
-    const { request, writes } = fixture(role);
+    const { request, writes } = fixture(role,role==="god"?"knightfall":"staff-fixture");
     const allowed = role === "admin" || role === "god";
     for (const path of ["/api/admin/chaos-personality", "/api/admin/chaos-behavior"]) {
       assert.equal((await request(path)).status, allowed ? 200 : 403, role + " " + path);
@@ -80,11 +80,12 @@ test("both staff roles can read public Chaos Lab settings and update public pers
   }
 });
 
-test("private lab and vault keep their owner gate", async () => {
+test("private lab and vault keep their Lord Vader identity gate", async () => {
   for (const [role, username, expected] of [
     ["admin", "staff-fixture", 403],
     ["admin", "knightfall", 403], // Owner gate requires active god role, not username.
-    ["god", "god-fixture", 200],
+    ["god", "god-fixture", 403],
+    ["god", "knightfall", 200],
     ["member", "member-fixture", 403]
   ]) {
     const { request } = fixture(role, username);
@@ -134,4 +135,12 @@ test("Lord Vader is the sole GOD account and cannot delegate or demote GOD mode"
   const self = fixture("god", "knightfall", selfTarget);
   assert.equal((await self.request("/api/admin/users/1", "PATCH", { role: "admin" })).status, 403);
   assert.deepEqual(self.writes, []);
+});
+
+test("a second GOD-role account cannot authenticate as Lord Vader",async()=>{
+ const {request}=fixture("god","god-fixture");
+ const me=await request("/api/auth/me");
+ assert.equal((await me.json()).user,null);
+ assert.equal((await request("/api/admin/chaos-lab/config")).status,401);
+ assert.equal((await request("/api/vault/folders")).status,401);
 });
