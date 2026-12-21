@@ -56,7 +56,7 @@ test("OIDC upload is sanitized and available only to God principal",async()=>{
     oidcToken:signed.token,keyProvider:async()=>signed.keys});
   assert.equal(result.status,204);
   await assert.rejects(readGodAuditSummary({env,principal:{id:4,role:"admin"}}),/Not authorized/);
-  const report=await readGodAuditSummary({env,principal:{id:1,role:"god"}});
+  const report=await readGodAuditSummary({env,principal:{id:1,role:"god",is_lord_vader:1}});
   assert.equal(report.semgrep.findings,1);
   assert.doesNotMatch(JSON.stringify(report),/NOT_FOR_USER/);
 });
