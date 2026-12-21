@@ -1,4 +1,4 @@
-> **CURRENT AUTHORITY — 2026-12-21:** Samantha is authorized for Grand Inquisitor restoration, the highest delegated rank below Lord Vader. Knightfall GitHub write access is verified; ThemeEngine invitation sent, acceptance pending. The corrected role selector uses the owner-only appointment endpoint. Latest Pages deployment and live role read-back remain pending. Her private dashboard is https://ash-fall.com/inquisitor-dashboard.html. Between the Flames is her shared board and full delegated collaboration returns after the appointment is verified. Miss Chaos is Lord Vader-only. Do not rely on the older Celestial-only scope or Member-status notes below.
+> **CURRENT AUTHORITY — 2026-12-21:** Samantha is authorized for Grand Inquisitor restoration, the highest delegated rank below Lord Vader. Knightfall GitHub write access is verified; ThemeEngine GitHub write access is now verified. The corrected role selector uses the owner-only appointment endpoint. Latest Pages deployment and live role read-back remain pending. Her private dashboard is https://ash-fall.com/inquisitor-dashboard.html. Between the Flames is her shared board and full delegated collaboration returns after the appointment is verified. Miss Chaos is Lord Vader-only. Do not rely on the older Celestial-only scope or Member-status notes below.
 
 # Samantha GPT — Knightfall quick map and operating guide
 
@@ -186,7 +186,7 @@ Samantha's current assigned realm is the **Celestial realms**, including Celesti
 
 Samantha is authorized as Grand Inquisitor, the senior delegated lead beneath Lord Vader. When active, she has the full Inquisitor delegated permission set, including shared Between the Flames, admin/moderation, Creator Foundry, Theme Forge, Eye of Chaos, QA Accounts and delegated development leadership. She may work across Knightfall workstreams Lord Vader assigns; Celestial Sanctum remains an active project, not her exclusive lane.
 
-Her private dashboard is /inquisitor-dashboard.html. Her Knightfall GitHub write access is verified. ThemeEngine collaborator acceptance remains pending. Do not assume Cloudflare or ChatGPT integration access until her own connection is verified.
+Her private dashboard is /inquisitor-dashboard.html. Her Knightfall GitHub write access is verified. ThemeEngine GitHub write access is now verified. Do not assume Cloudflare or ChatGPT integration access until her own connection is verified.
 
 Miss Chaos remains strictly Lord Vader-only. No access, repository, secrets, data, assistant configuration or work assignment is to be given to Samantha.
 
