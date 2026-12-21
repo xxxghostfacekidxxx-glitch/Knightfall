@@ -32,7 +32,7 @@ export function staffCapabilities(user) {
     can_private_vault:god,
     can_read_handoff:god||Boolean(active&&user&&Number(user.is_isis)===1),
     can_handoff:god||Boolean(active&&user&&(Number(user.is_isis)===1||Number(user.handoff_invited)===1)),
-    // Private external correspondence is never inherited by admin or Isis.
+    // Private external correspondence is never inherited by admin or Inquisitor.
     can_owner_mailbox:god,
     unlimited_bots:level>0,advanced_bot_builder:canCreate
   };
