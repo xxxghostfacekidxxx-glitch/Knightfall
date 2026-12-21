@@ -306,7 +306,7 @@ Use these sources to anchor the case files. Check each institution's current pro
 
 ## V. Additional regional case files — 7 December 2026
 
-The following entries extend the modern-era atlas across Central America and Southeast Asia. They are indexed as private Osiris records; they are not shared with Miss Chaos’s general research feed.
+The following entries extend the modern-era atlas across Central America and Southeast Asia. They are indexed as private Lord Vader records; they are not shared with Miss Chaos’s general research feed.
 
 - **Guatemala, 1960–1996:** the Commission for Historical Clarification’s *Memory of Silence* report documents the internal armed conflict and concludes that state agents committed acts of genocide against Mayan groups in four analyzed regions during 1981–1983. Preserve the report’s specific findings and scope rather than generalizing them to every region or actor. UN Digital Library record: https://digitallibrary.un.org/record/404157.
 - **East Timor / Timor-Leste, 1974–1999:** the CAVR *Chega!* report documents unlawful killings, disappearances, forced displacement, famine, detention, torture, sexual violence and command responsibility during the conflict and occupation. Treat it as a truth-commission record, not an individual criminal judgment. Executive summary: https://www.etan.org/etanpdf/2006/CAVR/Chega%21-Report-Executive-Summary.pdf.
@@ -314,7 +314,7 @@ The following entries extend the modern-era atlas across Central America and Sou
 
 ## VI. Additional case files and research critique — 7 December 2026
 
-This installment adds three historical atrocity case files and one methodological research record. All four are indexed to the Osiris-only archive.
+This installment adds three historical atrocity case files and one methodological research record. All four are indexed to the Lord Vader-only archive.
 
 ### Southeast Asia — Cambodia, 1975–1979
 The Extraordinary Chambers in the Courts of Cambodia (ECCC) investigated crimes committed during Democratic Kampuchea. Its official archive contains more than two million pages of judicially significant records, including evidence and decisions from investigations, trials and appeals. Case 001 resulted in the conviction of Kaing Guek Eav (Duch); Case 002/02 resulted in genocide, crimes against humanity and war-crimes convictions against Nuon Chea and Khieu Samphan, including genocide findings concerning Cham and Vietnamese victims. Keep the case numbers, appeal history and final procedural status distinct. The ECCC completed its judicial proceedings and began residual functions in January 2023.
