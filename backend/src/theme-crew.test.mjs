@@ -6,8 +6,8 @@ function fixture(user={id:1,role:"god",status:"active",is_lord_vader:1},delegate
  const actor=user?{status:"active",...user}:null;
  const saved=new Map(),logged=[],snapshots=[];
  const env={DB:{prepare(sql){
-  return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:actor.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
-   async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:user.id,invited_by:1,status:"accepted"}:null;if(sql.startsWith("SELECT value"))return saved.has(params[0])?{value:saved.get(params[0])}:null;return null},
+  return {async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:typeof delegated==="number"?delegated:actor.id,invited_by:1,status:"accepted"}:null;return null;},bind(...params){return {
+   async first(){if(sql.includes("FROM ai_handoff_partner"))return delegated?{user_id:typeof delegated==="number"?delegated:user.id,invited_by:1,status:"accepted"}:null;if(sql.startsWith("SELECT value"))return saved.has(params[0])?{value:saved.get(params[0])}:null;return null},
    async all(){
     if(sql.startsWith("SELECT key,value FROM site_settings WHERE key IN (")){
      snapshots.push(params);
@@ -330,7 +330,7 @@ test("Theme Crew rejects stale, inactive, demoted and merely invited Inquisitor 
 test("verified Inquisitor authority is scoped to the exact active accepted partner account",async()=>{
  const exact=fixture({id:42,role:"admin",status:"active"},true);
  assert.equal((await exact.call("/api/god/theme/status")).status,200);
- const otherAdmin=fixture({id:43,role:"admin",status:"active"},true);
+ const otherAdmin=fixture({id:43,role:"admin",status:"active"},42);
  assert.equal((await otherAdmin.call("/api/god/theme/status")).status,403);
  const owner=fixture({id:1,role:"god",status:"active",is_lord_vader:1},false);
  assert.equal((await owner.call("/api/god/theme/status")).status,200);
