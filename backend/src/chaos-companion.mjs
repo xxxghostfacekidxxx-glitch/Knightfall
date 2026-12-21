@@ -51,7 +51,7 @@ export async function chaosWorkspaceStatus(env,user,requested="standard"){
 }
 
 export async function acceptedAdminPartner(env,user){
- if(user?.role!=="admin"||user.status!=="active"||!Number.isSafeInteger(Number(user.id))||Number(user.id)<=0)return false;
+ if(user?.role!=="admin"||user.status!==undefined&&user.status!=="active"||!Number.isSafeInteger(Number(user.id))||Number(user.id)<=0)return false;
  try{
    const scope=await companionScope(env,user);
    return scope.accepted===true&&scope.role==="partner";
