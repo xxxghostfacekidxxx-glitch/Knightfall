@@ -22,6 +22,7 @@ function fakeDB({accepted=true,connection=true,versionConflict=false,connectionR
     calls.push({sql,values:this.values});
     if(sql.includes("sqlite_master"))return {ok:1};
     if(sql.includes("FROM ai_handoff_partner"))return accepted?{user_id:208,invited_by:1,status:"accepted"}:null;
+    if(sql.includes("FROM site_settings"))return {value:"1"};
     if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:connectionRole,status:'active',is_inquisitor:accepted?1:0}:null;
     if(sql.includes("COUNT(*)"))return {n:0};
     if(sql.includes("INSERT INTO ai_handoff_bridge_keys"))return {id:4,label:'Samantha GPT',created_at:'now',expires_at:'future'};
@@ -93,4 +94,11 @@ test('a GOD-labelled non-owner cannot manage private bridge keys',async()=>{
 test('an accepted partner without active Administrator rank cannot use an old bridge key',async()=>{
  const response=await invoke({DB:fakeDB({connectionRole:'member'})},'/snapshot','GET',undefined,async()=>null,secret);
  assert.equal(response.status,403);
+});
+
+
+test('persisted Lord Vader identity remains valid after the partner row is removed',async()=>{
+ const db=fakeDB({accepted:false});
+ const response=await invoke({DB:db},'/keys','GET',undefined,async()=>owner);
+ assert.equal(response.status,200);
 });
