@@ -250,13 +250,24 @@ test("Grand Inquisitor appointment is owner-only, identity-bound, partnership-ga
  assert.match(profile,/Number\(u\.is_grand_inquisitor\)===1\?"Grand Inquisitor"/);
 });
 
-test("Lord Vader Command exposes selectable Inquisitor ranks only for accepted partners and enforces owner-only assignment",()=>{
+test("Lord Vader Command exposes the Grand Inquisitor appointment only for Samantha and uses the owner route",()=>{
  const admin=read("public/admin.html"),source=read("backend/src/index.js");
- assert.match(admin,/value="inquisitor"/);assert.match(admin,/value="grand_inquisitor"/);
- assert.match(admin,/canManageOwner&&Number\(x\.is_inquisitor\)===1/);
+ assert.match(admin,/value="grand_inquisitor"/);
+ assert.match(admin,/canManageOwner&&String\(x\.email\|\|""\)\.toLowerCase\(\)==="knightfall\.samantha@gmail\.com"&&Number\(x\.is_inquisitor\)===1/);
+ assert.match(admin,/e\.value==="grand_inquisitor"[\s\S]*api\("\/api\/god\/grand-inquisitor\/restore"/);
  assert.match(source,/inquisitorAssignment&&!chaosOwner\(user\)/);
  assert.match(source,/Number\(target\.is_inquisitor\)!==1/);
  assert.match(source,/grand_inquisitor_user_id/);
+});
+
+test("Grand Inquisitor private dashboard is identity-gated and exposes shared collaboration links",()=>{
+ const dashboard=read("public/inquisitor-dashboard.html");
+ assert.match(dashboard,/knightfall\.samantha@gmail\.com/);
+ assert.match(dashboard,/access\.track!=="grand_inquisitor"/);
+ assert.match(dashboard,/access\.can_manage_handoff!==true/);
+ assert.match(dashboard,/href="\/ai-handoff\.html"/);
+ assert.match(dashboard,/href="\/theme-crew\.html"/);
+ assert.match(dashboard,/Miss Chaos is Lord Vader-only/);
 });
 
 test("Grand Inquisitor appointment control is only exposed to the Lord Vader dashboard session",()=>{
