@@ -39,7 +39,6 @@ async function schemaReady(env){
 }
 async function acceptedUser(env,user){
  if(!user||user.status!=='active')return false;
- if(user.role==='god')return true;
  const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1 LIMIT 1").first();
  if(!row)return false;
  const owner=Number(row.invited_by)===Number(user.id)&&user.role==='god';
