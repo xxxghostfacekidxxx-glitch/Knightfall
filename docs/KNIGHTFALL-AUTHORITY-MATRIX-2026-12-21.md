@@ -150,3 +150,12 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 - Grand Inquisitor inherits the full delegated Inquisitor permissions and is ranked above ordinary Inquisitors, but never receives Lord Vader-only Eye of Horus, private vault, owner mailbox, or GOD identity capabilities.
 - **Live promotion is not yet applied.** The owner-only rank assignment must be made through an authenticated Lord Vader action. No direct D1 write or client-side role edit is permitted. Samantha's existing accepted partnership remains the prerequisite; the setting must be assigned only after the protected route verifies the intended account.
 - GitHub Actions currently fails before jobs start, so these source changes have not been runtime-tested or deployed to the API Worker. Do not treat source projection support as an active production promotion.
+
+
+## Grand Inquisitor appointment execution
+
+Samantha's production identity was checked against the live Knightfall D1 database on 2026-12-21: active account, accepted slot-1 Inquisitor partnership, current database role still `member`, and no Grand Inquisitor assignment yet. Her account is not promoted merely by this source change.
+
+The owner-only route `POST /api/god/grand-inquisitor/restore` verifies Lord Vader's authenticated GOD capability, the exact Samantha account email, the active account, and the accepted partner record before it promotes the account to `admin` and writes `grand_inquisitor_user_id`. It then reads the account back and verifies the derived rank. The Admin Dashboard exposes this action only to Lord Vader under Operations. This route does not grant or modify GOD identity, private vault access, owner mailbox access, or Lord Vader's exclusive powers.
+
+The appointment still requires an authenticated Lord Vader browser session and a deployed Worker containing this route. GitHub Actions runner allocation has recently failed before job steps; until deployment succeeds, the dashboard action cannot run against production. Do not manually write the D1 setting or claim the appointment is complete.
