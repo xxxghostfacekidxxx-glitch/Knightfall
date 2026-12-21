@@ -14,7 +14,7 @@ test("coding context recognizes language-specific prompts and isolates a failed 
 test("AI intelligence requests require owner context and do not consume database operations",async()=>{
  const {env,calls}=fixture();
  for(const q of ["AI news","AI repositories: tokenizer","There's An AI For That: coding","AI papers: tokenizer"])assert.equal(await ownerLearningContext(env,q),"");
- const r=await ownerLearningContext(env,"There's An AI For That: coding",7);assert.match(r,/OSIRIS AI INTELLIGENCE/);assert.match(r,/https:\/\/theresanaiforthat.com\//);
+ const r=await ownerLearningContext(env,"There's An AI For That: coding",7);assert.match(r,/LORD VADER AI INTELLIGENCE/);assert.match(r,/https:\/\/theresanaiforthat.com\//);
  const repo=await ownerLearningContext(env,"AI repositories: tokenizer",7);assert.match(repo,/intel-tokenizers/);assert.match(repo,/not installed/);
  assert.equal(calls.length,0);
 });
