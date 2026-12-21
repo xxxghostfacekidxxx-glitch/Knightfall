@@ -82,3 +82,15 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 - The Theme Crew, Eye of Chaos, QA management, and developer review modules consume server-derived capabilities or the accepted active Inquisitor record. They do not accept client-provided role flags.
 - Members can update only their own profile's allowlisted `profile_theme`, accent and cover settings through `/api/profile`; the route binds updates to the authenticated account ID. It exposes no CSS text, Theme Crew settings or shared stylesheet writes.
 - Member directory and account profile labels now display Lord Vader and Inquisitor rather than generic GOD/admin labels. The shared ticker uses the new leadership labels and setting keys.
+
+
+## Final hardening pass — December 21
+
+- Staff capability evaluation now requires an explicit `status='active'`; missing status is not treated as an active session.
+- All central Worker administrator/moderator checks and Miss Chaos staff/GOD tool scopes use `staffCapabilities`. GOD-only tools require `can_eye_of_horus`, which requires both active status and the immutable Lord Vader projection.
+- Owner-only admin archives, deleted-content recovery, private message/conversation archives, quota diagnostics, private Miss Chaos workspaces and the owner mailbox now use the verified Lord Vader capability rather than a raw `role='god'` comparison.
+- The private Between the Flames browser and GPT bridge now require the active verified Lord Vader identity or the accepted partner plus active Administrator role. A legacy `isis` value in developer-review delegation no longer aliases to Inquisitor.
+- Inquisitor invitation acceptance requires an active Administrator account. Revocation changes the partnership status to `revoked` rather than deleting the row, so it cannot erase the Lord Vader inviter identity.
+- Migration `20261221_lord_vader_identity.sql` seeds the immutable `lord_vader_user_id` setting from the existing inviter record. Authenticated account resolution, the private companion and GPT bridge can use this durable identity after the partner row is later removed. The migration must be applied before any manual database cleanup of the existing partner record.
+- The Madhouse bot profile editor remains available to Lord Vader and the verified Inquisitor; its Worker endpoints independently enforce either `chaosOwner` or `acceptedAdminPartner`. The Eye of Horus, private vault, quota guardian, owner mailbox and deleted/private archives remain Lord-Vader-only.
+- The live account's role is not changed by these code updates. A person only becomes Inquisitor when the accepted partnership and active Administrator role are both present in the live account projection.
