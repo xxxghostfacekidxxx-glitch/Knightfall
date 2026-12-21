@@ -10,42 +10,55 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Sign in or create an account | Knightfall</title>
-  <link rel="stylesheet" href="/theme.css">
-  
-  <script src="/nav.js" defer></script>
   <style>
+    :root{color-scheme:dark;--ink:#f3eee8;--muted:#a79d95;--line:rgba(218,190,157,.17);--gold:#c7a77c;--rose:#b25b68;--night:#0b0d10}
     *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 15%,rgba(178,91,104,.13),transparent 38%),radial-gradient(ellipse at 88% 90%,rgba(146,161,138,.08),transparent 34%),#0d1013;color:#eee;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 1.4px);background-size:151px 163px}
-    .entry-layout{position:relative;width:min(calc(100% - 2rem),32rem);margin:clamp(1.2rem,4vw,3rem) auto}
-    .entry-card{border:1px solid #303030;border-radius:18px;background:linear-gradient(155deg,rgba(22,22,22,.98),rgba(10,10,10,.98));padding:clamp(1.25rem,3vw,2rem);box-shadow:0 25px 90px #0008}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.3rem;border:1px solid #292929;border-radius:10px;background:#090909;margin-bottom:1.4rem}
-    .tab{border:0;border-radius:7px;background:transparent;color:#999;padding:.8rem;font:inherit;font-size:.88rem;font-weight:750;cursor:pointer}
-    .tab[aria-selected="true"]{background:#242128;color:#c7a77c;box-shadow:inset 0 0 0 1px rgba(199,167,124,.32)}
-    #auth-title{font-size:clamp(1.5rem,5vw,2rem);margin:0 0 1rem;letter-spacing:-.025em}
-    .field{display:grid;gap:.42rem;margin-bottom:.9rem}
-    label{font-size:.78rem;font-weight:750;color:#d0d0d0}
-    input{width:100%;min-height:45px;border:1px solid #343434;border-radius:8px;background:#090909;color:#f5f5f5;padding:.75rem .85rem;font:inherit;font-size:.9rem}
-    input:focus{outline:2px solid #c7a77c;outline-offset:1px;border-color:#c7a77c}
-    input::placeholder{color:#696969}
-    .primary{width:100%;min-height:47px;margin-top:.35rem;border:1px solid #c7a77c;border-radius:9px;background:linear-gradient(180deg,#b25b68,#874356);color:#17171c;font:inherit;font-size:.86rem;font-weight:850;letter-spacing:.035em;cursor:pointer;box-shadow:0 8px 24px #b25b6826}
-    .primary:hover{filter:brightness(1.1)}
-    .primary:disabled{opacity:.6;cursor:wait}
-    .status{min-height:1.2rem;margin:.7rem 0 0;color:#c7a77c;font-size:.8rem;line-height:1.5}
-    .legal{color:#777;font-size:.72rem;line-height:1.6;text-align:center;margin:1rem 0 0}
-    .legal a{color:#b25b68}
-    .below{color:#858585;text-align:center;font-size:.78rem;margin:1.2rem 0 0}
-    .below a{color:#c7a77c;text-decoration:none;font-weight:750}
+    html{min-height:100%;background:var(--night)}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(1rem,3vw,2rem);background:radial-gradient(ellipse at 50% 12%,rgba(178,91,104,.16),transparent 38%),radial-gradient(ellipse at 12% 88%,rgba(199,167,124,.07),transparent 32%),linear-gradient(145deg,#111318,#090a0d 68%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:radial-gradient(circle,rgba(255,255,255,.65) 0 1px,transparent 1.3px);background-size:157px 167px}
+    .entry-brand{position:relative;z-index:1;width:min(100%,32rem);margin:0 auto;display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--ink)}
+    .brand-sigil{display:grid;place-items:center;width:2.55rem;height:2.55rem;border:1px solid rgba(199,167,124,.5);border-radius:12px;color:var(--gold);font-size:1.25rem;background:linear-gradient(145deg,#282129,#111216);box-shadow:0 8px 24px #0005}
+    .brand-name{display:block;font-size:.9rem;font-weight:900;letter-spacing:.2em}
+    .brand-line{display:block;margin-top:.15rem;color:#94877e;font-size:.61rem;letter-spacing:.14em}
+    .entry-layout{position:relative;z-index:1;width:min(100%,32rem);align-self:center;margin:2rem auto}
+    .entry-card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,rgba(25,24,27,.98),rgba(11,12,15,.98));padding:clamp(1.25rem,4vw,2.15rem);box-shadow:0 28px 90px #0009,inset 0 1px rgba(255,255,255,.035)}
+    .entry-kicker{margin:0 0 .65rem;color:var(--gold);font-size:.65rem;font-weight:850;letter-spacing:.2em}
+    #auth-title{font-size:clamp(1.65rem,5vw,2.15rem);line-height:1.08;letter-spacing:-.045em;margin:0 0 .55rem}
+    .entry-intro{margin:0 0 1.35rem;color:var(--muted);font-size:.86rem;line-height:1.6}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.3rem;border:1px solid #302b2a;border-radius:11px;background:#090a0c;margin-bottom:1.35rem}
+    .tab{min-height:44px;border:0;border-radius:8px;background:transparent;color:#a79e98;padding:.7rem;font:inherit;font-size:.84rem;font-weight:750;cursor:pointer;transition:background .18s ease,color .18s ease}
+    .tab[aria-selected="true"]{background:linear-gradient(180deg,rgba(178,91,104,.23),rgba(178,91,104,.1));color:#f4e8dc;box-shadow:inset 0 0 0 1px rgba(199,167,124,.32)}
+    .field{display:grid;gap:.45rem;margin-bottom:.9rem}
+    label{font-size:.76rem;font-weight:750;color:#d9d0c9}
+    input{width:100%;min-height:48px;border:1px solid #383332;border-radius:9px;background:#090a0c;color:#f5f1ed;padding:.78rem .9rem;font:inherit;font-size:.9rem;transition:border-color .18s ease,box-shadow .18s ease}
+    input:focus{outline:2px solid rgba(199,167,124,.72);outline-offset:2px;border-color:var(--gold);box-shadow:0 0 0 4px rgba(199,167,124,.08)}
+    input::placeholder{color:#706a66}
+    .primary{width:100%;min-height:49px;margin-top:.3rem;border:1px solid rgba(199,167,124,.75);border-radius:9px;background:linear-gradient(180deg,#c06a72,#914858);color:#fff7f0;font:inherit;font-size:.86rem;font-weight:850;letter-spacing:.025em;cursor:pointer;box-shadow:0 9px 25px rgba(178,91,104,.18);transition:transform .18s ease,filter .18s ease}
+    .primary:hover{filter:brightness(1.09);transform:translateY(-1px)}
+    .primary:focus-visible,.tab:focus-visible,.entry-brand:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .primary:disabled{opacity:.55;cursor:wait;transform:none}
+    .status{min-height:1.2rem;margin:.7rem 0 0;color:var(--gold);font-size:.78rem;line-height:1.5;overflow-wrap:anywhere}
+    .legal{color:#8c837d;font-size:.71rem;line-height:1.6;text-align:center;margin:1rem 0 0}
+    .legal a,.below a{color:#d7b58c;text-decoration:none;font-weight:750}
+    .below{color:#958b84;text-align:center;font-size:.78rem;margin:1rem 0 0}
+    .entry-footer{position:relative;z-index:1;text-align:center;color:#766e69;font-size:.65rem;letter-spacing:.14em;padding:.5rem}
+    #register-turnstile{max-width:100%;overflow-x:auto}
+    #register-security-retry{border:1px solid #57473e;background:#171317;color:#e8d6c6;border-radius:8px;padding:.6rem .8rem;cursor:pointer}
     [hidden]{display:none!important}
-
-    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    @media(max-width:520px){body{padding:1rem .85rem}.entry-layout{margin:1.25rem auto}.entry-card{border-radius:16px;padding:1.2rem}.entry-brand{padding:.2rem .15rem}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <header class="kf-header"></header>
+  <a class="entry-brand" href="/" aria-label="Knightfall sign-in">
+    <span class="brand-sigil" aria-hidden="true">✦</span>
+    <span><span class="brand-name">KNIGHTFALL</span><span class="brand-line">THE WORLD IS A BEAUTIFUL DISASTER</span></span>
+  </a>
   <main class="entry-layout">
     <section class="entry-card" aria-labelledby="auth-title">
+      <p class="entry-kicker">YOUR PLACE IN THE CHAOS</p>
       <h1 id="auth-title">Sign in to Knightfall</h1>
+      <p class="entry-intro">Step back into your world. Your profile is the center of your Knightfall experience.</p>
       <div class="tabs" role="tablist" aria-label="Account action">
         <button class="tab" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">Log in</button>
         <button class="tab" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-panel">Create account</button>
@@ -71,6 +84,7 @@
       </form>
     </section>
   </main>
+  <footer class="entry-footer">A WORLD BUILT BY ITS MEMBERS · EST. IN CHAOS</footer>
   <script type="module">
     import {authDestination} from "/auth-destination.mjs";
 
