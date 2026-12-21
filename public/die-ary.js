@@ -8,8 +8,6 @@
   const count=document.querySelector("#entry-count");
   const charCount=document.querySelector("#char-count");
   const saveButton=document.querySelector("#save-entry");
-  const cancelButton=document.querySelector("#cancel-edit");
-  let editingId=null;
   let entries=[];
   const api=async(path,options={})=>{
     const response=await fetch(API+path,{credentials:"include",cache:"no-store",...options,headers:{"content-type":"application/json",...(options.headers||{})}});
@@ -20,8 +18,7 @@
   const showStatus=(message,error=false)=>{status.textContent=message;status.classList.toggle("error",error);};
   const dateText=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
   const updateCharCount=()=>{charCount.textContent=bodyInput.value.length.toLocaleString()+" / 20,000";};
-  function resetForm(){editingId=null;form.reset();saveButton.textContent="Save privately";cancelButton.hidden=true;updateCharCount();}
-  function renderEntries(){
+  function renderEntries(openId=null){
     count.textContent=entries.length+" / 300 entries";
     entriesRoot.replaceChildren();
     if(!entries.length){
@@ -30,23 +27,49 @@
       entriesRoot.append(empty);return;
     }
     for(const entry of entries){
-      const card=document.createElement("article");card.className="diary-entry";
-      const head=document.createElement("div");head.className="diary-entry-head";
-      const heading=document.createElement("div");const h=document.createElement("h3");h.textContent=entry.title||"Untitled entry";
-      const time=document.createElement("time");time.dateTime=entry.updated_at||entry.created_at;time.textContent=(entry.updated_at!==entry.created_at?"Edited ":"")+dateText(entry.updated_at||entry.created_at);
-      heading.append(h,time);head.append(heading);card.append(head);
-      const body=document.createElement("p");body.className="diary-entry-body";body.textContent=entry.body;card.append(body);
+      const details=document.createElement("details");details.className="diary-entry";
+      if(openId!==null&&String(openId)===String(entry.id))details.open=true;
+      const summary=document.createElement("summary");summary.className="diary-entry-summary";
+      const heading=document.createElement("span");heading.className="diary-entry-title";heading.textContent=entry.title||"Untitled entry";
+      const meta=document.createElement("span");meta.className="diary-entry-meta";
+      const stamp=entry.updated_at||entry.created_at;
+      meta.textContent=(entry.updated_at&&entry.updated_at!==entry.created_at?"Edited ":"")+dateText(stamp);
+      summary.append(heading,meta);details.append(summary);
+
+      const editor=document.createElement("form");editor.className="diary-inline-editor";
+      const titleLabel=document.createElement("label");titleLabel.textContent="Title";
+      const title=document.createElement("input");title.type="text";title.maxLength=120;title.value=entry.title==="Untitled entry"?"":(entry.title||"");title.autocomplete="off";
+      titleLabel.append(title);
+      const bodyLabel=document.createElement("label");bodyLabel.textContent="Your entry";
+      const body=document.createElement("textarea");body.rows=10;body.maxLength=20000;body.required=true;body.value=entry.body||"";
+      bodyLabel.append(body);
+      const editorFoot=document.createElement("div");editorFoot.className="diary-inline-foot";
+      const length=document.createElement("span");length.className="diary-entry-length";length.textContent=body.value.length.toLocaleString()+" / 20,000";
+      body.addEventListener("input",()=>{length.textContent=body.value.length.toLocaleString()+" / 20,000";});
       const actions=document.createElement("div");actions.className="diary-entry-actions";
-      const edit=document.createElement("button");edit.type="button";edit.textContent="Edit entry";
-      edit.addEventListener("click",()=>{editingId=entry.id;titleInput.value=entry.title==="Untitled entry"?"":entry.title;bodyInput.value=entry.body;saveButton.textContent="Save changes";cancelButton.hidden=false;showStatus("Editing entry. Your original remains saved until you save changes.");updateCharCount();form.scrollIntoView({behavior:"smooth",block:"start"});bodyInput.focus();});
+      const update=document.createElement("button");update.type="submit";update.className="button";update.textContent="Update";
       const remove=document.createElement("button");remove.type="button";remove.className="delete-entry";remove.textContent="Delete";
+      actions.append(update,remove);editorFoot.append(length,actions);
+      editor.append(titleLabel,bodyLabel,editorFoot);
+      editor.addEventListener("submit",async event=>{
+        event.preventDefault();
+        const nextTitle=title.value.trim(),nextBody=body.value.trim();
+        if(!nextBody){showStatus("Write something in the entry before updating.",true);body.focus();return;}
+        if(nextTitle.length>120||nextBody.length>20000){showStatus("The entry exceeds the allowed length.",true);return;}
+        update.disabled=true;showStatus("Updating your entry…");
+        try{
+          const data=await api("/api/die-ary/entries/"+encodeURIComponent(entry.id),{method:"PATCH",body:JSON.stringify({title:nextTitle,body:nextBody})});
+          entries=entries.map(item=>String(item.id)===String(entry.id)?data.entry:item);
+          renderEntries(entry.id);showStatus("Entry updated privately.");
+        }catch(error){showStatus(error.message,true);update.disabled=false;}
+      });
       remove.addEventListener("click",async()=>{
         if(!confirm("Permanently delete this journal entry? This cannot be undone."))return;
         remove.disabled=true;
-        try{await api("/api/die-ary/entries/"+encodeURIComponent(entry.id),{method:"DELETE"});entries=entries.filter(item=>item.id!==entry.id);if(editingId===entry.id)resetForm();renderEntries();showStatus("Entry permanently deleted.");}
+        try{await api("/api/die-ary/entries/"+encodeURIComponent(entry.id),{method:"DELETE"});entries=entries.filter(item=>String(item.id)!==String(entry.id));renderEntries();showStatus("Entry permanently deleted.");}
         catch(error){showStatus(error.message,true);remove.disabled=false;}
       });
-      actions.append(edit,remove);card.append(actions);entriesRoot.append(card);
+      details.append(editor);entriesRoot.append(details);
     }
   }
   async function loadEntries(){const data=await api("/api/die-ary/entries");entries=data.entries||[];renderEntries();}
@@ -65,20 +88,17 @@
     }
   }
   bodyInput.addEventListener("input",updateCharCount);
-  cancelButton.addEventListener("click",()=>{resetForm();showStatus("Edit cancelled. Your saved entry was not changed.");titleInput.focus();});
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     const title=titleInput.value.trim(),body=bodyInput.value.trim();
     if(!body){showStatus("Write something in the entry before saving.",true);bodyInput.focus();return;}
     if(body.length>20000||title.length>120){showStatus("The entry exceeds the allowed length.",true);return;}
-    const wasEditing=editingId!==null;
-    saveButton.disabled=true;cancelButton.disabled=true;showStatus(wasEditing?"Saving your changes…":"Saving privately…");
+    saveButton.disabled=true;showStatus("Saving privately…");
     try{
-      const data=await api(wasEditing?"/api/die-ary/entries/"+encodeURIComponent(editingId):"/api/die-ary/entries",{method:wasEditing?"PATCH":"POST",body:JSON.stringify({title,body})});
-      if(wasEditing)entries=entries.map(entry=>entry.id===editingId?data.entry:entry);else entries.unshift(data.entry);
-      resetForm();renderEntries();showStatus(wasEditing?"Entry updated privately.":"Entry saved privately.");
+      const data=await api("/api/die-ary/entries",{method:"POST",body:JSON.stringify({title,body})});
+      entries.unshift(data.entry);form.reset();updateCharCount();renderEntries(data.entry.id);showStatus("Entry saved privately.");
     }catch(error){showStatus(error.message,true);}
-    finally{saveButton.disabled=false;cancelButton.disabled=false;}
+    finally{saveButton.disabled=false;}
   });
   updateCharCount();init();
 })();
