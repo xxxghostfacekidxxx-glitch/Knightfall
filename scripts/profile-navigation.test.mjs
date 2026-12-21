@@ -112,3 +112,25 @@ test("Gothic profile panels and member-selected appearances stay responsive",()=
  assert.deepEqual([...new Set(retired)],[],"Retired brown profile colors returned");
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
 });
+
+test("member profile tools are centralized in the account hub",()=>{
+ const account=readFileSync(new URL("account.html",root),"utf8");
+ const home=readFileSync(new URL("member-home.html",root),"utf8");
+ const accountCss=readFileSync(new URL("account.css",root),"utf8");
+ const tools=account.slice(account.indexOf("account-profile-tools"),account.indexOf("account-grid"));
+ assert.ok(tools.length>0,"account profile tools render before account details");
+ for(const href of ["/profile-edit.html","/profile-edit.html#studio-appearance","/avatar-studio.html","/mascot-pets.html","/mascot-room.html","/friends.html","/die-ary.html"]){
+  assert.ok(tools.includes('href="'+href+'"'),"account hub includes "+href);
+ }
+ assert.match(tools,/profile-saved/);
+ assert.match(accountCss,/\.account-profile-tool-grid/);
+ assert.doesNotMatch(home,/href="\/profile-edit\.html"/);
+ assert.doesNotMatch(home,/data-member-home-nav="\/profile-edit\.html"/);
+});
+test("public profile owner shortcuts lead to account hub, not scattered tools",()=>{
+ assert.match(js,/\[\["⚙ Your Account & Profile Tools","\/account\.html"\]\]/);
+ const ownerActions=js.match(/const actions=adminView\?([\s\S]*?);\n/);
+ assert.ok(ownerActions);
+ assert.match(ownerActions[0],/href=\\"\/account\.html\\"/);
+ assert.doesNotMatch(ownerActions[0],/profile-edit\.html|avatar-studio\.html|die-ary\.html|mascot-pets\.html|friends\.html/);
+});
