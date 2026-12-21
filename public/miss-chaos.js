@@ -2,7 +2,7 @@
   "use strict";
   const API = "https://api.ash-fall.com";
   const partnerCompanion = document.body.dataset.chaosCompanion === "partner";
-  // The URL selects a UI workspace, NOT an authorization level. The Worker verifies GOD.
+  // The URL selects a UI workspace, NOT an authorization level. The Worker verifies Lord Vader for owner mode.
   const requestedCompanion = new URLSearchParams(location.search).get("companion");
   const ownerCompanion = !partnerCompanion && requestedCompanion === "owner";
   const adminCompanion = !partnerCompanion && requestedCompanion === "admin";
