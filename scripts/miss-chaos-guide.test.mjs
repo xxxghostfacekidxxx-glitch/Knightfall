@@ -41,8 +41,8 @@ test("anonymous and malformed capability responses do not reveal private control
   assert.equal(result.mode,null);
  }
 });
-test("server-verified owner session has Osiris controls and safe owner chat URL",()=>{
- const r=viewer([{id:"owner",label:"Osiris · Private Chaos",full_chat:"/miss-chaos.html?companion=owner"}],
+test("server-verified owner session has Lord Vader controls and safe owner chat URL",()=>{
+ const r=viewer([{id:"owner",label:"Lord Vader · Private Chaos",full_chat:"/miss-chaos.html?companion=owner"}],
    ["god.github_health","staff.repo_file","user.notes","utility.calculate"],
    {can_eye_of_horus:true,can_master_control:true});
  assert.equal(r.verified,true);
@@ -52,7 +52,7 @@ test("server-verified owner session has Osiris controls and safe owner chat URL"
  assert.equal(r.permissions.can_master_control,true);
 });
 test("server-verified partner has her own workspace and never receives owner privileges by implication",()=>{
- const r=viewer([{id:"partner",label:"Isis · Private Chaos",full_chat:"/samantha-chaos.html"}],
+ const r=viewer([{id:"partner",label:"Inquisitor · Private Chaos",full_chat:"/samantha-chaos.html"}],
    ["user.handoff","user.bot_fleet","staff.repo_file"],
    {can_admin:true,can_eye_of_chaos:true,can_approve_drafts:true,can_theme_publish:true,can_eye_of_horus:false});
  assert.equal(r.role,"partner");
@@ -61,11 +61,11 @@ test("server-verified partner has her own workspace and never receives owner pri
  assert.ok(!r.capabilities.includes("god.github_health"));
 });
 test("hostile client-imagined roles and fake links cannot unlock private guide panels",()=>{
- const spoofed=viewer([{id:"owner",label:"Osiris",full_chat:"https://evil.example/steal"}],
+ const spoofed=viewer([{id:"owner",label:"Lord Vader",full_chat:"https://evil.example/steal"}],
    ["user.notes"],{can_master_control:true});
  assert.equal(spoofed.role,"member");
  assert.equal(spoofed.mode,null);
- const pretendPartner=viewer([{id:"partner",label:"Isis",full_chat:"/miss-chaos.html?companion=owner"}],[]);
+ const pretendPartner=viewer([{id:"partner",label:"Inquisitor",full_chat:"/miss-chaos.html?companion=owner"}],[]);
  assert.equal(pretendPartner.role,"member");
  const noMode=viewer([],[ "site.games","utility.calculate","site.games","nasty^cap" ]);
  assert.deepEqual(noMode.capabilities,["site.games","utility.calculate"]);
