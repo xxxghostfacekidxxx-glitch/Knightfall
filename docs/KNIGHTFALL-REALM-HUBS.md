@@ -20,7 +20,7 @@ The Celestial Sanctum connects existing Moonology (all eight phases), a Moon Jou
 
 Serrated Signal includes an original **tap-tempo and Web Audio metronome** at `public/music-rhythm-lab.js`. It never autoplays, opens no media stream or microphone, uses no third-party audio sample, and pauses when its tab is hidden. Music uploads, streaming, band profiles, release pages and collaboration discovery are planned and should require ownership/licensing, moderation and appropriate member permissions before launch.
 
-Chaos Collective is a hub, not a new chatbot provider. It routes users into the existing role-controlled bot creation and public directories, preserving Miss Chaos and the private GOD/Isis permissions. The Music category deep link filters the existing bots without duplicating its database. It never publishes private bot contents.
+Chaos Collective is a hub, not a new chatbot provider. It routes users into the existing role-controlled bot creation and public directories, preserving Miss Chaos and the private Lord Vader/Inquisitor permissions. The Music category deep link filters the existing bots without duplicating its database. It never publishes private bot contents.
 
 ## Test and maintenance contract
 
