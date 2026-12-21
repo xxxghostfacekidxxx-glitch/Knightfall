@@ -48,7 +48,7 @@ test("Owner and partner authority is verified by the Worker, not client-side mod
  assert.match(worker,/const owner=canAccessEyeOfHorus\(user\)/);
  assert.match(worker,/parsed\.map\(x=>x==="isis"\?"inquisitor":x\)/);
  assert.match(worker,/delegation\.includes\("inquisitor"\)&&await acceptedAdminPartner\(env,user\)/);
- assert.match(worker,/!ORIGINS\.has\(request\.headers\.get\("Origin"\)\)/);
+ assert.match(worker,/roles\.some\(x=>!\["inquisitor","admin"\]\.includes\(x\)\)/);\n assert.match(worker,/!ORIGINS\.has\(request\.headers\.get\("Origin"\)\)/);
  assert.match(worker,/validateKnightfallFileArgs/);
  assert.match(worker,/verified\.commit_sha!==p\.source_sha/);
  assert.match(worker,/status='pending'/);
