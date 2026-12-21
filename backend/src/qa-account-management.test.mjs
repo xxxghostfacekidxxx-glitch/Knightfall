@@ -94,7 +94,7 @@ test("Lord Vader and verified Inquisitor can mint short-lived scoped QA agent se
  const tokens=["a".repeat(24),"b".repeat(64)];let n=0;
  const result=await handleQaAccountManagement(req,{SESSIONS:sessions},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("admin",{is_inquisitor:1,username:"inquisitor"}),json,origin,randomToken:()=>tokens[n++],audit:async(...args)=>calls.push(args)});
  assert.equal(result.status,201);
- assert.equal(result.body.session.actor,"isis");
+ assert.equal(result.body.session.actor,"inquisitor");
  assert.equal(result.body.session.scope,"qa:accounts");
  assert.equal(result.body.session.expires_in_seconds,7200);
  assert.equal(result.body.access_token,"b".repeat(64));
