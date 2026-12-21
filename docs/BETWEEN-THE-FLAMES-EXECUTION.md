@@ -1,7 +1,7 @@
 # Between the Flames — execution board
 Canonical live board: https://ash-fall.com/ai-handoff.html. This outline is a work order, not a status ledger. Current task versions, blockers and acceptance evidence live in D1. No new duplicate cards for the ideas below.
 
-> **Current role and access policy (2026-12-21):** Lord Vader is the sole GOD-mode authority. Inquisitor replaces the former Isis delegated rank and retains its full permission set, including Theme Crew editing, publishing, rollback, delegated development review, and approved project workflows. Inquisitor requires both the accepted partner record and active Administrator status. Members may select available themes and customize only their own profile. The live account check found one active GOD account and no active Inquisitor; the former partner account remains a standard Member with delegated access suspended. Its accepted partnership record is retained for history and grants no Inquisitor/shared-handoff powers while the account is a Member. Samantha's external GPT, Cloudflare, and GitHub access were not verified in this role check; do not assume access or restore it. Historical Osiris/Isis references are legacy labels, not permission grants.
+> **Current role and access policy (2026-12-21):** Lord Vader is the sole GOD-mode authority. Inquisitor is the current delegated rank and retains its full permission set, including Theme Crew editing, publishing, rollback, delegated development review, and approved project workflows. Inquisitor requires both the accepted partner record and active Administrator status. Members may select available themes and customize only their own profile. The live account check found one active GOD account and no active Inquisitor; the former partner account remains a standard Member with delegated access suspended. Its accepted partnership record is retained for history and grants no Inquisitor/shared-handoff powers while the account is a Member. Samantha's external GPT, Cloudflare, and GitHub access were not verified in this role check; do not assume access or restore it. Retired role labels are historical only and grant no permissions.
 
 ## Work rules
 - Both assistants: read the current snapshot and exact main before coding. Pick at most three actionable IDs per session; coordinate overlaps. Finish or explicitly unblock each before opening another. Do not reopen done work without a regression. Do not count a parent and its child as two completed deliverables.
@@ -29,7 +29,7 @@ Construction and shared engineering belong in Core Platform, not scattered among
 
 The board now provides a realm filter first, then a workstream filter. Task cards are visually grouped by realm and sorted within each realm by priority/progress. New tasks retain their selected workstream and are automatically displayed under its mapped realm. If a new workstream is introduced, update the mapping and this table together. Unknown workstreams temporarily fall under Shared Development until explicitly classified.
 
-## Osiris / main development queue
+## Lord Vader / main development queue
 | Order | Existing task IDs | Finish when |
 |---|---|---|
 | 1 | #265, #266, #269 | Closed: original checkpoints, private backup restore drill, trained Core 010 research candidate. |
@@ -39,8 +39,8 @@ The board now provides a realm filter first, then a workstream filter. Task card
 | 5 | #15, #16, #230 | Restore dedicated audit credentials; pass role isolation; complete a whole-site responsiveness sweep covering route startup, shared navigation polling, floating-dock observers, theme/CSS cost, messaging, image decoding, API request volume and real Android/iOS/desktop latency. Record before/after measurements and close only against physical-device and deployment evidence. |
 | Parallel verification | #28, #39, #42, #50, #116, #136 | Verify existing prepared features against their card-specific criteria; close only after acceptance. |
 
-## Isis / Samantha and her GPT
-Start with #217 (Celestial archive citations and artwork), then #216 (tools and navigation), #218 (study circles), #220 (source-aware AI study guide), #219 (release/mobile acceptance). Check #150 shared sync and #151 private Action connection together when her session is available. Use #147/#149 guides, not a duplicate project. Explain the owning file and expected test, implement one small authorized contribution, commit on main if repository write access is confirmed, and update its existing card. For concurrent development, avoid touching the main assistant's inference, access control and QT2D core files. After Celestial acceptance, propose Kemet #236–242 or Philosophy #250–253 as the next independent realm. These are proposed follow-on assignments, not newly granted permissions. Eye of Horus, private research and root controls remain Osiris-only.
+## Inquisitor / Samantha and her GPT
+Start with #217 (Celestial archive citations and artwork), then #216 (tools and navigation), #218 (study circles), #220 (source-aware AI study guide), #219 (release/mobile acceptance). Check #150 shared sync and #151 private Action connection together when her session is available. Use #147/#149 guides, not a duplicate project. Explain the owning file and expected test, implement one small authorized contribution, commit on main if repository write access is confirmed, and update its existing card. For concurrent development, avoid touching the main assistant's inference, access control and QT2D core files. After Celestial acceptance, propose Kemet #236–242 or Philosophy #250–253 as the next independent realm. These are proposed follow-on assignments, not newly granted permissions. Eye of Horus, private research and root controls remain Lord Vader-only.
 
 ## Whole-site organization and responsiveness sweep (existing #15, #16, #230)
 
@@ -78,7 +78,7 @@ Treat this as a whole-platform engineering pass, not another isolated round of c
 | Sanctuary Eternal Archives: Diablo fictional lore and independent realm | #224–225 |
 | Serrated Signal: alternative music and creative community | #173, #228 |
 | Sanctum of Inferno: original Satanic reform, manuscripts, ranks, symbols, codex | #143 |
-| Eye of Horus: Mad Court, owner-only research dashboard and tools, Mind of Madness physics/astronomy/history research vault; Eye of Chaos remains separate shared Isis/Osiris workspace | #264, #96, #183; Mind of Madness roadmap |
+| Eye of Horus: Mad Court, owner-only research dashboard and tools, Mind of Madness physics/astronomy/history research vault; Eye of Chaos remains the shared staff workspace | #264, #96, #183; Mind of Madness roadmap |
 | Theme engine and visual identity: Ancient Egypt, Korriban/Mustafar, Chaos Star, Anarchy, Hex, Hellfire, Celestial, Boogie and legendary family, per-realm scope, global/member controls | #43–46, #161–164, #200 |
 | Commerce: membership, shop, donations, creator marketplace, Stripe, Cinders, print-on-demand, Iowa trade/tax and launch compliance | #119–130, #182, #212–215 |
 | Platform: performance, mobile/PWA/offline, authentication, notifications, security, privacy, reporting, archive access, release and rollback | #6–23, #134–140, #181, #183, #185, #191, #198, #230 |
@@ -202,4 +202,4 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - GitHub Actions accepted retries but the new attempts again failed before executing steps; no runner output or logs were produced. The earlier actionable 47/48 staff-access failure is fixed in source, but a passing full suite and API Worker deployment are still required.
 - Samantha's GitHub identity is `knightfallsamantha-Glitch`; her current `Knightfall` repository permission is already `write`. Her Cloudflare invitation has been reissued with her prior scoped developer roles and is pending acceptance. No broad account administrator access was granted.
 - Samantha's Knightfall member account remains active Member with an accepted partner record; no active Inquisitor authority and no private bridge keys are present. Do not silently promote her. Restoring private ChatGPT bridge access requires an explicit Lord Vader Inquisitor activation and a fresh connection key generated from her authenticated session.
-- Live task #290 is still the authoritative permissions work item but its old Osiris/Isis label and next-step text remain to be reconciled through the authenticated handoff API. Do not bypass task versioning/audit with direct database writes.
+- Live task #290 is still the authoritative permissions work item but its retired role label and next-step text remain to be reconciled through the authenticated handoff API. Do not bypass task versioning/audit with direct database writes.
