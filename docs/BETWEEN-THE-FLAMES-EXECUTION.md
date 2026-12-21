@@ -185,3 +185,9 @@ Member milestone refresh has been hardened: explicit refresh performs a server-s
 - Updated the profile loader to reuse the shared navigation identity bootstrap only when it is available, including a confirmed guest result. This avoids issuing a second `/api/auth/me` request just because the shared bootstrap correctly resolved to `null`.
 - Expanded `scripts/home-start.test.mjs` to cover retry timing, definitive guest responses, pending-session handling, and shared identity reuse.
 - These are source changes committed on `main`; CI runner provisioning and live Pages/browser acceptance remain separate required checks. No deployment or test pass is claimed until those checks actually execute.
+
+## PWA entry freshness — 2026-12-21
+
+- Advanced the service-worker shell to `knightfall-shell-v141` so installed clients receive the entry-routing correction.
+- The service worker now bypasses the browser HTTP cache for root, `/index.html`, and standalone `/auth.html` navigations. It remains network-first and retains the cached root only as the offline fallback. This prevents a stale cached public landing document from overriding the new login/profile entry flow while online.
+- Added regression assertions for the shell version and fresh-navigation behavior.
