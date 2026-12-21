@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {handleStripeInvoiceDraft} from "./stripe-invoicing.js";
 const endpoint=new URL("https://api.ash-fall.com/api/stripe/invoices/draft");
-const actor={id:1,role:"god"};
+const actor={id:1,role:"god",is_lord_vader:1};
 const request=(payload,origin="https://ash-fall.com")=>new Request(endpoint,{method:"POST",headers:{"content-type":"application/json","origin":origin},body:JSON.stringify(payload)});
 const sample={email:"customer@example.test",description:"Knightfall sponsorship",amount_cents:12500,due_days:30};
 async function data(r){const payload=await r.json();return {...payload,invoice_status:payload.status,status:r.status}}
