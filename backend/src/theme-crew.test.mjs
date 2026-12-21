@@ -89,7 +89,7 @@ test("only Lord Vader and the verified Inquisitor may inspect, preview, plan, pu
  const proposal=await inquisitor.call("/api/god/theme/plan","POST",{mood:"moss green"});
  assert.equal(proposal.status,200);
  assert.equal(proposal.body.plan.preset,"verdant_crypt");
- const lordVader=fixture({id:1,role:"god"});
+ const lordVader=fixture({id:1,role:"god",status:"active",is_lord_vader:1});
  assert.equal((await lordVader.call("/api/god/theme/status")).status,200);
 });
 test("Theme mutations enforce origin, schema, and a revision guard",async()=>{
