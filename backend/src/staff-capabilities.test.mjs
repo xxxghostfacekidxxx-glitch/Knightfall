@@ -35,8 +35,8 @@ test("Administrator inherits both tracks, God inherits both plus Eye of Horus",(
 });
 test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted admin partner",()=>{
  const lordVader=staffCapabilities({role:"god",username:"knightfall"});
- const inquisitor=staffCapabilities({role:"admin",is_isis:1,username:"knightfallsamantha"});
- const ordinaryAdmin=staffCapabilities({role:"admin",is_isis:0});
+ const inquisitor=staffCapabilities({role:"admin",is_inquisitor:1,username:"knightfallsamantha"});
+ const ordinaryAdmin=staffCapabilities({role:"admin",is_inquisitor:0});
  assert.deepEqual([lordVader.level,inquisitor.level,ordinaryAdmin.level],[4,3,2]);
  assert.deepEqual([lordVader.rank_name,inquisitor.rank_name,ordinaryAdmin.rank_name],["Lord Vader","Inquisitor","Administrator"]);
  assert.deepEqual([lordVader.rank_code,inquisitor.rank_code,ordinaryAdmin.rank_code],["lord_vader","inquisitor","admin"]);
@@ -48,7 +48,7 @@ test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted
  assert.equal(inquisitor.can_delegate_approval,true);
  assert.equal(lordVader.can_eye_of_horus,true);
  assert.equal(ordinaryAdmin.can_delegate_approval,false);
- for(const fake of [{role:"member",is_isis:1},{role:"moderator",is_isis:1},{role:"admin",public_title:"Inquisitor"}]){
+ for(const fake of [{role:"member",is_inquisitor:1},{role:"moderator",is_inquisitor:1},{role:"admin",public_title:"Inquisitor"}]){
    assert.notEqual(staffCapabilities(fake).rank_name,"Inquisitor");
    assert.equal(staffCapabilities(fake).can_eye_of_horus,false);
  }
@@ -84,7 +84,7 @@ test("Private mailbox capability is restricted to an active GOD account",()=>{
  const roles=[
   [{role:"god",status:"active"},true],
   [{role:"god",status:"suspended"},false],
-  [{role:"admin",status:"active",is_isis:1},false],
+  [{role:"admin",status:"active",is_inquisitor:1},false],
   [{role:"admin",status:"active"},false],
   [{role:"moderator",status:"active"},false],
   [{role:"member",status:"active",public_title:"Digital Creator"},false],
@@ -96,7 +96,7 @@ test("Private mailbox capability is restricted to an active GOD account",()=>{
 test("suspended and deleted identities lose every capability even if their old role remains",()=>{
  for(const status of ["suspended","deleted","pending"]){
   for(const user of [
-   {role:"god",status},{role:"admin",is_isis:1,status},
+   {role:"god",status},{role:"admin",is_inquisitor:1,status},
    {role:"moderator",status},{role:"member",public_title:"Digital Creator",status}
   ]){
    const caps=staffCapabilities(user);
