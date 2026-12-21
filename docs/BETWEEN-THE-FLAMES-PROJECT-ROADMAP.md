@@ -106,8 +106,8 @@ Read [historical alias register](backlog-consolidation-2026-11-24.md) before usi
 Use [Start Here](SAMANTHA-KNIGHTFALL-START-HERE.md) for assistant onboarding. Before any project batch, open the live record, read its current version, source, blocker, and concrete next step. After each batch, save actual evidence, next step, and blocker to the same record and post one shared handoff note. If tools are unavailable, supply a clearly labeled copyable update for the authorized collaborator; never claim it was saved.
 
 
-## Isis development apprenticeship — November 27
-Start with the [mentoring and system-navigation manual](ISIS-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
+## Inquisitor development apprenticeship — November 27
+Start with the [mentoring and system-navigation manual](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md) and [complete repository path index](KNIGHTFALL-REPOSITORY-TREE.md). Her GPT is expected to lead authorized practical development, explain system dependencies and teach through real changes, tests and commits. The manual includes a progressive contribution path and precise navigation. Use current live tasks and actual permissions; these guides are not access grants.
 
 
 ## Assigned starting workstream — November 27
