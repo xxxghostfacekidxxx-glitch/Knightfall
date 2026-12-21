@@ -1,176 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Knightfall is an alternative online community with free browser games, the Madhouse forums, Chaosphere messaging, collectible pets and creative tools. Play, explore and find your people.">
   <meta name="theme-color" content="#0d1013">
+  <meta name="description" content="Sign in to Knightfall and enter your personal space.">
+  <meta name="robots" content="noindex">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Knightfall">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" sizes="192x192" href="/icons/knightfall-crest-192.png">
-  <title>Knightfall | Games, Community & Creative Chaos</title>
-  <link rel="canonical" href="https://ash-fall.com/">
+  <title>Entering Knightfall</title>
   <script>
-    const legacyAuth = new URLSearchParams(location.search);
-    if (legacyAuth.has("next") || legacyAuth.has("oauth_error") || ["login", "register"].includes(legacyAuth.get("mode"))) {
-      location.replace("/auth.html" + location.search + location.hash);
-    }
+    (() => {
+      const incoming = new URLSearchParams(location.search);
+      const params = new URLSearchParams({
+        mode: incoming.get("mode") === "register" ? "register" : "login",
+        next: "/profile.html"
+      });
+      if (incoming.has("oauth_error")) params.set("oauth_error", incoming.get("oauth_error"));
+      location.replace("/auth.html?" + params.toString());
+    })();
   </script>
-  <link rel="stylesheet" href="/home-start.css?v=20261203-welcome1"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/homepage.css?v=20261211-theme-owner2"><link rel="stylesheet" href="/home-activity.css?v=20261114-1"><link rel="stylesheet" href="/section-directory.css"><script src="/nav.js" defer></script>
-  <script src="/home-activity.js?v=20261114-1" defer></script>
-  <script src="/knightfall-art-theme-showcase.js" defer></script>
-  <link rel="stylesheet" href="/home-responsive.css?v=20261211-theme-owner2" media="(max-width: 780px)" data-kf-layout-tail>
+  <meta http-equiv="refresh" content="0;url=/auth.html?mode=login&amp;next=%2Fprofile.html">
 </head>
-<body id="top" class="home-page">
-  <a class="kf-skip-link" href="#start-here">Skip to Knightfall directory</a>
-  <div class="ambient" aria-hidden="true"></div>
-  <header class="kf-header"></header>
-
-  <main class="container">
-    <section class="home-intro" aria-labelledby="home-title">
-      <figure class="kf-black-sun-art">
-        <img src="/assets/knightfall/black-sun-hero-illustration.webp" width="1200" height="675"
-          alt="Knightfall's Black Sun Temple: fiery eclipse and Eye of Chaos between Anubis guardians, Egyptian columns, scarab and crimson and emerald flames."
-          fetchpriority="high" decoding="async" loading="eager">
-      </figure>
-      <div class="kf-home-art-hero" data-kf-art-hero aria-hidden="true"></div>
-      <figure class="kf-egyptian-feature" aria-label="Egyptian Eclipse: Temple of the Golden Sun">
-        <img src="/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-hero.ui-768.webp"
-          width="1672" height="941" loading="lazy" decoding="async"
-          alt="Original black and gold Egyptian fantasy temple with a fiery eclipse, turquoise waterfalls, Anubis guardians and illuminated pillars.">
-      </figure>
-      <h1 id="home-title">The world is a <span>beautiful disaster.</span></h1>
-      <p>The world is a beautiful fucking disaster.</p>
-      <p class="home-chaos-mantra">Through chaos I make my way.</p>
-      <div class="home-intro-actions">
-        <a class="home-sign-in" data-home-sign-in href="/auth.html?mode=register&amp;next=%2Fwelcome.html">Create a free account</a>
-        <a class="home-explore-link" href="#start-here">Explore for free</a>
-      </div>
-    </section>
-
-    <section id="start-here" class="kf-start-here kf-chaos-intro" tabindex="-1" aria-labelledby="start-here-title">
-      <div class="kf-start-heading">
-        <p class="kf-start-eyebrow">NEW TO KNIGHTFALL?</p>
-        <h2 id="start-here-title">Find your chaos.</h2>
-        <p>Play, meet people, or find a companion. <a href="/welcome.html">See all first steps</a>.</p>
-      </div>
-    </section>
-
-    <section class="kf-realm-atlas" aria-labelledby="realm-atlas-title">
-      <div class="kf-start-heading"><p class="kf-start-eyebrow">THE REALM ATLAS</p><h2 id="realm-atlas-title">Choose your next portal.</h2><p>Real destinations, no decorative dead ends.</p></div>
-      <div class="kf-atlas-grid kf-start-grid">
-        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-arcade.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>Chaos Cartridge</h3><p>Arcade worlds and challenges.</p><a href="/chaos-cartridge.html">Enter arcade</a></div></article>
-        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-madhouse.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>The Madhouse</h3><p>Find your people.</p><a href="/community.html">Enter forums</a></div></article>
-        <article class="kf-atlas-card"><img src="/assets/knightfall/gateway-pets.svg" loading="lazy" width="220" height="180" alt=""><div class="kf-atlas-copy"><h3>Creature Companions</h3><p>Meet the little monsters.</p><a href="/mascot-pets.html">Meet companions</a></div></article>
-        <article class="kf-atlas-card" data-kf-access="member" hidden><div class="kf-atlas-copy"><h3>Chaosphere</h3><p>Your private messages.</p><a href="/messages.html">Open inbox</a></div></article>
-        <article class="kf-atlas-card" data-kf-access="can_create" hidden><div class="kf-atlas-copy"><h3>Creator Foundry</h3><p>Make something unforgettable.</p><a href="/devil-tools.html">Open tools</a></div></article>
-        <article class="kf-atlas-card"><div class="kf-atlas-copy"><h3>Celestial Sanctum</h3><p>Moon cycles and reflection.</p><a href="/moonology.html">Explore moonology</a></div></article>
-        <article class="kf-atlas-card"><div class="kf-atlas-copy"><h3>Marketplace</h3><p>Discover the shops.</p><a href="/shops.html">Browse shops</a></div></article>
-      </div>
-    </section>
-
-      <div class="kf-chaos-categories" role="navigation" aria-label="More places to explore">
-        <a href="/chaosphere.html">Chaosphere · Messaging</a>
-        <a href="/profile.html">Profiles &amp; Avatars</a>
-        <a href="/miss-chaos-guide.html">Miss Chaos · AI</a><a href="/celestial-sanctum.html">Celestial Sanctum · Astrology &amp; Moonology</a><a href="/the-veil.html">The Veil · Mythology, Religion &amp; Occult</a><a href="/philosophy.html">Philosophy · Thinkers &amp; Ideas</a><a href="/languages.html">Languages · Scripts &amp; Sound Studio</a><a href="/music.html">Serrated Signal · Music &amp; Rhythm Lab</a>
-        <a href="/shadow-work.html">Journals &amp; Shadow Work</a><span aria-label="Community Marketplace coming soon">Community Marketplace (coming soon)</span><a href="/social.html">Groups &amp; Social</a><a href="/chatbots.html">Chatbots &amp; AI Hub</a>
-      </div>
-
-    <section class="kf-egyptian-pavilion" aria-labelledby="egyptian-eclipse-art-title">
-      <div class="kf-egyptian-pavilion-head">
-        <img src="/assets/knightfall/theme-collections/egyptian-eclipse/svg/emblem.svg" width="110" height="110" loading="lazy" alt="">
-        <div>
-          <h2 id="egyptian-eclipse-art-title">Egyptian Eclipse</h2>
-          <p>Step through the golden gates. Explore a realm of ancient gods, black suns and turquoise fire.</p>
-        </div>
-      </div>
-      <div class="kf-egyptian-pavilion-grid">
-        <article class="kf-egyptian-art-card">
-          <img src="/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-temple-gateway.ui-768.webp" loading="lazy" decoding="async" alt="Golden temple gateway beneath an eclipse">
-          <h3>The Temple Gates</h3><p>Enter the realm beneath the burning sky.</p>
-        </article>
-        <article class="kf-egyptian-art-card">
-          <img src="/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-throne-hall.ui-768.webp" loading="lazy" decoding="async" alt="Egyptian throne hall with dramatic black and gold architecture">
-          <h3>The Throne Hall</h3><p>Where ancient power refuses to fade.</p>
-        </article>
-        <article class="kf-egyptian-art-card">
-          <img src="/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-theme-preview.ui-768.webp" loading="lazy" decoding="async" alt="Egyptian Eclipse realm artwork preview">
-          <h3>Beyond the Eclipse</h3><p>A world of gilded shadows and impossible light.</p>
-        </article>
-      </div>
-      <div class="kf-egyptian-pavilion-actions">
-        <span>Explore Creator Foundry in the directory below</span>
-        <a href="/theme-crew.html" data-kf-access="can_theme_forge" hidden>Discover themes</a>
-      </div>
-    </section>
-
-    <section id="kf-theme-art-showcase" class="kf-theme-art-showcase" hidden aria-labelledby="kf-theme-art-heading"><div class="kf-theme-art-intro"><h2 id="kf-theme-art-heading"></h2><p id="kf-theme-art-description"></p></div><div id="kf-theme-art-showcase-grid" class="kf-theme-art-grid"></div><div id="kf-theme-art-showcase-links" class="kf-theme-art-links"></div></section>
-    <section id="home-activity" class="home-activity" aria-labelledby="home-activity-title">
-      <div class="activity-heading">
-        <div><p class="activity-eyebrow">THE KNIGHTFALL WIRE</p>
-          <h2 id="home-activity-title">Activity &amp; announcements</h2>
-          <p>News, events and what's next.</p>
-        </div>
-      </div>
-      <form id="home-activity-composer" class="activity-form" hidden>
-        <strong>Publish a staff update</strong>
-        <label>Headline <input name="title" maxlength="120" required placeholder="What's happening at Knightfall?"></label>
-        <label>Category <select name="category"><option value="update">Update</option><option value="announcement">Announcement</option><option value="event">Event</option></select></label>
-        <label>Details <textarea name="body" maxlength="2000" rows="4" required placeholder="Tell the community what's new…"></textarea></label>
-        <button type="submit">Publish to homepage</button>
-      </form>
-      <div id="home-activity-list" class="activity-stream" aria-live="polite"></div>
-      <div class="activity-footer"><p id="home-activity-status" role="status">Loading staff updates…</p><button type="button" id="home-activity-more" hidden>Older updates</button></div>
-    </section>
-
-    <section id="ecosystem" class="section ecosystem-section" aria-labelledby="ecosystem-title">
-      <div class="section-heading"><h2 id="ecosystem-title">More to explore</h2></div>
-      <div class="directory-groups">
-        <section class="directory-group">
-          <h3>Community</h3>
-          <ul>
-            <li><a href="/members.html">Member Directory</a></li>
-            
-            
-            
-          </ul>
-        </section>
-        <section class="directory-group">
-          <h3>Bots, Shops &amp; Tools</h3>
-          <ul>
-            <li data-miss-chaos-directory><a href="/miss-chaos.html">Miss Chaos</a></li>
-            <li><a href="/chaos-forge.html">Chaos Forge • AI Patterns &amp; 3D</a></li>
-            <li><a href="/bots.html">Public Bots</a></li>
-            
-            
-            
-          </ul>
-        </section>
-        <section class="directory-group">
-          <h3>Journals &amp; Reflection</h3>
-          <ul>
-            <li><a href="/die-ary.html">The Die-ary</a></li>
-            
-            
-            
-            
-          </ul>
-        </section>
-      </div>
-    </section>
-    <!-- Dedication is available in the shared footer without taking over the home page. -->
-
-    <section id="manifesto" class="manifesto">
-      <p>From chaos, I make my way.</p>
-      <span>KNIGHTFALL / BEAUTIFULLY UNHINGED</span>
-    </section>
+<body>
+  <main>
+    <p>Opening Knightfall sign-in…</p>
+    <p><a href="/auth.html?mode=login&amp;next=%2Fprofile.html">Continue to sign in</a></p>
   </main>
-
-  <footer class="site-footer"><div class="footer-mark">KNIGHT<span>✦</span>FALL</div><p>The world is a beautiful fucking disaster.</p><div class="footer-links" aria-label="Support and legal links"><a href="/support.html">Support Knightfall</a><a href="/user-agreement.html">Terms &amp; Policies</a><a class="kf-dedication-link" href="/remembering-josh.html">Dedication · Josh “Crush” Van Patten</a></div><a href="#top" class="back-to-top" aria-label="Back to top">BACK TO THE TOP ↑</a><small>© 2026 KNIGHTFALL · FROM CHAOS, I MAKE MY WAY.</small></footer>
-
 </body>
 </html>
-<!-- Knightfall production deployment recovery trigger -->
