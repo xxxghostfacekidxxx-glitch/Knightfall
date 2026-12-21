@@ -9,7 +9,7 @@ export function staffCapabilities(user) {
   const active=user?.status===undefined||user?.status==='active';
   const role=String(user?.role||"member").trim().toLowerCase();
   const title=String(user?.public_title||"").trim().toLowerCase();
-  const god=active&&role==="god"&&(user?.is_lord_vader===undefined||Number(user.is_lord_vader)===1),admin=active&&(god||role==="admin");
+  const god=active&&role==="god"&&Number(user?.is_lord_vader)===1,admin=active&&(god||role==="admin");
   const inquisitor=active&&role==="admin"&&Number(user?.is_inquisitor)===1;
   const moderator=active&&role==="moderator";
   const digitalCreator=active&&role==="member" && title==="digital creator";
