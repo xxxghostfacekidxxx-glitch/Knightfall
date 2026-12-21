@@ -35,17 +35,24 @@ test("Administrator inherits both tracks, God inherits both plus Eye of Horus",(
 });
 test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted admin partner",()=>{
  const lordVader=staffCapabilities({role:"god",status:"active",username:"knightfall",is_lord_vader:1});
- const inquisitor=staffCapabilities({role:"admin",status:"active",is_inquisitor:1,username:"knightfallsamantha"});
+ const grandInquisitor=staffCapabilities({role:"admin",status:"active",is_inquisitor:1,is_grand_inquisitor:1,username:"knightfallsamantha"});
+ const inquisitor=staffCapabilities({role:"admin",status:"active",is_inquisitor:1,username:"another-inquisitor"});
  const ordinaryAdmin=staffCapabilities({role:"admin",status:"active",is_inquisitor:0});
- assert.deepEqual([lordVader.level,inquisitor.level,ordinaryAdmin.level],[4,3,2]);
- assert.deepEqual([lordVader.rank_name,inquisitor.rank_name,ordinaryAdmin.rank_name],["Lord Vader","Inquisitor","Administrator"]);
- assert.deepEqual([lordVader.rank_code,inquisitor.rank_code,ordinaryAdmin.rank_code],["lord_vader","inquisitor","admin"]);
+ assert.deepEqual([lordVader.level,grandInquisitor.level,inquisitor.level,ordinaryAdmin.level],[4,3.5,3,2]);
+ assert.deepEqual([lordVader.rank_name,grandInquisitor.rank_name,inquisitor.rank_name,ordinaryAdmin.rank_name],["Lord Vader","Grand Inquisitor","Inquisitor","Administrator"]);
+ assert.deepEqual([lordVader.rank_code,grandInquisitor.rank_code,inquisitor.rank_code,ordinaryAdmin.rank_code],["lord_vader","grand_inquisitor","inquisitor","admin"]);
+ assert.equal(grandInquisitor.is_grand_inquisitor,true);
+ assert.equal(inquisitor.is_grand_inquisitor,false);
+ assert.equal(grandInquisitor.can_eye_of_chaos,true);
  assert.equal(inquisitor.can_eye_of_chaos,true);
  assert.equal(lordVader.can_theme_forge,true);assert.equal(inquisitor.can_theme_forge,true);
  assert.equal(lordVader.can_publish_theme,true);assert.equal(inquisitor.can_publish_theme,true);
  assert.equal(ordinaryAdmin.can_theme_forge,false);assert.equal(ordinaryAdmin.can_publish_theme,false);
+ assert.equal(grandInquisitor.can_eye_of_horus,false);
  assert.equal(inquisitor.can_eye_of_horus,false);
+ assert.equal(grandInquisitor.can_delegate_approval,true);
  assert.equal(inquisitor.can_delegate_approval,true);
+ assert.equal(staffCapabilities({role:"admin",status:"active",is_grand_inquisitor:1}).rank_code,"admin","Grand Inquisitor flag without accepted Inquisitor partnership must not elevate");
  const legacyProjection=staffCapabilities({status:"active",role:"admin",is_isis:1});
  assert.equal(legacyProjection.rank_code,"admin","legacy Isis projection must not grant Inquisitor authority");assert.equal(legacyProjection.can_publish_theme,false);
  assert.equal(lordVader.can_eye_of_horus,true);
