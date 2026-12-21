@@ -14,7 +14,7 @@ test("site navigation uses production APIs only on Ash-Fall's verified hosts",()
   assert.equal(testHost(host),false,String(host));
 });
 test("account and settings bootstrap never make production network requests on localhost",async()=>{
- assert.match(source,/\(cloudAccountAvailable \? fetch\("https:\/\/api\.ash-fall\.com\/api\/site-settings"/);
+ assert.match(source,/\(cloudAccountAvailable \? fetch\("https:\/\/api\.ash-fall\.com\/api\/site-settings(?:\?[^\"]*)?"/);
  const identity=source.match(/async function loadNavigationIdentity\(\) \{[\s\S]*?\n  \}/)?.[0];
  assert.ok(identity,"Extract the actual identity loader");
  let requests=0;
