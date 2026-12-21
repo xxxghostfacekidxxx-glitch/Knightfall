@@ -1,6 +1,6 @@
 # Knightfall Authority and Permissions Matrix
 **Updated:** 2026-12-21  
-**Status:** Role refactor and naming changes deployed to production; final smoke, identity, and Theme Crew verification recorded below.
+**Status:** Role refactor and naming changes committed to `main`. Pages labels are live; strict canonical identity and sole-GOD API deployment is still pending.
 
 This is the current implementation reference for the Lord Vader / Inquisitor permission model. It supersedes legacy role wording in older handoffs and historical guides. The live Between the Flames board remains the task/status authority.
 
@@ -67,11 +67,11 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 
 ## Final verification checkpoint — 2026-12-21
 
-- Production API deployment succeeded after the canonical `is_lord_vader` and `is_inquisitor` projections and role-grant guards were included.
 - Cloudflare Pages production includes the Lord Vader/Inquisitor labels and updated Between the Flames access instructions.
-- Identity QA capability matrix passed; Theme Crew workflow passed; Pages release guard passed; focused Knightfall smoke/regression tests passed.
-- Miss Chaos focused tests passed after updating private-context and delegated-review role labels.
-- The only active Inquisitor count remains zero; the accepted partner account is still a standard Member. No reactivation was performed.
+- Earlier Identity QA, Theme Crew, Pages release-guard, focused Miss Chaos and smoke checks passed before the final canonical-identity hardening.
+- The latest strict canonical identity / sole-GOD API deployment is still pending; the current Worker is the prior version from 15:27 UTC.
+- The live account check found one active GOD account and zero active Inquisitors; the accepted partner account is still a standard Member. No reactivation was performed.
+- Re-run identity, smoke and deployment checks on the latest `main` commit before marking complete.
 
 
 ## Additional protected surfaces and profile boundary
