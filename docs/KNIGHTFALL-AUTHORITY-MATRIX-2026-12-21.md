@@ -141,3 +141,12 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 - Pages deployment for commit `41bfb9d84cbf6b65f6ca917f53a5d71b1fc91b5b` was still queued at read-back. Production API Worker remains on version `30383c87-114d-43d5-a9e7-2ac5be30be7d`; QA remains on `5d923e17-cc3a-47ed-9a6f-c12131487a19`. Neither contains the full latest authorization changes as verified source. No Worker deployment is claimed.
 - Samantha's GitHub Knightfall write permission is already active; Cloudflare invitation for the prior scoped developer roles is pending acceptance. Her Knightfall account remains a Member with no bridge keys. No Inquisitor promotion or private ChatGPT connection was performed without explicit authorization. Samantha must authorize her own ChatGPT account connection.
 - Live Between the Flames task #290 remains open and its old label is not yet reconciled through the authenticated handoff API. No direct D1 write was used to bypass task versioning or audit controls.
+
+## Grand Inquisitor tier (2026-12-21 continuation)
+
+- The rank ladder is Lord Vader (sole GOD/owner) > Grand Inquisitor > Inquisitor > Administrator > Moderator / Creator > Member.
+- Grand Inquisitor is a distinct owner-designated tier, not a public title and not a second GOD account. Its capability projection requires BOTH the accepted Inquisitor partnership and the durable `site_settings.grand_inquisitor_user_id` identity match.
+- The authenticated account projection now reads that setting as `is_grand_inquisitor`; the staff capability layer only recognizes it when `is_inquisitor=1` and the account is an active Administrator. A stray setting or stale rank on a non-partner/non-admin account cannot elevate it.
+- Grand Inquisitor inherits the full delegated Inquisitor permissions and is ranked above ordinary Inquisitors, but never receives Lord Vader-only Eye of Horus, private vault, owner mailbox, or GOD identity capabilities.
+- **Live promotion is not yet applied.** The owner-only rank assignment must be made through an authenticated Lord Vader action. No direct D1 write or client-side role edit is permitted. Samantha's existing accepted partnership remains the prerequisite; the setting must be assigned only after the protected route verifies the intended account.
+- GitHub Actions currently fails before jobs start, so these source changes have not been runtime-tested or deployed to the API Worker. Do not treat source projection support as an active production promotion.
