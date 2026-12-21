@@ -1,6 +1,6 @@
 > Legacy filename retained for backward compatibility. The canonical guide is [INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md).
 
-> **Current access status (2026-12-21):** This Inquisitor apprenticeship is a future onboarding reference only. Samantha is currently a standard Member with delegated privileges suspended. Separate GPT/Cloudflare/GitHub access was not verified in this role check; treat it as unavailable until Lord Vader verifies it. Do not start this apprenticeship or grant access without Lord Vader's explicit authorization.
+> **Current access status (2026-12-21):** This Inquisitor apprenticeship is a future onboarding reference only. Samantha is currently a standard Member with delegated privileges suspended. GitHub access is verified as write on the Knightfall repository for Samantha's identified account; Cloudflare developer access has been re-invited with Pages Admin, Workers Editor, D1 Admin and Workers KV Storage Admin and is pending acceptance; private ChatGPT bridge access remains unavailable while her Knightfall account is a Member and has no active bridge keys. Do not promote her to Inquisitor or grant additional repositories without Lord Vader's explicit approval. Do not start this apprenticeship or grant access without Lord Vader's explicit authorization.
 
 # Inquisitor development apprenticeship — instructions to Samantha's GPT
 Updated 2026-12-07. This is a mentoring and development contract, not a grant of privileges or automatic synchronization.
