@@ -168,7 +168,7 @@ test("revoking a partner invitation removes the private partner mode without gra
  assert.deepEqual((await partner.json()).modes.map(m=>m.id),["standard"]);
  const impersonator=await run("/api/chaos/modes",fixture().env,{id:1,role:"admin"});
  assert.deepEqual((await impersonator.json()).modes.map(m=>m.id),["standard","admin"]);
- const nonOwner=await run("/api/chaos/modes",fixture().env,{id:99,role:"god"});
+ const nonOwner=await run("/api/chaos/modes",fixture().env,{id:99,role:"god",is_lord_vader:0});
  assert.deepEqual((await nonOwner.json()).modes.map(m=>m.id),["standard"]);
 });
 
