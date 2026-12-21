@@ -17,7 +17,7 @@ Read these sources in this order:
 1. [Current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) for the authoritative assignment boundary, team split, current Moonology/Celestial priorities and collaboration loop.
 2. This bootstrap for repository navigation and QA continuity. Its Action installation/token steps are paused historical reference only.
 3. [Samantha's Quick Map](SAMANTHA-GPT-QUICK-MAP.md) and [Start Here guide](SAMANTHA-KNIGHTFALL-START-HERE.md) for focused Celestial navigation.
-4. [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance checks.
+4. [Celestial Sanctum assignment](CELESTIAL-SANCTUM-INQUISITOR-START.md) for the concrete source map and acceptance checks.
 5. [Inquisitor development apprenticeship](INQUISITOR-DEVELOPMENT-APPRENTICESHIP.md) for teach-by-doing and delivery workflow.
 
 The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the live task/status authority. GitHub `main` is source authority. Actual Cloudflare release records are deployment authority. A document, saved prompt, or previous chat is not proof of current status.
