@@ -15,7 +15,7 @@ try{
    if(route.request().method()==="OPTIONS")return route.fulfill({headers,status:204});
    const p=url.pathname;paths.push(p);
    let status=200,json={};
-   if(p==="/api/auth/me"){json=role==="guest"?{}:{user:{id:1,username:"fixture",status:"active",role:"god",staff_access:{can_admin:true}}};status=role==="guest"?401:200;}
+   if(p==="/api/auth/me"){json=role==="guest"?{}:{user:{id:1,username:"fixture",status:"active",role:"god",is_lord_vader:1,staff_access:{can_admin:true}}};status=role==="guest"?401:200;}
    else if(p==="/api/god/eye/status"){status=role==="guest"?401:200;json={god:role!=="guest",datasets:[{id:"direct_messages",label:"Messages"}]};}
    else if(p==="/api/god/eye/tools"){status=role==="owner"?200:403;json=role==="owner"?{publication:"Lord Vader only",tools:[{id:"tree-sitter",name:"Tree-sitter",description:"Syntax trees",decision:"lord_vader",execution:"not installed",native:{engine:"Acorn"}}]}:{error:"Verified Lord Vader owner required"};}
    else if(p==="/api/god/eye/roundtable/progress"&&role==="owner"&&paths.filter(x=>x===p).length===1){status=503;json={error:"Temporary research outage"};}
