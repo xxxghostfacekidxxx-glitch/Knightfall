@@ -94,8 +94,9 @@ q("#approve-proposal").onclick=()=>applyProposal().catch(e=>status(e.message));q
     const identity=window.KnightfallIdentity?.available===true?window.KnightfallIdentity.initial():null;
     const session=identity?await identity:await api("/api/auth/me");
     const user=session?.user;
-    if (!["admin", "god"].includes(user?.role)) throw Error("Administrator access required.");
-    const owner = user.role === "god" || user.username === "knightfall";
+    const rights=user?.staff_access||{};
+    if(user?.status!=="active"||rights.can_admin!==true)throw Error("Administrator access required.");
+    const owner=rights.can_eye_of_horus===true;
     await Promise.all([loadPersonality(), loadBehavior()]);
     q("#lab-controls").classList.remove("hidden");
     status("Public settings ready.", true);
