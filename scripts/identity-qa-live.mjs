@@ -1,4 +1,5 @@
 import { getQaFixtureCookies } from "./qa-oidc-session.mjs";
+import { staffCapabilities } from "../backend/src/staff-capabilities.js";
 // Read-only live checks against the isolated QA Worker. No production account is used.
 import assert from "node:assert/strict";
 const API=process.env.KNIGHTFALL_QA_API_BASE_URL||"https://knightfall-api-qa.knightfall-450.workers.dev";
@@ -22,12 +23,8 @@ const fixtures=[
 if(fixtures.some(c=>!fixtureCookies[c.username]))throw Error("QA Worker did not issue all five isolated fixture sessions.");
 const req=(path,cookie,body)=>fetch(API+path,{method:body===undefined?"GET":"POST",redirect:"error",signal:AbortSignal.timeout(15000),headers:{Origin:"https://ash-fall.com",...(cookie?{Cookie:cookie}:{}),...(body===undefined?{}:{"content-type":"application/json"})},...(body===undefined?{}:{body:JSON.stringify(body)})});
 const expected=(fixture,key)=>{
- if(key==="can_admin")return fixture.role==="admin";
- if(key==="can_moderate")return ["moderator","admin"].includes(fixture.role);
- if(key==="can_create")return fixture.role==="admin"||fixture.creator;
- if(key==="can_theme_forge")return fixture.role==="god";
- if(key==="can_eye_of_chaos")return ["admin","god"].includes(fixture.role);
- return false;
+ const identity={...fixture,status:"active",public_title:fixture.creator?"Digital Creator":""};
+ return staffCapabilities(identity)[key]===true;
 };
 for(const [path] of cases){const r=await req(path);assert.ok([401,403].includes(r.status),"anonymous "+path+" HTTP "+r.status);await r.body?.cancel();}
 for(const c of fixtures){
