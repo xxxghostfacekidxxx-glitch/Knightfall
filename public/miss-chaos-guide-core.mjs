@@ -80,7 +80,7 @@ export function guideViewer(modesResponse,toolsResponse){
  const owner=modes.find(m=>m?.id==="owner"&&m.full_chat==="/miss-chaos.html?companion=owner");
  const mode=owner||partner||null;
  // Role is derived from the server's verified mode list, not from username or local controls.
- return {verified:true,role:owner?"osiris":partner?"partner":"member",mode:mode?{
+ return {verified:true,role:owner?"lord_vader":partner?"partner":"member",mode:mode?{
   id:mode.id,label:String(mode.label||"Private Companion"),full_chat:mode.full_chat
  }:null,permissions:modesResponse?.permissions&&typeof modesResponse.permissions==="object"?
    modesResponse.permissions:{},capabilities:[...new Set(names)]};
