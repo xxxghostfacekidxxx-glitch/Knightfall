@@ -13,7 +13,7 @@ const matrix=[
  ["Inquisitor",{role:"admin",is_isis:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
  ["Lord Vader",{role:"god"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
  ["pending invite",{role:"member",handoff_invited:1},["can_handoff"]],
- ["accepted member",{role:"member",is_isis:1},["can_handoff","can_read_handoff"]],
+ ["accepted member",{role:"member",is_isis:1},[]],
  ["revoked partner",{role:"member",username:"knightfallsamantha"},[]],
  ["owner-lookalike",{role:"admin",username:"knightfall"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]]
 ];
@@ -91,7 +91,7 @@ test("navigation retries temporary session failures without trusting unverified 
 });
 
 
-test("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
+test("accepted partner without active administrator status is not an Inquisitor and cannot access the shared board",()=>{\n const member=staffCapabilities({status:"active",role:"member",is_isis:1});\n assert.equal(member.rank_code,"member");assert.equal(member.can_handoff,false);assert.equal(member.can_read_handoff,false);assert.equal(member.can_manage_handoff,false);\n});\n\ntest("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
  const cases=[
   ["Lord Vader",{role:"god"},true],
   ["verified Inquisitor",{role:"admin",is_isis:1},true],
