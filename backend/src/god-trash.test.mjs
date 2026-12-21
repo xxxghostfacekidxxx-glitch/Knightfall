@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {handleGodTrash} from "./god-trash.js";
 function fixture(role="god"){
- const user={id:3,role,status:"active"},queries=[],writes=[],files=[];
+ const user={id:3,role,status:"active",is_lord_vader:role==="god"?1:0},queries=[],writes=[],files=[];
  const env={
   DB:{prepare(sql){queries.push(sql);let args=[];
     return {bind(...v){args=v;return this;},
@@ -21,13 +21,13 @@ function fixture(role="god"){
  };
  return {call,queries,writes,files};
 }
-test("God-only recovery vault cannot be accessed by Admin, Moderator, Digital Creator",async()=>{
+test("Lord Vader-only recovery vault cannot be accessed by Inquisitor, Admin, Moderator or Member",async()=>{
  for(const role of ["admin","moderator","member"]){
   const f=fixture(role);assert.equal((await f.call("/api/god/trash")).status,403);
   assert.equal(f.queries.length,0);
  }
 });
-test("GOD can browse and restore soft deleted content without review or access log",async()=>{
+test("Lord Vader can browse and restore soft deleted content without review or access log",async()=>{
  const f=fixture();const list=await f.call("/api/god/trash?category=messages");
  assert.equal(list.status,200);
  assert.ok((await list.json()).items.length>0);
