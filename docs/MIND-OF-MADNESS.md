@@ -540,9 +540,9 @@ Verification: `backend/src/mind-of-madness.test.mjs` checks all sixty-four recor
 The private human-history register now contains **49 unique records**. Seven new source-led entries expand four areas: a 2024 systematic review of interrogation methods and false confessions; anti-mafia reform and institutional corruption; the historical development and social consequences of *pentitismo*; recent scholarship on abuse in new religious movements; comparative theories of group-related violence; and a cross-region survivor-testimony archive.
 
 Miss Chaos now has a dedicated owner-gated retrieval contract:
-`GET /api/god/eye/tools/mind-of-madness/osiris-context?q=<research question>&agent=miss-chaos`
+`GET /api/god/eye/tools/mind-of-madness/lord-vader-context?q=<research question>&agent=miss-chaos`
 
-The route validates the paired active Osiris identity before returning up to eight ranked source-linked records from **Lord Vader Personal Archive**. It accepts Miss Chaos or a registered research specialist key, but the endpoint itself remains Lord Vader-only. It does not add the returned records to shared learning tables, public research feeds, or model weights. The general specialist endpoint continues to return shared material only. This creates a deliberate, auditable path for private research context without silently widening the archive boundary.
+The route validates the paired active Lord Vader identity before returning up to eight ranked source-linked records from **Lord Vader Personal Archive**. It accepts Miss Chaos or a registered research specialist key, but the endpoint itself remains Lord Vader-only. It does not add the returned records to shared learning tables, public research feeds, or model weights. The general specialist endpoint continues to return shared material only. This creates a deliberate, auditable path for private research context without silently widening the archive boundary.
 
 The retrieval ranking is a bounded lexical relevance pass, not semantic understanding or proof of research quality. Returned descriptions are summaries; source links must be opened and evaluated before a finding is promoted. Research status must distinguish: catalogued, retrieved, source-opened, corroborated, reviewed, and archived. A successful API response proves retrieval only.
 
