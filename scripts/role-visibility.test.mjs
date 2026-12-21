@@ -10,8 +10,8 @@ const matrix=[
  ["creator",{role:"member",public_title:"Digital Creator"},["can_create"]],
  ["moderator",{role:"moderator"},["can_moderate"]],
  ["administrator",{role:"admin"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]],
- ["Isis",{role:"admin",is_isis:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
- ["Osiris",{role:"god"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
+ ["Inquisitor",{role:"admin",is_isis:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
+ ["Lord Vader",{role:"god"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
  ["pending invite",{role:"member",handoff_invited:1},["can_handoff"]],
  ["accepted member",{role:"member",is_isis:1},["can_handoff","can_read_handoff"]],
  ["revoked partner",{role:"member",username:"knightfallsamantha"},[]],
@@ -23,7 +23,7 @@ for(const [name,attrs,permissions] of matrix)test(name+" visibility agrees with 
  for(const key of keys)assert.equal(allowed(user,key),permissions.includes(key),key);
  assert.equal(allowed(user,"member"),true);
 });
-test("private companion explicitly receives the verified Isis development-lead capability",()=>{
+test("private companion explicitly receives the verified Inquisitor development-lead capability",()=>{
  assert.match(companion,/can_development_lead:delegated/);
  assert.match(companion,/can_manage_handoff:base\.can_eye_of_horus\|\|delegated/);
  assert.match(companion,/scope\.accepted===true&&scope\.role===\"partner\"/);
@@ -43,21 +43,21 @@ test("admin search and direct tab requests cannot reactivate owner-only tabs",()
  assert.match(admin,/if \(!allowedAdminTab\(tab\)\) return/);
  assert.match(admin,/canManageOwner\?\[deletedVault\(\)\]:\[\]/);
 });
-test("accepted Isis partnership is resolved into the authenticated QA-button capability",()=>{
+test("accepted Inquisitor partnership is resolved into the authenticated QA-button capability",()=>{
  const source=read("backend/src/index.js");
  assert.match(source,/ai_handoff_partner ap WHERE ap\.slot=1 AND ap\.status='accepted' AND ap\.user_id=users\.id\) AS is_isis/);
  assert.match(source,/staff_access:access/);
- const isis=staffCapabilities({status:"active",role:"admin",is_isis:1});
- assert.equal(isis.can_manage_qa_accounts,true);
+ const inquisitor=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ assert.equal(inquisitor.can_manage_qa_accounts,true);
 });
 
-test("verified Isis receives the same QA Accounts button as Osiris",()=>{
- const isis=staffCapabilities({status:"active",role:"admin",is_isis:1});
+test("verified Inquisitor receives the same QA Accounts button as Lord Vader",()=>{
+ const inquisitor=staffCapabilities({status:"active",role:"admin",is_isis:1});
  const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
  const gate=new Function("canManageOwner","canManageQaAccounts",fn+";return allowedAdminTab");
  const qaTab={hasAttribute:key=>key==="data-qa-account-tab"};
- assert.equal(isis.can_manage_qa_accounts,true);
- assert.equal(gate(false,isis.can_manage_qa_accounts)(qaTab),true);
+ assert.equal(inquisitor.can_manage_qa_accounts,true);
+ assert.equal(gate(false,inquisitor.can_manage_qa_accounts)(qaTab),true);
  assert.match(admin,/canManageQaAccounts = rights\.can_manage_qa_accounts===true/);
  assert.match(admin,/data-qa-account-tab\],\[data-qa-account-panel\]/);
 });
@@ -91,17 +91,17 @@ test("navigation retries temporary session failures without trusting unverified 
 });
 
 
-test("QA account management is exclusive to active Osiris and verified Isis",()=>{
+test("QA account management is exclusive to active Lord Vader and verified Inquisitor",()=>{
  const cases=[
-  ["Osiris",{role:"god"},true],
-  ["verified Isis",{role:"admin",is_isis:1},true],
+  ["Lord Vader",{role:"god"},true],
+  ["verified Inquisitor",{role:"admin",is_isis:1},true],
   ["ordinary administrator",{role:"admin"},false],
   ["administrator with lookalike username",{role:"admin",username:"knightfall"},false],
   ["moderator",{role:"moderator"},false],
   ["digital creator",{role:"member",public_title:"Digital Creator"},false],
   ["member",{role:"member"},false],
-  ["suspended Osiris",{role:"god",status:"suspended"},false],
-  ["suspended Isis",{role:"admin",is_isis:1,status:"suspended"},false]
+  ["suspended Lord Vader",{role:"god",status:"suspended"},false],
+  ["suspended Inquisitor",{role:"admin",is_isis:1},status:"suspended"},false]
  ];
  for(const [name,attrs,expected] of cases){
   const user={status:"active",...attrs};
@@ -110,7 +110,7 @@ test("QA account management is exclusive to active Osiris and verified Isis",()=
 });
 
 
-test("QA account manager tab is separately hidden from every role except Osiris and verified Isis",()=>{
+test("QA account manager tab is separately hidden from every role except Lord Vader and verified Inquisitor",()=>{
  const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
  const gate=new Function("canManageOwner","canManageQaAccounts",fn+";return allowedAdminTab");
  const tab={hasAttribute:key=>key==="data-qa-account-tab"};
