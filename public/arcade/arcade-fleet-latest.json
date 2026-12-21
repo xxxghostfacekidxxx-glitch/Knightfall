@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T05:52:41.776Z",
-  "reportsFound": 10,
+  "generatedAt": "2026-12-21T13:42:24.604Z",
+  "reportsFound": 20,
   "catalogRoutes": 129,
   "targets": {
     "live": {
@@ -45,33 +45,23 @@
           "screenshot": "002.png",
           "networkErrorCount": 1,
           "browserErrorCount": 0
-        },
-        {
-          "game": "cinder-crossing",
-          "route": "/arcade/hosted/cinder-crossing/index.html",
-          "profile": "phone",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "003.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
-        },
-        {
-          "game": "marshland-marksman",
-          "route": "/arcade/hosted/marshland-marksman/index.html",
-          "profile": "tablet",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "008.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
         }
       ],
       "coverageOk": false
+    },
+    "local": {
+      "reports": 10,
+      "expectedShards": 10,
+      "expectedRoutes": 129,
+      "coveredRoutes": 129,
+      "missingShards": [],
+      "duplicatedShards": [],
+      "duplicatedRoutes": [],
+      "malformedReports": [],
+      "failures": [],
+      "coverageOk": true
     }
   },
   "passed": false,
-  "sourceRunId": 50738378766
+  "sourceRunId": 50812630839
 }
