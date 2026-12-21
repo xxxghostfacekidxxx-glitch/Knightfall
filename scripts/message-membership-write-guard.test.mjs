@@ -82,7 +82,7 @@ const roleMatrix=[
   ["digital creator",{role:"member",public_title:"Digital Creator"}],
   ["moderator",{role:"moderator"}],
   ["admin",{role:"admin"}],
-  ["Isis",{role:"admin",is_isis:1}],
+  ["Inquisitor",{role:"admin",is_isis:1}],
   ["Osiris",{role:"god"}],
   ["pending partner",{role:"member",handoff_invited:1}],
   ["suspended God",{role:"god",status:"suspended"}]
@@ -101,13 +101,13 @@ test("server permission matrix preserves role separation and owner-only powers",
   assert.equal(rights.admin.can_eye_of_horus,false);
   assert.equal(rights.admin.can_private_vault,false);
   assert.equal(rights.admin.can_owner_mailbox,false);
-  assert.equal(rights.Isis.can_development_lead,true);
-  assert.equal(rights.Isis.can_manage_handoff,true);
+  assert.equal(rights.Inquisitor.can_development_lead,true);
+  assert.equal(rights.Inquisitor.can_manage_handoff,true);
   assert.equal(rights.admin.can_development_lead,false);
   assert.equal(rights.admin.can_manage_handoff,false);
-  assert.equal(rights.Isis.can_read_handoff,true);
-  assert.equal(rights.Isis.can_delegate_approval,true);
-  assert.equal(rights.Isis.can_eye_of_horus,false);
+  assert.equal(rights.Inquisitor.can_read_handoff,true);
+  assert.equal(rights.Inquisitor.can_delegate_approval,true);
+  assert.equal(rights.Inquisitor.can_eye_of_horus,false);
   assert.equal(rights["pending partner"].can_handoff,true);
   assert.equal(rights["pending partner"].can_read_handoff,false);
   assert.equal(rights["pending partner"].can_development_lead,false);
