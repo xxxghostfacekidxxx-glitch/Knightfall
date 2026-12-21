@@ -11,7 +11,7 @@ const matrix=[
  ["moderator",{role:"moderator"},["can_moderate"]],
  ["administrator",{role:"admin"},["can_create","can_moderate","can_admin","can_eye_of_chaos"]],
  ["Inquisitor",{role:"admin",is_inquisitor:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_development_lead","can_manage_handoff"]],
- ["Lord Vader",{role:"god"},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
+ ["Lord Vader",{role:"god",is_lord_vader:1},["can_create","can_moderate","can_admin","can_theme_forge","can_eye_of_chaos","can_publish_theme","can_handoff","can_read_handoff","can_delegate_approval","can_eye_of_horus","can_private_vault","can_owner_mailbox","can_manage_handoff"]],
  ["pending invite",{role:"member",handoff_invited:1},["can_handoff"]],
  ["accepted member",{role:"member",is_inquisitor:1},[]],
  ["revoked partner",{role:"member",username:"knightfallsamantha"},[]],
@@ -47,6 +47,8 @@ test("accepted Inquisitor partnership is resolved into the authenticated QA-butt
  const source=read("backend/src/index.js");
  assert.match(source,/ai_handoff_partner ap WHERE ap\.slot=1 AND ap\.status='accepted' AND ap\.user_id=users\.id\) AS is_inquisitor/);
  assert.match(source,/staff_access:access/);
+ assert.match(source,/AS is_lord_vader/);
+ assert.match(source,/if\(user\.role===\"god\"&&Number\(user\.is_lord_vader\)!==1\)return null/);
  const inquisitor=staffCapabilities({status:"active",role:"admin",is_inquisitor:1});
  assert.equal(inquisitor.can_manage_qa_accounts,true);
 });
@@ -78,7 +80,7 @@ test("login and session refresh share the verified account projection",()=>{
 });
 test("navigation retries temporary session failures without trusting unverified roles",async()=>{
  const source=nav.slice(nav.indexOf("  async function loadNavigationIdentity()"),nav.indexOf("  const initialIdentity=loadNavigationIdentity();"));
- const owner={status:"active",role:"god",staff_access:staffCapabilities({status:"active",role:"god"})};
+ const owner={status:"active",role:"god",is_lord_vader:1,staff_access:staffCapabilities({status:"active",role:"god",is_lord_vader:1})};
  const run=async(responses,live=true)=>{
   let calls=0;
   const fakeFetch=async()=>{const value=responses[calls++];if(value instanceof Error)throw value;return {status:value.status,ok:value.status===200,json:async()=>value.data};};
@@ -126,4 +128,17 @@ test("QA account manager tab is separately hidden from every role except Lord Va
  assert.match(admin,/canManageQaAccounts = rights\.can_manage_qa_accounts===true/);
  assert.match(admin,/data-qa-account-panel hidden/);
  assert.match(admin,/\/api\/admin\/qa-accounts\/provision/);
+});
+
+
+test("only the owner recorded as the collaboration inviter can retain GOD authentication",()=>{
+ const source=read("backend/src/index.js");
+ assert.match(source,/ap\.slot=1 AND ap\.invited_by=users\.id\) AS is_lord_vader/);
+ assert.match(source,/user\.role===\"god\"&&Number\(user\.is_lord_vader\)!==1\)return null/);
+ const nonOwnerGod={status:"active",role:"god",is_lord_vader:0};
+ const caps=staffCapabilities(nonOwnerGod);
+ assert.equal(caps.can_eye_of_horus,false);
+ assert.equal(caps.can_private_vault,false);
+ assert.equal(caps.can_owner_mailbox,false);
+ assert.equal(caps.can_theme_forge,false);
 });
