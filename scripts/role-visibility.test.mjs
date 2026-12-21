@@ -250,6 +250,15 @@ test("Grand Inquisitor appointment is owner-only, identity-bound, partnership-ga
  assert.match(profile,/Number\(u\.is_grand_inquisitor\)===1\?"Grand Inquisitor"/);
 });
 
+test("Lord Vader Command exposes selectable Inquisitor ranks only for accepted partners and enforces owner-only assignment",()=>{
+ const admin=read("public/admin.html"),source=read("backend/src/index.js");
+ assert.match(admin,/value="inquisitor"/);assert.match(admin,/value="grand_inquisitor"/);
+ assert.match(admin,/canManageOwner&&Number\(x\.is_inquisitor\)===1/);
+ assert.match(source,/inquisitorAssignment&&!chaosOwner\(user\)/);
+ assert.match(source,/Number\(target\.is_inquisitor\)!==1/);
+ assert.match(source,/grand_inquisitor_user_id/);
+});
+
 test("Grand Inquisitor appointment control is only exposed to the Lord Vader dashboard session",()=>{
  const admin=read("public/admin.html"),source=read("backend/src/index.js");
  assert.match(admin,/id="restore-grand-inquisitor" data-god-only hidden/);
