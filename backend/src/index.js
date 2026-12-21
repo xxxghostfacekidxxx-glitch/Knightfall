@@ -323,7 +323,7 @@ async function uniqueSlug(title, env) { const base=slugify(title); let slug=base
 
 
 function chaosOwner(user){return !!user&&user.role==="god"&&user.status==="active";}
-function isProtectedStaffAccount(user) { return user.role === "god" || user.username === "knightfall" || (user.role === "admin" && Number(user.is_isis) === 1); }
+function isProtectedStaffAccount(user) { return user.role === "god" || user.username === "knightfall" || (user.role === "admin" && Number(user.is_inquisitor) === 1); }
 const ADULT_MODE_GUIDANCE="ADULT MODE: The signed-in account has self-attested to being 18 or older. Do not refuse merely because a conversation involves adult sexuality. You may discuss mature sexual topics, sensual romance, and consensual erotic roleplay involving clearly adult fictional participants, with a natural, nonjudgmental tone. Keep consent, boundaries, and adult status clear. Never sexualize minors or age-ambiguous characters, facilitate sexual exploitation or non-consensual abuse, or ignore higher-priority safety requirements. The age gate does not override the AI provider rules.";
 const GENERAL_MODE_GUIDANCE="ADULT MODE IS NOT ENABLED: Keep sexual content non-explicit and do not provide erotic roleplay. Adult access is restricted to explicitly NSFW public bots and personal bots after 18+ confirmation. Always follow higher-priority safety requirements.";
 const MISS_CHAOS_NO_NSFW_GUIDANCE="MISS CHAOS CONTENT BOUNDARY: You are the general-purpose Miss Chaos companion, not an NSFW bot. Do not generate explicit sexual content or erotic roleplay, even if the user confirms they are an adult. Keep sexual topics non-graphic and suitable for general audiences; you may provide respectful, non-explicit relationship, consent, or sexual-health information. If asked for explicit content, briefly explain that this bot is not configured for NSFW and redirect without shaming the user. Follow all higher-priority safety requirements.";
@@ -2074,7 +2074,7 @@ export default { async queue(batch, env) {
     const forgeIntent=/^\s*(?:applet|(?:make|create|build) (?:an? )?applet|compile\s+(?:wasm|stack|formula|function|logic(?: library(?: module)?)?|library|(?:data|source(?: library)?|javascript(?: control)?|python)(?: module)?)|(?:build|create)\s+project|build\s+web\s+project|build\s+tool|tool\s+presets|inspect\s+project|image\s+(?:vector|generate|options)|synthesize\s+data|run\s+(?:logic|data)|(?:decompile|disassemble|reverse engineer)\s+(?:wasm|stack|formula|function|logic(?: library)?|data|source|javascript|typescript|jsx|tsx|json)|analyze source\s+(?:javascript|typescript|jsx|tsx|json))\s*:/i.test(message);
     // Strict standalone mode is server-controlled; explicit preview remains owner-only.
     const standalone=env.CHAOS_INFERENCE_MODE==="standalone"||body.engine==="standalone";
-    // Run verified deterministic operations in normal Osiris chat; preserve explicit engine and photo routes.
+    // Run verified deterministic operations in normal Lord Vader chat; preserve explicit engine and photo routes.
     const automaticNative=ownerNativeChatReply({companionMode,hasImage,standalone,engine:body.engine,message,forgeIntent,explicitIndependent:independentPrefix.test(message)});
     const independent=Boolean(automaticNative)||standalone||body.engine==="independent"||independentPrefix.test(message)||(companionMode==="owner"&&forgeIntent);
     if(independent){
@@ -2942,7 +2942,7 @@ For complex questions, organize the answer clearly and provide actionable detail
   if(url.pathname==="/api/leadership-ticker"&&request.method==="PATCH"){
     const user=await requireUser(request,env);
     const key=user?.role==="god"?"ticker_osiris":Number(user?.is_isis)===1?"ticker_isis":null;
-    if(!key)return json({error:"Osiris or Isis access required."},403,origin);
+    if(!key)return json({error:"Lord Vader or Inquisitor access required."},403,origin);
     let body;try{body=await request.json()}catch{return json({error:"Invalid JSON."},400,origin)}
     const message=String(body?.message??"").trim();
     if(message.length>240)return json({error:"Ticker line must be 240 characters or fewer."},400,origin);
