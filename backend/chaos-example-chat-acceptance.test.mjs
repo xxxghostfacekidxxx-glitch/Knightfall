@@ -28,7 +28,7 @@ function fixture(t) {
   t.after(()=>db.close());
   db.exec(`
     CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT, role TEXT, status TEXT);
-    INSERT INTO users VALUES (1,'osiris-fixture','god','active'),(2,'isis-fixture','admin','active');
+    INSERT INTO users VALUES (1,'lord-vader-fixture','god','active'),(2,'inquisitor-fixture','admin','active');
     CREATE TABLE ai_handoff_partner(slot INTEGER, user_id INTEGER, invited_by INTEGER, status TEXT);
     INSERT INTO ai_handoff_partner VALUES (1,2,1,'accepted');
     CREATE TABLE site_settings(key TEXT PRIMARY KEY,value TEXT);
