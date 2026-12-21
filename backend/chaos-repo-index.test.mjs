@@ -43,7 +43,7 @@ test("Miss Chaos can directly find modules without running a remote optional pla
  const calls=[];
  const ai={run:async(_,options)=>{calls.push(options);return {response:"Located files."};}};
  await inferWithChaosTools({ai,model:"test",messages:[{role:"user",content:"List files in backend/src for chaos"}],
-  principal:{id:42,role:"admin"},handlers:{"staff.source_files":async()=>({results:[{path:"backend/src/chaos-companion.mjs"}]})}});
+  principal:{id:42,role:"admin",status:"active"},handlers:{"staff.source_files":async()=>({results:[{path:"backend/src/chaos-companion.mjs"}]})}});
  assert.equal(calls.length,1);
  assert.match(JSON.stringify(calls[0].messages),/chaos-companion.mjs/);
 });
