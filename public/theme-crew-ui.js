@@ -168,10 +168,10 @@ async function load(){
  if(!busy)lock(false);
  displayScope();drawBots(data.bots||[],data.workflow);
  workspace.hidden=false;denied.hidden=true;
- announce(!realmApiReady?"The API Worker has not confirmed independent realm support. Realm publishing is locked until it is deployed.":"Verified Osiris/Isis Theme Engine access available."+" Editing "+realmName()+" only.");
+ announce(!realmApiReady?"The API Worker has not confirmed independent realm support. Realm publishing is locked until it is deployed.":"Verified Lord Vader/Inquisitor Theme Engine access available."+" Editing "+realmName()+" only.");
 }
 async function publishGlobal(undo=false){
- if(busy||!canPublish){announceGlobal("Only Osiris and the verified Isis partner can change global controls.");return}
+ if(busy||!canPublish){announceGlobal("Only Lord Vader and the verified Inquisitor can change global controls.");return}
  if(!globalApiReady||!globalCurrent){announceGlobal("Global design API has not been deployed. Publishing remains locked.");return}
  const target=undo?globalCurrent.previous:readGlobal();
  if(!validGlobal(target)){announceGlobal("Select approved global options.");return}
@@ -215,7 +215,7 @@ async function boot(){
  try{await load()}catch(e){workspace.hidden=true;denied.hidden=false;announce("Theme Crew unavailable: "+e.message)}
 }
 async function publish(undo=false){
- if(busy||!current||!canPublish){if(!canPublish)announce("Only GOD or the accepted admin partner can publish or roll back theme changes.");return;}
+ if(busy||!current||!canPublish){if(!canPublish)announce("Only Lord Vader or the verified Inquisitor can publish or roll back theme changes.");return;}
  if(scope!=="site"&&!realmApiReady){announce("Realm publishing is locked until the upgraded API Worker confirms realm support.");return;}
  const desired=undo?current.previous:selected;
  if(!Object.hasOwn(presets,desired)){announce("Select a reviewed preset.");return}
