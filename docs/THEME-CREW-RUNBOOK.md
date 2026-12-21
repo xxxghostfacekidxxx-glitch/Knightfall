@@ -1,4 +1,4 @@
-# Knightfall Theme Crew / GOD operations
+# Knightfall Theme Crew / Lord Vader and Inquisitor operations
 
 The Theme Crew is a code-defined, owner-controlled theme switchboard. It does not
 alter game pixels, member-customized profile palettes, private messages or user data.
@@ -33,7 +33,7 @@ manual `workflow_dispatch` available in GitHub Actions, and runs on relevant
 2. Click **Preview locally**. Only that browser session changes; an optional
    separate preview tab opens `/?kf_theme_preview=<preset>`.
 3. Review desktop/mobile and protected surfaces. Click **Publish sitewide**;
-   GOD confirmation is required.
+   Confirmation by Lord Vader or the verified Inquisitor is required.
 4. The backend compares the submitted `expectedRevision` against the D1
    stored revision and rejects stale requests. It writes the selected preset
    and its previous value to `site_settings`; it records an audit event.
@@ -72,8 +72,7 @@ No endpoint accepts raw CSS, JavaScript, asset URLs or a GitHub token from brows
 - If a newly published preset isn't visible: refresh after 45 seconds,
   check `/api/theme` revision, clear your session-local preview via
   **Clear my preview**, then check the current `main` Pages deployment.
-- If GOD sees an authorization error: sign into your GOD account on the same
-  Knightfall origin; staff/admin roles other than GOD cannot publish.
+- If Lord Vader or the Inquisitor sees an authorization error: confirm the signed-in account is active and, for Inquisitor, still has both the accepted partner record and Administrator role. Ordinary admins cannot publish.
 - If a CSS audit fails: open the Theme Crew workflow run, download the
   `knightfall-theme-css-inventory` artifact and inspect critical failures.
   Never auto-delete unused or game-specific styles without checking dependents.
