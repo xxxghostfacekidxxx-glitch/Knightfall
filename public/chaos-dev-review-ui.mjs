@@ -165,7 +165,7 @@ if(panel){
        await loadRepositoryStages();
        const settings=make("details"),summary=make("summary","Developer access · Lord Vader only by default");settings.append(summary);
        const controls=make("div");settings.append(controls);root.append(settings);
-       try{const policy=await call("/policy");const options=["isis","admin"].map(role=>{const label=make("label"),check=make("input");check.type="checkbox";check.checked=policy.roles.includes(role);label.append(check,document.createTextNode(" Allow "+role+" to review code (not push)"));controls.append(label);return [role,check];});
+       try{const policy=await call("/policy");const options=["inquisitor","admin"].map(role=>{const label=make("label"),check=make("input");check.type="checkbox";check.checked=policy.roles.includes(role);label.append(check,document.createTextNode(" Allow "+(role==="inquisitor"?"Inquisitor":"Administrator")+" to review code (not push)"));controls.append(label);return [role,check];});
        const save=make("button","Save explicit role access");save.type="button";controls.append(save);
        save.addEventListener("click",async()=>{save.disabled=true;try{await call("/policy","POST",{roles:options.filter(x=>x[1].checked).map(x=>x[0])});note("Developer access saved.");}catch(error){note(error.message,true);}finally{save.disabled=false;}});
        }catch(error){controls.append(make("p",error.message));}
