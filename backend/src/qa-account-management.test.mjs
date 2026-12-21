@@ -87,12 +87,12 @@ test("restricted console is served only after server-side Lord Vader or verified
  assert.match(html,/cache:"no-store"/);
 });
 
-test("Osiris and verified Inquisitor can mint short-lived scoped QA agent sessions",async()=>{
+test("Lord Vader and verified Inquisitor can mint short-lived scoped QA agent sessions",async()=>{
  const store=new Map(),calls=[];
  const sessions={async put(k,v,opts){store.set(k,{value:JSON.parse(v),opts});},async get(k){return store.get(k)?.value||null;},async list({prefix}){return {keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name}))};},async delete(k){store.delete(k);}};
  const req=new Request("https://api.ash-fall.com/api/admin/qa-sessions",{method:"POST",headers:{Cookie:"knightfall_session=browser-session","content-type":"application/json"},body:JSON.stringify({label:"Inquisitor QA GPT",expires_in_seconds:7200})});
  const tokens=["a".repeat(24),"b".repeat(64)];let n=0;
- const result=await handleQaAccountManagement(req,{SESSIONS:sessions},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("admin",{is_inquisitor:1,username:"isis"}),json,origin,randomToken:()=>tokens[n++],audit:async(...args)=>calls.push(args)});
+ const result=await handleQaAccountManagement(req,{SESSIONS:sessions},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("admin",{is_inquisitor:1,username:"inquisitor"}),json,origin,randomToken:()=>tokens[n++],audit:async(...args)=>calls.push(args)});
  assert.equal(result.status,201);
  assert.equal(result.body.session.actor,"isis");
  assert.equal(result.body.session.scope,"qa:accounts");
