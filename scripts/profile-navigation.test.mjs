@@ -79,8 +79,9 @@ test("public profile endpoint loads its own layout and survives corrupt optional
  assert.match(handler,/catch\(error\)\{console\.error\("profile_layout_parse_failed"/);
  assert.match(handler,/catch\(error\)\{console\.error\("profile_birth_chart_parse_failed"/);
 });
-test("profile actions respect account identity and authenticated God role",()=>{
- assert.match(js,/if\(me\.user\?\.role==="god"&&ownProfile\)renderDeveloperControls\(\)/);
+test("profile actions respect account identity and verified Lord Vader capability",()=>{
+ assert.match(js,/if\(me\.user\?\.staff_access\?\.can_eye_of_horus===true&&ownProfile\)renderDeveloperControls\(\)/);
+ assert.doesNotMatch(js,/is_isis|Osiris|Isis/);
  assert.match(js,/fallbackOwn\?/);
  assert.match(js,/!signedIn\?/);
  assert.match(js,/button\.onclick=async\(\)=>\{button\.disabled=true;try\{await api\("\/api\/friends\/"/);
@@ -103,7 +104,7 @@ test("Gothic profile panels and member-selected appearances stay responsive",()=
  ]) assert.ok(css.includes(selector),"Missing themed profile box: "+selector);
  const colors=[...css.matchAll(/#[0-9a-fA-F]{6}\b/g)].map(match=>match[0]);
  const retired=colors.filter(hex=>{
-  // Approved bronze, bone parchment and the four exact Osiris/Isis royal gold badge colors are deliberately warm. Continue rejecting all other legacy brown shades.
+  // Approved bronze, bone parchment and the four exact Lord Vader/Inquisitor royal gold badge colors are deliberately warm. Continue rejecting all other legacy brown shades.
   if(new Set(["#c7a77c","#ece1d3","#f7e0a1","#d7a85c","#fbe5a0","#e2b861"]).has(hex.toLowerCase()))return false;
   const [r,g,b]=[1,3,5].map(i=>Number.parseInt(hex.slice(i,i+2),16));
   return r>=g&&g>=b&&r-b>=10;
