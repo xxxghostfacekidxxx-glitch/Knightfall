@@ -154,4 +154,4 @@ for (const role of ["moderator", "admin"]) {
   console.log(`PASS ${role} personal bot workspace -> ${bots.status}`);
 }
 
-console.log("Isolated QA authorization audit completed successfully; Osiris-only archive access denied to all five non-owner fixtures.");
+console.log("Isolated QA authorization audit completed successfully; Lord-Vader-only archive access denied to all five non-owner fixtures.");
