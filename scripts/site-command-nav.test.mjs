@@ -12,7 +12,7 @@ test("Authenticated navigation exposes the private handoff to owner and invited 
  assert.match(nav,/user\.staff_access\?\.\[key\]===true/);
  assert.equal(staffCapabilities({role:"member",status:"active",username:"knightfallsamantha"}).can_handoff,false);
  assert.equal(staffCapabilities({role:"member",status:"active",handoff_invited:1}).can_handoff,true);
- assert.equal(staffCapabilities({role:"god",status:"active"}).can_handoff,true);
+ assert.equal(staffCapabilities({role:"god",status:"active",is_lord_vader:1}).can_handoff,true);
  assert.equal(staffCapabilities({role:"god",status:"suspended"}).can_handoff,false);
  assert.match(nav, /querySelector\("\.kf-handoff-link"\)\.hidden = !sharedHandoff/);
  assert.match(read("public/account.html"), /href="\/ai-handoff\.html"/);
