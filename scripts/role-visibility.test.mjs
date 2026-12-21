@@ -150,6 +150,9 @@ test("legacy is_isis data cannot grant rank or leadership ticker write access",(
  assert.equal(caps.can_publish_theme,false);
  const source=read("backend/src/index.js");
  assert.match(source,/staff_access.*track==="inquisitor".*ticker_inquisitor/);
+ assert.match(source,/Open the authenticated Knightfall ticker editor/);
+ assert.match(source,/rateLimit\(env,request,"leadership-ticker-edit"/);
+ assert.match(source,/leadership_ticker\.update/);
  assert.doesNotMatch(source,/Number\(user\?\.is_inquisitor\)===1\?"ticker_inquisitor"/);
 });
 
