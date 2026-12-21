@@ -295,3 +295,43 @@ test("a second GOD-role account without the owner identity projection is denied 
  for(const [path,method] of [["/api/god/theme/status","GET"],["/api/god/theme/plan","POST"],["/api/god/theme/activate","POST"],["/api/god/theme/rollback","POST"],["/api/god/theme/global","POST"],["/api/god/theme/global/rollback","POST"]])
   assert.equal((await impostor.call(path,method,{mood:"cathedral",realm:"site",preset:"blood_moon",expectedRevision:0,controls:{density:"compact",corners:"soft",typography:"standard",effects:"subtle"}})).status,403,path);
 });
+
+
+test("Theme Crew rejects stale, inactive, demoted and merely invited Inquisitor identities on every privileged route",async()=>{
+ const routes=[
+  ["/api/god/theme/status","GET"],
+  ["/api/god/theme/plan","POST"],
+  ["/api/god/theme/activate","POST"],
+  ["/api/god/theme/rollback","POST"],
+  ["/api/god/theme/global","POST"],
+  ["/api/god/theme/global/rollback","POST"]
+ ];
+ const payload={mood:"cathedral",realm:"site",preset:"blood_moon",expectedRevision:0,
+  controls:{density:"compact",corners:"soft",typography:"standard",effects:"subtle"}};
+ const denied=[
+  ["suspended accepted Inquisitor",{id:42,role:"admin",status:"suspended"},true],
+  ["demoted accepted partner",{id:42,role:"member",status:"active"},true],
+  ["pending administrator",{id:42,role:"admin",status:"active"},false],
+  ["revoked administrator",{id:42,role:"admin",status:"active"},false],
+  ["second GOD identity",{id:99,role:"god",status:"active",is_lord_vader:0},false],
+  ["ordinary administrator",{id:9,role:"admin",status:"active"},false]
+ ];
+ for(const [label,user,delegated] of denied){
+  const f=fixture(user,delegated);
+  for(const [path,method] of routes){
+   const result=await f.call(path,method,payload);
+   assert.equal(result.status,403,label+" "+path);
+  }
+  assert.equal(f.saved.size,0,label+" must not create or mutate theme records");
+  assert.equal(f.logs.length,0,label+" must not create audit events");
+ }
+});
+
+test("verified Inquisitor authority is scoped to the exact active accepted partner account",async()=>{
+ const exact=fixture({id:42,role:"admin",status:"active"},true);
+ assert.equal((await exact.call("/api/god/theme/status")).status,200);
+ const otherAdmin=fixture({id:43,role:"admin",status:"active"},true);
+ assert.equal((await otherAdmin.call("/api/god/theme/status")).status,403);
+ const owner=fixture({id:1,role:"god",status:"active",is_lord_vader:1},false);
+ assert.equal((await owner.call("/api/god/theme/status")).status,200);
+});
