@@ -205,7 +205,7 @@ function renderDrafts(){
   const controls=node("div","chaos-actions");
   if(d.status!=="published"&&(d.status!=="approved"||state.canApprove))controls.append(action("Edit draft",()=>editDraft(d)));
   if(state.canApprove&&["pending","rejected"].includes(d.status))
-   controls.append(action(state.canGod?"Osiris approve":"Isis approve",()=>busy("Recording version-specific approval…",async()=>{
+   controls.append(action(state.canGod?"Lord Vader approve":"Inquisitor approve",()=>busy("Recording version-specific approval…",async()=>{
     await api("/drafts/"+d.id+"/approve","POST");await loadDrafts();
    })));
   if(state.canApprove&&["pending","approved"].includes(d.status))
@@ -286,7 +286,7 @@ $("identity-qa-refresh").addEventListener("click",loadIdentityQA);
 $("chaos-master-toggle").addEventListener("click",async()=>{
  if(!state.ready||!state.canGod)return;
  const target=!state.paused;
- if(target&&!confirm("Osiris master pause: stop all manual research, scheduled research and AI draft execution?"))return;
+ if(target&&!confirm("Lord Vader master pause: stop all manual research, scheduled research and AI draft execution?"))return;
  await busy(target?"Pausing every Eye of Chaos worker…":"Resuming GOD-approved mission execution…",async()=>{
   const outcome=await api("/control","POST",{paused:target});
   state.paused=outcome.paused;refreshMaster();await loadMissions();
@@ -337,7 +337,7 @@ $("chaos-quota-refresh")?.addEventListener("click",loadQuotaGuardian);
   root.hidden=false;refreshAssignee();refreshDraftAssignee();refreshMaster();
   openSection("overview");
   if(!state.ready){lockForms();message("Staff authorized. Fleet registry online; controls require D1 migrations 0142 and 0143.");return}
-  message(state.paused?"Staff authorized. Osiris execution lock is active.":(state.canGod?"Osiris controls online. Publishing is locked.":(state.canApprove?"Isis approvals available. Osiris master controls remain locked.":"Admin command deck online. Royal draft approval and master controls are restricted.")));
+  message(state.paused?"Staff authorized. Lord Vader execution lock is active.":(state.canGod?"Lord Vader controls online. Publishing is locked.":(state.canApprove?"Inquisitor approvals available. Lord Vader master controls remain locked.":"Admin command deck online. Royal draft approval and master controls are restricted.")));
   const initial=location.hash.slice(1);if(initial&&/^[a-z-]+$/.test(initial))openSection(initial);
  }catch(error){
   $("chaos-denied").hidden=false;message(error.message);
