@@ -3,6 +3,7 @@ const MAX_SOURCE_URL=1000;
 const SOURCE_TYPES=new Set(["court-record","official-public-notice","agency-provided-reference","other-public-record"]);
 export const GHOST_HUNT_CAPABILITIES=Object.freeze({
  id:"ghost-hunt",
+ // The sole owner-facing role label is Lord Vader; this policy is not delegated to Inquisitor.
  visibility:"Lord-Vader-only",
  mode:"case evidence and source provenance",
  features:["public web discovery for self-search of published mentions, organizations, businesses, public agencies, and public projects","official-source host screening","source-reference validation","timestamp normalization","source-linked report assembly with unverified-lead labels"],
