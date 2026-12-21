@@ -37,7 +37,7 @@ test("session-owned mode discovery controls the private choices and always fails
  assert.match(companion,/scope\?\.accepted&&scope\.role==="partner"/);
  assert.match(companion,/scope\?\.role==="admin"/);
  assert.match(companion,/role==="admin"\)return \{role:"admin"/);
- assert.match(backend,/companionMode==="admin"&&\(!\["admin","partner"\]\.includes\(access\.role\)\|\|user\.role!=="admin"\)/);
+ assert.match(backend,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);\n assert.match(backend,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);\n assert.match(companion,/mode==="admin"&&user\.role==="admin"&&\(scope\.role==="admin"\|\|scope\.role==="partner"\)/);
  assert.match(companion,/cache-control","private, no-store"/);
  assert.match(backend,/companionMode==="owner"&&\(access\.role!=="owner"\|\|user\.role!=="god"\)/);
  assert.match(backend,/companionMode==="partner"&&\(access\.role!=="partner"\|\|user\.role!=="admin"\)/);
