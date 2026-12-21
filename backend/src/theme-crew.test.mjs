@@ -81,15 +81,15 @@ test("only Lord Vader and the verified Inquisitor may inspect, preview, plan, pu
   assert.equal((await f.call("/api/god/theme/plan","POST",{mood:"moss green"})).status,403);
   assert.equal((await f.call("/api/god/theme/activate","POST",{preset:"iron_eclipse",expectedRevision:0})).status,403);
  }
- const isis=fixture({id:42,role:"admin"},true);
- const status=await isis.call("/api/god/theme/status");
+ const inquisitor=fixture({id:42,role:"admin"},true);
+ const status=await inquisitor.call("/api/god/theme/status");
  assert.equal(status.status,200);
  assert.deepEqual(status.body.permissions,{can_view:true,can_plan:true,can_preview:true,can_publish:true,can_rollback:true});
- const proposal=await isis.call("/api/god/theme/plan","POST",{mood:"moss green"});
+ const proposal=await inquisitor.call("/api/god/theme/plan","POST",{mood:"moss green"});
  assert.equal(proposal.status,200);
  assert.equal(proposal.body.plan.preset,"verdant_crypt");
- const osiris=fixture({id:1,role:"god"});
- assert.equal((await osiris.call("/api/god/theme/status")).status,200);
+ const lordVader=fixture({id:1,role:"god"});
+ assert.equal((await lordVader.call("/api/god/theme/status")).status,200);
 });
 test("Theme mutations enforce origin, schema, and a revision guard",async()=>{
  const f=fixture();
