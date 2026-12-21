@@ -12,7 +12,7 @@ test('bot identity registry has approved names and complete Star Wars bio',()=>{
 });
 test('God-only bot APIs enforce authenticated role',()=>{
  for(const route of ['/api/god/bots','/api/god/bot-publish'])assert.ok(backend.includes(route));
- assert.match(backend,/if\(actor\.role!=="god"\)return json\(\{error:"God role required"\},403,origin\)/);
+ assert.match(backend,/if\(!chaosOwner\(actor\)&&!await acceptedAdminPartner\(env,actor\)\)/);
  assert.match(backend,/await audit\(env,actor,"god_bot_thread"/);
  assert.match(backend,/await audit\(env,actor,"god_bot_reply"/);
 });
