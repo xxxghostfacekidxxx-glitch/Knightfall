@@ -58,7 +58,7 @@
     <section class="entry-card" aria-labelledby="auth-title">
       <p class="entry-kicker">YOUR PLACE IN THE CHAOS</p>
       <h1 id="auth-title">Sign in to Knightfall</h1>
-      <p class="entry-intro">Step back into your world. Your profile is the center of your Knightfall experience.</p>
+      <p class="entry-intro" id="auth-intro">Step back into your world. Your profile is the center of your Knightfall experience.</p>
       <div class="tabs" role="tablist" aria-label="Account action">
         <button class="tab" id="login-tab" type="button" role="tab" aria-selected="true" aria-controls="login-panel">Log in</button>
         <button class="tab" id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="register-panel">Create account</button>
@@ -99,6 +99,7 @@
       function setMode(mode) {
         const registering = mode === "register";
         document.getElementById("auth-title").textContent = registering ? "Create a Knightfall account" : "Sign in to Knightfall";
+        document.getElementById("auth-intro").textContent = registering ? "Claim your place in Knightfall. Your profile is where your world begins." : "Step back into your world. Your profile is the center of your Knightfall experience.";
         loginTab.setAttribute("aria-selected", String(!registering));
         registerTab.setAttribute("aria-selected", String(registering));
         loginForm.hidden = registering;
