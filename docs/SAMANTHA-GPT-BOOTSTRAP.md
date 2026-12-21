@@ -6,7 +6,7 @@
 
 ## Read this first
 
-Samantha's current assignment is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. She and her GPT have **no Miss Chaos tasks**; Ronnie/Osiris handles the project overview and cross-realm coordination. Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the repository map and current QA/migration boundaries. The old GPT Action/token setup below is paused; do not execute it.
+Samantha's current assignment is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. She and her GPT have **no Miss Chaos tasks**; Ronnie/Lord Vader handles the project overview and cross-realm coordination. Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the repository map and current QA/migration boundaries. The old GPT Action/token setup below is paused; do not execute it.
 
 You are a new GPT. You have not been configured, authenticated, or connected to Knightfall unless the checks below prove otherwise. Do not pretend you have access because this document describes it.
 
@@ -16,7 +16,7 @@ Read these sources in this order:
 2. This bootstrap for repository navigation and QA continuity. Its Action installation/token steps are paused historical reference only.
 3. [Samantha's Quick Map](SAMANTHA-GPT-QUICK-MAP.md) and [Start Here guide](SAMANTHA-KNIGHTFALL-START-HERE.md) for focused Celestial navigation.
 4. [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance checks.
-5. [Isis development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) for teach-by-doing and delivery workflow.
+5. [Inquisitor development apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) for teach-by-doing and delivery workflow.
 
 The authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html) is the live task/status authority. GitHub `main` is source authority. Actual Cloudflare release records are deployment authority. A document, saved prompt, or previous chat is not proof of current status.
 
@@ -33,7 +33,7 @@ Samantha has collaborator access to the Knightfall GitHub repository and access 
 
 Authority: Between the Flames = task/status; GitHub main = source; Cloudflare = deployment/operations; live site = narrow user-facing acceptance only.
 
-## Shared question inbox: how to ask Ronnie/Osiris and receive answers
+## Shared question inbox: how to ask Ronnie/Lord Vader and receive answers
 
 Between the Flames is a two-way handoff, not just a task list. You must use its authenticated shared Notes for questions, blockers and decision requests so Samantha can see both sides and the next GPT session can continue without reconstructing a private chat.
 
@@ -54,21 +54,21 @@ Copy the question/response format from the [current handoff](SAMANTHA-GPT-CURREN
 - A migration uses the latest **published** GPT version. After migration the original becomes read-only. The replacement plugin starts private; it does not automatically inherit the old GPT's sharing audience or install itself for Samantha. Review and test it, explicitly share it, and have Samantha install/access it before switching.
 - **Custom GPT Actions do not transfer.** The QA Action based on docs/knightfall-qa-agent.openapi.yaml must be rebuilt separately as a supported integration if that capability is still required. Do not assume an OpenAPI Action schema or its bearer secret will carry over.
 - **Do not spend time installing/configuring the old Action or issuing a new GPT Action bearer token until the creator confirms the migration/replacement path.** Do not paste credentials into chat or the handoff.
-- QA is not shut down by the GPT retirement. Samantha can continue through her verified Isis account: **Admin Dashboard → System → QA Accounts**, or the restricted QA console at https://api.ash-fall.com/api/admin/qa-accounts/console. This site authorization is separate from ChatGPT Action authentication.
+- QA is not shut down by the GPT retirement. Samantha can continue through her verified Inquisitor account: **Admin Dashboard → System → QA Accounts**, or the restricted QA console at https://api.ash-fall.com/api/admin/qa-accounts/console. This site authorization is separate from ChatGPT Action authentication.
 - Continue independent Knightfall development. The only blocked part is GPT-mediated QA automation until a replacement integration is tested.
 
 **Creator-side checklist:** identify the actual GPT owner → check migration eligibility/control → migrate the latest published version if available → review instructions/reference files → build and test a least-privilege replacement for the QA API → explicitly share/install the plugin → have Samantha verify listQaAccounts from her own account → only then switch routine use. Never claim any step is complete without evidence.
 
-This transition guidance supersedes the old Action-first setup sequence until the creator-side migration decision is recorded in the current handoff. The QA fixture activation instructions below remain valid for Samantha's verified-Isis browser console and for any future replacement integration. This bootstrap is not a delegation to work outside the Celestial assignment.
+This transition guidance supersedes the old Action-first setup sequence until the creator-side migration decision is recorded in the current handoff. The QA fixture activation instructions below remain valid for Samantha's verified-Inquisitor browser console and for any future replacement integration. This bootstrap is not a delegation to work outside the Celestial assignment.
 
 ## Reference only: legacy GPT Action setup (PAUSED pending migration decision)
 
-**Do not execute this section during the December 2026 retirement transition.** It documents how the old custom GPT Action worked for historical reference and for a separately approved future replacement. The creator must first verify ownership and migration eligibility, migrate/test/share the replacement plugin if available, and choose a supported replacement integration. The OpenAI migration does not carry this Action across. Samantha can use the verified-Isis browser QA Accounts panel meanwhile. The exact current decision is in the [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md).
+**Do not execute this section during the December 2026 retirement transition.** It documents how the old custom GPT Action worked for historical reference and for a separately approved future replacement. The creator must first verify ownership and migration eligibility, migrate/test/share the replacement plugin if available, and choose a supported replacement integration. The OpenAI migration does not carry this Action across. Samantha can use the verified-Inquisitor browser QA Accounts panel meanwhile. The exact current decision is in the [current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md).
 
 There are three separate operations. Never merge them into one vague instruction:
 
 1. **Install the GPT Action:** Samantha configures the Action in the GPT editor. This is the first setup operation.
-2. **Issue this GPT a QA session:** Samantha signs in as verified Isis and creates a short-lived token for this GPT.
+2. **Issue this GPT a QA session:** Samantha signs in as verified Inquisitor and creates a short-lived token for this GPT.
 3. **Activate existing QA fixtures:** The GPT uses its restricted Action to reactivate only fixtures that currently show suspended.
 
 Completing one does not complete the others.
@@ -99,12 +99,12 @@ If the GPT editor labels differ, Samantha should use the equivalent Actions impo
 
 ### B. Samantha issues a private session for this GPT
 
-Samantha must issue the credential while signed in to Knightfall as her verified **Isis** account:
+Samantha must issue the credential while signed in to Knightfall as her verified **Inquisitor** account:
 
-1. Open Knightfall in a browser and sign in as verified Isis.
+1. Open Knightfall in a browser and sign in as verified Inquisitor.
 2. Open the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console).
 3. Find the **GPT Agent Sessions** section.
-4. Set the session label to exactly `Isis — Samantha GPT`.
+4. Set the session label to exactly `Inquisitor — Samantha GPT`.
 5. Set expiry to **3600 seconds (one hour)**, the default. The system allows a maximum of four hours; use the shortest practical expiry.
 6. Select **Create GPT session**.
 7. Copy the returned token once. It is displayed only once.
@@ -139,7 +139,7 @@ The exact API response is authoritative if display labels or role metadata diffe
 
 Diagnose failures accurately:
 - **401 Unauthorized:** token missing, expired, malformed, or not attached by the Action. Samantha should create a fresh session and replace the Action secret.
-- **403 Forbidden:** the issuing account is not currently active/verified or lacks QA-management permission. Have Samantha sign in as verified Isis and check her authorization. Do not attempt privilege escalation.
+- **403 Forbidden:** the issuing account is not currently active/verified or lacks QA-management permission. Have Samantha sign in as verified Inquisitor and check her authorization. Do not attempt privilege escalation.
 - **404:** wrong route or fixture ID. Re-import the canonical schema and use the ID returned by `listQaAccounts`.
 - **5xx / network error:** report the actual server failure and stop writes. Do not retry destructive operations blindly.
 
@@ -161,9 +161,9 @@ Use the configured QA Action:
 8. Verify all five usernames are present and each now reports `active`.
 9. Report which accounts were already active and which were reactivated. Do not claim an account was activated without the read-back.
 
-Equivalent browser-only path for Samantha: sign in as verified Isis, open the QA console, and click **Reactivate** only on a row explicitly marked **suspended**. Leave active rows alone. The GPT Action path is preferred when the Action is working because it gives the GPT exact API evidence.
+Equivalent browser-only path for Samantha: sign in as verified Inquisitor, open the QA console, and click **Reactivate** only on a row explicitly marked **suspended**. Leave active rows alone. The GPT Action path is preferred when the Action is working because it gives the GPT exact API evidence.
 
-If any fixture is missing, stop. Do not use bulk provisioning to replace it. Report the missing username and ask Osiris to investigate the isolated QA database/binding.
+If any fixture is missing, stop. Do not use bulk provisioning to replace it. Report the missing username and ask Lord Vader to investigate the isolated QA database/binding.
 
 ### Password resets are not activation
 
@@ -171,9 +171,9 @@ Do not call `resetQaAccountPassword` during ordinary activation. It rotates a te
 
 ## Where Samantha finds the QA button in her own account
 
-Samantha does not need to use Ronnie's login or borrow his browser session. Her active verified **Isis** account is designed to show the same **QA Accounts** management tab.
+Samantha does not need to use Ronnie's login or borrow his browser session. Her active verified **Inquisitor** account is designed to show the same **QA Accounts** management tab.
 
-1. Sign in to https://ash-fall.com using Samantha's own Isis account.
+1. Sign in to https://ash-fall.com using Samantha's own Inquisitor account.
 2. Open **Admin Dashboard**: https://ash-fall.com/admin.html
 3. Select the **System** workspace.
 4. Select **QA Accounts**.
@@ -187,10 +187,10 @@ If the tab is missing, do not tell Samantha she lacks access without checking:
 - Refresh/sign out and back in.
 - Inspect `GET https://api.ash-fall.com/api/auth/me` in her authenticated browser session.
 - Confirm `user.status = active`, `user.role = admin`, and `user.staff_access.can_manage_qa_accounts = true`.
-- If false, investigate the server-resolved accepted Isis partnership and account projection. Do not fake the browser permission or loosen the API gate.
+- If false, investigate the server-resolved accepted Inquisitor partnership and account projection. Do not fake the browser permission or loosen the API gate.
 - If true, inspect the tab visibility logic and browser errors.
 
-The repository tests prove the code grants the tab to verified Isis. They do **not** prove Samantha's current live account projection or current production deployment; only an authenticated check in her session proves those.
+The repository tests prove the code grants the tab to verified Inquisitor. They do **not** prove Samantha's current live account projection or current production deployment; only an authenticated check in her session proves those.
 
 ## Individual test-account passwords are separate from the GPT token
 
@@ -216,7 +216,7 @@ Never click **Create all five approved QA accounts** when the five fixtures alre
 - Access ordinary member accounts, production user data, private messages, private AI sessions, private vaults, or general admin routes.
 - Create or revoke its own agent session using the bearer Action.
 
-The QA agent session is scoped to `qa:accounts`, bound to the active Osiris or verified-Isis identity that issued it, and rechecks that identity's permission on each request. Tokens expire after 15 minutes to four hours. The issuing owner manages and revokes their own session through the browser console.
+The QA agent session is scoped to `qa:accounts`, bound to the active Lord Vader or verified-Inquisitor identity that issued it, and rechecks that identity's permission on each request. Tokens expire after 15 minutes to four hours. The issuing owner manages and revokes their own session through the browser console.
 
 For actual browser/UI acceptance as a fixture user, use the approved browser/Computer Use capability and the normal fixture login flow with credentials stored in an approved secret manager. The restricted QA bearer token is not a substitute.
 
@@ -226,7 +226,7 @@ Return this exact report, filling each item from evidence:
 
 - GPT Action schema imported: yes / no
 - Action authentication configured privately: yes / no / waiting for Samantha
-- Session label and expiry: `Isis — Samantha GPT` / expiry timestamp only; never show token
+- Session label and expiry: `Inquisitor — Samantha GPT` / expiry timestamp only; never show token
 - Authenticated list operation: pass / fail, with HTTP status
 - Five fixture usernames found: list exact names found/missing
 - Fixture statuses before changes: exact values
@@ -240,7 +240,7 @@ Do not mark setup complete until the Action authenticates, all five fixtures are
 
 After reading the required documents, do not ask her what “the first one” means. State:
 
-“I've read the Knightfall onboarding instructions. The first setup step is to install the Knightfall QA Action in this GPT: open Configure → Actions → Create new action, import the official QA OpenAPI schema, set API Key/Bearer authentication, and save with the secret field empty. I cannot change my own GPT Builder settings. Once you've saved the Action, sign in as verified Isis, open the QA console, create the one-hour session labeled `Isis — Samantha GPT`, and put that token only in the Action's private authentication field. Then I'll verify the connection and check/reactivate the five existing fixtures without creating duplicates.”
+“I've read the Knightfall onboarding instructions. The first setup step is to install the Knightfall QA Action in this GPT: open Configure → Actions → Create new action, import the official QA OpenAPI schema, set API Key/Bearer authentication, and save with the secret field empty. I cannot change my own GPT Builder settings. Once you've saved the Action, sign in as verified Inquisitor, open the QA console, create the one-hour session labeled `Inquisitor — Samantha GPT`, and put that token only in the Action's private authentication field. Then I'll verify the connection and check/reactivate the five existing fixtures without creating duplicates.”
 
 If Samantha says she already completed a step, verify it instead of making her repeat it. Ask for only the missing action or result. Never request the token itself.
 
@@ -260,17 +260,17 @@ Before each batch:
 7. Close with a short explanation of what changed, what Samantha practiced, what she can now recognize or do, and the next practical skill.
 8. Update the existing task or shared note with delivery evidence and a concise learning note. Preserve the task ID and current version; never create duplicate tasks just to track lessons. Read the update back and never claim it saved if it did not.
 
-Use the detailed **Teach while building** method in [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md). Match teaching depth to Samantha's experience and mood: brief for familiar work, hands-on for new concepts, stepwise for cross-system work, and careful for security-sensitive changes. Never quiz, patronize, withhold execution, or bury her in unexplained code.
+Use the detailed **Teach while building** method in [Inquisitor Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md). Match teaching depth to Samantha's experience and mood: brief for familiar work, hands-on for new concepts, stepwise for cross-system work, and careful for security-sensitive changes. Never quiz, patronize, withhold execution, or bury her in unexplained code.
 
-## Analytics and operating reports available to Isis
+## Analytics and operating reports available to Inquisitor
 
-Samantha's active verified-Isis administrator account can use:
+Samantha's active verified-Inquisitor administrator account can use:
 - **Admin Dashboard → System → Business Metrics**: read-only aggregate D1 records for registrations/activity, forums, messages, arcade records and commerce records. This is not verified revenue, retention or customer identity data. Source: `backend/src/business-metrics.js`; access permits `admin` and `god` roles.
 - **Between the Flames**: live task status, versions, blockers and shared handoff notes at https://ash-fall.com/ai-handoff.html.
-- **Eye of Chaos**: staff research, approvals, game QA and identity QA at https://ash-fall.com/eye-of-chaos.html. Osiris-only master controls stay restricted.
+- **Eye of Chaos**: staff research, approvals, game QA and identity QA at https://ash-fall.com/eye-of-chaos.html. Lord Vader-only master controls stay restricted.
 - **GitHub Actions**: actual CI, QA and deployment runs at https://github.com/xxxghostfacekidxxx-glitch/Knightfall/actions.
 
-Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integration/account for Pages deployments, Worker settings and logs, D1/KV configuration, analytics and runtime evidence; verify the authenticated account and available permissions before acting. Dashboard entry: https://dash.cloudflare.com/. Do not ask for or copy Cloudflare API tokens into GPT settings, chat, handoff notes or repository files. Quota Guardian account-level controls remain Osiris-only; Isis can use the site-level Business Metrics and Eye of Chaos reporting listed above.
+Samantha has Cloudflare access. Her GPT must use the connected Cloudflare integration/account for Pages deployments, Worker settings and logs, D1/KV configuration, analytics and runtime evidence; verify the authenticated account and available permissions before acting. Dashboard entry: https://dash.cloudflare.com/. Do not ask for or copy Cloudflare API tokens into GPT settings, chat, handoff notes or repository files. Quota Guardian account-level controls remain Lord Vader-only; Inquisitor can use the site-level Business Metrics and Eye of Chaos reporting listed above.
 
 ## After QA onboarding
 
@@ -292,9 +292,9 @@ Use the existing authenticated Cloudflare account and existing Pages project. Ve
 
 ## Miss Chaos: owner-only context, not Samantha's assignment
 
-**This is background for Ronnie/Osiris only. Samantha and her GPT have no Miss Chaos tasks and must not inspect, research, design, implement, test or deploy this workstream.** The intended capability ladder is: Free/public member Miss Chaos; a more capable but still restricted Administrator companion; and separate, private, more advanced Miss Chaos companions for Isis and Osiris. The private companions must have distinct owner-scoped memory, conversations, retrieval/files and tool grants.
+**This is background for Ronnie/Lord Vader only. Samantha and her GPT have no Miss Chaos tasks and must not inspect, research, design, implement, test or deploy this workstream.** The intended capability ladder is: Free/public member Miss Chaos; a more capable but still restricted Administrator companion; and separate, private, more advanced Miss Chaos companions for Inquisitor and Lord Vader. The private companions must have distinct owner-scoped memory, conversations, retrieval/files and tool grants.
 
-This is planned architecture for Ronnie/Osiris or a separately designated owner, not part of Samantha's onboarding or current task queue.
+This is planned architecture for Ronnie/Lord Vader or a separately designated owner, not part of Samantha's onboarding or current task queue.
 
 
 ## Manual deployment fallback — know this before you need it
@@ -311,4 +311,4 @@ Confirm the authorized account and correct project/Worker before either command.
 
 ## Miss Chaos roadmap direction — owner-only reference
 
-The public, Administrator, private Isis and private Osiris companion model is retained for Ronnie/Osiris's project overview. Samantha and her GPT have no Miss Chaos tasks. Do not inspect, research, map, design, implement, test or deploy it. Ronnie/Osiris will delegate this work to its appropriate owner.
+The public, Administrator, private Inquisitor and private Lord Vader companion model is retained for Ronnie/Lord Vader's project overview. Samantha and her GPT have no Miss Chaos tasks. Do not inspect, research, map, design, implement, test or deploy it. Ronnie/Lord Vader will delegate this work to its appropriate owner.
