@@ -36,7 +36,7 @@ test("staff source index is only visible to server-authenticated staff",async()=
  assert.ok(!describeChaosTools(null).includes("staff.source_files"));
  assert.ok(!describeChaosTools({id:2,role:"member"}).includes("staff.source_files"));
  assert.ok(describeChaosTools({id:2,role:"admin"}).includes("staff.source_files"));
- assert.ok(describeChaosTools({id:2,role:"god"}).includes("staff.source_files"));
+ assert.ok(describeChaosTools({id:2,role:"god",is_lord_vader:1}).includes("staff.source_files"));
  await assert.rejects(dispatchChaosTool({name:"staff.source_files",input:{directory:"backend/src"},principal:{id:2,role:"member"}}),/Not authorized/);
 });
 test("Miss Chaos can directly find modules without running a remote optional planner",async()=>{
