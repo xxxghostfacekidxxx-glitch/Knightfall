@@ -5,7 +5,7 @@ export function botAccessPolicy(user,extraSlots=0,grant=null,premium=false) {
   const permissions=staffCapabilities(user);
   const role=String(user?.role||"member").toLowerCase();
   const title=String(grant?.title||user?.public_title||"").trim();
-  const active=user?.status===undefined||user?.status==="active";
+  const active=user?.status==="active";
   const unlimited=active&&(permissions.unlimited_bots || (role==="member"&&Number(grant?.unlimited_slots)===1));
   const purchased=Math.max(0,Math.min(100,Math.floor(Number(extraSlots)||0)));
   const tier=permissions.staff?"staff":premium?"premium":"member";
