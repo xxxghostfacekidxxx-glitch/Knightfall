@@ -31,15 +31,15 @@ test('Uninvited members cannot read the list or packet',async()=>{
 });
 test('Invited member must accept before reading private data',async()=>{
  const env=stub({user_id:42,status:'pending'});
- const r=await handleAiHandoff(request(''),env,new URL('https://api.ash-fall.com/api/ai-handoff'),args(async()=>({id:42,role:'member'}),env));
+ const r=await handleAiHandoff(request(''),env,new URL('https://api.ash-fall.com/api/ai-handoff'),args(async()=>({id:42,role:'admin',status:'active'}),env));
  assert.equal(r.status,200);
  const data=await r.json();
  assert.equal(data.role,'invited');
  assert.equal(data.tasks,undefined);
 });
-test('Accepted member receives the handoff with requested message',async()=>{
+test('Accepted Inquisitor receives the handoff with requested message',async()=>{
  const env=stub({user_id:42,status:'accepted',username:'sam'});
- const r=await handleAiHandoff(request('/packet'),env,new URL('https://api.ash-fall.com/api/ai-handoff/packet'),args(async()=>({id:42,role:'member'}),env));
+ const r=await handleAiHandoff(request('/packet'),env,new URL('https://api.ash-fall.com/api/ai-handoff/packet'),args(async()=>({id:42,role:'admin',status:'active',is_inquisitor:1}),env));
  assert.equal(r.status,200);
  const packet=(await r.json()).packet;
  assert.match(packet,/Ronnie says he loves you/);
@@ -56,7 +56,7 @@ test('Owner writes reject a missing browser Origin',async()=>{
 test('Accepted invited member can accept invitation from their own session',async()=>{
  const env=stub({user_id:42,status:'pending',username:'sam'});
  const url=new URL('https://api.ash-fall.com/api/ai-handoff/accept');
- const r=await handleAiHandoff(request('/accept','POST',{}),env,url,args(async()=>({id:42,role:'member'}),env));
+ const r=await handleAiHandoff(request('/accept','POST',{}),env,url,args(async()=>({id:42,role:'admin',status:'active'}),env));
  assert.equal(r.status,200);
  assert.equal((await r.json()).role,'partner');
 });
