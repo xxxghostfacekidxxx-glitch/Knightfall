@@ -1,3 +1,5 @@
+> **Current access status (2026-12-21):** This Inquisitor apprenticeship is a future onboarding reference only. Samantha is currently a standard Member with delegated privileges and GPT/Cloudflare/GitHub access suspended. Do not start this apprenticeship or grant access without Lord Vader's explicit authorization.
+
 # Inquisitor development apprenticeship — instructions to Samantha's GPT
 Updated 2026-12-07. This is a mentoring and development contract, not a grant of privileges or automatic synchronization.
 
