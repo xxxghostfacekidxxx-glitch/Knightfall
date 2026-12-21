@@ -49,4 +49,7 @@ test("root sends active sessions to profiles and visitors to the login screen", 
   assert.match(auth, /id="login-panel"/);
   assert.match(auth, /id="register-panel"/);
   assert.match(auth, /href="\/reset-password\.html"/);
+  assert.match(auth, /async function redirectExistingSession\(\)/);
+  assert.match(auth, /for\(const delay of \[0,600,1800\]\)/);
+  assert.match(auth, /data\?\.session_pending===false/);
 });
