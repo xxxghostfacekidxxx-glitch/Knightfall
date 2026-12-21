@@ -14,7 +14,7 @@ function request(path,method='GET',payload,token){
  return new Request(BASE+path,{method,headers,body:payload===undefined?undefined:JSON.stringify(payload)});
 }
 const secret='kfai_'+ 'a'.repeat(64);
-function fakeDB({accepted=true,connection=true,versionConflict=false,connectionRole='admin'}={}){
+function fakeDB({accepted=true,connection=true,versionConflict=false,connectionRole='admin',connectionUserId=208,ownerIdentity=true}={}){
  const calls=[];
  return {calls,prepare(sql){
   const statement={values:[],bind(...values){this.values=values;return this},
@@ -23,7 +23,7 @@ function fakeDB({accepted=true,connection=true,versionConflict=false,connectionR
     if(sql.includes("sqlite_master"))return {ok:1};
     if(sql.includes("FROM ai_handoff_partner"))return accepted?{user_id:208,invited_by:1,status:"accepted"}:null;
     if(sql.includes("FROM site_settings"))return {value:"1"};
-    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:208,username:sam.username,role:connectionRole,status:'active',is_inquisitor:accepted?1:0,is_lord_vader:owner&&connectionRole==='god'?1:0}:null;
+    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:connectionUserId,username:connectionUserId===1?'knightfall':sam.username,role:connectionRole,status:'active',is_inquisitor:accepted&&connectionRole==='admin'?1:0,is_lord_vader:ownerIdentity&&connectionUserId===1&&connectionRole==='god'?1:0}:null;
     if(sql.includes("COUNT(*)"))return {n:0};
     if(sql.includes("INSERT INTO ai_handoff_bridge_keys"))return {id:4,label:'Samantha GPT',created_at:'now',expires_at:'future'};
     if(sql.includes("SELECT title,details,status,priority,area,verification,source_url,next_step,blocker FROM ai_handoff_tasks"))return {title:'Test',details:'',status:'todo',priority:'normal',area:'Arcade Reliability',verification:'needs_review',source_url:'',next_step:'',blocker:''};
@@ -101,4 +101,10 @@ test('persisted Lord Vader identity remains valid after the partner row is remov
  const db=fakeDB({accepted:false});
  const response=await invoke({DB:db},'/keys','GET',undefined,async()=>owner);
  assert.equal(response.status,200);
+});
+
+test('Lord Vader bearer key retains owner scope through the persisted owner identity',async()=>{
+ const response=await invoke({DB:fakeDB({connectionRole:'god',connectionUserId:1})},'/snapshot','GET',undefined,async()=>null,secret);
+ assert.equal(response.status,200);
+ assert.equal((await response.json()).account,'knightfall');
 });
