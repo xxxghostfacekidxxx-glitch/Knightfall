@@ -1,39 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
-const html=readFileSync("public/index.html","utf8");
-const css=readFileSync("public/home-start.css","utf8");
-test("Knightfall homepage has direct signup and a safe free first step",()=>{
-  assert.match(html,/<title>Knightfall/);
-  assert.match(html,/data-home-sign-in href="\/auth\.html\?mode=register&amp;next=%2Fwelcome\.html"/);
-  assert.match(html,/id="start-here"/);
-  assert.match(html,/href="#start-here"/);
-  assert.match(html,/href="\/chaos-cartridge\.html"/);
-  assert.match(html,/href="\/community\.html"/);
-  assert.match(html,/href="\/mascot-pets\.html"/);
-  assert.match(html,/Explore for free/);
-  assert.match(html,/class="kf-skip-link" href="#start-here"/);
-  assert.match(html,/Community Marketplace \(coming soon\)/);
-  // Guard against repeating the same visible route in multiple homepage sections.
-  for(const target of ["/chaos-cartridge.html","/community.html","/mascot-pets.html"])
-    assert.equal(html.split('href="'+target+'"').length-1,1,target);
-  assert.doesNotMatch(html,/free premium|guaranteed earnings|buy now|checkout now/i);
-});
-test("all first-step destinations exist in Pages and are usable on mobile",()=>{
-  for(const file of ["chaos-cartridge.html","community.html","mascot-pets.html","auth.html","welcome.html","home-start.css"])
-    assert.ok(existsSync("public/"+file),file);
-  assert.match(css,/@media\(max-width:740px\)/);
-  assert.match(css,/focus-visible/);
+
+const read=name=>readFileSync("public/"+name,"utf8");
+const html=read("index.html");
+const redirects=read("_redirects");
+
+test("Knightfall root is a session-aware entry point, not a public homepage",()=>{
+  assert.match(html,/<title>Entering Knightfall<\/title>/);
+  assert.match(html,/fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
+  assert.match(html,/if\(data\?\.user\)\{location\.replace\(profile\);return;\}/);
+  assert.match(html,/const profile="\/profile\.html"/);
+  assert.match(html,/const login="\/auth\.html\?mode=login&next="/);
+  assert.match(html,/serviceWorker\.register\("\/sw\.js"\)/);
+  assert.doesNotMatch(html,/id="start-here"|kf-realm-atlas|home-activity-list|Explore for free/);
+  assert.match(html,/href="\/auth\.html\?mode=login&amp;next=%2Fprofile\.html"/);
 });
 
-test("first stops precede decorative galleries and the signup destination is a usable guide",()=>{
- const page=readFileSync("public/welcome.html","utf8");
- assert.ok(html.indexOf('id="start-here"')<html.indexOf('class="kf-egyptian-pavilion"'));
- assert.ok(html.indexOf('class="kf-realm-atlas"')<html.indexOf('class="kf-chaos-categories"'));
- assert.match(html,/id="start-here"[^>]*tabindex="-1"/);
- assert.match(page,/data-home-sign-in/);
- assert.match(page,/data-kf-access="member" hidden/);
- for(const route of ['/chaos-cartridge.html','/community.html','/mascot-pets.html#adoption-gallery','/profile.html','/messages.html','/miss-chaos-realm.html'])
-  assert.ok(page.includes('href="'+route+'"'),route);
- assert.doesNotMatch(page,/\/ai-handoff\.html|\/eye-of-horus\.html|\/devil-tools\.html/);
+test("legacy landing and welcome URLs permanently return to the entry gateway",()=>{
+  for(const route of ["/homepage","/homepage.html","/landing","/landing.html","/welcome","/welcome.html"])
+    assert.match(redirects,new RegExp("^"+route.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" \\/ 301$","m"),route);
+  assert.ok(existsSync("public/auth.html"));
+  assert.ok(existsSync("public/profile.html"));
+  assert.match(read("homepage.html"),/location\.replace\("\/" \+ location\.search \+ location\.hash\)/);
+});
+
+test("the standalone login page retains account creation, password recovery and mobile support",()=>{
+  const auth=read("auth.html");
+  assert.match(auth,/id="login-panel"/);
+  assert.match(auth,/id="register-panel"/);
+  assert.match(auth,/href="\/reset-password\.html"/);
+  assert.match(auth,/href="\/user-agreement\.html"/);
+  assert.match(auth,/@media\(max-width:520px\)/);
+  assert.match(auth,/prefers-reduced-motion/);
 });
