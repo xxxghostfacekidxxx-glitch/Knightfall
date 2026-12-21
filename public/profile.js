@@ -83,8 +83,8 @@ function render(d,adminView=false,ownProfile=false,signedIn=true){
   };
 
   const u=d.user;
-  const rankTitle=u.role==="god"&&Number(u.is_lord_vader)===1?"Lord Vader":u.role==="admin"&&Number(u.is_inquisitor)===1?"Inquisitor":"";
-  const rankClass=rankTitle==="Lord Vader"?"lord-vader":rankTitle==="Inquisitor"?"inquisitor":u.public_title==="Bot Creator"?"creator":"standard";
+  const rankTitle=u.role==="god"&&Number(u.is_lord_vader)===1?"Lord Vader":u.role==="admin"&&Number(u.is_inquisitor)===1&&Number(u.is_grand_inquisitor)===1?"Grand Inquisitor":u.role==="admin"&&Number(u.is_inquisitor)===1?"Inquisitor":"";
+  const rankClass=rankTitle==="Lord Vader"?"lord-vader":rankTitle==="Grand Inquisitor"?"grand-inquisitor":rankTitle==="Inquisitor"?"inquisitor":u.public_title==="Bot Creator"?"creator":"standard";
   const badgeTitle=rankTitle||u.public_title||(u.role==="god"?"Unverified GOD · blocked":u.role==="admin"?"Administrator":u.role==="moderator"?"Moderator":"Member");
   const avatar=safeExternalUrl(u.avatar_url)?'<img class="avatar-img" src="'+esc(safeExternalUrl(u.avatar_url))+'" alt="Profile picture of '+esc(u.display_name||u.username)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="avatar" aria-hidden="true">'+esc((u.display_name||u.username).slice(0,1).toUpperCase())+'</div>';
   const safeWebsite = safeExternalUrl(u.website_url);const online=u.is_online?'<span class="presence online">● online</span>':'<span class="presence">● offline</span>';
