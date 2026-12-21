@@ -46,6 +46,8 @@ test("Lord Vader is the sole GOD rank and Inquisitor is the DB-verified accepted
  assert.equal(ordinaryAdmin.can_theme_forge,false);assert.equal(ordinaryAdmin.can_publish_theme,false);
  assert.equal(inquisitor.can_eye_of_horus,false);
  assert.equal(inquisitor.can_delegate_approval,true);
+ const legacyProjection=staffCapabilities({status:"active",role:"admin",is_isis:1});
+ assert.equal(legacyProjection.rank_code,"inquisitor");assert.equal(legacyProjection.can_publish_theme,true);
  assert.equal(lordVader.can_eye_of_horus,true);
  assert.equal(ordinaryAdmin.can_delegate_approval,false);
  for(const fake of [{role:"member",is_inquisitor:1},{role:"moderator",is_inquisitor:1},{role:"admin",public_title:"Inquisitor"}]){
