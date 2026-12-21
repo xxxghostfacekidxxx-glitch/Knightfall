@@ -96,3 +96,13 @@ The fixture was corrected to use `is_inquisitor` and the Lord Vader rank label i
 - The live account's role is not changed by these code updates. A person only becomes Inquisitor when the accepted partnership and active Administrator role are both present in the live account projection.
 
 - Pending Inquisitor invitees are now protected account targets too: ordinary admins cannot promote them, demote them, reset their passwords or revoke their sessions. Only Lord Vader can manage the invitee and activate the accepted Inquisitor role. This closes the indirect escalation path where an ordinary admin could promote a pending invitee to Administrator and let them self-accept.
+
+## Permission continuation — Theme Crew route-matrix hardening (2026-12-21)
+
+- Expanded `backend/src/theme-crew.test.mjs` to exercise every privileged Theme Crew route against suspended accepted Inquisitors, demoted accepted partners, pending invitations, revoked partnerships, ordinary administrators and a second GOD-role identity.
+- The new assertions require every unauthorized route to return 403 and verify that denial creates no theme records and no audit events.
+- Added an identity-specific accepted-partner fixture so an otherwise valid Inquisitor session cannot borrow another account's accepted partnership.
+- The source authorization remains unchanged: Lord Vader is recognized by the durable owner identity projection; the Inquisitor is resolved from the accepted partnership plus active Administrator role. No live account role or partnership was changed.
+- Commits: `2461b5f2` (route matrix), `c7df7d1c` (identity-specific fixture), `7f131191` (pending/revoked partnership states).
+- Verification blocker: the latest available Actions runs on the prior main commit, smoke/regression **#9261** and Pages Preflight **#3930**, both failed before executing steps. Their job records contain no step list or log URL. No test assertion output was produced, so this is not evidence of a source-test failure. A push run has not yet appeared for `7f131191`; do not mark the new tests passed until CI actually executes them.
+- Production Worker/Pages acceptance and live role-based API checks remain separate from source commits and are not claimed here.
