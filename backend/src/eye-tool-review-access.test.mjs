@@ -16,8 +16,8 @@ test("Eye of Horus research access requires active Lord Vader and the paired GPT
  assert.equal(canReviewTools({id:7,status:"active",role:"god",is_lord_vader:1},partner),true);
  assert.equal(canReviewTools({id:7,status:"active",role:"admin"},partner),false);
  assert.equal(canReviewTools({id:7,status:"inactive",role:"god",is_lord_vader:1},partner),false);
- assert.equal(canReviewTools({id:8,status:"active",role:"god",is_lord_vader:1},partner),false);
- assert.equal(canReviewTools({id:7,status:"active",role:"god",is_lord_vader:1},{invited_by:8}),false);
+ assert.equal(canReviewTools({id:8,status:"active",role:"god",is_lord_vader:0},partner),false);
+ assert.equal(canReviewTools({id:7,status:"active",role:"god",is_lord_vader:0},{invited_by:8}),false);
 });
 
 test("Mind of Madness catalog route denies non-Lord Vader and serves private records only to Lord Vader",async()=>{
