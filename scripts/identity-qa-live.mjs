@@ -35,7 +35,7 @@ for(const c of fixtures){
  try{
   assert.ok(cookie,c.label+" session issued");
   const me=await req("/api/auth/me",cookie);assert.equal(me.status,200);const {user}=await me.json();
-  assert.ok(user&&user.status==="active"&&user.role===c.role&&user.staff_access?.rank_code!=="isis"&&user.staff_access?.can_handoff!==true,c.label+" verified QA identity");
+  assert.ok(user&&user.status==="active"&&user.role===c.role&&user.staff_access?.rank_code!=="inquisitor"&&user.staff_access?.can_handoff!==true,c.label+" verified QA identity");
   assert.equal(user.public_title==="Digital Creator",c.creator,c.label+" creator entitlement");
   for(const [path,key] of cases){
    const allowed=expected(c,key);assert.equal(user.staff_access?.[key],allowed,c.label+" capability "+key);
