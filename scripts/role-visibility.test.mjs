@@ -101,7 +101,7 @@ test("QA account management is exclusive to active Lord Vader and verified Inqui
   ["digital creator",{role:"member",public_title:"Digital Creator"},false],
   ["member",{role:"member"},false],
   ["suspended Lord Vader",{role:"god",status:"suspended"},false],
-  ["suspended Inquisitor",{role:"admin",is_isis:1},status:"suspended"},false]
+  ["suspended Inquisitor",{role:"admin",is_isis:1,status:"suspended"},false]
  ];
  for(const [name,attrs,expected] of cases){
   const user={status:"active",...attrs};
