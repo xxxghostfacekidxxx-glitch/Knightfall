@@ -88,7 +88,7 @@ test("staff cannot close an assistance ticket without an auditable note", async 
 });
 
 test("staff status edits preserve the original expiry and never claim deletion", async () => {
-  const f = fixture({ role: "god" });
+  const f = fixture({ role: "god", is_lord_vader:1 });
   const id = "0123456789abcdef0123456789abcdef";
   const key = PRIVACY_HELP_PREFIX + id;
   const createdAt = new Date(Date.now() - 60_000).toISOString();
@@ -103,7 +103,7 @@ test("staff status edits preserve the original expiry and never claim deletion",
 });
 
 test("staff cannot mutate tickets from an untrusted or missing Origin",async()=>{
- const f=fixture({role:"god"}),id="0123456789abcdef0123456789abcdef",url=new URL(origin+"/api/admin/privacy-assistance/"+id);
+ const f=fixture({role:"god",is_lord_vader:1}),id="0123456789abcdef0123456789abcdef",url=new URL(origin+"/api/admin/privacy-assistance/"+id);
  for(const value of [null,"https://evil.example"]){const headers={"content-type":"application/json"};if(value)headers.Origin=value;
  const result=await handlePrivacyAssistance(new Request(url,{method:"PATCH",headers,body:JSON.stringify({status:"closed",operator_note:"test"})}),f.env,url,f.deps);
  assert.equal(result.status,403);}
