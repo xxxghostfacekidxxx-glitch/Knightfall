@@ -46,7 +46,7 @@ function run(path,env,user,body,origin="https://ash-fall.com"){
 test("companion session is partner-only, no copied owner sessions or admin escalation",async()=>{
  const {env}=fixture();
  assert.equal((await companionScope(env,{id:42,role:"admin"})).role,"partner");
- assert.equal((await companionScope(env,{id:1,role:"god"})).role,"owner");
+ assert.equal((await companionScope(env,{id:1,role:"god",is_lord_vader:1})).role,"owner");
  assert.equal((await companionScope(env,{id:99,role:"member"})).accepted,false);
  assert.equal((await companionScope(fixture({invite:{user_id:42,invited_by:1,status:"pending"}}).env,{id:42,role:"member"})).accepted,false);
  const result=await run("/api/chaos/companion",env,{id:42,role:"admin"});
@@ -80,7 +80,7 @@ test("private bot consult is blocked for uninvited users or unverified adult acc
  assert.equal(f.runs.length,0);
  const intruder=await run("/api/chaos/fleet/partner-chat",f.env,{id:99,role:"member"},{bot_id:PRIVATE.id,message:"Hello"});
  assert.equal(intruder.status,403);
- const owner=await run("/api/chaos/fleet/partner-chat",f.env,{id:1,role:"god"},{bot_id:PRIVATE.id,message:"Hello"});
+ const owner=await run("/api/chaos/fleet/partner-chat",f.env,{id:1,role:"god",is_lord_vader:1},{bot_id:PRIVATE.id,message:"Hello"});
  assert.equal(owner.status,403);
  const badOrigin=await run("/api/chaos/fleet/partner-chat",f.env,{id:42,role:"admin"},{bot_id:PRIVATE.id,message:"Hello"},"https://evil.invalid");
  assert.equal(badOrigin.status,403);
@@ -131,7 +131,7 @@ test("accepted partner can consult configured curator bot without enabling auto-
 
 test("floating private mode catalog comes only from the accepted invitation and verified GOD owner",async()=>{
  const invited=fixture();
- const partner={id:42,role:"admin"},owner={id:1,role:"god"};
+ const partner={id:42,role:"admin"},owner={id:1,role:"god",is_lord_vader:1};
  const partnerScope=await companionScope(invited.env,partner);
  const ownerScope=await companionScope(invited.env,owner);
  assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),["standard","admin","partner"]);
@@ -210,7 +210,7 @@ test("accepted admin partner alone receives delegated Eye of Chaos draft and rev
  assert.equal(await acceptedAdminPartner(pending.env,partner),false);
  const failed={DB:{prepare(){throw Error("no database")}}};
  assert.equal(await acceptedAdminPartner(failed,partner),false);
- const god=await companionPermissions(f.env,{id:1,role:"god"});
+ const god=await companionPermissions(f.env,{id:1,role:"god",is_lord_vader:1});
  assert.equal(god.can_eye_of_horus,true);
  assert.equal(god.can_master_control,true);
 });
@@ -220,8 +220,8 @@ test("administrator mode is denied to non-admins and cannot impersonate Lord Vad
  assert.equal((await run("/api/chaos/modes",f.env,{id:99,role:"member"})).status,200);
  assert.deepEqual((await (await run("/api/chaos/modes",f.env,{id:99,role:"member"})).json()).modes.map(m=>m.id),["standard"]);
  assert.equal((await run("/api/chaos/companion",f.env,{id:99,role:"member"})).status,403);
- assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god"})).status,200);
- assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god"})).status,200);
+ assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god",is_lord_vader:1})).status,200);
+ assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god",is_lord_vader:1})).status,200);
 });
 
 test("Administrator companion cannot discover or dispatch Between the Flames or shared owner-bot tools",async()=>{
