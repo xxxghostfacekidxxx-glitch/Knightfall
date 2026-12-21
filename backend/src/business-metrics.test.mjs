@@ -46,7 +46,7 @@ test("admin GET returns aggregate-only records with explicit data limitations",a
   assert.equal(JSON.stringify(data).includes("email"),false);
 });
 test("non-GET and unknown paths cannot query metrics",async()=>{
-  const x=mock({role:"god"});
+  const x=mock({role:"god",is_lord_vader:1});
   assert.equal((await x.call("POST")).status,405);
   assert.equal(x.reads.length,0);
   assert.equal(await x.call("GET","/api/admin/business-metrics-extra"),null);
