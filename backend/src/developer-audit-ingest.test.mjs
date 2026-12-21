@@ -26,7 +26,7 @@ test("signed current report is stored once and sanitized for god",async()=>{
   assert.ok(storage.records.has(AUDIT_REPORT_KEY));
   assert.equal((await storeAuditUpload({env,...signedData})).status,409);
   await assert.rejects(readGodAuditSummary({env,principal:{id:2,role:"admin"}}),/Not authorized/);
-  const report=await readGodAuditSummary({env,principal:{id:1,role:"god"}});
+  const report=await readGodAuditSummary({env,principal:{id:1,role:"god",is_lord_vader:1}});
   assert.equal(report.semgrep.findings,2);
   assert.doesNotMatch(JSON.stringify(report),/secret-material/);
 });
