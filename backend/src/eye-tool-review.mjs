@@ -87,7 +87,7 @@ export async function handleEyeToolReview(request,env,url,user,respond,{fetcher=
    return respond({proposal,notice:"Research-backed candidate saved to the pending Lord Vader review docket. It is not approved, integrated, deployed or model training."},201);
   }catch(error){return respond({error:String(error?.message||"Knowledge-action proposal failed.").slice(0,240)},422);}
  }
- if(url.pathname===prefix+"/mind-of-madness/osiris-context"&&request.method==="GET"){
+ if((url.pathname===prefix+"/mind-of-madness/lord-vader-context"||url.pathname===prefix+"/mind-of-madness/osiris-context")&&request.method==="GET"){
   const q=(url.searchParams.get("q")||"").slice(0,1200),agent=url.searchParams.get("agent")||"miss-chaos";
   if(!["miss-chaos",...RESEARCH_FLEET.map(a=>a.key)].includes(agent))return respond({error:"Unknown research specialist."},400);
   if(!q.trim())return respond({error:"Provide a research question."},400);
