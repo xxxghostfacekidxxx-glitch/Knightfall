@@ -1,3 +1,5 @@
+> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges and GPT/Cloudflare/GitHub access remain suspended. Do not assign her shared tasks or imply she can use those integrations. This notice supersedes older onboarding instructions below. Only Lord Vader may explicitly restore her Inquisitor status and separately approve integrations.
+
 # Samantha GPT — first-time Knightfall setup
 
 **Audience:** Samantha's brand-new custom GPT and Samantha, its owner.  
