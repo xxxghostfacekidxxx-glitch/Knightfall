@@ -87,7 +87,7 @@ test("admin receives aggregate-only metrics with small counts suppressed",async(
 });
 
 test("GOD receives same aggregate-only endpoint and all source queries are aggregate-only",async()=>{
- const x=setup({id:7,role:"god"});
+ const x=setup({id:7,role:"god",is_lord_vader:1});
  assert.equal((await x.call()).status,200);
  const sql=x.queries.join(" ");
  assert.match(sql,/COUNT\(DISTINCT activity\.user_id\)/);
@@ -98,7 +98,7 @@ test("GOD receives same aggregate-only endpoint and all source queries are aggre
 });
 
 test("non-GET, unknown paths and rate-limited refreshes do not query D1",async()=>{
- const x=setup({id:7,role:"god"});
+ const x=setup({id:7,role:"god",is_lord_vader:1});
  assert.equal((await x.call("POST")).status,405);
  assert.equal(x.calls.length,0);
  assert.equal(await x.call("GET",ROUTE+"-extra"),null);
