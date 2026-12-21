@@ -160,7 +160,7 @@ test("staff submit immutable proposal, version review and audited GOD approval w
    {revision:1,note:"Trying duplicate approval after first decision."})).status,409);
  assert.deepEqual(f.events.map(e=>e.action),["submitted","approved"]);
 });
-test("accepted admin Isis can sign; ordinary admin cannot, and GOD-only control stays separate",async()=>{
+test("accepted admin Inquisitor can sign; ordinary admin cannot, and GOD-only control stays separate",async()=>{
  const f=fixture({role:"admin",delegated:true,policy:["isis"]});
  const {data}=await f.call("/api/chaos/dev-reviews","POST",sample());
  assert.equal(data.status,"pending");
@@ -205,4 +205,4 @@ test("UI only exposes approval to verified backend and never calls GitHub write"
  assert.doesNotMatch(studio,/fetch\(.*github\.com\/repos\/.*method:"PUT"/);
 });
 
-test("accepted Isis and ordinary admin have no developer docket access by default",async()=>{for(const delegated of [true,false])assert.equal((await fixture({role:"admin",delegated}).call()).status,403);assert.equal((await fixture({role:"god"}).call("/api/chaos/dev-reviews/policy")).status,200);});
+test("accepted Inquisitor and ordinary admin have no developer docket access by default",async()=>{for(const delegated of [true,false])assert.equal((await fixture({role:"admin",delegated}).call()).status,403);assert.equal((await fixture({role:"god"}).call("/api/chaos/dev-reviews/policy")).status,200);});
