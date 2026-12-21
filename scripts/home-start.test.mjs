@@ -11,6 +11,9 @@ test("Knightfall root is a session-aware entry point, not a public homepage",()=
   assert.match(html,/<title>Entering Knightfall<\/title>/);
   assert.match(html,/fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
   assert.match(html,/if\(data\?\.user\)\{location\.replace\(profile\);return;\}/);
+  assert.match(html,/const delays=\[0,600,1800\]/);
+  assert.match(html,/response\.status===401\|\|response\.status===403/);
+  assert.match(html,/data\?\.session_pending===false/);
   assert.match(html,/const profile="\/profile\.html"/);
   assert.match(html,/const login="\/auth\.html\?mode=login&next="/);
   assert.match(html,/serviceWorker\.register\("\/sw\.js"\)/);
@@ -41,7 +44,9 @@ test("the standalone login page retains account creation, password recovery and 
 
 test("profile entry resolves the signed-in member when no username is supplied",()=>{
   const profile=read("profile.js");
-  assert.match(profile,/const initialIdentity=\(\)=>identity\?\?=\(async\(\)=>\(await window\.KnightfallIdentity\?\.initial\?\.\(\)\)\?\?api\("\/api\/auth\/me"\)\)\(\)/);
+  assert.match(profile,/const shared=window\.KnightfallIdentity/);
+  assert.match(profile,/shared\?\.available===true&&typeof shared\.initial==="function"/);
+  assert.match(profile,/return api\("\/api\/auth\/me"\)/);
   assert.match(profile,/if\(!targetUsername\)/);
   assert.match(profile,/targetUsername=session\.user\.username/);
   assert.match(profile,/url\.searchParams\.set\("username",targetUsername\)/);
