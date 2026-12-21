@@ -38,3 +38,14 @@ test("the standalone login page retains account creation, password recovery and 
   assert.match(auth,/@media\(max-width:520px\)/);
   assert.match(auth,/prefers-reduced-motion/);
 });
+
+test("profile entry resolves the signed-in member when no username is supplied",()=>{
+  const profile=read("profile.js");
+  assert.match(profile,/const initialIdentity=\(\)=>identity\?\?=\(async\(\)=>\(await window\.KnightfallIdentity\?\.initial\?\.\(\)\)\?\?api\("\/api\/auth\/me"\)\)\(\)/);
+  assert.match(profile,/if\(!targetUsername\)/);
+  assert.match(profile,/targetUsername=session\.user\.username/);
+  assert.match(profile,/url\.searchParams\.set\("username",targetUsername\)/);
+  assert.match(profile,/const ownProfile=!!me\.user&&String\(me\.user\.id\)===String\(d\.user\.id\)/);
+  assert.match(profile,/if\(primaryError\.status===401\|\|primaryError\.status===403\|\|primaryError\.status===404\)throw primaryError/);
+  assert.match(profile,/Your Account &amp; Profile Tools/);
+});
