@@ -4,7 +4,7 @@ Status: NOT VERIFIED on a signed-in real device. Do not mark task #102 done from
 
 ## Device and account matrix
 - Android Chrome and installed PWA at 360px and 412px widths; desktop at 1280px.
-- A real Digital Creator account, a normal member account, and GOD/Osiris owner account. Do not share credentials or test private creator access with the wrong role.
+- A real Digital Creator account, a normal member account, and Lord Vader owner account. Do not share credentials or test private creator access with the wrong role.
 - Confirm access to Creator Foundry and production lab, Pixel Studio, Tilemap Forge, Atlas Packer and saved assets.
 - Confirm member denial for protected creator operations and no privilege escalation by modifying client UI.
 - Confirm touch draw stays inside the canvas, eyedropper does not create undo history, animation-frame changes reset stale undo, and tilemap touches do not paint outside grid.
