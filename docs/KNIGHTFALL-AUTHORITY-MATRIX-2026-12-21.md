@@ -48,14 +48,14 @@ The following files were updated directly on `main` to align the authenticated p
 - `backend/src/staff-capabilities.test.mjs`
 - `tests/god-bot-control.test.mjs`
 
-No test identities were created. Existing authorization fixtures test the underlying role rules rather than creating Isis/Osiris test profiles.
+No test identities were created. Existing authorization fixtures test the underlying role rules rather than creating legacy role-name test profiles.
 
 ## Verification still required
 
 - Confirm the latest main-branch Actions run completes successfully for the changed authorization and UI tests.
 - Inspect any failing job and correct it before claiming the permission refactor is verified.
 - Verify the deployed Worker and Pages revisions separately; GitHub commits and CI do not prove production deployment.
-- Verify the live Lord Vader and Inquisitor sessions, an ordinary Administrator, a Moderator, a Creator and a Member against both navigation visibility and direct API requests. Do not use fabricated Isis/Osiris test profiles.
+- Verify the live Lord Vader and Inquisitor sessions, an ordinary Administrator, a Moderator, a Creator and a Member against both navigation visibility and direct API requests. Do not use fabricated legacy role-name test profiles.
 
 
 ## CI checkpoint — 2026-12-21
