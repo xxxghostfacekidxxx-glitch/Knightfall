@@ -1,6 +1,6 @@
 import {canAccessEyeOfHorus} from "./staff-capabilities.js";
 
-// God-controlled recovery and final purge for main user-generated records.
+// Lord Vader-controlled recovery and final purge for main user-generated records.
 // Reads and actions here are intentionally not recorded in the Eye access log.
 // The ordinary authenticated God session is sufficient.
 const TYPES=Object.freeze({
@@ -45,7 +45,7 @@ export async function handleGodTrash(request,env,url,{requireUser,json,origin}){
  const response=(value,status=200)=>json(value,status,origin,{"cache-control":"private, no-store"});
  const user=await requireUser(request,env);
  if(!user)return response({error:"Authentication required."},401);
- if(!canAccessEyeOfHorus(user))return response({error:"Only God may view or finalize deleted content."},403);
+ if(!canAccessEyeOfHorus(user))return response({error:"Only Lord Vader may view or finalize deleted content."},403);
  if(url.pathname===prefix&&request.method==="GET"){
    const category=url.searchParams.get("category")||"all";
    if(category!=="all"&&!Object.hasOwn(TYPES,category))return response({error:"Unknown deleted-content category."},400);
