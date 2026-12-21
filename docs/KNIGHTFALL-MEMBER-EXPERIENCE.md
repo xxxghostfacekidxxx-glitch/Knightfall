@@ -1,6 +1,6 @@
 # Knightfall Member Experience
 **Workstream:** Identity & Social / Member Experience  
-**Owner:** Ronnie / Osiris  
+**Owner:** Ronnie / Lord Vader  
 **Status:** Active project brief; implementation and live-board task linkage must be verified separately  
 **Scope note:** Email infrastructure and email-address planning are explicitly deferred by Ronnie. Do not add email work to this project phase.
 
