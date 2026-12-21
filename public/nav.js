@@ -734,7 +734,7 @@
       const identityLink=nav.querySelector(".kf-sign-in-link");
       if(identityLink){identityLink.hidden=false;identityLink.textContent="@"+String(user.username||"member");identityLink.href="/profile.html";identityLink.classList.add("kf-identity-link");identityLink.setAttribute("aria-label","View your profile, "+String(user.username||"member"));}
       document.querySelector("[data-home-sign-in]")?.setAttribute("hidden", "");
-      const tickerOwner=accessAllowed(user,"can_eye_of_horus")?"lord_vader":user.staff_access?.rank_code==="inquisitor"?"inquisitor":null;
+      const tickerOwner=accessAllowed(user,"can_eye_of_horus")?"lord_vader":user.staff_access?.rank_code==="grand_inquisitor"?"grand_inquisitor":user.staff_access?.rank_code==="inquisitor"?"inquisitor":null;
       if(tickerOwner){
         const mountTickerEditor=()=>{
           const ticker=document.querySelector("#kf-shared-announcement");
