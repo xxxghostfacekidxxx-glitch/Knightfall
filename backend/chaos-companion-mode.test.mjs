@@ -8,7 +8,7 @@ function envFor(invite={user_id:42,invited_by:1,status:"accepted"}){
 
 test("standard mode is available to every authenticated account without granting private tiers",async()=>{
  const env=envFor();
- for(const user of [{id:42,role:"member"},{id:77,role:"admin"},{id:1,role:"god"}])
+ for(const user of [{id:42,role:"member"},{id:77,role:"admin"},{id:1,role:"god",is_lord_vader:1}])
   assert.equal(await resolveCompanionMode(env,user,"standard"),"standard");
  assert.equal(await resolveCompanionMode(env,null,"standard"),null);
 });
@@ -17,7 +17,7 @@ test("administrator mode requires a live administrator role",async()=>{
  const env=envFor();
  assert.equal(await resolveCompanionMode(env,{id:77,role:"admin"},"admin"),"admin");
  assert.equal(await resolveCompanionMode(env,{id:42,role:"member"},"admin"),null);
- assert.equal(await resolveCompanionMode(env,{id:1,role:"god"},"admin"),null);
+ assert.equal(await resolveCompanionMode(env,{id:1,role:"god",is_lord_vader:1},"admin"),null);
 });
 
 test("Isis mode requires both accepted invitation and active administrator role",async()=>{
@@ -31,8 +31,8 @@ test("Isis mode requires both accepted invitation and active administrator role"
 
 test("Osiris mode requires the recorded GOD owner relationship",async()=>{
  const env=envFor();
- assert.equal(await resolveCompanionMode(env,{id:1,role:"god"},"owner"),"owner");
- assert.equal(await resolveCompanionMode(env,{id:99,role:"god"},"owner"),null);
+ assert.equal(await resolveCompanionMode(env,{id:1,role:"god",is_lord_vader:1},"owner"),"owner");
+ assert.equal(await resolveCompanionMode(env,{id:99,role:"god",is_lord_vader:0},"owner"),null);
  assert.equal(await resolveCompanionMode(env,{id:1,role:"admin"},"owner"),null);
 });
 
@@ -66,7 +66,7 @@ test("workspace status enables private modes only after both D1 columns exist",a
  assert.equal(partner.ok,true);
  assert.equal(partner.mode,"partner");
  assert.equal(partner.scope_filter,true);
- const owner=await chaosWorkspaceStatus(env,{id:1,role:"god"},"owner");
+ const owner=await chaosWorkspaceStatus(env,{id:1,role:"god",is_lord_vader:1},"owner");
  assert.equal(owner.ok,true);
  assert.equal(owner.mode,"owner");
  assert.equal(owner.scope_filter,true);
