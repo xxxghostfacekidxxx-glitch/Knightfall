@@ -1,3 +1,4 @@
+import {canAccessEyeOfHorus} from "./staff-capabilities.js";
 import { readWorkerTraffic, readD1Traffic, readKvTraffic, d1BackgroundPolicy, workerBackgroundPolicy } from "./quota-telemetry.js";
 // Read-only resource guardian. Never exposes provider credentials or claims live usage
 // without a Cloudflare analytics integration.
@@ -29,8 +30,8 @@ export async function handleQuotaGuardian(request, env, url, { requireUser, json
   if (url.pathname !== "/api/admin/quota-guardian") return null;
   if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, origin);
   const user = await requireUser(request, env);
-  // GOD alone. ISIS/admin/staff cannot inspect the private infrastructure panel.
-  if (!user || user.role !== "god") return json({ error: "Forbidden." }, 403, origin);
+  // Lord Vader alone. Inquisitor, admins and staff cannot inspect private infrastructure diagnostics.
+  if (!canAccessEyeOfHorus(user)) return json({ error: "Forbidden." }, 403, origin);
   const rows = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN reset_at <= ? THEN 1 ELSE 0 END) AS expired FROM request_rate_limits").bind(Date.now()).first().catch(()=>null);
   const [workerTraffic,d1Traffic,kvTraffic] = await Promise.all([readWorkerTraffic(env),readD1Traffic(env),readKvTraffic(env)]);
   const workerRequestBudget = workerTraffic.available
