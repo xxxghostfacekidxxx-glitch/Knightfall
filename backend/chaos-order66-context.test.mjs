@@ -97,7 +97,10 @@ test("live Miss Chaos chat route enforces server-resolved companion boundaries b
  // A client-selected mode is only a request. Unknown modes fail closed.
  assert.match(route,/body\.companion!==undefined&&!\["standard","owner","partner","admin"\]\.includes\(body\.companion\)/);
  // Each elevated mode is tied to the role and fresh database-backed companion scope.
- assert.match(route,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);\n assert.match(route,/if\(!workspace\.ok\)return json\(\{error:workspace\.error,migration_required:workspace\.migration_required===true\},workspace\.status,origin\)/);\n assert.match(route,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);\n // Only Osiris gets owner context; Isis and Admin receive the shared evidence brief.
+ assert.match(route,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
+ assert.match(route,/if\(!workspace\.ok\)return json\(\{error:workspace\.error,migration_required:workspace\.migration_required===true\},workspace\.status,origin\)/);
+ assert.match(route,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);
+ // Only Osiris gets owner context; Isis and Admin receive the shared evidence brief.
  assert.match(route,/if\(companionMode==="owner"\)\{try\{utilityContext\+=await ownerLearningContext\(env,message,user\.id\)/);
  assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);
  assert.match(route,/else if\(companionMode==="standard"\)\{try\{utilityContext\+=publicKnowledgeToActionContext\(message\)/);
