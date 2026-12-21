@@ -14,7 +14,9 @@ function fixture(user) {
 }
 test("only staff and Digital Creators may publish",async()=>{
   assert.equal(canPublishHomeActivity({role:"member"}),false);
-  for(const role of ["god","admin","moderator"])assert.equal(canPublishHomeActivity({role,status:"active"}),true);
+  for(const role of ["admin","moderator"])assert.equal(canPublishHomeActivity({role,status:"active"}),true);
+  assert.equal(canPublishHomeActivity({role:"god",status:"active",is_lord_vader:1}),true);
+  assert.equal(canPublishHomeActivity({role:"god",status:"active",is_lord_vader:0}),false);
   assert.equal(canPublishHomeActivity({role:"member",status:"active",public_title:"Digital Creator"}),true);
   assert.equal(canPublishHomeActivity({role:"member",status:"active",public_title:"Bot Creator"}),false);
   const member=fixture({id:1,role:"member"});
@@ -34,7 +36,7 @@ test("public can read feed but cannot post",async()=>{
   assert.equal((await anon.call("/api/home/activity","POST",{title:"hi",body:"x"})).status,401);
 });
 test("enforces post validation and deletion scope",async()=>{
-  const creator=fixture({id:2,role:"member",public_title:"Digital Creator"});
+  const creator=fixture({id:2,role:"member",status:"active",public_title:"Digital Creator"});
   assert.equal((await creator.call("/api/home/activity","POST",{title:"",body:"x"})).status,400);
   assert.equal((await creator.call("/api/home/activity/3","DELETE")).status,403);
   const moderator=fixture({id:5,role:"moderator",status:"active"});
