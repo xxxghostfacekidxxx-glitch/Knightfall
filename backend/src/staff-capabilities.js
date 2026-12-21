@@ -1,6 +1,8 @@
 // Internal account roles and immutable IDs stay stable for authentication.
 // Lord Vader is the sole GOD rank. Inquisitor is the accepted delegated admin rank.
 // The legacy database projection is retained until its schema migration is reviewed.
+// Inquisitor requires BOTH the accepted partner record and active administrator status;
+// an accepted partnership left on a demoted member account grants no delegated access.
 export function staffCapabilities(user) {
   // A stale role on a suspended/deleted account must not keep authority when
   // capabilities are evaluated outside the normal session lookup path.
