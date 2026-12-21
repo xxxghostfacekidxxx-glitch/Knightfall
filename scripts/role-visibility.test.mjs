@@ -193,3 +193,11 @@ test("Lord Vader identity is persisted separately from the revocable partner row
  assert.match(companion,/ownerId===Number\(user\.id\)/);
  assert.match(bridge,/ownerId===Number\(user\.id\)/);
 });
+
+test("ordinary admins cannot promote, reset, revoke, or edit a pending Inquisitor invitee",()=>{
+ const source=read("backend/src/index.js"),admin=read("public/admin.html");
+ assert.match(source,/AS is_inquisitor_candidate FROM users WHERE id=\?/);
+ assert.match(source,/Number\(target\.is_inquisitor_candidate\)===1&&target\.role!==\"admin\"&&!chaosOwner\(user\)/);
+ assert.match(source,/Number\(user\?\.is_inquisitor_candidate\)===1/);
+ assert.match(admin,/Number\(user\.is_inquisitor_candidate\)===1/);
+});
