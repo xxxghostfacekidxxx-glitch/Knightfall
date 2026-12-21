@@ -6,7 +6,7 @@
 export function staffCapabilities(user) {
   // A stale role on a suspended/deleted account must not keep authority when
   // capabilities are evaluated outside the normal session lookup path.
-  const active=user?.status===undefined||user?.status==='active';
+  const active=user?.status==='active';
   const role=String(user?.role||"member").trim().toLowerCase();
   const title=String(user?.public_title||"").trim().toLowerCase();
   const god=active&&role==="god"&&Number(user?.is_lord_vader)===1,admin=active&&(god||role==="admin");
