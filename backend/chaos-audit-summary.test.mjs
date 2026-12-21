@@ -8,7 +8,7 @@ const fixture = {
   biome:{hasOutput:true,reportedErrors:2,reportedWarnings:3},
   leak: "DO_NOT_LEAK", path:"secrets/config.js"
 };
-const principal = {id:"owner",role:"god"};
+const principal = {id:"owner",role:"god",is_lord_vader:1};
 test("summary strips extraneous data",()=>{
   const clean=normalizeChaosAuditSummary(fixture);
   assert.equal(clean.semgrep.findings,2);
@@ -40,7 +40,7 @@ test("rejects contradictory missing scanner output",()=>{
 test("denied principals never invoke report loader",async()=>{
   let reads=0;
   const handler=createChaosAuditSummaryHandler({loadReport:async()=>{reads++;return fixture;}});
-  for(const principal of [null,{id:"admin",role:"admin"},{id:"isis",role:"isis"},{role:"god"}]){
+  for(const principal of [null,{id:"admin",role:"admin"},{id:"isis",role:"isis"},{role:"god",is_lord_vader:0}]){
     await assert.rejects(handler({principal}),/Not authorized/);
   }
   assert.equal(reads,0);
