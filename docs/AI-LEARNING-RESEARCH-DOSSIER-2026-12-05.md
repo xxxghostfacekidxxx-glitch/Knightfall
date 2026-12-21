@@ -1,7 +1,7 @@
 # Knightfall AI Learning & Research Dossier
 **Prepared:** 5 December 2026  
 **Scope:** Fist of Chaos / Order 100 research specialists, Miss Chaos learning architecture, original Chaos Core training  
-**Classification:** Source-backed research notes for the Osiris-only Mind of Madness library  
+**Classification:** Source-backed research notes for the Lord Vader-only Mind of Madness library  
 **Status:** Research references added to the owner-only study catalog and assigned into all 100 specialist learning payloads. No model weights were changed by this work.
 
 ## Executive findings
@@ -141,7 +141,7 @@ The next layer is now implemented in the Knightfall codebase and wired into the 
 - Failed coding attempts can be recorded as unverified experiences but are never returned as reusable lessons.
 - Peer metadata assessments are recorded as explicitly unverified advisory episodes. They are not promoted into verified knowledge.
 - Scheduled research assignments now also record the task query, collection approach, outcome, source, discovered-record count and failure diagnostics. These remain unverified collection histories until an independent reviewer and evidence gate confirm the underlying claims.
-- The Osiris-only specialist learning response now returns relevant verified episodes using the optional `q` query parameter. The learning overview reports episode totals, verified totals, specialist coverage and latest timestamp.
+- The Lord Vader-only specialist learning response now returns relevant verified episodes using the optional `q` query parameter. The learning overview reports episode totals, verified totals, specialist coverage and latest timestamp.
 - The Order 100 CI workflow now includes the episodic-memory regression tests and watches the new module, migration, peer-assessment integration and learning route.
 - Storage writes are fail-soft while the separately approved production D1 migration is pending; existing coding practice and peer-assessment writes do not fail just because the new table has not yet been applied.
 
@@ -164,7 +164,7 @@ Commits:
 - `fcf62b4f0701529bc492655d5c19c5a34196cb9a` — bounded episodic memory and tests.
 - `50d63568a9372ab54caf36d909a464cae74ea5ea` — coding practice integration.
 - `94f6228665c1ec869d95849f3b9b69df473819a5` — peer assessment integration.
-- `173f02a8ee26362df309cb6600cbe41a5a99fdf6` — Osiris learning endpoint and status.
+- `173f02a8ee26362df309cb6600cbe41a5a99fdf6` — Lord Vader learning endpoint and status.
 - `2d9150c966195802a8d62f4ebf8c167bbc711d1f` and `2e8d1b5f7f5eb2c971e6967ed7e1ce9c5b0617e5` — fail-soft writes until migration.
 - `332abfe3fcef8a80292af956a39843939ce40cf9` — initial CI coverage.
 - `e875e77a916d051eaa1bd7d483b846a4404113e3` — capture scheduled research outcomes.
@@ -172,7 +172,7 @@ Commits:
 - `79373f4f2ebc988ec1d6edf073ec139acee5ced6` — fix the episodic-memory test harness syntax found by the first CI run.
 - `7be67e002bb1ba9e13408a0eba4249bb486afebd` and `385a598289d2544bb2704777db815fae4edda42c` — refresh the Order 100 test workflow after the correction.
 
-**Verification status:** The first Order 100 CI run exposed a syntax error in the new test harness; the test file has been corrected. The Knightfall static/syntax/regression workflow and Pages release guard both passed on the implementation commit, but the corrected Order 100 episodic test has not yet produced a passing CI result. Do not call the feature production-active until the corrected episodic test suite passes, the approved D1 migration is applied, and the Osiris learning endpoint returns stored records.
+**Verification status:** The first Order 100 CI run exposed a syntax error in the new test harness; the test file has been corrected. The Knightfall static/syntax/regression workflow and Pages release guard both passed on the implementation commit, but the corrected Order 100 episodic test has not yet produced a passing CI result. Do not call the feature production-active until the corrected episodic test suite passes, the approved D1 migration is applied, and the Lord Vader learning endpoint returns stored records.
 
 
 ## December 7, 2026 — final verification and production gate read-back
@@ -182,12 +182,12 @@ The earlier verification note above is superseded by this read-back:
 - Order 100 coding competence workflow run 47783847436 (#174) passed on 385a598289d2544bb2704777db815fae4edda42c, including the corrected episodic-memory test suite.
 - Miss Chaos Tests run 47849360835 (#1263) passed on 4e17ca0a67f440761394cec4b413216814f8c75a; Miss Chaos/offline-bot tests run 47849360641 also passed.
 - Knightfall smoke/regression run 47850142825 (#7644) passed on da5157bfb433b8fd2f68d4bbdb88d6c86cba1f04; Pages preflight run 47850142963 also passed.
-- Current main includes the owner Knowledge-to-Action brief, shared-only Admin/Isis briefs, the Osiris-only archive path, specialist routing and the authorization regression corrections. The public path does not receive private companion context.
+- Current main includes the owner Knowledge-to-Action brief, shared-only Admin/Inquisitor briefs, the Lord Vader-only archive path, specialist routing and the authorization regression corrections. The public path does not receive private companion context.
 - Production D1 read-back confirms knightfall-forum does not yet contain chaos_order100_experiences. The learning control is enabled and the Eye control is not paused, but the new episodic table is not live.
 - Production Worker knightfall-api is still serving version 40a6d717-d15f-4fe9-ab18-963e056ce6c9 (version 2067), deployed at 2026-12-07T10:33:47Z. This predates the Knowledge-to-Action source commits later that day. The production Worker has not yet been updated with this work.
 - The production migration workflow .github/workflows/apply-d1-migrations.yml requires the explicit confirm_production=true input and the dedicated CLOUDFLARE_D1_MIGRATION_TOKEN. Routine Worker deployment deliberately does not apply migrations.
 
-**Current status:** source implementation and the relevant CI suites are verified; production activation is not. The remaining release sequence is explicit approval of the reviewed D1 migration, application and read-back of the new table, manual production Worker deployment, then authenticated Osiris/Admin/Isis acceptance proving the shared/private evidence boundary. No neural checkpoint or model weights were changed by the Knowledge-to-Action work.
+**Current status:** source implementation and the relevant CI suites are verified; production activation is not. The remaining release sequence is explicit approval of the reviewed D1 migration, application and read-back of the new table, manual production Worker deployment, then authenticated Lord Vader/Admin/Inquisitor acceptance proving the shared/private evidence boundary. No neural checkpoint or model weights were changed by the Knowledge-to-Action work.
 
 
 ## 7 December 2026 production activation read-back
@@ -200,7 +200,7 @@ A fresh production read-only check was performed after the Knowledge-to-Action s
 - The protected workflow is `.github/workflows/apply-d1-migrations.yml`. It requires an explicit `confirm_production=true` workflow-dispatch input and dedicated Actions secrets `CLOUDFLARE_D1_MIGRATION_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. It applies migrations through Wrangler's remote D1 migration mechanism.
 - The available GitHub connection can inspect repository files and workflow runs, but does not expose the GitHub Actions workflow-dispatch operation. No direct SQL write or alternate deployment path was used to bypass the protected migration workflow.
 
-**Activation status: source and CI ready; production migration pending; Worker deployment pending; role-by-role production verification pending.** The user's approval to proceed with the migration has already been given. The remaining manual gate is to run the protected workflow in GitHub Actions with `confirm_production=true`. Once it succeeds, verify the table and indexes in production, deploy the Worker through the repository's supported deployment path, and test the Osiris, Isis, Admin and public experiences independently.
+**Activation status: source and CI ready; production migration pending; Worker deployment pending; role-by-role production verification pending.** The user's approval to proceed with the migration has already been given. The remaining manual gate is to run the protected workflow in GitHub Actions with `confirm_production=true`. Once it succeeds, verify the table and indexes in production, deploy the Worker through the repository's supported deployment path, and test the Lord Vader, Inquisitor, Admin and public experiences independently.
 
 Do not describe episodic retrieval as neural weight training. The feature stores bounded, verified experiences in D1 and retrieves them as context; it does not update the model's parameters.
 
