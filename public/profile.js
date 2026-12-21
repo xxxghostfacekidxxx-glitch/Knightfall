@@ -83,9 +83,9 @@ function render(d,adminView=false,ownProfile=false,signedIn=true){
   };
 
   const u=d.user;
-  const rankTitle=u.role==="god"?"Osiris":u.role==="admin"&&Number(u.is_isis)===1?"Isis":"";
-  const rankClass=rankTitle==="Osiris"?"god":rankTitle==="Isis"?"isis":u.public_title==="Bot Creator"?"creator":"standard";
-  const badgeTitle=rankTitle||u.public_title||(u.role==="admin"?"Administrator":u.role==="moderator"?"Moderator":"Member");
+  const rankTitle=u.role==="god"&&Number(u.is_lord_vader)===1?"Lord Vader":u.role==="admin"&&Number(u.is_inquisitor)===1?"Inquisitor":"";
+  const rankClass=rankTitle==="Lord Vader"?"lord-vader":rankTitle==="Inquisitor"?"inquisitor":u.public_title==="Bot Creator"?"creator":"standard";
+  const badgeTitle=rankTitle||u.public_title||(u.role==="god"?"Unverified GOD · blocked":u.role==="admin"?"Administrator":u.role==="moderator"?"Moderator":"Member");
   const avatar=safeExternalUrl(u.avatar_url)?'<img class="avatar-img" src="'+esc(safeExternalUrl(u.avatar_url))+'" alt="Profile picture of '+esc(u.display_name||u.username)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="avatar" aria-hidden="true">'+esc((u.display_name||u.username).slice(0,1).toUpperCase())+'</div>';
   const safeWebsite = safeExternalUrl(u.website_url);const online=u.is_online?'<span class="presence online">● online</span>':'<span class="presence">● offline</span>';
   const actions=adminView?'<span class="admin-view">READ-ONLY ADMIN INSPECTION</span>':ownProfile?'<div class="profile-actions"><a class="action" href="/profile-edit.html">Edit profile</a><a class="action" href="/profile-edit.html#studio-appearance">🎨 Themes</a><a class="action primary" href="/avatar-studio.html">Design my misfit</a><a class="action" href="/die-ary.html">Open my Die-ary</a><a class="action" href="/friends.html">Manage friends</a></div>':!signedIn?'<div class="profile-actions"><a class="action primary" href="/auth.html?next=%2Fprofile.html">Sign in to connect</a></div>':'<div class="profile-actions"><button id="friend" class="action primary">' + (u.is_blocked?"Blocked":u.is_blocked_by?"Unavailable":u.friend_status==="accepted"?"Friends ✓":u.friend_status==="pending"&&u.friend_request_direction==="incoming"?"Accept request":u.friend_status==="pending"?"Cancel request":"Add friend") + '</button><button id="follow" class="action">'+(u.is_following?"Following":"Follow")+'</button><button id="block" class="action">'+(u.is_blocked?"Unblock":"Block")+'</button><button class="action" data-message-user="'+esc(u.username)+'"'+(u.is_blocked||u.is_blocked_by?" disabled":"")+'">Message</button></div>';
@@ -635,7 +635,7 @@ async function load(){
        }
      }
    }catch(error){console.warn("Friendship state unavailable",error);}}
-   if(me.user?.role==="god"&&ownProfile)renderDeveloperControls();
+   if(me.user?.staff_access?.can_eye_of_horus===true&&ownProfile)renderDeveloperControls();
  }catch(error){root.innerHTML="<h1>Profile temporarily unavailable</h1><p>"+esc(error.message)+"</p><p>Profile data could not be loaded. Your profile has not been deleted.</p><div class=\"profile-actions\"><button class=\"action primary\" type=\"button\" id=\"retry-profile\">Retry profile</button><a class=\"action\" href=\"/members.html\">Browse members</a><a class=\"action\" href=\"/account.html\">Account settings</a></div>";root.querySelector("#retry-profile")?.addEventListener("click",()=>{root.innerHTML="<p>Loading profile…</p>";load();},{once:true});}
 }
 root.addEventListener("kf:profile-section-mounted",refreshProfileJump);
