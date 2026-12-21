@@ -351,8 +351,9 @@ const rows=[
 ]; 
 export const mindResearch=Object.freeze(rows.map(([id,category,title,source,url,type,description,tags])=>Object.freeze({id,category,title,source,url,type,description,tags})));
 export function searchMindResearch(query="",category=""){
+ const normalizedCategory=category==="Osiris Personal Archive"?"Lord Vader Personal Archive":category;
  const words=String(query).toLowerCase().replace(/[^a-z0-9\s]/g," ").trim().split(/\s+/).filter(Boolean).slice(0,12);
- return mindResearch.filter(r=>(!category||r.category===category)&&words.every(w=>[r.title,r.tags,r.description,r.source,r.category].join(" ").toLowerCase().replaceAll("-"," ").includes(w)));
+ return mindResearch.filter(r=>(!normalizedCategory||r.category===normalizedCategory)&&words.every(w=>[r.title,r.tags,r.description,r.source,r.category].join(" ").toLowerCase().replaceAll("-"," ").includes(w)));
 }
 export function relevantOsirisResearch(message){
  const q=String(message||"").toLowerCase().replace(/[^a-z0-9\s-]/g," ").slice(0,1200);
