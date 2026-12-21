@@ -4,7 +4,8 @@ import {handleRepositoryStages} from "./chaos-repository-stages.mjs";
 
 async function call(user){
  const request=new Request("https://api.ash-fall.com/api/chaos/repository-stages",{method:"GET"});
- const env={DB:{prepare(){return {bind(){return {all:async()=>({results:[]})}}}}}};
+ const statement={bind(){return statement},all:async()=>({results:[]}),first:async()=>null,run:async()=>({success:true})};
+ const env={DB:{prepare(){return statement}}};
  const url=new URL(request.url);
  return handleRepositoryStages(request,env,url,{
   requireUser:async()=>user,
