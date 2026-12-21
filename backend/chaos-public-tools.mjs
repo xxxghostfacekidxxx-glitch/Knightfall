@@ -42,7 +42,7 @@ export const PUBLIC_PAGES = Object.freeze([
   {title:"Celestial Sanctum",url:"/celestial-sanctum.html",terms:"celestial sanctum tarot numerology zodiac astronomy symbolic astrology study"},
   {title:"Serrated Signal",url:"/music.html",terms:"music rhythm metronome tap tempo serrated signal"},
   {title:"Theban Alphabet Studio",url:"/theban-translator.html",terms:"theban cipher alphabet glyph encode decode occult script"},
-  {title:"Miss Chaos Abilities Guide",url:"/miss-chaos-guide.html",terms:"what can miss chaos do capabilities guide ai tools how to use assistant member osiris isis private modes permissions creator code research demo"}
+  {title:"Miss Chaos Abilities Guide",url:"/miss-chaos-guide.html",terms:"what can miss chaos do capabilities guide ai tools how to use assistant member Lord Vader Inquisitor private modes permissions creator code research demo"}
 ]);
 /** Public site map. Every destination is resolved through the maintained page catalog. */
 const SITE_MAP_AREAS = Object.freeze([
