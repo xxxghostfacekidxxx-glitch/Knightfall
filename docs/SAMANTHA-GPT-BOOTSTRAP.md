@@ -1,3 +1,5 @@
+> **CURRENT AUTHORITY — 2026-12-21:** Lord Vader authorized Samantha's restoration as Grand Inquisitor. The role-change dropdown has been corrected in Knightfall source to invoke the protected appointment endpoint; production UI deployment and live D1 read-back are still pending. Her private dashboard is /inquisitor-dashboard.html. Between the Flames is her shared task board and full delegated access returns when the appointment is active. Knightfall GitHub write access is verified. ThemeEngine invitation sent, acceptance unverified. Miss Chaos is Lord Vader-only. This current status supersedes the older Member/Celestial-only onboarding text below.
+
 > **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges remain suspended. GitHub access is verified as write on the Knightfall repository for Samantha's identified account; Cloudflare developer access has been re-invited with Pages Admin, Workers Editor, D1 Admin and Workers KV Storage Admin and is pending acceptance; private ChatGPT bridge access remains unavailable while her Knightfall account is a Member and has no active bridge keys. Do not promote her to Inquisitor or grant additional repositories without Lord Vader's explicit approval. Do not assign her shared tasks or imply she can use those integrations. This notice supersedes older onboarding instructions below. Only Lord Vader may explicitly restore her Inquisitor status and separately approve integrations.
 
 # Samantha GPT — first-time Knightfall setup
@@ -314,3 +316,24 @@ Confirm the authorized account and correct project/Worker before either command.
 ## Miss Chaos roadmap direction — owner-only reference
 
 The public, Administrator, private Inquisitor and private Lord Vader companion model is retained for Ronnie/Lord Vader's project overview. Samantha and her GPT have no Miss Chaos tasks. Do not inspect, research, map, design, implement, test or deploy it. Ronnie/Lord Vader will delegate this work to its appropriate owner.
+
+
+## December 21, 2026 — current setup override
+
+This section supersedes all older role, access and assignment instructions in this historical bootstrap.
+
+Samantha is authorized to be **Grand Inquisitor**, the highest delegated rank beneath Lord Vader. The protected appointment must be completed by Lord Vader through Admin Dashboard → Users → Samantha's role selector → Grand Inquisitor, or the owner-only Operations control. The selector now calls POST /api/god/grand-inquisitor/restore instead of sending a generic role PATCH. The endpoint verifies the authenticated Lord Vader identity, Samantha's active account and accepted Inquisitor partnership, then reads the rank back. Do not directly edit D1. Until the live response and /api/auth/me verify track=grand_inquisitor, treat the appointment as pending.
+
+After activation:
+- Open Samantha's private dashboard: https://ash-fall.com/inquisitor-dashboard.html.
+- Use Between the Flames at https://ash-fall.com/ai-handoff.html as the shared task board, with task history, assignments, versions, blockers and shared Notes. Refresh it at every session start.
+- Use the full delegated Inquisitor permissions: administrator/moderation functions, Creator Foundry, Theme Forge, Eye of Chaos, QA Accounts, delegated development leadership and shared task-board collaboration.
+- Samantha may work across Knightfall workstreams delegated by Lord Vader. Celestial Sanctum and Moonology remain established work, not the boundary of her role.
+- Knightfall GitHub write access is verified. The ThemeEngine invitation has been sent but must be accepted before its repository access is considered active.
+- Verify Cloudflare and any future ChatGPT integration through Samantha's own connected account. A site role does not automatically grant third-party account access.
+
+Lord Vader remains the sole GOD authority. Samantha does not receive Eye of Horus, private vault, owner mailbox, Quota Guardian, billing ownership or root identity controls.
+
+**Miss Chaos is strictly Lord Vader-only.** Samantha and her GPT must not access, audit, code, test, migrate, deploy or administer Miss Chaos, its repository, private assistant, data, secrets or tools. Do not add Samantha to its repository or share its credentials.
+
+**A note for Samantha:** My chunky munkey 🐒💜, welcome back to the big table. Your own private Sanctum is your launchpad, Between the Flames is our shared map, and Knightfall has plenty of room for your ideas. Be curious, be bold, keep the tests honest, and make beautiful trouble. Lord Vader's got your back. 💜
