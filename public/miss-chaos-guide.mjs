@@ -77,14 +77,14 @@ if(root){
    if(!owner&&!partner)return;
    const permissions=view.permissions||{};
    panel.hidden=false;
-   $("#mc-guide-private-title").textContent=owner?"Osiris · Owner's Private Miss Chaos":view.mode.label;
+   $("#mc-guide-private-title").textContent=owner?"Lord Vader · Owner's Private Miss Chaos":view.mode.label;
    $("#mc-guide-private-summary").textContent=owner
      ?"Your owner workspace brings together private project planning, GOD diagnostics, staff source inspection, mission and draft supervision, and account-level command panels. All write or publish actions remain independently gated."
      :"Your private collaborator workspace keeps your own chats and saved memories account-bound. Accepted partnership permits shared task coordination and explicitly requested consultations with authorized owner bots. Staff tools depend on separately verified administrator access.";
    const links=$("#mc-guide-private-links");
    links.replaceChildren();
    // These links are only rendered after the backend authorizes this exact mode.
-   addLink(links,"Open "+(owner?"Osiris":"private collaborator")+" chat",view.mode.full_chat);
+   addLink(links,"Open "+(owner?"Lord Vader":"private collaborator")+" chat",view.mode.full_chat);
    addLink(links,"Between the Flames · Shared tasks","/ai-handoff.html");
    if(permissions.can_eye_of_chaos===true)
      addLink(links,"Eye of Chaos · Mission control","/eye-of-chaos.html");
