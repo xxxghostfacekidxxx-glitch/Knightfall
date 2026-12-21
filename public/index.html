@@ -17,13 +17,20 @@
     (async()=>{
       const profile="/profile.html";
       const login="/auth.html?mode=login&next="+encodeURIComponent(profile);
-      try{
-        const response=await fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"});
-        if(response.ok){
+      // Match the shared navigation bootstrap: a transient KV/API delay must
+      // not send an already-authenticated member back to the login screen.
+      const delays=[0,600,1800];
+      for(const delay of delays){
+        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+        try{
+          const response=await fetch("https://api.ash-fall.com/api/auth/me",{credentials:"include",cache:"no-store"});
+          if(response.status===401||response.status===403)break;
+          if(!response.ok)continue;
           const data=await response.json().catch(()=>null);
           if(data?.user){location.replace(profile);return;}
-        }
-      }catch{}
+          if(data?.session_pending===false)break;
+        }catch{}
+      }
       location.replace(login);
     })();
   </script>
