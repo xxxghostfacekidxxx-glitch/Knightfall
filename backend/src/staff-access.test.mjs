@@ -143,5 +143,5 @@ test("a second GOD-role account cannot authenticate as Lord Vader",async()=>{
  const me=await request("/api/auth/me");
  assert.equal((await me.json()).user,null);
  assert.equal((await request("/api/admin/chaos-lab/config")).status,403);
- assert.equal((await request("/api/vault/folders")).status,401);
+ assert.equal((await request("/api/vault/folders")).status,403);
 });
