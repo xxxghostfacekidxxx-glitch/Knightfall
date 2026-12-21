@@ -571,7 +571,11 @@ function applyProfileLayout(layout){const selectors={favorites:".profile-favorit
 
 async function load(){
  let identity;
- const initialIdentity=()=>identity??=(async()=>(await window.KnightfallIdentity?.initial?.())??api("/api/auth/me"))();
+ const initialIdentity=()=>identity??=(async()=>{
+   const shared=window.KnightfallIdentity;
+   if(shared?.available===true&&typeof shared.initial==="function")return shared.initial();
+   return api("/api/auth/me");
+ })();
  try{
    if(adminUserId){
      const me=await initialIdentity(); if(!["admin","god"].includes(me.user?.role)) throw Error("Administrator access required.");
