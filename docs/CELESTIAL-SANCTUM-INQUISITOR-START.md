@@ -1,7 +1,5 @@
 > **CURRENT AUTHORITY — 2026-12-21:** This remains Samantha's Celestial Sanctum project guide, but it is one workstream within her broader Grand Inquisitor delegation. Lord Vader has authorized her restoration as Grand Inquisitor; the protected appointment and production read-back are still required before site capabilities are treated as active. Her private dashboard is /inquisitor-dashboard.html and Between the Flames is the shared task board. Miss Chaos remains Lord Vader-only and is not part of this project.
 
-> **Current access status (2026-12-21):** Samantha is an active standard Member, not an Inquisitor. Her delegated privileges remain suspended. GitHub access is verified as write on the Knightfall repository for Samantha's identified account; Cloudflare developer access has been re-invited with Pages Admin, Workers Editor, D1 Admin and Workers KV Storage Admin and is pending acceptance; private ChatGPT bridge access remains unavailable while her Knightfall account is a Member and has no active bridge keys. Do not promote her to Inquisitor or grant additional repositories without Lord Vader's explicit approval. The Celestial onboarding plan below is paused and must not be treated as an active assignment unless Lord Vader explicitly reauthorizes her.
-
 # Celestial Sanctum — Inquisitor project assignment
 Updated 2026-12-04 | an established Celestial workstream within Samantha's broader Knightfall delegation.
 Samantha directs the work. This outline is a starting point, not a limit on what she may improve.
