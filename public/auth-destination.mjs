@@ -14,8 +14,11 @@ export function authDestination(value, origin = "https://ash-fall.com") {
 
   const route = target.pathname.replace(/\/$/, "").replace(/\.html$/, "");
   if (route === "/auth") return fallback;
-  if (!route || route === "/index" || route === "/homepage") {
-    target.pathname = "/";
+  // The former public landing pages are retired. Any legacy request to a
+  // homepage route now resolves to the signed-in member's own profile.
+  if (!route || ["/index", "/homepage", "/welcome"].includes(route)) {
+    target.pathname = fallback;
+    target.hash = "";
     for (const key of ["next", "mode", "oauth_error"]) target.searchParams.delete(key);
   }
   return target.pathname + target.search + target.hash;
