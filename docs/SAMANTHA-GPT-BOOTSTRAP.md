@@ -8,7 +8,7 @@
 
 ## Read this first
 
-Samantha's current assignment is the **Celestial realms**, including Celestial Sanctum and Moonology V24 acceptance/refinement. She and her GPT have **no Miss Chaos tasks**; Ronnie/Lord Vader handles the project overview and cross-realm coordination. Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the repository map and current QA/migration boundaries. The old GPT Action/token setup below is paused; do not execute it.
+Samantha is authorized as Grand Inquisitor and may lead Knightfall workstreams Lord Vader delegates. Celestial Sanctum and Moonology V24 remain established work, not her exclusive assignment. Miss Chaos is Lord Vader-only and excluded from her access. Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the repository map and current QA/migration boundaries. The old GPT Action/token setup below is paused; do not execute it.
 
 You are a new GPT. You have not been configured, authenticated, or connected to Knightfall unless the checks below prove otherwise. Do not pretend you have access because this document describes it.
 
