@@ -22,7 +22,7 @@ async function mockApi(page,kind="owner"){
    status,contentType:type,headers:{"access-control-allow-origin":BASE,"access-control-allow-credentials":"true"},
    body:type==="application/json"?JSON.stringify(data):data
   });
-  if(path==="/api/auth/me"){const user={id:isOwner?93:24,username:isOwner?"osiris-tester":"regular-member",role:isOwner?"god":"member",status:"active"};return respond({user:{...user,staff_access:staffCapabilities(user)}});}
+  if(path==="/api/auth/me"){const user={id:isOwner?93:24,username:isOwner?"osiris-tester":"regular-member",role:isOwner?"god":"member",status:"active",is_lord_vader:isOwner?1:0};return respond({user:{...user,staff_access:staffCapabilities(user)}});}
   if(path==="/api/chaos/modes")return respond({modes:isOwner?[
    {id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"},
    {id:"owner",label:"Osiris · Private Chaos",full_chat:"/miss-chaos.html?companion=owner"}
