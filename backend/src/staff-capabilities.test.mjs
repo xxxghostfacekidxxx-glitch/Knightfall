@@ -19,7 +19,7 @@ test("Level 1 has two mutually exclusive job tracks at identical rank",()=>{
 });
 test("Administrator inherits both tracks, God inherits both plus Eye of Horus",()=>{
  const admin=staffCapabilities({role:"admin"});
- const god=staffCapabilities({role:"god"});
+ const god=staffCapabilities({role:"god",is_lord_vader:1});
  assert.equal(admin.level,2);assert.equal(god.level,4);
  for(const cap of ["can_create","can_moderate","unlimited_bots","advanced_bot_builder"]) {
   assert.equal(admin[cap],true);assert.equal(god[cap],true);
