@@ -1,6 +1,8 @@
 # Between the Flames — project roadmap and continuation register
 Updated 2026-11-27. Start here for both project collaborators and their assistants.
 
+> **Current role and access policy (2026-12-21):** Lord Vader is the sole GOD-mode authority. Inquisitor replaces the former Isis delegated rank and retains its full permission set, including Theme Crew editing, publishing, rollback, delegated development review, and approved project workflows. Inquisitor requires both the accepted partner record and active Administrator status. Members may select available themes and customize only their own profile. The live account check found one active GOD account and no active Inquisitor; the former partner account remains a standard Member with delegated access suspended. Its accepted partnership record is retained for history and grants no Inquisitor/shared-handoff powers while the account is a Member. Samantha's GPT, Cloudflare, and GitHub access remain suspended. Historical Osiris/Isis references are legacy labels, not permission grants.
+
 **Current work order and brainstorming index:** [Between the Flames execution outline](BETWEEN-THE-FLAMES-EXECUTION.md). Live task cards remain authoritative; use at most three actionable IDs at a time.
 
 **Canonical live assignments:** https://ash-fall.com/ai-handoff.html (accepted accounts only). This is the project directory and phase history, not a competing task board. Search by permanent ID or workstream, not a card's temporary display position. The production D1 read-back after reconciliation was 199 active tasks: 7 done, 82 in progress, 110 to do. This is a dated snapshot, not a live counter. No feature acceptance was inferred from documentation.
