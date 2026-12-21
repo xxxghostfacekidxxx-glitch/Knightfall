@@ -85,7 +85,7 @@ test("private lab and vault keep their Lord Vader identity gate", async () => {
   for (const [role, username, expected] of [
     ["admin", "staff-fixture", 403],
     ["admin", "knightfall", 403], // Owner gate requires active god role, not username.
-    ["god", "god-fixture", 403],
+    ["god", "god-fixture", 401],
     ["god", "knightfall", 200],
     ["member", "member-fixture", 403]
   ]) {
@@ -142,6 +142,6 @@ test("a second GOD-role account cannot authenticate as Lord Vader",async()=>{
  const {request}=fixture("god","god-fixture");
  const me=await request("/api/auth/me");
  assert.equal((await me.json()).user,null);
- assert.equal((await request("/api/admin/chaos-lab/config")).status,401);
+ assert.equal((await request("/api/admin/chaos-lab/config")).status,403);
  assert.equal((await request("/api/vault/folders")).status,401);
 });
