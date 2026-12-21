@@ -19,12 +19,12 @@ test("the five QA fixtures preserve the approved names and distinct permissions"
  assert.equal(QA_FIXTURES.some(x=>/isis|osiris/i.test(x.username)),false);
 });
 
-test("only active Osiris or verified Isis can reach QA account management",async()=>{
- for(const user of [actor("admin"),actor("moderator"),actor("member",{public_title:"Digital Creator"}),actor("god",{status:"suspended"}),actor("admin",{is_isis:1,status:"suspended"})]){
+test("only active Osiris or verified Inquisitor can reach QA account management",async()=>{
+ for(const user of [actor("admin"),actor("moderator"),actor("member",{public_title:"Digital Creator"}),actor("god",{status:"suspended"}),actor("admin",{is_inquisitor:1,status:"suspended"})]){
   const result=await handleQaAccountManagement(request(),{},{pathname:"/api/admin/qa-accounts"},{getUser:async()=>user,json,origin});
   assert.equal(result.status,403);
  }
- for(const user of [actor("god"),actor("admin",{is_isis:1})]){
+ for(const user of [actor("god"),actor("admin",{is_inquisitor:1})]){
   const result=await handleQaAccountManagement(request(),{},{pathname:"/api/admin/qa-accounts"},{getUser:async()=>user,json,origin});
   assert.equal(result.status,503);
  }
@@ -74,7 +74,7 @@ test("QA fixture entitlements enforce the actual five and ten bot-slot limits",(
 });
 
 
-test("restricted console is served only after server-side Osiris or verified Isis authorization",async()=>{
+test("restricted console is served only after server-side Osiris or verified Inquisitor authorization",async()=>{
  const denied=await handleQaAccountManagement(request(),{QA_DB:{}},{pathname:"/api/admin/qa-accounts/console"},{getUser:async()=>actor("admin"),json,origin});
  assert.equal(denied.status,403);
  const allowed=await handleQaAccountManagement(request(),{QA_DB:{}},{pathname:"/api/admin/qa-accounts/console"},{getUser:async()=>actor("god"),json,origin});
@@ -87,12 +87,12 @@ test("restricted console is served only after server-side Osiris or verified Isi
  assert.match(html,/cache:"no-store"/);
 });
 
-test("Osiris and verified Isis can mint short-lived scoped QA agent sessions",async()=>{
+test("Osiris and verified Inquisitor can mint short-lived scoped QA agent sessions",async()=>{
  const store=new Map(),calls=[];
  const sessions={async put(k,v,opts){store.set(k,{value:JSON.parse(v),opts});},async get(k){return store.get(k)?.value||null;},async list({prefix}){return {keys:[...store.keys()].filter(k=>k.startsWith(prefix)).map(name=>({name}))};},async delete(k){store.delete(k);}};
  const req=new Request("https://api.ash-fall.com/api/admin/qa-sessions",{method:"POST",headers:{Cookie:"knightfall_session=browser-session","content-type":"application/json"},body:JSON.stringify({label:"Isis QA GPT",expires_in_seconds:7200})});
  const tokens=["a".repeat(24),"b".repeat(64)];let n=0;
- const result=await handleQaAccountManagement(req,{SESSIONS:sessions},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("admin",{is_isis:1,username:"isis"}),json,origin,randomToken:()=>tokens[n++],audit:async(...args)=>calls.push(args)});
+ const result=await handleQaAccountManagement(req,{SESSIONS:sessions},{pathname:"/api/admin/qa-sessions"},{getUser:async()=>actor("admin",{is_inquisitor:1,username:"isis"}),json,origin,randomToken:()=>tokens[n++],audit:async(...args)=>calls.push(args)});
  assert.equal(result.status,201);
  assert.equal(result.body.session.actor,"isis");
  assert.equal(result.body.session.scope,"qa:accounts");
