@@ -28,7 +28,7 @@ This is a durable continuation record of the user's requests and the implementat
 - The assistant wrote and verified tasks directly in the live Cloudflare D1 `ai_handoff_tasks` register. Existing 152 tasks preserved; later count **211**, including recent theme, arena, legendary art, creator tools, forum and other work. The chat-wide full repository/history audit is **not complete**.
 
 ## Other project continuity
-- Repository: `xxxghostfacekidxxx-glitch/Knightfall`; site `ash-fall.com`; Cloudflare Pages/Workers/D1. User role **Osiris** and partner role **Isis**; GOD/owner-only private tools require authorization. Avoid promising production success without deployment and smoke tests.
+- Repository: `xxxghostfacekidxxx-glitch/Knightfall`; site `ash-fall.com`; Cloudflare Pages/Workers/D1. User role **Lord Vader** and partner role **Inquisitor**; owner-only private tools require authorization. Avoid promising production success without deployment and smoke tests.
 - Priorities: (1) preserve and reconcile live Between the Flames task list; (2) actual code integration for legendary characters, art and themes; (3) real forum categories, source-backed drafts, supervised publishing; (4) arcade and messaging QA; (5) broad codebase and historical idea audit.
 - Do not confuse concept image generation with saved site assets. The generated four-character cinematic illustration was shown in chat, but its import into Creator Foundry was not verified.
 
