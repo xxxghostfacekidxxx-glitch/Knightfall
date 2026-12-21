@@ -50,7 +50,7 @@ test('Owner writes reject a missing browser Origin',async()=>{
  const env=stub();
  const url=new URL('https://api.ash-fall.com/api/ai-handoff/tasks');
  const req=request('/tasks','POST',{title:'Test'},'');
- const r=await handleAiHandoff(req,env,url,args(async()=>({id:1,role:'god'}),env));
+ const r=await handleAiHandoff(req,env,url,args(async()=>({id:1,role:'god',status:'active',is_lord_vader:1}),env));
  assert.equal(r.status,403);
 });
 test('Accepted invited member can accept invitation from their own session',async()=>{
