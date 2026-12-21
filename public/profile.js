@@ -532,7 +532,7 @@ function connectProfileJump(jump){
     activate(visible[0].target.id);
   },{rootMargin:"-110px 0px -64% 0px",threshold:0});
   for(const link of links){
-    const target=root.querySelector(link.hash);
+    const target=document.getElementById(decodeURIComponent(link.hash.slice(1)));
     if(target)profileJumpObserver.observe(target);
   }
 }
@@ -556,7 +556,7 @@ function refreshProfileJump(){
   for(const [selector,label] of sections){
     const section=root.querySelector(selector);
     if(!section||section.hidden)continue;
-    const id=section.id||"profile-section-"+label.toLowerCase();
+    const id=section.id||"profile-section-"+label.toLowerCase().replace(/\s+/g,"-");
     section.id=id;
     const link=document.createElement("a");link.href="#"+id;link.textContent=label;jump.append(link);
   }
