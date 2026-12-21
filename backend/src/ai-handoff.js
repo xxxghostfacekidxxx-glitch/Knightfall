@@ -86,7 +86,7 @@ export async function handleAiHandoff(request,env,url,{getUser,json,origin,rateL
  if(!await ready(env))return respond({error:'Shared handoff storage is awaiting its production D1 migration.'},503);
  const rights=staffCapabilities(user),isGod=rights.can_eye_of_horus===true, invite=await partner(env);
  const isAccepted=!!invite&&invite.user_id===user.id&&invite.status==='accepted'&&rights.rank_code==='inquisitor';
- const isPending=!!invite&&invite.user_id===user.id&&invite.status==='pending';
+ const isPending=!!invite&&invite.user_id===user.id&&invite.status==='pending'&&user.status==='active'&&user.role==='admin';
  const canRead=isGod||isAccepted;
  const path=url.pathname.slice(PREFIX.length)||'/';
  if(path==='/'&&request.method==='GET'){
@@ -109,6 +109,7 @@ export async function handleAiHandoff(request,env,url,{getUser,json,origin,rateL
    if(!body||typeof body!=='object'||Array.isArray(body))return respond({error:'Invalid request.'},400);
  }
  if(path==='/accept'&&request.method==='POST'){
+   if(user.status!=='active'||user.role!=='admin')return respond({error:'Only an active administrator can accept the Inquisitor invitation.'},403);
    if(!isPending)return respond({error:'No pending invitation for this account.'},403);
    const change=await env.DB.prepare("UPDATE ai_handoff_partner SET status='accepted',accepted_at=CURRENT_TIMESTAMP WHERE slot=1 AND user_id=? AND status='pending'").bind(user.id).run();
    return Number(change.meta?.changes||0)?respond({ok:true,role:'partner'}):respond({error:'Invitation changed. Refresh.'},409);
