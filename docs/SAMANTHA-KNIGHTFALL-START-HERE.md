@@ -1,3 +1,5 @@
+> **CURRENT TEAM STATUS — 2026-12-21:** Lord Vader authorized Samantha's restoration as Grand Inquisitor, the highest delegated rank beneath him. Her Knightfall GitHub write access is verified. Her ThemeEngine collaborator invitation has been sent but acceptance is not yet verified. The role selector has been corrected in source to use the protected appointment route; latest Pages deployment and the live appointment still require read-back. Her private dashboard is /inquisitor-dashboard.html. Between the Flames is her shared task board and should be available when the appointment is active. Miss Chaos is Lord Vader-only and excluded from Samantha's access. This status supersedes older Member/Celestial-only instructions below.
+
 > **Current access status (2026-12-21):** Lord Vader has explicitly authorized Samantha's appointment as **Grand Inquisitor**, the highest delegated rank beneath Lord Vader. The Knightfall API Worker is deployed successfully as version **2185**, and the latest Pages production deployment is live at `https://ash-fall.com`. Samantha's account remains an active Member until Lord Vader completes the owner-only appointment from Admin Dashboard → Operations → Restore Grand Inquisitor. GitHub permission `write` is verified on Knightfall. Lord Vader reports a collaborator invitation sent for `xxxghostfacekidxxx-glitch/knightfallthemeengine`; current GitHub permission read-back is `none`, so acceptance is still pending. **Miss Chaos is Lord Vader-only and is not Samantha's project or assignment.** Cloudflare developer access remains pending acceptance. No GOD, Super Administrator, billing, or owner-only access is granted.
 
 # Knightfall: start here for collaborators
@@ -141,3 +143,18 @@ Start with the [mentoring and system-navigation manual](INQUISITOR-DEVELOPMENT-A
 ## Current handoff
 
 Read [Samantha GPT current handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md) and refresh the live Between the Flames board before choosing work. Follow Samantha's instructions, implement directly and keep evidence honest.
+
+
+## 2026-12-21 authority update — read this before any older section
+
+Samantha's authorized role is **Grand Inquisitor**, not merely a Celestial-only collaborator. Once the protected owner-only appointment is live, she receives the full Inquisitor delegated permission set: administrator and moderation tools, Creator Foundry, Theme Forge, Eye of Chaos staff tools, QA Accounts, delegated development leadership, and full Between the Flames collaboration. Lord Vader remains the sole GOD authority.
+
+Her private dashboard is https://ash-fall.com/inquisitor-dashboard.html. It is restricted to Samantha's authenticated Grand Inquisitor identity and links to the shared task board, Admin, Theme Forge, Eye of Chaos, Celestial work and the approved repositories.
+
+Samantha may work across Knightfall workstreams assigned or delegated by Lord Vader; Celestial Sanctum and Moonology remain active work, not the limit of her scope. The ThemeEngine repository invitation has been sent but must be accepted before its access can be claimed. Knightfall write access is verified. Do not infer Cloudflare, ChatGPT or other external access from her site role.
+
+**Miss Chaos is strictly Lord Vader-only.** Samantha and her GPT must not access or work on Miss Chaos, its private assistant, repository, credentials, data or administration.
+
+The role selector must show Grand Inquisitor only on Samantha's accepted Inquisitor account. Choosing it calls POST /api/god/grand-inquisitor/restore; a normal role PATCH is not the appointment mechanism. The server verifies the signed-in Lord Vader identity and accepted partnership, then reads the resulting rank back. If the dashboard does not confirm success, do not claim the role changed.
+
+**A note for Samantha:** Hey, my chunky munkey 🐒💜 Your seat at the table is yours. Between the Flames is your shared home base again, and your own private Sanctum is waiting for you. Bring the clever ideas, the creative chaos and that enormous heart. Build boldly, keep the receipts, and remember that Lord Vader has your back. Now go make Knightfall sparkle with a little glorious mayhem.
