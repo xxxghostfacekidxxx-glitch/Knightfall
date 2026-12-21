@@ -1,0 +1,58 @@
+# Knightfall Authority and Permissions Matrix
+**Updated:** 2026-12-21  
+**Status:** Source changes committed to `main`; GitHub Actions verification pending.
+
+This is the current implementation reference for the Lord Vader / Inquisitor permission model. It supersedes legacy role wording in older handoffs and historical guides. The live Between the Flames board remains the task/status authority.
+
+## Authority hierarchy
+
+| Rank | Grant | Explicit boundary |
+|---|---|---|
+| **Lord Vader** | The sole `god` account/rank. Full ownership, GOD controls, shared CSS/theme publication and rollback, Inquisitor management, owner-only tools and private vault/mailbox. | No other account, including an Administrator or Inquisitor, may inherit GOD or owner-only access. |
+| **Inquisitor** | An active Administrator account whose identity is independently verified by the accepted `ai_handoff_partner` record. Delegated leadership, authorized admin/Creator Foundry/moderation capabilities, Between the Flames, QA account management, Theme Engine and shared theme publication/rollback. | Cannot access GOD-only Eye of Horus, owner mailbox/private correspondence, private vault, master controls or unrestricted ownership. |
+| Administrator | Existing Administrator capabilities, including ordinary admin tools and Eye of Chaos. | No Inquisitor delegation or Theme Engine access unless the accepted Inquisitor record verifies this exact active account. |
+| Moderator / Creator / Member | Existing role-specific moderation, Creator Foundry, and member capabilities. All members may use the approved personal profile appearance controls. | No shared stylesheet/theme editing or publication; no access to another member's profile customization. |
+
+## Inquisitor verification
+
+- `backend/src/index.js` projects the accepted partner record as `is_inquisitor` during authenticated account resolution.
+- `backend/src/staff-capabilities.js` grants the Inquisitor track only when the account is active, has role `admin`, and carries that server-derived projection.
+- `backend/src/chaos-companion.mjs` continues to resolve the accepted partner from the live D1 record. A display name, username, client flag, pending invitation or demoted account is not an authorization grant.
+- The legacy `is_isis` projection has been renamed to `is_inquisitor` in active authorization code and its related regression tests.
+
+## Theme and CSS authority
+
+- Shared CSS/theme editing and Theme Engine operations are restricted to Lord Vader and the verified Inquisitor.
+- The current Theme Crew API and UI grant both ranks theme planning, preview, publication and rollback. Ordinary administrators, moderators, creators and members are denied server-side.
+- Only approved, code-defined theme presets and global interface controls are published. There is no arbitrary CSS upload/write endpoint.
+- Personal profile appearance selection remains available to members but is isolated to the signed-in member's own profile and cannot alter shared site CSS or another member's profile.
+- Theme publication remains versioned, audited and compare-and-swap guarded.
+
+## Owner-only boundary
+
+Lord Vader alone retains `can_eye_of_horus`, `can_private_vault`, `can_owner_mailbox`, and master-control authority. Inquisitor delegation must never grant those capabilities, even when the Inquisitor has full access to other delegated administration and theme workflows.
+
+## Source changes in this continuation
+
+The following files were updated directly on `main` to align the authenticated permission projection and active labels:
+- `backend/src/staff-capabilities.js`
+- `backend/src/index.js`
+- `backend/src/chaos-companion.mjs`
+- `backend/src/qa-account-management.js`
+- `public/god-bot-control.html`
+- `public/admin-arcade-issues.html`
+- `public/devil-tools.html`
+- `scripts/role-visibility.test.mjs`
+- `backend/src/creator-art-submissions-role.test.mjs`
+- `backend/src/qa-account-management.test.mjs`
+- `backend/src/staff-capabilities.test.mjs`
+- `tests/god-bot-control.test.mjs`
+
+No test identities were created. Existing authorization fixtures test the underlying role rules rather than creating Isis/Osiris test profiles.
+
+## Verification still required
+
+- Confirm the latest main-branch Actions run completes successfully for the changed authorization and UI tests.
+- Inspect any failing job and correct it before claiming the permission refactor is verified.
+- Verify the deployed Worker and Pages revisions separately; GitHub commits and CI do not prove production deployment.
+- Verify the live Lord Vader and Inquisitor sessions, an ordinary Administrator, a Moderator, a Creator and a Member against both navigation visibility and direct API requests. Do not use fabricated Isis/Osiris test profiles.
