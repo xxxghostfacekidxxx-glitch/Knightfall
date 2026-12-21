@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {handleEyeOfHorus,eyeBrowseQuery,EYE_DATASETS} from "./eye-of-horus.js";
 
 function setup(role="god"){
- const user=role==="guest"?null:{id:14,role,status:"active"};
+ const user=role==="guest"?null:{id:14,role,status:"active",is_lord_vader:role==="god"?1:0};
  const reads=[],writes=[];
  const env={DB:{prepare(sql){
    reads.push(sql);
