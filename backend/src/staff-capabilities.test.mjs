@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {staffCapabilities,canAccessCreatorFoundry,canAccessModeration,canAccessEyeOfChaos,canAccessEyeOfHorus,canAccessOwnerMailbox} from "./staff-capabilities.js";
+import {staffCapabilities,canAccessCreatorFoundry,canAccessModeration,canAccessEyeOfChaos,canAccessEyeOfHorus,canAccessOwnerMailbox,initialCindersBalance} from "./staff-capabilities.js";
 import {botAccessPolicy} from "./bot-creator-access.js";
 
 test("Level 1 has two mutually exclusive job tracks at identical rank",()=>{
@@ -79,7 +79,7 @@ test("Admin User Command lists Creator as a separately selectable member track",
  assert.match(api,/DELETE FROM member_bot_creator_privileges WHERE user_id=\? AND title='Digital Creator'/);
  assert.match(api,/await env\.DB\.batch\(updates\)/);
  assert.ok(api.includes("AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner"));
- assert.equal(staffCapabilities({role:"member",public_title:"Digital Creator"}).track,"creation");
+ assert.equal(staffCapabilities({role:"member",public_title:"Digital Creator",status:"active"}).track,"creation");
  assert.equal(staffCapabilities({role:"member",public_title:"Digital Creator"}).can_moderate,false);
  assert.equal(staffCapabilities({role:"member"}).can_create,false);
 });
@@ -121,4 +121,14 @@ test("suspended bot creators cannot inherit stale slot or advanced-builder grant
   assert.equal(policy.limit,0,status); // Inactive accounts have zero creation slots.
   assert.equal(policy.advanced_builder,false,status);
  }
+});
+
+test("starting Cinders balances follow verified rank rather than username or raw GOD labels",()=>{
+ assert.equal(initialCindersBalance({role:"god",status:"active",is_lord_vader:1}),1000000);
+ assert.equal(initialCindersBalance({role:"admin",status:"active",is_inquisitor:1}),1000000);
+ assert.equal(initialCindersBalance({role:"admin",status:"active"}),1000000);
+ assert.equal(initialCindersBalance({role:"moderator",status:"active"}),1000000);
+ assert.equal(initialCindersBalance({role:"member",public_title:"Digital Creator",status:"active"}),2000);
+ assert.equal(initialCindersBalance({role:"god",status:"active",is_lord_vader:0}),2000);
+ assert.equal(initialCindersBalance({role:"member",username:"knightfall",status:"active"}),2000);
 });
