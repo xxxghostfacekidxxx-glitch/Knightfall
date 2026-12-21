@@ -66,11 +66,11 @@ test("oversized source strings are not allowed to inflate coding prompt",async()
 });
 
 
-test("Miss Chaos can retrieve Osiris-private research only through the explicit owner command",async()=>{
+test("Miss Chaos can retrieve Lord Vader-private research only through the explicit owner command",async()=>{
  const {env}=fixture();
  assert.equal(await ownerLearningContext(env,"mind of madness: osiris mafia pentiti witness protection",null),"");
  const result=await ownerLearningContext(env,"mind of madness: osiris mafia pentiti witness protection",7);
- assert.match(result,/OSIRIS PRIVATE MIND OF MADNESS RESEARCH/);
+ assert.match(result,/LORD VADER PRIVATE MIND OF MADNESS RESEARCH/);
  assert.match(result,/human-mafia-pentitismo-social-life/);
  assert.match(result,/owner-only/);
  assert.match(result,/not shared with specialist learning and not model training/);
@@ -85,11 +85,11 @@ test("standard Miss Chaos receives bundled public research without database acce
  const result=publicKnowledgeToActionContext("Explain prompt injection, tool authorization and agent reliability");
  assert.match(result,/PUBLIC RESEARCH-TO-ACTION BRIEF/);
  assert.match(result,/prompt injection|tool authorization|agent reliability/i);
- assert.doesNotMatch(result,/OSIRIS PRIVATE|Osiris Personal Archive|owner-only archive/i);
+ assert.doesNotMatch(result,/LORD VADER PRIVATE|Lord Vader Personal Archive|owner-only archive/i);
  assert.match(result,/zero database reads/);
 });
 
-test("admin and Isis shared briefs exclude Osiris private archive material",async()=>{const {env}=fixture();const result=await sharedKnowledgeToActionContext(env,"Explain compiler design and compiler optimization");assert.match(result,/SHARED PRIVATE-COMPANION KNOWLEDGE-TO-ACTION BRIEF/);assert.doesNotMatch(result,/OSIRIS PRIVATE MIND OF MADNESS/);assert.doesNotMatch(result,/OSIRIS PRIVATE KNOWLEDGE/);});
+test("Administrator and Inquisitor shared briefs exclude Lord Vader private archive material",async()=>{const {env}=fixture();const result=await sharedKnowledgeToActionContext(env,"Explain compiler design and compiler optimization");assert.match(result,/SHARED PRIVATE-COMPANION KNOWLEDGE-TO-ACTION BRIEF/);assert.doesNotMatch(result,/LORD VADER PRIVATE MIND OF MADNESS/);assert.doesNotMatch(result,/LORD VADER PRIVATE KNOWLEDGE/);});
 
 test("live Miss Chaos chat route enforces server-resolved companion boundaries before context routing",async()=>{
  const {readFileSync}=await import("node:fs");
@@ -100,12 +100,12 @@ test("live Miss Chaos chat route enforces server-resolved companion boundaries b
  assert.match(route,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
  assert.match(route,/if\(!workspace\.ok\)return json\(\{error:workspace\.error,migration_required:workspace\.migration_required===true\},workspace\.status,origin\)/);
  assert.match(route,/const companionMode=workspace\.mode,workspaceScoped=workspace\.scope_filter/);
- // Only Osiris gets owner context; Isis and Admin receive the shared evidence brief.
+ // Only Osiris gets owner context; Inquisitor and Admin receive the shared evidence brief.
  assert.match(route,/if\(companionMode==="owner"\)\{try\{utilityContext\+=await ownerLearningContext\(env,message,user\.id\)/);
  assert.match(route,/else if\(companionMode==="admin"\|\|companionMode==="partner"\)\{try\{utilityContext\+=await sharedKnowledgeToActionContext\(env,message\)/);
  assert.match(route,/else if\(companionMode==="standard"\)\{try\{utilityContext\+=publicKnowledgeToActionContext\(message\)/);
  // Prompt-level restrictions are explicit as well as tool/backend permissions.
- assert.match(route,/PRIVATE ADMINISTRATOR COMPANION:[\s\S]*?You do NOT have access to Between the Flames, Isis's private workspace/);
+ assert.match(route,/PRIVATE ADMINISTRATOR COMPANION:[\s\S]*?You do NOT have access to Between the Flames, Inquisitor's private workspace/);
  assert.match(route,/PRIVATE PARTNER COMPANION:[\s\S]*?She is NOT the GOD owner/);
  assert.match(route,/PRIVATE OWNER COMPANION:[\s\S]*?Never reveal Samantha's private account conversations/);
 });
