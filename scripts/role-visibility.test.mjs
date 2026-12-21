@@ -182,3 +182,14 @@ test("private consoles and owner mailbox UI require explicit owner capabilities"
  assert.match(admin,/el\.hidden=!owner/);
  assert.match(admin,/const owner=rights\.can_eye_of_horus===true/);
 });
+
+
+test("Lord Vader identity is persisted separately from the revocable partner row",()=>{
+ const source=read("backend/src/index.js"),migration=read("backend/migrations/20261221_lord_vader_identity.sql");
+ const companion=read("backend/src/chaos-companion.mjs"),bridge=read("backend/src/ai-handoff-bridge.js");
+ assert.match(source,/site_settings lv WHERE lv\.key='lord_vader_user_id'/);
+ assert.match(migration,/INSERT OR IGNORE INTO site_settings/);
+ assert.match(migration,/FROM ai_handoff_partner[\s\S]*invited_by IS NOT NULL/);
+ assert.match(companion,/ownerId===Number\(user\.id\)/);
+ assert.match(bridge,/ownerId===Number\(user\.id\)/);
+});
