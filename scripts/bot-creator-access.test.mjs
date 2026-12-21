@@ -41,3 +41,10 @@ for(const role of ["member","god","admin","moderator"]){
  const denied=botAccessPolicy({role,status:"suspended"},100,{unlimited_slots:1,advanced_builder:1},true);
  assert.deepEqual([denied.limit,denied.unlimited,denied.advanced_builder],[0,false,false]);
 }
+
+test("bot slot entitlements require a verified active staff identity",()=>{
+ assert.equal(effectiveBotLimit({role:"god",status:"active",is_lord_vader:1},0),null);
+ assert.equal(effectiveBotLimit({role:"admin",status:"active",is_inquisitor:1},0),null);
+ assert.equal(effectiveBotLimit({role:"god",status:"active",is_lord_vader:0},0),5);
+ assert.equal(effectiveBotLimit("god",0),5);
+});
