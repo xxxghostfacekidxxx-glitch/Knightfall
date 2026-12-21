@@ -42,9 +42,9 @@ async function acceptedUser(env,user){
  const row=await env.DB.prepare("SELECT user_id,invited_by,status FROM ai_handoff_partner WHERE slot=1 LIMIT 1").first();
  let ownerId=null;try{const saved=await env.DB.prepare("SELECT value FROM site_settings WHERE key='lord_vader_user_id'").first();ownerId=Number(saved?.value)||null}catch{}
  const owner=user.role==='god'&&(Number(row?.invited_by)===Number(user.id)||ownerId===Number(user.id));
- if(owner)return staffCapabilities(user).can_eye_of_horus===true;
+ if(owner)return staffCapabilities({...user,is_lord_vader:1}).can_eye_of_horus===true;
  const inquisitor=Number(row?.user_id)===Number(user.id)&&row?.status==='accepted'&&user.role==='admin';
- return inquisitor&&staffCapabilities(user).can_handoff===true;
+ return inquisitor&&staffCapabilities({...user,is_inquisitor:1}).can_handoff===true;
 }
 async function parseJson(request){
  if(!String(request.headers.get('content-type')||'').startsWith('application/json'))return null;
