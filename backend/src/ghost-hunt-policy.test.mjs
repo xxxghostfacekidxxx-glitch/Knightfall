@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {GHOST_HUNT_CAPABILITIES,validateGhostHuntEvidenceReference,fingerprintGhostHuntEvidenceReference,verifyGhostHuntEvidenceFingerprint} from "./ghost-hunt-policy.mjs";
 
 test("Ghost Hunt is owner-only, source-provenance focused, and has no covert tracking capability",()=>{
- assert.equal(GHOST_HUNT_CAPABILITIES.visibility,"Osiris-only");
+ assert.equal(GHOST_HUNT_CAPABILITIES.visibility,"Lord-Vader-only");
  assert.equal(GHOST_HUNT_CAPABILITIES.externalDisclosure,true);
  assert.match(GHOST_HUNT_CAPABILITIES.externalDisclosureDetails,/DuckDuckGo/);
  assert.equal(GHOST_HUNT_CAPABILITIES.integrations.agencyLocationFeed.available,false);
