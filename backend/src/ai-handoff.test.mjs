@@ -60,3 +60,26 @@ test('Accepted invited member can accept invitation from their own session',asyn
  assert.equal(r.status,200);
  assert.equal((await r.json()).role,'partner');
 });
+
+test('GOD role without the verified Lord Vader identity cannot read or administer the handoff',async()=>{
+ const env=stub({user_id:42,invited_by:99,status:'accepted',username:'sam'});
+ const identity={id:99,role:'god',status:'active',is_lord_vader:0};
+ for(const route of ['','/packet']){
+  const response=await handleAiHandoff(request(route),env,new URL('https://api.ash-fall.com/api/ai-handoff'+route),args(async()=>identity,env));
+  assert.equal(response.status,403);
+ }
+ const invite=await handleAiHandoff(request('/invite','POST',{username:'sam'}),env,new URL('https://api.ash-fall.com/api/ai-handoff/invite'),args(async()=>identity,env));
+ assert.equal(invite.status,403);
+});
+test('accepted partnership alone is not Inquisitor authority without active Administrator rank',async()=>{
+ const env=stub({user_id:42,status:'accepted',username:'sam'});
+ const member=await handleAiHandoff(request('/packet'),env,new URL('https://api.ash-fall.com/api/ai-handoff/packet'),args(async()=>({id:42,role:'member',status:'active',is_inquisitor:1}),env));
+ assert.equal(member.status,403);
+ const ordinaryAdmin=await handleAiHandoff(request('/packet'),env,new URL('https://api.ash-fall.com/api/ai-handoff/packet'),args(async()=>({id:42,role:'admin',status:'active'}),env));
+ assert.equal(ordinaryAdmin.status,403);
+});
+test('non-administrator cannot accept an Inquisitor invitation',async()=>{
+ const env=stub({user_id:42,status:'pending',username:'sam'});
+ const response=await handleAiHandoff(request('/accept','POST',{}),env,new URL('https://api.ash-fall.com/api/ai-handoff/accept'),args(async()=>({id:42,role:'member',status:'active'}),env));
+ assert.equal(response.status,403);
+});
