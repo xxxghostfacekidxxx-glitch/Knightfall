@@ -39,8 +39,8 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
           async first() {
             if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: isInquisitor ? 1 : 0 };
             if (sql === "SELECT 1 FROM god_bot_accounts WHERE user_id=?") return null; // Human session fixture.
-            if (sql.includes("FROM site_settings")) return null;
             if (sql.includes("FROM users WHERE id=?")) return target;
+            if (sql.includes("FROM site_settings")) return null;
             throw Error("Unexpected SQL: " + sql);
           },
           async all() {
@@ -123,7 +123,7 @@ test("ordinary admins cannot modify or recover owner and God accounts", async ()
 
 
 test("only Lord Vader can activate the accepted partner as Inquisitor", async () => {
-  const partnerTarget = { id: 2, username: "partner-fixture", role: "member", status: "active", is_inquisitor: 1 };
+  const partnerTarget = { id: 2, username: "partner-fixture", role: "member", status: "active", is_inquisitor: 1, is_inquisitor_candidate:1 };
   const { request, writes } = fixture("admin", "staff-fixture", partnerTarget);
   const response = await request("/api/admin/users/2", "PATCH", { role: "admin" });
   assert.equal(response.status, 403);
