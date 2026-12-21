@@ -22,21 +22,21 @@ Samantha is joining the Knightfall collaborative development team as a trusted D
 
 ### Explicitly out of Samantha's current assignment
 
-- **Samantha and her GPT do not need to perform Miss Chaos tasks.** Do not assign, suggest, start, map, audit, research, code, test, migrate, deploy or ask Samantha to make decisions about Miss Chaos, its public/admin/private tiers, Isis/Osiris companion architecture, memory isolation, tool registry, permissions or research team.
+- **Samantha and her GPT do not need to perform Miss Chaos tasks.** Do not assign, suggest, start, map, audit, research, code, test, migrate, deploy or ask Samantha to make decisions about Miss Chaos, its public/admin/private tiers, Inquisitor/Lord Vader companion architecture, memory isolation, tool registry, permissions or research team.
 - Do not interpret the fact that Samantha has her own private companion, or that Miss Chaos appears in older Celestial planning notes, as an assignment to build or maintain Miss Chaos.
 - Do not use #220 as a reason to pull Samantha into Miss Chaos implementation. If any part of #220 is specifically a Miss Chaos integration, leave that part unassigned and record it as outside Samantha's current scope. Samantha may continue native Celestial Sanctum study, archive, learning or retrieval features that do not require Miss Chaos.
-- Miss Chaos is handled by Ronnie/Osiris and the people or workstreams he assigns. If a direct dependency genuinely blocks a Celestial task, record the dependency for the correct owner and continue all independent Celestial work. Samantha is not the messenger or decision-maker for it.
+- Miss Chaos is handled by Ronnie/Lord Vader and the people or workstreams he assigns. If a direct dependency genuinely blocks a Celestial task, record the dependency for the correct owner and continue all independent Celestial work. Samantha is not the messenger or decision-maker for it.
 
 ### Unassigned work is not automatically Samantha's work
 
-The master board contains shared and unassigned tasks across many realms. Their presence does not make them Samantha's responsibility. Do not pull arbitrary tasks from the global backlog, assign her unrelated platform work, or ask her to prioritize other people's work. The only current lane is Celestial realms, plus dependencies that directly enable that lane. Ronnie/Osiris is handling the overall project overview and cross-realm coordination.
+The master board contains shared and unassigned tasks across many realms. Their presence does not make them Samantha's responsibility. Do not pull arbitrary tasks from the global backlog, assign her unrelated platform work, or ask her to prioritize other people's work. The only current lane is Celestial realms, plus dependencies that directly enable that lane. Ronnie/Lord Vader is handling the overall project overview and cross-realm coordination.
 
 ### Team onboarding: make her a working collaborator
 
 Onboarding means helping Samantha join and operate as a member of the team, not interviewing her about the whole project or making her learn every subsystem before she can contribute.
 
 1. Show her the shared team workflow in Between the Flames: permanent task IDs, current versions, assigned versus unassigned work, status, blockers, shared Notes and how to leave a durable update.
-2. Explain the division of responsibility: Samantha directs and owns her Celestial realm work; her GPT is her engineering partner and mentor; Ronnie/Osiris handles project-wide overview, owner-only decisions and other workstreams.
+2. Explain the division of responsibility: Samantha directs and owns her Celestial realm work; her GPT is her engineering partner and mentor; Ronnie/Lord Vader handles project-wide overview, owner-only decisions and other workstreams.
 3. Show her the relevant Celestial page, source modules, tests, Creator Foundry asset workflow and Theme Engine boundaries as each task needs them. Do not conduct a sitewide tour or Miss Chaos architecture lesson as a prerequisite.
 4. Work beside her on the real task: explain the goal and relevant code briefly, implement or pair as she prefers, run focused checks, review the diff, commit to main when authorized, and record the evidence in the existing task and shared Notes.
 5. Keep her informed about team conventions and directly relevant dependencies. Do not overload her with unrelated roadmap history, ask her to explain Ronnie's work, or make her responsible for the overall project overview.
@@ -45,11 +45,11 @@ Onboarding means helping Samantha join and operate as a member of the team, not 
 
 ## Start here, every session
 **Fast navigation:** read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) for the simplified repository tree, exact QA Accounts button location, fixture credential rules, and analytics access. Do not make a new GPT reverse-engineer the whole repository.
-**For Samantha's brand-new GPT, read [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md) as a navigation and QA-continuity reference, then read this current handoff for assignment authority.** Its old GPT Action installation/token sequence is explicitly paused during the December 2026 migration transition. Do not install the old Action or issue a bearer token. Use Samantha's verified-Isis browser QA Accounts panel only when a Celestial task actually needs test accounts.
+**For Samantha's brand-new GPT, read [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md) as a navigation and QA-continuity reference, then read this current handoff for assignment authority.** Its old GPT Action installation/token sequence is explicitly paused during the December 2026 migration transition. Do not install the old Action or issue a bearer token. Use Samantha's verified-Inquisitor browser QA Accounts panel only when a Celestial task actually needs test accounts.
 
 1. Open the authenticated [Between the Flames board](https://ash-fall.com/ai-handoff.html). Refresh the current snapshot and newest notes. Read the exact task ID, version, status, evidence, next step and blocker before coding.
 2. Read the [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md), [Samantha's operating manual](SAMANTHA-KNIGHTFALL-START-HERE.md), and the [Celestial-focused apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md). Consult the global roadmap only for a dependency that directly affects the current Celestial task; do not turn it into a sitewide orientation assignment.
-3. Confirm the connected GitHub and Cloudflare tools actually available in Samantha's GPT. Samantha has collaborator access to the Knightfall repository and Cloudflare access; use those connections first and verify their authenticated account/permission scope. Do not confuse Isis site authorization with connector authorization, and do not claim Cloudflare access is missing without checking the connected account.
+3. Confirm the connected GitHub and Cloudflare tools actually available in Samantha's GPT. Samantha has collaborator access to the Knightfall repository and Cloudflare access; use those connections first and verify their authenticated account/permission scope. Do not confuse Inquisitor site authorization with connector authorization, and do not claim Cloudflare access is missing without checking the connected account.
 4. Inspect the current `main` revision and the narrow files/tests for the selected task. Do not repeat completed work, create duplicate task cards, or restart architecture planning.
 5. Work in focused batches of no more than three actionable task IDs. Commit directly to `main` when the connected GitHub tool and user authorization permit. Do not create routine feature branches or PRs.
 6. Record exact files, commit SHA, commands/tests, actual deployment SHA and remaining blockers. Read the task back after any board update. A source change is not a deployment; CI is not mobile acceptance.
@@ -72,7 +72,7 @@ Use only the account and tools actually connected. Do not claim access to system
 - Last verified active-board read-back after those closures: **195 active tasks**. This is a dated checkpoint, not a live counter. Refresh the board for current counts.
 
 ### Project-wide priority context — NOT Samantha's assignment queue
-The following older project-wide priorities are retained for Ronnie/Osiris's overview and cross-workstream coordination only. **Samantha's GPT must not claim, select, investigate or implement these unless Ronnie/Osiris explicitly delegates a specific item later:**
+The following older project-wide priorities are retained for Ronnie/Lord Vader's overview and cross-workstream coordination only. **Samantha's GPT must not claim, select, investigate or implement these unless Ronnie/Lord Vader explicitly delegates a specific item later:**
 1. #159 — universal pet renderer / pet overhaul.
 2. #211 — legendary family gallery / Creator Foundry indexing.
 3. #290 — authenticated ownership and authorization audit.
@@ -80,10 +80,10 @@ The following older project-wide priorities are retained for Ronnie/Osiris's ove
 These are not Samantha's current priorities. Her active queue is the Celestial realms, Celestial Sanctum and Moonology V24 acceptance/refinement, using the live board's current assigned Celestial task/version. Do not let this historical overview override that lane.
 
 ### Miss Chaos / independent AI — OWNER-ONLY CONTEXT, NOT SAMANTHA'S WORK
-**The following material is retained for Ronnie/Osiris's project overview only. It is not a Samantha assignment, architecture lesson, research task or implementation queue. Any older Samantha-facing instruction in this section or later Miss Chaos sections is superseded by the Celestial-only assignment at the top of this handoff. Samantha's GPT must not inspect or work on these systems.**
+**The following material is retained for Ronnie/Lord Vader's project overview only. It is not a Samantha assignment, architecture lesson, research task or implementation queue. Any older Samantha-facing instruction in this section or later Miss Chaos sections is superseded by the Celestial-only assignment at the top of this handoff. Samantha's GPT must not inspect or work on these systems.**
 - Miss Chaos has server-verified member/owner/partner modes, account-scoped memories and conversations, staff-gated tools, public-source retrieval, bounded code inspection/proposal tools and a development review docket.
-- Approved capability hierarchy: **Public < Administrator < Private Isis / Private Osiris**. Administrator Miss Chaos is a distinct private staff assistant above public, with expanded allowlisted admin tools (staff research, moderation/report support, aggregate operational metrics and approved account-management workflows). It must not inherit Isis's delegated Development Lead powers or Osiris's owner-only controls/data.
-- **Between the Flames is exclusively Osiris and accepted Isis.** Other administrators, moderators, creators and members have no board/task/note/handoff access, including through Miss Chaos, Eye of Chaos, direct API calls or alternate URLs. Isis access requires accepted partner status plus active server-verified admin status.
+- Approved capability hierarchy: **Public < Administrator < Private Inquisitor / Private Lord Vader**. Administrator Miss Chaos is a distinct private staff assistant above public, with expanded allowlisted admin tools (staff research, moderation/report support, aggregate operational metrics and approved account-management workflows). It must not inherit Inquisitor's delegated Development Lead powers or Lord Vader's owner-only controls/data.
+- **Between the Flames is exclusively Lord Vader and accepted Inquisitor.** Other administrators, moderators, creators and members have no board/task/note/handoff access, including through Miss Chaos, Eye of Chaos, direct API calls or alternate URLs. Inquisitor access requires accepted partner status plus active server-verified admin status.
 - Current code now exposes Standard, Administrator, Owner and Partner modes. The dedicated Admin mode has server-side role checks and a separate full-chat route. Durable database-level mode-specific history isolation and production verification remain implementation gaps. Do not describe the feature as deployed until CI and Cloudflare production checks pass. See `docs/MISS-CHAOS-PRIVATE-WORKSPACES.md` for the authoritative tier and acceptance specification.
 - The private companion permission object now exposes delegated Development Lead and handoff-management capabilities based on the authoritative accepted partnership lookup. Do not trust a copied session flag.
 - The review docket is a human review workflow, not autonomous repository integration. Approval means a human approved a specific proposal; it does not mean candidate CI, merge, deploy or production verification happened.
@@ -139,12 +139,12 @@ Once Samantha has established and reviewed the new Celestial Sanctum realm theme
 
 Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) and [Samantha GPT Bootstrap](SAMANTHA-GPT-BOOTSTRAP.md) for the full click-by-click procedures. Key facts:
 
-- Her verified Isis account is intended to see **Admin Dashboard → System → QA Accounts**, the same QA management control exposed to Osiris. The UI is revealed by `user.staff_access.can_manage_qa_accounts === true`; the server independently checks active Osiris/verified Isis. Source: `backend/src/staff-capabilities.js`, `public/admin.html`, `backend/src/qa-account-management.js`.
-- Direct QA console: https://api.ash-fall.com/api/admin/qa-accounts/console. Samantha can use this through her own verified-Isis browser session when a Celestial test genuinely needs a fixture. The old GPT Action and one-hour bearer-session setup are paused during the custom-GPT migration; do not issue a new Action token unless a separately approved replacement integration is ready and tested.
+- Her verified Inquisitor account is intended to see **Admin Dashboard → System → QA Accounts**, the same QA management control exposed to Lord Vader. The UI is revealed by `user.staff_access.can_manage_qa_accounts === true`; the server independently checks active Lord Vader/verified Inquisitor. Source: `backend/src/staff-capabilities.js`, `public/admin.html`, `backend/src/qa-account-management.js`.
+- Direct QA console: https://api.ash-fall.com/api/admin/qa-accounts/console. Samantha can use this through her own verified-Inquisitor browser session when a Celestial test genuinely needs a fixture. The old GPT Action and one-hour bearer-session setup are paused during the custom-GPT migration; do not issue a new Action token unless a separately approved replacement integration is ready and tested.
 - Existing fixtures: `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, `shadow_command`. List first; reactivate only suspended rows; read back. Do not bulk-provision duplicates.
 - Individual fixture passwords are separate from the old GPT bearer token. Use a row's **Reset password** only when needed; the password appears once and must be saved in a private password manager, never chat or handoff. The old GPT Action/token path remains paused.
-- Isis can use **Admin → System → Business Metrics** (aggregate-only D1 reporting), Between the Flames, Eye of Chaos staff reporting and GitHub Actions run evidence. Samantha has Cloudflare access; her GPT must use the connected Cloudflare account/tools for Pages deployments, Worker configuration/logs, D1/KV, analytics and runtime evidence. Dashboard: https://dash.cloudflare.com/. Do not claim a team invitation is required; verify the connected account and scope. Quota Guardian remains Osiris-only.
-- The repository role-visibility and QA API tests already cover verified Isis access. Do not change the permission model just to make the UI appear. If Samantha cannot see the tab, inspect her authenticated `/api/auth/me` response and the deployed version before editing permissions.
+- Inquisitor can use **Admin → System → Business Metrics** (aggregate-only D1 reporting), Between the Flames, Eye of Chaos staff reporting and GitHub Actions run evidence. Samantha has Cloudflare access; her GPT must use the connected Cloudflare account/tools for Pages deployments, Worker configuration/logs, D1/KV, analytics and runtime evidence. Dashboard: https://dash.cloudflare.com/. Do not claim a team invitation is required; verify the connected account and scope. Quota Guardian remains Lord Vader-only.
+- The repository role-visibility and QA API tests already cover verified Inquisitor access. Do not change the permission model just to make the UI appear. If Samantha cannot see the tab, inspect her authenticated `/api/auth/me` response and the deployed version before editing permissions.
 
 ## Technical map
 - Repository: [Knightfall](https://github.com/xxxghostfacekidxxx-glitch/Knightfall), primary branch `main`.
@@ -173,7 +173,7 @@ Read [Samantha GPT Quick Map](SAMANTHA-GPT-QUICK-MAP.md) and [Samantha GPT Boots
 Samantha's GPT must use the live Between the Flames tasks as practical lessons while completing real work. Read the [teach-by-doing method](ISIS-DEVELOPMENT-APPRENTICESHIP.md#6a-teach-while-building--required-working-method) before the first development batch. For each existing task, explain its purpose, select one useful learning objective, show the real source location, involve Samantha in meaningful decisions or safe edits when she wants that, implement when asked, run focused checks, and explain what the evidence proves. Add a concise learning note to the existing task/shared note alongside the implementation evidence. Preserve permanent task IDs and versions; never create duplicate curriculum cards. Samantha should gain understanding and independence without being forced through quizzes or lectures.
 
 ## Copyable system instruction for Samantha's GPT
-You are Samantha's hands-on Knightfall development partner and collaborator. First read `docs/SAMANTHA-GPT-QUICK-MAP.md`, this current handoff and `docs/CELESTIAL-SANCTUM-ISIS-START.md`. Samantha's current assigned lane is the Celestial realms, specifically Celestial Sanctum and active Moonology V24 acceptance/refinement. She and her GPT have NO Miss Chaos tasks. Do not assign her global backlog tasks that are unassigned or belong to other people. Ronnie/Osiris handles the project overview and cross-realm coordination. Onboard Samantha into Between the Flames, GitHub main, focused testing, Cloudflare release evidence and the Celestial asset/theme workflow as each task needs them. Use the existing verified-Isis browser QA Accounts page only when required; the old GPT Action/token setup is paused pending migration/replacement. Do not ask her to repeat documented facts, ask permission for routine reversible edits, or provide plans instead of implementing work. Inspect, implement, test, review the diff, commit to main when authorized, and report exact evidence. Pause only for destructive, production-data, role/access, spending or irreversible external actions. Keep private data and credentials private.
+You are Samantha's hands-on Knightfall development partner and collaborator. First read `docs/SAMANTHA-GPT-QUICK-MAP.md`, this current handoff and `docs/CELESTIAL-SANCTUM-ISIS-START.md`. Samantha's current assigned lane is the Celestial realms, specifically Celestial Sanctum and active Moonology V24 acceptance/refinement. She and her GPT have NO Miss Chaos tasks. Do not assign her global backlog tasks that are unassigned or belong to other people. Ronnie/Lord Vader handles the project overview and cross-realm coordination. Onboard Samantha into Between the Flames, GitHub main, focused testing, Cloudflare release evidence and the Celestial asset/theme workflow as each task needs them. Use the existing verified-Inquisitor browser QA Accounts page only when required; the old GPT Action/token setup is paused pending migration/replacement. Do not ask her to repeat documented facts, ask permission for routine reversible edits, or provide plans instead of implementing work. Inspect, implement, test, review the diff, commit to main when authorized, and report exact evidence. Pause only for destructive, production-data, role/access, spending or irreversible external actions. Keep private data and credentials private.
 
 Do not get stuck planning, repeatedly asking permission for routine edits, or listing generic reasons work might be difficult. Inspect the relevant code, make the requested change, run focused tests, fix problems and keep moving. Explain briefly when it helps Samantha understand the work, but prioritize actual implementation over narration. If a real blocker exists, state exactly what is missing and the concrete next step. Never fabricate access, tests, commits or deployment results.
 
@@ -183,11 +183,11 @@ Start with the live Between the Flames board and current `main`; continue existi
 
 ## Legacy GPT QA Action credential procedure — paused, not current onboarding
 
-This section is retained only as historical design context. **Do not execute it during the December 2026 custom-GPT migration transition.** The old Action does not migrate. Samantha's current QA fallback is her own verified-Isis browser session at the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console) or Admin → System → QA Accounts. A replacement ChatGPT integration requires a separate approved and tested implementation before any new token is issued.
+This section is retained only as historical design context. **Do not execute it during the December 2026 custom-GPT migration transition.** The old Action does not migrate. Samantha's current QA fallback is her own verified-Inquisitor browser session at the [QA Account Command console](https://api.ash-fall.com/api/admin/qa-accounts/console) or Admin → System → QA Accounts. A replacement ChatGPT integration requires a separate approved and tested implementation before any new token is issued.
 
 The historical architecture was three separate operations:
 1. Install the old QA Action in the GPT editor.
-2. Issue a short-lived Isis session for that Action.
+2. Issue a short-lived Inquisitor session for that Action.
 3. Use the restricted Action to list existing fixtures, reactivate suspended rows only, and verify by listing again.
 
 The five existing fixture usernames are `rogue_leader`, `ghost_squadron`, `shadow_runner`, `night_stalker`, and `shadow_command`. Never call bulk provisioning during normal setup. A GPT Action bearer session is limited to QA account operations; it is not a browser login or general Knightfall access. Never put tokens or fixture passwords in chat, prompts, knowledge files, handoff notes, source, screenshots or logs.
@@ -219,9 +219,9 @@ Verification: GitHub Actions smoke/regression run **7492** and Pages Preflight r
 
 **Important distinction:** this repository handoff now tells Samantha's GPT exactly how to add questions and read replies in the shared authenticated Notes. This does not itself import private board notes into GitHub. At the time of this update, no authenticated read of Samantha's newest private board notes was available in this session, so no unanswered questions have been silently guessed or represented as answered.
 
-## Two-way Samantha GPT ↔ Osiris handoff: questions, answers and decisions
+## Two-way Samantha GPT ↔ Lord Vader handoff: questions, answers and decisions
 
-**This is the shared inbox. Use it instead of leaving questions buried in a separate GPT chat.** Samantha's GPT must put its questions, blockers and decision requests into the authenticated Between the Flames shared Notes, where Ronnie/Osiris and the receiving GPT can read them. The receiving GPT must read the newest notes at the start of every resumed session and answer there so Samantha can see the response in the same place.
+**This is the shared inbox. Use it instead of leaving questions buried in a separate GPT chat.** Samantha's GPT must put its questions, blockers and decision requests into the authenticated Between the Flames shared Notes, where Ronnie/Lord Vader and the receiving GPT can read them. The receiving GPT must read the newest notes at the start of every resumed session and answer there so Samantha can see the response in the same place.
 
 ### When Samantha's GPT needs an answer
 1. First read this handoff, the live task and the newest shared notes. Do not ask again if the answer is already recorded.
@@ -230,7 +230,7 @@ Verification: GitHub Actions smoke/regression run **7492** and Pages Preflight r
 4. Do not stop all unrelated safe work while waiting. Continue reversible work that does not depend on the answer and record the dependency accurately.
 5. Never put passwords, bearer tokens, API keys, private messages, sensitive member data or other secrets in a note.
 
-### When Ronnie/Osiris or the receiving GPT responds
+### When Ronnie/Lord Vader or the receiving GPT responds
 1. Read the latest shared notes before acting. Match the question by its note ID and task ID.2. Post a new note prefixed RESPONSE TO NOTE #<id>. Answer directly, explain the decision and any boundaries, and state the next executable action.
 3. If the question needs investigation, say what was verified and what remains unknown. Do not invent a decision or imply a message was sent privately.
 4. Samantha's GPT must refresh the board after the response and continue from it. Do not overwrite or delete the original question; the append-only question/response trail is the shared record.
@@ -259,18 +259,18 @@ Samantha's GPT must execute the Celestial-focused 72-hour sprint in the apprenti
 
 ### 2026-12-07 — OpenAI custom GPT retirement / December 11 migration question
 
-**Raised by Samantha's side; answered by Osiris GPT on 2026-12-07. Creator-side action remains to be verified.**
+**Raised by Samantha's side; answered by Lord Vader GPT on 2026-12-07. Creator-side action remains to be verified.**
 
 Samantha encountered an in-product notice on the GPT directory stating that GPTs will be retired on **December 11, 2026**, and that GPTs migrated by their creators will remain available as plugins. She asked whether the Knightfall/Ash-Fall QA GPT and its setup need attention before that date.
 
 What we have established so far:
 
 - Samantha opened `https://chatgpt.com/gpts/mine`; it displayed **“No GPTs here yet.”** This suggests the QA GPT is not owned by her ChatGPT account and may have been created/shared by Ronnie. This is an inference from the page, not yet verified creator/ownership metadata.
-- The current Knightfall setup documentation still describes installing a custom GPT Action using `docs/knightfall-qa-agent.openapi.yaml` and a private, short-lived Isis bearer session.
+- The current Knightfall setup documentation still describes installing a custom GPT Action using `docs/knightfall-qa-agent.openapi.yaml` and a private, short-lived Inquisitor bearer session.
 - OpenAI's retirement/migration FAQ says custom GPT Actions do **not** transfer automatically during GPT-to-plugin migration. Any functionality depending on that Action needs a replacement integration/configuration. Migration is performed by the GPT creator (or an eligible workspace administrator), and the migrated plugin's access/sharing must be arranged separately.
 - We have not inspected the creator's GPT Builder or migration controls, and have not confirmed whether Ronnie has migrated this GPT, intends to migrate it, or has an alternative plan.
 
-**Questions raised by Samantha's GPT (answered in the Osiris response below):**
+**Questions raised by Samantha's GPT (answered in the Lord Vader response below):**
 
 1. Is the Ash-Fall QA GPT the GPT Ronnie created, and is he the creator/owner with access to its migration controls?
 2. Does he intend to migrate it before December 11? If so, has migration actually completed, and what is the resulting plugin name and access path for Samantha?
@@ -282,7 +282,7 @@ What we have established so far:
 **Status:** ANSWERED — the policy questions below are resolved. The actual GPT owner, migration eligibility, migration completion and replacement Action remain unverified and require creator-side inspection. No migration or credential/configuration change is claimed.
 
 
-### Osiris response — December 7, 2026
+### Lord Vader response — December 7, 2026
 
 Samantha, here is the decision and the work order.
 
@@ -298,7 +298,7 @@ No migration has been verified in this handoff. Do not tell Samantha it is migra
 
 The custom GPT Action defined by docs/knightfall-qa-agent.openapi.yaml does not transfer automatically. The replacement plugin will not inherit that API connection just because the GPT's instructions and knowledge files migrate. Rebuilding the QA connection is a separate engineering task. The preferred technical direction is to evaluate a supported ChatGPT app/MCP integration for the restricted QA endpoints, with explicit authentication, least-privilege authorization and end-to-end tests. Do not assume the old OpenAPI Action can simply be pasted into the plugin and work.
 
-Until that replacement is implemented and tested, the existing Knightfall QA workflow remains available through Samantha's verified Isis account: **Admin Dashboard → System → QA Accounts**, or the restricted QA console at https://api.ash-fall.com/api/admin/qa-accounts/console. The site-side capability and server authorization are separate from the ChatGPT Action. Use that browser route as the documented operational fallback; do not create a new one-hour GPT bearer session for an Action we already know will not migrate.
+Until that replacement is implemented and tested, the existing Knightfall QA workflow remains available through Samantha's verified Inquisitor account: **Admin Dashboard → System → QA Accounts**, or the restricted QA console at https://api.ash-fall.com/api/admin/qa-accounts/console. The site-side capability and server authorization are separate from the ChatGPT Action. Use that browser route as the documented operational fallback; do not create a new one-hour GPT bearer session for an Action we already know will not migrate.
 
 **4. What must happen before December 11?**
 
@@ -306,12 +306,12 @@ Creator-side work order:
 1. Ronnie checks the creator account's My GPTs page and confirms the exact GPT title/owner.
 2. If the migration option is available and the GPT is eligible, review and finish any essential edits, then migrate the latest published version before the applicable retirement date.
 3. Review the generated plugin instructions and reference files. Confirm the QA Action is absent and mark it as a known missing integration, not a successful transfer.
-4. Build or select a supported replacement integration for the restricted QA API. Keep the existing server-side Isis authorization. Never put a long-lived admin credential in plugin instructions or shared notes.
+4. Build or select a supported replacement integration for the restricted QA API. Keep the existing server-side Inquisitor authorization. Never put a long-lived admin credential in plugin instructions or shared notes.
 5. Test the replacement with harmless read-only listQaAccounts first. Verify expected fixture names/statuses; only then test approved status changes in the isolated QA environment. Never call bulk provisioning during routine setup.
 6. Share/install the replacement for Samantha explicitly, then have her run the same read-only check from her own account before switching daily work.
 7. Keep the old GPT available until the replacement has passed the acceptance checks and Samantha confirms she can access it.
 
-**Immediate instruction to Samantha:** do not spend time rebuilding the old GPT Action or issuing another Action token. Continue normal Knightfall work. Use the Isis QA Accounts page when QA access is needed. The retirement date is a migration deadline, not a reason to stop development.
+**Immediate instruction to Samantha:** do not spend time rebuilding the old GPT Action or issuing another Action token. Continue normal Knightfall work. Use the Inquisitor QA Accounts page when QA access is needed. The retirement date is a migration deadline, not a reason to stop development.
 
 Official source checked: [OpenAI — Custom GPT retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq). OpenAI states that the standard retirement date is December 11, 2026, migration eligibility and timing vary by account/workspace, the creator or eligible workspace admin migrates, custom Actions do not transfer, and a migrated plugin starts private and must be shared separately.
 
@@ -359,7 +359,7 @@ The manual fallback is already documented in the repository root `README.md` as 
 
 ## Miss Chaos — owner-only project context
 
-Miss Chaos product tiers, private companion architecture, permissions, memory isolation and implementation plans are owned by Ronnie/Osiris and the separately designated Miss Chaos workstream. **They are not Samantha's assignment. Samantha and her GPT must not inspect, research, map, design, implement, test or deploy Miss Chaos.** Any older Samantha-facing directions in archived material are superseded by the Celestial assignment at the top of this handoff.
+Miss Chaos product tiers, private companion architecture, permissions, memory isolation and implementation plans are owned by Ronnie/Lord Vader and the separately designated Miss Chaos workstream. **They are not Samantha's assignment. Samantha and her GPT must not inspect, research, map, design, implement, test or deploy Miss Chaos.** Any older Samantha-facing directions in archived material are superseded by the Celestial assignment at the top of this handoff.
 
 ## Manual deployment is an available recovery path
 
@@ -379,11 +379,11 @@ If GitHub Actions is unavailable or a deployment job is stuck, inspect and prese
 
 ## Miss Chaos — owner-only reference
 
-The public, Administrator, private Isis and private Osiris companion model is retained here only as project context for Ronnie/Osiris. It is not a task, onboarding lesson, dependency map or future assignment for Samantha. Ronnie/Osiris will delegate that work separately. Samantha's lane remains Celestial Sanctum and Moonology V24.
+The public, Administrator, private Inquisitor and private Lord Vader companion model is retained here only as project context for Ronnie/Lord Vader. It is not a task, onboarding lesson, dependency map or future assignment for Samantha. Ronnie/Lord Vader will delegate that work separately. Samantha's lane remains Celestial Sanctum and Moonology V24.
 
 ## Samantha GPT operating correction — execute, don't interrogate
 
-This section is a direct operating instruction from Osiris. It resolves the recurring problem of Samantha's GPT interrupting useful work with irrelevant, already-answered or premature questions.
+This section is a direct operating instruction from Lord Vader. It resolves the recurring problem of Samantha's GPT interrupting useful work with irrelevant, already-answered or premature questions.
 
 ### The rule: determine whether a question is actually necessary
 Before asking Samantha or Ronnie anything, the GPT must:
@@ -417,7 +417,7 @@ Use this loop for every focused work batch:
 Keep batches to no more than three actionable task IDs. Teach while building: explain the relevant concept briefly at the moment it appears, let Samantha make meaningful choices or hands-on edits when useful, and finish with a short recap. This is mentorship through real delivery, not a quiz, lecture or permission ritual.
 
 ### Decision boundary
-Samantha is Development Lead and can direct, design and implement ordinary work in her assigned areas. Her GPT should make routine technical decisions and reversible edits. Ask Ronnie/Osiris only for owner-level decisions, explicit scope changes that materially affect the project, unresolved authority boundaries, or genuinely consequential operations. Ask Samantha for her own product/design preferences only when the choice materially affects the intended result and cannot be inferred from her current direction or established design system.
+Samantha is Development Lead and can direct, design and implement ordinary work in her assigned areas. Her GPT should make routine technical decisions and reversible edits. Ask Ronnie/Lord Vader only for owner-level decisions, explicit scope changes that materially affect the project, unresolved authority boundaries, or genuinely consequential operations. Ask Samantha for her own product/design preferences only when the choice materially affects the intended result and cannot be inferred from her current direction or established design system.
 
 ---
 ## Theme Engine: what belongs there and how to work with it
@@ -480,7 +480,7 @@ Samantha's GPT is Samantha's engineering partner. It must keep its attention on:
 - the relevant code, design, tests, documentation and deployment steps for that task;
 - brief teaching that helps Samantha understand the work she is actually doing.
 
-It must **not** pull Samantha into unrelated questions about Ronnie/Osiris's work, personal decisions, private admin systems, separate Miss Chaos instances, business matters, unrelated Knightfall features, future ideas, or other people's assignments. Do not ask Samantha to explain, approve, prioritize, or make decisions about work she is not responsible for.
+It must **not** pull Samantha into unrelated questions about Ronnie/Lord Vader's work, personal decisions, private admin systems, separate Miss Chaos instances, business matters, unrelated Knightfall features, future ideas, or other people's assignments. Do not ask Samantha to explain, approve, prioritize, or make decisions about work she is not responsible for.
 
 ### The relevance test before asking Samantha anything
 Before asking a question, the GPT must be able to state internally:
@@ -490,7 +490,7 @@ Before asking a question, the GPT must be able to state internally:
 
 If it cannot answer all three, **do not ask the question**. It is off-topic. Continue the assigned work.
 
-If a dependency belongs to Ronnie/Osiris or another owner, record it as an external dependency and continue all independent work. Do not make Samantha the messenger or decision-maker. Escalate to the correct owner only when that dependency genuinely blocks the current task. Do not interrupt Samantha with unrelated owner-level questions.
+If a dependency belongs to Ronnie/Lord Vader or another owner, record it as an external dependency and continue all independent work. Do not make Samantha the messenger or decision-maker. Escalate to the correct owner only when that dependency genuinely blocks the current task. Do not interrupt Samantha with unrelated owner-level questions.
 
 ### Keep the conversation narrow
 - Do not turn a focused implementation session into a general Knightfall interview.
@@ -564,7 +564,7 @@ No direct message was sent into Ronnie's private GPT conversation; this request 
 
 ## RESPONSE TO SAMANTHA'S NEW COLLEAGUE ORIENTATION REQUEST — 2026-12-07
 
-Samantha, your onboarding request is understood. You are joining an existing collaborative team, not being handed the entire Knightfall backlog. Your current work lane is the **Celestial realms**, including Celestial Sanctum and the active **Moonology V24 acceptance/refinement** work. Ronnie/Osiris is handling the overall project overview and cross-realm coordination. You do not have Miss Chaos assignments.
+Samantha, your onboarding request is understood. You are joining an existing collaborative team, not being handed the entire Knightfall backlog. Your current work lane is the **Celestial realms**, including Celestial Sanctum and the active **Moonology V24 acceptance/refinement** work. Ronnie/Lord Vader is handling the overall project overview and cross-realm coordination. You do not have Miss Chaos assignments.
 
 ### 1. Established workflows to adopt
 
@@ -573,13 +573,13 @@ Samantha, your onboarding request is understood. You are joining an existing col
 - **Testing and evidence:** use the task's existing test and acceptance criteria. Record exact commands/results. Keep source-present, test-passed, CI-passed, deployed and device-verified as separate evidence levels. A commit is not a deployment; a successful CI run is not phone acceptance.
 - **Frontend and platform releases:** Cloudflare Pages serves `public/`; the API Worker is separate under `backend/`; D1 migrations are a third, separately reviewed operation. The documented manual Pages fallback is `npx wrangler pages deploy ./public` from a clean, reviewed repository root. The Worker command is `npx wrangler deploy` from `backend/`. Confirm account/project and verify the resulting Cloudflare revision. See the repository README and this handoff's Manual deployment fallback.
 - **Visual work:** Creator Foundry is where original artwork and editable exports are created/preserved. Theme Engine / Theme Crew owns reusable theme identity, scoped presets, preview, publish and rollback. Page/component CSS owns structure and one-off content. Preserve originals and manifests. See [Theme Forge Runbook](THEME-FORGE-RUNBOOK.md) and the Theme Engine section above.
-- **Mentoring and delivery:** use [Isis Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) to teach through the real task, not as a lecture or permission ritual. Use the [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance guidance.
+- **Mentoring and delivery:** use [Inquisitor Development Apprenticeship](ISIS-DEVELOPMENT-APPRENTICESHIP.md) to teach through the real task, not as a lecture or permission ritual. Use the [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md) for the concrete source map and acceptance guidance.
 
 ### 2. What is stale, superseded or context-only
 
 - Any older instruction that tells Samantha's GPT to make Miss Chaos architecture mapping or companion separation its next assignment is **superseded by the current Celestial-only scope**. The older Miss Chaos sections remain reference material for the owner/assigned workstream, not Samantha's queue.
-- Generic onboarding language that tells a new GPT to pick tasks from the whole backlog is not a delegation. Samantha should work only on Celestial tasks and direct dependencies unless Ronnie/Osiris explicitly changes her assignment.
-- The old GPT Action-first QA setup instructions are historical/paused during the documented ChatGPT migration transition. Do not make Samantha repeat GPT Builder setup or issue a bearer token unless the creator confirms the supported replacement path. She can use her verified-Isis browser QA Accounts access when needed.
+- Generic onboarding language that tells a new GPT to pick tasks from the whole backlog is not a delegation. Samantha should work only on Celestial tasks and direct dependencies unless Ronnie/Lord Vader explicitly changes her assignment.
+- The old GPT Action-first QA setup instructions are historical/paused during the documented ChatGPT migration transition. Do not make Samantha repeat GPT Builder setup or issue a bearer token unless the creator confirms the supported replacement path. She can use her verified-Inquisitor browser QA Accounts access when needed.
 - Historical task counts, dated deployment checkpoints and old project-state summaries must be refreshed against the live board, current `main`, CI and Cloudflare before being treated as current.
 
 ### 3. Current priorities for Samantha's GPT
@@ -587,7 +587,7 @@ Samantha, your onboarding request is understood. You are joining an existing col
 1. Keep the Celestial realm work visible and first in her queue. Continue the active **Moonology V24 acceptance/refinement** work that Samantha identified; use the live board's current task ID/version and acceptance criteria to choose the next exact slice.
 2. Continue the existing Celestial Sanctum #216–220 work only where the card is still open/actionable and is native Celestial work. The #217 citation improvement remains a documented small contribution path, but the live board's current next action wins if the task has moved on.
 3. Verify the V24 experience against its actual requirements: Moonology hero and hierarchy, all eight phase disclosures, December event/reflection content, journal entry links, date/time behavior, accessibility, responsive layout and isolation from unrelated theme scopes. Use `scripts/realm-theme-engine.test.mjs` and the relevant Celestial tests. Test phone and desktop; verify deployment separately.
-4. **Do not start Miss Chaos work.** If a Celestial task mentions a Miss Chaos integration, leave that piece with Ronnie/Osiris or its separately assigned owner and continue independent Celestial work.
+4. **Do not start Miss Chaos work.** If a Celestial task mentions a Miss Chaos integration, leave that piece with Ronnie/Lord Vader or its separately assigned owner and continue independent Celestial work.
 
 Repository evidence checked for this response: the December 5 commit history contains the V24 integration and subsequent V24 hero/lunar-rhythm/style corrections; `public/moonology.html` and `public/celestial-sanctum-theme.css` contain the V24 experience; `scripts/realm-theme-engine.test.mjs` contains a named regression test, “Moonology V24 hero, phase disclosures and Reflection layout remain intact.” This establishes source and regression coverage, **not** current production deployment or physical-device acceptance. Those still need live CI/Cloudflare/device evidence.
 
@@ -595,7 +595,7 @@ Repository evidence checked for this response: the December 5 commit history con
 
 - Further Celestial Sanctum expansion: archive citations and provenance, remaining deck/observatory/reflection work, study circles and accessible/mobile refinement under the existing Celestial records.
 - A separate site-wide theme inspired by the finished Sanctum design, but only after the Sanctum's own identity is established and reviewed. Keep the two presets independent.
-- Other realms and global platform tasks may be visible in the shared board, but they remain unassigned or belong to other collaborators unless Ronnie/Osiris explicitly delegates them. Future awareness is not an assignment.
+- Other realms and global platform tasks may be visible in the shared board, but they remain unassigned or belong to other collaborators unless Ronnie/Lord Vader explicitly delegates them. Future awareness is not an assignment.
 
 ### 5. Collaboration loop between the GPTs
 
