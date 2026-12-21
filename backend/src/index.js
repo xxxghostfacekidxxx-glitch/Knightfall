@@ -2705,7 +2705,7 @@ For complex questions, organize the answer clearly and provide actionable detail
   if(url.pathname==="/api/god/bot-publish" && request.method==="POST"){
     const actor=await requireUser(request,env);
     if(!actor)return json({error:"Authentication required"},401,origin);
-    if(actor.role!=="god"&&!await acceptedAdminPartner(env,actor))
+    if(!chaosOwner(actor)&&!await acceptedAdminPartner(env,actor))
       return json({error:"GOD or delegated admin partner required"},403,origin);
     if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(request.headers.get("Origin")))
       return json({error:"Open the authenticated Knightfall bot editor."},403,origin);
