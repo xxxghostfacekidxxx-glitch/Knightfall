@@ -20,7 +20,7 @@ The isolated QA database contains five role fixtures:
 | Night Stalker | Moderator | Moderator |
 | Shadow Command | Admin | Administrator |
 
-These are QA-only identities, not public community accounts. No Osiris or Isis test account is created. The owner and partner retain their real identities and permissions.
+These are QA-only identities, not public community accounts. No Lord Vader or Inquisitor test account is created. The owner and partner retain their real identities and permissions.
 
 ## Passwordless CI authentication
 
@@ -40,9 +40,9 @@ The audits run after a successful QA Worker deployment, avoiding a race where te
 
 ## GPT agent sessions and account management
 
-The separate **Admin Dashboard → QA Account Command** remains restricted server-side to active Osiris or verified Isis. It can list, provision, suspend, reactivate or reset the five QA fixtures through the dedicated QA database. Its existing GPT agent sessions are short-lived, scoped to `qa:accounts`, and are separate from GitHub Actions OIDC sessions.
+The separate **Admin Dashboard → QA Account Command** remains restricted server-side to active Lord Vader or verified Inquisitor. It can list, provision, suspend, reactivate or reset the five QA fixtures through the dedicated QA database. Its existing GPT agent sessions are short-lived, scoped to `qa:accounts`, and are separate from GitHub Actions OIDC sessions.
 
-A GPT agent session is not a production administrator session and cannot access the Osiris message archive. The GitHub OIDC broker does not create or share GPT bearer tokens. Never paste bearer tokens or passwords into chat, commits, issues, workflow output, or this document.
+A GPT agent session is not a production administrator session and cannot access the Lord Vader message archive. The GitHub OIDC broker does not create or share GPT bearer tokens. Never paste bearer tokens or passwords into chat, commits, issues, workflow output, or this document.
 
 ## What each audit does
 
@@ -73,5 +73,5 @@ No production D1 migration, production fixture, production account, production p
 - Read the resulting GitHub Actions run and job conclusion. A queued, skipped, cancelled or failed run is not a pass.
 - Keep the five approved fixture names and roles stable. If a fixture is missing, inactive or has a role mismatch, the OIDC broker fails closed. Do not create duplicate accounts.
 - The OIDC sessions exist only for the CI job and expire after ten minutes. They are not credentials to copy into another GPT or chat.
-- The separate owner/partner GPT agent session is only for the restricted QA Account Command API. It is not required for the automated role matrix and does not grant access to the Osiris archive or production data.
+- The separate owner/partner GPT agent session is only for the restricted QA Account Command API. It is not required for the automated role matrix and does not grant access to the Lord Vader archive or production data.
 - Never change the OIDC allowlist to trust a fork, pull-request workflow, feature branch, unrelated repository or arbitrary workflow file. Any trust-policy change requires an explicit security review.
