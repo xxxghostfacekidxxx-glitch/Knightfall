@@ -87,7 +87,7 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
  const reply=(value,status=200)=>json(value,status,origin,HEADER);
  const user=await requireUser(request,env);
  if(!user)return reply({error:"Sign in required."},401);
- if(!canAccessEyeOfChaos(user))return reply({error:"Admin/Osiris/Isis permissions required."},403);
+ if(!canAccessEyeOfChaos(user))return reply({error:"Admin/Lord Vader/Inquisitor permissions required."},403);
  const owner=canAccessEyeOfHorus(user);
  const policyKey="chaos_dev_review_delegation";
  let delegation=[];try{const row=await env.DB.prepare("SELECT value FROM site_settings WHERE key=?").bind(policyKey).first();const parsed=JSON.parse(row?.value||"[]");if(Array.isArray(parsed))delegation=parsed.filter(x=>["isis","admin"].includes(x));}catch{}
@@ -97,15 +97,15 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
      !String(request.headers.get("content-type")||"").startsWith("application/json")))
    return reply({error:"Submit JSON from the signed-in Knightfall origin."},403);
  if(url.pathname===BASE+"/policy"){
-   if(!owner)return reply({error:"Osiris only."},403);
+   if(!owner)return reply({error:"Lord Vader only."},403);
    if(request.method==="GET")return reply({roles:delegation,integration_ready:true});
    if(!await rateLimit(env,request,"chaos-dev-review-policy",5,60,user.id))return reply({error:"Policy rate limit."},429);
    try{const raw=await request.text();if(raw.length>512)throw Error("Too large");const roles=JSON.parse(raw).roles;if(!Array.isArray(roles)||roles.some(x=>!["isis","admin"].includes(x)))throw Error("Invalid roles");const unique=[...new Set(roles)];await env.DB.prepare("INSERT INTO site_settings(key,value,updated_by,updated_at) VALUES(?,?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=excluded.updated_at").bind(policyKey,JSON.stringify(unique),user.id,new Date().toISOString()).run();return reply({roles:unique,integration_ready:true});}catch{return reply({error:"Delegation update not confirmed."},400);}
  }
- if(!canApprove)return reply({error:"Osiris-only developer access; delegation must be enabled explicitly."},403);
+ if(!canApprove)return reply({error:"Lord Vader-only developer access; delegation must be enabled explicitly."},403);
  const detail=url.pathname.match(/^\/api\/chaos\/dev-reviews\/([a-f0-9-]{36})(?:\/(approve|reject|apply))?$/);
  if(url.pathname!==BASE&&!detail)return reply({error:"Not found."},404);
- if(detail?.[2]==="apply"&&!owner)return reply({error:"Only Osiris can push code to main."},403);
+ if(detail?.[2]==="apply"&&!owner)return reply({error:"Only Lord Vader can push code to main."},403);
  if(!await rateLimit(env,request,"chaos-dev-reviews",request.method==="POST"?8:30,60,user.id))
    return reply({error:"Developer review limit reached."},429);
  let ready=false;
@@ -166,7 +166,7 @@ export async function handleChaosDevReviews(request,env,url,{requireUser,json,or
    if(!stored||stored.revision!==data.revision||!["pending","approved"].includes(stored.status)||!validIntegrationPath(stored.path))return reply({error:"No eligible reviewed candidate."},409);
    try{await inspectDevReviewCandidate({path:stored.path,source_sha:stored.source_sha,original:stored.original,candidate:stored.candidate,summary:stored.change_summary},{readSource});}catch(error){return reply({error:String(error.message).slice(0,180)},409);}
    if(stored.status==="pending"){
-     const note="Osiris approved this exact candidate for isolated tests and integration.";
+     const note="Lord Vader approved this exact candidate for isolated tests and integration.";
      const update=env.DB.prepare("UPDATE chaos_dev_reviews SET status=?,reviewer_id=?,review_note=?,reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND revision=? AND status='pending'").bind("approved",user.id,note,stored.id,stored.revision);
      const audit=env.DB.prepare("INSERT INTO chaos_dev_review_events(proposal_id,actor_id,action,source_sha) SELECT id,?,?,source_sha FROM chaos_dev_reviews WHERE id=? AND revision=? AND status=?").bind(user.id,"approved",stored.id,stored.revision,"approved");
      const result=await env.DB.batch([update,audit]);if(result[0]?.meta?.changes!==1)return reply({error:"Concurrent approval; refresh."},409);
