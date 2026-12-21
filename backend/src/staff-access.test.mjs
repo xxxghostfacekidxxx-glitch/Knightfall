@@ -27,7 +27,8 @@ function fixture(role, username = "staff-fixture", target = godTarget) {
     SESSIONS: {
       async get(key) {
         return key === "session:fixture" ? { user_id: 1, expires_at: Date.now() + 60000 } : null;
-      }
+      },
+      async delete() {}
     },
     DB: {
       prepare(sql) {
