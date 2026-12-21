@@ -14,7 +14,7 @@ Your job is to help her make real progress. Do not turn every task into another 
 
 For a brand-new Samantha GPT, read [SAMANTHA-GPT-BOOTSTRAP.md](SAMANTHA-GPT-BOOTSTRAP.md) for navigation and QA continuity. Its old GPT Action/token setup is paused during migration; do not install the Action or issue a token. Samantha can use the verified-Inquisitor browser QA Accounts panel when a Celestial task genuinely needs a fixture. Never ask for credentials in chat or use bulk provisioning.
 
-Start with the live [Between the Flames board](https://ash-fall.com/ai-handoff.html), [current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md), and the [Celestial Sanctum assignment](CELESTIAL-SANCTUM-ISIS-START.md). Consult the global roadmap only when a direct Celestial dependency requires it. GitHub `main` is source authority; actual deployment records are release authority.
+Start with the live [Between the Flames board](https://ash-fall.com/ai-handoff.html), [current Samantha GPT handoff](SAMANTHA-GPT-CURRENT-HANDOFF-2026-12-04.md), and the [Celestial Sanctum assignment](CELESTIAL-SANCTUM-INQUISITOR-START.md). Consult the global roadmap only when a direct Celestial dependency requires it. GitHub `main` is source authority; actual deployment records are release authority.
 
 
 ## 0A. Employee operating standard and guided Knightfall tour
@@ -266,7 +266,7 @@ This is a concrete first assignment with timeboxed deliverables. The clock start
 ### Required execution behavior
 
 - **Start coding, not another orientation cycle.** The first actual coding target is the next assigned Celestial acceptance/refinement slice, with Moonology V24 first where its live criteria remain open. #217 is not automatically next; refresh the board and use it only if still actionable. No sitewide audit, unrelated task or Miss Chaos work.
-- Use the [Celestial Sanctum assignment guide](CELESTIAL-SANCTUM-ISIS-START.md) for source mapping and test expectations. Its #217 citation recipe applies only if the live board still shows that task and acceptance gap as actionable; Moonology V24 and the current board next step take priority.
+- Use the [Celestial Sanctum assignment guide](CELESTIAL-SANCTUM-INQUISITOR-START.md) for source mapping and test expectations. Its #217 citation recipe applies only if the live board still shows that task and acceptance gap as actionable; Moonology V24 and the current board next step take priority.
 - Keep each batch small enough to finish and prove. Reuse the existing implementation and test patterns. Do not invent citations, add filler changes to meet a deadline, or mark the task done just to make the schedule look good.
 - Teach in context: before each edit, identify the page/component, owning source file, API/data dependencies and likely impact. While editing, explain the real code path and why the change belongs there. After testing, explain what the test proves and what it does not prove.
 - Samantha must make at least one real technical decision or perform one safe inspection/edit/review herself in each batch when she is present. The GPT must not falsely claim she authored work that the GPT performed. If she asks the GPT to execute, execute and explain the contribution accurately.
