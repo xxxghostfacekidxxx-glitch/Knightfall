@@ -15,6 +15,7 @@ test("Knightfall root is a session-aware entry point, not a public homepage",()=
   assert.match(html,/const login="\/auth\.html\?mode=login&next="/);
   assert.match(html,/serviceWorker\.register\("\/sw\.js"\)/);
   assert.doesNotMatch(html,/id="start-here"|kf-realm-atlas|home-activity-list|Explore for free/);
+  assert.doesNotMatch(html,/nav\\.js|kf-header/,"The root gateway must not mount the sitewide navigation.");
   assert.match(html,/href="\/auth\.html\?mode=login&amp;next=%2Fprofile\.html"/);
   assert.match(nav,/href="\/profile\.html">My Profile</);
   assert.doesNotMatch(nav,/My Knightfall Home/);
