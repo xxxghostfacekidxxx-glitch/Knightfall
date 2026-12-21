@@ -15,7 +15,7 @@ const sessions = [
   { name: "creator", user: { role: "member", public_title: "Digital Creator" } },
   { name: "moderator", user: { role: "moderator" } },
   { name: "admin", user: { role: "admin" } },
-  { name: "Isis", user: { role: "admin", is_isis:1 } },
+  { name: "Inquisitor", user: { role: "admin", is_isis:1 } },
   { name: "revoked partner", user:{role:"admin",username:"knightfallsamantha",is_isis:0} },
   { name: "pending invitation", user:{role:"member",handoff_invited:1} },
   { name: "owner", user: { role: "god", username: "knightfall" } }
