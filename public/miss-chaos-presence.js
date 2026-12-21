@@ -145,7 +145,7 @@
     actions.hidden=assistantMode==="standard";
     const board=$("#mc-private-board");if(board)board.hidden=assistantMode==="admin";
     dashboard.href=assistantMode==="owner"?"/eye-of-chaos.html":assistantMode==="admin"?"/admin.html":"/samantha-chaos.html";
-    dashboard.textContent=assistantMode==="owner"?"𓂀 Open Osiris Command":assistantMode==="admin"?"⚙ Open Admin Dashboard":"𓂀 Open Isis Desk";
+    dashboard.textContent=assistantMode==="owner"?"𓂀 Open Lord Vader Command":assistantMode==="admin"?"⚙ Open Admin Dashboard":"𓂀 Open Inquisitor Desk";
     $("#mc-private-eye").hidden=assistantMode!=="partner"||
       assistantMode==="admin"||verifiedPermissions?.can_admin!==true||verifiedPermissions?.can_eye_of_chaos!==true;
     modeSelect.value=assistantMode;
@@ -153,7 +153,7 @@
     privateToggle.hidden=!privateMode;
     privateToggle.disabled=!privateMode||busy;
     privateToggle.textContent=assistantMode==="standard"?
-      (privateMode?.id==="owner"?"𓂀 Osiris":privateMode?.id==="admin"?"⚙ Admin":"𓂀 Isis"):"↩ Standard";
+      (privateMode?.id==="owner"?"𓂀 Lord Vader":privateMode?.id==="admin"?"⚙ Admin":"𓂀 Inquisitor"):"↩ Standard";
     privateToggle.title=assistantMode==="standard"?
       "Switch to "+(privateMode?.label||"private assistant"):"Return to standard Miss Chaos";
     privateToggle.setAttribute("aria-label",privateToggle.title);
@@ -172,9 +172,9 @@
     input.dispatchEvent(new Event("input"));
     messages.replaceChildren();
     add("system",assistantMode==="owner"?
-      "Osiris · Private Miss Chaos. Your owner command workspace. Account-owned chat history remains private.":
+      "Lord Vader · Private Miss Chaos. Your owner command workspace. Account-owned chat history remains private.":
       assistantMode==="partner"?
-      "Isis · Private Miss Chaos. Your own chats stay yours. Shared tasks require an explicit action.":
+      "Inquisitor · Private Miss Chaos. Your own chats stay yours. Shared tasks require an explicit action.":
       "Standard Miss Chaos · Your normal account assistant.");
     error.textContent="";
     showModeLabel();
@@ -406,7 +406,7 @@
     finally{busy=false;send.disabled=false;modeSelect.disabled=availableModes.length<2;chatPhoto?.setBusy(false);showModeLabel();}
   });
   // Verify companion modes at startup; requiring an initial chat click hid
-  // the Osiris/Isis switch despite an already authenticated session.
+  // the Lord Vader/Inquisitor switch despite an already authenticated session.
   void ensureAccount(true).catch(e=>{console.warn("Miss Chaos account mode discovery failed:",e.message);});
   // Optional chat tools load on first open, not during every page startup.
   // Overlay placement and minimize controls are isolated from chat logic.
