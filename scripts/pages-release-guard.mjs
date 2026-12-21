@@ -28,7 +28,7 @@ const jobs=[
  ["Whole-site foreground scheduling and startup regressions",["--test","scripts/site-startup-performance.test.mjs"]],
  ["CSS ownership, duplicate imports and legacy debt budget",["--test","scripts/theme-style-ownership.test.mjs"]],
  ["Canonical theme asset URLs and single loader",["--test","scripts/theme-asset-url-integrity.test.mjs"]],
- ["Navigation, signup and member discovery",["--test","scripts/black-sun-cleanup.test.mjs","scripts/home-start.test.mjs","scripts/turnstile-ui.test.mjs","scripts/madhouse-onboarding.test.mjs"]],
+ ["Navigation, signup and member discovery",["--test","scripts/black-sun-cleanup.test.mjs","scripts/home-start.test.mjs","scripts/auth-destination.test.mjs","scripts/turnstile-ui.test.mjs","scripts/madhouse-onboarding.test.mjs"]],
  ["Theme Forge artwork and rapid preset switching",["--test","scripts/theme-forge-fast-switch.test.mjs"]],
  ["Egyptian Eclipse complete painted artwork, SVG ornaments and published preset",["--test","scripts/egyptian-eclipse-theme.test.mjs"]],
  ["Four reviewed artwork realms, future theme kit template and safe generator",["--test","scripts/knightfall-art-themes.test.mjs"]],
