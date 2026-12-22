@@ -1,12 +1,10 @@
-/* Samantha's private portal uses the same account-bound Miss Chaos engine.
- * Access control is enforced by Cloudflare Worker, not by these DOM checks.
- */
+/* Samantha's Inquisitor command desk is separate from Lord Vader's private Miss Chaos workspace. */
 (() => {
  "use strict";
  const API="https://api.ash-fall.com";
  const $=id=>document.getElementById(id);
  const gate=$("samantha-companion-gate"),gateStatus=$("samantha-companion-gate-status");
- const desk=$("samantha-companion-desk"),chat=$("samantha-private-chat");
+ const desk=$("samantha-companion-desk");
  const status=$("samantha-board-status"),preview=$("samantha-board-preview");
  const fleetStatus=$("samantha-fleet-status"),fleetList=$("samantha-fleet-list");
  const fleetSelect=$("samantha-bot-select"),botStatus=$("samantha-bot-status"),botReply=$("samantha-bot-reply");
@@ -67,7 +65,7 @@
   const btn=taskForm.querySelector("button");btn.disabled=true;
   try{
    await send("/api/ai-handoff/tasks",{title,status:"todo",priority:"normal",area:"Bots & Collaboration",
-     details:"Shared task created deliberately from Samantha's private Miss Chaos dashboard.",verification:"needs_review"});
+     details:"Shared task created deliberately from Samantha's Inquisitor command desk.",verification:"needs_review"});
    taskInput.value="";set(status,"Shared task saved.");await refreshBoard();
   }catch(error){set(status,error.message)}finally{btn.disabled=false}
  });
@@ -106,7 +104,7 @@
   try{
    const me=await secureFetch("/api/chaos/companion");
    if(me.role!=="partner"){set(gateStatus,"This page is reserved for the accepted Knightfall collaborator. The owner can use their own Miss Chaos and Between the Flames.");return;}
-   gate.hidden=true;desk.hidden=false;chat.hidden=false;
+   gate.hidden=true;desk.hidden=false;
    const adminTools=$("samantha-admin-tools"),summary=$("samantha-admin-power-summary");
    const permissions=me.permissions||{};
    const verifiedAdmin=me.staff_role==="admin"&&permissions.can_admin===true&&permissions.can_eye_of_chaos===true;
