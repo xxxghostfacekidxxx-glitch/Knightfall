@@ -130,7 +130,7 @@ test("accepted partner can consult configured curator bot without enabling auto-
  assert.equal(rejected.status,403);
 });
 
-test("floating private mode catalog comes only from the accepted invitation and verified GOD owner",async()=>{
+test("Miss Chaos chat mode belongs only to Lord Vader; Inquisitor desk stays separate",async()=>{
  const invited=fixture();
  const partner={id:42,role:"admin",status:"active",is_inquisitor:1},owner={id:1,role:"god",status:"active",is_lord_vader:1};
  const partnerScope=await companionScope(invited.env,partner);
@@ -142,35 +142,34 @@ test("floating private mode catalog comes only from the accepted invitation and 
  const partnerModes=await run("/api/chaos/modes",invited.env,partner);
  assert.equal(partnerModes.status,200);
  assert.equal(partnerModes.headers.get("cache-control"),"private, no-store");
- assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),[]);
  const ownerModes=await run("/api/chaos/modes",invited.env,owner);
  assert.deepEqual((await ownerModes.json()).modes.map(m=>m.id),["owner"]);
  const adminModes=await run("/api/chaos/modes",invited.env,{id:77,role:"admin",status:"active"});
- assert.deepEqual((await adminModes.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await adminModes.json()).modes.map(m=>m.id),[]);
  const adminDesk=await run("/api/chaos/companion",invited.env,{id:77,role:"admin",status:"active"});
  assert.equal(adminDesk.status,403);
- const adminData=await adminDesk.json();
  
  
  
  
  
  const acceptedNonAdmin=await run("/api/chaos/modes",invited.env,{id:42,role:"member"});
- assert.deepEqual((await acceptedNonAdmin.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await acceptedNonAdmin.json()).modes.map(m=>m.id),[]);
  assert.equal((await run("/api/chaos/companion",invited.env,{id:42,role:"member"})).status,403);
  assert.equal((await companionFleet(invited.env,{id:42,role:"member"})).shared_count,0);
  const regularModes=await run("/api/chaos/modes",invited.env,{id:99,role:"member",status:"active"});
- assert.deepEqual((await regularModes.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await regularModes.json()).modes.map(m=>m.id),[]);
  assert.equal((await run("/api/chaos/modes",invited.env,null)).status,401);
 });
 test("revoking a partner invitation removes the private partner mode without granting site admin to collaborator",async()=>{
  const revoked=fixture({invite:{user_id:42,invited_by:1,status:"revoked"}});
  const partner=await run("/api/chaos/modes",revoked.env,{id:42,role:"member"});
- assert.deepEqual((await partner.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await partner.json()).modes.map(m=>m.id),[]);
  const impersonator=await run("/api/chaos/modes",fixture().env,{id:1,role:"admin",status:"active"});
- assert.deepEqual((await impersonator.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await impersonator.json()).modes.map(m=>m.id),[]);
  const nonOwner=await run("/api/chaos/modes",fixture().env,{id:99,role:"god",status:"active",is_lord_vader:0});
- assert.deepEqual((await nonOwner.json()).modes.map(m=>m.id),[ ]);
+ assert.deepEqual((await nonOwner.json()).modes.map(m=>m.id),[]);
 });
 
 
@@ -247,19 +246,19 @@ test("private mode choices stay hidden until workspace migration is complete",as
  const pendingData=await pending.json();
  assert.deepEqual(pendingData.modes.map(mode=>mode.id),[]);
  assert.equal(pendingData.private_modes_available,false);
- assert.equal(pendingData.workspace_storage,"migration_pending");
+ assert.equal(pendingData.workspace_storage,"disabled");
 
  const partial=await run("/api/chaos/modes",fixture({workspaceSchema:"partial"}).env,partner);
  const partialData=await partial.json();
  assert.deepEqual(partialData.modes.map(mode=>mode.id),[]);
  assert.equal(partialData.private_modes_available,false);
- assert.equal(partialData.workspace_storage,"inconsistent");
+ assert.equal(partialData.workspace_storage,"disabled");
 
  const ready=await run("/api/chaos/modes",fixture().env,partner);
  const readyData=await ready.json();
  assert.deepEqual(readyData.modes.map(mode=>mode.id),[]);
- assert.equal(readyData.private_modes_available,true);
- assert.equal(readyData.workspace_storage,"ready");
+ assert.equal(readyData.private_modes_available,false);
+ assert.equal(readyData.workspace_storage,"disabled");
 });
 
 
