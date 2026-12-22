@@ -51,10 +51,10 @@ test("server-verified owner session has Lord Vader controls and safe owner chat 
  assert.ok(r.capabilities.includes("god.github_health"));
  assert.equal(r.permissions.can_master_control,true);
 });
-test("server-verified partner has her own workspace and never receives owner privileges by implication",()=>{
+test("Inquisitor receives no Miss Chaos guide mode or owner capabilities",()=>{
  const r=viewer([],["user.handoff","user.bot_fleet","staff.repo_file"],
    {can_admin:true,can_eye_of_chaos:true,can_approve_drafts:true,can_theme_publish:true,can_eye_of_horus:false});
- assert.equal(r.role,"member");
+ assert.equal(r.role,"visitor");
  assert.equal(r.mode,null);
  assert.equal(r.permissions.can_eye_of_horus,false);
  assert.ok(!r.capabilities.includes("god.github_health"));
@@ -62,13 +62,13 @@ test("server-verified partner has her own workspace and never receives owner pri
 test("hostile client-imagined roles and fake links cannot unlock private guide panels",()=>{
  const spoofed=viewer([{id:"owner",label:"Lord Vader",full_chat:"https://evil.example/steal"}],
    ["user.notes"],{can_master_control:true});
- assert.equal(spoofed.role,"member");
+ assert.equal(spoofed.role,"visitor");
  assert.equal(spoofed.mode,null);
  const pretendPartner=viewer([{id:"partner",label:"Inquisitor",full_chat:"/miss-chaos.html?companion=owner"}],[]);
- assert.equal(pretendPartner.role,"member");
+ assert.equal(pretendPartner.role,"visitor");
  const noMode=viewer([],[ "site.games","utility.calculate","site.games","nasty^cap" ]);
  assert.deepEqual(noMode.capabilities,["site.games","utility.calculate"]);
- assert.equal(noMode.role,"member");
+ assert.equal(noMode.role,"visitor");
 });
 test("live read-only demos accept only bounded inputs and do not execute arbitrary commands",()=>{
  assert.deepEqual(guideDemoInput("calc","(12 * 4) + 7"),
@@ -86,7 +86,9 @@ test("public page never renders private panels before signed-in mode verificatio
  const html=read("public/miss-chaos-guide.html");
  const ui=read("public/miss-chaos-guide.mjs");
  const field=read("public/miss-chaos-field-kit.mjs");
- assert.match(html,/id="mc-guide-private"[^>]+hidden/);
+ assert.match(html,/noindex,nofollow,noarchive/);
+ assert.match(html,/https:\\/\\/miss-chaos\\.ash-fall\\.com\\/miss-chaos-guide\\.html/);
+ assert.doesNotMatch(html,/miss-chaos-guide\\.mjs|mc-guide-private/);
  assert.match(ui,/if\(!view\.verified\|\|!view\.mode\)return/);
  assert.match(ui,/permissions\.can_eye_of_horus===true/);
  assert.match(ui,/permissions\.can_master_control===true/);
