@@ -22,11 +22,9 @@ export async function companionScope(env,user){
 export async function resolveCompanionMode(env,user,requested="standard"){
  const mode=["standard","admin","partner","owner"].includes(requested)?requested:null;
  if(!mode||!user?.id)return null;
- if(mode==="standard")return mode;
+ if(mode!=="owner")return null;
  let scope;try{scope=await companionScope(env,user)}catch{return null}
- if(mode==="admin"&&user.role==="admin"&&(scope.role==="admin"||scope.role==="partner"))return mode;
- if(mode==="partner"&&user.role==="admin"&&scope.role==="partner"&&scope.royal_rank==="inquisitor")return mode;
- if(mode==="owner"&&user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="lord_vader")return mode;
+ if(user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="lord_vader")return "owner";
  return null;
 }
 
@@ -75,13 +73,9 @@ export async function companionPermissions(env,user){
 /** Only the signed-in member can select one of these private AI modes.
  * The accepted invitation does not grant administrator/GOD permissions. */
 export function companionModeList(scope){
- const modes=[{id:"standard",label:"Miss Chaos",detail:"My regular account-bound assistant",full_chat:"/miss-chaos.html"}];
- if(scope?.role==="admin"||scope?.role==="partner"&&scope?.royal_rank==="inquisitor")modes.push({id:"admin",label:"Administrator · Private Chaos",detail:"Private staff assistant with expanded administrative tools",full_chat:"/miss-chaos.html?companion=admin"});
+ const modes=[];
  if(scope?.accepted&&scope.role==="owner")modes.push({
-   id:"owner",label:"Lord Vader · Private Chaos",detail:"Owner-only command workspace and project coordination",full_chat:"/miss-chaos.html?companion=owner"
- });
- if(scope?.accepted&&scope.role==="partner"&&scope.royal_rank==="inquisitor")modes.push({
-   id:"partner",label:scope.royal_rank==="inquisitor"?"Inquisitor · Private Chaos":"Private Partner",detail:"My private assistant, verified collaborator tools and Between the Flames",full_chat:"/samantha-chaos.html"
+   id:"owner",label:"Lord Vader · Private Chaos",detail:"Owner-only Miss Chaos workspace",full_chat:"https://miss-chaos.ash-fall.com/"
  });
  return modes;
 }
@@ -234,19 +228,20 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
   // Avoid a second invitation-table query for the same request.
   const permissions=permissionsForScope(user,user.role==="admin"&&scope.accepted===true&&scope.role==="partner");
   if(url.pathname==="/api/chaos/modes"){
-   const storage=await chaosWorkspaceStatus(env,user,"standard");
    const allModes=companionModeList(scope);
-   const modes=storage.ok&&storage.schema_ready?allModes:allModes.filter(mode=>mode.id==="standard");
+   const storage=scope.role==="owner"
+     ?await chaosWorkspaceStatus(env,user,"owner")
+     :{ok:false,schema_ready:false};
+   const modes=storage.ok&&storage.schema_ready?allModes:[];
    return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes,account_bound:true,
     workspace_storage:storage.ok?(storage.schema_ready?"ready":"migration_pending"):"inconsistent",
     private_modes_available:storage.ok&&storage.schema_ready});
   }
-  if(!(scope.role==="owner"||scope.role==="admin"||scope.role==="partner"&&scope.royal_rank==="inquisitor"))return respond({error:"This page requires an authorized private companion account."},403);
-  return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Inquisitor Miss Chaos":scope.role==="admin"?"Administrator Miss Chaos":"Lord Vader Miss Chaos",
-   account_bound:true,private_chats:true,private_memories:true,
-   links:{chat:scope.role==="partner"?"/samantha-chaos.html":scope.role==="admin"?"/miss-chaos.html?companion=admin":"/miss-chaos.html?companion=owner",
-    ...(scope.role==="partner"||scope.role==="owner"?{board:"/ai-handoff.html"}:{}),bots:"/personal-bots.html",
+  if(!(scope.role==="owner"||scope.role==="partner"&&scope.royal_rank==="inquisitor"))return respond({error:"This page requires an authorized Inquisitor or Lord Vader account."},403);
+  return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Inquisitor Project Desk":"Lord Vader Miss Chaos",
+   account_bound:true,private_chats:scope.role==="owner",private_memories:scope.role==="owner",
+   links:{...(scope.role==="owner"?{chat:"https://miss-chaos.ash-fall.com/"}:{}),board:"/ai-handoff.html",bots:"/personal-bots.html",
     ...(permissions.can_admin?{admin:"/admin.html",eye_of_chaos:"/eye-of-chaos.html",foundry:"/devil-tools.html",theme_crew:"/theme-crew.html"}:{})},
-   note:scope.role==="admin"?"Administrator workspace is account-bound. Between the Flames and Inquisitor/Lord Vader private contexts are not available.":"Your private chat and memory belong only to your account. Share handoff notes only when you submit them."});
+   note:scope.role==="partner"?"Your Inquisitor command desk is separate from Lord Vader's private Miss Chaos workspace. Your own ChatGPT connection and the shared task board remain separate.":"Your Miss Chaos chat and memory belong only to Lord Vader."});
  }catch{return respond({error:"Companion service temporarily unavailable."},503);}
 }
