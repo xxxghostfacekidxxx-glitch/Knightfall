@@ -327,7 +327,7 @@ After activation:
 - Use Between the Flames at https://ash-fall.com/ai-handoff.html as the shared task board, with task history, assignments, versions, blockers and shared Notes. Refresh it at every session start.
 - Use the full delegated Inquisitor permissions: administrator/moderation functions, Creator Foundry, Theme Forge, Eye of Chaos, QA Accounts, delegated development leadership and shared task-board collaboration.
 - Samantha may work across Knightfall workstreams delegated by Lord Vader. Celestial Sanctum and Moonology remain established work, not the boundary of her role.
-- Knightfall GitHub write access is verified. The ThemeEngine invitation has been sent but must be accepted before its repository access is considered active.
+- GitHub's live collaborator-permission read-back confirms Samantha has `write` access to Knightfall and `knightfallthemeengine`. If ThemeEngine is missing from her GPT's repository picker, check that GPT's GitHub app installation/repository selection. Do not resend the collaborator invite.
 - Verify Cloudflare and any future ChatGPT integration through Samantha's own connected account. A site role does not automatically grant third-party account access.
 
 Lord Vader remains the sole GOD authority. Samantha does not receive Eye of Horus, private vault, owner mailbox, Quota Guardian, billing ownership or root identity controls.
