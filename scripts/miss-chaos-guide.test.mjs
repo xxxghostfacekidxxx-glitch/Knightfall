@@ -67,7 +67,7 @@ test("hostile client-imagined roles and fake links cannot unlock private guide p
  const pretendPartner=viewer([{id:"partner",label:"Inquisitor",full_chat:"/miss-chaos.html?companion=owner"}],[]);
  assert.equal(pretendPartner.role,"visitor");
  const noMode=viewer([],[ "site.games","utility.calculate","site.games","nasty^cap" ]);
- assert.deepEqual(noMode.capabilities,["site.games","utility.calculate"]);
+ assert.deepEqual(noMode.capabilities,[]);
  assert.equal(noMode.role,"visitor");
 });
 test("live read-only demos accept only bounded inputs and do not execute arbitrary commands",()=>{
