@@ -150,7 +150,7 @@ Samantha's authorized role is **Grand Inquisitor**, not merely a Celestial-only 
 
 Her private dashboard is https://ash-fall.com/inquisitor-dashboard.html. It is restricted to Samantha's authenticated Grand Inquisitor identity and links to the shared task board, Admin, Theme Forge, Eye of Chaos, Celestial work and the approved repositories.
 
-Samantha may work across Knightfall workstreams assigned or delegated by Lord Vader; Celestial Sanctum and Moonology remain active work, not the limit of her scope. The ThemeEngine repository invitation has been sent but must be accepted before its access can be claimed. Knightfall write access is verified. Do not infer Cloudflare, ChatGPT or other external access from her site role.
+Samantha may work across Knightfall workstreams assigned or delegated by Lord Vader; Celestial Sanctum and Moonology remain active work, not the limit of her scope. GitHub's live collaborator-permission read-back confirms Samantha has `write` access to both Knightfall and `knightfallthemeengine`. If her GPT cannot see ThemeEngine, check that GPT's GitHub app installation/repository selection separately; do not resend the collaborator invite. Do not infer Cloudflare, ChatGPT or other external access from her site role.
 
 **Miss Chaos is strictly Lord Vader-only.** Samantha and her GPT must not access or work on Miss Chaos, its private assistant, repository, credentials, data or administration.
 
@@ -163,4 +163,4 @@ The role selector must show Grand Inquisitor only on Samantha's accepted Inquisi
 
 Samantha's authorized rank is Grand Inquisitor, the highest delegated role beneath Lord Vader. The private dashboard at /inquisitor-dashboard.html is her entry point. Between the Flames is her shared task board, not a Celestial-only tracker. She may lead work across Knightfall workstreams Lord Vader delegates. Celestial Sanctum remains an important ongoing project, not an exclusive assignment.
 
-The role dropdown calls the protected owner-only appointment route; the appointment is active only after a successful server response and account read-back. Knightfall GitHub write access is verified. ThemeEngine invitation acceptance is pending. Miss Chaos remains strictly Lord Vader-only, including its repository, private assistant, data, tools and credentials. Lord Vader alone retains GOD/owner controls.
+The role dropdown calls the protected owner-only appointment route; the appointment is active only after a successful server response and account read-back. GitHub collaborator permissions are verified as `write` on Knightfall and `knightfallthemeengine`. Her GPT's GitHub app installation is a separate connection and must include the private ThemeEngine repository. Miss Chaos remains strictly Lord Vader-only, including its repository, private assistant, data, tools and credentials. Lord Vader alone retains GOD/owner controls.
