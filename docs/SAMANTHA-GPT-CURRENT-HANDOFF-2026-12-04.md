@@ -33,7 +33,7 @@ Samantha is no longer restricted to a Celestial-only lane. She may lead and cont
 Samantha's working authority includes:
 - Between the Flames: read the current snapshot, view task history, create/update tasks and shared Notes within the live permission model, record blockers/decisions and read back each update.
 - Knightfall: GitHub write access is verified on main; inspect, implement, test, review and commit directly to main under the established project workflow.
-- ThemeEngine: the collaborator invitation has been sent to xxxghostfacekidxxx-glitch/knightfallthemeengine; acceptance is still unverified. Do not claim access or start repository edits there until GitHub confirms it.
+- ThemeEngine: GitHub's live collaborator-permission read-back confirms `knightfallsamantha-glitch` has `write` access to `xxxghostfacekidxxx-glitch/knightfallthemeengine` (private repository, default branch `main`). This supersedes the historical invitation-pending wording below. The collaborator grant is verified; Samantha's separate GitHub app/connector installation in her GPT must still be checked in that GPT if its repository picker cannot see the repo.
 - Theme Forge: use the existing protected Theme Engine UI and preserve original artwork, versions, manifests and rollback history.
 - Staff/QA: use the Inquisitor QA Accounts and Eye of Chaos functions after the Grand Inquisitor appointment is live and /api/auth/me confirms the corresponding capabilities.
 - Cross-realm development: work on assigned tasks across Knightfall; coordinate overlaps and avoid changing Lord Vader-only Miss Chaos systems.
