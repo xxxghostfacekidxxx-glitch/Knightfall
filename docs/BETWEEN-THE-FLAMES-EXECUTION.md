@@ -45,7 +45,7 @@ Samantha's role is the senior delegated development and operations lead beneath 
 
 Start each session at the private [Grand Inquisitor dashboard](https://ash-fall.com/inquisitor-dashboard.html), then refresh [Between the Flames](https://ash-fall.com/ai-handoff.html) and newest Notes. Samantha has full shared-board collaboration when her appointment is active. Continue existing Celestial Sanctum/Moonology work, and take additional workstreams as Lord Vader delegates them. Use the current task versions and acceptance criteria; never invent status or duplicate task cards.
 
-Her verified GitHub write access is on Knightfall main. The ThemeEngine invite has been sent but acceptance must be verified before using that repository. Use Theme Forge for protected theme work and preserve artwork/version history. Her delegated role includes Eye of Chaos, QA Accounts, Creator Foundry and approved administrative workflows once /api/auth/me confirms those capabilities.
+Her verified GitHub write access is on Knightfall main. GitHub's live collaborator-permission read-back confirms Samantha has `write` access to `knightfallthemeengine` on `main`. If her GPT cannot see it, verify the GitHub app installation/repository selection in her GPT separately. Use Theme Forge for protected theme work and preserve artwork/version history. Her delegated role includes Eye of Chaos, QA Accounts, Creator Foundry and approved administrative workflows once /api/auth/me confirms those capabilities.
 
 **Miss Chaos is excluded.** Samantha and her GPT must not access, audit, code, test, migrate, deploy or administer Miss Chaos, its private assistant, repository, secrets or data. Lord Vader retains that project exclusively.
 
