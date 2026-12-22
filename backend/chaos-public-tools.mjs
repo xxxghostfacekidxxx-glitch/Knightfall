@@ -41,7 +41,6 @@ export const PUBLIC_PAGES = Object.freeze([
   {title:"Celestial Sanctum",url:"/celestial-sanctum.html",terms:"celestial sanctum tarot numerology zodiac astronomy symbolic astrology study"},
   {title:"Serrated Signal",url:"/music.html",terms:"music rhythm metronome tap tempo serrated signal"},
   {title:"Theban Alphabet Studio",url:"/theban-translator.html",terms:"theban cipher alphabet glyph encode decode occult script"},
-  {title:"Miss Chaos Abilities Guide",url:"/miss-chaos-guide.html",terms:"what can miss chaos do capabilities guide ai tools how to use assistant member Lord Vader Inquisitor private modes permissions creator code research demo"}
 ]);
 /** Public site map. Every destination is resolved through the maintained page catalog. */
 const SITE_MAP_AREAS = Object.freeze([
@@ -51,7 +50,7 @@ const SITE_MAP_AREAS = Object.freeze([
   {title:"Your Personal Space",terms:"account profile notifications notes memo journal private install",urls:["/account.html","/memo-pad.html","/die-ary.html","/notifications.html","/install.html","/personal-bots.html","/personal-bots-offline.html"]},
   {title:"Learning, Archives & Reflection",terms:"learn research egypt mythology philosophy language astrology moon shadow music occult cipher",urls:["/celestial-sanctum.html","/moonology.html","/shadow-work.html","/philosophy.html","/nietzsche.html","/languages.html","/egyptian-civilization.html","/egyptian-mythology-archive.html","/the-veil.html","/grimoire-archives.html","/music.html","/theban-translator.html"]},
   {title:"Shop & Collectibles",terms:"shop store merchandise cosmetics cinders",urls:["/cinder-shop.html"]},
-  {title:"AI Tools & Guide",terms:"assistant guide tools help navigation capabilities bots creator",urls:["/miss-chaos-guide.html","/personal-bots.html","/devil-tools.html"]}
+  {title:"AI Tools & Bots",terms:"tools help navigation capabilities bots creator",urls:["/personal-bots.html","/devil-tools.html"]}
 ]);
 const PUBLIC_PAGE_BY_URL = new Map(PUBLIC_PAGES.map(page=>[page.url,page]));
 /** Resolve a client-supplied pathname only when it exactly matches a curated page. */
