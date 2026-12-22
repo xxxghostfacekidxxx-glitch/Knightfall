@@ -3,7 +3,6 @@
  * Contains no private content or member data; each page enforces its own access rules.
  */
 export const PUBLIC_PAGES = Object.freeze([
-  {title:"Miss Chaos",url:"/miss-chaos.html",terms:"ai assistant conversation history memory voice astrology"},
   {title:"Chaos Cartridge",url:"/chaos-cartridge.html",terms:"arcade games game catalog play puzzle action"},
   {title:"Cards Against Chaos",url:"/arcade/hosted/cards-against-chaos/index.html",terms:"original card game four seats friends invite asynchronous async turn-based turn based judge answer black prompt white cards"},
   {title:"Cinder Sequences",url:"/arcade/cinder-sequence.html",terms:"original card game rules sequence meld draw discard sigils ash ember moon thorn bots AI opponents"},
@@ -52,7 +51,7 @@ const SITE_MAP_AREAS = Object.freeze([
   {title:"Your Personal Space",terms:"account profile notifications notes memo journal private install",urls:["/account.html","/memo-pad.html","/die-ary.html","/notifications.html","/install.html","/personal-bots.html","/personal-bots-offline.html"]},
   {title:"Learning, Archives & Reflection",terms:"learn research egypt mythology philosophy language astrology moon shadow music occult cipher",urls:["/celestial-sanctum.html","/moonology.html","/shadow-work.html","/philosophy.html","/nietzsche.html","/languages.html","/egyptian-civilization.html","/egyptian-mythology-archive.html","/the-veil.html","/grimoire-archives.html","/music.html","/theban-translator.html"]},
   {title:"Shop & Collectibles",terms:"shop store merchandise cosmetics cinders",urls:["/cinder-shop.html"]},
-  {title:"Miss Chaos",terms:"assistant guide tools help navigation capabilities",urls:["/miss-chaos.html","/miss-chaos-guide.html"]}
+  {title:"AI Tools & Guide",terms:"assistant guide tools help navigation capabilities bots creator",urls:["/miss-chaos-guide.html","/personal-bots.html","/devil-tools.html"]}
 ]);
 const PUBLIC_PAGE_BY_URL = new Map(PUBLIC_PAGES.map(page=>[page.url,page]));
 /** Resolve a client-supplied pathname only when it exactly matches a curated page. */
