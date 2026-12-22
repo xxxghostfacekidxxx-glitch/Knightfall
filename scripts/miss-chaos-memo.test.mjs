@@ -7,7 +7,7 @@ const nav=read('public/nav.js'),presence=read('public/miss-chaos-presence.js'),d
 const style=read('public/miss-chaos-presence.css'),memo=read('public/memo-pad.js'),page=read('public/memo-pad.html');
 const backend=read('backend/src/index.js'),handler=read('backend/src/member-memos.js'),migration=read('backend/migrations/0110_member_memos.sql');
 const comms=read('public/memo-communications.js'),mail=read('backend/src/member-memo-mail.js'),mailMigration=read('backend/migrations/0111_member_memo_mail.sql');
-test('site-wide Miss Chaos loads memo dock with fresh asset cache keys',()=>{
+test('member Memo Pad remains standalone and Knightfall does not mount public Miss Chaos sitewide',()=>{
  for(const script of [nav,presence,dock,memo,handler,comms,mail])assert.doesNotThrow(()=>new Script(script.replace(/^export /gm,'')), 'script parser');
  // A dated cache key is required; its exact date must not break unrelated deploys.
  assert.match(nav,/miss-chaos-presence\.js\?v=\d{8}-[a-z0-9-]+/);
@@ -16,7 +16,7 @@ test('site-wide Miss Chaos loads memo dock with fresh asset cache keys',()=>{
  assert.match(presence,/id="mc-quick-memo"/);
  assert.match(presence,/void openMemo\(\)/);
  assert.match(presence,/document.readyState === "loading"/);
- assert.match(nav,/DOMContentLoaded", mountMissChaos/);
+ assert.doesNotMatch(nav,/DOMContentLoaded", mountMissChaos/);
  assert.match(presence,/id="mc-move"/);
  assert.match(presence,/id="mc-minimize"/);
  assert.match(presence,/id="mc-restore"/);
