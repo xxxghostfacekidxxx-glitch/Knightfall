@@ -11,13 +11,13 @@ The approved capability ladder is **Public < Administrator < Private Inquisitor 
 - **Private Inquisitor Miss Chaos:** Only the signed-in account recorded as the accepted `ai_handoff_partner` and independently verified as an active administrator may select the Inquisitor private workspace. Uses Samantha's own private conversations/memories and her explicitly delegated Development Lead tools, including authorized Between the Flames access. Partnership and admin checks are both required; neither alone is sufficient.
 - **Private Lord Vader Miss Chaos:** Only the signed-in GOD owner who is the recorded `invited_by` account of Between the Flames may select the owner workspace. Offers owner-specific guidance, authorized owner diagnostics and owner tools. It must not expose owner secrets or retained data through any other tier.
 
-The existing route `/samantha-chaos.html` and `companion=partner` are currently the Private Partner/Inquisitor path. The Admin workspace now has its own server-verified `admin` mode and `/miss-chaos.html?companion=admin` entry point. It is granted to active accounts whose verified role is `admin`; it is not the Inquisitor partner mode.
+The existing route `/samantha-chaos.html` is the Inquisitor project command desk. It verifies the accepted partner invitation and active administrator role, but it does not load the Miss Chaos chat client. The legacy `/miss-chaos.html` route redirects to the separate owner-only app.
 
 **Between the Flames is a hard boundary:** only the authenticated Lord Vader owner and accepted Inquisitor partner may read or write its tasks, private notes, handoffs, versions and evidence. Other administrators receive no board access, even through Miss Chaos, Eye of Chaos, staff APIs, alternate URLs or client-supplied IDs.
 
 ## Floating switch
 
-`public/nav.js` loads `miss-chaos-presence.js` site-wide. The widget shows the **Private Workspace** selector only after `GET /api/chaos/modes` verifies which modes belong to the current signed-in account. Anonymous and ordinary accounts receive Standard only. A failed check hides private options.
+Knightfall navigation no longer loads the Miss Chaos floating chat widget. The public chatbots directory labels Miss Chaos as an owner-only workspace. Legacy Knightfall chat, memory and conversation APIs reject Standard, Admin and Partner modes; only the explicit Owner mode can pass authorization, and the old D1 storage remains migration-gated.
 
 Choosing a mode changes the conversation pointer and draft under distinct **account + mode** session-storage keys, updates the visual header, and provides a matching full-chat shortcut. Older messages are loaded only through the existing owner-scoped authenticated conversation endpoint. The server independently validates the mode again on every `POST /api/chaos/chat` request.
 
@@ -51,3 +51,12 @@ Run `node --test backend/chaos-companion.test.mjs` from an environment with back
 - Durable mode-bound conversation history with a guarded D1 migration and verified membership checks
 - Stronger partner-specific creation tools behind explicit approval and versioned action logs
 - Real mobile browser device checks for switching, resizing, voice and offline behavior
+
+
+## Migration boundary update — 2026-12-21
+
+- `miss-chaos.ash-fall.com` is the only Miss Chaos chat workspace. It is protected by the dedicated Cloudflare Access application and a second owner-email JWT check in the Worker.
+- The old Knightfall `/miss-chaos.html` page is now a noindex redirect to the standalone hostname. The public chatbot directory no longer offers Miss Chaos as a public companion.
+- Samantha's `/samantha-chaos.html` page is now an Inquisitor Project Command Desk only. Its shared chat UI, Miss Chaos renderer, Radar and image upload controls were removed. Her own ChatGPT and the Between the Flames workflow remain separate.
+- Knightfall's old chat/memory API mode resolver now accepts only explicit `owner` mode for the recorded GOD owner. Standard, admin and partner chat modes are denied; the Inquisitor desk's project and bot-fleet endpoints remain separately authorized.
+- The old Knightfall D1 workspace schema is still migration-gated. No broad D1 migration was applied as part of this change. The standalone Miss Chaos D1 database remains separate.
