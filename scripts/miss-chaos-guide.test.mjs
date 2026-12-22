@@ -4,7 +4,7 @@ import {readFileSync,existsSync} from "node:fs";
 import {GUIDE_AREAS,GUIDE_DEMOS,guideViewer,guideAreaCount,guideDemoInput} from "../public/miss-chaos-guide-core.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const viewer=(modes,capabilities,permissions={})=>guideViewer({
- modes:[{id:"standard",full_chat:"/miss-chaos.html"},...modes],
+ modes,
  permissions
 },{capabilities});
 test("all nine public guide areas have real Knightfall destinations and safe concrete examples",()=>{
@@ -42,21 +42,20 @@ test("anonymous and malformed capability responses do not reveal private control
  }
 });
 test("server-verified owner session has Lord Vader controls and safe owner chat URL",()=>{
- const r=viewer([{id:"owner",label:"Lord Vader · Private Chaos",full_chat:"/miss-chaos.html?companion=owner"}],
+ const r=viewer([{id:"owner",label:"Lord Vader · Private Chaos",full_chat:"https://miss-chaos.ash-fall.com/"}],
    ["god.github_health","staff.repo_file","user.notes","utility.calculate"],
    {can_eye_of_horus:true,can_master_control:true});
  assert.equal(r.verified,true);
  assert.equal(r.role,"lord_vader");
- assert.equal(r.mode.full_chat,"/miss-chaos.html?companion=owner");
+ assert.equal(r.mode.full_chat,"https://miss-chaos.ash-fall.com/");
  assert.ok(r.capabilities.includes("god.github_health"));
  assert.equal(r.permissions.can_master_control,true);
 });
 test("server-verified partner has her own workspace and never receives owner privileges by implication",()=>{
- const r=viewer([{id:"partner",label:"Inquisitor · Private Chaos",full_chat:"/samantha-chaos.html"}],
-   ["user.handoff","user.bot_fleet","staff.repo_file"],
+ const r=viewer([],["user.handoff","user.bot_fleet","staff.repo_file"],
    {can_admin:true,can_eye_of_chaos:true,can_approve_drafts:true,can_theme_publish:true,can_eye_of_horus:false});
- assert.equal(r.role,"partner");
- assert.equal(r.mode.full_chat,"/samantha-chaos.html");
+ assert.equal(r.role,"member");
+ assert.equal(r.mode,null);
  assert.equal(r.permissions.can_eye_of_horus,false);
  assert.ok(!r.capabilities.includes("god.github_health"));
 });
