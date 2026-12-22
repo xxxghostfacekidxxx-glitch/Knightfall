@@ -2057,7 +2057,7 @@ export default { async queue(batch, env) {
     }catch{return json({error:"Invalid or oversized chat JSON."},400,origin);}
     let message=typeof body.message==="string"?body.message.trim():"";
     // User-submitted mode is only a request. Roles come from the verified session.
-    if(body.companion!==undefined&&!["standard","owner","partner","admin"].includes(body.companion))
+    if(body.companion!==undefined&&body.companion!=="owner")
       return json({error:"Unknown Miss Chaos mode."},400,origin);
     const workspace=await chaosWorkspaceStatus(env,user,body.companion||"standard");
     if(!workspace.ok)return json({error:workspace.error,migration_required:workspace.migration_required===true},workspace.status,origin);
