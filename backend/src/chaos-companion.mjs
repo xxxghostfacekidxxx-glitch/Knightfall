@@ -20,7 +20,7 @@ export async function companionScope(env,user){
  */
 /** Resolve a requested workspace against the live verified account and invitation. */
 export async function resolveCompanionMode(env,user,requested="standard"){
- const mode=["standard","admin","partner","owner"].includes(requested)?requested:null;
+ const mode=requested==="owner"?"owner":null;
  if(!mode||!user?.id)return null;
  if(mode!=="owner")return null;
  let scope;try{scope=await companionScope(env,user)}catch{return null}
@@ -44,7 +44,7 @@ export async function chaosWorkspaceStatus(env,user,requested="standard"){
  const ready=conversations&&memories;
  if(!ready&&(conversations||memories))
   return {ok:false,status:503,error:"Miss Chaos workspace storage is only partially migrated. All chat and memory access is paused until the schema is consistent.",migration_required:true};
- if(mode!=="standard"&&!ready)
+ if(!ready)
   return {ok:false,status:503,error:"Private Miss Chaos workspaces are temporarily unavailable while their separate storage migration is pending.",migration_required:true};
  return {ok:true,mode,schema_ready:ready,scope_filter:ready};
 }
@@ -70,8 +70,7 @@ function permissionsForScope(user,delegated){
 export async function companionPermissions(env,user){
  return permissionsForScope(user,await acceptedAdminPartner(env,user));
 }
-/** Only the signed-in member can select one of these private AI modes.
- * The accepted invitation does not grant administrator/GOD permissions. */
+/** Miss Chaos chat is reserved for the recorded Lord Vader owner. */
 export function companionModeList(scope){
  const modes=[];
  if(scope?.accepted&&scope.role==="owner")modes.push({
