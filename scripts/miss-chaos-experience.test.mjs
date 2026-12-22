@@ -29,7 +29,7 @@ test("Knightfall theme assets remain available to their separate public profile 
  }
  assert.match(read("public/realm-theme-engine.css"),/data-mc-theme="bubblegum-havoc"/);
  assert.match(read("public/assets/knightfall/miss-chaos/bubblegum-realm.svg"),/<svg/);
- assert.match(read("public/miss-chaos.css"),/--chaos/);
+ assert.match(read("public/miss-chaos.css"),/\.chaos-shell/);
 });
 
 test("persona guidance remains available to the standalone app without making the old Knightfall page public",()=>{
