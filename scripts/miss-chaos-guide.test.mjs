@@ -56,7 +56,7 @@ test("Inquisitor receives no Miss Chaos guide mode or owner capabilities",()=>{
    {can_admin:true,can_eye_of_chaos:true,can_approve_drafts:true,can_theme_publish:true,can_eye_of_horus:false});
  assert.equal(r.role,"visitor");
  assert.equal(r.mode,null);
- assert.equal(r.permissions.can_eye_of_horus,false);
+ assert.deepEqual(r.permissions,{});
  assert.ok(!r.capabilities.includes("god.github_health"));
 });
 test("hostile client-imagined roles and fake links cannot unlock private guide panels",()=>{
