@@ -72,17 +72,14 @@ export const GUIDE_DEMOS=Object.freeze({
 export function guideViewer(modesResponse,toolsResponse){
  const modes=Array.isArray(modesResponse?.modes)?modesResponse.modes:[];
  const capabilities=Array.isArray(toolsResponse?.capabilities)?toolsResponse.capabilities:[];
- // Must be verified by both real server endpoints. Anything malformed fails closed.
- if(!modes.some(m=>m&&m.id==="standard")||!Array.isArray(toolsResponse?.capabilities))
+ const owner=modes.find(m=>m?.id==="owner"&&m.full_chat==="https://miss-chaos.ash-fall.com/");
+ // Only the live owner mode from the server can unlock this private guide.
+ if(!owner||!Array.isArray(toolsResponse?.capabilities))
   return {verified:false,role:"visitor",mode:null,permissions:{},capabilities:[]};
  const names=capabilities.filter(x=>typeof x==="string"&&/^[a-z_]+\.[a-z_]+$/.test(x));
- const partner=modes.find(m=>m?.id==="partner"&&m.full_chat==="/samantha-chaos.html");
- const owner=modes.find(m=>m?.id==="owner"&&m.full_chat==="/miss-chaos.html?companion=owner");
- const mode=owner||partner||null;
- // Role is derived from the server's verified mode list, not from username or local controls.
- return {verified:true,role:owner?"lord_vader":partner?"partner":"member",mode:mode?{
-  id:mode.id,label:String(mode.label||"Private Companion"),full_chat:mode.full_chat
- }:null,permissions:modesResponse?.permissions&&typeof modesResponse.permissions==="object"?
+ return {verified:true,role:"lord_vader",mode:{
+  id:owner.id,label:String(owner.label||"Lord Vader · Private Chaos"),full_chat:owner.full_chat
+ },permissions:modesResponse?.permissions&&typeof modesResponse.permissions==="object"?
    modesResponse.permissions:{},capabilities:[...new Set(names)]};
 }
 export function guideAreaCount(area,capabilities){
