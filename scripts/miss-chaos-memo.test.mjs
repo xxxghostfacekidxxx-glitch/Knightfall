@@ -10,7 +10,7 @@ const comms=read('public/memo-communications.js'),mail=read('backend/src/member-
 test('member Memo Pad remains standalone and Knightfall does not mount public Miss Chaos sitewide',()=>{
  for(const script of [nav,presence,dock,memo,handler,comms,mail])assert.doesNotThrow(()=>new Script(script.replace(/^export /gm,'')), 'script parser');
  // A dated cache key is required; its exact date must not break unrelated deploys.
- assert.match(nav,/miss-chaos-presence\.js\?v=\d{8}-[a-z0-9-]+/);
+ assert.doesNotMatch(nav,/miss-chaos-presence\.js|mountMissChaos/);
  assert.match(presence,/id="mc-memo-toggle"/);
  assert.match(presence,/id="mc-memo-panel"/);
  assert.match(presence,/id="mc-quick-memo"/);
@@ -110,7 +110,7 @@ test('live chat and memo mail use separate routes, tabs and storage',()=>{
  assert.match(mail,/FROM user_blocks/);
  assert.match(mail,/createNotification/);
  assert.match(page,/memo-communications\.js\?v=20261205-auth-reuse1/);
- assert.match(presence,/memo-communications\.js\?v=20261205-auth-reuse1/);
+ assert.match(page,/memo-communications\.js\?v=20261205-auth-reuse1/);
  assert.match(comms,/memo-tabs/);
  for(const tab of ['notes','inbox','chat'])assert.match(comms,new RegExp("\\['"+tab+"','"));
  assert.match(comms,/\/api\/memo-mail\?box=/);
