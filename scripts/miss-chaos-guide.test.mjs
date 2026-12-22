@@ -98,6 +98,6 @@ test("public page never renders private panels before signed-in mode verificatio
  assert.match(ui,/result\.name!==demo\.capability/);
  assert.doesNotMatch(ui,/\.innerHTML\s*=/);
  assert.doesNotMatch(ui,/localStorage|sessionStorage/);
- assert.match(read("public/miss-chaos.html"),/\/miss-chaos-guide\.html/);
+ assert.match(read("public/miss-chaos.html"),/https:\/\/miss-chaos\.ash-fall\.com/);
  assert.match(field,/miss-chaos-guide\.html/);
 });
