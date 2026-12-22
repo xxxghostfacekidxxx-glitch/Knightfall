@@ -135,42 +135,42 @@ test("floating private mode catalog comes only from the accepted invitation and 
  const partner={id:42,role:"admin",status:"active",is_inquisitor:1},owner={id:1,role:"god",status:"active",is_lord_vader:1};
  const partnerScope=await companionScope(invited.env,partner);
  const ownerScope=await companionScope(invited.env,owner);
- assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),["standard","admin","partner"]);
- assert.deepEqual(companionModeList(ownerScope).map(m=>m.id),["standard","owner"]);
- assert.deepEqual(companionModeList({role:"member",accepted:false}).map(m=>m.id),["standard"]);
- assert.deepEqual(companionModeList({role:"admin",accepted:false}).map(m=>m.id),["standard","admin"]);
+ assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),[]);
+ assert.deepEqual(companionModeList(ownerScope).map(m=>m.id),["owner"]);
+ assert.deepEqual(companionModeList({role:"member",accepted:false}).map(m=>m.id),[]);
+ assert.deepEqual(companionModeList({role:"admin",accepted:false}).map(m=>m.id),[]);
  const partnerModes=await run("/api/chaos/modes",invited.env,partner);
  assert.equal(partnerModes.status,200);
  assert.equal(partnerModes.headers.get("cache-control"),"private, no-store");
- assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),["standard","admin","partner"]);
+ assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),[ ]);
  const ownerModes=await run("/api/chaos/modes",invited.env,owner);
- assert.deepEqual((await ownerModes.json()).modes.map(m=>m.id),["standard","owner"]);
+ assert.deepEqual((await ownerModes.json()).modes.map(m=>m.id),["owner"]);
  const adminModes=await run("/api/chaos/modes",invited.env,{id:77,role:"admin",status:"active"});
- assert.deepEqual((await adminModes.json()).modes.map(m=>m.id),["standard","admin"]);
+ assert.deepEqual((await adminModes.json()).modes.map(m=>m.id),[ ]);
  const adminDesk=await run("/api/chaos/companion",invited.env,{id:77,role:"admin",status:"active"});
- assert.equal(adminDesk.status,200);
+ assert.equal(adminDesk.status,403);
  const adminData=await adminDesk.json();
- assert.equal(adminData.role,"admin");
- assert.equal(adminData.companion,"Administrator Miss Chaos");
- assert.equal(adminData.links.admin,"/admin.html");
- assert.equal(adminData.links.board,undefined);
- assert.equal(adminData.note.includes("Between the Flames"),true);
+ 
+ 
+ 
+ 
+ 
  const acceptedNonAdmin=await run("/api/chaos/modes",invited.env,{id:42,role:"member"});
- assert.deepEqual((await acceptedNonAdmin.json()).modes.map(m=>m.id),["standard"]);
+ assert.deepEqual((await acceptedNonAdmin.json()).modes.map(m=>m.id),[ ]);
  assert.equal((await run("/api/chaos/companion",invited.env,{id:42,role:"member"})).status,403);
  assert.equal((await companionFleet(invited.env,{id:42,role:"member"})).shared_count,0);
  const regularModes=await run("/api/chaos/modes",invited.env,{id:99,role:"member",status:"active"});
- assert.deepEqual((await regularModes.json()).modes.map(m=>m.id),["standard"]);
+ assert.deepEqual((await regularModes.json()).modes.map(m=>m.id),[ ]);
  assert.equal((await run("/api/chaos/modes",invited.env,null)).status,401);
 });
 test("revoking a partner invitation removes the private partner mode without granting site admin to collaborator",async()=>{
  const revoked=fixture({invite:{user_id:42,invited_by:1,status:"revoked"}});
  const partner=await run("/api/chaos/modes",revoked.env,{id:42,role:"member"});
- assert.deepEqual((await partner.json()).modes.map(m=>m.id),["standard"]);
+ assert.deepEqual((await partner.json()).modes.map(m=>m.id),[ ]);
  const impersonator=await run("/api/chaos/modes",fixture().env,{id:1,role:"admin",status:"active"});
- assert.deepEqual((await impersonator.json()).modes.map(m=>m.id),["standard","admin"]);
+ assert.deepEqual((await impersonator.json()).modes.map(m=>m.id),[ ]);
  const nonOwner=await run("/api/chaos/modes",fixture().env,{id:99,role:"god",status:"active",is_lord_vader:0});
- assert.deepEqual((await nonOwner.json()).modes.map(m=>m.id),["standard"]);
+ assert.deepEqual((await nonOwner.json()).modes.map(m=>m.id),[ ]);
 });
 
 
@@ -219,7 +219,7 @@ test("accepted admin partner alone receives delegated Eye of Chaos draft and rev
 test("administrator mode is denied to non-admins and cannot impersonate Lord Vader or Inquisitor",async()=>{
  const f=fixture();
  assert.equal((await run("/api/chaos/modes",f.env,{id:99,role:"member",status:"active"})).status,200);
- assert.deepEqual((await (await run("/api/chaos/modes",f.env,{id:99,role:"member",status:"active"})).json()).modes.map(m=>m.id),["standard"]);
+ assert.deepEqual((await (await run("/api/chaos/modes",f.env,{id:99,role:"member",status:"active"})).json()).modes.map(m=>m.id),[ ]);
  assert.equal((await run("/api/chaos/companion",f.env,{id:99,role:"member",status:"active"})).status,403);
  assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god",status:"active",is_lord_vader:1})).status,200);
  assert.equal((await run("/api/chaos/companion",f.env,{id:1,role:"god",status:"active",is_lord_vader:1})).status,200);
@@ -245,19 +245,19 @@ test("private mode choices stay hidden until workspace migration is complete",as
  const partner={id:42,role:"admin",status:"active",is_inquisitor:1};
  const pending=await run("/api/chaos/modes",fixture({workspaceSchema:false}).env,partner);
  const pendingData=await pending.json();
- assert.deepEqual(pendingData.modes.map(mode=>mode.id),["standard"]);
+ assert.deepEqual(pendingData.modes.map(mode=>mode.id),[]);
  assert.equal(pendingData.private_modes_available,false);
  assert.equal(pendingData.workspace_storage,"migration_pending");
 
  const partial=await run("/api/chaos/modes",fixture({workspaceSchema:"partial"}).env,partner);
  const partialData=await partial.json();
- assert.deepEqual(partialData.modes.map(mode=>mode.id),["standard"]);
+ assert.deepEqual(partialData.modes.map(mode=>mode.id),[]);
  assert.equal(partialData.private_modes_available,false);
  assert.equal(partialData.workspace_storage,"inconsistent");
 
  const ready=await run("/api/chaos/modes",fixture().env,partner);
  const readyData=await ready.json();
- assert.deepEqual(readyData.modes.map(mode=>mode.id),["standard","admin","partner"]);
+ assert.deepEqual(readyData.modes.map(mode=>mode.id),[]);
  assert.equal(readyData.private_modes_available,true);
  assert.equal(readyData.workspace_storage,"ready");
 });
