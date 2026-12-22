@@ -234,7 +234,7 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
      :{ok:false,schema_ready:false};
    const modes=storage.ok&&storage.schema_ready?allModes:[];
    return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes,account_bound:true,
-    workspace_storage:storage.ok?(storage.schema_ready?"ready":"migration_pending"):"inconsistent",
+    workspace_storage:storage.ok?(storage.schema_ready?"ready":"migration_pending"):(scope.role==="owner"?"migration_pending":"disabled"),
     private_modes_available:storage.ok&&storage.schema_ready});
   }
   if(!(scope.role==="owner"||scope.role==="partner"&&scope.royal_rank==="inquisitor"))return respond({error:"This page requires an authorized Inquisitor or Lord Vader account."},403);
