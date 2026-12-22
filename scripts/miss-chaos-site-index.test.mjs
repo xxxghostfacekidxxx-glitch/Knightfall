@@ -18,6 +18,7 @@ test("Miss Chaos site index parses and contains nonduplicate working destination
  assert.ok(find("game arcade").includes("/chaos-cartridge.html"));
  assert.ok(find("memo notes").includes("/memo-pad.html"));
  assert.ok(!paths.includes("/creator-foundry.html"));
+ assert.ok(!paths.includes("/miss-chaos.html"),"private Miss Chaos must not appear in the public site index");
  for(const path of ["/social.html","/friends.html","/messages.html"])assert.ok(paths.includes(path),path);
  const siteMap=mapPublicSite({});
  const mapUrls=siteMap.groups.flatMap(group=>group.items.map(item=>item.url));
