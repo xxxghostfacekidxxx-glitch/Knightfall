@@ -52,7 +52,10 @@ test("companion session is partner-only, no copied owner sessions or admin escal
  assert.equal((await companionScope(fixture({invite:{user_id:42,invited_by:1,status:"pending"}}).env,{id:42,role:"member"})).accepted,false);
  const result=await run("/api/chaos/companion",env,{id:42,role:"admin",status:"active",is_inquisitor:1});
  assert.equal(result.status,200);assert.equal(result.headers.get("cache-control"),"private, no-store");
- assert.equal((await result.json()).private_memories,true);
+ const partnerInfo=await result.json();
+ assert.equal(partnerInfo.companion,"Inquisitor Project Desk");
+ assert.equal(partnerInfo.private_chats,false);
+ assert.equal(partnerInfo.private_memories,false);
  assert.equal((await run("/api/chaos/companion",env,{id:99,role:"member",status:"active"})).status,403);
  assert.equal((await run("/api/chaos/companion",env,null)).status,401);
  assert.ok(!describeChaosTools({id:42,role:"member"}).includes("god.github_health"));
