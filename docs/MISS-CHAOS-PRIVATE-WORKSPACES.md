@@ -60,3 +60,16 @@ Run `node --test backend/chaos-companion.test.mjs` from an environment with back
 - Samantha's `/samantha-chaos.html` page is now an Inquisitor Project Command Desk only. Its shared chat UI, Miss Chaos renderer, Radar and image upload controls were removed. Her own ChatGPT and the Between the Flames workflow remain separate.
 - Knightfall's old chat/memory API mode resolver now accepts only explicit `owner` mode for the recorded GOD owner. Standard, admin and partner chat modes are denied; the Inquisitor desk's project and bot-fleet endpoints remain separately authorized.
 - The old Knightfall D1 workspace schema is still migration-gated. No broad D1 migration was applied as part of this change. The standalone Miss Chaos D1 database remains separate.
+
+
+## Superseding migration state — 2026-12-22 00:12 UTC
+
+The earlier four-tier Standard/Admin/Partner/Owner description above is historical and no longer describes the active Miss Chaos access model.
+
+- The only Miss Chaos chat and memory workspace is the standalone `https://miss-chaos.ash-fall.com/` application. Its Cloudflare Access app allows only the recorded owner email and has a 12-hour session; the Worker also has an `OWNER_EMAIL` secret and a separate JWT owner check.
+- Knightfall's old `/miss-chaos.html` and `/miss-chaos-guide.html` paths are covered by a separate owner-only Cloudflare Access app while the redirect changes await Pages deployment.
+- The old API paths `/api/chaos/chat`, `/api/chaos/conversations*`, `/api/chaos/memories*`, and `/api/chaos/modes` are covered by a second owner-only Access app. The API app bypasses only preflight OPTIONS requests; it has no public or wildcard allow policy.
+- Source changes on `main` now redirect both old pages to the standalone app, remove Miss Chaos from public chatbot/site discovery, remove the Miss Chaos chat client from Samantha's Inquisitor command desk, and reject Standard/Admin/Partner modes in Knightfall's legacy chat/memory authorization. The Inquisitor project desk, approved bot consultation, and Between the Flames routes remain separate.
+- The source changes are committed but **not yet production-deployed**. The latest Knightfall smoke/regression, Miss Chaos Tests, and Pages Preflight jobs report failure with no exposed steps or downloadable logs. The Pages release guard has not confirmed a pass, so the static redirects and server-side mode changes are not yet live on `ash-fall.com`. The two Access applications above are live Cloudflare configuration and provide the immediate owner-only gate on the old page and API paths.
+- The standalone Worker remains deployed at 100% behind its dedicated Access app. Its active Worker version is `b160688f-188c-4c9d-a8fe-2c1361467834`; its private D1 has 10 conversations, 50 messages, 2 memories and no journal entries; its R2 bucket is empty.
+- Remaining acceptance: get a successful Pages deployment, test the owner login in a real browser, verify the standalone chat/history/memory/journal/OCR flows, and confirm backup/restore. Do not run the pending Knightfall D1 migration as part of this standalone cutover.
