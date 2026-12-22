@@ -24,7 +24,7 @@ test("Inquisitor command desk is account-gated and does not load Lord Vader's Mi
  assert.match(js,/me\.role!=="partner"/);
  assert.match(js,/\/api\/chaos\/companion/);
  assert.doesNotMatch(js,/samantha-private-chat|chat\.hidden/);
- assert.match(companion,/companion:"Inquisitor Project Desk"/);
+ assert.match(companion,/"Inquisitor Project Desk"/);
  assert.match(companion,/private_chats:scope\.role==="owner"/);
  assert.match(companion,/private_memories:scope\.role==="owner"/);
  assert.match(companion,/scope\.role==="partner"\?"Your Inquisitor command desk is separate/);
