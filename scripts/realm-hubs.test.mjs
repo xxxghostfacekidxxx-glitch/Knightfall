@@ -46,9 +46,11 @@ test("celestial, music and chatbot hubs reuse the correct existing tools",()=>{
  assert.match(music,/id="kf-rhythm-toggle"/);
  assert.match(read("bots.js"),/const initialCategory=categoryOptions\.includes\(categoryParam\)/);
  const bots=read("chatbots.html");
- for(const route of ["/bots.html","/personal-bots.html","/miss-chaos.html","/devil-tools.html"])
+ for(const route of ["/bots.html","/personal-bots.html","/devil-tools.html"])
   assert.ok(bots.includes('href="'+route+'"'),"Missing actual AI tool "+route);
  assert.match(bots,/permission-gated/);
+ assert.match(bots,/OWNER-ONLY WORKSPACE/);
+ assert.doesNotMatch(bots,/href="\\/miss-chaos\\.html"/);
 });
 
 test("realm hubs inherit current theme tokens without a new forced CSS war",()=>{
