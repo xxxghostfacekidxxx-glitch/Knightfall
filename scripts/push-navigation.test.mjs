@@ -13,8 +13,14 @@ const safe = context.safeNotificationPath;
 
 test("preserves legitimate same-origin notification routes", () => {
   assert.equal(safe("/messages.html?conversation=5"), "/messages.html?conversation=5");
+  assert.equal(safe("/maintenance?conversation=92"), "/messages.html?conversation=92");
   assert.equal(safe("/notifications.html"), "/notifications.html");
 });
+test("does not turn malformed maintenance conversation links into chat routes", () => {
+  assert.equal(safe("/maintenance?conversation=0"), "/notifications.html");
+  assert.equal(safe("/maintenance?conversation=abc"), "/notifications.html");
+});
+
 test("rejects off-site, protocol-relative and backslash destinations", () => {
   for (const value of ["https://evil.example", "//evil.example", "/\\evil.example", "/%5c%5cevil.example", "javascript:alert(1)", null]) {
     assert.equal(safe(value), "/notifications.html", String(value));

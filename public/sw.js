@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v141";
+const CACHE_NAME = "knightfall-shell-v142";
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -319,6 +319,15 @@ function safeNotificationPath(value) {
   try {
     const parsed = new URL(value, self.location.origin);
     if (parsed.origin !== self.location.origin) return "/notifications.html";
+    // Older push payloads sometimes point at the maintenance shell while
+    // retaining a valid conversation ID. Recover the intended chat destination.
+    if (parsed.pathname === "/maintenance" && parsed.searchParams.has("conversation")) {
+      const raw = parsed.searchParams.get("conversation");
+      if (!raw || !/^[1-9][0-9]*$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
+        return "/notifications.html";
+      }
+      parsed.pathname = "/messages.html";
+    }
     return parsed.pathname + parsed.search + parsed.hash;
   } catch {
     return "/notifications.html";

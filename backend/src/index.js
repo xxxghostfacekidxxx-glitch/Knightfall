@@ -209,7 +209,10 @@ async function deliverPushToUser(env,userId,notification,onlyEndpoint=null,recei
     const {results}=await query.all();
     const title=String(notification.title||"Ash-Fall alert").slice(0,100);
     const body=notification.pushPreview||String(notification.body||"You have a new notification.").slice(0,180);
-    const path=typeof notification.url==="string"&&notification.url.startsWith("/")&&!notification.url.startsWith("//")?notification.url:"/notifications.html";
+    const conversationId=kind==="message"?Number(notification.target_id):NaN;
+    const path=Number.isSafeInteger(conversationId)&&conversationId>0
+      ? "/messages.html?conversation="+conversationId
+      : (typeof notification.url==="string"&&notification.url.startsWith("/")&&!notification.url.startsWith("//")?notification.url:"/notifications.html");
     const payload={title,body,url:path,tag:"ashfall-"+String(notification.kind||"alert")+"-"+String(notification.target_id||"new"),...(Number.isSafeInteger(Number(notification.id))&&Number(notification.id)>0?{notification_id:Number(notification.id)}:{}),...(receiptToken?{receipt_token:receiptToken}:{})};
     // Do not let a slow desktop provider block the Android device in the same account.
     // Each destination gets its own timeout and its own delivery outcome.

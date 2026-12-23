@@ -53,6 +53,15 @@ test("message push offers an Android text reply and preserves conversation ID",a
   assert.equal(h.shown[0].options.data.conversationId,42);
   assert.equal(h.shown[0].options.actions[0].type,"text");
 });
+test("legacy maintenance push links are repaired when received and when tapped",async()=>{
+  const h=harness();
+  await h.push("/maintenance?conversation=92",321);
+  assert.equal(h.shown[0].options.data.url,"/messages.html?conversation=92");
+  assert.equal(h.shown[0].options.data.conversationId,92);
+  await h.click({url:"/maintenance?conversation=92",notificationId:321});
+  assert.equal(h.opened[0],"https://ash-fall.com/messages.html?conversation=92");
+});
+
 test("unsupported Android inline action downgrades to a Reply button",async()=>{
   const h=harness({noTextAction:true});await h.push();
   assert.equal(h.shown.length,2);

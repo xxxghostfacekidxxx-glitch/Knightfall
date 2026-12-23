@@ -11,6 +11,11 @@ test("notification queue is opt-in with direct fallback", () => {
   assert.match(source, /await deliverPushToUser\(env,userId,notification\)/);
 });
 
+test("message push destinations are rebuilt from the conversation target ID", () => {
+  assert.match(source, /kind==="message"\?Number\(notification\.target_id\):NaN/);
+  assert.match(source, /"\/messages\.html\?conversation="\+conversationId/);
+});
+
 test("queue consumer is exported", () => {
   assert.match(source, /export default \{ async queue\(batch, env\)/);
   assert.match(source, /message\.retry\(\)/);
