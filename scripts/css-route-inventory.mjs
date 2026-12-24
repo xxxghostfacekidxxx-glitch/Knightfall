@@ -47,7 +47,13 @@ const cssReferences = css.sort().map(path => {
 // The old Gravewave overlay is kept as a dormant, opt-in compatibility asset.
  // Do not globally import it: that would override the approved Gothic theme.
  // All other zero-reference CSS files remain release blockers.
-const intentionallyRetainedCss = new Set();
+const intentionallyRetainedCss = new Set([
+  // Keep embedded Miss Chaos CSS only as rollback material until owner
+  // acceptance, encrypted backup/restore, and public-source review close.
+  "miss-chaos.css",
+  "miss-chaos-guide.css",
+  "miss-chaos-radar.css"
+]);
 const retainedCss = cssReferences.filter(entry => entry.references === 0 && intentionallyRetainedCss.has(entry.css)).map(entry=>entry.css);
 const orphanCandidates = cssReferences.filter(entry => entry.references === 0 && !intentionallyRetainedCss.has(entry.css)).map(entry => entry.css);
 
