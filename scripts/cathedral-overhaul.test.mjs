@@ -82,6 +82,7 @@ test('three illustrated public gateways are real local assets and remain availab
  assert.match(read('index.html'),/<title>Entering Knightfall<\/title>/,'Root remains the login-first entry');
  assert.match(read('index.html'),/auth\.html\?mode=login/);
  assert.doesNotMatch(read('index.html'),/kf-start-grid|kf-realm-atlas/);
+ });
 test('style source keeps balanced declarations and no unsupported remote assets',()=>{
  const stripped=chrome.replace(/\/\*[\s\S]*?\*\//g,'').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'');
  let depth=0;
@@ -93,7 +94,6 @@ test('style source keeps balanced declarations and no unsupported remote assets'
  assert.equal(depth,0,'Unbalanced Gothic CSS rules');
  assert.doesNotMatch(chrome,/@import\s+url\(https?:/i);
  assert.doesNotMatch(chrome,/url\(["']?https?:/i);
-});
 
 test('authenticated Foundry hides functional public previews without touching staff access',()=>{
  const markup=read('devil-tools.html');
