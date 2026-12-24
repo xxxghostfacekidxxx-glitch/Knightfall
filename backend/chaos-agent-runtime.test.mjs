@@ -62,7 +62,7 @@ test("streaming and regular replies both receive verified tool data",async()=>{
       if(options.tools)return{tool_calls:[{name:"user.notes",arguments:{query:"arcade"}}]};
       return stream?{getReader:()=>({})}:{response:"Here are your notes."};
     }};
-    const reply=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"system"},{role:"user",content:"locate arcade notes context"}],principal:{id:4,role:"member"},handlers,stream});
+    const reply=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"system"},{role:"user",content:"locate arcade notes context"}],principal:{id:4,status:"active",role:"member"},handlers,stream});
     assert.equal(calls.length,2);
     assert.ok(calls[1].options.messages[0].content.includes("My arcade fixes"));
     assert.equal(Boolean(calls[1].options.stream),stream);
@@ -71,7 +71,7 @@ test("streaming and regular replies both receive verified tool data",async()=>{
 });
 test("tool failures do not become made-up success claims",async()=>{
   const ai={run:async(model,options)=>options.tools?{tool_calls:[{name:"god.audit_summary",arguments:{}}]}:{response:"fallback"}};
-  const out=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"x"},{role:"user",content:"audit site"}],principal:{id:3,role:"member"},handlers:setup().handlers});
+  const out=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"x"},{role:"user",content:"audit site"}],principal:{id:3,status:"active",role:"member"},handlers:setup().handlers});
   assert.equal(out.response,"fallback");
 });
 
@@ -83,7 +83,7 @@ test("planner outage falls back to regular replies rather than breaking chat",as
 test("explicit memo recall works even if the AI tool planner ignores tool calls",async()=>{
   const calls=[];
   const ai={run:async(_model,opts)=>{calls.push(opts);return opts.tools?{response:"ignored tools"}:{response:"I found your note"};}};
-  const result=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"base"},{role:"user",content:"find my notes about arcade"}],principal:{id:6,role:"member"},handlers:setup().handlers});
+  const result=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"base"},{role:"user",content:"find my notes about arcade"}],principal:{id:6,status:"active",role:"member"},handlers:setup().handlers});
   assert.equal(result.response,"I found your note");
   assert.equal(calls.length,1,"direct note recall should not use an extra planning model");
   assert.ok(calls[0].messages[0].content.includes("My arcade fixes"));
@@ -134,7 +134,7 @@ test("shared handoff reader enforces the existing invitation and limits output",
 
 test("flat and OpenAI-style serialized tool calls both execute with trusted account scope",async()=>{
   const {handlers,sqlLog}=setup();
-  const principal={id:89,role:"member"};
+  const principal={id:89,status:"active",role:"member"};
   const calls=[
     {name:"user.notes",arguments:JSON.stringify({query:"arcade"})},
     {type:"function",function:{name:"user.memories",arguments:JSON.stringify({query:"arcade"})}}
@@ -157,7 +157,7 @@ test("explicit book search bypasses optional planner and attributes grounded res
  const calls=[];
  const ai={run:async(_model,opts)=>{calls.push(opts);return{response:"Here are sources."};}};
  const handlers={"research.books":async({input})=>({source:"Open Library",results:[{title:"Design Book",url:"https://openlibrary.org/works/OL5W"}],query:input.query})};
- const reply=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"hello"},{role:"user",content:"Find books about costume design"}],principal:{id:4,role:"member"},handlers});
+ const reply=await inferWithChaosTools({ai,model:"fast",messages:[{role:"system",content:"hello"},{role:"user",content:"Find books about costume design"}],principal:{id:4,status:"active",role:"member"},handlers});
  assert.equal(reply.response,"Here are sources.");
  assert.equal(calls.length,1);
  assert.match(calls[0].messages[0].content,/Open Library/);
@@ -202,7 +202,7 @@ test("unread alerts tool is read-only and bound to the authenticated member",asy
  const handlers=createChaosAgentHandlers({env,arcadePicks:()=>({}),moonBrief:()=>({}),
    shadowBrief:()=>({}),readGodAuditSummary:async()=>({})});
  await assert.rejects(runChaosModelCalls([{name:"user.notifications",arguments:{}}],null,handlers),/authorized/);
- const result=await runChaosModelCalls([{name:"user.notifications",arguments:{}}],{id:47,role:"member"},handlers);
+ const result=await runChaosModelCalls([{name:"user.notifications",arguments:{}}],{id:47,status:"active",role:"member"},handlers);
  assert.equal(result[0].result.unread_count,1);
  assert.equal(result[0].result.alerts[0].url,"/messages.html?conversation=11");
  assert.equal(result[0].result.read_only,true);
@@ -241,7 +241,7 @@ test("private profile and inbox readers remain tied to the verified account, wit
    await assert.rejects(runChaosModelCalls([{name,arguments:{}}],null,handlers),/authorized/);
  const result=await runChaosModelCalls([
    {name:"user.profile",arguments:{}},{name:"user.inbox",arguments:{}}
- ],{id:77,role:"member"},handlers);
+ ],{id:77,status:"active",role:"member"},handlers);
  assert.equal(result[0].result.profile.username,"maker");
  assert.equal(result[0].result.profile.avatar_url,null,"external image URLs are not echoed by account lookup");
  assert.equal(result[1].result.conversations[0].title,"@friend");
@@ -262,7 +262,7 @@ test("profile and inbox requests still get verified context if the planner retur
  };
  for(const question of ["Show my profile","Show my inbox"]){
    outputs.length=0;
-   await inferWithChaosTools({ai,model:"fast",principal:{id:77,role:"member"},
+   await inferWithChaosTools({ai,model:"fast",principal:{id:77,status:"active",role:"member"},
      messages:[{role:"system",content:"base"},{role:"user",content:question}],handlers});
    assert.equal(outputs.length,1,"direct private reads should avoid the planning model");
    assert.match(outputs[0].messages[0].content,/READ-ONLY TOOL EVIDENCE/);
@@ -309,7 +309,7 @@ test("member private journal previews remain owner-scoped, bounded, and read-onl
   shadowBrief:()=>({}),readGodAuditSummary:async()=>({})});
  await assert.rejects(runChaosModelCalls([{name:"user.journal",arguments:{}}],null,handlers),/authorized|Sign-in/i);
  const [{result}]=await runChaosModelCalls(
-  [{name:"user.journal",arguments:{query:"arcade"}}],{id:47,role:"member"},handlers);
+  [{name:"user.journal",arguments:{query:"arcade"}}],{id:47,status:"active",role:"member"},handlers);
  assert.equal(result.previews_only,true);
  assert.equal(result.read_only,true);
  assert.equal(result.entries.length,1);
@@ -333,7 +333,7 @@ test("private journal is inaccessible to speculative model tools, but explicit o
   }
   return {response:"I will not invent a private journal lookup."};
  }};
- const principal={id:47,role:"member"};
+ const principal={id:47,status:"active",role:"member"};
  await inferWithChaosTools({ai,model:"test",messages:[{role:"user",content:"Research journal writing techniques"}],principal,handlers});
  assert.equal(offeredJournal,false);
  assert.equal(reads,0);
@@ -366,7 +366,7 @@ test("OpenAlex lookup rejects oversized, wrong-content-type and failed upstream 
 test("OpenAlex search is wired to the authenticated Miss Chaos research tool palette",async()=>{
  const {handlers}=setup();
  const localHandlers={...handlers,"research.openalex":async({input})=>({source:"OpenAlex",query:input.query,results:[{title:"Retrieval evaluation",openalex_url:"https://openalex.org/W1"}]})};
- const result=await runChaosModelCalls([{name:"research.openalex",arguments:{query:"retrieval evaluation"}}],{id:3,role:"member"},localHandlers);
+ const result=await runChaosModelCalls([{name:"research.openalex",arguments:{query:"retrieval evaluation"}}],{id:3,status:"active",role:"member"},localHandlers);
  assert.equal(result[0].result.source,"OpenAlex");
- assert.ok(describeChaosTools({id:3,role:"member"}).includes("research.openalex"));
+ assert.ok(describeChaosTools({id:3,status:"active",role:"member"}).includes("research.openalex"));
 });
