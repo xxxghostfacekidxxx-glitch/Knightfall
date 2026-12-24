@@ -46,7 +46,8 @@ test("Owner and partner authority is verified by the Worker, not client-side mod
  const worker=read("backend/src/chaos-dev-reviews.js");
  assert.match(worker,/canAccessEyeOfChaos\(user\)/);
  assert.match(worker,/const owner=canAccessEyeOfHorus\(user\)/);
- assert.match(worker,/parsed\.filter\(x=>\["inquisitor","admin"\]\.includes\(x\)\)/);\n assert.doesNotMatch(worker,/x==="isis"/);
+ assert.match(worker,/parsed\.filter\(x=>\["inquisitor","admin"\]\.includes\(x\)\)/);
+ assert.doesNotMatch(worker,/x==="isis"/);
  assert.match(worker,/delegation\.includes\("inquisitor"\)&&await acceptedAdminPartner\(env,user\)/);
  assert.match(worker,/roles\.some\(x=>!\["inquisitor","admin"\]\.includes\(x\)\)/);
  assert.match(worker,/!ORIGINS\.has\(request\.headers\.get\("Origin"\)\)/);
