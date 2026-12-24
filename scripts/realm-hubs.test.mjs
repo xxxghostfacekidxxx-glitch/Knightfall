@@ -50,7 +50,7 @@ test("celestial, music and chatbot hubs reuse the correct existing tools",()=>{
   assert.ok(bots.includes('href="'+route+'"'),"Missing actual AI tool "+route);
  assert.match(bots,/permission-gated/);
  assert.match(bots,/OWNER-ONLY WORKSPACE/);
- assert.doesNotMatch(bots,/href="\\/miss-chaos\\.html"/);
+ assert.ok(!bots.includes('href="/miss-chaos.html"'),"Private Miss Chaos must not be linked from public chatbot hub");
 });
 
 test("realm hubs inherit current theme tokens without a new forced CSS war",()=>{
