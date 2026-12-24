@@ -13,7 +13,7 @@ const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(s
 // Exercise the real Worker handler with isolated test storage; no production accounts or records.
 function fixture(){
  const charts=new Map(),kv=new Map(),rateLimits=new Map();
- for(const [token,id] of [['owner',1],['other',2]])kv.set('session:'+token,JSON.stringify({user_id:id,expires_at:Date.now()+60000}));
+ for(const [token,id] of [['owner',1],['other',2]])kv.set('session:'+token,JSON.stringify({user_id:id,expires_at:Date.now()+60*60*1000}));
  const env={SESSIONS:{async get(key,type){const value=kv.get(key)??null;return type==='json'&&value?JSON.parse(value):value;},async put(key,value){kv.set(key,value);},async delete(key){kv.delete(key);}},DB:{prepare(sql){let values=[];return {
   bind(...args){values=args;return this;},
   async first(){
@@ -36,8 +36,8 @@ function fixture(){
   }
  };}}};
  async function request(method='GET',body,token='owner',origin='https://ash-fall.com'){
-  const headers={'Origin':origin};if(token)headers.Cookie='knightfall_session='+token;
-  if(body!==undefined)headers['content-type']='application/json';
+  const headers=new Headers({'Origin':origin});if(token)headers.set('Cookie','knightfall_session='+token);
+  if(body!==undefined)headers.set('content-type','application/json');
   const response=await worker.fetch(new Request('https://api.ash-fall.com/api/profile/birth-chart',{method,headers,body:body===undefined?undefined:JSON.stringify(body)}),env,{waitUntil(){}});
   return {status:response.status,data:await response.json()};
  }
