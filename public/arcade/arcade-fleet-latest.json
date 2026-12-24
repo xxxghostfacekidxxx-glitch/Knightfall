@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-21T15:00:42.134Z",
-  "reportsFound": 20,
+  "generatedAt": "2026-12-24T06:45:34.493Z",
+  "reportsFound": 10,
   "catalogRoutes": 129,
   "targets": {
     "live": {
@@ -13,17 +13,6 @@
       "duplicatedRoutes": [],
       "malformedReports": [],
       "failures": [
-        {
-          "game": "cinder-reversi",
-          "route": "/arcade/hosted/cinder-reversi/index.html",
-          "profile": "phone",
-          "action": "verify puzzle board paint",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "005.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
-        },
         {
           "game": "cinder-hopper",
           "route": "/arcade/hosted/cinder-hopper/index.html",
@@ -70,20 +59,8 @@
         }
       ],
       "coverageOk": false
-    },
-    "local": {
-      "reports": 10,
-      "expectedShards": 10,
-      "expectedRoutes": 129,
-      "coveredRoutes": 129,
-      "missingShards": [],
-      "duplicatedShards": [],
-      "duplicatedRoutes": [],
-      "malformedReports": [],
-      "failures": [],
-      "coverageOk": true
     }
   },
   "passed": false,
-  "sourceRunId": 50826673578
+  "sourceRunId": 51525474797
 }
