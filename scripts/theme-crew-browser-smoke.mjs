@@ -29,6 +29,21 @@ try{
     try{
      const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:30000});
      assert.ok(response?.ok(),route+" must respond successfully");
+     if(route==="/"){
+      await page.waitForFunction(()=>document.title==="Entering Knightfall"&&!!document.querySelector('a[href^="/auth.html?mode=login"]'),null,{timeout:5000});
+      const entry=await page.evaluate(()=>({title:document.title,robots:document.querySelector('meta[name="robots"]')?.content,
+       themeLinks:document.querySelectorAll('link[data-kf-canonical-theme]').length,nav:!!window.KnightfallThemeCrew,
+       overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth}));
+      assert.equal(entry.title,"Entering Knightfall");
+      assert.match(entry.robots||"",/noindex/);
+      assert.equal(entry.themeLinks,0,"The login-first entry must not load the content-site theme engine.");
+      assert.equal(entry.nav,false,"The login-first entry must stay independent from member navigation.");
+      assert.ok(entry.overflow<=2,"Login-first entry has horizontal overflow.");
+      await page.screenshot({path:out+"/baseline-home-"+vp.width+".png",animations:"disabled"});
+      screenshots++;pagesChecked++;
+      console.log("PRISM PASS",route,vp.width+"px","login-first entry");
+      continue;
+     }
      await page.waitForFunction(()=>!!window.KnightfallThemeCrew&&!!document.body.dataset.kfTheme&&!!document.querySelector('link[data-kf-canonical-theme]')?.sheet,null,{timeout:16000});
      const state=await page.evaluate(()=>{
       const links=[...document.querySelectorAll('link[rel=stylesheet]')].map(n=>n.href);
@@ -81,7 +96,7 @@ try{
     const page=await context.newPage();
     try{
      const query=key==="cathedral"?"":"?kf_theme_preview="+encodeURIComponent(key);
-     const response=await page.goto(base+"/"+query,{waitUntil:"domcontentloaded",timeout:30000});
+     const response=await page.goto(base+"/community.html"+query,{waitUntil:"domcontentloaded",timeout:30000});
      assert.ok(response?.ok(),"Preview must load "+key);
      await page.waitForFunction(key=>document.body?.dataset.kfTheme===key&&!!window.KnightfallThemeCrew&&!!document.querySelector('link[data-kf-canonical-theme]')?.sheet,key,{timeout:16000});
      const actual=await page.evaluate(()=>({
