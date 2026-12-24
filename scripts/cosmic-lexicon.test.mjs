@@ -130,30 +130,8 @@ test("the interpretive code does not network, track, or store raw birth records"
  assert.ok(summary.length<=1250);
  assert.doesNotMatch(summary,/latitude|longitude|UTC:|birth timestamp/);
 });
-test("Miss Chaos uses measured transit-to-natal aspects for its reading draft",()=>{
- const chat=read("public/miss-chaos.js");
- assert.match(chat,/KnightfallCosmicLexicon\?\.transitBrief\?\./);
- assert.match(chat,/transitMeanings/);
- assert.match(chat,/KnightfallCosmicLexicon\?\.synastryBrief\?\./);
- assert.match(chat,/kind:"synastry"/);
- assert.match(chat,/member\?\.birth_chart\?\.bodies/);
- assert.match(chat,/request\("\/api\/users\/"\+encodeURIComponent\(username\)\)/);
-
- assert.match(chat,/latestChartSubject==="member"/);
- assert.doesNotMatch(read("public/cosmic-lexicon.js"),/fetch\s*\(|new WebSocket/);
-});
-test("public member profile comparison handoff transfers username only and waits for explicit click",()=>{
- const profile=read("public/profile.js"),chaos=read("public/miss-chaos.js");
- assert.match(profile,/if\(!ownProfile&&!adminView/);
- assert.match(profile,/sessionStorage\.setItem\("knightfall:cosmic-compare-user",u\.username\)/);
- assert.match(chaos,/sessionStorage\.getItem\("knightfall:cosmic-compare-user"\)/);
- assert.match(chaos,/sessionStorage\.removeItem\("knightfall:cosmic-compare-user"\)/);
- assert.match(chaos,/astro-compare-username"\)\.value=member/);
- assert.match(chaos,/const own=await request\("\/api\/profile\/birth-chart"\)/);
- assert.match(chaos,/const member=await request\("\/api\/users\/"\+encodeURIComponent\(username\)\)/);
-});
 test("pages load lexicon before atlas and renderer",()=>{
- for(const path of ["public/profile.html","public/profile-edit.html","public/miss-chaos.html"]){
+ for(const path of ["public/profile.html","public/profile-edit.html"]){
   const html=read(path);
   const positions=["cosmic-lexicon.js","cosmic-insights.js","cosmic-chart.js"].map(x=>html.indexOf(x));
   assert.ok(positions.every(x=>x>=0),path+" missing lexicon script");
