@@ -18,7 +18,7 @@ const routes=[
  ["/theme-crew.html","admin","verdant_crypt"],
  ...["force-order-charter","force-order-charters","force-training","legendary-families"].map(name=>["/"+name+".html","site","mustafar_forge"])
 ];
-const locals=["/home-responsive.css","/theme-crew-dashboard.css"];
+const locals=["/theme-crew-dashboard.css"];
 const browser=await chromium.launch({headless:true,...(process.env.THEME_CHROMIUM_PATH?{executablePath:process.env.THEME_CHROMIUM_PATH,args:["--no-sandbox"]}:{})});
 try {
  for(const width of [390,1366]){
