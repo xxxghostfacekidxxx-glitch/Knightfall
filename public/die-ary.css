@@ -33,7 +33,7 @@
 .diary-entry-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;color:#d8d8d8;margin:1rem 0 1.1rem}
 .diary-entry-actions{display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid #242424;padding-top:.75rem}
 .diary-entry-actions button{min-height:40px;padding:.55rem .75rem;border:1px solid #383838;border-radius:7px;background:#111;color:#ddd;cursor:pointer}
-.diary-entry-actions .delete-entry{border-color:#56306b;color:#ffb0a4}
+
 .diary-empty{padding:2rem 1rem;text-align:center;border:1px dashed #383838;border-radius:12px;color:#929292;line-height:1.7}
 @media(max-width:560px){.diary-shell{width:94%;padding-top:1rem}.diary-entry-head{display:block}.diary-form-foot{align-items:flex-start}.diary-form-actions{width:100%}.diary-form-actions button{flex:1}}
 
