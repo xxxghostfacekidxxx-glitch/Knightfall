@@ -239,8 +239,8 @@ test("Administrator companion cannot discover or dispatch Between the Flames or 
  await assert.rejects(dispatchChaosTool({name:"user.handoff",input:{},principal,handlers:{"user.handoff":async()=>({tasks:[{title:"secret"}]})}}),/not available in Administrator Miss Chaos/i);
  await assert.rejects(dispatchChaosTool({name:"user.bot_fleet",input:{},principal,handlers:{"user.bot_fleet":async()=>({shared_owner_private_bots:[{name:"secret"}]})}}),/not available in Administrator Miss Chaos/i);
  const inquisitor={id:42,role:"admin",status:"active",is_inquisitor:1,companionMode:"partner"};
- assert.ok(describeChaosTools(isis).includes("user.handoff"));
- assert.ok(describeChaosTools(isis).includes("user.bot_fleet"));
+ assert.ok(describeChaosTools(inquisitor).includes("user.handoff"));
+ assert.ok(describeChaosTools(inquisitor).includes("user.bot_fleet"));
 });
 
 test("private mode choices stay hidden until workspace migration is complete",async()=>{
