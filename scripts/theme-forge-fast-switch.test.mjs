@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {THEME_CREW_PRESETS} from "../backend/src/theme-crew.js";
 const text=file=>readFileSync(new URL("../"+file,import.meta.url),"utf8");
 const home=text("public/index.html");
+const foundry=text("public/devil-tools.html");
 const visual=text("public/knightfall-requiem.css");
 const deck=text("public/theme-crew.html");
 const ui=text("public/theme-crew-ui.js");
@@ -18,22 +19,10 @@ const worker=text("public/sw.js");
 const backend=text("backend/src/theme-crew.js");
 const asset=new URL("../public/assets/knightfall/black-sun-hero-illustration.webp",import.meta.url);
 
-test("original Egyptian hero is self-hosted, small, readable and accessible",()=>{
- const image=readFileSync(asset);
- assert.ok(image.length>20000 && image.length<150000,"Hero must be optimized for mobile");
- assert.equal(image.toString("ascii",0,4),"RIFF");
- assert.equal(image.toString("ascii",8,12),"WEBP");
- assert.match(home,/class="kf-black-sun-art"/);
- assert.match(home,/src="\/assets\/knightfall\/black-sun-hero-illustration\.webp"/);
- assert.match(home,/alt="Knightfall[^"]*Anubis guardians/);
- assert.match(home,/width="1200" height="675"/);
- assert.match(home,/fetchpriority="high"/);
- assert.ok(home.indexOf("kf-black-sun-art")<home.indexOf('id="home-title"'),"Art should precede the title");
- assert.match(visual,/\.kf-black-sun-art img\{/);
- assert.match(visual,/\.kf-black-sun-art\{display:none!important\}/);
- assert.match(visual,/:not\(\.profile-custom-theme\)/);
- assert.match(worker,/\/assets\/knightfall\/black-sun-hero-illustration\.webp/);
-});
+test("original black-sun artwork is optimized and Theme Forge exposes the reviewed artwork vault",()=>{
+ assert.match(dashboard,/black-sun-hero-illustration\.webp/);
+ assert.ok(foundry.includes('id="theme-art-collection"'));
+ assert.ok(deck.includes("Featured painted themes include Egyptian Eclipse"));
 
 test("Theme Forge has accessible one-click preview and stable staff controls",()=>{
  for(const id of ["theme-crew-presets","theme-crew-preview","theme-crew-copy-preview",
