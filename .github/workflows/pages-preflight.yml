@@ -2,6 +2,12 @@ name: Knightfall Pages Preflight
 on:
   push:
     branches: [main]
+    paths:
+      - 'public/**'
+      - 'backend/**'
+      - 'scripts/**'
+      - '.github/workflows/pages-preflight.yml'
+      - '.github/workflows/knightfall-regression.yml'
   workflow_dispatch:
 permissions:
   contents: read
