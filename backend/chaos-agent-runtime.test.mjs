@@ -125,9 +125,9 @@ test("shared handoff reader enforces the existing invitation and limits output",
     }
   }}}});
   const mk=env=>createChaosAgentHandlers({env,arcadePicks:()=>({}),moonBrief:()=>({}),shadowBrief:()=>({}),readGodAuditSummary:async()=>({})});
-  const owner=await runChaosModelCalls([{name:"user.handoff",arguments:{}}],{id:12,role:"member"},mk(makeEnv(12)));
+  const owner=await runChaosModelCalls([{name:"user.handoff",arguments:{}}],{id:12,status:"active",role:"member"},mk(makeEnv(12)));
   assert.equal(owner[0].result.tasks[0].title,"Fix arcade");
-  const unauthorized=await runChaosModelCalls([{name:"user.handoff",arguments:{}}],{id:9,role:"member"},mk(makeEnv(12)));
+  const unauthorized=await runChaosModelCalls([{name:"user.handoff",arguments:{}}],{id:9,status:"active",role:"member"},mk(makeEnv(12)));
   assert.equal(unauthorized[0].result.available,false);
   assert.equal(unauthorized[0].result.tasks,undefined);
 });
