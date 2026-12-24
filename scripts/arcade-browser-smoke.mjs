@@ -575,7 +575,11 @@ try {
       const response = await page.goto(base + "/arcade/hosted/arcade-cabinet.html?game=freeciv-web", { waitUntil: "domcontentloaded", timeout: 10000 });
       if (!response || response.status() !== 200) throw new Error("strategy HTTP " + (response?.status() ?? "no response"));
       await page.locator("#start").tap();
-      await page.locator("#game").tap({ position: { x: 180, y: 140 } });
+      const board = await page.locator("#game").boundingBox();
+      if (!board || !board.width || !board.height) throw new Error("strategy canvas has no measurable touch area");
+      // The territory grid begins at logical canvas coordinate (200,130).
+      // Tap the center of its first tile, scaled to the responsive canvas box.
+      await page.locator("#game").tap({ position: { x: board.width * (224 / 960), y: board.height * (154 / 600) } });
       if (Number(await page.locator("#score").innerText()) < 10) throw new Error("player territory tap did not score");
       await page.waitForTimeout(1700);
       const state = await page.locator("#game-state").innerText();
