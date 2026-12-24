@@ -1,6 +1,10 @@
 name: Miss Chaos Tests
 on:
   workflow_dispatch:
+concurrency:
+  group: knightfall-miss-chaos-tests-${{ github.ref }}
+  cancel-in-progress: true
+
   push:
     paths:
       - 'backend/src/eye-tool-review.mjs'
