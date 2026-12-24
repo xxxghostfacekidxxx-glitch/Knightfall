@@ -204,8 +204,8 @@ test("Other admins can prepare drafts but GOD-only actions never query or mutate
  assert.equal((await admin.call(base+"/drafts/"+id+"/reject","POST")).status,403);
  const deniedQueries=admin.queries.slice(before);
  assert.ok(deniedQueries.length>=3,"each denied mutation checks the live partner invitation first");
- assert.ok(deniedQueries.every(q=>q.sql.includes("FROM ai_handoff_partner")),
-  "denied GOD commands may verify the partner grant, but must never read or mutate command records");
+ assert.ok(deniedQueries.every(q=>/FROM ai_handoff_partner|FROM site_settings/.test(q.sql)),
+  "denied GOD commands may verify the live partner grant and owner identity, but must never read or mutate command records");
  assert.equal(admin.drafts.get(id).status,"pending");
 });
 test("AI generation creates an editable pending draft, never a published bot post",async()=>{
