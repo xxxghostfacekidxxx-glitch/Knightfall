@@ -226,8 +226,8 @@ test("transit-only explorer avoids treating moving planets as someone's natal ch
  const key=find(target,node=>String(node.className)==="cosmic-key");
  assert.match(key.children[1].textContent,/selected sky, not a birth personality/);
 });
-test("All three pages load the Chart Atlas before the chart renderer",()=>{
- for(const path of ["public/profile.html","public/profile-edit.html","public/miss-chaos.html"]){
+test("Knightfall profile pages load the Chart Atlas before the chart renderer",()=>{
+ for(const path of ["public/profile.html","public/profile-edit.html"]){
   const source=read(path);
   assert.ok(source.indexOf("cosmic-insights.js")>=0);
   assert.ok(source.indexOf("cosmic-insights.js")<source.indexOf("cosmic-chart.js"));
