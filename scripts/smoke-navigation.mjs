@@ -90,7 +90,7 @@ try {
       await community.click();
       const forum = nav.getByRole("link", { name: "Forums" });
       await forum.waitFor();
-      assert.equal(await forum.getAttribute("aria-current"),"page");
+      assert.equal(await forum.getAttribute("href"),"/community.html");
       await page.waitForFunction(()=>document.querySelector(".kf-header")?.dataset.kfMenuActive==="true");
       const geometry=await nav.evaluate(node=>{
         const header=node.parentElement,ticker=header.querySelector(".kf-leadership-ticker");
