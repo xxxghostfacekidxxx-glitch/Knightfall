@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T06:45:34.493Z",
-  "reportsFound": 10,
+  "generatedAt": "2026-12-24T07:02:24.402Z",
+  "reportsFound": 20,
   "catalogRoutes": 129,
   "targets": {
     "live": {
@@ -12,55 +12,22 @@
       "duplicatedShards": [],
       "duplicatedRoutes": [],
       "malformedReports": [],
-      "failures": [
-        {
-          "game": "cinder-hopper",
-          "route": "/arcade/hosted/cinder-hopper/index.html",
-          "profile": "largePhone",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "004.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
-        },
-        {
-          "game": "bubble-barrage",
-          "route": "/arcade/hosted/bubble-barrage/index.html",
-          "profile": "tablet",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "002.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
-        },
-        {
-          "game": "cinder-crossing",
-          "route": "/arcade/hosted/cinder-crossing/index.html",
-          "profile": "phone",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "003.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
-        },
-        {
-          "game": "marshland-marksman",
-          "route": "/arcade/hosted/marshland-marksman/index.html",
-          "profile": "tablet",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "008.png",
-          "networkErrorCount": 1,
-          "browserErrorCount": 0
-        }
-      ],
-      "coverageOk": false
+      "failures": [],
+      "coverageOk": true
+    },
+    "local": {
+      "reports": 10,
+      "expectedShards": 10,
+      "expectedRoutes": 129,
+      "coveredRoutes": 129,
+      "missingShards": [],
+      "duplicatedShards": [],
+      "duplicatedRoutes": [],
+      "malformedReports": [],
+      "failures": [],
+      "coverageOk": true
     }
   },
-  "passed": false,
-  "sourceRunId": 51525474797
+  "passed": true,
+  "sourceRunId": 51529985501
 }
