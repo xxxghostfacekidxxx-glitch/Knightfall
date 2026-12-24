@@ -2,21 +2,21 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { botAccessPolicy } from "../backend/src/bot-creator-access.js";
-const normal=botAccessPolicy({role:"member"});
+const normal=botAccessPolicy({role:"member",status:"active"});
 assert.deepEqual([normal.limit,normal.unlimited,normal.advanced_builder,normal.tier],[5,false,false,"member"]);
-assert.equal(botAccessPolicy({role:"member"},3).limit,8);
-assert.equal(botAccessPolicy({role:"member"},0,null,true).limit,10);
-assert.equal(botAccessPolicy({role:"member"},2,null,true).limit,12);
+assert.equal(botAccessPolicy({role:"member",status:"active"},3).limit,8);
+assert.equal(botAccessPolicy({role:"member",status:"active"},0,null,true).limit,10);
+assert.equal(botAccessPolicy({role:"member",status:"active"},2,null,true).limit,12);
 for(const role of ["god","admin","moderator"]){
  const policy=botAccessPolicy(role==="god"?{role,status:"active",is_lord_vader:1}:{role,status:"active"});
  assert.deepEqual([policy.limit,policy.unlimited,policy.advanced_builder,policy.tier],[null,true,role!=="moderator","staff"]);
  if(role==="god")assert.equal(policy.title,"Lord Vader");
 }
-const creator=botAccessPolicy({role:"member"},0,{title:"Digital Creator",unlimited_slots:1,advanced_builder:1});
+const creator=botAccessPolicy({role:"member",status:"active"},0,{title:"Digital Creator",unlimited_slots:1,advanced_builder:1});
 assert.deepEqual([creator.limit,creator.unlimited,creator.advanced_builder,creator.title],[null,true,true,"Digital Creator"]);
-assert.equal(botAccessPolicy({role:"member",public_title:"Digital Creator"}).unlimited,true);
+assert.equal(botAccessPolicy({role:"member",status:"active",public_title:"Digital Creator"}).unlimited,true);
 assert.equal(botAccessPolicy({role:"moderator",public_title:"Digital Creator"},0,{advanced_builder:1}).advanced_builder,false);
-assert.equal(botAccessPolicy({role:"member"},0,{title:"Custom"}).advanced_builder,false);
+assert.equal(botAccessPolicy({role:"member",status:"active"},0,{title:"Custom"}).advanced_builder,false);
 console.log("Bot access policy verified.");
 const migration=readFileSync(new URL("../backend/migrations/0130_home_activity_and_bot_tiers.sql",import.meta.url),"utf8");
 const backend=readFileSync(new URL("../backend/src/index.js",import.meta.url),"utf8");
