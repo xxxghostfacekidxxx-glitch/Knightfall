@@ -24,6 +24,7 @@ const studio=readFileSync(new URL("../public/personal-bots.html",import.meta.url
 const client=readFileSync(new URL("../public/bot-creator-pro.js",import.meta.url),"utf8");
 const foundry=readFileSync(new URL("../public/devil-tools.html",import.meta.url),"utf8");
 const home=readFileSync(new URL("../public/index.html",import.meta.url),"utf8");
+const memberHome=readFileSync(new URL("../public/member-home.html",import.meta.url),"utf8");
 assert.match(migration,/CREATE TABLE IF NOT EXISTS member_premium_memberships/);
 assert.match(migration,/CREATE TRIGGER personal_bots_owner_limit/);
 assert.match(migration,/CREATE TRIGGER site_activity_posts_staff_guard/);
@@ -35,7 +36,8 @@ assert.match(studio,/id="bot-pro-studio"[^>]*hidden/);
 assert.match(client,/d\.advanced_builder!==true/);
 assert.match(backend,/AS public_title/);
 assert.match(foundry,/id="bot-forge" data-workspace hidden/);
-assert.match(home,/id="home-activity-composer"/);
+assert.doesNotMatch(home,/id="home-activity-composer"/,"The login-first root gateway must not contain the retired public homepage composer.");
+assert.match(memberHome,/member-home-feed-title|member-home-activity-count/,"Authenticated member home retains the community activity feed.");
 console.log("Server rules, database trigger, homepage and Foundry integration verified.");
 
 for(const role of ["member","god","admin","moderator"]){
