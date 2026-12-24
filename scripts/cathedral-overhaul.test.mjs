@@ -103,6 +103,8 @@ test('authenticated Foundry hides functional public previews without touching st
  assert.ok(chrome.includes('body:has(#workshop:not(.hidden)) #foundry-public-preview{display:none!important}'));
 });
 
+});
+
 test('login-first root preserves access to real public hubs through shared navigation',()=>{
  const entry=read('index.html'),shared=read('nav.js');
  assert.match(entry,/<title>Entering Knightfall<\/title>/);
@@ -113,7 +115,6 @@ test('login-first root preserves access to real public hubs through shared navig
  assert.match(chrome,/@media\(max-width:650px\)/);
  assert.match(chrome,/prefers-reduced-motion:reduce/);
  assert.doesNotMatch(chrome,/\.kf-atlas-card\s*\{[^}]*pointer-events:none/s,'portal cards must remain clickable');
-});
 });
 
 test('formerly skipped staff and member interfaces have real style targets',()=>{
