@@ -87,8 +87,8 @@ test("public page never renders private panels before signed-in mode verificatio
  const ui=read("public/miss-chaos-guide.mjs");
  const field=read("public/miss-chaos-field-kit.mjs");
  assert.match(html,/noindex,nofollow,noarchive/);
- assert.match(html,/https:\\/\\/miss-chaos\\.ash-fall\\.com\\/miss-chaos-guide\\.html/);
- assert.doesNotMatch(html,/miss-chaos-guide\\.mjs|mc-guide-private/);
+ assert.ok(html.includes("miss-chaos.ash-fall.com/miss-chaos-guide.html"));
+ assert.ok(!html.includes("miss-chaos-guide.mjs")&&!html.includes("mc-guide-private"));
  assert.match(ui,/if\(!view\.verified\|\|!view\.mode\)return/);
  assert.match(ui,/permissions\.can_eye_of_horus===true/);
  assert.match(ui,/permissions\.can_master_control===true/);
