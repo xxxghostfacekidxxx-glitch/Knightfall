@@ -35,7 +35,11 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  const kit=read("public/miss-chaos-field-kit.mjs");
  const foundry=read("public/devil-tools.html");
  const index=read("backend/chaos-public-tools.mjs");
- for(const path of ["public/miss-chaos.html","public/samantha-chaos.html"])assert.match(read(path),/href="\/chaos-textract\.html"/);
+ const missEntry=read("public/miss-chaos.html");
+ const partnerDesk=read("public/samantha-chaos.html");
+ assert.match(missEntry,/miss-chaos\\.ash-fall\\.com/);
+ assert.doesNotMatch(missEntry,/chaos-textract\\.html/,"Miss Chaos must hand off to the standalone owner-only app");
+ assert.doesNotMatch(partnerDesk,/chaos-textract\\.html/,"The partner command desk must not expose the owner's private Miss Chaos tools");
  assert.match(foundry,/href="\/chaos-textract\.html"/);
  assert.match(index,/url:"\/chaos-textract\.html"/);
  assert.match(kit,/chaos-textract\.html\?return=/);
