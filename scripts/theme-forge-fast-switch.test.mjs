@@ -24,7 +24,7 @@ test("original black-sun artwork is optimized and Theme Forge exposes the review
  assert.ok(image.length>20000&&image.length<150000,"Hero must be optimized for mobile");
  assert.equal(image.toString("ascii",0,4),"RIFF");
  assert.equal(image.toString("ascii",8,12),"WEBP");
- assert.match(dashboard,/black-sun-hero-illustration\\.webp/);
+ assert.match(dashboard,/black-sun-hero-illustration\.webp/);
  assert.ok(foundry.includes('id="theme-art-collection"'));
  assert.ok(deck.includes("Featured painted themes include Egyptian Eclipse"));
 });
