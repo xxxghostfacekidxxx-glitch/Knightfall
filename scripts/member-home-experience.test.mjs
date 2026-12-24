@@ -47,7 +47,7 @@ test("first-session checklist saves per member, restores after reload, and cover
  assert.match(js,/if\(hidden\)ensureRestoreButton\(\)/);
  assert.match(js,/safeStore\.set\(HIDE_KEY\(\),\"0\"\)/);
  assert.match(js,/done\+\" of \"\+checks\.length\+\" steps checked\"/);
- assert.match(html,/href="\/profile-edit\.html"/);
+ assert.match(html,/href="\/account\.html"/,"Profile editing and personal tools are consolidated in Your Account");
  assert.match(html,/href="\/members\.html"/);
  assert.match(html,/href="\/community\.html"/);
  assert.match(html,/href="\/social\.html"/);
