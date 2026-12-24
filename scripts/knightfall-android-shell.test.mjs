@@ -31,7 +31,10 @@ test('shared header includes install link, admin shortcut and persistent admin a
 test('Josh memorial is reached through a reusable dedications landing page',()=>{
  assert.doesNotMatch(index,/id="memorial"/);
  assert.doesNotMatch(index,/class="kf-dedication-link"/,"The login-first entry page must not render the shared member footer.");
- assert.match(nav,/href="\/remembering-josh\.html"/);
+ assert.match(nav,/href="\\/dedications\\.html"/);
+ assert.match(nav,/textContent="Dedications"/);
+ assert.match(dedications,/href="\\/remembering-josh\\.html"/);
+ assert.match(dedications,/More dedications will be added here/);
  assert.match(josh,/Josh.*Van Patten/);
  assert.match(nav,/footer\.site-footer/);
 });
