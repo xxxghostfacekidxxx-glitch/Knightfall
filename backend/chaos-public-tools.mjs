@@ -14,6 +14,7 @@ export const PUBLIC_PAGES = Object.freeze([
   {title:"Activity & Groups",url:"/social.html",terms:"social activity feed community posts share thoughts status updates interest groups create group join group socializing"},
   {title:"Forums · The Madhouse",url:"/community.html",terms:"forum discussions topics comments madhouse community threads replies"},
   {title:"Personal Bots",url:"/personal-bots.html",terms:"create edit publish private personal bots companions slots"},
+  {title:"Chatbots & AI Tools",url:"/chatbots.html",terms:"chatbots AI assistants public bots private bots tools directory companions"},
   {title:"Offline Personal Bots",url:"/personal-bots-offline.html",terms:"offline local bot backup export import device no internet"},
   {title:"Memo Pad",url:"/memo-pad.html",terms:"notes memos private notebook draft memo mail"},
   {title:"Private Die-ary",url:"/die-ary.html",terms:"my journal private diary die ary entries personal writing reflection diary notes"},
@@ -50,7 +51,7 @@ const SITE_MAP_AREAS = Object.freeze([
   {title:"Your Personal Space",terms:"account profile notifications notes memo journal private install",urls:["/account.html","/memo-pad.html","/die-ary.html","/notifications.html","/install.html","/personal-bots.html","/personal-bots-offline.html"]},
   {title:"Learning, Archives & Reflection",terms:"learn research egypt mythology philosophy language astrology moon shadow music occult cipher",urls:["/celestial-sanctum.html","/moonology.html","/shadow-work.html","/philosophy.html","/nietzsche.html","/languages.html","/egyptian-civilization.html","/egyptian-mythology-archive.html","/the-veil.html","/grimoire-archives.html","/music.html","/theban-translator.html"]},
   {title:"Shop & Collectibles",terms:"shop store merchandise cosmetics cinders",urls:["/cinder-shop.html"]},
-  {title:"AI Tools & Bots",terms:"tools help navigation capabilities bots creator",urls:["/personal-bots.html","/devil-tools.html"]}
+  {title:"AI Tools & Bots",terms:"tools help navigation capabilities bots creator",urls:["/chatbots.html"]}
 ]);
 const PUBLIC_PAGE_BY_URL = new Map(PUBLIC_PAGES.map(page=>[page.url,page]));
 /** Resolve a client-supplied pathname only when it exactly matches a curated page. */
