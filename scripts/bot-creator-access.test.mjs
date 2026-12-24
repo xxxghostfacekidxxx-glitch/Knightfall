@@ -1,3 +1,4 @@
+import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { botAccessPolicy } from "../backend/src/bot-creator-access.js";
@@ -43,8 +44,8 @@ for(const role of ["member","god","admin","moderator"]){
 }
 
 test("bot slot entitlements require a verified active staff identity",()=>{
- assert.equal(effectiveBotLimit({role:"god",status:"active",is_lord_vader:1},0),null);
- assert.equal(effectiveBotLimit({role:"admin",status:"active",is_inquisitor:1},0),null);
- assert.equal(effectiveBotLimit({role:"god",status:"active",is_lord_vader:0},0),5);
- assert.equal(effectiveBotLimit("god",0),5);
+ assert.equal(botAccessPolicy({role:"god",status:"active",is_lord_vader:1}).limit,null);
+ assert.equal(botAccessPolicy({role:"admin",status:"active",is_inquisitor:1}).limit,null);
+ assert.equal(botAccessPolicy({role:"god",status:"active",is_lord_vader:0}).limit,5);
+ assert.equal(botAccessPolicy({role:"god",status:"active",is_lord_vader:1}).advanced_builder,true);
 });
