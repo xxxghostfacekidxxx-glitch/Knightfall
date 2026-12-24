@@ -79,8 +79,8 @@ test("Admin User Command lists Creator as a separately selectable member track",
  assert.match(dashboard,/<option value="creator"/);
  assert.match(dashboard,/x\.role==="member"&&x\.public_title==="Digital Creator"/);
  assert.match(dashboard,/const change=e\.dataset\.role\?\{role:e\.value\}:\{status:e\.value\}/);
- assert.match(api,/const roles=\["member","creator","moderator","admin","god"\]/);
- assert.match(api,/const databaseRole=body\.role==="creator"\?"member":body\.role\?\?null/);
+ assert.match(api,/const roles=\["member","creator","moderator","admin","god","inquisitor","grand_inquisitor"\]/);
+ assert.match(api,/const databaseRole=body\.role==="creator"\?"member":inquisitorAssignment\?"admin":body\.role\?\?null/);
  assert.match(api,/INSERT INTO member_bot_creator_privileges \(user_id,title,unlimited_slots,advanced_builder\)/);
  assert.match(api,/ON CONFLICT\(user_id\) DO UPDATE SET title='Digital Creator',unlimited_slots=1,advanced_builder=1/);
  assert.match(api,/DELETE FROM member_bot_creator_privileges WHERE user_id=\? AND title='Digital Creator'/);
