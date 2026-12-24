@@ -174,7 +174,7 @@ try {
         // The login-first root intentionally has no shared member footer.
         // Verify the dedication link on a public page that mounts the shared shell.
         await page.goto(origin + "/community.html", { waitUntil: "domcontentloaded" });
-        await page.locator("footer.site-footer a.kf-dedication-link[href='/remembering-josh.html'], #ashfall-support-footer a.kf-dedication-link[href='/remembering-josh.html']").waitFor({ state: "visible" });
+        await page.locator("footer.site-footer a.kf-dedication-link[href='/dedications.html'], #ashfall-support-footer a.kf-dedication-link[href='/remembering-josh.html']").waitFor({ state: "visible" });
 
         const next = "/account.html?from=legacy#account-tools";
         await page.goto(origin + "/index.html?mode=register&next=" + encodeURIComponent(next));
