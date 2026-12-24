@@ -11,7 +11,7 @@ const read=path=>readFileSync(resolve(root,path),"utf8");
 const base="/assets/knightfall/theme-collections/egyptian-eclipse/";
 const pngs=JSON.parse(read("public/assets/knightfall/theme-collections/manifest.json")).assets.filter(a=>a.collection==="egyptian-eclipse");
 const svg=JSON.parse(read("public/assets/knightfall/theme-collections/ornaments.json")).assets.filter(a=>a.collection==="egyptian-eclipse");
-const sheet=read("public/egyptian-eclipse-theme.css"),home=read("public/index.html");
+const sheet=read("public/egyptian-eclipse-theme.css"),forge=read("public/theme-crew-ui.js"),foundry=read("public/devil-tools.html");
 
 test("Egyptian Eclipse exists as approved switchable, published and reversible realm preset",()=>{
  assert.ok(Object.hasOwn(THEME_CREW_PRESETS,"egyptian_eclipse"));
@@ -58,15 +58,13 @@ test("all four art scenes have lean display copies and unchanged archive origina
   assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sha256);
   const display=entry.path.replace(/\.png$/,".ui-768.webp");
   if(entry.path.includes("egyptian-eclipse-theme-preview")||entry.path.includes("egyptian-eclipse-temple-gateway"))
-   assert.ok(sheet.includes(display)||home.includes(display)||forge.includes(display),"Selected Theme Forge artwork is not connected: "+display);
+   assert.ok(sheet.includes(display)||forge.includes(display),"Selected Theme Forge artwork is not connected: "+display);
   assert.ok(existsSync(resolve(root,"public"+display)));
  }
- assert.match(home,/class="kf-egyptian-feature"/);
- assert.match(home,/class="kf-egyptian-pavilion"/);
- assert.match(home,/id="egyptian-eclipse-art-title"/);
- assert.match(home,/loading="lazy"/);
- assert.match(sheet,/\.kf-egyptian-feature,\.kf-egyptian-pavilion\{display:none\}/);
- assert.match(sheet,/body\.home-page\[data-kf-theme="egyptian_eclipse"\]/);
+ assert.ok(foundry.includes('id="theme-art-collection"'),"Creator Foundry exposes the original Theme Artwork Vault");
+ assert.ok(foundry.includes('id="kf-theme-art-gallery"'),"Creator Foundry renders the original artwork gallery");
+ assert.ok(forge.includes("egyptian_eclipse"),"Theme Forge offers the Egyptian Eclipse preset");
+ assert.ok(sheet.includes('body.home-page[data-kf-theme="egyptian_eclipse"]'));
 });
 
 test("all eight original SVG roles appear in live Egyptian chrome, not just the Foundry gallery",()=>{
