@@ -125,16 +125,7 @@ for (const {path,body} of sources.filter(x=>/^[^/]+\.html$/.test(x.path))) {
       categories.includes(`href="${href}"`)&&atlas.includes(`href="${href}"`);
     const roleSplit=path==="devil-tools.html"&&href==="/mascot-pets.html"&&count===2&&
       body.includes('id="foundry-public-preview"')&&body.includes('id="workshop" class="hidden"');
-    // These exact repeats serve distinct, named navigation surfaces rather
-    // than accidental duplicated menus: breadcrumb + admin card, two board
-    // entry cards, and the member-home hero + first-session checklist.
-    const intentionalCrossSurface=
-      path==="inquisitor-dashboard.html"&&count===2&&
-        ((href==="/admin.html"&&body.includes('aria-label="Breadcrumb"')&&body.includes("Admin & delegated operations"))||
-         (href==="/ai-handoff.html"&&body.includes("Between the Flames")&&body.includes("Celestial Sanctum")))||
-      path==="member-home.html"&&href==="/account.html"&&count===2&&
-        body.includes("member-home-hero-actions")&&body.includes("member-home-checklist");
-    if(count>1&&!roleSplit&&!intentionalHomeCrossNavigation&&!intentionalCrossSurface)topLevelDuplicates.push({page:path,href,count});
+    if(count>1&&!roleSplit&&!intentionalHomeCrossNavigation)topLevelDuplicates.push({page:path,href,count});
   }
 }
 console.log("TOP-LEVEL REPEATED LOCAL LINKS (REVIEW): " + JSON.stringify(topLevelDuplicates));
