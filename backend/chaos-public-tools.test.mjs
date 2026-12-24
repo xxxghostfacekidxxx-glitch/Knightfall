@@ -10,7 +10,8 @@ test("search only returns curated public URLs", () => {
 });
 test("public capability dispatches to actual search handler", async () => {
   const result = await executeChaosCapability({name:"site.search",input:{query:"Miss Chaos"},handlers:publicChaosHandlers,usedCalls:0});
-  assert.ok(result.results.some(page=>page.url==="/miss-chaos.html"));
+  assert.ok(result.results.some(page=>page.url==="/chaos-textract.html"));
+  assert.ok(result.results.every(page=>page.url!=="/miss-chaos.html"),"Private Miss Chaos must not appear in public search results");
 });
 test("Miss Chaos finds the original game rules and asynchronous card tables",()=>{
  assert.equal(searchPublicPages({query:"Cinder Sequences rules"})[0]?.url,"/arcade/cinder-sequence.html");
