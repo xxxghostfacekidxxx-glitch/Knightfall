@@ -117,13 +117,14 @@ test("new art visual engine reuses one module without intrusive CSS or unsafe HT
  for(const name of ["knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css"]){
   const old=read("public/"+name);assert.ok(old.includes(':not([data-kf-art])'));
  }
- assert.match(read("public/index.html"),/id="kf-theme-art-showcase" class="kf-theme-art-showcase"/);
- assert.match(read("public/index.html"),/id="kf-theme-art-showcase-grid" class="kf-theme-art-grid"/);
- const home=read("public/index.html"),gallery=read("public/knightfall-art-theme-showcase.js");
- for(const s of ['id="kf-theme-art-showcase"','id="kf-theme-art-showcase-grid"','knightfall-art-theme-showcase.js'])assert.ok(home.includes(s));
+ const foundry=read("public/devil-tools.html"),gallery=read("public/creator-theme-art-gallery.js");
+ assert.match(foundry,/id="theme-art-collection" data-workspace hidden/);
+ assert.match(foundry,/id="kf-theme-art-gallery"/);
+ assert.ok(foundry.includes("creator-theme-art-gallery.js"));
  assert.doesNotThrow(()=>new Script(gallery));
- assert.match(gallery,/kf:theme-change/);assert.match(gallery,/textContent/);
- assert.match(gallery,/gallery\.replaceChildren/);
+ assert.match(gallery,/theme-art-collection/);
+ assert.match(gallery,/textContent/);
+ assert.match(gallery,/grid\.replaceChildren/);
  assert.doesNotMatch(gallery,/innerHTML\s*=/);
 });
 
