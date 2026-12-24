@@ -79,9 +79,9 @@ test('three illustrated public gateways are real local assets and remain availab
   assert.ok(chrome.includes('/assets/knightfall/gateway-'+part+'.svg'),'Site uses '+part+' illustration');
   assert.ok(sw.includes('/assets/knightfall/gateway-'+part+'.svg'),'PWA caches '+part+' illustration');
  }
- assert.match(read('index.html'),/class="[^"]*\bkf-start-grid\b[^"]*"/,'Visible home entry card grid exists');
-});
-
+ assert.match(read('index.html'),/<title>Entering Knightfall<\/title>/,'Root remains the login-first entry');
+ assert.match(read('index.html'),/auth\.html\?mode=login/);
+ assert.doesNotMatch(read('index.html'),/kf-start-grid|kf-realm-atlas/);
 test('style source keeps balanced declarations and no unsupported remote assets',()=>{
  const stripped=chrome.replace(/\/\*[\s\S]*?\*\//g,'').replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'');
  let depth=0;
@@ -103,14 +103,17 @@ test('authenticated Foundry hides functional public previews without touching st
  assert.ok(chrome.includes('body:has(#workshop:not(.hidden)) #foundry-public-preview{display:none!important}'));
 });
 
-test('Ascendant II exposes real functional portal routes and architectural art',()=>{
- const home=read('index.html');
- assert.match(home,/class="kf-realm-atlas"/);
- for(const href of ['/messages.html','/devil-tools.html','/moonology.html','/shops.html'])assert.ok(home.includes('href="'+href+'"'),'real destination missing: '+href);
+test('login-first root preserves access to real public hubs through shared navigation',()=>{
+ const entry=read('index.html'),shared=read('nav.js');
+ assert.match(entry,/<title>Entering Knightfall<\/title>/);
+ assert.match(entry,/meta name="robots" content="noindex"/);
+ for(const href of ['/messages.html','/devil-tools.html','/moonology.html'])assert.ok(shared.includes('href="'+href+'"'),'shared navigation missing '+href);
+ for(const page of ['shops.html','cinder-shop.html'])assert.ok(read(page).includes('<title>'), 'public commerce destination exists: '+page);
  for(const key of ['.kf-atlas-grid','.kf-atlas-card','.kf-atlas-copy a','kf-rose-art','kf-vault-art'])assert.ok(chrome.includes(key),'visual treatment missing '+key);
  assert.match(chrome,/@media\(max-width:650px\)/);
  assert.match(chrome,/prefers-reduced-motion:reduce/);
  assert.doesNotMatch(chrome,/\.kf-atlas-card\s*\{[^}]*pointer-events:none/s,'portal cards must remain clickable');
+});
 });
 
 test('formerly skipped staff and member interfaces have real style targets',()=>{
