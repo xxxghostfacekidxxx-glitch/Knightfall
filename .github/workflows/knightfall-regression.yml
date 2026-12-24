@@ -2,6 +2,12 @@ name: Knightfall smoke and regression tests
 on:
   push:
     branches: [main]
+    paths:
+      - 'public/**'
+      - 'backend/**'
+      - 'scripts/**'
+      - '.github/workflows/knightfall-regression.yml'
+      - '.github/workflows/pages-preflight.yml'
   pull_request:
   workflow_dispatch:
 permissions:
