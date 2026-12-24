@@ -17,7 +17,7 @@ test("three independent section hubs are navigable, indexed and available to the
   assert.match(html,/href="\/realm-hubs\.css\?v=/);
   assert.match(html,/src="\/nav\.js"/);
   assert.ok(nav.includes('href="/'+name+'"'),"Main menu missing "+name);
-  assert.ok(home.includes('href="/'+name+'"'),"Homepage missing "+name);
+  assert.ok(home.includes("<title>Entering Knightfall</title>"),"Root remains the login-first entry, not a public hub directory");
   assert.ok(shell.includes('"/'+name+'"'),"PWA shell missing "+name);
   const hrefs=[...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)].map(x=>x[1]);
   for(const href of hrefs){
