@@ -4,11 +4,13 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
-test("homepage retains both exact Knightfall mottos", () => {
+test("homepage entry preserves the login-first, profile-first flow", () => {
   const html = read("public/index.html");
-  assert.match(html, /The world is a beautiful fucking disaster\./);
-  assert.match(html, /Through chaos I make my way\./);
-  assert.match(html, /id="home-title"/);
+  assert.match(html, /const profile="\/profile\.html"/);
+  assert.match(html, /mode=login/);
+  assert.match(html, /api\/auth\/me/);
+  assert.match(html, /location\.replace\(profile\)/);
+  assert.match(html, /<meta name="robots" content="noindex">/);
 });
 
 test("arcade catalogs remain valid and preserve their game counts", () => {
@@ -28,29 +30,21 @@ test("arcade catalogs remain valid and preserve their game counts", () => {
 });
 
 test("install page does not claim an unverified APK is available", () => {
-  const html = read("public/install.html");
-  assert.match(html, /Signed APK release not available yet\./);
+  assert.match(read("public/install.html"), /Signed APK release not available yet\./);
 });
 
-test("public AI and maker pages retain critical disclosures", () => {
-  assert.match(read("public/miss-chaos-guide.html"), /Nothing is posted automatically\./);
-  assert.match(read("public/chaos-forge.html"), /No input images, models or patterns are uploaded to Knightfall storage\./);
-  assert.match(read("public/support.html"), /Donating is optional\./);
+test("public maker pages retain critical disclosures and private Miss Chaos stays private", () => {
+  const guide = read("public/miss-chaos-guide.html");
+  assert.match(guide, /noindex,nofollow,noarchive/);
+  assert.match(guide, /https:\/\/miss-chaos\.ash-fall\.com\/miss-chaos-guide\.html/);
+  assert.match(guide, /owner-only workspace/);
+  assert.match(read("public/chaos-forge.html"), /No input images, models or patterns are uploaded to Knightfall storage/);
+  assert.match(read("public/support.html"), /Donating is optional/);
 });
 
-test("homepage discovery links resolve to existing public pages", () => {
+test("root entry no longer exposes the old public discovery homepage", () => {
   const home = read("public/index.html");
-  const css = read("public/home-start.css");
-  const section = home.match(/<div class="kf-chaos-categories"[^>]*>([\s\S]*?)<\/div>/);
-  assert.ok(section, "homepage discovery section is missing");
-  const atlas = home.match(/<section class="kf-realm-atlas"[^>]*>([\s\S]*?)<\/section>/);
-  assert.ok(atlas, "illustrated realm atlas is missing");
-  const links = [...(section[1]+atlas[1]).matchAll(/<a href="(\/[^"]+\.html)"/g)].map(m => m[1]);
-  assert.ok(links.length >= 10, "expected all current navigable discovery categories");
-  assert.equal(new Set(links).size,links.length,"duplicate discovery destinations");
-  for(const route of ["/chaos-cartridge.html","/community.html","/mascot-pets.html","/devil-tools.html","/chaosphere.html","/profile.html","/miss-chaos-guide.html","/celestial-sanctum.html","/music.html","/shadow-work.html","/social.html","/chatbots.html"]) assert.ok(links.includes(route),"missing discovery category: "+route);
-  for (const route of links) {
-    assert.doesNotThrow(() => read("public" + route), "missing destination: " + route);
-  }
-  assert.match(css, /\.kf-chaos-categories a:focus-visible/);
+  assert.doesNotMatch(home, /class="kf-chaos-categories"/);
+  assert.doesNotMatch(home, /class="kf-realm-atlas"/);
+  assert.match(home, /\/profile\.html/);
 });
