@@ -623,6 +623,9 @@
   });
 
   (cloudAccountAvailable ? fetch("https://api.ash-fall.com/api/site-settings?__kf_refresh="+Date.now(), {credentials:"include",cache:"no-store",headers:{"Cache-Control":"no-cache, no-store","Pragma":"no-cache"}}) : Promise.resolve(null))
+    // Site-wide ticker settings are optional. An API/network hiccup must not
+    // create an unhandled rejection or interfere with the page's primary app.
+    .catch(() => null)
     .then(r => r?.ok ? r.json() : null)
     .then(d => {
       const siteSettings = d?.settings;
