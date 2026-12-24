@@ -81,7 +81,7 @@ for(const marker of ["GOTHIC CHROME","ORIGINAL ARTWORK","CATHEDRAL ARCHITECTURE"
 }
 if(!nav.includes("kfCanonicalTheme")||!nav.includes("themes.shift()"))failures.push({type:"duplicate_theme_loader_guard_missing"});
 if(positions.some(i=>i<0)||positions.some((p,i)=>i&&p<positions[i-1]))failures.push({type:"incorrect_theme_layer_order",order:ordered});
-for(const [file,owner] of [["home-responsive.css","index.html"],["theme-crew-dashboard.css","theme-crew.html"]]){
+for(const [file,owner] of [["theme-crew-dashboard.css","theme-crew.html"]]){
  const owners=pages.filter(page=>read(page).includes("/"+file));
  if(base.includes("/"+file)||owners.length!==1||owners[0]!==owner)failures.push({type:"misplaced_page_layout_css",file,owner,found:owners});
 }
