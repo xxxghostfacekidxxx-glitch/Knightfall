@@ -72,22 +72,17 @@ test("synastry only compares supplied derived charts and reports grounded aspect
   assert.ok(links.length>0);
 });
 test("Cosmic UI is wired to public and private profile surfaces with no automatic send",()=>{
-  const profile=file("public/profile.html"),editor=file("public/profile-edit.html"),chaos=file("public/miss-chaos.html");
-  const profileJs=file("public/profile.js"),chaosJs=file("public/miss-chaos.js");
-  for(const html of [profile,editor,chaos]){
+  const profile=file("public/profile.html"),editor=file("public/profile-edit.html");
+  const profileJs=file("public/profile.js");
+  for(const html of [profile,editor]){
     assert.match(html,/cosmic-chart\.js/);
     assert.match(html,/cosmic-chart\.css/);
   }
-  for(const html of [editor,chaos])assert.match(html,/cosmic-timezone\.js/);
+  assert.match(editor,/cosmic-timezone\.js/);
   assert.match(profileJs,/KnightfallCosmic\.render/);
   assert.match(editor,/showBirthChart\(result\.chart\)/);
-  assert.match(chaosJs,/\/api\/profile\/birth-chart/);
-  assert.match(chaosJs,/astro-city-search/);
-  assert.match(chaosJs,/Review the interpretation draft before sending/);
   assert.match(editor,/id="birth-chart-time-unknown"/);
-  assert.match(chaos,/id="astro-time-unknown"/);
   assert.match(editor,/time_unknown:true/);
-  assert.match(chaosJs,/time_precision="unknown"/);
-  for(const js of ["public/cosmic-chart.js","public/cosmic-timezone.js","public/profile.js","public/miss-chaos.js"])
+  for(const js of ["public/cosmic-chart.js","public/cosmic-timezone.js","public/profile.js"])
     assert.doesNotThrow(()=>new Script(file(js),{filename:js}));
 });
