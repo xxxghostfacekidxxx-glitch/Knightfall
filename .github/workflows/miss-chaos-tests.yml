@@ -1,10 +1,6 @@
 name: Miss Chaos Tests
 on:
   workflow_dispatch:
-concurrency:
-  group: knightfall-miss-chaos-tests-${{ github.ref }}
-  cancel-in-progress: true
-
   push:
     paths:
       - 'backend/src/eye-tool-review.mjs'
@@ -145,6 +141,10 @@ concurrency:
       - 'scripts/chaos-code-studio-ui.test.mjs'
       - 'scripts/samantha-chaos-ui.test.mjs'
       - '.github/workflows/miss-chaos-tests.yml'
+concurrency:
+  group: knightfall-miss-chaos-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
