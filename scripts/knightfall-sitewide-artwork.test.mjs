@@ -103,7 +103,7 @@ test('canonical and hyphenated URLs execute the right realm styling',()=>{
   ['/','home'],['/community','madhouse'],['/community-topic','madhouse'],
   ['/chaos-cartridge','arcade'],['/arcade-progress','arcade'],['/casino','arcade'],['/card-room','arcade'],
   ['/devil-tools','foundry'],['/personal-bots','foundry'],['/bots','foundry'],['/creator-studio','foundry'],
-  ['/messages','messages'],['/ruinwire','messages'],['/miss-chaos','messages'],['/chaosphere','messages'],['/notifications','messages'],['/miss-chaos','messages'],
+  ['/messages','messages'],['/ruinwire','messages'],['/chaosphere','messages'],['/notifications','messages'],['/miss-chaos','general'],
   ['/music','music'],['/chatbots','foundry'],
   ['/shops','market'],['/shop-builder','market'],['/my-shop','market'],
   ['/members','members'],['/auth','members'],['/profile','members'],
