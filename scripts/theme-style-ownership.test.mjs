@@ -133,7 +133,7 @@ test("Chaosphere owns its switched composer palette, without old global color ov
 
 test("installed PWA and edge cache recognize each CSS owner",()=>{
  const shell=read("sw.js"),headers=read("_headers");
- for(const file of [...ordered,"home-responsive.css","theme-crew-dashboard.css"]){
+ for(const file of [...ordered,"theme-crew-dashboard.css"]){
   assert.ok(shell.includes('"/'+file+'"'),"Missing offline cache entry: "+file);
   // Cloudflare Pages has a strict 100-header-rule limit. Newly authored Egyptian
   // layer is cache-versioned at its single canonical import, while PWA shell
@@ -149,14 +149,14 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
 
 
 test("homepage and Theme Forge own their local structural styles once",()=>{
- const local=new Map([["home-responsive.css","index.html"],["theme-crew-dashboard.css","theme-crew.html"]]);
+ const local=new Map([["theme-crew-dashboard.css","theme-crew.html"]]);
  for(const [css,owner] of local){
   assert.ok(!read("theme.css").includes("/"+css));
   const owners=readdirSync(publicDir).filter(file=>file.endsWith(".html")&&read(file).includes("/"+css));
   assert.deepEqual(owners,[owner]);
   assert.equal(read(owner).split("/"+css).length-1,1);
  }
- assert.match(read("index.html"),/home-responsive\.css[^>]+media="\(max-width: 780px\)" data-kf-layout-tail/);
+ assert.doesNotMatch(read("index.html"),/home-responsive\.css/,"Login-first entry must not load the retired homepage layout");
  assert.match(read("nav.js"),/insertBefore\(link, layoutTail\)/);
 });
 
@@ -218,7 +218,7 @@ test("shared directory component uses theme tokens on every first-party page",()
  assert.match(engine,/html body\[data-kf-theme\]:not\(\.profile-custom-theme\):not\(\.kf-gameplay-page\) \.directory-group/);
  assert.match(engine,/\.directory-group a \{color:var\(--kf-accent-bright/);
  assert.ok(account.includes('class="directory-group"'));
- assert.ok(home.includes('class="directory-group"'));
+ assert.doesNotMatch(home,/class="directory-group"/,"Login-first root does not render the public directory");
  for(const path of ["/home*.css","/section-directory.css"])
   assert.ok(headers.includes(path+"\n  Cache-Control: no-cache, max-age=0, must-revalidate"),path+" must revalidate after a theme update");
 });
