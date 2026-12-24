@@ -763,7 +763,6 @@ public/
   gravewave-sprites.js
   home-activity.css
   home-activity.js
-  home-responsive.css
   home-start.css
   homepage.css
   homepage.html
