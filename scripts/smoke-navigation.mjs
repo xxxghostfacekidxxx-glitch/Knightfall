@@ -84,13 +84,13 @@ try {
         await ticker.waitFor({state:"hidden"});
       }
       await nav.waitFor();
-      assert.equal(await nav.getByRole("link", { name: "Forums" }).getAttribute("aria-current"), "page");
       assert.equal(await nav.getByRole("link", { name: "Explore", exact: true }).count(), 0);
 
       const community = nav.locator("summary").filter({ hasText: "Community" });
       await community.click();
       const forum = nav.getByRole("link", { name: "Forums" });
       await forum.waitFor();
+      assert.equal(await forum.getAttribute("aria-current"),"page");
       await page.waitForFunction(()=>document.querySelector(".kf-header")?.dataset.kfMenuActive==="true");
       const geometry=await nav.evaluate(node=>{
         const header=node.parentElement,ticker=header.querySelector(".kf-leadership-ticker");
