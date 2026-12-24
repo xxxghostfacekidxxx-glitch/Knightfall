@@ -82,24 +82,12 @@ test("live read-only demos accept only bounded inputs and do not execute arbitra
  assert.throws(()=>guideDemoInput("unknown","1"));
  assert.deepEqual(Object.keys(GUIDE_DEMOS),["calc","words"]);
 });
-test("public page never renders private panels before signed-in mode verification",()=>{
+test("old guide route is a noindex redirect and contains no private app code",()=>{
  const html=read("public/miss-chaos-guide.html");
- const ui=read("public/miss-chaos-guide.mjs");
- const field=read("public/miss-chaos-field-kit.mjs");
  assert.match(html,/noindex,nofollow,noarchive/);
  assert.ok(html.includes("miss-chaos.ash-fall.com/miss-chaos-guide.html"));
- assert.ok(!html.includes("miss-chaos-guide.mjs")&&!html.includes("mc-guide-private"));
- assert.match(ui,/if\(!view\.verified\|\|!view\.mode\)return/);
- assert.match(ui,/permissions\.can_eye_of_horus===true/);
- assert.match(ui,/permissions\.can_master_control===true/);
- assert.match(ui,/permissions\.can_eye_of_chaos===true/);
- assert.match(ui,/Promise\.all\(\[request\("\/api\/chaos\/modes"\),request\("\/api\/chaos\/tools"\)\]\)/);
- assert.match(ui,/credentials:"include"/);
- assert.match(ui,/fetch\("https:\/\/api\.ash-fall\.com\/api\/chaos\/tools\/execute"/);
- assert.match(ui,/if\(!demo\|\|!view\.verified/);
- assert.match(ui,/result\.name!==demo\.capability/);
- assert.doesNotMatch(ui,/\.innerHTML\s*=/);
- assert.doesNotMatch(ui,/localStorage|sessionStorage/);
+ assert.match(html,/owner-only workspace/);
+ assert.doesNotMatch(html,/src=["'].*miss-chaos-guide\.mjs/);
+ assert.equal(existsSync(new URL("../public/miss-chaos-guide.mjs",import.meta.url)),false);
  assert.match(read("public/miss-chaos.html"),/https:\/\/miss-chaos\.ash-fall\.com/);
- assert.match(field,/miss-chaos-guide\.html/);
 });
