@@ -1,10 +1,6 @@
 name: Miss Chaos and offline bots tests
 on:
   push:
-concurrency:
-  group: knightfall-chaos-tests-${{ github.ref }}
-  cancel-in-progress: true
-
     branches: [main]
     paths:
       - 'backend/chaos-*.mjs'
@@ -16,6 +12,10 @@ concurrency:
       - 'public/sw.js'
       - '.github/workflows/chaos-tests.yml'
   workflow_dispatch:
+concurrency:
+  group: knightfall-chaos-tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   node-tests:
     runs-on: ubuntu-latest
