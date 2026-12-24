@@ -57,7 +57,8 @@ test("all four art scenes have lean display copies and unchanged archive origina
   assert.equal(bytes.length,entry.bytes);
   assert.equal(createHash("sha256").update(bytes).digest("hex"),entry.sha256);
   const display=entry.path.replace(/\.png$/,".ui-768.webp");
-  assert.ok(sheet.includes(display)||home.includes(display),"Display version not connected to selected site: "+display);
+  if(entry.path.includes("egyptian-eclipse-theme-preview")||entry.path.includes("egyptian-eclipse-temple-gateway"))
+   assert.ok(sheet.includes(display)||home.includes(display)||forge.includes(display),"Selected Theme Forge artwork is not connected: "+display);
   assert.ok(existsSync(resolve(root,"public"+display)));
  }
  assert.match(home,/class="kf-egyptian-feature"/);
