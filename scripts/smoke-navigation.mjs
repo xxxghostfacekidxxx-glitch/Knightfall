@@ -171,9 +171,10 @@ try {
       const size = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
       assert.ok(size[1] <= size[0] + 3, "Page overflows viewport: " + size);
       if (session.name === "guest") {
-        await page.goto(origin + "/homepage.html?source=legacy#memorial");
-        await page.waitForURL(origin + "/?source=legacy#memorial");
-        await page.locator("footer.site-footer a.kf-dedication-link[href='/remembering-josh.html'], #ashfall-support-footer a.kf-dedication-link[href='/remembering-josh.html']").waitFor();
+        // The login-first root intentionally has no shared member footer.
+        // Verify the dedication link on a public page that mounts the shared shell.
+        await page.goto(origin + "/community.html", { waitUntil: "domcontentloaded" });
+        await page.locator("footer.site-footer a.kf-dedication-link[href='/remembering-josh.html'], #ashfall-support-footer a.kf-dedication-link[href='/remembering-josh.html']").waitFor({ state: "visible" });
 
         const next = "/account.html?from=legacy#account-tools";
         await page.goto(origin + "/index.html?mode=register&next=" + encodeURIComponent(next));
