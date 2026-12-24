@@ -22,7 +22,7 @@ try{
     return route.fulfill({headers,json:{settings:{},unread_count:0}});
    });
    const page=await context.newPage();
-   await page.goto(origin+"/",{waitUntil:"domcontentloaded"});
+   await page.goto(origin+"/community.html",{waitUntil:"domcontentloaded"});
    if(active)await page.waitForFunction(()=>window.KnightfallAccess?.can("member")===true);
    await page.locator(".kf-nav").waitFor({state:"attached"});
    if(width<1081)await page.locator(".kf-nav-toggle").click();
