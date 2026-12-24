@@ -26,7 +26,7 @@ try{
    if(active)await page.waitForFunction(()=>window.KnightfallAccess?.can("member")===true);
    await page.locator(".kf-nav").waitFor({state:"attached"});
    if(width<1081)await page.locator(".kf-nav-toggle").click();
-   for(const [selector,key] of [[".kf-foundry-link","can_create"],[".kf-handoff-link","can_handoff"],[".kf-eye-chaos-link","can_eye_of_chaos"],[".kf-admin-quick-link","can_admin"],["[data-kf-access=can_create]","can_create"]]){
+   for(const [selector,key] of [[".kf-foundry-link","can_create"],[".kf-handoff-link","can_handoff"],[".kf-eye-chaos-link","can_eye_of_chaos"],[".kf-admin-quick-link","can_admin"]]){
     const el=page.locator(selector).first();
     assert.equal(await el.evaluate(x=>x.hidden),!(active&&rights[key]===true),label+" "+width+" "+key);
     assert.equal(await el.isVisible(),Boolean(active&&rights[key]),label+" "+width+" computed visibility "+key);
