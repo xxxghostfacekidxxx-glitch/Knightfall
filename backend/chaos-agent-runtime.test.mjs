@@ -20,13 +20,13 @@ function setup(){
   })};
 }
 test("registered real tools are discoverable to signed-in users only",()=>{
-  assert.ok(describeChaosTools({id:42,role:"member"}).includes("user.notes"));
+  assert.ok(describeChaosTools({id:42,status:"active",role:"member"}).includes("user.notes"));
   assert.ok(!describeChaosTools(null).includes("user.notes"));
-  assert.ok(describeChaosTools({id:42,role:"god",is_lord_vader:1}).includes("god.audit_summary"));
+  assert.ok(describeChaosTools({id:42,status:"active",role:"god",is_lord_vader:1}).includes("god.audit_summary"));
 });
 test("AI can use own memory and memo titles through session-scoped D1",async()=>{
   const {handlers,sqlLog}=setup();
-  const principal={id:42,role:"member"};
+  const principal={id:42,status:"active",role:"member"};
   const results=await runChaosModelCalls([
     {name:"user.memories",arguments:{query:"arcade"}},
     {name:"user.notes",arguments:{query:"arcade"}}
@@ -39,8 +39,8 @@ test("AI can use own memory and memo titles through session-scoped D1",async()=>
 });
 test("non-GOD user cannot get GOD diagnostics",async()=>{
   const {handlers}=setup();
-  await assert.rejects(runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:42,role:"member"},handlers),/authorized/);
-  const res=await runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:1,role:"god",is_lord_vader:1},handlers);
+  await assert.rejects(runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:42,status:"active",role:"member"},handlers),/authorized/);
+  const res=await runChaosModelCalls([{name:"god.audit_summary",arguments:{}}],{id:1,status:"active",role:"god",is_lord_vader:1},handlers);
   assert.equal(res[0].result.total,3);
 });
 test("arcade, moon and shadow work tools return real wired results",async()=>{
@@ -49,7 +49,7 @@ test("arcade, moon and shadow work tools return real wired results",async()=>{
     {name:"site.games",arguments:{query:"puzzle",device:"touch",length:"mini"}},
     {name:"radar.moon",arguments:{}},
     {name:"radar.shadow",arguments:{topic:"boundaries"}}
-  ],{id:2,role:"member"},handlers);
+  ],{id:2,status:"active",role:"member"},handlers);
   assert.equal(r[0].result.args.device,"touch");
   assert.equal(r[1].result.kind,"moon");
   assert.equal(r[2].result.topic,"boundaries");
