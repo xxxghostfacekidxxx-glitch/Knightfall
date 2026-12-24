@@ -1,6 +1,10 @@
 name: Miss Chaos and offline bots tests
 on:
   push:
+concurrency:
+  group: knightfall-chaos-tests-${{ github.ref }}
+  cancel-in-progress: true
+
     branches: [main]
     paths:
       - 'backend/chaos-*.mjs'
