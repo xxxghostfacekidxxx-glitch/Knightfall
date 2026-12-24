@@ -78,9 +78,9 @@ test("very long source lines are flagged because truncation must not silently be
 });
 test("all staff tools are server-gated, and only staff sees them in model palette",async()=>{
  for(const role of ["member","moderator"]){
-  assert.ok(!describeChaosTools({id:1,role}).includes("staff.repo_file"));
+  assert.ok(!describeChaosTools({id:1,status:"active",role}).includes("staff.repo_file"));
   await assert.rejects(dispatchChaosTool({name:"staff.repo_file",input:{path:"public/nav.js"},principal:{id:1,status:"active",role}}),/Not authorized/);
-  await assert.rejects(dispatchChaosTool({name:"staff.github_health",input:{},principal:{id:1,role}}),/Not authorized/);
+  await assert.rejects(dispatchChaosTool({name:"staff.github_health",input:{},principal:{id:1,status:"active",role}}),/Not authorized/);
  }
  await assert.rejects(dispatchChaosTool({name:"staff.repo_file",input:{path:"public/nav.js"}}),/Sign-in required/);
  for(const principal of [{id:2,status:"active",role:"admin"},{id:2,status:"active",role:"god",is_lord_vader:1}]){
@@ -103,7 +103,7 @@ test("explicit staff source and CI review use one model call, never optional pla
  assert.equal(out.length,1);
  assert.match(out[0].messages[0].content,/public\/miss-chaos.js/);
  out.length=0;
- await inferWithChaosTools({ai,model:"fast",principal:{id:2,role:"admin"},handlers,
+ await inferWithChaosTools({ai,model:"fast",principal:{id:2,status:"active",role:"admin"},handlers,
   messages:[{role:"user",content:"Check Knightfall CI health"}]});
  assert.equal(out.length,1);
  assert.match(out[0].messages[0].content,/failed_count/);
