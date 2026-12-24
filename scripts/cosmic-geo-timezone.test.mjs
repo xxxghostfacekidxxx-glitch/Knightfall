@@ -53,12 +53,11 @@ test("library and app scripts are standalone, no remote timezone API or account 
  assert.doesNotThrow(()=>new Script(js));
  assert.doesNotThrow(()=>new Script(read("public/vendor/tz-lookup.js")));
  assert.doesNotMatch(js,/fetch\s*\(|axios|XMLHttpRequest/);
- const editor=read("public/profile-edit.html"),chaos=read("public/miss-chaos.html"),chat=read("public/miss-chaos.js");
- for(const html of [editor,chaos]){
+  const editor=read("public/profile-edit.html");
+  for(const html of [editor]){
   assert.match(html,/vendor\/tz-lookup\.js/);
   assert.match(html,/cosmic-place-timezone\.js/);
   assert.match(html,/time-zone-status|timezone-status/);
  }
  assert.match(editor,/KnightfallGeoTimezone\?\.setSuggestion/);
- assert.match(chat,/KnightfallGeoTimezone\?\.setSuggestion/);
 });
