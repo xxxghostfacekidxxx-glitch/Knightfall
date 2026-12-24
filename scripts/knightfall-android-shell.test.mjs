@@ -29,7 +29,7 @@ test('shared header includes install link, admin shortcut and persistent admin a
 });
 test('Josh dedication is a footer navigation link, not a home-page hero section',()=>{
  assert.doesNotMatch(index,/id="memorial"/);
- assert.match(index,/class="kf-dedication-link"/);
+ assert.doesNotMatch(index,/class="kf-dedication-link"/,"The login-first entry page must not render the shared member footer.");
  assert.match(nav,/href="\/remembering-josh\.html"/);
  assert.match(josh,/Josh.*Van Patten/);
  assert.match(nav,/footer\.site-footer/);
