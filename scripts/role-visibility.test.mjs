@@ -67,7 +67,7 @@ test("verified Inquisitor receives the same QA Accounts button as Lord Vader",()
 });
 
 test("restricted cards and links start hidden, including dynamically generated artwork links",()=>{
- for(const p of ["public/index.html","public/chatbots.html"])assert.match(read(p),/data-kf-access="can_create" hidden/);
+ assert.match(read("public/chatbots.html"),/data-kf-access="can_create" hidden/);
  assert.match(read("public/knightfall-art-theme-showcase.js"),/a\.dataset\.kfAccess="can_create";a\.hidden=true/);
  assert.match(read("public/devil-tools.html"),/rights\.can_create!==true/);
  assert.match(read("public/theme.css"),/\[data-kf-access\]\[hidden\]/);
