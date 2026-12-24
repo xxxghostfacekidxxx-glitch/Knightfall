@@ -108,7 +108,7 @@ permissions:
 
 concurrency:
   group: knightfall-smoke-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   static-audit:
