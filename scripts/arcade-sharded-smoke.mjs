@@ -61,7 +61,7 @@ try {
   let action="navigate";
   try {
    page.on("pageerror",error=>errors.push(String(error.stack||error)));
-   page.on("requestfailed",request=>{ const url=request.url(); const optionalLocalAuth=base.startsWith("http://127.0.0.1:") && /^https:\/\/api\\.ash-fall\\.com\/api\\/auth\\/me(?:[?#]|$)/.test(url); const optionalSharedSettings=/^https:\/\/api\\.ash-fall\\.com\/api\\/site-settings(?:[?#]|$)/.test(url); const failure={url,error:request.failure()?.errorText||"unknown"}; if(optionalLocalAuth)return; if(optionalSharedSettings)optionalNetwork.push(failure); else network.push(failure); });
+   page.on("requestfailed",request=>{ const url=request.url(); const optionalLocalAuth=base.startsWith("http://127.0.0.1:") && /^https:\/\/api\.ash-fall\.com\/api\/auth\/me(?:[?#]|$)/.test(url); const optionalSharedSettings=/^https:\/\/api\.ash-fall\.com\/api\/site-settings(?:[?#]|$)/.test(url); const failure={url,error:request.failure()?.errorText||"unknown"}; if(optionalLocalAuth)return; if(optionalSharedSettings)optionalNetwork.push(failure); else network.push(failure); });
    page.on("response",response=>{if(response.url().startsWith(base)&&response.status()>=400)network.push({url:response.url(),status:response.status()});});
    let response,navAttempts=0;
    for(let attempt=1;attempt<=2;attempt++){
