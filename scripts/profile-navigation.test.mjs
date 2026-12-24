@@ -131,7 +131,7 @@ test("public profile owner shortcuts lead to account hub, not scattered tools",(
  assert.match(js,/\[\["⚙ Your Account & Profile Tools","\/account\.html"\]\]/);
  const ownerActions=js.match(/const actions=adminView\?([\s\S]*?);\n/);
  assert.ok(ownerActions);
- assert.match(ownerActions[0],/href=\\"\/account\.html\\"/);
+ assert.match(ownerActions[0],/href="\/account\.html"/);
  assert.doesNotMatch(ownerActions[0],/profile-edit\.html|avatar-studio\.html|die-ary\.html|mascot-pets\.html|friends\.html/);
 });
 
