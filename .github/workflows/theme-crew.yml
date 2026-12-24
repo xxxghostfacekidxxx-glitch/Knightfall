@@ -113,25 +113,21 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Host the actual site for offline-safe visual smoke
+      - name: Run real mobile, desktop, realm and sitewide browser QA
         run: |
           python3 -m http.server 8765 --directory public > /tmp/theme-crew-site.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then exit 0; fi
+            if curl -fsS http://127.0.0.1:8765/index.html >/dev/null; then break; fi
             sleep 1
           done
-          cat /tmp/theme-crew-site.log
-          exit 1
-      - name: Test real mobile/desktop styles and all five preset previews
-        run: node scripts/theme-crew-browser-smoke.mjs
-      - name: Test isolated realm switches and page-only stylesheet requests
-        run: node scripts/theme-realm-load-browser.mjs
-      - name: Check inherited and member-selectable Chaosphere appearance
-        run: node scripts/chaosphere-appearance-browser.mjs
-      - name: Guard display artwork sizes and mobile asset selection
-        run: node scripts/theme-display-art-browser.mjs
-      - name: Test every top-level page at mobile and desktop viewport
-        run: node scripts/theme-crew-sitewide-browser.mjs
+          curl -fsS http://127.0.0.1:8765/index.html >/dev/null || { cat /tmp/theme-crew-site.log; exit 1; }
+          node scripts/theme-crew-browser-smoke.mjs
+          node scripts/theme-realm-load-browser.mjs
+          node scripts/chaosphere-appearance-browser.mjs
+          node scripts/theme-display-art-browser.mjs
+          node scripts/theme-crew-sitewide-browser.mjs
       - name: Attach visually inspectable screenshots
         if: always()
         uses: actions/upload-artifact@v4
