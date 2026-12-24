@@ -392,7 +392,14 @@ jobs:
             read -r method endpoint expected <<< "$spec"
             if [ "$maintenance" = true ] && [[ "$endpoint" != /api/admin/* && "$endpoint" != /api/vault/* ]]; then expected=503; fi
             if [ "$endpoint" = /api/chaos/memories ] && [ "$chaos_enabled" = false ]; then expected=503; fi
-            code=$(curl -sS -o "$body" -w '%{http_code}' -X "$method" "$base$endpoint")
+            code=$(curl -sS -D "$headers" -o "$body" -w '%{http_code}' -X "$method" "$base$endpoint")
+            # Legacy Miss Chaos APIs are gated by a dedicated Cloudflare Access application.
+            # Anonymous requests are redirected to Access login (302) before Worker auth (401).
+            if [ "$endpoint" = /api/chaos/memories ] && [ "$expected" = 401 ]; then
+              expected=302
+              echo "Checking Cloudflare Access login redirect for retired private Miss Chaos API"
+              grep -Eqi '^location: https?://[^[:space:]]*(cloudflareaccess\.com|/cdn-cgi/access/login)' "$headers"
+            fi
             echo "authorization $method $endpoint=$code expected=$expected"
             test "$code" = "$expected"
           done
