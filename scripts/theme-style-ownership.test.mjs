@@ -147,7 +147,7 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
 });
 
 
-test("homepage and Theme Forge own their local structural styles once",()=>{
+test("Theme Forge owns local structural styles; login entry has no retired homepage CSS",()=>{
  const local=new Map([["theme-crew-dashboard.css","theme-crew.html"]]);
  for(const [css,owner] of local){
   assert.ok(!read("theme.css").includes("/"+css));
@@ -212,7 +212,7 @@ test("homepage skip-link and browser chrome use the shared published theme",()=>
 });
 
 
-test("shared directory component uses theme tokens on every first-party page",()=>{
+test("shared directory component uses theme tokens on content pages, not the login entry",()=>{
  const engine=read("realm-theme-engine.css"),account=read("account.html"),home=read("index.html"),headers=read("_headers");
  assert.match(engine,/html body\[data-kf-theme\]:not\(\.profile-custom-theme\):not\(\.kf-gameplay-page\) \.directory-group/);
  assert.match(engine,/\.directory-group a \{color:var\(--kf-accent-bright/);
@@ -235,4 +235,4 @@ test("login-first entry stays separate from the Creator Foundry theme artwork va
  assert.ok(template.includes("[data-kf-art-hero]{"));
  assert.ok(egypt.includes("[data-kf-art-hero]{"));
  assert.ok(egypt.includes(".kf-egyptian-pavilion"));
-});;
+});
