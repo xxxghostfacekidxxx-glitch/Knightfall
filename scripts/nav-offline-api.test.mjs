@@ -27,17 +27,13 @@ test("account and settings bootstrap never make production network requests on l
  assert.match(source,/function refreshNotifications\(\) \{\s*if \(!cloudAccountAvailable\) return;/);
  assert.match(source,/Promise\.resolve\(null\)/);
 });
-test("pages with shared navigation reuse its per-document identity request",()=>{
- const miss=readFileSync("public/miss-chaos.js","utf8");
- const diary=readFileSync("public/die-ary.js","utf8");
- const memo=readFileSync("public/memo-pad.js","utf8");
- assert.ok(miss.includes('window.KnightfallIdentity?.available===true ? await window.KnightfallIdentity.initial() : await request("/api/auth/me")'));
- assert.ok(diary.includes('window.KnightfallIdentity?.available===true?await window.KnightfallIdentity.initial():await api("/api/auth/me")'));
- assert.ok(memo.includes("window.KnightfallIdentity?.available===true?await window.KnightfallIdentity.initial():await api('/api/auth/me')"));
- for(const [page,script] of [["miss-chaos.html","miss-chaos.js"],["die-ary.html","die-ary.js"],["memo-pad.html","memo-pad.js"]]){
-  const html=readFileSync("public/"+page,"utf8");
-  assert.ok(html.indexOf('src="/nav.js"')<html.indexOf('src="/'+script),"Navigation identity must load before "+script);
- }
+test("Miss Chaos entry point hands off to its standalone owner-only deployment",()=>{
+ const html=readFileSync("public/miss-chaos.html","utf8");
+ assert.match(html,/name="robots" content="noindex,nofollow,noarchive"/);
+ assert.match(html,/miss-chaos\.ash-fall\.com/);
+ assert.match(html,/location\.replace\("https:\/\/miss-chaos\.ash-fall\.com\/"\)/);
+ assert.match(html,/private workspace now lives behind owner-only sign-in/i);
+ assert.doesNotMatch(html,/<script[^>]+src="\/nav\.js"|<script[^>]+src="\/miss-chaos\.js"/);
 });
 
 test("Miss Chaos presence does not repeat a shared guest identity lookup",()=>{
@@ -85,16 +81,21 @@ test("consolidated navigation destinations exist, including deep links",()=>{
 });
 
 
-test("canonical home retains one support footer and retired directories point to current hubs",()=>{
+test("canonical home routes guests to login and authenticated members to profile while retired directories remain routed",()=>{
  const home=readFileSync("public/index.html","utf8");
  const nav=readFileSync("public/nav.js","utf8");
  const vault=readFileSync("public/arcade-vault.html","utf8");
  const redirects=readFileSync("public/_redirects","utf8");
- assert.match(home,/class="site-footer"/);
- assert.match(home,/href="\/support\.html"/);
- assert.match(home,/href="\/user-agreement\.html"/);
+ assert.match(home,/<title>Entering Knightfall<\/title>/);
+ assert.match(home,/name="robots" content="noindex"/);
+ assert.match(home,/const profile="\/profile\.html"/);
+ assert.match(home,/const login="\/auth\.html\?mode=login&next="/);
+ assert.match(home,/api\/auth\/me/);
+ assert.match(home,/location\.replace\(profile\)/);
+ assert.match(home,/location\.replace\(login\)/);
+ assert.match(home,/href="\/auth\.html\?mode=login&amp;next=%2Fprofile\.html"/);
  assert.match(nav,/document\.querySelector\("footer\.site-footer"\)/);
- assert.match(home,/id="ecosystem"/);
+ assert.doesNotMatch(home,/class="site-footer"|id="ecosystem"/);
  assert.match(vault,/\/chaos-cartridge\.html/);
  for(const legacy of ["#vault-mines","#vault-breakout","#vault-snake"])
   assert.ok(vault.includes(legacy),"Legacy arcade bookmark lost: "+legacy);
