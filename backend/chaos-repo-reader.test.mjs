@@ -79,26 +79,26 @@ test("very long source lines are flagged because truncation must not silently be
 test("all staff tools are server-gated, and only staff sees them in model palette",async()=>{
  for(const role of ["member","moderator"]){
   assert.ok(!describeChaosTools({id:1,role}).includes("staff.repo_file"));
-  await assert.rejects(dispatchChaosTool({name:"staff.repo_file",input:{path:"public/nav.js"},principal:{id:1,role}}),/Not authorized/);
+  await assert.rejects(dispatchChaosTool({name:"staff.repo_file",input:{path:"public/nav.js"},principal:{id:1,status:"active",role}}),/Not authorized/);
   await assert.rejects(dispatchChaosTool({name:"staff.github_health",input:{},principal:{id:1,role}}),/Not authorized/);
  }
  await assert.rejects(dispatchChaosTool({name:"staff.repo_file",input:{path:"public/nav.js"}}),/Sign-in required/);
- for(const role of ["admin","god"]){
-  assert.ok(describeChaosTools({id:2,role}).includes("staff.repo_file"));
-  assert.ok(describeChaosTools({id:2,role}).includes("staff.github_health"));
+ for(const principal of [{id:2,status:"active",role:"admin"},{id:2,status:"active",role:"god",is_lord_vader:1}]){
+  assert.ok(describeChaosTools(principal).includes("staff.repo_file"));
+  assert.ok(describeChaosTools(principal).includes("staff.github_health"));
   const [verified]=await runChaosModelCalls([{name:"staff.repo_file",arguments:{path:"public/nav.js"}}],
-    {id:2,role},{ "staff.repo_file":async()=>({source:"verified",read_only:true})});
+    principal,{ "staff.repo_file":async()=>({source:"verified",read_only:true})});
   assert.equal(verified.result.source,"verified");
  }
  await assert.rejects(runChaosModelCalls([{name:"staff.repo_file",arguments:{path:"public/nav.js"}}],
-   {id:1,role:"member"}),/Tool not authorized/);
+   {id:1,status:"active",role:"member"}),/Tool not authorized/);
 });
 test("explicit staff source and CI review use one model call, never optional planner",async()=>{
  const out=[];
  const ai={run:async(_model,options)=>{out.push(options);return {response:"I reviewed the verified source."};}};
  const handlers={"staff.repo_file":async({input})=>({verified_file:input.path,source_url:urlBase+input.path}),
    "staff.github_health":async()=>({checked_count:4,failed_count:1,workflows:[{name:"tests",conclusion:"failure"}]})};
- await inferWithChaosTools({ai,model:"fast",principal:{id:2,role:"admin"},handlers,
+ await inferWithChaosTools({ai,model:"fast",principal:{id:2,status:"active",role:"admin"},handlers,
   messages:[{role:"user",content:"Inspect public/miss-chaos.js lines 15-30"}]});
  assert.equal(out.length,1);
  assert.match(out[0].messages[0].content,/public\/miss-chaos.js/);
