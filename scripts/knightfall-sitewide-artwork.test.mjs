@@ -62,14 +62,14 @@ test('artwork is mounted last, kept in cache, and does not skin private profile 
  assert.match(art,/prefers-reduced-motion/);
  assert.match(art,/max-width:700px/);
 });
-test('homepage artwork includes three primary paths and ecosystem cards',()=>{
+test('root entry routes visitors through login and then the member profile',()=>{
  const html=read('index.html');
- for(const link of ['/chaos-cartridge.html','/community.html','/mascot-pets.html'])assert.ok(html.includes(link));
- for(const realm of ['arcade','madhouse','pets','members','foundry','moon'])assert.ok(art.includes('/assets/knightfall/realm-'+realm+'.svg'));
- assert.match(art,/\.home-page \.kf-start-card::after/);
- assert.match(art,/\.home-page \.ecosystem-section \.directory-group::before/);
+ assert.match(html,/const profile="\\/profile\\.html"/);
+ assert.match(html,/mode=login/);
+ assert.match(html,/api\\/auth\\/me/);
+ assert.match(html,/location\\.replace\\(profile\\)/);
+ assert.doesNotMatch(html,/class="kf-chaos-categories"|class="kf-realm-atlas"/);
 });
-
 
 test('secondary public sections use the correct realm instead of generic fallback',()=>{
  const sections=[
