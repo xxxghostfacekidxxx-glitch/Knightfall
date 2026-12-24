@@ -7,6 +7,7 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const nav=read('public/nav.js');
 const index=read('public/index.html');
 const josh=read('public/remembering-josh.html');
+const dedications=read('public/dedications.html');
 const installPage=read('public/install.html');
 const installScript=read('public/install.js');
 const installMeta=JSON.parse(read('public/android-release.json'));
@@ -27,7 +28,7 @@ test('shared header includes install link, admin shortcut and persistent admin a
  assert.match(nav,/announcements_enabled/);
  assert.match(nav,/kf-shared-maintenance/);
 });
-test('Josh dedication is a footer navigation link, not a home-page hero section',()=>{
+test('Josh memorial is reached through a reusable dedications landing page',()=>{
  assert.doesNotMatch(index,/id="memorial"/);
  assert.doesNotMatch(index,/class="kf-dedication-link"/,"The login-first entry page must not render the shared member footer.");
  assert.match(nav,/href="\/remembering-josh\.html"/);
