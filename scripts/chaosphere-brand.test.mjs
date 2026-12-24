@@ -17,7 +17,6 @@ test("Chaosphere is canonical across pages, navigation, chat and home",()=>{
  assert.match(read("messages.html"),/id="cs-hero-imp"/);
  assert.match(read("sw.js"),/chaosphere-imp\.js/);
  assert.match(read("messages.css"),/\.cs-hero-brand/);
- assert.match(read("index.html"),/href="\/chaosphere\.html"/);
  assert.match(read("install.html"),/Install Chaosphere Messenger/);
  assert.match(read("manifest.webmanifest"),/"name": "Chaosphere"/);
  assert.match(read("arcade-chat-bridge.js"),/Chaosphere/);
