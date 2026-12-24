@@ -75,7 +75,7 @@ test("member home browser acceptance covers authenticated member, guest privacy,
 test("member-home static anchors have unique destinations and button navigation is bound safely",()=>{
  const anchors=html.split("<a ").slice(1).map(part=>part.match(/href="([^"]+)"/)?.[1]).filter(Boolean);
  const duplicates=anchors.filter((route,index)=>anchors.indexOf(route)!==index).sort();
- assert.deepEqual(duplicates,["/chaos-cartridge.html"],"Only the canonical arcade portal may appear twice");
+ assert.deepEqual(duplicates,["/account.html"],"Only the primary account destination may appear twice");
  assert.ok(html.includes('data-member-home-nav="/social.html"'));
  assert.match(js,/function bindLocalNavButtons/);
  assert.ok(js.includes('target.startsWith("/")&&!target.startsWith("//")'));
