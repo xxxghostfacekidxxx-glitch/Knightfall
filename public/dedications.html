@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d1013">
+  <meta name="description" content="Dedications and memorials honoring the people whose lives remain part of Knightfall.">
+  <title>Dedications | Knightfall</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/realm-polish.css">
+  <script src="/nav.js" defer></script>
+  <style>
+    .dedications-page{width:min(1100px,calc(100% - 2rem));margin:0 auto;padding:clamp(2rem,6vw,5rem) 0 4rem}
+    .dedications-hero{max-width:760px;margin:0 auto 2.5rem;text-align:center}
+    .dedications-kicker{color:#c7a77e;font-size:.76rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+    .dedications-hero h1{margin:.5rem 0;font-size:clamp(2.8rem,8vw,5.5rem);line-height:.98}
+    .dedications-hero p:last-child{max-width:620px;margin:1rem auto;color:#c9c0b8;line-height:1.7}
+    .dedication-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.2rem}
+    .dedication-card,.dedication-future{min-height:230px;overflow:hidden;border:1px solid #806b5a;border-radius:18px;background:linear-gradient(145deg,#292329,#111316 72%);box-shadow:0 18px 48px #0005}
+    .dedication-card{display:grid;grid-template-columns:minmax(110px,36%) 1fr;color:inherit;text-decoration:none}
+    .dedication-card img{width:100%;height:100%;min-height:230px;object-fit:cover;object-position:center}
+    .dedication-copy{align-self:center;padding:1.2rem}
+    .dedication-copy small{color:#c7a77e;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .dedication-copy h2{margin:.45rem 0;font-size:1.45rem}
+    .dedication-copy p{color:#c9c0b8;line-height:1.55}
+    .dedication-copy span{display:inline-block;margin-top:.6rem;color:#e2c69d;font-weight:800}
+    .dedication-future{display:grid;place-content:center;padding:2rem;text-align:center;border-style:dashed;background:#17171a}
+    .dedication-future strong{font-size:1.2rem;color:#e2c69d}
+    .dedication-future p{max-width:32ch;color:#aaa}
+    @media(max-width:520px){.dedication-card{grid-template-columns:1fr}.dedication-card img{height:210px;min-height:0}.dedication-copy{padding:1.1rem}}
+  </style>
+</head>
+<body>
+  <header class="kf-header"></header>
+  <main class="dedications-page">
+    <section class="dedications-hero">
+      <p class="dedications-kicker">Knightfall · Remembering</p>
+      <h1>Dedications</h1>
+      <p>A place for the people who shaped us, stood beside us, and left something worth carrying forward. Each dedication has its own space here. Their stories deserve more than a forgotten link.</p>
+    </section>
+    <section class="dedication-grid" aria-label="Dedications">
+      <a class="dedication-card" href="/remembering-josh.html">
+        <img src="/assets/josh/portrait-01.webp" alt="Josh “Crush” Van Patten smiling">
+        <div class="dedication-copy">
+          <small>First dedication</small>
+          <h2>Josh “Crush” Van Patten</h2>
+          <p>Friend, father, rock hunter, maker of things, and a light that still finds its way into this place.</p>
+          <span>Visit Josh’s memorial →</span>
+        </div>
+      </a>
+      <div class="dedication-future">
+        <strong>More dedications will be added here</strong>
+        <p>This collection will grow as we build spaces to honor the people who matter.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"></footer>
+</body>
+</html>
