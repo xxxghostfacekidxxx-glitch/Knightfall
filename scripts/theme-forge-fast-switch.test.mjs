@@ -20,9 +20,14 @@ const backend=text("backend/src/theme-crew.js");
 const asset=new URL("../public/assets/knightfall/black-sun-hero-illustration.webp",import.meta.url);
 
 test("original black-sun artwork is optimized and Theme Forge exposes the reviewed artwork vault",()=>{
- assert.match(dashboard,/black-sun-hero-illustration\.webp/);
+ const image=readFileSync(asset);
+ assert.ok(image.length>20000&&image.length<150000,"Hero must be optimized for mobile");
+ assert.equal(image.toString("ascii",0,4),"RIFF");
+ assert.equal(image.toString("ascii",8,12),"WEBP");
+ assert.match(dashboard,/black-sun-hero-illustration\\.webp/);
  assert.ok(foundry.includes('id="theme-art-collection"'));
  assert.ok(deck.includes("Featured painted themes include Egyptian Eclipse"));
+});
 
 test("Theme Forge has accessible one-click preview and stable staff controls",()=>{
  for(const id of ["theme-crew-presets","theme-crew-preview","theme-crew-copy-preview",
