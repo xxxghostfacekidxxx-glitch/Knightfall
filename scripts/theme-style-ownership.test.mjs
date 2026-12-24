@@ -142,7 +142,6 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
   const group=file.startsWith("knightfall-")&&headers.includes("/knightfall-*\n  Cache-Control: no-cache");
   const versioned=(file==="egyptian-eclipse-theme.css"&&read("theme.css").includes('/egyptian-eclipse-theme.css?v=20261203-art1'))||
    (file==="celestial-theme-presets.css"&&read("theme.css").includes("/celestial-theme-presets.css?v=20261211-celestial-theme-engine1"))||
-   (file==="home-responsive.css"&&read("index.html").includes('/home-responsive.css?v=20261211-theme-owner2'));
   assert.ok(named||group||versioned,"Missing cache revalidation or pinned import version: "+file);
  }
 });
@@ -224,19 +223,16 @@ test("shared directory component uses theme tokens on every first-party page",()
 });
 
 
-test("landing hero art is supplied by the active preset, never by the shared legacy background",()=>{
- const html=read("index.html"),illustrated=read("knightfall-illustrated-realms.css");
- const home=read("homepage.css"),template=read("knightfall-art-theme-template.css");
- const egypt=read("egyptian-eclipse-theme.css"),mobile=read("home-responsive.css");
- assert.match(html,/class="kf-home-art-hero" data-kf-art-hero/);
- assert.match(html,/class="kf-black-sun-art"/,"Cathedral keeps its own preset-specific hero art");
- assert.match(html,/class="kf-egyptian-feature"/,"Egyptian Eclipse keeps its own preset-specific hero art");
- assert.match(html,/class="kf-egyptian-pavilion"/);
- assert.match(html,/id="kf-theme-art-showcase"/);
- assert.match(illustrated,/\.home-page \.home-intro\{[^}]*background-image:none/,"Shared hero cannot hardcode the old cathedral painting");
- assert.match(home,/\.home-page\[data-kf-art\]:not\(\[data-kf-theme="egyptian_eclipse"\]\) \.kf-home-art-hero\{display:block/);
- assert.match(template,/\[data-kf-art-hero\]\{/);
- assert.match(egypt,/\[data-kf-art-hero\]\{/,"Egyptian art uses the shared hero slot contract");
- assert.match(egypt,/\.kf-egyptian-pavilion/);
- assert.match(mobile,/\.kf-egyptian-pavilion-grid/);
-});
+test("login-first entry stays separate from the Creator Foundry theme artwork vault",()=>{
+ const entry=read("index.html"),foundry=read("devil-tools.html"),forge=read("theme-crew-ui.js");
+ const illustrated=read("knightfall-illustrated-realms.css"),template=read("knightfall-art-theme-template.css");
+ const egypt=read("egyptian-eclipse-theme.css");
+ assert.ok(entry.includes("<title>Entering Knightfall</title>"));
+ assert.ok(!entry.includes("kf-home-art-hero"));
+ assert.ok(foundry.includes('id="theme-art-collection"'),"Creator Foundry owns the Theme Artwork Vault");
+ assert.ok(forge.includes('egyptian_eclipse:"/assets/knightfall/theme-collections/egyptian-eclipse/egyptian-eclipse-temple-gateway.ui-768.webp'));
+ assert.ok(illustrated.includes(".home-page .home-intro"));
+ assert.ok(template.includes("[data-kf-art-hero]{"));
+ assert.ok(egypt.includes("[data-kf-art-hero]{"));
+ assert.ok(egypt.includes(".kf-egyptian-pavilion"));
+});;
