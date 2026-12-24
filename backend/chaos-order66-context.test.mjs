@@ -97,7 +97,7 @@ test("live Miss Chaos chat route enforces server-resolved companion boundaries b
  const {readFileSync}=await import("node:fs");
  const route=readFileSync(new URL("./src/index.js",import.meta.url),"utf8");
  // A client-selected mode is only a request. Unknown modes fail closed.
- assert.match(route,/body\.companion!==undefined&&!\["standard","owner","partner","admin"\]\.includes\(body\.companion\)/);
+ assert.ok(route.includes('if(body.companion!==undefined&&body.companion!=="owner")'));
  // Each elevated mode is tied to the role and fresh database-backed companion scope.
  assert.match(route,/const workspace=await chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
  assert.match(route,/if\(!workspace\.ok\)return json\(\{error:workspace\.error,migration_required:workspace\.migration_required===true\},workspace\.status,origin\)/);
