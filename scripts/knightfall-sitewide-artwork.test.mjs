@@ -64,10 +64,10 @@ test('artwork is mounted last, kept in cache, and does not skin private profile 
 });
 test('root entry routes visitors through login and then the member profile',()=>{
  const html=read('index.html');
- assert.match(html,/const profile="\\/profile\\.html"/);
+ assert.ok(html.includes("const profile=\"/profile.html\""));
  assert.match(html,/mode=login/);
- assert.match(html,/api\\/auth\\/me/);
- assert.match(html,/location\\.replace\\(profile\\)/);
+ assert.ok(html.includes("/api/auth/me"));
+ assert.ok(html.includes("location.replace(profile)"));
  assert.doesNotMatch(html,/class="kf-chaos-categories"|class="kf-realm-atlas"/);
 });
 
