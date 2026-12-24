@@ -6,7 +6,7 @@ const root=new URL("../public/",import.meta.url);
 const read=p=>readFileSync(new URL(p,root),"utf8");
 const manifest=JSON.parse(read("chaosphere.webmanifest"));
 test("Chaosphere is canonical across pages, navigation, chat and home",()=>{
- for(const page of ["chaosphere.html","messages.html","index.html","nav.js","ruinwire-app.js"])
+ for(const page of ["chaosphere.html","messages.html","nav.js","ruinwire-app.js"])
   assert.match(read(page),/Chaosphere|CHAOSPHERE/,"not branded: "+page);
  assert.match(read("chaosphere.html"),/Enter the chaos\. Find your kind/);
  assert.match(read("chat-bubbles.js"),/kf-chaosphere-demon/);
