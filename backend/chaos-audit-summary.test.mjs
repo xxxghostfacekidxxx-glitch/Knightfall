@@ -8,7 +8,7 @@ const fixture = {
   biome:{hasOutput:true,reportedErrors:2,reportedWarnings:3},
   leak: "DO_NOT_LEAK", path:"secrets/config.js"
 };
-const principal = {id:"owner",role:"god",is_lord_vader:1};
+const principal = {id:"owner",status:"active",role:"god",is_lord_vader:1};
 test("summary strips extraneous data",()=>{
   const clean=normalizeChaosAuditSummary(fixture);
   assert.equal(clean.semgrep.findings,2);
