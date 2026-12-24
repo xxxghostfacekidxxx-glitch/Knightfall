@@ -105,7 +105,7 @@ Source fix: commit `07e51a5dda7eb21686772d0e6e353649e26e09d5` now waits for a va
 - `theme.css` is the one canonical shared-theme entry and owns the ordered imports for shared design tokens, common chrome, realm presets and theme-specific layers.
 - `nav.js` canonicalizes the root stylesheet and removes duplicate copies of those imported layers. Do not reintroduce legacy injectors or parallel theme roots.
 - `theme-crew-runtime.js` selects exactly one published preset for the current route realm. The supported realms are site, Madhouse, arcade, Chaosphere, admin and Celestial Sanctum. Realm overrides inherit site until independently published.
-- `theme-crew-dashboard.css` is local structural CSS for the staff Theme Crew editor; `home-responsive.css` is local homepage geometry. They intentionally do not belong in the shared theme root.
+- `theme-crew-dashboard.css` is local structural CSS for the staff Theme Crew editor. The root entry is now a minimal login-first handoff and no longer loads the retired homepage layout stylesheet.
 - Page/component CSS may remain outside the engine when it owns a distinct layout, tool, game or component. Its absence from `theme.css` does not make it an orphan.
 - Run `node scripts/css-route-inventory.mjs` and manually inspect every zero-reference root/nested candidate against HTML links, JS-created links, CSS imports, service-worker references, embedded game routes and tests. Remove only confirmed dead duplicates. Update tests, cache and docs in the same change.
 - Keep `knightfall-unified-theme.css` as a shrinking compatibility layer until its rules are migrated safely. Do not copy old and new global palettes into the same cascade or add another `!important` override layer to hide conflicts.
