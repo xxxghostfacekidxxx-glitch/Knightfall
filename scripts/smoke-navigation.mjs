@@ -65,7 +65,7 @@ try {
     const page = await context.newPage();
     try {
       const auth = page.waitForResponse("https://api.ash-fall.com/api/auth/me");
-      await page.goto(origin + "/#ecosystem", { waitUntil: "domcontentloaded" });
+      await page.goto(origin + "/community.html", { waitUntil: "domcontentloaded" });
       await auth;
       const nav = page.getByRole("navigation", { name: "Primary navigation" });
       const toggle = page.getByRole("button", { name: "Open navigation" });
@@ -84,7 +84,7 @@ try {
         await ticker.waitFor({state:"hidden"});
       }
       await nav.waitFor();
-      assert.equal(await page.getByRole("link", { name: "Knightfall home" }).getAttribute("aria-current"), "page");
+      assert.equal(await nav.getByRole("link", { name: "Forums" }).getAttribute("aria-current"), "page");
       assert.equal(await nav.getByRole("link", { name: "Explore", exact: true }).count(), 0);
 
       const community = nav.locator("summary").filter({ hasText: "Community" });
