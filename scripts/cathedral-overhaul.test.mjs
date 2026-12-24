@@ -94,6 +94,7 @@ test('style source keeps balanced declarations and no unsupported remote assets'
  assert.equal(depth,0,'Unbalanced Gothic CSS rules');
  assert.doesNotMatch(chrome,/@import\s+url\(https?:/i);
  assert.doesNotMatch(chrome,/url\(["']?https?:/i);
+});
 
 test('authenticated Foundry hides functional public previews without touching staff access',()=>{
  const markup=read('devil-tools.html');
@@ -103,7 +104,6 @@ test('authenticated Foundry hides functional public previews without touching st
  assert.ok(chrome.includes('body:has(#workshop:not(.hidden)) #foundry-public-preview{display:none!important}'));
 });
 
-});
 
 test('login-first root preserves access to real public hubs through shared navigation',()=>{
  const entry=read('index.html'),shared=read('nav.js');
