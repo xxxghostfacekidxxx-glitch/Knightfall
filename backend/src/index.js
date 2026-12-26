@@ -2744,7 +2744,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "failure" });
       return json({error:"Invalid username/email or password."},401,origin);
     }
-    const safeUser = await readAuthenticatedAccount(env,user.id);
+    const safeUser=await readAuthenticatedAccount(env,user.id);
     if (!safeUser) {
       await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "inactive_account" });
       return json({error:"Invalid username/email or password."},401,origin);
