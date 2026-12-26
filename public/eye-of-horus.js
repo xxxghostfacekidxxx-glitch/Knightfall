@@ -247,7 +247,32 @@ function showNativeExample(){const item=nativeExamples[$("eye-native-tool").valu
 $("eye-native-tool").addEventListener("change",showNativeExample);$("eye-native-example").addEventListener("click",showNativeExample);
 $("eye-native-form").addEventListener("submit",async e=>{e.preventDefault();const b=$("eye-native-run"),out=$("eye-native-result");b.disabled=true;out.textContent="Running local operation…";try{out.textContent=JSON.stringify(await request(ROOT+"/tools/native",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:$("eye-native-tool").value,input:$("eye-native-input").value})}),null,2);}catch(err){out.textContent=err.message;}finally{b.disabled=false;}});
 showNativeExample();
-async function loadOverview(){const out=$("eye-overview-health"),grid=$("eye-overview-metrics"),b=$("eye-overview-refresh");if(b.disabled)return;b.disabled=true;out.textContent="Reading research health…";try{const d=await readProgress();if(d.kind!=="research-aggregate")throw Error("Evidence unavailable");const find=(rows,key,value)=>Number(rows.find(r=>r[key]===value)?.n||0),done=find(d.runs,"status","complete"),failed=find(d.runs,"status","failed");grid.replaceChildren();for(const [label,value] of [["Research completed (24h)",find(d.recent||[],"status","complete")],["Research failed (24h)",find(d.recent||[],"status","failed")],["Lifetime completion",done+failed?Math.round(done*100/(done+failed))+"%":"No runs"],["Verified coding specialists",d.verifiedSpecialists??"Unavailable"],["Verified coding exchanges",d.peerExchanges??"Unavailable"],["Reviewed evidence",find(d.knowledge,"review_status","approved")],["Peer lessons",d.lessons],["Research status",d.enabled?"Enabled":"Paused"]]){const cell=element("div","eye-progress-stat");cell.append(element("strong","",value),element("small","",label));grid.append(cell);}out.textContent="Recorded research · "+time(d.as_of);}catch(e){loaded.delete("overview");out.textContent=e.message;}finally{b.disabled=false;}}
+async function loadSecurityEvents(){
+ const status=$("eye-security-status"),list=$("eye-security-events"),button=$("eye-security-refresh");
+ if(button.disabled)return;
+ button.disabled=true;status.textContent="Loading owner-only security events…";
+ try{
+  const data=await request("/api/security/events?limit=50"),events=Array.isArray(data.events)?data.events:[];
+  list.replaceChildren();
+  if(!events.length){status.textContent="No security events recorded yet. Monitoring begins with the deployed Worker release.";return;}
+  for(const item of events){
+   const card=element("article","eye-result"),head=element("header");
+   head.append(element("span","",String(item.event_type||"event").toUpperCase()+" · "+String(item.outcome||"unknown")));
+   head.append(element("time","",time(item.created_at)));
+   card.append(head,element("h3","",String(item.request_path||"—")));
+   card.append(element("p","eye-record-byline","Account ID: "+(item.actor_id??"unauthenticated")+" · Source IP: "+(item.source_ip||"not supplied")));
+   if(item.user_agent)card.append(element("p","eye-record-summary","User-Agent: "+item.user_agent));
+   let details=item.details||"{}";try{details=JSON.stringify(JSON.parse(details),null,2)}catch{}
+   const pre=element("pre","");pre.textContent=details;card.append(pre);
+   const digest=element("small","", "SHA-256 event digest: "+String(item.event_hash||"unavailable"));card.append(digest);
+   list.append(card);
+  }
+  status.textContent=events.length+" recent security event(s) · append-only ledger · no GPS collection.";
+ }catch(error){status.textContent="Security ledger unavailable: "+error.message;}
+ finally{button.disabled=false;}
+}
+$("eye-security-refresh").addEventListener("click",()=>void loadSecurityEvents());
+async function loadOverview(){const out=$("eye-overview-health"),grid=$("eye-overview-metrics"),b=$("eye-overview-refresh");if(b.disabled)return;b.disabled=true;void loadSecurityEvents();out.textContent="Reading research health…";try{const d=await readProgress();if(d.kind!=="research-aggregate")throw Error("Evidence unavailable");const find=(rows,key,value)=>Number(rows.find(r=>r[key]===value)?.n||0),done=find(d.runs,"status","complete"),failed=find(d.runs,"status","failed");grid.replaceChildren();for(const [label,value] of [["Research completed (24h)",find(d.recent||[],"status","complete")],["Research failed (24h)",find(d.recent||[],"status","failed")],["Lifetime completion",done+failed?Math.round(done*100/(done+failed))+"%":"No runs"],["Verified coding specialists",d.verifiedSpecialists??"Unavailable"],["Verified coding exchanges",d.peerExchanges??"Unavailable"],["Reviewed evidence",find(d.knowledge,"review_status","approved")],["Peer lessons",d.lessons],["Research status",d.enabled?"Enabled":"Paused"]]){const cell=element("div","eye-progress-stat");cell.append(element("strong","",value),element("small","",label));grid.append(cell);}out.textContent="Recorded research · "+time(d.as_of);}catch(e){loaded.delete("overview");out.textContent=e.message;}finally{b.disabled=false;}}
 $("eye-overview-refresh").addEventListener("click",loadOverview);
 async function loadModels(){const picker=$("eye-local-model-version");try{const catalog=await request(ROOT+"/tools/local-model"),prior=picker.value;picker.replaceChildren();for(const m of catalog.models||[]){const option=element("option","",m.title+" · "+m.parameters.toLocaleString()+" parameters · experimental");option.value=m.id;picker.append(option);}if([...picker.options].some(x=>x.value===prior))picker.value=prior;else if(catalog.recommendedCandidate)picker.value=catalog.recommendedCandidate;}catch(e){loaded.delete("models");$("eye-local-model-result").textContent="Model catalog unavailable: "+e.message;}}
 const fistPermissions={canGod:false,canApprove:false};
