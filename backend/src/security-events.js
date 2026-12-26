@@ -13,7 +13,17 @@ export async function recordSecurityEvent(env, request, {
     const path = bounded(new URL(request.url).pathname, 240);
     const sourceIp = bounded(request.headers.get("CF-Connecting-IP"), 64) || null;
     const userAgent = bounded(request.headers.get("User-Agent"), 384) || null;
-    const safeDetails = JSON.stringify(details && typeof details === "object" ? details : {}).slice(0, 1500);
+    const cfRay = bounded(request.headers.get("CF-Ray"), 96) || null;
+    const edgeCountry = bounded(request.headers.get("CF-IPCountry"), 2).toUpperCase() || null;
+    const connection = {
+      http_method: bounded(request.method, 12),
+      ip_country_hint: edgeCountry,
+      cloudflare_ray_id: cfRay
+    };
+    const safeDetails = JSON.stringify({
+      ...(details && typeof details === "object" && !Array.isArray(details) ? details : {}),
+      connection
+    }).slice(0, 1500);
     const canonical = JSON.stringify({
       event_type: bounded(eventType, 80), outcome: bounded(outcome, 40),
       actor_id: actorId == null ? null : Number(actorId), source_ip: sourceIp,
