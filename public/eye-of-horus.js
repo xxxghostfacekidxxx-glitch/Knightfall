@@ -262,7 +262,9 @@ async function loadSecurityEvents(){
    card.append(head,element("h3","",String(item.request_path||"—")));
    card.append(element("p","eye-record-byline","Account ID: "+(item.actor_id??"unauthenticated")+" · Source IP: "+(item.source_ip||"not supplied")));
    if(item.user_agent)card.append(element("p","eye-record-summary","User-Agent: "+item.user_agent));
-   let details=item.details||"{}";try{details=JSON.stringify(JSON.parse(details),null,2)}catch{}
+   let details=item.details||"{}",parsedDetails={};try{parsedDetails=JSON.parse(details);details=JSON.stringify(parsedDetails,null,2)}catch{}
+   const connection=parsedDetails.connection||{},ray=String(connection.cloudflare_ray_id||""),edgePop=ray.includes("-")?ray.slice(ray.lastIndexOf("-")+1):"not supplied";
+   card.append(element("p","eye-record-summary","Method: "+String(connection.http_method||"unknown")+" · IP-derived country hint: "+String(connection.ip_country_hint||"unknown")+" · Cloudflare edge POP: "+edgePop+" (edge location, not user location)"));
    const pre=element("pre","");pre.textContent=details;card.append(pre);
    const digest=element("small","", "SHA-256 event digest: "+String(item.event_hash||"unavailable"));card.append(digest);
    list.append(card);
