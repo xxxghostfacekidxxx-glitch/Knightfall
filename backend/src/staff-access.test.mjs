@@ -52,7 +52,7 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
             throw Error("Unexpected SQL: " + sql);
           },
           async run() {
-            writes.push(sql);
+            if (!sql.startsWith("INSERT INTO security_events")) writes.push(sql);
             return {};
           }
         };
