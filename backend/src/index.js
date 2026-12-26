@@ -89,6 +89,7 @@ import { handleCreatorArtSubmissions } from "./creator-art-submissions.js";
 import { handleMessageLive, publishMessageLive, notifyConversationLive, readCursorAdvanced, typingPresenceTransition, typingLeaseNeedsRefresh } from "./messaging-live.js";
 import { connectImpInferno } from "./imp-inferno-room.js";
 import { handleCloudflareServices } from "./cloudflare-services.js";
+import { recordSecurityEvent, listSecurityEvents } from "./security-events.js";
 export { ImpInfernoRoom } from "./imp-inferno-room.js";
 export { MessageLiveRoom } from "./messaging-live.js";
 const ALLOWED_ORIGINS = new Set(["https://ash-fall.com", "https://www.ash-fall.com", "https://api.ash-fall.com"]);
@@ -1156,6 +1157,17 @@ export default { async queue(batch, env) {
   // Scheduled Eye of Chaos research creates unpublished draft findings only.
   try { await runEyeChaosScheduledResearch(env); } catch(error) { console.error("eye_chaos_research_failed",String(error)); } }, async fetch(request, env, ctx) {
  const origin=getOrigin(request),url=new URL(request.url);
+ // Defensive telemetry for privileged API access. No browser geolocation or device fingerprinting.
+ if (/^\/api\/(?:admin|god|cloudflare|eye-of-horus|eye-of-chaos)(?:\/|$)/.test(url.pathname)) {
+   try {
+     const securityActor = await getUser(request, env);
+     if (securityActor) await recordSecurityEvent(env, request, {
+       eventType: "privileged_api.request", outcome: "observed", actorId: securityActor.id,
+       details: { method: request.method, role: securityActor.role }
+     });
+   } catch (error) { console.warn("privileged_security_observation_failed", String(error)); }
+ }
+
  // Handle CORS preflight before route-specific handlers, and reject untrusted origins
  // instead of returning a misleading successful preflight with the fallback site origin.
  if(request.method==="OPTIONS"){
@@ -2704,7 +2716,46 @@ For complex questions, organize the answer clearly and provide actionable detail
     const session = await createSession(result.id, env);
     return json({verified:true,next:result.returnTo},200,origin,{"set-cookie":sessionCookie(session),"cache-control":"no-store"});
   }
-  if(url.pathname==="/api/auth/login"&&request.method==="POST"){if(!(await rateLimit(env,request,"login",12,900)))return json({error:"Too many login attempts. Try again later."},429,origin);let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}const identifier=String(body.identifier||"").trim().toLowerCase(),password=typeof body.password==="string"?body.password:"";if(!identifier||!password)return json({error:"Username/email and password are required."},400,origin);const identifierKey=await verificationDigest(identifier);if(!(await rateLimit(env,request,"login-identifier",8,900,identifierKey)))return json({error:"Too many login attempts. Try again later."},429,origin);const user=await env.DB.prepare("SELECT * FROM users WHERE username=? OR email=?").bind(identifier,identifier).first();if(!user||user.status!=="active"||await env.DB.prepare("SELECT 1 FROM god_bot_accounts WHERE user_id=?").bind(user.id).first()||!(await verifyPassword(password,user.password_hash)))return json({error:"Invalid username/email or password."},401,origin);const safeUser=await readAuthenticatedAccount(env,user.id);if(!safeUser)return json({error:"Invalid username/email or password."},401,origin);const token=await createSession(user.id,env);return json({user:safeUser},200,origin,{"set-cookie":sessionCookie(token)});}
+  if (url.pathname === "/api/auth/login" && request.method === "POST") {
+    if (!(await rateLimit(env, request, "login", 12, 900))) {
+      await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "rate_limited" });
+      return json({error:"Too many login attempts. Try again later."},429,origin);
+    }
+    let body;
+    try { body = await request.json(); } catch {
+      await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "malformed_request" });
+      return json({error:"Invalid JSON."},400,origin);
+    }
+    const identifier = String(body.identifier || "").trim().toLowerCase();
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!identifier || !password) {
+      await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "missing_credentials" });
+      return json({error:"Username/email and password are required."},400,origin);
+    }
+    const identifierKey = await verificationDigest(identifier);
+    if (!(await rateLimit(env, request, "login-identifier", 8, 900, identifierKey))) {
+      await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "identifier_rate_limited" });
+      return json({error:"Too many login attempts. Try again later."},429,origin);
+    }
+    const user = await env.DB.prepare("SELECT * FROM users WHERE username=? OR email=?").bind(identifier,identifier).first();
+    if (!user || user.status !== "active" ||
+        await env.DB.prepare("SELECT 1 FROM god_bot_accounts WHERE user_id=?").bind(user.id).first() ||
+        !(await verifyPassword(password,user.password_hash))) {
+      await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "failure" });
+      return json({error:"Invalid username/email or password."},401,origin);
+    }
+    const safeUser = await readAuthenticatedAccount(env,user.id);
+    if (!safeUser) {
+      await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "inactive_account" });
+      return json({error:"Invalid username/email or password."},401,origin);
+    }
+    const token = await createSession(user.id,env);
+    await recordSecurityEvent(env, request, {
+      eventType: "auth.login", outcome: "success", actorId: user.id,
+      details: { role: safeUser.role }
+    });
+    return json({user:safeUser},200,origin,{"set-cookie":sessionCookie(token)});
+  }
   if(url.pathname==="/api/god/bot-publish" && request.method==="POST"){
     const actor=await requireUser(request,env);
     if(!actor)return json({error:"Authentication required"},401,origin);
@@ -2897,8 +2948,21 @@ For complex questions, organize the answer clearly and provide actionable detail
     }
     return json({error:"Method not allowed"},405,origin);
   }
+  if (url.pathname === "/api/security/events" && request.method === "GET") {
+    const viewer = await requireUser(request, env);
+    if (!viewer) return json({error:"Authentication required."},401,origin);
+    if (!chaosOwner(viewer)) return json({error:"Owner-only access required."},403,origin);
+    const events = await listSecurityEvents(env, url.searchParams.get("limit"));
+    return json({events},200,origin,{"cache-control":"private, no-store"});
+  }
   if(url.pathname==="/api/auth/me"&&request.method==="GET"){const user=await getUser(request,env);return json({user,session_pending:!user&&Boolean(getCookie(request,SESSION_COOKIE))},200,origin);}
-  if(url.pathname==="/api/auth/logout"&&request.method==="POST"){const token=getCookie(request,SESSION_COOKIE);if(token)await env.SESSIONS.delete(`session:${token}`);return json({ok:true},200,origin,{"set-cookie":sessionCookie("",0)});}
+  if(url.pathname==="/api/auth/logout"&&request.method==="POST"){
+    const token=getCookie(request,SESSION_COOKIE);
+    const user=token ? await getUser(request,env) : null;
+    if(token)await env.SESSIONS.delete(`session:${token}`);
+    if(user)await recordSecurityEvent(env,request,{eventType:"auth.logout",outcome:"success",actorId:user.id,details:{role:user.role}});
+    return json({ok:true},200,origin,{"set-cookie":sessionCookie("",0)});
+  }
   if(url.pathname==="/api/account/deletion-request"&&request.method==="POST"){
     const user=await requireUser(request,env);if(!user)return json({error:"Sign in to request account deletion."},401,origin);
     if(["admin","god"].includes(user.role))return json({error:"Administrator and God accounts require a separately reviewed owner-controlled deletion process. Contact the site operator."},403,origin);
