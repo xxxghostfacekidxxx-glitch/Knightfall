@@ -55,7 +55,7 @@ try {
      const owner=style===locals[0]&&route==="/theme-crew.html";
      assert.equal(requests.filter(path=>path===style).length,owner?1:0,`${route} must not request ${style} unless it owns it`);
     }
-    if(route==="/force-order-charter.html")assert.equal(before.sharedLast,"/theme.css","shared theme must follow the page-owned Force Order stylesheet");
+    if(route==="/force-order-charter.html")assert.equal(before.sharedLast,"/force-realms.css","page-owned Force Order styling must remain after the shared theme");
     const after=await page.evaluate(scope=>{
      if(!window.KnightfallThemeCrew.preview("egyptian_eclipse",scope))throw Error("Preview rejected");
      return {
