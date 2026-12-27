@@ -2734,6 +2734,11 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (result.status === "conflict") {
       return json({error:"That username or email is already registered. Sign in or start a new signup."},409,origin);
     }
+    const verifiedAccount=await env.DB.prepare("SELECT username FROM users WHERE id=?").bind(result.id).first();
+    await recordSecurityEvent(env,request,{
+      eventType:"legal.eula_acceptance",outcome:"account_created",actorId:result.id,
+      details:{eula_version:"2026-12-26",terms_version:"2026-12-26",privacy_version:"2026-12-26",username:verifiedAccount?.username||null}
+    });
     return json({verified:true,next:result.returnTo,sign_in_required:true},200,origin,{"cache-control":"no-store"});
   }
   if (url.pathname === "/api/auth/login" && request.method === "POST") {
