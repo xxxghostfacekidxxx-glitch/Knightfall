@@ -207,7 +207,7 @@
         const status = document.getElementById(statusId);
         const submit = form.querySelector('button[type="submit"]');
         const isRegister = form === registerForm;
-        if (isRegister && form.get("eula_accepted") !== "true") { status.textContent = "Please review the linked policies and select Accept before creating your account."; return; }
+        if (isRegister && new FormData(form).get("eula_accepted") !== "true") { status.textContent = "Please review the linked policies and select Accept before creating your account."; return; }
         if (isRegister && (!configReady || (siteKey && !token))) {updateRegisterButton();return;}
         if (isRegister) signupBusy = true;
         status.textContent = "";
