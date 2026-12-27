@@ -108,8 +108,13 @@ class CognitiveKernel:
                     success INTEGER NOT NULL, created_at TEXT NOT NULL,
                     FOREIGN KEY(proposal_id) REFERENCES action_proposals(id)
                 );
+                CREATE TABLE IF NOT EXISTS goal_events (
+                    id TEXT PRIMARY KEY, goal_id TEXT NOT NULL, event TEXT NOT NULL,
+                    rationale TEXT NOT NULL, created_at TEXT NOT NULL,
+                    FOREIGN KEY(goal_id) REFERENCES goals(id)
+                );
             """)
-            db.execute("PRAGMA user_version = ?", (SCHEMA_VERSION,))
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 
     def _connect(self):
         db = sqlite3.connect(self.database)
@@ -295,10 +300,33 @@ class CognitiveKernel:
                        ("completed" if success else "failed", proposal_id))
         return "completed" if success else "failed"
 
+    def complete_goal(self, goal_id: str, rationale: str) -> Goal:
+        """Mark a goal complete only after an explicit, recorded verification rationale."""
+        rationale = rationale.strip()
+        if not rationale:
+            raise CognitionError("completion requires a verification rationale")
+        with self._connect() as db:
+            row = db.execute("SELECT * FROM goals WHERE id=?", (goal_id,)).fetchone()
+            if row is None or row["status"] != "active":
+                raise CognitionError("only active goals can be completed")
+            pending = db.execute(
+                "SELECT COUNT(*) FROM action_proposals WHERE goal_id=? "
+                "AND status IN ('awaiting_confirmation','approved_for_review')",
+                (goal_id,)
+            ).fetchone()[0]
+            if pending:
+                raise CognitionError("goal has unresolved action proposals")
+            db.execute("UPDATE goals SET status='completed' WHERE id=?", (goal_id,))
+            db.execute("INSERT INTO goal_events VALUES (?, ?, ?, ?, ?)",
+                       (_id("goal_event"), goal_id, "completed", rationale, _now()))
+            row = db.execute("SELECT * FROM goals WHERE id=?", (goal_id,)).fetchone()
+        return Goal(row["id"], row["title"], row["description"], row["priority"],
+                    row["status"], tuple(json.loads(row["dependencies"])), row["created_at"])
+
     def audit(self) -> dict:
         with self._connect() as db:
             counts = {}
-            for table in ("observations", "beliefs", "goals", "action_proposals", "outcomes"):
+            for table in ("observations", "beliefs", "goals", "action_proposals", "outcomes", "goal_events"):
                 counts[table] = db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         return {"schema_version": SCHEMA_VERSION, "counts": counts,
                 "execution_enabled": False, "self_modification_enabled": False}
