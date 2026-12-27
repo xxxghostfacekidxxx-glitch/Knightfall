@@ -6,11 +6,11 @@ import {chromium} from "playwright";
 // A synthetic published state, but the real HTML, theme runtime, CSS and artwork.
 const root=resolve("public");
 const cases=[
- ["/","site","mustafar_forge","mustafar","mustafar-obsidian-lava-citadel"],
+ ["/force-order-charter.html","site","mustafar_forge","mustafar","mustafar-obsidian-lava-citadel"],
  ["/community.html","madhouse","mustafar_forge","mustafar","mustafar-obsidian-lava-citadel"],
  ["/messages.html","chaosphere","korriban_necropolis","korriban","korriban-red-necropolis"],
  ["/chaos-cartridge.html","arcade","dark_lord_ascendant","dark-lord-ascendant","dark-lord-ascendant-command-chamber"],
- ["/","site","egyptian_eclipse","egyptian-eclipse","egyptian-eclipse-throne-hall"]
+ ["/force-order-charter.html","site","egyptian_eclipse","egyptian-eclipse","egyptian-eclipse-throne-hall"]
 ];
 const recovered=[
  ["jedi_sanctuary","jedi-sanctuary"],["neon_dystopia","neon-dystopia"],["the_asylum","the-asylum"],
@@ -20,8 +20,8 @@ const classic=["cathedral","blood_moon","verdant_crypt","iron_eclipse","royal_ab
 const scene=/^\/assets\/knightfall\/theme-collections\/(?:mustafar|egyptian-eclipse|korriban|dark-lord-ascendant|jedi-sanctuary|neon-dystopia|the-asylum|arcade-anarchy|astral-dominion)\/[^/]+\.(?:png|webp)$/;
 const baseline=process.env.THEME_ART_BASELINE==="1";
 if(!baseline){
- for(const [preset,folder] of recovered)cases.push(["/","site",preset,folder,"environment-preview"]);
- for(const preset of classic)cases.push(["/","site",preset,null,null]);
+ for(const [preset,folder] of recovered)cases.push(["/force-order-charter.html","site",preset,folder,"environment-preview"]);
+ for(const preset of classic)cases.push(["/force-order-charter.html","site",preset,null,null]);
 }
 const browser=await chromium.launch({headless:true,...(process.env.THEME_CHROMIUM_PATH?{executablePath:process.env.THEME_CHROMIUM_PATH,args:["--no-sandbox"]}:{})});
 try{
