@@ -115,7 +115,8 @@ test("location consent audit includes prompt, grant, decline, and browser-denial
  const payload=await response.json();
  assert.equal(payload.kind,"location-consent-audit");
  assert.equal(payload.chronological,true);
- assert.match(owner.reads[0],/event_type IN \\('auth\\.location_consent','auth\\.privileged_login_handshake'\\)/);
+ assert.equal(payload.includes_policy_acceptance,true);
+ assert.match(owner.reads[0],/event_type IN \\('auth\\.location_consent','auth\\.privileged_login_handshake','legal\\.policy_acceptance','legal\\.eula_acceptance'\\)/);
  assert.match(owner.reads[0],/outcome,details,event_hash/);
  assert.doesNotMatch(owner.reads[0],/outcome='permission_granted'/);
  for(const role of ["guest","member","moderator","admin"]){
