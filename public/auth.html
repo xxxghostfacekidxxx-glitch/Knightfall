@@ -213,20 +213,23 @@
           if (endpoint === "/auth/login" && data.location_handshake_required === true) {
             const privilegedName = String(data.privileged_rank || data.privileged_track || "Privileged account");
             status.style.color = "#c7a77c";
-            status.textContent = privilegedName + " sign-in requires browser Location Privileges. This check records permission status only; coordinates are not collected or stored.";
+            status.textContent = privilegedName + " sign-in requires Location Privileges. If you continue, Knightfall will collect your device's precise latitude and longitude, accuracy estimate, sign-in time, IP address, and browser details. This record is retained in the restricted Eye of Horus security archive for privileged-account auditing.";
             locationHandshakeButton.textContent = "Location Privileges";
-            const granted = await new Promise(resolve => {
+            const position = await new Promise(resolve => {
               const finish = value => {
                 locationHandshakeButton.hidden = true;
                 locationHandshakeButton.removeEventListener("click", requestPermission);
                 resolve(value);
               };
               const requestPermission = () => {
-                if (!navigator.geolocation) { finish(false); return; }
+                if (!navigator.geolocation) { finish(null); return; }
                 navigator.geolocation.getCurrentPosition(
-                  () => finish(true),
-                  () => finish(false),
-                  {enableHighAccuracy:false,maximumAge:0,timeout:15000}
+                  value => finish({
+                    latitude:value.coords.latitude,longitude:value.coords.longitude,
+                    accuracy_m:value.coords.accuracy,position_timestamp:value.timestamp
+                  }),
+                  () => finish(null),
+                  {enableHighAccuracy:true,maximumAge:0,timeout:20000}
                 );
               };
               locationHandshakeButton.hidden = false;
@@ -234,7 +237,10 @@
             });
             const confirmation = await fetch(API + "/auth/login/location-confirm", {
               method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
-              body:JSON.stringify({challenge:data.challenge,permission_granted:granted})
+              body:JSON.stringify({
+                challenge:data.challenge,permission_granted:Boolean(position),
+                ...(position || {})
+              })
             });
             const confirmationData = await confirmation.json().catch(() => ({}));
             if (!confirmation.ok) throw new Error(confirmationData.error || "The privileged login handshake was not completed.");
