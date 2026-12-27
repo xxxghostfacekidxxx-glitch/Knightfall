@@ -9,7 +9,11 @@ try {
   for (const path of pages) {
     const response = await page.goto(base + path, { waitUntil: "domcontentloaded" });
     assert.equal(response?.status(), 200, path + " should return HTTP 200");
-    assert.ok(await page.locator("h1").count(), path + " should have a main heading");
+    if (path === "/") {
+      assert.ok(await page.locator("main .brand").count(), "login-first entry screen should expose its Knightfall brand inside the main landmark");
+    } else {
+      assert.ok(await page.locator("h1").count(), path + " should have a main heading");
+    }
     const width = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
     if (width.content > width.viewport + 1) {
       const offenders = await page.evaluate(() => [...document.querySelectorAll("*")].map(el => {
