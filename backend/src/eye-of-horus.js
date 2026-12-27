@@ -81,7 +81,7 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
   const limit=Math.max(1,Math.min(100,Math.trunc(Number(url.searchParams.get("limit")||50))));
   try{
    const rows=await env.DB.prepare(
-    "SELECT id,actor_id,source_ip,user_agent,details,event_hash,created_at FROM security_events WHERE event_type='auth.location_consent' ORDER BY id ASC LIMIT ?"
+    "SELECT id,actor_id,source_ip,user_agent,details,event_hash,created_at FROM security_events WHERE id IN (SELECT id FROM security_events WHERE event_type='auth.location_consent' ORDER BY id DESC LIMIT ?) ORDER BY id ASC"
    ).bind(limit).all();
    return respond({kind:"location-consent-audit",items:rows.results||[],limit,chronological:true});
   }catch{return respond({error:"Privileged location audit is unavailable."},503);}
