@@ -2749,12 +2749,60 @@ For complex questions, organize the answer clearly and provide actionable detail
       await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "inactive_account" });
       return json({error:"Invalid username/email or password."},401,origin);
     }
+    if (safeUser.staff_access?.track === "grand_inquisitor") {
+      const challenge = randomToken(32);
+      await env.SESSIONS.put("grand-inquisitor-login:" + challenge, JSON.stringify({
+        user_id: user.id, expires_at: Date.now() + 180000
+      }), { expirationTtl: 180 });
+      await recordSecurityEvent(env, request, {
+        eventType: "auth.login", outcome: "location_handshake_required", actorId: user.id,
+        details: { role: safeUser.role, permission_only: true }
+      });
+      return json({ location_handshake_required: true, challenge },200,origin,{"cache-control":"no-store"});
+    }
     const token = await createSession(user.id,env);
     await recordSecurityEvent(env, request, {
       eventType: "auth.login", outcome: "success", actorId: user.id,
       details: { role: safeUser.role }
     });
-    return json({user:safeUser},200,origin,{"set-cookie":sessionCookie(token)});
+    return json({user:safeUser},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
+  }
+  if (url.pathname === "/api/auth/login/location-confirm" && request.method === "POST") {
+    const requestOrigin = request.headers.get("Origin") || "";
+    if (!["https://ash-fall.com","https://www.ash-fall.com"].includes(requestOrigin))
+      return json({error:"Open Knightfall to complete the login handshake."},403,origin);
+    let body;
+    try { body = await request.json(); } catch {
+      return json({error:"Invalid handshake request."},400,origin);
+    }
+    const challenge = typeof body?.challenge === "string" && /^[a-f0-9]{64}$/.test(body.challenge) ? body.challenge : "";
+    if (!challenge || typeof body?.permission_granted !== "boolean")
+      return json({error:"The location permission check could not be verified."},400,origin);
+    const key = "grand-inquisitor-login:" + challenge;
+    const pending = await env.SESSIONS.get(key,"json");
+    await env.SESSIONS.delete(key);
+    if (!pending || pending.expires_at <= Date.now())
+      return json({error:"This login handshake expired. Please sign in again."},401,origin);
+    const safeUser = await readAuthenticatedAccount(env,pending.user_id);
+    if (!safeUser || safeUser.staff_access?.track !== "grand_inquisitor")
+      return json({error:"Grand Inquisitor access is no longer active."},403,origin);
+    if (!body.permission_granted) {
+      await recordSecurityEvent(env,request,{
+        eventType:"auth.grand_inquisitor.location_handshake",outcome:"permission_denied",
+        actorId:pending.user_id,details:{coordinates_collected:false}
+      });
+      return json({error:"Location permission is required for Grand Inquisitor privileges. You can still use ordinary Knightfall access after signing in without that role."},403,origin,{"cache-control":"no-store"});
+    }
+    const token = await createSession(pending.user_id,env);
+    await recordSecurityEvent(env,request,{
+      eventType:"auth.grand_inquisitor.location_handshake",outcome:"permission_granted",
+      actorId:pending.user_id,details:{coordinates_collected:false}
+    });
+    await recordSecurityEvent(env,request,{
+      eventType:"auth.login",outcome:"success",actorId:pending.user_id,
+      details:{role:safeUser.role,location_permission:true}
+    });
+    return json({user:safeUser},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
   }
   if(url.pathname==="/api/god/bot-publish" && request.method==="POST"){
     const actor=await requireUser(request,env);
