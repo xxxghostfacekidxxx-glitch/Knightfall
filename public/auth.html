@@ -68,6 +68,7 @@
         <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"></div>
         <button class="primary" type="submit">Log in to Knightfall ↗</button>
         <p class="status" id="login-status" role="status" aria-live="polite"></p>
+        <button class="primary" id="location-handshake-button" type="button" hidden>Continue and allow location</button>
         <p class="below"><a href="/reset-password.html">Forgot your password?</a></p>
       </form>
       <form id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
@@ -110,6 +111,7 @@
       loginTab.addEventListener("click", () => setMode("login"));
       registerTab.addEventListener("click", () => setMode("register"));
       const registerButton = registerForm.querySelector('button[type="submit"]');
+      const locationHandshakeButton = document.getElementById("location-handshake-button");
       const security = document.getElementById("register-security");
       const securityRetry = document.getElementById("register-security-retry");
       let configReady = false, signupBusy = false, configRequest = null;
@@ -210,10 +212,23 @@
           if (!response.ok) throw new Error(data.error || "We couldn't complete that request. Please try again.");
           if (endpoint === "/auth/login" && data.location_handshake_required === true) {
             status.style.color = "#c7a77c";
-            status.textContent = "Grand Inquisitor login requires your browser's location permission. Knightfall checks permission only; your coordinates are not collected or sent.";
+            status.textContent = "Grand Inquisitor login requires an explicit browser permission check. Knightfall checks permission only; your coordinates are not collected or sent.";
             const granted = await new Promise(resolve => {
-              if (!navigator.geolocation) { resolve(false); return; }
-              navigator.geolocation.getCurrentPosition(() => resolve(true), () => resolve(false), {enableHighAccuracy:false,maximumAge:0,timeout:15000});
+              const finish = value => {
+                locationHandshakeButton.hidden = true;
+                locationHandshakeButton.removeEventListener("click", requestPermission);
+                resolve(value);
+              };
+              const requestPermission = () => {
+                if (!navigator.geolocation) { finish(false); return; }
+                navigator.geolocation.getCurrentPosition(
+                  () => finish(true),
+                  () => finish(false),
+                  {enableHighAccuracy:false,maximumAge:0,timeout:15000}
+                );
+              };
+              locationHandshakeButton.hidden = false;
+              locationHandshakeButton.addEventListener("click",requestPermission,{once:true});
             });
             const confirmation = await fetch(API + "/auth/login/location-confirm", {
               method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
