@@ -269,7 +269,7 @@ async function loadSecurityEvents(){
    const digest=element("small","", "SHA-256 event digest: "+String(item.event_hash||"unavailable"));card.append(digest);
    list.append(card);
   }
-  status.textContent=events.length+" recent security event(s) · append-only ledger · precise location appears only after explicit sign-in consent." ;
+  status.textContent=events.length+" recent security event(s) · append-only ledger · policy acknowledgements include version and timestamp; device location is available only to a feature after its separate browser/device permission." ;
  }catch(error){status.textContent="Security ledger unavailable: "+error.message;}
  finally{button.disabled=false;}
 }
