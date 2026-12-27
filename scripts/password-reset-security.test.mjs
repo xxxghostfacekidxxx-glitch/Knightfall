@@ -121,9 +121,9 @@ test("login throttling is enforced per source IP and per normalized account iden
   const end=backend.indexOf('if(url.pathname==="/api/god/bot-publish"',start);
   assert.ok(start>=0&&end>start);
   const login=backend.slice(start,end);
-  assert.match(login,/rateLimit\(env,request,"login",12,900\)/);
+  assert.match(login,/rateLimit\(env,\s*request,\s*"login",\s*12,\s*900\)/);
   assert.match(login,/verificationDigest\(identifier\)/);
-  assert.match(login,/rateLimit\(env,request,"login-identifier",8,900,identifierKey\)/);
+  assert.match(login,/rateLimit\(env,\s*request,\s*"login-identifier",\s*8,\s*900,\s*identifierKey\)/);
   assert.match(login,/Too many login attempts/);
 });
 
