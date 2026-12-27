@@ -267,7 +267,7 @@
       });
       registerForm.addEventListener("submit", event => {
         event.preventDefault();
-        submitForm(registerForm, "/auth/register", "register-status", form => ({display_name:form.get("display_name"),username:form.get("username"),email:form.get("email"),password:form.get("password"),eula_accepted:form.get("eula_accepted")==="true",eula_version:"2026-12-26",next:destination}));
+        submitForm(registerForm, "/auth/register", "register-status", form => ({display_name:form.get("display_name"),username:form.get("username"),email:form.get("email"),password:form.get("password"),eula_accepted:form.get("eula_accepted")==="true",eula_version:"2026-12-27",next:destination}));
       });
       async function completeExternalPolicyAcceptance(){
         const challenge=params.get("policy_challenge")||"";
