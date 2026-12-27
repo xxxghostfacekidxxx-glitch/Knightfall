@@ -24,7 +24,7 @@ test("authentication uses one account query without allowing suspended or servic
   return {bind(id){assert.equal(id,7);return this},first:async()=>bot?null:account};
  }},SESSIONS:{delete:async key=>deletes.push(key)}};
  const readAccount=new Function("staffCapabilities",accountRead+";return readAuthenticatedAccount")(()=>({rank_name:"Member"}));
- const getUser=new Function("getSession","getCookie","readAuthenticatedAccount","SESSION_COOKIE",auth+";return getUser")(async()=>session?{user_id:7}:null,()=>"fixture",readAccount,"session");
+ const getUser=new Function("getSession","getCookie","readAuthenticatedAccount","staffCapabilities","SESSION_COOKIE",auth+";return getUser")(async()=>session?{user_id:7,...(account.role==="god"&&account.is_lord_vader===1?{privileged_login_verified:true,privileged_login_track:"lord_vader"}:{})}:null,()=>"fixture",readAccount,()=>({rank_name:"Member"}),"session");
  assert.equal((await getUser({},env)).rank_name,"Member");assert.equal(queries,1);
  bot=true;assert.equal(await getUser({},env),null);assert.equal(deletes.length,1);
  bot=false;account={...account,status:"suspended"};assert.equal(await getUser({},env),null);assert.equal(deletes.length,2);
