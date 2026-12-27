@@ -68,8 +68,7 @@
         <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"></div>
         <button class="primary" type="submit">Log in to Knightfall ↗</button>
         <p class="status" id="login-status" role="status" aria-live="polite"></p>
-        <button class="primary" id="location-handshake-button" type="button" hidden>Allow precise location</button>
-        <button id="location-decline-button" type="button" hidden style="width:100%;min-height:44px;margin-top:.65rem;border:1px solid #62544a;border-radius:9px;background:#171317;color:#e8d6c6;font:inherit;font-weight:750;cursor:pointer">Continue without location</button>
+        <button class="primary" id="policy-accept-button" type="button" hidden>Accept</button>
         <p class="below"><a href="/reset-password.html">Forgot your password?</a></p>
       </form>
       <form id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
@@ -77,7 +76,7 @@
         <div class="field"><label for="register-username">Username</label><input id="register-username" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" title="3–24 letters, numbers, or underscores" placeholder="letters_numbers_underscores"></div>
         <div class="field"><label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div>
         <div class="field"><label for="register-password">Password <span style="color:#888;font-weight:500">(12 characters minimum)</span></label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" placeholder="Create a strong password"></div>
-        <label style="display:flex;align-items:flex-start;gap:.65rem;margin:1rem 0;color:#bbb;font-size:.75rem;line-height:1.55;font-weight:500"><input id="register-eula" name="eula_accepted" type="checkbox" required style="width:1.1rem;min-height:1.1rem;flex:0 0 auto;margin:.15rem 0 0;accent-color:#c7a77c"><span>I have read and agree to the <a href="/eula.html" target="_blank" rel="noopener">EULA</a> and <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>, and acknowledge the <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including the separate sign-in location-consent choice.</span></label>
+        <div class="policy-acceptance" style="display:grid;gap:.65rem;margin:1rem 0;color:#bbb;font-size:.75rem;line-height:1.55"><span>Review the <a href="/eula.html" target="_blank" rel="noopener">EULA</a>, <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a>, and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including the site’s security and permissions disclosures.</span><input id="register-eula" name="eula_accepted" type="hidden" value="false"><button class="primary" id="register-policy-accept" type="button" aria-pressed="false">Accept</button><span id="register-policy-status" role="status" aria-live="polite"></span></div>
         <div id="register-turnstile"></div>
         <p class="status" id="register-security" role="status" aria-live="polite"></p>
         <button id="register-security-retry" type="button" class="secondary" hidden>Retry security check</button>
@@ -113,8 +112,15 @@
       loginTab.addEventListener("click", () => setMode("login"));
       registerTab.addEventListener("click", () => setMode("register"));
       const registerButton = registerForm.querySelector('button[type="submit"]');
-      const locationHandshakeButton = document.getElementById("location-handshake-button");
-      const locationDeclineButton = document.getElementById("location-decline-button");
+      const policyAcceptButton = document.getElementById("policy-accept-button");
+      const registerPolicyAcceptButton = document.getElementById("register-policy-accept");
+      const registerPolicyAccepted = document.getElementById("register-eula");
+      registerPolicyAcceptButton.addEventListener("click", () => {
+        registerPolicyAccepted.value = "true";
+        registerPolicyAcceptButton.setAttribute("aria-pressed", "true");
+        registerPolicyAcceptButton.textContent = "Accepted";
+        document.getElementById("register-policy-status").textContent = "Your acceptance of the current policies will be recorded with your account registration.";
+      });
       const security = document.getElementById("register-security");
       const securityRetry = document.getElementById("register-security-retry");
       let configReady = false, signupBusy = false, configRequest = null;
@@ -201,6 +207,7 @@
         const status = document.getElementById(statusId);
         const submit = form.querySelector('button[type="submit"]');
         const isRegister = form === registerForm;
+        if (isRegister && form.get("eula_accepted") !== "true") { status.textContent = "Please review the linked policies and select Accept before creating your account."; return; }
         if (isRegister && (!configReady || (siteKey && !token))) {updateRegisterButton();return;}
         if (isRegister) signupBusy = true;
         status.textContent = "";
@@ -213,57 +220,27 @@
           });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "We couldn't complete that request. Please try again.");
-          if (endpoint === "/auth/login" && data.location_handshake_required === true) {
-            const accountLabel = String(data.privileged_rank || data.privileged_track || "Knightfall account");
+          if (endpoint === "/auth/login" && data.policy_acceptance_required === true) {
             status.style.color = "#c7a77c";
-            status.textContent = "Location consent is requested for every account as a sign-in security signal. If you choose Allow precise location and then approve your browser prompt, Knightfall receives your precise latitude and longitude, accuracy estimate, and position timestamp, associated with your account, role, and sign-in event. IP address and browser details are also recorded as ordinary security metadata. Choosing Continue without location, or denying the browser prompt, sends no coordinates. Standard account access remains available; elevated privileges may stay locked until the handshake is completed. This is not background tracking.";
-            const choice = await new Promise(resolve => {
-              let settled = false;
-              const finish = value => {
-                if (settled) return;
-                settled = true;
-                locationHandshakeButton.hidden = true;
-                locationDeclineButton.hidden = true;
-                locationHandshakeButton.removeEventListener("click",requestPermission);
-                locationDeclineButton.removeEventListener("click",declineLocation);
-                resolve(value);
+            status.textContent = "Please review the EULA, Terms of Service, and Privacy Policy. Select Accept to acknowledge the current documents and continue signing in.";
+            policyAcceptButton.hidden = false;
+            await new Promise((resolve, reject) => {
+              const accept = async () => {
+                policyAcceptButton.disabled = true;
+                try {
+                  const confirmation = await fetch(API + "/auth/login/policy-accept", {
+                    method:"POST", credentials:"include", headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({challenge:data.challenge,accepted:true,eula_version:data.eula_version,terms_version:data.terms_version,privacy_version:data.privacy_version})
+                  });
+                  const confirmationData = await confirmation.json().catch(() => ({}));
+                  if (!confirmation.ok) throw new Error(confirmationData.error || "Policy acknowledgement could not be saved.");
+                  status.style.color = "#a7e5ad"; status.textContent = "Accepted. Opening Knightfall…"; resolve();
+                } catch (error) { reject(error); }
+                finally { policyAcceptButton.hidden = true; policyAcceptButton.disabled = false; }
               };
-              const requestPermission = () => {
-                if (!navigator.geolocation) { finish({consent_choice:"allow",position:null}); return; }
-                navigator.geolocation.getCurrentPosition(
-                  value => finish({consent_choice:"allow",position:{
-                    latitude:value.coords.latitude,longitude:value.coords.longitude,
-                    accuracy_m:value.coords.accuracy,position_timestamp:value.timestamp
-                  }}),
-                  () => finish({consent_choice:"allow",position:null}),
-                  {enableHighAccuracy:true,maximumAge:0,timeout:20000}
-                );
-              };
-              const declineLocation = () => finish({consent_choice:"decline",position:null});
-              locationHandshakeButton.hidden = false;
-              locationDeclineButton.hidden = false;
-              locationHandshakeButton.addEventListener("click",requestPermission,{once:true});
-              locationDeclineButton.addEventListener("click",declineLocation,{once:true});
+              policyAcceptButton.addEventListener("click", accept, {once:true});
             });
-            const position = choice.position;
-            const confirmation = await fetch(API + "/auth/login/location-confirm", {
-              method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
-              body:JSON.stringify({
-                challenge:data.challenge,consent_version:data.consent_version || "2026-12-26",
-                consent_choice:choice.consent_choice,permission_granted:Boolean(position),
-                ...(position || {})
-              })
-            });
-            const confirmationData = await confirmation.json().catch(() => ({}));
-            if (!confirmation.ok) throw new Error(confirmationData.error || "The location-consent handshake was not completed.");
-            status.style.color = "#a7e5ad";
-            status.textContent = confirmationData.privileged_login_locked
-              ? "Signed in with standard Knightfall access. " + accountLabel + " privileges remain locked for this session because precise location was not confirmed."
-              : confirmationData.location_consent_verified
-                ? "Location consent recorded. Opening Knightfall…"
-                : "You continued without sharing precise location. Standard Knightfall access is available. Opening Knightfall…";
-            window.location.assign(destination);
-            return;
+            window.location.assign(destination); return;
           }
           status.style.color = "#a7e5ad";
           if (data.verification_required) {
@@ -290,64 +267,29 @@
       });
       registerForm.addEventListener("submit", event => {
         event.preventDefault();
-        submitForm(registerForm, "/auth/register", "register-status", form => ({display_name:form.get("display_name"),username:form.get("username"),email:form.get("email"),password:form.get("password"),eula_accepted:form.get("eula_accepted")==="on",eula_version:"2026-12-26",next:destination}));
+        submitForm(registerForm, "/auth/register", "register-status", form => ({display_name:form.get("display_name"),username:form.get("username"),email:form.get("email"),password:form.get("password"),eula_accepted:form.get("eula_accepted")==="true",eula_version:"2026-12-26",next:destination}));
       });
-      async function completeExternalLocationHandshake(){
-        const challenge=params.get("location_challenge")||"";
+      async function completeExternalPolicyAcceptance(){
+        const challenge=params.get("policy_challenge")||"";
         if(!/^[a-f0-9]{64}$/.test(challenge))return;
         const status=document.getElementById("login-status");
         status.style.color="#c7a77c";
-        status.textContent="Your provider sign-in succeeded. Before opening Knightfall, choose whether to share a one-time precise browser location for the account-security audit. Declining sends no coordinates; elevated privileges may remain locked.";
-        try{
-          const choice=await new Promise(resolve=>{
-            let settled=false;
-            const finish=value=>{
-              if(settled)return;settled=true;
-              locationHandshakeButton.hidden=true;locationDeclineButton.hidden=true;
-              locationHandshakeButton.removeEventListener("click",requestPermission);
-              locationDeclineButton.removeEventListener("click",declineLocation);
-              resolve(value);
-            };
-            const requestPermission=()=>{
-              if(!navigator.geolocation){finish({consent_choice:"allow",position:null});return;}
-              navigator.geolocation.getCurrentPosition(
-                value=>finish({consent_choice:"allow",position:{
-                  latitude:value.coords.latitude,longitude:value.coords.longitude,
-                  accuracy_m:value.coords.accuracy,position_timestamp:value.timestamp
-                }}),
-                ()=>finish({consent_choice:"allow",position:null}),
-                {enableHighAccuracy:true,maximumAge:0,timeout:20000}
-              );
-            };
-            const declineLocation=()=>finish({consent_choice:"decline",position:null});
-            locationHandshakeButton.hidden=false;locationDeclineButton.hidden=false;
-            locationHandshakeButton.addEventListener("click",requestPermission,{once:true});
-            locationDeclineButton.addEventListener("click",declineLocation,{once:true});
-          });
-          const position=choice.position;
-          const response=await fetch(API+"/auth/login/location-confirm",{
-            method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({
-              challenge,consent_version:params.get("consent_version")||"2026-12-26",
-              consent_choice:choice.consent_choice,permission_granted:Boolean(position),
-              ...(position||{})
-            })
-          });
-          const data=await response.json().catch(()=>({}));
-          if(!response.ok)throw Error(data.error||"The location-consent handshake could not be completed.");
-          status.style.color="#a7e5ad";
-          status.textContent=data.privileged_login_locked
-            ?"Signed in with standard access. Elevated privileges remain locked because precise location was not confirmed."
-            :data.location_consent_verified
-              ?"Location consent recorded. Opening Knightfall…"
-              :"You continued without sharing precise location. Opening Knightfall…";
-          const clean=new URL(location.href);clean.searchParams.delete("location_challenge");clean.searchParams.delete("consent_version");
-          history.replaceState({},"",clean);
-          window.location.assign(destination);
-        }catch(error){
-          status.style.color="#c7a77c";
-          status.textContent=error.message||"Location-consent handshake failed. Please restart sign-in.";
-        }
+        status.textContent="Review the EULA, Terms of Service, and Privacy Policy, then select Accept to continue.";
+        policyAcceptButton.hidden=false;
+        policyAcceptButton.addEventListener("click",async()=>{
+          policyAcceptButton.disabled=true;
+          try{
+            const response=await fetch(API+"/auth/login/policy-accept",{
+              method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({challenge,accepted:true,eula_version:"2026-12-27",terms_version:"2026-12-27",privacy_version:"2026-12-27"})
+            });
+            const data=await response.json().catch(()=>({}));
+            if(!response.ok)throw Error(data.error||"Policy acknowledgement could not be saved.");
+            status.style.color="#a7e5ad";status.textContent="Accepted. Opening Knightfall…";
+            const clean=new URL(location.href);clean.searchParams.delete("policy_challenge");history.replaceState({},"",clean);
+            window.location.assign(destination);
+          }catch(error){status.textContent=error.message||"Policy acknowledgement failed.";policyAcceptButton.disabled=false;}
+        },{once:true});
       }
       async function redirectExistingSession(){
         for(const delay of [0,600,1800]){
@@ -362,7 +304,7 @@
           }catch{}
         }
       }
-      if(params.has("location_challenge")) void completeExternalLocationHandshake();
+      if(params.has("policy_challenge")) void completeExternalPolicyAcceptance();
       else void redirectExistingSession();
 
       const oauthErrors = {
