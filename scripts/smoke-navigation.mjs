@@ -44,6 +44,9 @@ try {
           "access-control-allow-methods": "GET, POST, OPTIONS"
         } });
       }
+      if (url.pathname === "/api/auth/turnstile-config") {
+        return route.fulfill({ headers, json: { mode: "email_only", site_key: "" } });
+      }
       if (url.pathname === "/api/auth/register") {
         return route.fulfill({ headers, status: 202, json: { verification_required: true } });
       }
@@ -185,6 +188,7 @@ try {
         await page.locator("#register-username").fill("fixture");
         await page.getByLabel("Email address").fill("fixture@example.test");
         await page.locator("#register-password").fill("fixture-password");
+        await page.locator("#register-policy-accept").click();
         await page.getByRole("button", { name: "Create my account" }).click();
         await page.getByText(/Check your email for a verification link/).waitFor();
         assert.equal(new URL(page.url()).pathname, "/auth.html");
