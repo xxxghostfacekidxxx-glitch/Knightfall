@@ -1,0 +1,29 @@
+name: Miss Chaos native acceptance gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - "training/native-eval/acceptance_gate.py"
+      - "training/native-eval/test_acceptance_gate.py"
+      - "training/native-eval/ACCEPTANCE.md"
+      - ".github/workflows/miss-chaos-native-acceptance.yml"
+  pull_request:
+    paths:
+      - "training/native-eval/acceptance_gate.py"
+      - "training/native-eval/test_acceptance_gate.py"
+      - "training/native-eval/ACCEPTANCE.md"
+      - ".github/workflows/miss-chaos-native-acceptance.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run acceptance-gate unit tests
+        run: python -m unittest discover -s training/native-eval -p "test_acceptance_gate.py" -v
