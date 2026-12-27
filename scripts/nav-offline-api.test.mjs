@@ -89,7 +89,9 @@ test("canonical home routes guests to login and authenticated members to profile
  assert.match(home,/<title>Entering Knightfall<\/title>/);
  assert.match(home,/name="robots" content="noindex"/);
  assert.match(home,/const profile="\/profile\.html"/);
- assert.match(home,/const login="\/auth\.html\?mode=login&next="/);
+ assert.match(home,/const authParams=new URLSearchParams\(\{mode:incoming\.get\("mode"\)==="register"\?"register":"login",next:safeNext\}\)/);
+ assert.match(home,/const login="\/auth\.html\?"\+authParams\.toString\(\)/);
+ assert.match(home,/candidate\.origin===location\.origin/);
  assert.match(home,/api\/auth\/me/);
  assert.match(home,/location\.replace\(profile\)/);
  assert.match(home,/location\.replace\(login\)/);
