@@ -222,7 +222,9 @@
             const confirmationData = await confirmation.json().catch(() => ({}));
             if (!confirmation.ok) throw new Error(confirmationData.error || "The Grand Inquisitor login handshake was not completed.");
             status.style.color = "#a7e5ad";
-            status.textContent = "Permission confirmed. Opening Knightfall…";
+            status.textContent = confirmationData.grand_inquisitor_locked
+              ? "Signed in with standard Knightfall access. Grand Inquisitor privileges remain locked for this session."
+              : "Permission confirmed. Opening Knightfall…";
             window.location.assign(destination);
             return;
           }
