@@ -117,7 +117,7 @@ test("Resend recovery handles network outages without exposing reset contents", 
 
 
 test("login throttling is enforced per source IP and per normalized account identifier",()=>{
-  const start=backend.indexOf('if(url.pathname==="/api/auth/login"');
+  const start=backend.search(/if\\s*\\(\\s*url\\.pathname\\s*===\\s*"\\/api\\/auth\\/login"/);
   const end=backend.indexOf('if(url.pathname==="/api/god/bot-publish"',start);
   assert.ok(start>=0&&end>start);
   const login=backend.slice(start,end);
