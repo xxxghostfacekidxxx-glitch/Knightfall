@@ -68,7 +68,8 @@
         <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"></div>
         <button class="primary" type="submit">Log in to Knightfall ↗</button>
         <p class="status" id="login-status" role="status" aria-live="polite"></p>
-        <button class="primary" id="location-handshake-button" type="button" hidden>Continue and allow location</button>
+        <button class="primary" id="location-handshake-button" type="button" hidden>Allow precise location</button>
+        <button id="location-decline-button" type="button" hidden style="width:100%;min-height:44px;margin-top:.65rem;border:1px solid #62544a;border-radius:9px;background:#171317;color:#e8d6c6;font:inherit;font-weight:750;cursor:pointer">Continue without location</button>
         <p class="below"><a href="/reset-password.html">Forgot your password?</a></p>
       </form>
       <form id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
@@ -112,6 +113,7 @@
       registerTab.addEventListener("click", () => setMode("register"));
       const registerButton = registerForm.querySelector('button[type="submit"]');
       const locationHandshakeButton = document.getElementById("location-handshake-button");
+      const locationDeclineButton = document.getElementById("location-decline-button");
       const security = document.getElementById("register-security");
       const securityRetry = document.getElementById("register-security-retry");
       let configReady = false, signupBusy = false, configRequest = null;
@@ -211,43 +213,54 @@
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "We couldn't complete that request. Please try again.");
           if (endpoint === "/auth/login" && data.location_handshake_required === true) {
-            const privilegedName = String(data.privileged_rank || data.privileged_track || "Privileged account");
+            const accountLabel = String(data.privileged_rank || data.privileged_track || "Knightfall account");
             status.style.color = "#c7a77c";
-            status.textContent = privilegedName + " sign-in requires Location Privileges. If you continue, Knightfall will collect your device's precise latitude and longitude, accuracy estimate, sign-in time, IP address, and browser details. This record is retained in the restricted Eye of Horus security archive for privileged-account auditing.";
-            locationHandshakeButton.textContent = "Location Privileges";
-            const position = await new Promise(resolve => {
+            status.textContent = "Location consent is requested for every account as a sign-in security signal. If you choose Allow precise location and then approve your browser prompt, Knightfall receives your precise latitude and longitude, accuracy estimate, and position timestamp, associated with your account, role, and sign-in event. IP address and browser details are also recorded as ordinary security metadata. Choosing Continue without location, or denying the browser prompt, sends no coordinates. Standard account access remains available; elevated privileges may stay locked until the handshake is completed. This is not background tracking.";
+            const choice = await new Promise(resolve => {
+              let settled = false;
               const finish = value => {
+                if (settled) return;
+                settled = true;
                 locationHandshakeButton.hidden = true;
-                locationHandshakeButton.removeEventListener("click", requestPermission);
+                locationDeclineButton.hidden = true;
+                locationHandshakeButton.removeEventListener("click",requestPermission);
+                locationDeclineButton.removeEventListener("click",declineLocation);
                 resolve(value);
               };
               const requestPermission = () => {
-                if (!navigator.geolocation) { finish(null); return; }
+                if (!navigator.geolocation) { finish({consent_choice:"allow",position:null}); return; }
                 navigator.geolocation.getCurrentPosition(
-                  value => finish({
+                  value => finish({consent_choice:"allow",position:{
                     latitude:value.coords.latitude,longitude:value.coords.longitude,
                     accuracy_m:value.coords.accuracy,position_timestamp:value.timestamp
-                  }),
-                  () => finish(null),
+                  }}),
+                  () => finish({consent_choice:"allow",position:null}),
                   {enableHighAccuracy:true,maximumAge:0,timeout:20000}
                 );
               };
+              const declineLocation = () => finish({consent_choice:"decline",position:null});
               locationHandshakeButton.hidden = false;
+              locationDeclineButton.hidden = false;
               locationHandshakeButton.addEventListener("click",requestPermission,{once:true});
+              locationDeclineButton.addEventListener("click",declineLocation,{once:true});
             });
+            const position = choice.position;
             const confirmation = await fetch(API + "/auth/login/location-confirm", {
               method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
               body:JSON.stringify({
-                challenge:data.challenge,permission_granted:Boolean(position),
+                challenge:data.challenge,consent_version:data.consent_version || "2026-12-26",
+                consent_choice:choice.consent_choice,permission_granted:Boolean(position),
                 ...(position || {})
               })
             });
             const confirmationData = await confirmation.json().catch(() => ({}));
-            if (!confirmation.ok) throw new Error(confirmationData.error || "The privileged login handshake was not completed.");
+            if (!confirmation.ok) throw new Error(confirmationData.error || "The location-consent handshake was not completed.");
             status.style.color = "#a7e5ad";
             status.textContent = confirmationData.privileged_login_locked
-              ? "Signed in with standard Knightfall access. " + privilegedName + " privileges remain locked for this session."
-              : "Permission confirmed. Opening Knightfall…";
+              ? "Signed in with standard Knightfall access. " + accountLabel + " privileges remain locked for this session because precise location was not confirmed."
+              : confirmationData.location_consent_verified
+                ? "Location consent recorded. Opening Knightfall…"
+                : "You continued without sharing precise location. Standard Knightfall access is available. Opening Knightfall…";
             window.location.assign(destination);
             return;
           }
