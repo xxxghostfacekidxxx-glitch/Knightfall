@@ -292,6 +292,63 @@
         event.preventDefault();
         submitForm(registerForm, "/auth/register", "register-status", form => ({display_name:form.get("display_name"),username:form.get("username"),email:form.get("email"),password:form.get("password"),eula_accepted:form.get("eula_accepted")==="on",eula_version:"2026-12-26",next:destination}));
       });
+      async function completeExternalLocationHandshake(){
+        const challenge=params.get("location_challenge")||"";
+        if(!/^[a-f0-9]{64}$/.test(challenge))return;
+        const status=document.getElementById("login-status");
+        status.style.color="#c7a77c";
+        status.textContent="Your provider sign-in succeeded. Before opening Knightfall, choose whether to share a one-time precise browser location for the account-security audit. Declining sends no coordinates; elevated privileges may remain locked.";
+        try{
+          const choice=await new Promise(resolve=>{
+            let settled=false;
+            const finish=value=>{
+              if(settled)return;settled=true;
+              locationHandshakeButton.hidden=true;locationDeclineButton.hidden=true;
+              locationHandshakeButton.removeEventListener("click",requestPermission);
+              locationDeclineButton.removeEventListener("click",declineLocation);
+              resolve(value);
+            };
+            const requestPermission=()=>{
+              if(!navigator.geolocation){finish({consent_choice:"allow",position:null});return;}
+              navigator.geolocation.getCurrentPosition(
+                value=>finish({consent_choice:"allow",position:{
+                  latitude:value.coords.latitude,longitude:value.coords.longitude,
+                  accuracy_m:value.coords.accuracy,position_timestamp:value.timestamp
+                }}),
+                ()=>finish({consent_choice:"allow",position:null}),
+                {enableHighAccuracy:true,maximumAge:0,timeout:20000}
+              );
+            };
+            const declineLocation=()=>finish({consent_choice:"decline",position:null});
+            locationHandshakeButton.hidden=false;locationDeclineButton.hidden=false;
+            locationHandshakeButton.addEventListener("click",requestPermission,{once:true});
+            locationDeclineButton.addEventListener("click",declineLocation,{once:true});
+          });
+          const position=choice.position;
+          const response=await fetch(API+"/auth/login/location-confirm",{
+            method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+              challenge,consent_version:params.get("consent_version")||"2026-12-26",
+              consent_choice:choice.consent_choice,permission_granted:Boolean(position),
+              ...(position||{})
+            })
+          });
+          const data=await response.json().catch(()=>({}));
+          if(!response.ok)throw Error(data.error||"The location-consent handshake could not be completed.");
+          status.style.color="#a7e5ad";
+          status.textContent=data.privileged_login_locked
+            ?"Signed in with standard access. Elevated privileges remain locked because precise location was not confirmed."
+            :data.location_consent_verified
+              ?"Location consent recorded. Opening Knightfall…"
+              :"You continued without sharing precise location. Opening Knightfall…";
+          const clean=new URL(location.href);clean.searchParams.delete("location_challenge");clean.searchParams.delete("consent_version");
+          history.replaceState({},"",clean);
+          window.location.assign(destination);
+        }catch(error){
+          status.style.color="#c7a77c";
+          status.textContent=error.message||"Location-consent handshake failed. Please restart sign-in.";
+        }
+      }
       async function redirectExistingSession(){
         for(const delay of [0,600,1800]){
           if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
@@ -305,7 +362,8 @@
           }catch{}
         }
       }
-      void redirectExistingSession();
+      if(params.has("location_challenge")) void completeExternalLocationHandshake();
+      else void redirectExistingSession();
 
       const oauthErrors = {
         provider_not_configured: "Social sign-in is not configured on the server yet. Use email sign-in for now.",
