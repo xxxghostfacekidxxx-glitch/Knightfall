@@ -35,6 +35,10 @@ class CognitiveKernelTests(unittest.TestCase):
         self.kernel.activate_goal(first.id)
         with self.assertRaises(CognitionError):
             self.kernel.activate_goal(second.id)
+        with self.assertRaises(CognitionError):
+            self.kernel.complete_goal(first.id, "")
+        self.kernel.complete_goal(first.id, "All evidence review checks passed.")
+        self.kernel.activate_goal(second.id)
 
     def test_actions_require_granted_capability_and_active_goal(self):
         goal = self.kernel.create_goal("Summarize local notes")
@@ -59,6 +63,7 @@ class CognitiveKernelTests(unittest.TestCase):
         approved = self.kernel.confirm_action(proposal.id, True)
         self.assertEqual(approved.status, "approved_for_review")
         self.assertEqual(self.kernel.record_outcome(proposal.id, "Dry run passed", True), "completed")
+        self.assertEqual(self.kernel.complete_goal(goal.id, "Dry-run receipt verified.").status, "completed")
 
     def test_rejects_invalid_confidence_and_risk(self):
         with self.assertRaises(CognitionError):
