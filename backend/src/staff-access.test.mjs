@@ -26,7 +26,7 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
     PASSWORD_RESET_FROM: "unused-fixture",
     SESSIONS: {
       async get(key) {
-        return key === "session:fixture" ? { user_id: 1, expires_at: Date.now() + 60000 } : null;
+        return key === "session:fixture" ? { user_id: 1, expires_at: Date.now() + 60000, ...(role === "god" && username === "knightfall" ? { privileged_login_verified: true, privileged_login_track: "lord_vader" } : {}) } : null;
       },
       async delete() {},
       async list() { return { keys: [] }; }
