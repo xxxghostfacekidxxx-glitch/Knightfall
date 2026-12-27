@@ -106,3 +106,21 @@ test("Osiris message archive is presented inside the GOD-only console and public
  assert.doesNotMatch(publicJs,/content\.append\(close\)/);
  assert.doesNotMatch(publicJs,/\/api\/admin\/(?:messages|conversations)/);
 });
+
+
+test("location consent audit includes prompt, grant, decline, and browser-denial outcomes for owner only",async()=>{
+ const owner=setup();
+ const response=await owner.call("/api/god/eye/location-audit");
+ assert.equal(response.status,200);
+ const payload=await response.json();
+ assert.equal(payload.kind,"location-consent-audit");
+ assert.equal(payload.chronological,true);
+ assert.match(owner.reads[0],/event_type='auth\.location_consent'/);
+ assert.doesNotMatch(owner.reads[0],/outcome='permission_granted'/);
+ for(const role of ["guest","member","moderator","admin"]){
+  const denied=setup(role);
+  const result=await denied.call("/api/god/eye/location-audit");
+  assert.equal(result.status,role==="guest"?401:403,role);
+  assert.equal(denied.reads.length,0);
+ }
+});
