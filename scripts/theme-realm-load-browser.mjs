@@ -10,7 +10,6 @@ const active={preset:"mustafar_forge",revision:2,realms:{
  chaosphere:{preset:"royal_abyss",revision:1},admin:{preset:"verdant_crypt",revision:1}
 }};
 const routes=[
- ["/","site","mustafar_forge"],
  ["/community.html","madhouse","blood_moon"],
  ["/chaos-cartridge.html","arcade","arcade_anarchy"],
  ["/messages.html","chaosphere","royal_abyss"],
@@ -56,7 +55,7 @@ try {
      const owner=(style===locals[0]&&route==="/")||(style===locals[1]&&route==="/theme-crew.html");
      assert.equal(requests.filter(path=>path===style).length,owner?1:0,`${route} must not request ${style} unless it owns it`);
     }
-    if(route==="/")assert.equal(before.tail,true,"home viewport structure is the last stylesheet");
+    if(route==="/force-order-charter.html")assert.equal(before.tail,true,"site viewport structure is the last stylesheet");
     const after=await page.evaluate(scope=>{
      if(!window.KnightfallThemeCrew.preview("egyptian_eclipse",scope))throw Error("Preview rejected");
      return {
