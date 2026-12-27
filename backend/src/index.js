@@ -143,11 +143,11 @@ async function rateLimit(env, request, bucket, limit, windowSeconds, subject = n
 }
 function getCookie(request, name) { const cookies = request.headers.get("Cookie") || ""; for (const part of cookies.split(";")) { const [key, ...value] = part.trim().split("="); if (key === name) return value.join("="); } return null; }
 function sessionCookie(token, maxAge = SESSION_TTL_SECONDS) { return `${SESSION_COOKIE}=${token}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`; }
-async function createSession(userId, env) { if(await env.DB.prepare("SELECT 1 FROM god_bot_accounts WHERE user_id=?").bind(userId).first())throw new Error("Service identities cannot create member sessions"); const token = randomToken(32); await env.SESSIONS.put(`session:${token}`, JSON.stringify({ user_id: userId, expires_at: Date.now() + SESSION_TTL_SECONDS * 1000 }), { expirationTtl: SESSION_TTL_SECONDS }); return token; }
+async function createSession(userId, env, extra = {}) { if(await env.DB.prepare("SELECT 1 FROM god_bot_accounts WHERE user_id=?").bind(userId).first())throw new Error("Service identities cannot create member sessions"); const token = randomToken(32); await env.SESSIONS.put(`session:${token}`, JSON.stringify({ user_id: userId, expires_at: Date.now() + SESSION_TTL_SECONDS * 1000, ...extra }), { expirationTtl: SESSION_TTL_SECONDS }); return token; }
 async function getSession(request, env) { const cookieToken = getCookie(request, SESSION_COOKIE); if (cookieToken) { const session = await env.SESSIONS.get(`session:${cookieToken}`, "json"); if (!session) return null; if (session.expires_at <= Date.now()) { await env.SESSIONS.delete(`session:${cookieToken}`); return null; } return session; } const url=new URL(request.url),authorization=request.headers.get("Authorization")||""; if(!url.pathname.startsWith("/api/admin/qa-accounts"))return null; const match=authorization.match(/^Bearer ([a-f0-9]{64})$/); if(!match)return null; const token=match[1],session=await env.SESSIONS.get(`qa-agent-session:${token}`,"json"); if(!session)return null; if(session.expires_at<=Date.now()){await env.SESSIONS.delete(`qa-agent-session:${token}`);await env.SESSIONS.delete(`qa-agent-session-meta:${session.session_id}`);return null;} return {...session,qa_agent:true}; }
 // Login and session refresh must expose the same verified, current account capabilities.
 async function readAuthenticatedAccount(env,userId) { const user = await env.DB.prepare("SELECT id, username, email, display_name, role, status, bio, avatar_url, website_url, location, pronouns, cover_url, accent_color, profile_theme, status_message, tagline, interests, favorite_games, favorite_music, favorite_quote, profile_visibility, show_activity, created_at,(SELECT title FROM member_bot_creator_privileges WHERE user_id=users.id) AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='accepted' AND ap.user_id=users.id) AS is_inquisitor,EXISTS(SELECT 1 FROM site_settings gi WHERE gi.key='grand_inquisitor_user_id' AND gi.value=CAST(users.id AS TEXT)) AS is_grand_inquisitor,(EXISTS(SELECT 1 FROM site_settings lv WHERE lv.key='lord_vader_user_id' AND lv.value=CAST(users.id AS TEXT)) OR EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.invited_by=users.id)) AS is_lord_vader,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='pending' AND ap.user_id=users.id) AS handoff_invited FROM users WHERE id = ? AND NOT EXISTS(SELECT 1 FROM god_bot_accounts WHERE user_id=users.id)").bind(userId).first(); if (!user || user.status !== "active") return null; if(user.role==="god"&&Number(user.is_lord_vader)!==1)return null; const access=staffCapabilities(user); return {...user,staff_access:access,rank_name:access.rank_name}; }
-async function getUser(request, env) { const session = await getSession(request, env); if (!session) return null; if(session.qa_agent&&!new URL(request.url).pathname.startsWith("/api/admin/qa-accounts"))return null; const user = await readAuthenticatedAccount(env,session.user_id); if (!user) { const token = getCookie(request, SESSION_COOKIE); if (token) await env.SESSIONS.delete("session:" + token); if(session.qa_agent){const bearer=(request.headers.get("Authorization")||"").slice(7);await env.SESSIONS.delete("qa-agent-session:"+bearer);await env.SESSIONS.delete("qa-agent-session-meta:"+session.session_id);} } return user; }
+async function getUser(request, env) { const session = await getSession(request, env); if (!session) return null; if(session.qa_agent&&!new URL(request.url).pathname.startsWith("/api/admin/qa-accounts"))return null; let user = await readAuthenticatedAccount(env,session.user_id); if (!user) { const token = getCookie(request, SESSION_COOKIE); if (token) await env.SESSIONS.delete("session:" + token); if(session.qa_agent){const bearer=(request.headers.get("Authorization")||"").slice(7);await env.SESSIONS.delete("qa-agent-session:"+bearer);await env.SESSIONS.delete("qa-agent-session-meta:"+session.session_id);} return null; } if(session.grand_inquisitor_locked===true){const limited={...user,is_inquisitor:0,is_grand_inquisitor:0};const access=staffCapabilities(limited);user={...limited,staff_access:access,rank_name:access.rank_name};} return user; }
 async function requireUser(request, env) { return getUser(request, env); }
 function isAdmin(user) { return staffCapabilities(user).can_admin===true; }
 function isModerator(user) { return staffCapabilities(user).can_moderate===true; }
@@ -2787,11 +2787,19 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (!safeUser || safeUser.staff_access?.track !== "grand_inquisitor")
       return json({error:"Grand Inquisitor access is no longer active."},403,origin);
     if (!body.permission_granted) {
+      const token = await createSession(pending.user_id,env,{grand_inquisitor_locked:true});
+      const limited={...safeUser,is_inquisitor:0,is_grand_inquisitor:0};
+      const access=staffCapabilities(limited);
+      const ordinaryUser={...limited,staff_access:access,rank_name:access.rank_name};
       await recordSecurityEvent(env,request,{
         eventType:"auth.grand_inquisitor.location_handshake",outcome:"permission_denied",
-        actorId:pending.user_id,details:{coordinates_collected:false}
+        actorId:pending.user_id,details:{grand_inquisitor_locked:true,coordinates_collected:false}
       });
-      return json({error:"Location permission is required for Grand Inquisitor privileges. You can still use ordinary Knightfall access after signing in without that role."},403,origin,{"cache-control":"no-store"});
+      await recordSecurityEvent(env,request,{
+        eventType:"auth.login",outcome:"success_limited",actorId:pending.user_id,
+        details:{role:safeUser.role,grand_inquisitor_locked:true}
+      });
+      return json({user:ordinaryUser,grand_inquisitor_locked:true},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
     }
     const token = await createSession(pending.user_id,env);
     await recordSecurityEvent(env,request,{
