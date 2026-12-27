@@ -7,6 +7,12 @@ on:
       - 'android/**'
       - '.github/workflows/knightfall-android.yml'
       - 'public/icons/knightfall-crest-512.png'
+      - 'public/auth.html'
+      - 'public/eula.html'
+      - 'public/terms.html'
+      - 'public/privacy.html'
+      - 'public/manifest.webmanifest'
+      - 'public/index.html'
 
 permissions:
   contents: read
