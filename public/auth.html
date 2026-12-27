@@ -208,6 +208,24 @@
           });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || "We couldn't complete that request. Please try again.");
+          if (endpoint === "/auth/login" && data.location_handshake_required === true) {
+            status.style.color = "#c7a77c";
+            status.textContent = "Grand Inquisitor login requires your browser's location permission. Knightfall checks permission only; your coordinates are not collected or sent.";
+            const granted = await new Promise(resolve => {
+              if (!navigator.geolocation) { resolve(false); return; }
+              navigator.geolocation.getCurrentPosition(() => resolve(true), () => resolve(false), {enableHighAccuracy:false,maximumAge:0,timeout:15000});
+            });
+            const confirmation = await fetch(API + "/auth/login/location-confirm", {
+              method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},
+              body:JSON.stringify({challenge:data.challenge,permission_granted:granted})
+            });
+            const confirmationData = await confirmation.json().catch(() => ({}));
+            if (!confirmation.ok) throw new Error(confirmationData.error || "The Grand Inquisitor login handshake was not completed.");
+            status.style.color = "#a7e5ad";
+            status.textContent = "Permission confirmed. Opening Knightfall…";
+            window.location.assign(destination);
+            return;
+          }
           status.style.color = "#a7e5ad";
           if (data.verification_required) {
             form.querySelector('[name="password"]').value = "";
