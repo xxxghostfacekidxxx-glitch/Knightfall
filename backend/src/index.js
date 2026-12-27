@@ -2648,16 +2648,11 @@ For complex questions, organize the answer clearly and provide actionable detail
         if(!safeUser)return oauthFailure("account_unavailable",saved?.return_to);
         const track=String(safeUser.staff_access?.track||safeUser.role||"member");
         const challenge=randomToken(32);
-        await env.SESSIONS.put("location-login:"+challenge,JSON.stringify({
-          user_id:user.id,track,role:safeUser.role,expires_at:Date.now()+180000
+        await env.SESSIONS.put("policy-login:"+challenge,JSON.stringify({
+          user_id:user.id,track,role:safeUser.role,expires_at:Date.now()+180000,provider
         }),{expirationTtl:180});
-        await recordSecurityEvent(env,request,{
-          eventType:"auth.location_consent",outcome:"consent_prompted",actorId:user.id,
-          details:{track,role:safeUser.role,consent_version:"2026-12-26",purpose:"account_security_audit",provider,coordinates_collected:false}
-        });
         const continuation=new URL("/auth.html",site);
-        continuation.searchParams.set("location_challenge",challenge);
-        continuation.searchParams.set("consent_version","2026-12-26");
+        continuation.searchParams.set("policy_challenge",challenge);
         continuation.searchParams.set("next",authDestination(saved.return_to,site));
         return new Response(null,{status:302,headers:{"location":continuation.toString(),"cache-control":"no-store","referrer-policy":"no-referrer"}});
       }catch(error){
@@ -2686,7 +2681,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     let body;
     try { body = await request.json(); } catch { return json({error:"Invalid JSON."},400,origin); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({error:"Invalid registration."},400,origin);
-    if (body.eula_accepted !== true || body.eula_version !== "2026-12-26") {
+    if (body.eula_accepted !== true || body.eula_version !== "2026-12-27") {
       return json({error:"Please review and accept the current EULA, Terms of Service, and Privacy Policy before creating an account."},400,origin);
     }
     if (mode === "turnstile" && !(await checkTurnstile(env, request, body.turnstile_token))) {
@@ -2711,7 +2706,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (!sent) return json({error:"We couldn’t send a verification email. Please try again shortly."},503,origin);
     await recordSecurityEvent(env,request,{
       eventType:"legal.eula_acceptance",outcome:"accepted",
-      details:{eula_version:"2026-12-26",terms_version:"2026-12-26",privacy_version:"2026-12-26",username}
+      details:{eula_version:"2026-12-27",terms_version:"2026-12-27",privacy_version:"2026-12-27",username}
     });
     return json({verification_required:true},202,origin,{"cache-control":"no-store"});
   }
@@ -2737,7 +2732,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const verifiedAccount=await env.DB.prepare("SELECT username FROM users WHERE id=?").bind(result.id).first();
     await recordSecurityEvent(env,request,{
       eventType:"legal.eula_acceptance",outcome:"account_created",actorId:result.id,
-      details:{eula_version:"2026-12-26",terms_version:"2026-12-26",privacy_version:"2026-12-26",username:verifiedAccount?.username||null}
+      details:{eula_version:"2026-12-27",terms_version:"2026-12-27",privacy_version:"2026-12-27",username:verifiedAccount?.username||null}
     });
     return json({verified:true,next:result.returnTo,sign_in_required:true},200,origin,{"cache-control":"no-store"});
   }
@@ -2776,100 +2771,44 @@ For complex questions, organize the answer clearly and provide actionable detail
     }
     const track = String(safeUser.staff_access?.track || safeUser.role || "member");
     const challenge = randomToken(32);
-    await env.SESSIONS.put("location-login:" + challenge, JSON.stringify({
-      user_id: user.id, track, role: safeUser.role, expires_at: Date.now() + 180000
-    }), { expirationTtl: 180 });
-    await recordSecurityEvent(env, request, {
-      eventType: "auth.location_consent", outcome: "consent_prompted", actorId: user.id,
-      details: { track, role: safeUser.role, consent_version: "2026-12-26", purpose: "account_security_audit", coordinates_collected: false }
-    });
+    await env.SESSIONS.put("policy-login:" + challenge, JSON.stringify({
+      user_id:user.id, track, role:safeUser.role, expires_at:Date.now()+180000
+    }), {expirationTtl:180});
     return json({
-      location_handshake_required: true, privileged_track: track,
-      privileged_rank: safeUser.staff_access?.rank_name || safeUser.role,
-      challenge, consent_version: "2026-12-26"
+      policy_acceptance_required:true, challenge,
+      eula_version:"2026-12-27", terms_version:"2026-12-27", privacy_version:"2026-12-27",
+      policy_scope:["eula","terms","privacy","security_and_device_permissions"]
     },200,origin,{"cache-control":"no-store"});
-    const token = await createSession(user.id,env);
-    await recordSecurityEvent(env, request, {
-      eventType: "auth.login", outcome: "success", actorId: user.id,
-      details: { role: safeUser.role }
-    });
-    return json({user:safeUser},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
   }
-  if (url.pathname === "/api/auth/login/location-confirm" && request.method === "POST") {
-    const requestOrigin = request.headers.get("Origin") || "";
-    if (!["https://ash-fall.com","https://www.ash-fall.com"].includes(requestOrigin))
-      return json({error:"Open Knightfall to complete the login handshake."},403,origin);
+  if (url.pathname === "/api/auth/login/policy-accept" && request.method === "POST") {
+    const requestOrigin=request.headers.get("Origin")||"";
+    if(!["https://ash-fall.com","https://www.ash-fall.com"].includes(requestOrigin))
+      return json({error:"Open Knightfall to acknowledge the current policies."},403,origin);
     let body;
-    try { body = await request.json(); } catch {
-      return json({error:"Invalid handshake request."},400,origin);
-    }
-    const challenge = typeof body?.challenge === "string" && /^[a-f0-9]{64}$/.test(body.challenge) ? body.challenge : "";
-    const hasCoordinates = Number.isFinite(body?.latitude) && body.latitude >= -90 && body.latitude <= 90 &&
-      Number.isFinite(body?.longitude) && body.longitude >= -180 && body.longitude <= 180 &&
-      Number.isFinite(body?.accuracy_m) && body.accuracy_m >= 0 && body.accuracy_m <= 100000;
-    const validChoice = body?.consent_choice === "allow" || body?.consent_choice === "decline";
-    if (!challenge || body?.consent_version !== "2026-12-26" || !validChoice ||
-        typeof body?.permission_granted !== "boolean" ||
-        (body.permission_granted && (!hasCoordinates || body.consent_choice !== "allow")) ||
-        (body.consent_choice === "decline" && body.permission_granted))
-      return json({error:"A valid, explicit location-consent choice is required."},400,origin);
-    const key = "location-login:" + challenge;
-    const pending = await env.SESSIONS.get(key,"json");
+    try{body=await request.json();}catch{return json({error:"Invalid policy acknowledgement."},400,origin);}
+    if(body?.accepted!==true||body.eula_version!=="2026-12-27"||body.terms_version!=="2026-12-27"||body.privacy_version!=="2026-12-27")
+      return json({error:"Please accept the current EULA, Terms of Service, and Privacy Policy."},400,origin);
+    const challenge=typeof body.challenge==="string"&&/^[a-f0-9]{64}$/.test(body.challenge)?body.challenge:"";
+    if(!challenge)return json({error:"Invalid policy acknowledgement challenge."},400,origin);
+    const key="policy-login:"+challenge;
+    const pending=await env.SESSIONS.get(key,"json");
     await env.SESSIONS.delete(key);
-    if (!pending || pending.expires_at <= Date.now())
-      return json({error:"This login handshake expired. Please sign in again."},401,origin);
-    const safeUser = await readAuthenticatedAccount(env,pending.user_id);
-    if (!safeUser || safeUser.role !== pending.role ||
-        String(safeUser.staff_access?.track || safeUser.role || "member") !== pending.track)
-      return json({error:"This account or role changed during the sign-in handshake."},403,origin);
-    const elevated = Number(safeUser.staff_access?.level) > 2;
-    if (!body.permission_granted) {
-      const lockedUser = elevated
-        ? (pending.track === "lord_vader"
-          ? {...safeUser,role:"member",is_lord_vader:0,is_inquisitor:0,is_grand_inquisitor:0}
-          : {...safeUser,is_inquisitor:0,is_grand_inquisitor:0})
-        : safeUser;
-      const access = elevated ? staffCapabilities(lockedUser) : safeUser.staff_access;
-      const responseUser = elevated ? {...lockedUser,staff_access:access,rank_name:access.rank_name} : safeUser;
-      const token = await createSession(pending.user_id,env,elevated ? {
-        privileged_login_locked:pending.track,
-        ...(pending.track==="grand_inquisitor"?{grand_inquisitor_locked:true}:{lord_vader_locked:true})
-      } : {location_consent_choice:body.consent_choice});
-      const outcome = body.consent_choice === "decline" ? "consent_declined" : "permission_denied";
-      await recordSecurityEvent(env,request,{
-        eventType:"auth.location_consent",outcome,actorId:pending.user_id,
-        details:{role:safeUser.role,track:pending.track,consent_version:body.consent_version,
-          consent_choice:body.consent_choice,privileged_tier_locked:elevated,coordinates_collected:false}
-      });
-      await recordSecurityEvent(env,request,{
-        eventType:"auth.login",outcome:elevated?"success_limited":"success",actorId:pending.user_id,
-        details:{role:safeUser.role,track:pending.track,location_consent:outcome,privileged_tier_locked:elevated}
-      });
-      return json({
-        user:responseUser,location_consent_choice:body.consent_choice,
-        privileged_login_locked:elevated?pending.track:null,
-        [pending.track+"_locked"]:elevated?true:undefined
-      },200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
-    }
-    const token = await createSession(pending.user_id,env,{
-      location_consent_verified:true,location_consent_version:body.consent_version,
-      location_consent_track:pending.track,
-      ...(elevated?{privileged_login_verified:true,privileged_login_track:safeUser.staff_access.track}:{})
-    });
+    if(!pending||pending.expires_at<=Date.now())return json({error:"This sign-in acknowledgement expired. Please sign in again."},401,origin);
+    const safeUser=await readAuthenticatedAccount(env,pending.user_id);
+    if(!safeUser||safeUser.role!==pending.role||String(safeUser.staff_access?.track||safeUser.role||"member")!==pending.track)
+      return json({error:"This account or role changed during sign-in. Please restart sign-in."},403,origin);
+    const token=await createSession(pending.user_id,env,{policy_acknowledged:true,policy_version:"2026-12-27"});
     await recordSecurityEvent(env,request,{
-      eventType:"auth.location_consent",outcome:"permission_granted",
-      actorId:pending.user_id,details:{
-        role:safeUser.role,track:pending.track,consent_version:body.consent_version,
-        consent_choice:"allow",purpose:"account_security_audit",location_capture:"browser_geolocation",
-        latitude:body.latitude,longitude:body.longitude,accuracy_m:body.accuracy_m,
-        browser_position_timestamp:Number.isFinite(body.position_timestamp)?body.position_timestamp:null
-      }
+      eventType:"legal.policy_acceptance",outcome:"accepted",actorId:pending.user_id,
+      details:{eula_version:body.eula_version,terms_version:body.terms_version,privacy_version:body.privacy_version,
+        policy_scope:["eula","terms","privacy","security_and_device_permissions"],source:"sign_in",provider:pending.provider||null}
     });
     await recordSecurityEvent(env,request,{
       eventType:"auth.login",outcome:"success",actorId:pending.user_id,
-      details:{role:safeUser.role,track:pending.track,location_consent:"permission_granted"}
+      details:{role:safeUser.role,track:pending.track,policy_acknowledged:true,policy_version:"2026-12-27"}
     });
-    return json({user:safeUser,location_consent_verified:true,location_consent_version:body.consent_version},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
+    return json({user:safeUser,policy_acknowledged:true,policy_version:"2026-12-27"},200,origin,
+      {"set-cookie":sessionCookie(token),"cache-control":"no-store"});
   }
   if(url.pathname==="/api/god/bot-publish" && request.method==="POST"){
     const actor=await requireUser(request,env);
