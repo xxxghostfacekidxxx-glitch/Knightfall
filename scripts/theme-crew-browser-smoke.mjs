@@ -106,7 +106,7 @@ try{
    for(const [key,expectedGlow] of Object.entries(looks)){
     const page=await context.newPage();
     try{
-     const query=key==="cathedral"?"":"?kf_theme_preview="+encodeURIComponent(key);
+     const query=key==="cathedral"?"":"?kf_theme_preview="+encodeURIComponent(key)+"&kf_theme_scope=madhouse";
      const response=await page.goto(base+"/community.html"+query,{waitUntil:"domcontentloaded",timeout:30000});
      assert.ok(response?.ok(),"Preview must load "+key);
      await page.waitForFunction(key=>document.body?.dataset.kfTheme===key&&!!window.KnightfallThemeCrew&&!!document.querySelector('link[data-kf-canonical-theme]')?.sheet,key,{timeout:16000});
