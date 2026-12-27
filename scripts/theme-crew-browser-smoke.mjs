@@ -44,6 +44,17 @@ try{
       console.log("PRISM PASS",route,vp.width+"px","login-first entry");
       continue;
      }
+     if(route==="/auth.html"){
+      // Authentication is an intentionally standalone, inline-styled entry surface.
+      // It must not inherit the member navigation or canonical content-site theme.
+      await page.getByRole("heading",{name:"Sign in to Knightfall"}).waitFor({timeout:5000});
+      assert.equal(await page.locator("#login-panel").count(),1,"Authentication must render its login form");
+      assert.equal(await page.locator('link[data-kf-canonical-theme]').count(),0,"Authentication must remain independent from the content-site theme engine");
+      assert.equal(await page.evaluate(()=>!!window.KnightfallThemeCrew),false,"Authentication must not mount member navigation");
+      pagesChecked++;
+      console.log("PRISM PASS",route,vp.width+"px","standalone authentication");
+      continue;
+     }
      await page.waitForFunction(()=>!!window.KnightfallThemeCrew&&!!document.body.dataset.kfTheme&&!!document.querySelector('link[data-kf-canonical-theme]')?.sheet,null,{timeout:16000});
      const state=await page.evaluate(()=>{
       const links=[...document.querySelectorAll('link[rel=stylesheet]')].map(n=>n.href);
