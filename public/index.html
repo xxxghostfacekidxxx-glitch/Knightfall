@@ -20,9 +20,10 @@
       const requestedNext=incoming.get("next");
       // Keep legacy registration links working while preserving a same-origin
       // return path. Never let the login-first entry become an open redirect.
-      const safeNext=requestedNext && requestedNext.startsWith("/") &&
-        !requestedNext.startsWith("//") && !/[\\\\\\r\\n]/.test(requestedNext)
-        ? requestedNext : profile;
+      let safeNext=profile;
+      if(requestedNext && requestedNext.startsWith("/")){
+        try{const candidate=new URL(requestedNext,location.origin);if(candidate.origin===location.origin)safeNext=requestedNext;}catch{}
+      }
       const authParams=new URLSearchParams({mode:incoming.get("mode")==="register"?"register":"login",next:safeNext});
       const login="/auth.html?"+authParams.toString();
       // Match the shared navigation bootstrap: a transient KV/API delay must
