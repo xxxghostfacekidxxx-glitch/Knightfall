@@ -2672,6 +2672,9 @@ For complex questions, organize the answer clearly and provide actionable detail
     let body;
     try { body = await request.json(); } catch { return json({error:"Invalid JSON."},400,origin); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return json({error:"Invalid registration."},400,origin);
+    if (body.eula_accepted !== true || body.eula_version !== "2026-12-26") {
+      return json({error:"Please review and accept the current EULA, Terms of Service, and Privacy Policy before creating an account."},400,origin);
+    }
     if (mode === "turnstile" && !(await checkTurnstile(env, request, body.turnstile_token))) {
       return json({error:"Security verification failed. Please retry."},403,origin);
     }
@@ -2689,6 +2692,10 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (mode === "email_only" && !await reserveEmailOnlyCapacity(env.DB, request.headers.get("CF-Connecting-IP"))) {
       return json({error:"Signup is busy. Please try again later."},429,origin);
     }
+    await recordSecurityEvent(env,request,{
+      eventType:"legal.eula_acceptance",outcome:"accepted",
+      details:{eula_version:"2026-12-26",terms_version:"2026-12-26",privacy_version:"2026-12-26",username}
+    });
     const passwordHash = await hashPassword(password);
     const sent = await beginEmailSignup(env, {username,email,displayName,passwordHash,returnTo:body.next});
     if (!sent) return json({error:"We couldn’t send a verification email. Please try again shortly."},503,origin);
