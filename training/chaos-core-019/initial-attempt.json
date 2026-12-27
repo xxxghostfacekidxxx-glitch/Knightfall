@@ -1,0 +1,28 @@
+{
+  "schema": "chaos-core-019-compositional",
+  "parent": {
+    "weights_sha256": "5aecb8d210f97fe0c9e157da2a07561e9159b0b705ce972060eee32711072172",
+    "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456"
+  },
+  "weights_sha256": "4da315d33a99d64f32fdf598bc25e9fa8aff9cd72da406748a4aa6c98bad7a68",
+  "tokenizer_sha256": "5d1249efb19352cb96ba9213a1ffc08dd11669648c50afa7cdaf7e5b7e7b0456",
+  "seed": 19019,
+  "steps": 80,
+  "selected_step": 80,
+  "per_family_input_groups": 400,
+  "validation_exact": "0/22",
+  "new_test_parent": {"correct": 0, "total": 22},
+  "new_test_candidate": {"correct": 0, "total": 22},
+  "core018_parent": {"correct": 2, "total": 9},
+  "core018_candidate": {"correct": 1, "total": 9},
+  "core017_parent": {"correct": 1, "total": 7},
+  "core017_candidate": {"correct": 0, "total": 7},
+  "reference_test_bits_per_byte": {
+    "parent": 2.7217211488722786,
+    "candidate": 2.734812432747796
+  },
+  "production_ready": false,
+  "external_inference": false,
+  "automatic_promotion": false,
+  "limitations": "Small diagnostic samples, synthetic compositional instructions, group-held-out inputs and separate wording templates. This candidate failed and must not be promoted."
+}
