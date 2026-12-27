@@ -24,6 +24,7 @@ const sessions = [
 try {
   for (const [index, session] of sessions.entries()) {
     const mobile = index % 2 === 0;
+    let activeUser = session.user ? {id:1,username:"fixture",status:"active",...session.user} : null;
     const context = await browser.newContext({
       viewport: { width: mobile ? 390 : 1440, height: 844 },
       serviceWorkers: "block"
@@ -50,11 +51,16 @@ try {
       if (url.pathname === "/api/auth/register") {
         return route.fulfill({ headers, status: 202, json: { verification_required: true } });
       }
+      if (url.pathname === "/api/auth/login") {
+        activeUser = {id:1,username:"fixture",status:"active",role:"member"};
+        return route.fulfill({headers,json:{user:activeUser}});
+      }
       if (url.pathname === "/api/auth/verify-email") {
+        activeUser = {id:1,username:"fixture",status:"active",role:"member"};
         return route.fulfill({ headers, json: { verified: true, next: "/account.html?from=verified" } });
       }
       if (url.pathname === "/api/auth/me") {
-        if (session.user) {const user={id:1,username:"fixture",status:"active",...session.user};return route.fulfill({headers,json:{user:{...user,staff_access:staffCapabilities(user)}}});}
+        if (activeUser) {const user=activeUser;return route.fulfill({headers,json:{user:{...user,staff_access:staffCapabilities(user)}}});}
         if (session.status === 200) return route.fulfill({ headers, contentType: "text/html", body: "<p>Bad gateway</p>" });
         return route.fulfill({ headers, status: session.status, json: {} });
       }
