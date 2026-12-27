@@ -177,8 +177,8 @@ try {
         await page.locator("footer.site-footer a.kf-dedication-link[href='/dedications.html'], #ashfall-support-footer a.kf-dedication-link[href='/remembering-josh.html']").waitFor({ state: "visible" });
 
         const next = "/account.html?from=legacy#account-tools";
-        await page.goto(origin + "/index.html?mode=register&next=" + encodeURIComponent(next));
-        await page.waitForURL(url => url.pathname === "/auth.html" && url.searchParams.get("next") === next,{waitUntil:"domcontentloaded"});
+        await page.goto(origin + "/index.html?mode=register&next=" + encodeURIComponent(next), { waitUntil: "domcontentloaded" });
+        await page.waitForFunction(expected => location.pathname === "/auth.html" && new URLSearchParams(location.search).get("next") === expected, next, { timeout: 10000 });
         await page.getByRole("heading", { name: "Create a Knightfall account" }).waitFor();
         assert.equal(await page.locator("[data-provider]").count(), 0);
         await page.getByLabel("Display name").fill("Fixture");
