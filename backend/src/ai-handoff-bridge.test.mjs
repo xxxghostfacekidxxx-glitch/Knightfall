@@ -21,9 +21,9 @@ function fakeDB({accepted=true,connection=true,versionConflict=false,connectionR
    async first(){
     calls.push({sql,values:this.values});
     if(sql.includes("sqlite_master"))return {ok:1};
+    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:connectionUserId,username:connectionUserId===1?'knightfall':sam.username,role:connectionRole,status:'active',is_inquisitor:accepted&&connectionRole==='admin'?1:0,is_lord_vader:ownerIdentity&&connectionUserId===1&&connectionRole==='god'?1:0}:null;
     if(sql.includes("FROM ai_handoff_partner"))return accepted?{user_id:208,invited_by:1,status:"accepted"}:null;
     if(sql.includes("FROM site_settings"))return {value:"1"};
-    if(sql.includes("FROM ai_handoff_bridge_keys k JOIN users"))return connection?{id:3,user_id:connectionUserId,username:connectionUserId===1?'knightfall':sam.username,role:connectionRole,status:'active',is_inquisitor:accepted&&connectionRole==='admin'?1:0,is_lord_vader:ownerIdentity&&connectionUserId===1&&connectionRole==='god'?1:0}:null;
     if(sql.includes("COUNT(*)"))return {n:0};
     if(sql.includes("INSERT INTO ai_handoff_bridge_keys"))return {id:4,label:'Samantha GPT',created_at:'now',expires_at:'future'};
     if(sql.includes("SELECT title,details,status,priority,area,verification,source_url,next_step,blocker FROM ai_handoff_tasks"))return {title:'Test',details:'',status:'todo',priority:'normal',area:'Arcade Reliability',verification:'needs_review',source_url:'',next_step:'',blocker:''};
