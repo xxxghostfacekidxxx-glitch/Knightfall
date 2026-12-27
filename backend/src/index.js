@@ -2720,8 +2720,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (result.status === "conflict") {
       return json({error:"That username or email is already registered. Sign in or start a new signup."},409,origin);
     }
-    const session = await createSession(result.id, env);
-    return json({verified:true,next:result.returnTo},200,origin,{"set-cookie":sessionCookie(session),"cache-control":"no-store"});
+    return json({verified:true,next:result.returnTo,sign_in_required:true},200,origin,{"cache-control":"no-store"});
   }
   if (url.pathname === "/api/auth/login" && request.method === "POST") {
     if (!(await rateLimit(env, request, "login", 12, 900))) {
