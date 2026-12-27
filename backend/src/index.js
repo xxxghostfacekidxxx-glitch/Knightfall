@@ -2644,8 +2644,22 @@ For complex questions, organize the answer clearly and provide actionable detail
           await ensureWallet(env,user);
           await audit(env,user,"auth.oauth.register","user",user.id,{provider});
         }
-        const sessionToken=await createSession(user.id,env);
-        return new Response(null,{status:302,headers:{"location":site+authDestination(saved.return_to, site),"set-cookie":sessionCookie(sessionToken),"cache-control":"no-store","referrer-policy":"no-referrer"}});
+        const safeUser=await readAuthenticatedAccount(env,user.id);
+        if(!safeUser)return oauthFailure("account_unavailable",saved?.return_to);
+        const track=String(safeUser.staff_access?.track||safeUser.role||"member");
+        const challenge=randomToken(32);
+        await env.SESSIONS.put("location-login:"+challenge,JSON.stringify({
+          user_id:user.id,track,role:safeUser.role,expires_at:Date.now()+180000
+        }),{expirationTtl:180});
+        await recordSecurityEvent(env,request,{
+          eventType:"auth.location_consent",outcome:"consent_prompted",actorId:user.id,
+          details:{track,role:safeUser.role,consent_version:"2026-12-26",purpose:"account_security_audit",provider,coordinates_collected:false}
+        });
+        const continuation=new URL("/auth.html",site);
+        continuation.searchParams.set("location_challenge",challenge);
+        continuation.searchParams.set("consent_version","2026-12-26");
+        continuation.searchParams.set("next",authDestination(saved.return_to,site));
+        return new Response(null,{status:302,headers:{"location":continuation.toString(),"cache-control":"no-store","referrer-policy":"no-referrer"}});
       }catch(error){
         console.error("oauth_callback_failed",provider,error);
         return oauthFailure("sign_in_failed", saved?.return_to);
