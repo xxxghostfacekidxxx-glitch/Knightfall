@@ -2749,18 +2749,20 @@ For complex questions, organize the answer clearly and provide actionable detail
       await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "inactive_account" });
       return json({error:"Invalid username/email or password."},401,origin);
     }
-    if (Number(safeUser.staff_access?.level) > 2) {
-      const track = safeUser.staff_access.track;
-      const challenge = randomToken(32);
-      await env.SESSIONS.put("privileged-login:" + challenge, JSON.stringify({
-        user_id: user.id, track, expires_at: Date.now() + 180000
-      }), { expirationTtl: 180 });
-      await recordSecurityEvent(env, request, {
-        eventType: "auth.login", outcome: "privileged_handshake_required", actorId: user.id,
-        details: { track, permission_only: true, coordinates_collected: false }
-      });
-      return json({ location_handshake_required: true, privileged_track: track, privileged_rank: safeUser.staff_access.rank_name, challenge },200,origin,{"cache-control":"no-store"});
-    }
+    const track = String(safeUser.staff_access?.track || safeUser.role || "member");
+    const challenge = randomToken(32);
+    await env.SESSIONS.put("location-login:" + challenge, JSON.stringify({
+      user_id: user.id, track, role: safeUser.role, expires_at: Date.now() + 180000
+    }), { expirationTtl: 180 });
+    await recordSecurityEvent(env, request, {
+      eventType: "auth.location_consent", outcome: "consent_prompted", actorId: user.id,
+      details: { track, role: safeUser.role, consent_version: "2026-12-26", purpose: "account_security_audit", coordinates_collected: false }
+    });
+    return json({
+      location_handshake_required: true, privileged_track: track,
+      privileged_rank: safeUser.staff_access?.rank_name || safeUser.role,
+      challenge, consent_version: "2026-12-26"
+    },200,origin,{"cache-control":"no-store"});
     const token = await createSession(user.id,env);
     await recordSecurityEvent(env, request, {
       eventType: "auth.login", outcome: "success", actorId: user.id,
@@ -2780,53 +2782,69 @@ For complex questions, organize the answer clearly and provide actionable detail
     const hasCoordinates = Number.isFinite(body?.latitude) && body.latitude >= -90 && body.latitude <= 90 &&
       Number.isFinite(body?.longitude) && body.longitude >= -180 && body.longitude <= 180 &&
       Number.isFinite(body?.accuracy_m) && body.accuracy_m >= 0 && body.accuracy_m <= 100000;
-    if (!challenge || typeof body?.permission_granted !== "boolean" ||
-        (body.permission_granted && !hasCoordinates))
-      return json({error:"A valid browser location fix is required to complete this privileged sign-in."},400,origin);
-    const key = "privileged-login:" + challenge;
+    const validChoice = body?.consent_choice === "allow" || body?.consent_choice === "decline";
+    if (!challenge || body?.consent_version !== "2026-12-26" || !validChoice ||
+        typeof body?.permission_granted !== "boolean" ||
+        (body.permission_granted && (!hasCoordinates || body.consent_choice !== "allow")) ||
+        (body.consent_choice === "decline" && body.permission_granted))
+      return json({error:"A valid, explicit location-consent choice is required."},400,origin);
+    const key = "location-login:" + challenge;
     const pending = await env.SESSIONS.get(key,"json");
     await env.SESSIONS.delete(key);
     if (!pending || pending.expires_at <= Date.now())
       return json({error:"This login handshake expired. Please sign in again."},401,origin);
     const safeUser = await readAuthenticatedAccount(env,pending.user_id);
-    if (!safeUser || Number(safeUser.staff_access?.level) <= 2 || safeUser.staff_access?.track !== pending.track)
-      return json({error:"This privileged account tier is no longer active."},403,origin);
+    if (!safeUser || safeUser.role !== pending.role ||
+        String(safeUser.staff_access?.track || safeUser.role || "member") !== pending.track)
+      return json({error:"This account or role changed during the sign-in handshake."},403,origin);
+    const elevated = Number(safeUser.staff_access?.level) > 2;
     if (!body.permission_granted) {
-      const token = await createSession(pending.user_id,env,{
+      const lockedUser = elevated
+        ? (pending.track === "lord_vader"
+          ? {...safeUser,role:"member",is_lord_vader:0,is_inquisitor:0,is_grand_inquisitor:0}
+          : {...safeUser,is_inquisitor:0,is_grand_inquisitor:0})
+        : safeUser;
+      const access = elevated ? staffCapabilities(lockedUser) : safeUser.staff_access;
+      const responseUser = elevated ? {...lockedUser,staff_access:access,rank_name:access.rank_name} : safeUser;
+      const token = await createSession(pending.user_id,env,elevated ? {
         privileged_login_locked:pending.track,
         ...(pending.track==="grand_inquisitor"?{grand_inquisitor_locked:true}:{lord_vader_locked:true})
-      });
-      const limited=pending.track==="lord_vader"
-        ? {...safeUser,role:"member",is_lord_vader:0,is_inquisitor:0,is_grand_inquisitor:0}
-        : {...safeUser,is_inquisitor:0,is_grand_inquisitor:0};
-      const access=staffCapabilities(limited);
-      const ordinaryUser={...limited,staff_access:access,rank_name:access.rank_name};
+      } : {location_consent_choice:body.consent_choice});
+      const outcome = body.consent_choice === "decline" ? "consent_declined" : "permission_denied";
       await recordSecurityEvent(env,request,{
-        eventType:"auth.privileged_login_handshake",outcome:"permission_denied",
-        actorId:pending.user_id,details:{track:pending.track,privileged_tier_locked:true,coordinates_collected:false}
+        eventType:"auth.location_consent",outcome,actorId:pending.user_id,
+        details:{role:safeUser.role,track:pending.track,consent_version:body.consent_version,
+          consent_choice:body.consent_choice,privileged_tier_locked:elevated,coordinates_collected:false}
       });
       await recordSecurityEvent(env,request,{
-        eventType:"auth.login",outcome:"success_limited",actorId:pending.user_id,
-        details:{track:pending.track,privileged_tier_locked:true}
+        eventType:"auth.login",outcome:elevated?"success_limited":"success",actorId:pending.user_id,
+        details:{role:safeUser.role,track:pending.track,location_consent:outcome,privileged_tier_locked:elevated}
       });
-      return json({user:ordinaryUser,privileged_login_locked:pending.track,[pending.track+"_locked"]:true},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
+      return json({
+        user:responseUser,location_consent_choice:body.consent_choice,
+        privileged_login_locked:elevated?pending.track:null,
+        [pending.track+"_locked"]:elevated?true:undefined
+      },200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
     }
     const token = await createSession(pending.user_id,env,{
-      privileged_login_verified:true,privileged_login_track:pending.track
+      location_consent_verified:true,location_consent_version:body.consent_version,
+      location_consent_track:pending.track,
+      ...(elevated?{privileged_login_verified:true,privileged_login_track:safeUser.staff_access.track}:{})
     });
     await recordSecurityEvent(env,request,{
-      eventType:"auth.privileged_login_handshake",outcome:"permission_granted",
+      eventType:"auth.location_consent",outcome:"permission_granted",
       actorId:pending.user_id,details:{
-        track:pending.track,location_capture:"browser_geolocation",
+        role:safeUser.role,track:pending.track,consent_version:body.consent_version,
+        consent_choice:"allow",purpose:"account_security_audit",location_capture:"browser_geolocation",
         latitude:body.latitude,longitude:body.longitude,accuracy_m:body.accuracy_m,
         browser_position_timestamp:Number.isFinite(body.position_timestamp)?body.position_timestamp:null
       }
     });
     await recordSecurityEvent(env,request,{
       eventType:"auth.login",outcome:"success",actorId:pending.user_id,
-      details:{track:pending.track,permission_prompt_accepted:true}
+      details:{role:safeUser.role,track:pending.track,location_consent:"permission_granted"}
     });
-    return json({user:safeUser,privileged_login_verified:true,privileged_track:pending.track},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
+    return json({user:safeUser,location_consent_verified:true,location_consent_version:body.consent_version},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
   }
   if(url.pathname==="/api/god/bot-publish" && request.method==="POST"){
     const actor=await requireUser(request,env);
