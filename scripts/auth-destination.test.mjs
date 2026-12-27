@@ -37,7 +37,9 @@ test("root sends active sessions to profiles and visitors to the login screen", 
   const auth = read("auth.html");
   assert.match(root, /fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
   assert.match(root, /if\(data\?\.user\)\{location\.replace\(profile\);return;\}/);
-  assert.match(root, /const login="\/auth\.html\?mode=login&next="/);
+  assert.match(root, /const authParams=new URLSearchParams\(\{mode:incoming\.get\("mode"\)==="register"\?"register":"login",next:safeNext\}\)/);
+  assert.match(root, /const login="\/auth\.html\?"\+authParams\.toString\(\)/);
+  assert.match(root, /candidate\.origin===location\.origin/);
   assert.doesNotMatch(root, /id="ecosystem"|kf-realm-atlas|home-activity-list/);
   assert.doesNotMatch(root + legacy, /id="(?:login-panel|register-panel)"/);
   assert.doesNotMatch(auth, /nav\.js|kf-header/);
