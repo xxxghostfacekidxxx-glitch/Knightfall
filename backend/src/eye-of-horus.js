@@ -81,9 +81,9 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
   const limit=Math.max(1,Math.min(100,Math.trunc(Number(url.searchParams.get("limit")||50))));
   try{
    const rows=await env.DB.prepare(
-    "SELECT id,actor_id,source_ip,user_agent,event_type,outcome,details,event_hash,created_at FROM security_events WHERE id IN (SELECT id FROM security_events WHERE event_type IN ('auth.location_consent','auth.privileged_login_handshake') ORDER BY id DESC LIMIT ?) ORDER BY id ASC"
+    "SELECT id,actor_id,source_ip,user_agent,event_type,outcome,details,event_hash,created_at FROM security_events WHERE id IN (SELECT id FROM security_events WHERE event_type IN ('auth.location_consent','auth.privileged_login_handshake','legal.policy_acceptance','legal.eula_acceptance') ORDER BY id DESC LIMIT ?) ORDER BY id ASC"
    ).bind(limit).all();
-   return respond({kind:"location-consent-audit",items:rows.results||[],limit,chronological:true,includes_declines_and_failures:true});
+   return respond({kind:"location-consent-audit",items:rows.results||[],limit,chronological:true,includes_declines_and_failures:true,includes_policy_acceptance:true});
   }catch{return respond({error:"Privileged location audit is unavailable."},503);}
  }
  if(url.pathname===prefix+"/military-library"){try{return respond(await searchMilitaryLibrary(env,url.searchParams.get("q")||"",Number(url.searchParams.get("offset")||0)));}catch{return respond({error:"Library query unavailable."},503);}}
