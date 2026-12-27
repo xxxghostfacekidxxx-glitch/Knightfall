@@ -2692,13 +2692,13 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (mode === "email_only" && !await reserveEmailOnlyCapacity(env.DB, request.headers.get("CF-Connecting-IP"))) {
       return json({error:"Signup is busy. Please try again later."},429,origin);
     }
+    const passwordHash = await hashPassword(password);
+    const sent = await beginEmailSignup(env, {username,email,displayName,passwordHash,returnTo:body.next});
+    if (!sent) return json({error:"We couldn’t send a verification email. Please try again shortly."},503,origin);
     await recordSecurityEvent(env,request,{
       eventType:"legal.eula_acceptance",outcome:"accepted",
       details:{eula_version:"2026-12-26",terms_version:"2026-12-26",privacy_version:"2026-12-26",username}
     });
-    const passwordHash = await hashPassword(password);
-    const sent = await beginEmailSignup(env, {username,email,displayName,passwordHash,returnTo:body.next});
-    if (!sent) return json({error:"We couldn’t send a verification email. Please try again shortly."},503,origin);
     return json({verification_required:true},202,origin,{"cache-control":"no-store"});
   }
   if (url.pathname === "/api/auth/verify-email" && request.method === "POST") {
