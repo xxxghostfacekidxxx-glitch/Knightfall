@@ -55,7 +55,7 @@ function fixture(t) {
     return {...bind(),bind};
   }
   const env={
-    SESSIONS:{async get(key){const user_id={"session:owner":1,"session:partner":2}[key];return user_id?{user_id,expires_at:Date.now()+60000,...(user_id===1?{privileged_login_verified:true,privileged_login_track:"lord_vader"}:{})}:null;}},
+    SESSIONS:{async get(key){const user_id={"session:owner":1,"session:partner":2}[key];return user_id?{user_id,expires_at:Date.now()+60000,...(user_id===1?{privileged_login_verified:true,privileged_login_track:"lord_vader"}:user_id===2?{privileged_login_verified:true,privileged_login_track:"inquisitor"}:{})}:null;}},
     DB:{prepare,async batch(queries){
       db.exec("BEGIN");
       try {const results=[]; for (const query of queries) results.push(await query.run()); db.exec("COMMIT");return results;}
