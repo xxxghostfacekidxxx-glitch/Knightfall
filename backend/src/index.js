@@ -2646,6 +2646,14 @@ For complex questions, organize the answer clearly and provide actionable detail
         }
         const safeUser=await readAuthenticatedAccount(env,user.id);
         if(!safeUser)return oauthFailure("account_unavailable",saved?.return_to);
+        const currentPolicyAcceptance=await env.DB.prepare(
+          "SELECT id FROM security_events WHERE actor_id=? AND event_type IN ('legal.eula_acceptance','legal.policy_acceptance') AND outcome IN ('accepted','account_created') AND json_extract(details,'$.eula_version')=? AND json_extract(details,'$.terms_version')=? AND json_extract(details,'$.privacy_version')=? ORDER BY id DESC LIMIT 1"
+        ).bind(user.id,"2026-12-27","2026-12-27","2026-12-27").first();
+        if(currentPolicyAcceptance){
+          const token=await createSession(user.id,env);
+          await recordSecurityEvent(env,request,{eventType:"auth.login",outcome:"success",actorId:user.id,details:{role:safeUser.role,provider,policy_version:"2026-12-27",policy_acknowledgement:"current"}});
+          return new Response(null,{status:302,headers:{"location":authDestination(saved.return_to,site),"set-cookie":sessionCookie(token),"cache-control":"no-store","referrer-policy":"no-referrer"}});
+        }
         const track=String(safeUser.staff_access?.track||safeUser.role||"member");
         const challenge=randomToken(32);
         await env.SESSIONS.put("policy-login:"+challenge,JSON.stringify({
@@ -2768,6 +2776,14 @@ For complex questions, organize the answer clearly and provide actionable detail
     if (!safeUser) {
       await recordSecurityEvent(env, request, { eventType: "auth.login", outcome: "inactive_account" });
       return json({error:"Invalid username/email or password."},401,origin);
+    }
+    const currentPolicyAcceptance=await env.DB.prepare(
+      "SELECT id FROM security_events WHERE actor_id=? AND event_type IN ('legal.eula_acceptance','legal.policy_acceptance') AND outcome IN ('accepted','account_created') AND json_extract(details,'$.eula_version')=? AND json_extract(details,'$.terms_version')=? AND json_extract(details,'$.privacy_version')=? ORDER BY id DESC LIMIT 1"
+    ).bind(user.id,"2026-12-27","2026-12-27","2026-12-27").first();
+    if(currentPolicyAcceptance){
+      const token=await createSession(user.id,env);
+      await recordSecurityEvent(env,request,{eventType:"auth.login",outcome:"success",actorId:user.id,details:{role:safeUser.role,policy_version:"2026-12-27",policy_acknowledgement:"current"}});
+      return json({user:safeUser,policy_acknowledged:true,policy_version:"2026-12-27"},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
     }
     const track = String(safeUser.staff_access?.track || safeUser.role || "member");
     const challenge = randomToken(32);
