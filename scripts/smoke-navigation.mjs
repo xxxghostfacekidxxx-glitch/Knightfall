@@ -178,7 +178,7 @@ try {
 
         const next = "/account.html?from=legacy#account-tools";
         await page.goto(origin + "/index.html?mode=register&next=" + encodeURIComponent(next));
-        await page.waitForURL(url => url.pathname === "/auth.html" && url.searchParams.get("next") === next);
+        await page.waitForURL(url => url.pathname === "/auth.html" && url.searchParams.get("next") === next,{waitUntil:"domcontentloaded"});
         await page.getByRole("heading", { name: "Create a Knightfall account" }).waitFor();
         assert.equal(await page.locator("[data-provider]").count(), 0);
         await page.getByLabel("Display name").fill("Fixture");
