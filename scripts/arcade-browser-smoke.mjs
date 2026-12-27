@@ -493,11 +493,20 @@ try {
       const response = await page.goto(base + "/arcade/hosted/arcade-cabinet.html?game=" + encodeURIComponent(id), { waitUntil: "domcontentloaded", timeout: 10000 });
       if (!response || response.status() !== 200) throw new Error("HTTP " + (response?.status() ?? "no response"));
       await page.locator("#start").tap({ timeout: 3000 });
-      await page.locator("#game").tap({ position: { x: 180, y: 140 }, timeout: 3000 });
+      const gameBox = await page.locator("#game").boundingBox();
+      if (!gameBox) throw new Error("game canvas has no touchable bounds");
+      const logicalTarget = id === "tower-shooter" ? { x: 224, y: 154 } : { x: 468, y: 364 };
+      await page.locator("#game").tap({
+        position: {
+          x: logicalTarget.x * gameBox.width / 960,
+          y: logicalTarget.y * gameBox.height / 600
+        },
+        timeout: 3000
+      });
       await page.waitForTimeout(100);
       let state = await page.locator("#game-state").innerText();
       if (!/running/i.test(state)) throw new Error("touch start did not enter running state: " + state);
-      if (id === "tower-shooter" && Number(await page.locator("#score").innerText()) < 10) throw new Error("touch did not place a defense tower and award placement points");
+      if (id === "tower-shooter" && Number(await page.locator("#score").innerText()) < 10) throw new Error("touch at the center of the first defense tile did not place a tower and award placement points");
       if (id === "hexgl" || id === "trigger-rally") {
         await page.waitForTimeout(2200);
         state = await page.locator("#game-state").innerText();
