@@ -8,7 +8,7 @@ test("security telemetry stores server-observed connection context without crede
   let inserted = null;
   const env = { DB: { prepare(sql) {
     return { bind(...args) { this.args = args; return this; }, async run() { inserted = this.args; return { meta: { changes: 1 } }; } };
-  } } } };
+  } } };
   const request = new Request("https://api.ash-fall.com/api/auth/login", {
     method: "POST",
     headers: {
