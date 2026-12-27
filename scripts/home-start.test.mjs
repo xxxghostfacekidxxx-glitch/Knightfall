@@ -16,7 +16,9 @@ test("Knightfall root is a session-aware entry point, not a public homepage",()=
   assert.match(html,/response\.status===401\|\|response\.status===403/);
   assert.match(html,/data\?\.session_pending===false/);
   assert.match(html,/const profile="\/profile\.html"/);
-  assert.match(html,/const login="\/auth\.html\?mode=login&next="/);
+  assert.match(html,/const authParams=new URLSearchParams\(\{mode:incoming\.get\("mode"\)==="register"\?"register":"login",next:safeNext\}\)/);
+  assert.match(html,/const login="\/auth\.html\?"\+authParams\.toString\(\)/);
+  assert.match(html,/candidate\.origin===location\.origin/);
   assert.match(html,/serviceWorker\.register\("\/sw\.js"\)/);
   assert.match(sw,/knightfall-shell-v144/);
   assert.match(sw,/const freshEntry=url\.pathname===\"\/\"\|\|url\.pathname===\"\/index\.html\"\|\|url\.pathname===\"\/auth\.html\"/);
