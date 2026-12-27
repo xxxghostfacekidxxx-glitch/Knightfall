@@ -48,14 +48,14 @@ try {
      shared:document.querySelectorAll('link[href="/theme.css"][rel="stylesheet"]').length,
      scope:document.body.dataset.kfThemeScope,
      paint:getComputedStyle(document.body).getPropertyValue("--kf-realm-glow").trim(),
-     tail:document.head.querySelector('link[data-kf-canonical-theme]')?.nextElementSibling?.hasAttribute("data-kf-layout-tail")
+     sharedLast:[...document.querySelectorAll('link[rel="stylesheet"]')].at(-1)?.getAttribute("href")
     }));
     assert.equal(before.shared,1,route);
     for(const style of locals){
      const owner=style===locals[0]&&route==="/theme-crew.html";
      assert.equal(requests.filter(path=>path===style).length,owner?1:0,`${route} must not request ${style} unless it owns it`);
     }
-    if(route==="/force-order-charter.html")assert.equal(before.tail,true,"site viewport structure is the last stylesheet");
+    if(route==="/force-order-charter.html")assert.equal(before.sharedLast,"/theme.css","shared theme must follow the page-owned Force Order stylesheet");
     const after=await page.evaluate(scope=>{
      if(!window.KnightfallThemeCrew.preview("egyptian_eclipse",scope))throw Error("Preview rejected");
      return {
