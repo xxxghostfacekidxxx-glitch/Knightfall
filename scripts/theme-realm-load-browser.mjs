@@ -52,7 +52,7 @@ try {
     }));
     assert.equal(before.shared,1,route);
     for(const style of locals){
-     const owner=(style===locals[0]&&route==="/")||(style===locals[1]&&route==="/theme-crew.html");
+     const owner=style===locals[0]&&route==="/theme-crew.html";
      assert.equal(requests.filter(path=>path===style).length,owner?1:0,`${route} must not request ${style} unless it owns it`);
     }
     if(route==="/force-order-charter.html")assert.equal(before.tail,true,"site viewport structure is the last stylesheet");
