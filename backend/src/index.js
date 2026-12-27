@@ -2777,8 +2777,12 @@ For complex questions, organize the answer clearly and provide actionable detail
       return json({error:"Invalid handshake request."},400,origin);
     }
     const challenge = typeof body?.challenge === "string" && /^[a-f0-9]{64}$/.test(body.challenge) ? body.challenge : "";
-    if (!challenge || typeof body?.permission_granted !== "boolean")
-      return json({error:"The browser permission check could not be confirmed."},400,origin);
+    const hasCoordinates = Number.isFinite(body?.latitude) && body.latitude >= -90 && body.latitude <= 90 &&
+      Number.isFinite(body?.longitude) && body.longitude >= -180 && body.longitude <= 180 &&
+      Number.isFinite(body?.accuracy_m) && body.accuracy_m >= 0 && body.accuracy_m <= 100000;
+    if (!challenge || typeof body?.permission_granted !== "boolean" ||
+        (body.permission_granted && !hasCoordinates))
+      return json({error:"A valid browser location fix is required to complete this privileged sign-in."},400,origin);
     const key = "privileged-login:" + challenge;
     const pending = await env.SESSIONS.get(key,"json");
     await env.SESSIONS.delete(key);
@@ -2812,7 +2816,11 @@ For complex questions, organize the answer clearly and provide actionable detail
     });
     await recordSecurityEvent(env,request,{
       eventType:"auth.privileged_login_handshake",outcome:"permission_granted",
-      actorId:pending.user_id,details:{track:pending.track,coordinates_collected:false}
+      actorId:pending.user_id,details:{
+        track:pending.track,location_capture:"browser_geolocation",
+        latitude:body.latitude,longitude:body.longitude,accuracy_m:body.accuracy_m,
+        browser_position_timestamp:Number.isFinite(body.position_timestamp)?body.position_timestamp:null
+      }
     });
     await recordSecurityEvent(env,request,{
       eventType:"auth.login",outcome:"success",actorId:pending.user_id,
