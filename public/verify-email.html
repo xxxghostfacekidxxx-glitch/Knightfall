@@ -52,7 +52,10 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok || data.verified !== true) throw Error(data.error || "Verification is temporarily unavailable.");
         password.value = "";
-        location.replace(authDestination(data.next, location.origin));
+        const loginUrl = new URL("/auth.html", location.origin);
+        loginUrl.searchParams.set("next", authDestination(data.next, location.origin));
+        loginUrl.searchParams.set("verified", "1");
+        location.replace(loginUrl.href);
       } catch (error) {
         status.textContent = error.message;
         button.disabled = false;
