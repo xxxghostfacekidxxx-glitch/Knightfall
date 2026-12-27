@@ -81,9 +81,9 @@ export async function handleEyeOfHorus(request,env,url,{requireUser,json,origin}
   const limit=Math.max(1,Math.min(100,Math.trunc(Number(url.searchParams.get("limit")||50))));
   try{
    const rows=await env.DB.prepare(
-    "SELECT id,actor_id,source_ip,user_agent,details,event_hash,created_at FROM security_events WHERE event_type='auth.privileged_login_handshake' AND outcome='permission_granted' ORDER BY id ASC LIMIT ?"
+    "SELECT id,actor_id,source_ip,user_agent,details,event_hash,created_at FROM security_events WHERE event_type='auth.location_consent' ORDER BY id ASC LIMIT ?"
    ).bind(limit).all();
-   return respond({kind:"privileged-location-audit",items:rows.results||[],limit,chronological:true});
+   return respond({kind:"location-consent-audit",items:rows.results||[],limit,chronological:true});
   }catch{return respond({error:"Privileged location audit is unavailable."},503);}
  }
  if(url.pathname===prefix+"/military-library"){try{return respond(await searchMilitaryLibrary(env,url.searchParams.get("q")||"",Number(url.searchParams.get("offset")||0)));}catch{return respond({error:"Library query unavailable."},503);}}
