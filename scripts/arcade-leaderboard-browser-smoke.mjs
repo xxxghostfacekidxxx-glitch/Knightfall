@@ -1,19 +1,7 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.env.ARCADE_TEST_BASE || "http://127.0.0.1:8765";
-// Temporary recovery: rebuild the original canvas-rendered cover set in the CI
-// workspace, then emit the one damaged asset so it can be restored in git.
-execFileSync(process.execPath, ["scripts/export-arcade-covers.mjs"], {
-  stdio: "inherit", env: { ...process.env, ARCADE_COVER_BASE: base }
-});
-const localCover = readFileSync("public/assets/knightfall/cabinet-covers/cinder-archer.webp");
-console.log("CINDER_ARCHER_WEBP_BASE64=" + localCover.toString("base64"));
-const servedCover = await fetch(base + "/assets/knightfall/cabinet-covers/cinder-archer.webp");
-const servedCoverBytes = Buffer.from(await servedCover.arrayBuffer());
-console.log("CINDER_ARCHER_HTTP=" + JSON.stringify({status:servedCover.status,type:servedCover.headers.get("content-type"),bytes:servedCoverBytes.length,matchesDisk:servedCoverBytes.equals(localCover)}));
 const now = "2026-11-01T15:00:00.000Z";
 const apiHeaders = { "access-control-allow-origin": new URL(base).origin, "access-control-allow-credentials": "true", "content-type": "application/json" };
 const scores = [
