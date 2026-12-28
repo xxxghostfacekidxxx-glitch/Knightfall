@@ -53,7 +53,7 @@ async function verifyPopup(width,kind){
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  const calls=await mockApi(page,kind);
  try{
-  const loaded=await page.goto(BASE+"/index.html",{waitUntil:"domcontentloaded",timeout:30000});
+  const loaded=await page.goto(BASE+"/community.html",{waitUntil:"domcontentloaded",timeout:30000});
   assert.equal(loaded.status(),200);
   await page.waitForSelector("#miss-chaos-presence",{timeout:12000});
   await page.waitForFunction(()=>document.querySelector("#miss-chaos-presence")?.dataset.dockReady==="true",{timeout:12000});
@@ -106,25 +106,18 @@ async function verifyPopup(width,kind){
   assert.deepEqual(errors.filter(x=>/TypeError|ReferenceError|SyntaxError/.test(x)),[],errors.join("\n"));
  }finally{await page.close();}
 }
-async function verifyFullChat(){
- const page=await browser.newPage({viewport:{width:390,height:850},acceptDownloads:true});
- const errors=[];page.on("pageerror",e=>errors.push(e.message));
- const calls=await mockApi(page,"member");
+async function verifyPrivateWorkspaceHandoff(){
+ const page=await browser.newPage({viewport:{width:390,height:850}});
  try{
+  await page.route("https://miss-chaos.ash-fall.com/**",route=>route.fulfill({
+   status:200,contentType:"text/html",
+   body:"<!doctype html><title>Private Miss Chaos workspace</title><main>Private workspace reached.</main>"
+  }));
   const loaded=await page.goto(BASE+"/miss-chaos.html",{waitUntil:"domcontentloaded",timeout:30000});
   assert.equal(loaded.status(),200);
-  await page.locator("#chat-form .mc-attach-input").waitFor({state:"attached",timeout:15000});
-  const png=await syntheticPhoto(page);
-  await page.locator("#chat-form .mc-attach-input").setInputFiles({name:"design.png",mimeType:"image/png",buffer:png});
-  await page.locator(".mc-attachment-preview:not([hidden])").waitFor();
-  // Image-only sending is supported: the prompt defaults to a visual description.
-  await page.click("#send-button");
-  await page.waitForFunction(()=>document.querySelector("#chat-messages")?.textContent.includes("I can see a pink shape"),{timeout:15000});
-  assert.equal(calls.length,1);
-  assert.match(calls[0].message,/Describe this image/);
-  assert.match(calls[0].image,/^data:image\/jpeg;base64,/);
-  await page.locator("#chat-form .mc-attachment-preview").waitFor({state:"hidden",timeout:10000});
-  assert.deepEqual(errors.filter(x=>/TypeError|ReferenceError|SyntaxError/.test(x)),[],errors.join("\n"));
+  await page.waitForURL("https://miss-chaos.ash-fall.com/",{timeout:10000});
+  await page.getByText("Private workspace reached.").waitFor();
+  assert.equal(new URL(page.url()).origin,"https://miss-chaos.ash-fall.com");
  }finally{await page.close();}
 }
 async function verifyImageLibrary(){
@@ -146,7 +139,7 @@ try{
  await verifyPopup(390,"owner");
  await verifyPopup(1280,"owner");
  await verifyPopup(390,"member");
- await verifyFullChat();
+ await verifyPrivateWorkspaceHandoff();
  await verifyImageLibrary();
- console.log("Miss Chaos photo chat, private mode and Image Library verified in mobile/desktop Chromium.");
+ console.log("Knightfall companion dock, private workspace handoff and Image Library verified in mobile/desktop Chromium.");
 }finally{await browser.close();}
