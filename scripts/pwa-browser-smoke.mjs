@@ -32,6 +32,8 @@ try {
   await page.waitForURL(url => url.pathname === "/auth.html" &&
     url.searchParams.get("mode") === "login" &&
     url.searchParams.get("next") === "/profile.html", { timeout: 6000 });
+  assert.ok(await page.locator("#login-panel").isVisible(),"Guest redirect must land on the actual sign-in form");
+  assert.equal(await page.locator("#register-panel").count(),1,"Registration remains available from the login-first entry");
   assert.equal(manifestHref, "/manifest.webmanifest");
   const manifestResponse = await page.request.get(base + "/manifest.webmanifest");
   assert.equal(manifestResponse.status(), 200);
