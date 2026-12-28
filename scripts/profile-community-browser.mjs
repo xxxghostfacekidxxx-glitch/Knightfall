@@ -118,7 +118,10 @@ async function scenario(title,viewport,own,profileLayout=null){
     const nav=page.locator("#profile-quick-links");
     assert.ok(await nav.isVisible(),"Quick links visible");
     if(own){
-      assert.ok(await nav.locator('a[href="/profile-edit.html"]').isVisible());
+      const accountTools=nav.locator('a[href="/account.html"]');
+      assert.ok(await accountTools.isVisible(),"Profile owner is directed to the consolidated account tools page");
+      assert.match(await accountTools.textContent(),/Your Account & Profile Tools/);
+      assert.equal(await nav.locator('a[href="/profile-edit.html"]').count(),0,"Legacy standalone editor is no longer the owner quick-link destination");
       assert.equal(await nav.locator('a[href*="mascot-room.html?user="]').count(),0);
     }else{
       assert.equal(await nav.locator('a[href="/profile-edit.html"]').count(),0);
