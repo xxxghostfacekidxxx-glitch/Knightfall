@@ -132,7 +132,7 @@ try {
         const rights=staffCapabilities({status:"active",...session.user});
         assert.equal(await foundry.count(),rights.can_create?1:0,"Foundry entrance follows Worker permissions");
         if(rights.can_create)assert.equal(await foundry.getAttribute("href"),"/devil-tools.html");
-        assert.equal(await page.locator("[data-kf-access=can_create]").first().isVisible(),rights.can_create);
+        assert.equal(await foundry.isVisible(),rights.can_create,"Creator Foundry navigation visibility follows Worker permissions");
         assert.equal(await nav.locator(".kf-handoff-link").isVisible(),rights.can_handoff);
         // Close the current dropdown before opening another; its scroll panel can cover sibling summaries.
         await page.keyboard.press("Escape");
