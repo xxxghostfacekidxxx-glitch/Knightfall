@@ -5,8 +5,8 @@ import {runInNewContext} from 'node:vm';
 const src=readFileSync(new URL('../public/mascot-renderer.js',import.meta.url),'utf8');
 const core=readFileSync(new URL('../public/mascot-qt2d.js',import.meta.url),'utf8');
 function fixture(window={}){
- let requests=0;class Image{constructor(){this.complete=true;this.naturalWidth=256;this.naturalHeight=256;requests++}addEventListener(){}set src(value){this.url=value;if(value.includes('/qt-atlases/'))this.naturalWidth=this.naturalHeight=520}}
- const ctx={window,Image,document:{}};runInNewContext(src,ctx);runInNewContext(core,ctx);return {r:window.KnightfallQT2D,requests:()=>requests};
+ let requests=0;const imagePaths=[];class Image{constructor(){this.complete=true;this.naturalWidth=256;this.naturalHeight=256;requests++}addEventListener(){}set src(value){this.url=value;imagePaths.push(value);if(value.includes('/qt-atlases/'))this.naturalWidth=this.naturalHeight=520}}
+ const ctx={window,Image,document:{}};runInNewContext(src,ctx);runInNewContext(core,ctx);return {r:window.KnightfallQT2D,requests:()=>requests,imagePaths:()=>imagePaths.slice()};
 }
 test('compiled clips sample boundaries, clamp and reduce motion',()=>{const {r}=fixture(),c=r.compileClip({loop:true,frames:[{ms:100,name:'idle'},{ms:50,name:'blink'}]});assert.equal(r.sample(c,100).name,'blink');assert.equal(r.sample(c,150).name,'idle');assert.equal(r.sample(c,110,true).name,'idle');assert.equal(r.compileClip({frames:[{ms:0}]}),null);assert.equal(r.sample(r.compileClip({frames:[{ms:100},{ms:50,name:'last'}]}),900).name,'last')});
 test('layer geometry stable z order and bounds',()=>{const {r}=fixture(),body={x:0,y:0,width:100,height:200},layers=r.layout(body,[{z:2,name:'hat'},{z:0,name:'aura'},{z:1,name:'pet'},{z:3,anchor:{x:.9,y:0,w:.3,h:.5}}]);assert.equal(layers.map(x=>x.name).join(','),'aura,pet,hat');assert.equal(layers[2].rect.height,200);assert.equal(r.validAnchor({x:0,y:0,w:1,h:1}),true);assert.equal(r.validAnchor({x:0,y:0,w:0,h:1}),false)});
@@ -110,11 +110,11 @@ test('Vexwing and Cryptglow use one four-pose QT2D atlas each',()=>{
 
 
 test('every one of the 31 QT vector adoption species and five earned forms has a functioning game atlas',()=>{
- const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests}=fixture();
+ const root=new URL('../public/',import.meta.url),manifest=JSON.parse(readFileSync(new URL('assets/devil-tools/neon-nuisances/manifest.json',root),'utf8')),{r,requests,imagePaths}=fixture();
  const roster=manifest.characters.filter(c=>c.availability!=='art-preview-only');assert.equal(roster.length,34);
  const vector=roster.filter(c=>c.svg.includes('/qt-'));assert.equal(vector.length,31);assert.equal(roster.filter(c=>c.svg.endsWith('.webp')).length,3);
  assert.equal(vector.filter(c=>c.evolvedVariants).length,5);
- for(const c of vector){for(const [variants,evolved] of [[c.variants,false],...(c.evolvedVariants?[[c.evolvedVariants,true]]:[])]){const path='assets/devil-tools/neon-nuisances/qt-atlases/qt-'+c.id+(evolved?'-evolved':'');const atlas=JSON.parse(readFileSync(new URL(path+'.json',root),'utf8'));assert.equal(atlas.source,variants.idle);assert.equal(Object.keys(atlas.frames).length,4);assert.ok(statSync(new URL(path+'.svg',root)).size>0);const before=requests(),a=r.actor(variants.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}}
+ for(const c of vector){for(const [variants,evolved] of [[c.variants,false],...(c.evolvedVariants?[[c.evolvedVariants,true]]:[])]){const path='assets/devil-tools/neon-nuisances/qt-atlases/qt-'+c.id+(evolved?'-evolved':'');const atlas=JSON.parse(readFileSync(new URL(path+'.json',root),'utf8'));assert.equal(atlas.source,variants.idle);assert.equal(Object.keys(atlas.frames).length,4);assert.ok(statSync(new URL(path+'.svg',root)).size>0);const before=requests(),pathCount=imagePaths().length,a=r.actor(variants.idle),calls=[];a.setPose('mischief',0);assert.equal(a.draw({drawImage(...x){calls.push(x)}},0,0,100,100,1),true);assert.equal(requests(),before+1);const requested=imagePaths().slice(pathCount);assert.equal(requested.length,1,c.id+' must use one atlas image');assert.match(requested[0],new RegExp('/qt-atlases/qt-'+c.id+(evolved?'-evolved':'')+'\\.svg'),c.id+' must select its dedicated atlas');assert.equal(calls[0][1],262);assert.equal(calls[0][2],262);assert.equal(calls[0].length,9);}}
 });
 
 
