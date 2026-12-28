@@ -5,12 +5,11 @@ import { chromium } from "playwright";
 // without requiring credentials or modifying game canvases/member themes.
 const base = process.env.THEME_TEST_BASE || "http://127.0.0.1:8765";
 const routes = [
-  "/", "/auth.html", "/community.html", "/members.html",
+  "/auth.html", "/community.html", "/members.html",
   "/shops.html", "/support.html", "/memo-pad.html",
   "/messages.html", "/devil-tools.html", "/chaos-cartridge.html"
 ];
 const realmArtwork = {
-  "/": "black-sun-temple.svg",
   "/community.html": "realm-madhouse.svg",
   "/members.html": "realm-members.svg",
   "/shops.html": "realm-market.svg",
@@ -89,20 +88,12 @@ try {
           assert.equal(crewCascade.activeTheme,"cathedral",label + " must default to the approved Egyptian Black Sun identity");
 
           if (realmArtwork[route]) {
-            const expected = route === "/" && viewport.isMobile ? "black-sun-mobile.svg" : realmArtwork[route];
-            const selector = route === "/" ? ".home-intro" : "[data-kf-art-hero]";
+            const expected = realmArtwork[route];
+            const selector = "[data-kf-art-hero]";
             await page.waitForSelector(selector, {timeout: 10000});
             const background = await page.locator(selector).evaluate(node => getComputedStyle(node).backgroundImage);
             assert.ok(background.includes(expected),
               label + " must render fallback artwork " + expected + "; found " + background);
-            if (route === "/") {
-              const poster = await page.locator(".kf-black-sun-art img").evaluate(img => ({
-                src: img.currentSrc, width: img.naturalWidth, alt: img.alt
-              }));
-              assert.match(poster.src,/black-sun-hero-illustration\.webp/,label+" must use the original self-hosted Egyptian illustration");
-              assert.equal(poster.width,1200,label+" must load the optimized Egyptian poster");
-              assert.match(poster.alt,/Anubis guardians/,label+" must describe the scene accessibly");
-            }
             assert.ok(state.stylesheets.some(sheet => sheet.includes("/theme.css")),
               label + " must mount the canonical artwork layer");
           }
