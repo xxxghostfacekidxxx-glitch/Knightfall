@@ -139,9 +139,10 @@ async function run(name,width,height){
     'Switching disciplines must not destroy an unfinished creator draft');
   const briefText=await page.locator('#crucible-preview').textContent();
   assert.match(briefText,/Proposed workflow \(not yet executed\)/);
+  const memosBeforeCrucible=notes.length;
   await page.locator('#crucible-save').click();
   await page.waitForFunction(()=>document.querySelector('#crucible-status')?.textContent.includes('Saved privately'));
-  assert.equal(notes.length,3,'Crucible save must create exactly one authenticated private memo');
+  assert.equal(notes.length,memosBeforeCrucible+1,'Crucible save must create exactly one authenticated private memo');
   assert.match(notes[0].body,/My original little imp/);
   const kitDownload=page.waitForEvent('download');
   await page.locator('#crucible-export-kit').click();
