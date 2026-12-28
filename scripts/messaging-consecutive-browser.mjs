@@ -164,25 +164,10 @@ async function exercise(name,viewport,mode,{pendingSession=false,keyboardHeight=
   }
   if(mode==="dock"){
    await page.goto("https://ash-fall.com/privacy.html",{waitUntil:"domcontentloaded"});
-   const dock=page.locator('#miss-chaos-presence[data-dock-ready="true"]');
-   await dock.waitFor({state:"visible"});
-   await page.locator("#miss-chaos-launcher").tap();
-   await page.locator("#mc-input").fill("A draft, never sent");
-   await setKeyboardViewport(page,keyboardHeight,24);
-   await page.waitForFunction(()=>parseFloat(document.querySelector("#miss-chaos-presence")
-    .style.getPropertyValue("--mc-visual-bottom-clearance"))>0);
-   await checkInboxTargets(page,["#mc-input","#mc-send","#mc-close"]);
-   await page.evaluate(()=>{
-    const dialog=document.createElement("dialog");dialog.id="fixture-page-modal";
-    dialog.innerHTML='<button type="button">Other page control</button>';document.body.append(dialog);dialog.showModal();
-   });
-   await page.locator("#miss-chaos-presence.mc-overlay-suspended").waitFor({state:"attached"});
-   await checkInboxTargets(page,["#fixture-page-modal button"]);
-   await page.locator("#fixture-page-modal").evaluate(dialog=>dialog.close());
-   await page.locator("#miss-chaos-presence:not(.mc-overlay-suspended)").waitFor({state:"attached"});
-   await setKeyboardViewport(page,viewport.height);
-   assert.equal(await page.locator("#mc-input").inputValue(),"A draft, never sent");
-   console.log("PASS",name,"keyboard-safe dock and draft recovery after page modal");
+   assert.equal(await page.locator("#miss-chaos-presence").count(),0,"The private companion must not be mounted site-wide on public Knightfall pages");
+   assert.equal(await page.locator('script[src*="miss-chaos-presence"]').count(),0);
+   assert.deepEqual(errors,[]);
+   console.log("PASS",name,"public privacy page remains isolated from private Miss Chaos");
    return;
   }
   if(mode==="inbox"){
