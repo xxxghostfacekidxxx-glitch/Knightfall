@@ -59,7 +59,10 @@ test('featured artwork is cache refreshed in Sanctuary, rooms, member profiles a
   'public/mascot-trials.html':'/mascot-trials.js?v=20261115-starforms1',
   'public/profile.html':'/profile-mascots.js?v=20261115-starforms1'
  };
- for(const [path,expected] of Object.entries(checks))assert.ok(read(path).includes(expected),path+' must load refreshed storybook pet art');
+ for(const [path,expected] of Object.entries(checks)){
+  const actual=read(path);
+  assert.ok(actual.includes(expected),path+' must load refreshed storybook pet art; expected '+expected);
+ }
 });
 
 
