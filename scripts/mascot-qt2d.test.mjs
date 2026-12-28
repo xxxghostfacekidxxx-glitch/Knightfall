@@ -232,8 +232,8 @@ test('Trouble room care changes costume fit immediately from the mutation withou
  }
  const nodes=new Map(),q=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id)};
  const feed=new Node();feed.dataset.care='feed';
- const document={getElementById:q,querySelectorAll:()=>[feed],createElement:()=>new Node(),dispatchEvent(){}};
- const window={matchMedia:()=>({matches:false}),setTimeout(){}};
+ const document={getElementById:q,querySelectorAll:()=>[feed],createElement:()=>new Node(),dispatchEvent(){},addEventListener(){},removeEventListener(){}};
+ const window={matchMedia:()=>({matches:false}),setTimeout(){},addEventListener(){},removeEventListener(){}};
  class Event{constructor(name,opts){this.type=name;this.detail=opts.detail}}
  const prefix='/assets/devil-tools/neon-nuisances/',outfit=q('room-outfit');
  const gear={asset:prefix+'accessories/scrap_crown.svg'},pet={id:19,species:'trouble',species_name:'Trouble',nickname:'Trouble',level:7,idle:prefix+'premium/trouble/idle-256.webp',growth:{stage:1},equipment:[gear]};
