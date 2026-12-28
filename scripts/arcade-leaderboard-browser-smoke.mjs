@@ -154,6 +154,13 @@ try {
       const source = await cover.getAttribute("src");
       try {
         const result = await cover.evaluate(async img => {
+          if (!img.complete) {
+            await new Promise((resolve, reject) => {
+              img.addEventListener("load", resolve, { once: true });
+              img.addEventListener("error", () => reject(new Error("image load event failed")), { once: true });
+            });
+          }
+          if (img.naturalWidth === 0) throw new Error("image completed without decoded pixels");
           await img.decode();
           return { width: img.naturalWidth, height: img.naturalHeight, lazy: img.loading, alt: img.alt };
         });
