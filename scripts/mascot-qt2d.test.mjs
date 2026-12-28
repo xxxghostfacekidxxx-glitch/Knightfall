@@ -234,6 +234,7 @@ test('Trouble room care changes costume fit immediately from the mutation withou
  const feed=new Node();feed.dataset.care='feed';
  const document={getElementById:q,querySelectorAll:()=>[feed],createElement:()=>new Node(),dispatchEvent(){},addEventListener(){},removeEventListener(){}};
  const window={matchMedia:()=>({matches:false}),setTimeout(){},addEventListener(){},removeEventListener(){}};
+ window.document=document;
  class Event{constructor(name,opts){this.type=name;this.detail=opts.detail}}
  const prefix='/assets/devil-tools/neon-nuisances/',outfit=q('room-outfit');
  const gear={asset:prefix+'accessories/scrap_crown.svg'},pet={id:19,species:'trouble',species_name:'Trouble',nickname:'Trouble',level:7,idle:prefix+'premium/trouble/idle-256.webp',growth:{stage:1},equipment:[gear]};
@@ -243,7 +244,11 @@ test('Trouble room care changes costume fit immediately from the mutation withou
   const path=new URL(url).pathname;fetched.push([path,opts.method||'GET']);assert.ok(Object.hasOwn(replies,path),path);
   return {ok:true,json:async()=>replies[path]};
  }};
- for(const name of ['mascot-renderer.js','mascot-qt2d.js','mascot-care-clock.js','mascot-room.js'])runInNewContext(readFileSync(new URL('../public/'+name,import.meta.url),'utf8'),context);
+ assert.equal(typeof document.addEventListener,'function');
+ for(const name of ['mascot-renderer.js','mascot-qt2d.js','mascot-care-clock.js','mascot-room.js']){
+  runInNewContext(readFileSync(new URL('../public/'+name,import.meta.url),'utf8'),context);
+  assert.equal(typeof context.document.addEventListener,'function',name+' must preserve the document event target');
+ }
  await new Promise(resolve=>setImmediate(resolve));
  assert.match(outfit.children[0].src,/fit-trouble-s1-scrap_crown/);
  const count=outfit.rebuilds;
