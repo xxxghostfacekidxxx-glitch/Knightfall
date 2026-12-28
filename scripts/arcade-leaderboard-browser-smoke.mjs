@@ -139,11 +139,16 @@ try {
     assert.equal(await covers.count(), 15);
     for (const cover of await covers.all()) {
       await cover.scrollIntoViewIfNeeded();
-      const result = await cover.evaluate(async img => {
-        await img.decode();
-        return { width: img.naturalWidth, height: img.naturalHeight, lazy: img.loading, alt: img.alt };
-      });
-      assert.deepEqual(result, { width: 352, height: 148, lazy: "lazy", alt: "" });
+      const source = await cover.getAttribute("src");
+      try {
+        const result = await cover.evaluate(async img => {
+          await img.decode();
+          return { width: img.naturalWidth, height: img.naturalHeight, lazy: img.loading, alt: img.alt };
+        });
+        assert.deepEqual(result, { width: 352, height: 148, lazy: "lazy", alt: "" });
+      } catch (error) {
+        throw new Error("Arcade cover failed browser decode: " + source + " :: " + error.message);
+      }
     }
     assert.ok(![...fetched].some(path => /(?:horror-space-characters|relics-and-icons)\.png$|knightfall-art-runtime\.js$/.test(path)));
     assert.equal([...fetched].filter(path => path.includes("/cabinet-covers/")).length, 16);
