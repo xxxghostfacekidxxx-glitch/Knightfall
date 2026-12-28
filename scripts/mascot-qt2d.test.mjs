@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
+import {createContext,runInContext,runInNewContext} from 'node:vm';
 const src=readFileSync(new URL('../public/mascot-renderer.js',import.meta.url),'utf8');
 const core=readFileSync(new URL('../public/mascot-qt2d.js',import.meta.url),'utf8');
 function fixture(window={}){
@@ -245,9 +245,10 @@ test('Trouble room care changes costume fit immediately from the mutation withou
   return {ok:true,json:async()=>replies[path]};
  }};
  assert.equal(typeof document.addEventListener,'function');
+ const sandbox=createContext(context);
  for(const name of ['mascot-renderer.js','mascot-qt2d.js','mascot-care-clock.js','mascot-room.js']){
-  runInNewContext(readFileSync(new URL('../public/'+name,import.meta.url),'utf8'),context);
-  assert.equal(typeof context.document.addEventListener,'function',name+' must preserve the document event target');
+  runInContext(readFileSync(new URL('../public/'+name,import.meta.url),'utf8'),sandbox);
+  assert.equal(typeof sandbox.document.addEventListener,'function',name+' must preserve the document event target');
  }
  await new Promise(resolve=>setImmediate(resolve));
  assert.match(outfit.children[0].src,/fit-trouble-s1-scrap_crown/);
