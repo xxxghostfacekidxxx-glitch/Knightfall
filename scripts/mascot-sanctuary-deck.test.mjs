@@ -48,7 +48,7 @@ test('Owned, adoption and wardrobe filters are usable and remain hidden on mobil
 test('Companion room displays care feedback and never exposes private stats publicly',()=>{
  assert.match(room,/id="room-companion-summary"/);
  const revision=createHash('sha256').update(roomJs).digest('hex').slice(0,16);
- assert.ok(room.includes('/mascot-room.js?v='+revision));
+ assert.ok(room.includes('/mascot-room.js?v='+revision),'Companion room cache token must equal '+revision);
  assert.match(roomJs,/function syncCareButtons\(\)/);
  assert.match(roomJs,/button\.disabled=visitor\|\|busy\|\|!selected\|\|delay>0/);
  assert.match(roomJs,/if\(!visitor\)\{/);
