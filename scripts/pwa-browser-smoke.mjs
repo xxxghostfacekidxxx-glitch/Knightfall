@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 const base = process.env.PWA_TEST_BASE || "http://127.0.0.1:8765";
 const browser = await chromium.launch({ headless: true });
 const pages = ["/", "/privacy.html", "/account-deletion.html", "/offline.html"];
+let manifestHref = "";
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   for (const path of pages) {
@@ -11,6 +12,7 @@ try {
     assert.equal(response?.status(), 200, path + " should return HTTP 200");
     if (path === "/") {
       assert.ok(await page.locator("main .brand").count(), "login-first entry screen should expose its Knightfall brand inside the main landmark");
+      manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
     } else {
       assert.ok(await page.locator("h1").count(), path + " should have a main heading");
     }
@@ -23,47 +25,14 @@ try {
       assert.ok(width.content <= width.viewport + 1, path + " should not overflow horizontally on a 390px viewport. Offenders: " + JSON.stringify(offenders));
     }
   }
-  await page.goto(base + "/", { waitUntil: "load" });
-  // Actual computed-browser verification of the approved Black Sun Temple site style.
-  await page.waitForFunction(() =>
-    document.body.dataset.kfTheme === "cathedral" &&
-    document.body.dataset.kfRealm === "home" &&
-    getComputedStyle(document.documentElement).getPropertyValue("--kf-bone").trim()==="#ece1d3",
-    null, { timeout: 8000 }
-  );
-  const gothic = await page.evaluate(() => {
-    const brand=document.querySelector(".kf-brand");
-    return {
-      ink:getComputedStyle(document.body).backgroundColor,
-      bone:getComputedStyle(document.documentElement).getPropertyValue("--kf-bone").trim(),
-      crimson:getComputedStyle(document.documentElement).getPropertyValue("--kf-oxblood").trim(),
-      bronze:getComputedStyle(document.documentElement).getPropertyValue("--kf-antique-gold").trim(),
-      crest:brand?getComputedStyle(brand,"::before").backgroundImage:"",
-      backdrop:getComputedStyle(document.body).backgroundImage,
-      hero:getComputedStyle(document.querySelector(".home-intro")).backgroundImage,
-      poster:((image)=>({src:image?.currentSrc||"",width:image?.naturalWidth||0,alt:image?.alt||""}))(document.querySelector(".kf-black-sun-art img")),
-      cartouche:getComputedStyle(document.querySelector(".home-intro"),"::after").backgroundImage,
-      canonicalSheets:[...document.querySelectorAll('link[rel="stylesheet"]')]
-        .filter(node=>new URL(node.href).pathname==="/theme.css").length,
-      floatingMascots:document.querySelectorAll(".gw-character-crew,.gw-ambient,.kf-gravewave-ribbon").length
-    };
-  });
-  // Requiem superseded the older deep-stone canvas. The separate theme browser
-  // suite independently verifies this same midnight shade.
-  assert.equal(gothic.ink,"rgb(9, 10, 11)","Black Sun homepage must use deep obsidian canvas");
-  assert.match(gothic.backdrop,/royal-cartouche\.svg/,"Black Sun background decoration must be visible");
-  assert.match(gothic.hero,/black-sun-mobile\.svg/,"Mobile fallback must retain Egyptian temple artwork");
-  assert.match(gothic.poster.src,/black-sun-hero-illustration\.webp/,"Original Egyptian image must be served locally");
-  assert.equal(gothic.poster.width,1200,"Optimized artwork must load before verification");
-  assert.match(gothic.poster.alt,/Anubis guardians/,"Poster must have descriptive alt text");
-  assert.match(gothic.cartouche,/royal-cartouche\.svg/,"Hero must mount the unobtrusive Egyptian cartouche");
-  assert.equal(gothic.canonicalSheets,1,"Only one canonical theme stylesheet may load");
-  assert.equal(gothic.bone,"#ece1d3");
-  assert.equal(gothic.crimson,"#b25b68");
-  assert.equal(gothic.bronze,"#c7a77c");
-  assert.match(gothic.crest,/eye-of-chaos-crest\.svg/,"New Egyptian Eye of Chaos crest must be live");
-  assert.equal(gothic.floatingMascots,0,"Older Gravewave decorations must not cover site controls");
-  assert.equal(await page.locator('link[rel="manifest"]').getAttribute("href"), "/manifest.webmanifest");
+  // The root is now a login-first entry route, not the old public homepage.
+  // Confirm that a guest is sent to sign-in with a same-origin profile return path.
+  await page.route("https://api.ash-fall.com/**", route => route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"Sign in required"})}));
+  await page.goto(base + "/", { waitUntil: "domcontentloaded" });
+  await page.waitForURL(url => url.pathname === "/auth.html" &&
+    url.searchParams.get("mode") === "login" &&
+    url.searchParams.get("next") === "/profile.html", { timeout: 6000 });
+  assert.equal(manifestHref, "/manifest.webmanifest");
   const manifestResponse = await page.request.get(base + "/manifest.webmanifest");
   assert.equal(manifestResponse.status(), 200);
   const manifest = await manifestResponse.json();
