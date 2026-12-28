@@ -49,7 +49,7 @@ test("auth bootstrap reuse does not create a persistent identity cache",()=>{
   assert.match(source,/\.initial\(\)/);
  }
  assert.match(nav,/available:cloudAccountAvailable/);
- assert.match(nav,/setInterval\(pingActivity, 120000\)/);
+ assert.match(nav,/const scheduleActivityPing=/);\n assert.match(nav,/activityTimer=setTimeout/);
  assert.doesNotMatch(read("messages.html"),/\/api\/activity\/ping|sendActivityPing/);
 });
 test("pet renderer and style assets use one cache key for their actual contents",()=>{
