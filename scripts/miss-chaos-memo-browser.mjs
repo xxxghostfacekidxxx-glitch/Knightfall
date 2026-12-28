@@ -6,6 +6,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const failures=[];
 async function run(name,width,height){
  const context=await browser.newContext({viewport:{width,height}}),page=await context.newPage(),errors=[],sent=[],notes=[],letters=[],chats=[],journals=[],tasks=[],handoff=[],aiRequests=[],chatHistory=[],toolProbes=[];
+ await page.addInitScript(()=>{window.__testClipboard='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__testClipboard=String(value)}}});});
  page.on('pageerror',err=>errors.push(err.message));
  await page.route('https://api.ash-fall.com/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname,method=req.method();
@@ -120,84 +121,8 @@ async function run(name,width,height){
   assert.equal(chats.length,1);
   assert.equal(letters.length,1,'Sending a chat message must not create another memo');
   assert.equal(notes.length,1,'Send must preserve original private memo');
-  // The floating controls must be visible by default on mobile AND desktop.
-  await page.locator('#miss-chaos-presence[data-dock-ready="true"]').waitFor();
-  assert.equal(await page.locator('#miss-chaos-presence').getAttribute('data-minimized'),'false');
-  if(await page.locator('#miss-chaos-presence').getAttribute('data-minimized')==='true'){
-    await page.locator('#mc-restore').click();
-    await page.waitForFunction(()=>document.querySelector('#miss-chaos-presence')?.dataset.minimized==='false');
-  }
-  assert.equal(await page.locator('#mc-restore').isHidden(),true,'Restore tab must hide after expanding the toolbar');
-  await page.locator('#mc-private-switch').waitFor({state:'visible'});
-  await page.locator('#mc-private-switch').click();
-  await page.waitForFunction(()=>document.querySelector('#miss-chaos-presence')?.dataset.assistantMode==='owner');
-  await page.locator('#mc-private-switch').click();
-  await page.waitForFunction(()=>document.querySelector('#miss-chaos-presence')?.dataset.assistantMode==='standard');
-  await page.locator('#mc-close').click();
-  await page.locator('#miss-chaos-launcher').click();
-  await page.locator('#mc-quick-memo').click();
-  assert.equal(await page.locator('#mc-memo-panel').isVisible(),true,'Chat header must open the floating Memo Pad');
-  await page.locator('#mc-memo-close').click();
-  await page.locator('#mc-memo-toggle').waitFor();
-  await page.locator('#mc-memo-toggle').click();
-  await page.locator('#mc-memo-host .memo-title').waitFor();
-  await page.waitForFunction(()=>document.querySelector('#mc-memo-host .memo-status')?.textContent.includes('Memos synced'));
-  assert.equal(await page.locator('#mc-memo-host .memo-title').inputValue(),'Big idea');
-  assert.equal(await page.locator('#mc-memo-host [data-tab="chat"]').count(),1);
-  assert.equal(await page.locator('#mc-memo-host [data-tab="inbox"]').count(),1);
-  await page.locator('#mc-memo-close').click();
-  await page.locator('#miss-chaos-launcher').click();
-  await page.locator('.mc-field-kit-toggle[aria-expanded="false"]').click();
-  await page.locator('#mc-field-kit .mc-field-kit-chip').first().waitFor();
-  assert.equal(await page.locator('#mc-field-kit .mc-field-kit-chip').filter({hasText:'𓂀 Mission'}).count(),0,
-    'Standard users must not see owner mission prompts');
-  await page.locator('#mc-input').fill('Preserve my original draft');
-  await page.locator('#mc-field-kit .mc-field-kit-chip').filter({hasText:'⌘ Debug'}).click();
-  assert.match(await page.locator('#mc-input').inputValue(),/^Preserve my original draft\n\nHelp me debug/);
-  assert.equal(aiRequests.length,0,'Quick tools only prepare drafts; they must never auto-send');
-  await page.locator('#mc-send').click();
-  await page.locator('#mc-reply-actions,.mc-reply-actions').first().waitFor();
-  assert.equal(aiRequests.length,1);
-  assert.equal(aiRequests[0].stream,true,'Floating chat must request a persisted stream');
-  assert.match(await page.locator('.mc-bubble.assistant').last().innerText(),/Check the root cause, reproduce the issue/);
-  await page.locator('.mc-reply-actions button').filter({hasText:'Save memo'}).last().click();
-  await page.waitForFunction(()=>document.querySelector('#mc-field-kit-status')?.textContent.includes('Saved privately to Memo Pad'));
-  assert.equal(notes.length,2,'Saving a reply must create a private memo');
-  assert.match(notes[0].title,/Miss Chaos/);
-  assert.match(notes[0].body,/Check the root cause/);
-  await page.locator('.mc-reply-actions button').filter({hasText:'Open pad'}).last().click();
-  assert.equal(await page.locator('#mc-memo-panel').isVisible(),true);
-  await page.locator('#mc-memo-close').click();
-  // An interrupted stream must never present save controls or silently resend a possibly saved turn.
-  const historyLoaded=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/chaos/conversations/testchat1/messages'&&r.ok());
-  await page.locator('#miss-chaos-launcher').click();
-  await historyLoaded;
-  await page.locator('.mc-assistant-message').filter({hasText:'Check the root cause'}).locator('.mc-reply-actions').waitFor();
-  assert.equal(await page.locator('.mc-reply-actions').count(),1);
-  await page.locator('#mc-input').fill('Simulate a lost connection');
-  await page.locator('#mc-send').click();
-  await page.waitForFunction(()=>document.querySelector('#mc-input')?.value==='Simulate a lost connection'&&!document.querySelector('#mc-send')?.disabled);
-  assert.match(await page.locator('#mc-error').textContent(),/saved reply was confirmed/);
-  assert.equal(await page.locator('.mc-reply-actions').count(),1);
-  assert.equal(await page.getByText('Unconfirmed partial reply.',{exact:true}).count(),0);
-  assert.equal(aiRequests.length,2,'Do not retry when the stream ends before a saved reply is confirmed');
-  assert.equal(notes.length,2);
-  // The explicit pre-stream 502 is different: fall back once to the ordinary JSON path.
-  await page.locator('#mc-input').fill('Simulate a pre-stream failure');
-  await page.locator('#mc-send').click();
-  await page.locator('.mc-assistant-message').filter({hasText:'Confirmed fallback reply.'}).locator('.mc-reply-actions').waitFor();
-  assert.equal(aiRequests.length,4);
-  assert.deepEqual(aiRequests.slice(-2).map(x=>[x.message,x.conversation_id,x.stream??false]),[
-   ['Simulate a pre-stream failure',aiRequests[0].conversation_id,true],
-   ['Simulate a pre-stream failure',aiRequests[0].conversation_id,false]
-  ]);
-  assert.equal(notes.length,2,'Replies must not be saved as memos automatically');
-  await page.locator('#mc-move').click();
-  assert.ok(['bl','br','tl','tr'].includes(await page.locator('#miss-chaos-presence').getAttribute('data-dock')));
-  await page.locator('#mc-minimize').click();
-  assert.equal(await page.locator('#miss-chaos-presence').getAttribute('data-minimized'),'true');
-  await page.locator('#mc-restore').click();
-  assert.equal(await page.locator('#miss-chaos-presence').getAttribute('data-minimized'),'false');
+  assert.equal(await page.locator('#miss-chaos-presence').count(),0,'Memo Pad must remain standalone; the public companion dock is retired');
+  assert.equal(await page.locator('script[src*="miss-chaos-presence"]').count(),0,'Memo Pad must not load the private companion runtime');
   const sizes=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:window.innerWidth}));
   assert.ok(sizes.page<=sizes.viewport+2,'Horizontal overflow: '+JSON.stringify(sizes));
   // Crucible: real mobile + desktop workbench, state isolation and no auto-send.
@@ -223,15 +148,10 @@ async function run(name,width,height){
   const kitFile=await kitDownload;
   assert.match(kitFile.suggestedFilename(),/\.crucible\.json$/);
   const beforeHandoff=aiRequests.length;
-  await page.locator('#miss-chaos-presence[data-dock-ready="true"]').waitFor();
   await page.locator('#crucible-ask').click();
-  await page.waitForFunction(()=>document.querySelector('#miss-chaos-window')&&!document.querySelector('#miss-chaos-window').hidden);
-  assert.match(await page.locator('#mc-input').inputValue(),/Help me advance this Crucible project/);
-  assert.equal(aiRequests.length,beforeHandoff,'Crucible must never auto-send the draft to the AI');
-  // Return to the workbench before using controls behind the intentionally opened chat.
-  await page.locator('#mc-close').click();
-  await page.locator('#miss-chaos-window').waitFor({state:'hidden'});
-  assert.match(await page.locator('#mc-input').inputValue(),/Help me advance this Crucible project/);
+  await page.waitForFunction(()=>Boolean(window.__testClipboard));
+  assert.match(await page.evaluate(()=>window.__testClipboard),/Help me advance this Crucible project/);
+  assert.equal(aiRequests.length,beforeHandoff,'Crucible prepares an unsent handoff; it must not invoke private Miss Chaos from Knightfall');
   const imported={
     schema:'knightfall.miss-chaos.crucible.v1',
     project:{kind:'tattoo',title:'Imported stencil',goal:'Create an original measured blackwork piece',
@@ -260,29 +180,15 @@ async function run(name,width,height){
   assert.match(await page.locator('#crucible-milestone-readout').textContent(),/1\/5/);
   const creatorSize=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert.ok(creatorSize.page<=creatorSize.viewport+2,'Crucible horizontal overflow: '+JSON.stringify(creatorSize));
-  // Capability guide: real scoped tools in browser, with no AI chat auto-submission.
+  // The owner guide belongs to the private workspace, not the public Knightfall app.
+  await page.route('https://miss-chaos.ash-fall.com/miss-chaos-guide.html',route=>route.fulfill({
+    status:200,contentType:'text/html',body:'<main>Private guide reached.</main>'
+  }));
   const guideRes=await page.goto(base+'/miss-chaos-guide.html',{waitUntil:'domcontentloaded'});
   assert.equal(guideRes.status(),200);
-  await page.waitForFunction(()=>document.querySelector('#mc-guide-auth-status')?.textContent.includes('Signed-in account checked'));
-  assert.equal(await page.locator('#mc-guide-private').isVisible(),true);
-  assert.match(await page.locator('#mc-guide-private-title').textContent(),/Lord Vader/);
-  assert.equal(await page.locator('#mc-guide-private-links a[href="/eye-of-horus.html"]').count(),1);
-  const aiBeforeGuide=aiRequests.length;
-  await page.locator('#mc-guide-tool-input').fill('(12*4)+7');
-  await page.locator('#mc-guide-tool-run').click();
-  await page.waitForFunction(()=>document.querySelector('#mc-guide-tool-status')?.textContent.includes('Verified response'));
-  assert.match(await page.locator('#mc-guide-tool-result').textContent(),/"result": 55/);
-  assert.equal(toolProbes.length,1);
-  assert.equal(toolProbes[0].name,'utility.calculate');
-  assert.equal(aiRequests.length,aiBeforeGuide,'Read-only guide tools must not call the AI chat model');
-  await page.locator('#mc-guide-tool').selectOption('words');
-  await page.locator('#mc-guide-tool-input').fill('This is my text');
-  await page.locator('#mc-guide-tool-run').click();
-  await page.waitForFunction(()=>document.querySelector('#mc-guide-tool-status')?.textContent.includes('Verified response'));
-  assert.equal(toolProbes[1].name,'utility.word_count');
-  assert.equal(aiRequests.length,aiBeforeGuide);
-  const guideSize=await page.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth}));
-  assert.ok(guideSize.page<=guideSize.viewport+2,'Guide horizontal overflow: '+JSON.stringify(guideSize));
+  await page.waitForURL('https://miss-chaos.ash-fall.com/miss-chaos-guide.html',{timeout:10000});
+  await page.getByText('Private guide reached.').waitFor();
+  assert.equal(new URL(page.url()).origin,'https://miss-chaos.ash-fall.com');
   assert.deepEqual(errors,[],name+' browser errors');
   console.log('PASS',name);
  }catch(err){failures.push(name+': '+err.message);console.error('FAIL',name,err)}
