@@ -128,12 +128,16 @@ test('formerly skipped staff and member interfaces have real style targets',()=>
 
 
 test('offline fallback screens preserve Gothic cathedral art without network-dependent runtimes',()=>{
+ const styles={
+  'offline.html':readFileSync(new URL("../theme-engine/src/compat/knightfall-public/inline/offline-inline-01.css",import.meta.url),"utf8"),
+  'personal-bots-offline.html':readFileSync(new URL("../theme-engine/src/compat/knightfall-public/inline/personal-bots-offline-inline-01.css",import.meta.url),"utf8")
+ };
  for(const file of ['offline.html','personal-bots-offline.html']){
-  const page=read(file);
+  const page=read(file),css=styles[file];
   assert.match(page,/data-kf-theme="cathedral"/);
   assert.match(page,/data-kf-realm="(?:general|foundry)"/);
-  assert.match(page,/assets\/knightfall\/rose-window\.svg/);
-  assert.match(page,/assets\/knightfall\/vaulted-cathedral\.svg/);
+  assert.match(css,/assets\/knightfall\/rose-window\.svg/);
+  assert.match(css,/assets\/knightfall\/vaulted-cathedral\.svg/);
   assert.doesNotMatch(page,/theme-crew-runtime\.js/);
  }
 });

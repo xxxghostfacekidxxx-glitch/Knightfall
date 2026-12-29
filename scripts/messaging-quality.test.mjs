@@ -125,7 +125,8 @@ test("floating chat has call parity and visible per-message timestamps",()=>{
 test("call page renders a useful error instead of failing silently on unsupported media APIs",()=>{
   const call=readFileSync(new URL("../public/chaosphere-call.html",import.meta.url),"utf8");
   new vm.Script(call.match(/<script>([\s\S]*?)<\/script>/)?.[1]||"");
-  assert.match(call,/background:#101014;color:#f5edf7/);
+  const callStyles=readFileSync(new URL("../theme-engine/src/compat/knightfall-public/inline/chaosphere-call-inline-01.css",import.meta.url),"utf8");
+  assert.match(callStyles,/background:#101014;color:#f5edf7/);
   assert.match(call,/navigator\.mediaDevices\?\.getUserMedia/);
   assert.match(call,/say\(error\?\.message/);
 });
