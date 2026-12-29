@@ -14,6 +14,7 @@ function envFor(invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1){
 // The suite also verifies that legacy records remain scoped when migrations arrive.
 // Theme Engine bridges are the source of truth for shared UI styling.
 // Release regression includes the public member-facing hub and floating companion.
+// Private owner chat is intentionally served only by miss-chaos Worker, never this API.
 test("Knightfall API exposes Standard only and never advertises the separate private Worker mode",async()=>{
  const env=envFor();
  const member={id:99,role:"member",status:"active"};
