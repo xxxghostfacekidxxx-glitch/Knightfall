@@ -72,6 +72,15 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout pinned Theme Engine CSS source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: 8ebd83f95de778b627ff08c76a87b0ad7b7be50c
+          path: theme-engine
+          persist-credentials: false
+      - name: Stage Theme Engine CSS for source-level checks
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Audit all CSS files, shared imports, assets and leak guards
         run: node scripts/theme-crew-audit.mjs
       - name: Enforce one winning declaration per shared theme selector
@@ -104,6 +113,15 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout pinned Theme Engine CSS source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: 8ebd83f95de778b627ff08c76a87b0ad7b7be50c
+          path: theme-engine
+          persist-credentials: false
+      - name: Stage Theme Engine CSS for source-level checks
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Guard heritage art, real templates, mobile and game exclusions
         run: |
           node --test scripts/cathedral-overhaul.test.mjs scripts/knightfall-sitewide-artwork.test.mjs scripts/theme-crew-route.test.mjs scripts/realm-hubs.test.mjs

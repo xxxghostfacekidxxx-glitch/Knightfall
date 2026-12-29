@@ -1,4 +1,7 @@
-const CACHE_NAME = "knightfall-shell-v144";
+const CACHE_NAME = "knightfall-shell-v145";
+const THEME_ENGINE_ORIGIN = "https://cdn.jsdelivr.net";
+const THEME_ENGINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@8ebd83f95de778b627ff08c76a87b0ad7b7be50c/src/compat/knightfall-public/";
+const THEME_ENGINE_CORE_FILES = ["theme.css","design-system.css","visual-refresh.css","knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css","theme-crew.css","knightfall-requiem.css","realm-theme-engine.css","global-design-controls.css","egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css","celestial-theme-presets.css"].map(file => THEME_ENGINE_ORIGIN + THEME_ENGINE_PREFIX + file);
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -266,7 +269,8 @@ const ESSENTIAL_SHELL = [
   "/design-system.css",
   "/homepage.css",
   "/nav.js",
-  "/icons/knightfall-crest-192.png"
+  "/icons/knightfall-crest-192.png",
+  ...THEME_ENGINE_CORE_FILES
 ];
 
 self.addEventListener("install", event => {
@@ -508,7 +512,24 @@ self.addEventListener("notificationclick", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  const themeEngineAsset = url.origin === THEME_ENGINE_ORIGIN && url.pathname.startsWith(THEME_ENGINE_PREFIX);
+  const sameOrigin = url.origin === self.location.origin;
+  if (request.method !== "GET" || (!sameOrigin && !themeEngineAsset) || (sameOrigin && url.pathname.startsWith("/api/"))) return;
+  if (themeEngineAsset) {
+    // Theme Engine files are immutable and revision-pinned. Cache them on first
+    // use so imported CSS remains available to installed/offline Knightfall.
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME).catch(() => null);
+      const cached = await cache?.match(request).catch(() => null);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok && (response.type === "cors" || response.type === "basic")) {
+        await cache?.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })());
+    return;
+  }
   const offlineBotAsset = url.pathname === "/personal-bots-offline.html" || url.pathname === "/personal-bots-offline.js";
   if (!offlineBotAsset && (url.pathname.startsWith("/profile") || url.pathname.startsWith("/miss-chaos") || url.pathname.startsWith("/samantha-chaos") || url.pathname.startsWith("/adult") || url.pathname.startsWith("/dating") || url.pathname.startsWith("/account") || url.pathname.startsWith("/messages") || url.pathname.startsWith("/friends") || url.pathname.startsWith("/notifications") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/ai-handoff") || url.pathname.startsWith("/eye-of-chaos") || url.pathname.startsWith("/eye-of-horus") || url.pathname.startsWith("/mad-court") || url.pathname.startsWith("/alien-eyes") || url.pathname.startsWith("/personal-bots") || url.pathname.startsWith("/vault"))) return;
   if (request.mode === "navigate") {
@@ -548,7 +569,7 @@ self.addEventListener("fetch", event => {
     }));
     return;
   }
-  if (APP_SHELL.includes(url.pathname) && !request.headers.has("Authorization")) {
+  if ((APP_SHELL.includes(url.pathname) || request.destination === "style") && !request.headers.has("Authorization")) {
     // Network-first remains authoritative. Cache maintenance must not delay
     // first paint, and a broken CacheStorage must not block an online response.
     const cacheReady=Promise.resolve().then(()=>caches.open(CACHE_NAME)).catch(()=>null);

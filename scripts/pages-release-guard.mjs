@@ -2,6 +2,7 @@
 // site/theme contracts fail. No dependencies, private keys, or network calls.
 import {spawnSync} from "node:child_process";
 const jobs=[
+ ["Theme Engine source ownership and bridge integrity",["--test","scripts/theme-engine-bridge.test.mjs"]],
  ["Textract local OCR, file safety and exports",["--test","scripts/chaos-textract.test.mjs","scripts/chaos-textract-native.test.mjs","scripts/chaos-textract-lab.test.mjs","scripts/chaos-textract-regression.test.mjs","scripts/chaos-textract-vendor.test.mjs"]],
  ["Textract extraction syntax",["--check","public/chaos-textract-core.mjs"]],
  ["Self-hosted upstream OCR/PDF/Office integration syntax",["--check","public/chaos-textract-upstream.mjs"]],

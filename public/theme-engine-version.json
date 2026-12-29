@@ -1,0 +1,8 @@
+{
+  "repository": "xxxghostfacekidxxx-glitch/knightfallthemeengine",
+  "commit": "8ebd83f95de778b627ff08c76a87b0ad7b7be50c",
+  "sourceDirectory": "src/compat/knightfall-public/",
+  "stylesheetCount": 121,
+  "delivery": "jsDelivr immutable commit URL",
+  "policy": "Edit CSS only in the Theme Engine. public/*.css in Knightfall are generated bridge files."
+}

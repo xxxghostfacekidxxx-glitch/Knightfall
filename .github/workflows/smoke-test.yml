@@ -117,6 +117,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Checkout pinned Theme Engine CSS source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: 8ebd83f95de778b627ff08c76a87b0ad7b7be50c
+          path: theme-engine
+          persist-credentials: false
+      - name: Stage Theme Engine CSS for source-level checks
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
+      - name: Verify Theme Engine bridge revision
+        run: node --test scripts/theme-engine-bridge.test.mjs
+      - name: Stage Theme Engine CSS for source-level checks
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:

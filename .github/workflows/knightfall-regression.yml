@@ -25,6 +25,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Checkout pinned Theme Engine CSS source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: 8ebd83f95de778b627ff08c76a87b0ad7b7be50c
+          path: theme-engine
+          persist-credentials: false
+      - name: Verify Theme Engine bridge revision
+        run: node --test scripts/theme-engine-bridge.test.mjs
+      - name: Stage Theme Engine CSS for source-level checks
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Check JavaScript syntax
         run: |
           node --check public/monster-mmo.js
