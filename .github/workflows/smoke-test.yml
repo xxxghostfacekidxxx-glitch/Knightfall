@@ -125,17 +125,11 @@ jobs:
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
-        run: |
-          mkdir -p public/theme-engine-inline
-          cp theme-engine/src/compat/knightfall-public/*.css public/
-          cp theme-engine/src/compat/knightfall-public/inline/*.css public/theme-engine-inline/
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Verify Theme Engine bridge revision
         run: node --test scripts/theme-engine-bridge.test.mjs
       - name: Stage Theme Engine CSS for source-level checks
-        run: |
-          mkdir -p public/theme-engine-inline
-          cp theme-engine/src/compat/knightfall-public/*.css public/
-          cp theme-engine/src/compat/knightfall-public/inline/*.css public/theme-engine-inline/
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:

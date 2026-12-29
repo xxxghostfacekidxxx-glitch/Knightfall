@@ -35,7 +35,7 @@ test("root sends active sessions to profiles and visitors to the login screen", 
   const root = read("index.html");
   const legacy = read("homepage.html");
   const auth = read("auth.html");
-  const authStyles = readFileSync(new URL("../public/theme-engine-inline/auth-inline-01.css", import.meta.url), "utf8");
+  const authStyles = readFileSync(new URL("../theme-engine/src/compat/knightfall-public/inline/auth-inline-01.css", import.meta.url), "utf8");
   assert.match(root, /fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
   assert.match(root, /if\(data\?\.user\)\{location\.replace\(profile\);return;\}/);
   assert.match(root, /const authParams=new URLSearchParams\(\{mode:incoming\.get\("mode"\)==="register"\?"register":"login",next:safeNext\}\)/);

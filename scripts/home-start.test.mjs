@@ -7,7 +7,7 @@ const html=read("index.html");
 const redirects=read("_redirects");
 const nav=read("nav.js");
 const sw=read("sw.js");
-const authStyles=read("theme-engine-inline/auth-inline-01.css");
+const authStyles=readFileSync(new URL("../theme-engine/src/compat/knightfall-public/inline/auth-inline-01.css", import.meta.url), "utf8");
 
 test("Knightfall root is a session-aware entry point, not a public homepage",()=>{
   assert.match(html,/<title>Entering Knightfall<\/title>/);

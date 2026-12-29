@@ -80,10 +80,7 @@ jobs:
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
-        run: |
-          mkdir -p public/theme-engine-inline
-          cp theme-engine/src/compat/knightfall-public/*.css public/
-          cp theme-engine/src/compat/knightfall-public/inline/*.css public/theme-engine-inline/
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Audit all CSS files, shared imports, assets and leak guards
         run: node scripts/theme-crew-audit.mjs
       - name: Enforce one winning declaration per shared theme selector
@@ -124,10 +121,7 @@ jobs:
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
-        run: |
-          mkdir -p public/theme-engine-inline
-          cp theme-engine/src/compat/knightfall-public/*.css public/
-          cp theme-engine/src/compat/knightfall-public/inline/*.css public/theme-engine-inline/
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Guard heritage art, real templates, mobile and game exclusions
         run: |
           node --test scripts/cathedral-overhaul.test.mjs scripts/knightfall-sitewide-artwork.test.mjs scripts/theme-crew-route.test.mjs scripts/realm-hubs.test.mjs

@@ -35,10 +35,7 @@ jobs:
       - name: Verify Theme Engine bridge revision
         run: node --test scripts/theme-engine-bridge.test.mjs
       - name: Stage Theme Engine CSS for source-level checks
-        run: |
-          mkdir -p public/theme-engine-inline
-          cp theme-engine/src/compat/knightfall-public/*.css public/
-          cp theme-engine/src/compat/knightfall-public/inline/*.css public/theme-engine-inline/
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Check JavaScript syntax
         run: |
           node --check public/monster-mmo.js

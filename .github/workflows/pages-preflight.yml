@@ -30,10 +30,7 @@ jobs:
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
-        run: |
-          mkdir -p public/theme-engine-inline
-          cp theme-engine/src/compat/knightfall-public/*.css public/
-          cp theme-engine/src/compat/knightfall-public/inline/*.css public/theme-engine-inline/
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
