@@ -32,9 +32,8 @@ export async function resolveCompanionMode(env,user,requested="standard"){
 export async function chaosWorkspaceStatus(env,user,requested="standard"){
  const mode=await resolveCompanionMode(env,user,requested);
  if(!mode)return {ok:false,status:403,error:"This Miss Chaos workspace is not available to this account."};
- // Public Standard chat stays on the existing per-account tables. The additive
- // companion_mode migration is required only for the isolated private owner workspace.
- if(mode==="standard")return {ok:true,mode,schema_ready:true,scope_filter:false};
+ // Standard chat remains available on the legacy per-account schema, and
+ // automatically becomes mode-scoped once both additive columns are deployed.
  let conversations=false,memories=false;
  try{
   const [c,m]=await Promise.all([
@@ -47,6 +46,7 @@ export async function chaosWorkspaceStatus(env,user,requested="standard"){
  const ready=conversations&&memories;
  if(!ready&&(conversations||memories))
   return {ok:false,status:503,error:"Miss Chaos workspace storage is only partially migrated. All chat and memory access is paused until the schema is consistent.",migration_required:true};
+ if(mode==="standard")return {ok:true,mode,schema_ready:ready,scope_filter:ready};
  if(!ready)
   return {ok:false,status:503,error:"Private Miss Chaos workspaces are temporarily unavailable while their separate storage migration is pending.",migration_required:true};
  return {ok:true,mode,schema_ready:ready,scope_filter:ready};
