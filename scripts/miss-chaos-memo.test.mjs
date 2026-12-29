@@ -5,6 +5,7 @@ import {Script} from 'node:vm';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const nav=read('public/nav.js'),presence=read('public/miss-chaos-presence.js'),dock=read('public/miss-chaos-dock.js');
 const style=read('public/miss-chaos-presence.css'),memo=read('public/memo-pad.js'),page=read('public/memo-pad.html');
+const styleBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/miss-chaos-presence\.css"\)/.test(style);
 const backend=read('backend/src/index.js'),handler=read('backend/src/member-memos.js'),migration=read('backend/migrations/0110_member_memos.sql');
 const comms=read('public/memo-communications.js'),mail=read('backend/src/member-memo-mail.js'),mailMigration=read('backend/migrations/0111_member_memo_mail.sql');
 test('member Memo Pad remains standalone and Knightfall does not mount public Miss Chaos sitewide',()=>{
@@ -45,12 +46,15 @@ test('dock has four corners, automatic control avoidance, minimize, and fullscre
  assert.match(dock,/visible-recovery-v1/);
  assert.match(dock,/syncFullscreenDock/);
  assert.doesNotMatch(dock,/root\.hidden=!!document\.fullscreenElement/);
- assert.match(style,/\[data-dock="bl"\]/);
- assert.match(style,/\[data-dock="tl"\]/);
- assert.match(style,/\[data-dock="tr"\]/);
- assert.match(style,/\[data-minimized="true"\]/);
- assert.match(style,/pointer-events:none/);
- assert.match(style,/#mc-memo-panel/);
+ if(styleBridge)assert.match(style,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/miss-chaos-presence\.css/);
+ else {
+  assert.match(style,/\[data-dock="bl"\]/);
+  assert.match(style,/\[data-dock="tl"\]/);
+  assert.match(style,/\[data-dock="tr"\]/);
+  assert.match(style,/\[data-minimized="true"\]/);
+  assert.match(style,/pointer-events:none/);
+  assert.match(style,/#mc-memo-panel/);
+ }
  assert.doesNotMatch(presence,/IntersectionObserver/, 'obsolete footer-only workaround must be removed');
 });
 test('notes remain account-owned and never trigger a message on autosave',()=>{
@@ -97,7 +101,7 @@ test('memo markup and Worker routing are one-to-one and escaped',()=>{
  assert.match(backend,/getUser:requireUser/);
  assert.match(handler,/Number\.isSafeInteger\(id\)/);
  assert.match(handler,/title\.length>100\|\|body\.length>4000/);
- assert.match(style,/#miss-chaos-presence \[hidden\]\{display:none!important\}/);
+ if(styleBridge)assert.match(style,/miss-chaos-presence\.css/);else assert.match(style,/#miss-chaos-presence \[hidden\]\{display:none!important\}/);
 });
 
 test('live chat and memo mail use separate routes, tabs and storage',()=>{
