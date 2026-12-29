@@ -311,7 +311,7 @@
       // Never persist an old privileged option when the server cannot verify it.
       error.textContent="Private workspaces could not be verified. Standard chat is still available.";
     }
-    availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"},
+    availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/chatbots.html#miss-chaos"},
       ...list.filter(m=>["owner","partner","admin"].includes(m.id)&&typeof m.label==="string"&&typeof m.full_chat==="string")];
     modeSelect.replaceChildren();
     for(const m of availableModes){
