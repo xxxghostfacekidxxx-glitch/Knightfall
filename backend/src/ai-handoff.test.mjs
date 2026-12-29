@@ -1,3 +1,4 @@
+// Production release rerun: verify the delegated Grand Inquisitor handoff regression suite.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {handleAiHandoff} from './ai-handoff.js';
