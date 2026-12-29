@@ -47,11 +47,18 @@ function schemaEnv({invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1
  };}}};
 }
 
-test("public Standard chat uses existing account-scoped storage without requiring private migrations",async()=>{
- const result=await chaosWorkspaceStatus(schemaEnv(),{id:99,role:"member",status:"active"},"standard");
- assert.equal(result.ok,true);
- assert.equal(result.mode,"standard");
- assert.equal(result.scope_filter,false);
+test("public Standard chat preserves account scope before and after the additive migration",async()=>{
+ const member={id:99,role:"member",status:"active"};
+ const legacy=await chaosWorkspaceStatus(schemaEnv(),member,"standard");
+ assert.equal(legacy.ok,true);
+ assert.equal(legacy.mode,"standard");
+ assert.equal(legacy.scope_filter,false);
+ const migrated=await chaosWorkspaceStatus(schemaEnv({schema:true}),member,"standard");
+ assert.equal(migrated.ok,true);
+ assert.equal(migrated.scope_filter,true);
+ const partial=await chaosWorkspaceStatus(schemaEnv({schema:"partial"}),member,"standard");
+ assert.equal(partial.ok,false);
+ assert.equal(partial.status,503);
 });
 
 test("Lord Vader workspace stays fail-closed until both private storage columns exist",async()=>{
