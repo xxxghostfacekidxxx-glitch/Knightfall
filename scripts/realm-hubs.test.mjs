@@ -48,7 +48,7 @@ test("celestial, music and chatbot hubs reuse the correct existing tools",()=>{
  const bots=read("chatbots.html");
  for(const route of ["/bots.html","/personal-bots.html","/devil-tools.html"])
   assert.ok(bots.includes('href="'+route+'"'),"Missing actual AI tool "+route);
- assert.match(bots,/permission-gated/);
+ assert.match(bots,/signed-in Knightfall members/);
  assert.match(bots,/PUBLIC KNIGHTFALL COMPANION/);
  assert.match(bots,/Lord Vader's private workspace/);
  assert.ok(!bots.includes('href="/miss-chaos.html"'),"Private Miss Chaos must not be linked from public chatbot hub");
