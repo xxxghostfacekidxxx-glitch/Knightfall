@@ -1,4 +1,4 @@
-// Production release rerun: verify the delegated Grand Inquisitor handoff regression suite.
+// Production release rerun: validate the delegated Grand Inquisitor handoff and member-rank projection.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {handleAiHandoff} from './ai-handoff.js';
