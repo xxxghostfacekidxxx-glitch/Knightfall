@@ -41,7 +41,7 @@ export function staffCapabilities(user) {
     unlimited_bots:level>0,advanced_bot_builder:canCreate
   };
 }
-export function canAccessCreatorFoundry(user){return staffCapabilities(user).can_create}
+// A successful password/OAuth sign-in is the privileged identity check. Bind the session marker to the exact current rank so promotions and demotions cannot reuse an old track.\nexport function privilegedSessionMetadata(user){\n const access=user?.staff_access||staffCapabilities(user);\n const track=String(access?.track||\"\");\n return Number(access?.level)>2&&track?{privileged_login_verified:true,privileged_login_track:track}:{};\n}\nexport function canAccessCreatorFoundry(user){return staffCapabilities(user).can_create}
 export function canAccessModeration(user){return staffCapabilities(user).can_moderate}
 export function canAccessEyeOfChaos(user){return staffCapabilities(user).can_eye_of_chaos}
 export function canAccessEyeOfHorus(user){return staffCapabilities(user).can_eye_of_horus}
