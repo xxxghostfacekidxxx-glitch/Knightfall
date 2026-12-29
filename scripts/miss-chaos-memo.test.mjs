@@ -8,10 +8,12 @@ const style=read('public/miss-chaos-presence.css'),memo=read('public/memo-pad.js
 const styleBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/miss-chaos-presence\.css"\)/.test(style);
 const backend=read('backend/src/index.js'),handler=read('backend/src/member-memos.js'),migration=read('backend/migrations/0110_member_memos.sql');
 const comms=read('public/memo-communications.js'),mail=read('backend/src/member-memo-mail.js'),mailMigration=read('backend/migrations/0111_member_memo_mail.sql');
-test('member Memo Pad remains standalone and Knightfall does not mount public Miss Chaos sitewide',()=>{
+test('member Memo Pad remains standalone while the public Miss Chaos dock mounts across Knightfall',()=>{
  for(const script of [nav,presence,dock,memo,handler,comms,mail])assert.doesNotThrow(()=>new Script(script.replace(/^export /gm,'')), 'script parser');
  // A dated cache key is required; its exact date must not break unrelated deploys.
- assert.doesNotMatch(nav,/miss-chaos-presence\.js|mountMissChaos/);
+ assert.match(nav,/miss-chaos-presence\.js/);
+ assert.match(nav,/samantha-chaos\.html/);
+ assert.doesNotMatch(nav,/mountMissChaos/);
  assert.match(presence,/id="mc-memo-toggle"/);
  assert.match(presence,/id="mc-memo-panel"/);
  assert.match(presence,/id="mc-quick-memo"/);
