@@ -10,7 +10,7 @@ const nav=read("public/nav.js");
 const companion=read("backend/src/chaos-companion.mjs");
 const backend=read("backend/src/index.js");
 
-test("legacy public Miss Chaos route redirects to the separate owner-only app",()=>{
+test("legacy private owner route remains separate while public directory offers Standard Miss Chaos",()=>{
  assert.match(ownerPage,/noindex,nofollow,noarchive/);
  assert.match(ownerPage,/https:\/\/miss-chaos\.ash-fall\.com\//);
  assert.match(ownerPage,/location\.replace/);
@@ -28,13 +28,13 @@ test("Inquisitor command desk remains separate and contains no Miss Chaos chat c
  assert.match(partnerPage,/samantha-chaos\.js/);
 });
 
-test("only the recorded Lord Vader owner can resolve a Miss Chaos chat mode",()=>{
- assert.match(companion,/if\(mode!==\"owner\"\)return null/);
- assert.match(companion,/scope\.role===\"owner\"&&scope\.royal_rank===\"lord_vader\"/);
- assert.match(companion,/id:\"owner\",label:\"Lord Vader · Private Chaos\"/);
- assert.doesNotMatch(companion,/id:\"standard\"|id:\"admin\"|id:\"partner\"/);
+test("public Standard mode is restored while the separate owner workspace remains owner-only",()=>{
+ assert.match(companion,/requested==="standard"\)return "standard"/);
+ assert.match(companion,/scope\.role==="owner"&&scope\.royal_rank==="lord_vader"/);
+ assert.match(companion,/id:"owner",label:"Lord Vader · Private Chaos"/);
+ assert.doesNotMatch(companion,/id:"admin"|id:"partner"/);
  assert.match(companion,/workspace_storage:storage\.ok/);
- assert.match(backend,/chaosWorkspaceStatus\(env,user,body\.companion\|\|\"standard\"\)/);
+ assert.match(backend,/chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
 });
 
 test("Knightfall navigation restores the public floating Miss Chaos assistant without loading it on the Inquisitor desk",()=>{
