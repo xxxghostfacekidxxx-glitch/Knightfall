@@ -824,6 +824,9 @@
     companion.src = "/miss-chaos-presence.js?v=20261229-public-restore";
     companion.defer = true;
     companion.dataset.kfPublicMissChaos = "true";
+    companion.addEventListener("load", () => {
+      if (location.hash === "#miss-chaos") document.getElementById("miss-chaos-launcher")?.click();
+    }, {once:true});
     document.head.appendChild(companion);
   }
 })();
