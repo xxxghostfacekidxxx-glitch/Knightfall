@@ -10,14 +10,14 @@ function envFor(invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1){
  }};}}};
 }
 
-test("Miss Chaos chat mode is reserved for the verified Lord Vader owner",async()=>{
+test("Standard Miss Chaos is available to active members while private modes remain owner-only",async()=>{
  const env=envFor();
  const member={id:99,role:"member",status:"active"};
  const admin={id:77,role:"admin",status:"active"};
  const inquisitor={id:42,role:"admin",status:"active"};
  const owner={id:1,role:"god",status:"active"};
  for(const user of [member,admin,inquisitor,owner]){
-  assert.equal(await resolveCompanionMode(env,user,"standard"),null);
+  assert.equal(await resolveCompanionMode(env,user,"standard"),"standard");
   assert.equal(await resolveCompanionMode(env,user,"admin"),null);
   assert.equal(await resolveCompanionMode(env,user,"partner"),null);
  }
@@ -47,10 +47,11 @@ function schemaEnv({invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1
  };}}};
 }
 
-test("legacy Standard chat is denied instead of retaining member access",async()=>{
- const result=await chaosWorkspaceStatus(schemaEnv({schema:true}),{id:99,role:"member",status:"active"},"standard");
- assert.equal(result.ok,false);
- assert.equal(result.status,403);
+test("public Standard chat uses existing account-scoped storage without requiring private migrations",async()=>{
+ const result=await chaosWorkspaceStatus(schemaEnv(),{id:99,role:"member",status:"active"},"standard");
+ assert.equal(result.ok,true);
+ assert.equal(result.mode,"standard");
+ assert.equal(result.scope_filter,false);
 });
 
 test("Lord Vader workspace stays fail-closed until both private storage columns exist",async()=>{
