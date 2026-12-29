@@ -50,7 +50,8 @@ test('Companion room displays care feedback and never exposes private stats publ
  const revision=createHash('sha256').update(roomJs).digest('hex').slice(0,16);
  assert.ok(room.includes('/mascot-room.js?v='+revision),'Companion room cache token must equal '+revision);
  assert.match(roomJs,/function syncCareButtons\(\)/);
- assert.match(roomJs,/const disabled=visitor\|\|busy\|\|!selected\|\|delay>0/);\n assert.match(roomJs,/if\(button\.disabled!==disabled\)button\.disabled=disabled/);
+ assert.match(roomJs,/const disabled=visitor\|\|busy\|\|!selected\|\|delay>0/);
+ assert.match(roomJs,/if\(button\.disabled!==disabled\)button\.disabled=disabled/);
  assert.match(roomJs,/if\(!visitor\)\{/);
  assert.match(roomCss,/\.room-need-tag\[data-state="low"\]/);
 });
