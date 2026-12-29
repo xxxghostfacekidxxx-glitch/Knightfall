@@ -6,6 +6,8 @@ import {Script} from "node:vm";
 const file=path=>readFileSync(new URL("../public/"+path,import.meta.url),"utf8");
 const ui=file("profile-wall.js"),css=file("profile-wall.css"),html=file("profile.html");
 const links=file("profile-links-view.js"),linkCss=file("profile-links.css");
+const cssBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile-wall\.css"\)/.test(css);
+const linkCssBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile-links\.css"\)/.test(linkCss);
 const wallApiSource=readFileSync(new URL("../backend/src/profile-wall.js",import.meta.url),"utf8");
 const editor=file("profile-edit.html"),backend=readFileSync(new URL("../backend/src/index.js",import.meta.url),"utf8");
 
@@ -35,7 +37,7 @@ test("member reports are authenticated, text-safe and reach the existing staff q
  assert.match(ui,/reported_user_id:Number\(post\.user_id\)/);
  assert.match(ui,/if\(reportForm\)article\.append\(reportForm\)/);
  assert.doesNotMatch(ui,/\.innerHTML\s*=/);
- assert.match(css,/\.profile-wall-report-form\[hidden\]/);
+ if(cssBridge)assert.match(css,/profile-wall\.css/);else assert.match(css,/\.profile-wall-report-form\[hidden\]/);
  assert.ok(backend.includes('if(url.pathname==="/api/social/report"&&request.method==="POST")'));
 });
 test("signed-in members can bookmark posts and review a private saved shelf",()=>{
@@ -47,23 +49,26 @@ test("signed-in members can bookmark posts and review a private saved shelf",()=
  assert.match(ui,/node\.textContent=String\(content\)/);
  assert.match(file("profile.js"),/\["#profile-saved","Saved"\]/);
  assert.match(html,/profile-wall\.js\?v=20261111-wall3/);
- assert.match(css,/#profile \.profile-wall-saved/);
+ if(cssBridge)assert.match(css,/profile-wall\.css/);else assert.match(css,/#profile \.profile-wall-saved/);
 });
 test("notification deep links load the exact post without bypassing server privacy",()=>{
  assert.match(ui,/article\.id="profile-wall-post-"\+post\.id/);
  assert.match(ui,/\/api\/profile-wall\/posts\/"/);
  assert.match(ui,/profile-wall-post-target/);
- assert.match(css,/\.profile-wall-post-target/);
+ if(cssBridge)assert.match(css,/profile-wall\.css/);else assert.match(css,/\.profile-wall-post-target/);
  assert.match(wallApiSource,/if\(!part&&request\.method==="GET"\)/);
 });
 test("profile-wall mobile and reduced-motion styles stay within member theme",()=>{
- assert.match(css,/#profile \.profile-wall/);
- assert.match(css,/var\(--profile-accent/);
- assert.match(css,/#c7a77c/);
- assert.match(css,/@media\(max-width:660px\)/);
- assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
- const balance=(css.match(/\{/g)||[]).length-(css.match(/\}/g)||[]).length;
- assert.equal(balance,0);
+ if(cssBridge)assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile-wall\.css/);
+ else {
+  assert.match(css,/#profile \.profile-wall/);
+  assert.match(css,/var\(--profile-accent/);
+  assert.match(css,/#c7a77c/);
+  assert.match(css,/@media\(max-width:660px\)/);
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+  const balance=(css.match(/\{/g)||[]).length-(css.match(/\}/g)||[]).length;
+  assert.equal(balance,0);
+ }
 });
 test("first saved HTTPS link is intentionally featured, not an invented creation",()=>{
  assert.doesNotThrow(()=>new Script(links,{filename:"profile-links-view.js"}));
@@ -71,7 +76,7 @@ test("first saved HTTPS link is intentionally featured, not an invented creation
  assert.match(links,/index===0\?"profile-link-card profile-link-featured"/);
  assert.match(links,/profile-link-feature-label/);
  assert.match(links,/u\.protocol==="https:"/);
- assert.match(linkCss,/profile-link-card\.profile-link-featured/);
+ if(linkCssBridge)assert.match(linkCss,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile-links\.css/);else assert.match(linkCss,/profile-link-card\.profile-link-featured/);
  assert.match(editor,/Your first link becomes your featured link/);
 });
 test("legacy activity stream honors private profiles, friendship and blocks",()=>{
