@@ -133,13 +133,13 @@ test("accepted partner can consult configured curator bot without enabling auto-
  assert.equal(rejected.status,403);
 });
 
-test("Miss Chaos chat mode belongs only to Lord Vader; Inquisitor desk stays separate",async()=>{
+test("public Miss Chaos exposes Standard only; private Lord Vader chat stays on separate Worker",async()=>{
  const invited=fixture();
  const partner={id:42,role:"admin",status:"active",is_inquisitor:1},owner={id:1,role:"god",status:"active",is_lord_vader:1};
  const partnerScope=await companionScope(invited.env,partner);
  const ownerScope=await companionScope(invited.env,owner);
  assert.deepEqual(companionModeList(partnerScope).map(m=>m.id),[]);
- assert.deepEqual(companionModeList(ownerScope).map(m=>m.id),["owner"]);
+ assert.deepEqual(companionModeList(ownerScope).map(m=>m.id),[]);
  assert.deepEqual(companionModeList({role:"member",accepted:false}).map(m=>m.id),[]);
  assert.deepEqual(companionModeList({role:"admin",accepted:false}).map(m=>m.id),[]);
  const partnerModes=await run("/api/chaos/modes",invited.env,partner);
@@ -147,7 +147,10 @@ test("Miss Chaos chat mode belongs only to Lord Vader; Inquisitor desk stays sep
  assert.equal(partnerModes.headers.get("cache-control"),"private, no-store");
  assert.deepEqual((await partnerModes.json()).modes.map(m=>m.id),[]);
  const ownerModes=await run("/api/chaos/modes",invited.env,owner);
- assert.deepEqual((await ownerModes.json()).modes.map(m=>m.id),["owner"]);
+ const ownerData=await ownerModes.json();
+ assert.deepEqual(ownerData.modes.map(m=>m.id),[]);
+ assert.equal(ownerData.private_modes_available,false);
+ assert.equal(ownerData.workspace_storage,"separate_private_worker");
  const adminModes=await run("/api/chaos/modes",invited.env,{id:77,role:"admin",status:"active"});
  assert.deepEqual((await adminModes.json()).modes.map(m=>m.id),[]);
  const adminDesk=await run("/api/chaos/companion",invited.env,{id:77,role:"admin",status:"active"});
@@ -243,25 +246,25 @@ test("Administrator companion cannot discover or dispatch Between the Flames or 
  assert.ok(describeChaosTools(inquisitor).includes("user.bot_fleet"));
 });
 
-test("private mode choices stay hidden until workspace migration is complete",async()=>{
+test("public API never advertises private modes because owner chat lives on a separate Worker",async()=>{
  const partner={id:42,role:"admin",status:"active",is_inquisitor:1};
  const pending=await run("/api/chaos/modes",fixture({workspaceSchema:false}).env,partner);
  const pendingData=await pending.json();
  assert.deepEqual(pendingData.modes.map(mode=>mode.id),[]);
  assert.equal(pendingData.private_modes_available,false);
- assert.equal(pendingData.workspace_storage,"disabled");
+ assert.equal(pendingData.workspace_storage,"separate_private_worker");
 
  const partial=await run("/api/chaos/modes",fixture({workspaceSchema:"partial"}).env,partner);
  const partialData=await partial.json();
  assert.deepEqual(partialData.modes.map(mode=>mode.id),[]);
  assert.equal(partialData.private_modes_available,false);
- assert.equal(partialData.workspace_storage,"disabled");
+ assert.equal(partialData.workspace_storage,"separate_private_worker");
 
  const ready=await run("/api/chaos/modes",fixture().env,partner);
  const readyData=await ready.json();
  assert.deepEqual(readyData.modes.map(mode=>mode.id),[]);
  assert.equal(readyData.private_modes_available,false);
- assert.equal(readyData.workspace_storage,"disabled");
+ assert.equal(readyData.workspace_storage,"separate_private_worker");
 });
 
 
