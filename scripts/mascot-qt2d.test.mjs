@@ -232,7 +232,7 @@ test('Trouble room care changes costume fit immediately from the mutation withou
  }
  const nodes=new Map(),q=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id)};
  const feed=new Node();feed.dataset.care='feed';
- const document={getElementById:q,querySelectorAll:()=>[feed],createElement:()=>new Node(),dispatchEvent(){},addEventListener(){},removeEventListener(){}};
+ const document={getElementById:q,querySelector:()=>new Node(),querySelectorAll:()=>[feed],createElement:()=>new Node(),dispatchEvent(){},addEventListener(){},removeEventListener(){}};
  const window={matchMedia:()=>({matches:false}),setTimeout(){},addEventListener(){},removeEventListener(){}};
  window.document=document;
  class Event{constructor(name,opts){this.type=name;this.detail=opts.detail}}
