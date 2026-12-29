@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {resolveCompanionMode,chaosWorkspaceStatus} from "./src/chaos-companion.mjs";
+import {resolveCompanionMode,chaosWorkspaceStatus,companionModeList} from "./src/chaos-companion.mjs";
 
 function envFor(invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1){
  return {DB:{prepare(sql){return {async first(){
@@ -14,7 +14,7 @@ function envFor(invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1){
 // The suite also verifies that legacy records remain scoped when migrations arrive.
 // Theme Engine bridges are the source of truth for shared UI styling.
 // Release regression includes the public member-facing hub and floating companion.
-test("Standard Miss Chaos is available to active members while private modes remain owner-only",async()=>{
+test("Knightfall API exposes Standard only and never advertises the separate private Worker mode",async()=>{
  const env=envFor();
  const member={id:99,role:"member",status:"active"};
  const admin={id:77,role:"admin",status:"active"};
@@ -25,7 +25,8 @@ test("Standard Miss Chaos is available to active members while private modes rem
   assert.equal(await resolveCompanionMode(env,user,"admin"),null);
   assert.equal(await resolveCompanionMode(env,user,"partner"),null);
  }
- assert.equal(await resolveCompanionMode(env,owner,"owner"),"owner");
+ assert.equal(await resolveCompanionMode(env,owner,"owner"),null);
+ assert.deepEqual(companionModeList({accepted:true,role:"owner"}),[]);
  assert.equal(await resolveCompanionMode(env,{id:99,role:"god",status:"active"},"owner"),null);
  assert.equal(await resolveCompanionMode(env,null,"owner"),null);
 });
@@ -65,20 +66,13 @@ test("public Standard chat preserves account scope before and after the additive
  assert.equal(partial.status,503);
 });
 
-test("Lord Vader workspace stays fail-closed until both private storage columns exist",async()=>{
+test("Lord Vader private workspace is never served by the public Knightfall API",async()=>{
  const owner={id:1,role:"god",status:"active"};
- const pending=await chaosWorkspaceStatus(schemaEnv(),owner,"owner");
- assert.equal(pending.ok,false);
- assert.equal(pending.status,503);
- assert.equal(pending.migration_required,true);
- const ready=await chaosWorkspaceStatus(schemaEnv({schema:true}),owner,"owner");
- assert.equal(ready.ok,true);
- assert.equal(ready.mode,"owner");
- assert.equal(ready.scope_filter,true);
- const partial=await chaosWorkspaceStatus(schemaEnv({schema:"partial"}),owner,"owner");
- assert.equal(partial.ok,false);
- assert.equal(partial.status,503);
- assert.equal(partial.migration_required,true);
+ for(const schema of [false,true,"partial"]){
+  const result=await chaosWorkspaceStatus(schemaEnv({schema}),owner,"owner");
+  assert.equal(result.ok,false);
+  assert.equal(result.status,403);
+ }
 });
 
 test("Inquisitor partner cannot enter Lord Vader Miss Chaos workspace",async()=>{
