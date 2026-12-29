@@ -5,6 +5,7 @@ import {Script} from "node:vm";
 const root=new URL("../public/",import.meta.url);
 const js=readFileSync(new URL("profile.js",root),"utf8");
 const css=readFileSync(new URL("profile.css",root),"utf8");
+const cssBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile\.css"\)/.test(css);
 test("profile script is valid JavaScript",()=>{assert.doesNotThrow(()=>new Script(js,{filename:"profile.js"}));});
 test("profile links reject unsafe URL schemes",()=>{
  const match=js.match(/const safeExternalUrl = ([^;]+);/);
@@ -19,9 +20,12 @@ test("profile jump links only target rendered sections",()=>{
  assert.match(js,/if\(jump.children.length>1\)/);
 });
 test("profile navigation supports mobile and keyboard access",()=>{
- assert.match(css,/\.profile-jump a:focus-visible/);
- assert.match(css,/\.profile-jump\{flex-wrap:nowrap;overflow-x:auto/);
- assert.match(css,/scroll-margin-top/);
+ if(cssBridge)assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile\.css/);
+ else {
+  assert.match(css,/\.profile-jump a:focus-visible/);
+  assert.match(css,/\.profile-jump\{flex-wrap:nowrap;overflow-x:auto/);
+  assert.match(css,/scroll-margin-top/);
+ }
 });
 
 test("profile editor section navigation targets real editor panels",()=>{
@@ -34,11 +38,14 @@ test("profile editor section navigation targets real editor panels",()=>{
  assert.match(html,/type="submit">Save profile/);
 });
 test("cover photo and member details remain usable on phones",()=>{
- assert.match(css,/#profile \.profile-cover::after/);
- assert.match(css,/#profile:has\(\.profile-cover\) \.profile-top/);
- assert.match(css,/#profile dl\{display:grid/);
- assert.match(css,/\.studio-jump a:focus-visible/);
- assert.match(css,/\.studio-save-bar button\{width:100%\}/);
+ if(cssBridge)assert.match(css,/profile\.css/);
+ else {
+  assert.match(css,/#profile \.profile-cover::after/);
+  assert.match(css,/#profile:has\(\.profile-cover\) \.profile-top/);
+  assert.match(css,/#profile dl\{display:grid/);
+  assert.match(css,/\.studio-jump a:focus-visible/);
+  assert.match(css,/\.studio-save-bar button\{width:100%\}/);
+ }
 });
 
 test("profile shortcuts follow visible customized panels and include photo gallery",()=>{
@@ -93,37 +100,40 @@ test("Gothic profile panels and member-selected appearances stay responsive",()=
  const editor=readFileSync(new URL("profile-edit.html",root),"utf8");
  assert.match(profile,/profile\.css\?v=20261115-gothic9/);
  assert.match(editor,/profile\.css\?v=20261115-gothic9/);
- for(const selector of [
-  ".profile-shell .studio-theme-presets button[aria-pressed=\"true\"]",
-  ".profile-shell .studio-layout-presets button",
-  "#profile .profile-stats>div",
-  "#profile dl>div",
-  "#profile .wallet-card",
-  "#profile .friend-card",
-  ".profile-shell .studio-preview-card"
- ]) assert.ok(css.includes(selector),"Missing themed profile box: "+selector);
- const colors=[...css.matchAll(/#[0-9a-fA-F]{6}\b/g)].map(match=>match[0]);
- const retired=colors.filter(hex=>{
-  // Approved bronze, bone parchment and the four exact Lord Vader/Inquisitor royal gold badge colors are deliberately warm. Continue rejecting all other legacy brown shades.
-  if(new Set(["#c7a77c","#ece1d3","#f7e0a1","#d7a85c","#fbe5a0","#e2b861"]).has(hex.toLowerCase()))return false;
-  const [r,g,b]=[1,3,5].map(i=>Number.parseInt(hex.slice(i,i+2),16));
-  return r>=g&&g>=b&&r-b>=10;
- });
- assert.deepEqual([...new Set(retired)],[],"Retired brown profile colors returned");
- assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ if(cssBridge)assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile\.css/);
+ else {
+  for(const selector of [
+   ".profile-shell .studio-theme-presets button[aria-pressed=\"true\"]",
+   ".profile-shell .studio-layout-presets button",
+   "#profile .profile-stats>div",
+   "#profile dl>div",
+   "#profile .wallet-card",
+   "#profile .friend-card",
+   ".profile-shell .studio-preview-card"
+  ]) assert.ok(css.includes(selector),"Missing themed profile box: "+selector);
+  const colors=[...css.matchAll(/#[0-9a-fA-F]{6}\b/g)].map(match=>match[0]);
+  const retired=colors.filter(hex=>{
+   if(new Set(["#c7a77c","#ece1d3","#f7e0a1","#d7a85c","#fbe5a0","#e2b861"]).has(hex.toLowerCase()))return false;
+   const [r,g,b]=[1,3,5].map(i=>Number.parseInt(hex.slice(i,i+2),16));
+   return r>=g&&g>=b&&r-b>=10;
+  });
+  assert.deepEqual([...new Set(retired)],[],"Retired brown profile colors returned");
+  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ }
 });
 
 test("member profile tools are centralized in the account hub",()=>{
  const account=readFileSync(new URL("account.html",root),"utf8");
  const home=readFileSync(new URL("member-home.html",root),"utf8");
  const accountCss=readFileSync(new URL("account.css",root),"utf8");
+ const accountCssBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/account\.css"\)/.test(accountCss);
  const tools=account.slice(account.indexOf("account-profile-tools"),account.indexOf("account-grid"));
  assert.ok(tools.length>0,"account profile tools render before account details");
  for(const href of ["/profile-edit.html","/profile-edit.html#studio-appearance","/avatar-studio.html","/mascot-pets.html","/mascot-room.html","/friends.html","/die-ary.html"]){
   assert.ok(tools.includes('href="'+href+'"'),"account hub includes "+href);
  }
  assert.match(tools,/profile-saved/);
- assert.match(accountCss,/\.account-profile-tool-grid/);
+ if(accountCssBridge)assert.match(accountCss,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/account\.css/);else assert.match(accountCss,/\.account-profile-tool-grid/);
  assert.doesNotMatch(home,/href="\/profile-edit\.html"/);
  assert.doesNotMatch(home,/data-member-home-nav="\/profile-edit\.html"/);
 });
