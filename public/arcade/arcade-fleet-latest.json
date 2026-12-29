@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T16:04:19.105Z",
+  "generatedAt": "2026-12-29T20:07:34.388Z",
   "reportsFound": 10,
   "catalogRoutes": 129,
   "targets": {
@@ -18,7 +18,7 @@
           "route": "/arcade/hosted/cinder-reversi/index.html",
           "profile": "phone",
           "action": "verify puzzle board paint",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)",
           "target": "live",
           "screenshot": "005.png",
           "networkErrorCount": 28,
@@ -51,7 +51,7 @@
           "route": "/arcade/hosted/bubble-barrage/index.html",
           "profile": "tablet",
           "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
           "target": "live",
           "screenshot": "002.png",
           "networkErrorCount": 28,
@@ -95,7 +95,7 @@
           "route": "/arcade/hosted/cinder-crossing/index.html",
           "profile": "phone",
           "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
           "target": "live",
           "screenshot": "003.png",
           "networkErrorCount": 28,
@@ -128,5 +128,5 @@
     }
   },
   "passed": false,
-  "sourceRunId": 52556982932
+  "sourceRunId": 52603283752
 }
