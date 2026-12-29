@@ -3,6 +3,211 @@
   "commit": "8ebd83f95de778b627ff08c76a87b0ad7b7be50c",
   "sourceDirectory": "src/compat/knightfall-public/",
   "stylesheetCount": 121,
-  "delivery": "jsDelivr immutable commit URL",
-  "policy": "Edit CSS only in the Theme Engine. public/*.css in Knightfall are generated bridge files."
+  "inlineCommit": "7bde2b1a0ae2e7d9880145dc666f3799f8440a77",
+  "inlineSourceDirectory": "src/compat/knightfall-public/inline/",
+  "inlineStylesheetCount": 51,
+  "inlinePages": [
+    {
+      "path": "public/live.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/contact.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/miss-chaos.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/maintenance.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/support.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/force-history.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/force-practices.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/force-encyclopedia.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/force-academy-review.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/report-issue.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/force-academy.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/index.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/memo-pad.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/verify-email.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/community-topic.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/offline.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/analytics-preferences.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/profile.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/creator-live.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/dedications.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/admin-arcade-issues.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/terms.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/billing.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/reset-password.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/shops.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/chaos-forum-research.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/stripe-invoicing.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/eula.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/moderation-accounts.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/zombie-diary.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/user-agreement.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/legendary-families.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/thread.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/privacy.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/personal-bots-offline.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/textract-ownership.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/admin-game-downloads.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/auth.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/create-thread.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/account-deletion.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/arcade-open-source.html",
+      "blocks": 2
+    },
+    {
+      "path": "public/account.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/god-bot-control.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/creator-media-cloudflare.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/admin-deletion-requests.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/chaosphere-call.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/arcade-progress.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/admin-privacy-assistance.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/personal-bots.html",
+      "blocks": 1
+    },
+    {
+      "path": "public/arcade-games.html",
+      "blocks": 1
+    }
+  ],
+  "delivery": "jsDelivr immutable commit URLs",
+  "policy": "Edit all first-party visual styling only in the Theme Engine. Knightfall stylesheet bridges and inline page links are generated references."
 }

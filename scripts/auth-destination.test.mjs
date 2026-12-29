@@ -35,6 +35,7 @@ test("root sends active sessions to profiles and visitors to the login screen", 
   const root = read("index.html");
   const legacy = read("homepage.html");
   const auth = read("auth.html");
+  const authStyles = readFileSync(new URL("../public/theme-engine-inline/auth-inline-01.css", import.meta.url), "utf8");
   assert.match(root, /fetch\("https:\/\/api\.ash-fall\.com\/api\/auth\/me"/);
   assert.match(root, /if\(data\?\.user\)\{location\.replace\(profile\);return;\}/);
   assert.match(root, /const authParams=new URLSearchParams\(\{mode:incoming\.get\("mode"\)==="register"\?"register":"login",next:safeNext\}\)/);
@@ -47,7 +48,8 @@ test("root sends active sessions to profiles and visitors to the login screen", 
   assert.match(auth, /class="entry-card"/);
   assert.match(auth, /id="auth-intro"/);
   assert.match(auth, /Claim your place in Knightfall/);
-  assert.match(auth, /prefers-reduced-motion/);
+  assert.match(auth, /data-theme-engine-inline/);
+  assert.match(authStyles, /prefers-reduced-motion/);
   assert.match(auth, /id="login-panel"/);
   assert.match(auth, /id="register-panel"/);
   assert.match(auth, /href="\/reset-password\.html"/);

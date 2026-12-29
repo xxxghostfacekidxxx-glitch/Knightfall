@@ -8,23 +8,7 @@
   <title>You're offline | Knightfall</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/theme.css">
-  <style>
-    *,*::before,*::after{box-sizing:border-box}
-    html,body{max-width:100%;overflow-x:clip}
-    body{margin:0;min-height:100vh;background:#0d1013 url('/assets/knightfall/vaulted-cathedral.svg') center/cover fixed;color:#ece1d3;font:16px system-ui,sans-serif}
-    .offline{position:relative;isolation:isolate;overflow:hidden;width:min(680px,92%);margin:12vh auto 3rem;padding:clamp(1.3rem,5vw,3rem);border:1px solid #b88e8b;border-radius:21px;background:linear-gradient(140deg,#211824f2,#10141cf5);box-shadow:0 26px 76px #000b,inset 0 1px #ead2b229;text-align:center}
-    .offline::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-28% -23% auto auto;width:390px;aspect-ratio:1;background:url('/assets/knightfall/rose-window.svg') center/contain no-repeat;opacity:.18}
-    .offline .mark{font:700 3rem Georgia,serif;color:#d3b08a;text-shadow:0 0 25px #a8547866}
-    .offline h1{font:700 clamp(2.4rem,8vw,4.5rem)/1.02 Georgia,serif;letter-spacing:-.05em;margin:.6rem 0 1rem;color:#fff0db}
-    .offline p{color:#d8c8c2;line-height:1.7}
-    .offline .eyebrow{font-size:.77rem;letter-spacing:.17em;color:#dbb2b1;font-weight:800}
-    .offline .actions{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin-top:1.5rem}
-    .offline a,.offline button{border:1px solid #dbad96;border-radius:9px;background:linear-gradient(135deg,#9c5872,#603b57);color:#fff4e8;padding:.8rem 1rem;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;min-height:44px}
-    .offline a.secondary{background:#201b27;color:#f0e1d7;border-color:#927c80}
-    .offline a:focus-visible,.offline button:focus-visible{outline:2px solid #f1d4a7;outline-offset:3px}
-    @media(max-width:640px){body{background-attachment:scroll}.offline{margin:7vh auto 2rem}.offline::before{width:260px;opacity:.11}}
-    @media(prefers-reduced-motion:reduce){.offline *{scroll-behavior:auto}}
-  </style>
+  <link rel="stylesheet" data-theme-engine-inline="true" href="https://cdn.jsdelivr.net/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@7bde2b1a0ae2e7d9880145dc666f3799f8440a77/src/compat/knightfall-public/inline/offline-inline-01.css">
 </head>
 <body data-kf-realm="general" data-kf-theme="cathedral">
 <main class="offline">

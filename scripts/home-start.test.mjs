@@ -7,6 +7,7 @@ const html=read("index.html");
 const redirects=read("_redirects");
 const nav=read("nav.js");
 const sw=read("sw.js");
+const authStyles=read("theme-engine-inline/auth-inline-01.css");
 
 test("Knightfall root is a session-aware entry point, not a public homepage",()=>{
   assert.match(html,/<title>Entering Knightfall<\/title>/);
@@ -44,8 +45,9 @@ test("the standalone login page retains account creation, password recovery and 
   assert.match(auth,/id="register-panel"/);
   assert.match(auth,/href="\/reset-password\.html"/);
   assert.match(auth,/href="\/user-agreement\.html"/);
-  assert.match(auth,/@media\(max-width:520px\)/);
-  assert.match(auth,/prefers-reduced-motion/);
+  assert.match(auth,/data-theme-engine-inline/);
+  assert.match(authStyles,/@media\(max-width:520px\)/);
+  assert.match(authStyles,/prefers-reduced-motion/);
 });
 
 test("profile entry resolves the signed-in member when no username is supplied",()=>{
