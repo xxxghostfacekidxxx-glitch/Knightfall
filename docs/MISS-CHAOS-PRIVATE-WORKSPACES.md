@@ -1,5 +1,22 @@
 # Knightfall private Miss Chaos workspaces
 
+## Current production status — December 29, 2026
+
+The public companion and the Lord Vader private assistant are now separate, active experiences:
+
+- **Public Miss Chaos:** Restored in the shared Knightfall navigation and Chaos Collective hub. The public dock is available to signed-in members. Standard conversations and memories remain account-owned in Knightfall's existing API/D1 path.
+- **Public API boundary:** The legacy owner-only Cloudflare Access application for `api.ash-fall.com/api/chaos/chat` has been removed so signed-in members can reach the route. The Knightfall API still requires a valid member session, checks the request origin, validates account ownership, and accepts only the Standard mode from ordinary members. Public Standard mode uses legacy account-scoped queries before the additive mode columns exist, uses explicit Standard scoping when both columns exist, and fails closed on a partial migration.
+- **Private Lord Vader Miss Chaos:** Remains on the separate `https://miss-chaos.ash-fall.com/` Worker with its own owner-only Cloudflare Access app, second owner JWT check, private D1 database and R2 bucket. The owner-only legacy `/miss-chaos.html` redirect remains protected and points to that private app.
+- **Inquisitor boundary:** `/samantha-chaos.html` remains a separate project command desk. The public dock is not injected there, and it does not load Lord Vader's private conversations or memory.
+- **Styling:** Public Miss Chaos styling continues through the canonical Theme Engine CSS bridge.
+
+The public frontend and Knightfall API Worker have been deployed. The private Worker and its owner-only Access application were left unchanged.
+
+---
+
+Updated December 7, 2026. Historical architecture and migration notes follow; they must not override the current production status above.
+
+
 Updated December 7, 2026. This distinguishes implemented authorization from remaining storage and acceptance work.
 
 ## Target workspace tiers
