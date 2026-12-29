@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T06:30:35.699Z",
+  "generatedAt": "2026-12-29T06:47:52.785Z",
   "reportsFound": 10,
   "catalogRoutes": 129,
   "targets": {
@@ -21,7 +21,7 @@
           "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
           "target": "live",
           "screenshot": "005.png",
-          "networkErrorCount": 1,
+          "networkErrorCount": 28,
           "browserErrorCount": 0
         },
         {
@@ -95,10 +95,10 @@
           "route": "/arcade/hosted/cinder-crossing/index.html",
           "profile": "phone",
           "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)",
           "target": "live",
           "screenshot": "003.png",
-          "networkErrorCount": 2,
+          "networkErrorCount": 28,
           "browserErrorCount": 0
         },
         {
@@ -128,5 +128,5 @@
     }
   },
   "passed": false,
-  "sourceRunId": 52464624355
+  "sourceRunId": 52467112337
 }
