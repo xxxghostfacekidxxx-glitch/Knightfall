@@ -814,4 +814,16 @@
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initializeNavigation, {once:true});
   else initializeNavigation();
+
+  // Public Knightfall companion dock. The standalone owner workspace remains
+  // on its own hostname and is never loaded or exposed by this site widget.
+  if (["ash-fall.com", "www.ash-fall.com"].includes(String(location.hostname || "").toLowerCase()) &&
+      !["/samantha-chaos.html", "/miss-chaos.html", "/chaos-lab.html"].includes(location.pathname) &&
+      !document.querySelector('script[data-kf-public-miss-chaos]')) {
+    const companion = document.createElement("script");
+    companion.src = "/miss-chaos-presence.js?v=20261229-public-restore";
+    companion.defer = true;
+    companion.dataset.kfPublicMissChaos = "true";
+    document.head.appendChild(companion);
+  }
 })();
