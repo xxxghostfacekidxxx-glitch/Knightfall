@@ -20,9 +20,9 @@ export async function companionScope(env,user){
  */
 /** Resolve a requested workspace against the live verified account and invitation. */
 export async function resolveCompanionMode(env,user,requested="standard"){
- const mode=requested==="owner"?"owner":null;
- if(!mode||!user?.id)return null;
- if(mode!=="owner")return null;
+ if(!user?.id||user.status!=="active")return null;
+ if(requested==="standard")return "standard";
+ if(requested!=="owner")return null;
  let scope;try{scope=await companionScope(env,user)}catch{return null}
  if(user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="lord_vader")return "owner";
  return null;
@@ -32,6 +32,9 @@ export async function resolveCompanionMode(env,user,requested="standard"){
 export async function chaosWorkspaceStatus(env,user,requested="standard"){
  const mode=await resolveCompanionMode(env,user,requested);
  if(!mode)return {ok:false,status:403,error:"This Miss Chaos workspace is not available to this account."};
+ // Public Standard chat stays on the existing per-account tables. The additive
+ // companion_mode migration is required only for the isolated private owner workspace.
+ if(mode==="standard")return {ok:true,mode,schema_ready:true,scope_filter:false};
  let conversations=false,memories=false;
  try{
   const [c,m]=await Promise.all([
