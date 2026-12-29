@@ -149,7 +149,7 @@ test('Between the Flames uses ten realm shelves with construction separated from
  assert.match(js,/realm-task-group/);
  assert.match(html,/id="filter-realm"/);
  assert.match(html,/realm is assigned automatically from the selected workstream/i);
- assert.match(css,/\.realm-task-group/);
+ assert.match(css,/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/ai-handoff\.css"\)/);
  assert.match(js,/\['Release & QA','Mobile & Operations','Security & Accounts'\]/);
  assert.match(js,/\['Creator Tools','Open Source Arsenal','Gothic Theme & UX'\]/);
  assert.match(js,/\['Arcade Reliability','Arcade Originals','Cards & Turn Games'\]/);
