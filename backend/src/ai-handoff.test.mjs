@@ -47,6 +47,13 @@ test('Accepted Inquisitor receives the handoff with requested message',async()=>
  assert.match(packet,/keep the shared to-do list current/i);
  assert.match(packet,/do not claim an update occurred unless the site confirmed it/i);
 });
+test('Grand Inquisitor receives the shared handoff as the senior delegated partner',async()=>{
+ const env=stub({user_id:42,status:'accepted',username:'sam'});
+ const r=await handleAiHandoff(request('/packet'),env,new URL('https://api.ash-fall.com/api/ai-handoff/packet'),args(async()=>({id:42,role:'admin',status:'active',is_inquisitor:1,is_grand_inquisitor:1}),env));
+ assert.equal(r.status,200);
+ const packet=(await r.json()).packet;
+ assert.match(packet,/Ronnie says he loves you/);
+});
 test('Lord Vader writes reject a missing browser Origin',async()=>{
  const env=stub();
  const url=new URL('https://api.ash-fall.com/api/ai-handoff/tasks');
