@@ -15,9 +15,9 @@ test("legacy public Miss Chaos route redirects to the separate owner-only app",(
  assert.match(ownerPage,/https:\/\/miss-chaos\.ash-fall\.com\//);
  assert.match(ownerPage,/location\.replace/);
  assert.doesNotMatch(ownerPage,/id="chat-form"|miss-chaos\.js|chaos-radar/);
- assert.match(chatbots,/OWNER-ONLY WORKSPACE/);
- assert.match(chatbots,/Lord Vader only/);
- assert.doesNotMatch(chatbots,/href="\/miss-chaos\.html"/);
+ assert.match(chatbots,/PUBLIC KNIGHTFALL COMPANION/);
+ assert.match(chatbots,/Public · Member account required/);
+ assert.match(chatbots,/Lord Vader's private workspace/);
 });
 
 test("Inquisitor command desk remains separate and contains no Miss Chaos chat client",()=>{
@@ -37,6 +37,7 @@ test("only the recorded Lord Vader owner can resolve a Miss Chaos chat mode",()=
  assert.match(backend,/chaosWorkspaceStatus\(env,user,body\.companion\|\|\"standard\"\)/);
 });
 
-test("Knightfall navigation no longer injects a public Miss Chaos floating assistant",()=>{
- assert.doesNotMatch(nav,/miss-chaos-presence\.js/);
+test("Knightfall navigation restores the public floating Miss Chaos assistant without loading it on the Inquisitor desk",()=>{
+ assert.match(nav,/miss-chaos-presence\.js/);
+ assert.match(nav,/samantha-chaos\.html/);
 });
