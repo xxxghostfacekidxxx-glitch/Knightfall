@@ -45,6 +45,15 @@
       (blocked ? "disabled " : "") + 'aria-label="' + esc(label + " " + (user.display_name || user.username)) + '">' + label + '</button>';
   }
 
+  function memberTitle(user) {
+    if (user.role === "god") return Number(user.is_lord_vader) === 1 ? "Lord Vader" : "Unverified GOD · blocked";
+    if (user.role === "admin" && Number(user.is_inquisitor) === 1 && Number(user.is_grand_inquisitor) === 1) return "Grand Inquisitor · Partial Owner";
+    if (user.role === "admin" && Number(user.is_inquisitor) === 1) return "Inquisitor";
+    if (user.role === "admin") return "Administrator";
+    if (user.role === "moderator") return "Moderator";
+    return user.public_title || "Member";
+  }
+
   function memberCard(user) {
     const online = isOnline(user);
     const displayName = user.display_name || user.username || "Unknown member";
@@ -54,13 +63,14 @@
       : '<span class="member-avatar-fallback" aria-hidden="true">' + esc(initials) + '</span>';
     const bio = String(user.bio || "").trim();
     const sharedGroups = Number(user.shared_group_count || 0);
+    const title = memberTitle(user);
     const sharedGroupsLabel = sharedGroups > 0 ? '<span class="member-shared-groups">' + sharedGroups + ' group' + (sharedGroups === 1 ? '' : 's') + ' in common</span>' : '';
     return '<article class="member-card">' +
       '<a class="member-main" href="/profile.html?username=' + encodeURIComponent(user.username || "") + '" aria-label="View ' + esc(displayName) + '’s profile">' +
         '<span class="member-avatar ' + (online ? "is-online" : "") + '">' + avatar + '</span>' +
         '<span class="member-copy"><strong>' + esc(displayName) + '</strong><span class="member-handle">@' + esc(user.username || "unknown") + '</span>' +
         (bio ? '<span class="member-bio">' + esc(bio) + '</span>' : '<span class="member-bio member-bio-empty">Keeping their lore mysterious.</span>') +
-        '<span class="member-meta"><span class="presence-dot ' + (online ? "online" : "") + '"></span>' + (online ? "Recently active" : "Away") + '<span class="meta-divider">·</span>' + esc(user.role === "admin" && Number(user.is_inquisitor) === 1 && Number(user.is_grand_inquisitor) === 1 ? "Grand Inquisitor · Partial Owner" : user.public_title || (user.role === "god" ? (Number(user.is_lord_vader)===1 ? "Lord Vader" : "Unverified GOD · blocked") : user.role === "admin" && Number(user.is_inquisitor) === 1 ? "Inquisitor" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member")) + '</span>' +
+        '<span class="member-meta"><span class="presence-dot ' + (online ? "online" : "") + '"></span>' + (online ? "Recently active" : "Away") + '<span class="meta-divider">·</span>' + esc(title) + '</span>' +
       '</span></a>' +
       '<div class="member-card-footer"><span><strong>' + Number(user.followers || 0) + '</strong> followers</span>' + sharedGroupsLabel + '<a href="/profile.html?username=' + encodeURIComponent(user.username || "") + '">View profile <span aria-hidden="true">↗</span></a>' + followControl(user) + connectionControl(user) + '</div>' +
     '</article>';
