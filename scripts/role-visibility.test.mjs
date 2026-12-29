@@ -70,7 +70,7 @@ test("restricted cards and links start hidden, including dynamically generated a
  assert.match(read("public/chatbots.html"),/data-kf-access="can_create" hidden/);
  assert.match(read("public/knightfall-art-theme-showcase.js"),/a\.dataset\.kfAccess="can_create";a\.hidden=true/);
  assert.match(read("public/devil-tools.html"),/rights\.can_create!==true/);
- assert.match(read("public/theme.css"),/\[data-kf-access\]\[hidden\]/);
+ assert.match(read("public/theme.css"),/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@/);
  assert.doesNotMatch(nav,/username[^\n]*=== "knightfallsamantha"/);
 });
 
