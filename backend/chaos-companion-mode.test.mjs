@@ -13,6 +13,7 @@ function envFor(invite={user_id:42,invited_by:1,status:"accepted"},ownerId=1){
 // Public restoration regression: standard accounts stay member-scoped; elevated workspaces stay isolated.
 // The suite also verifies that legacy records remain scoped when migrations arrive.
 // Theme Engine bridges are the source of truth for shared UI styling.
+// Release regression includes the public member-facing hub and floating companion.
 test("Standard Miss Chaos is available to active members while private modes remain owner-only",async()=>{
  const env=envFor();
  const member={id:99,role:"member",status:"active"};
