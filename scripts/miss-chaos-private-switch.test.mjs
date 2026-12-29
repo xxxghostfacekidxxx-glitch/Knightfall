@@ -7,6 +7,7 @@ const ownerPage=read("public/miss-chaos.html");
 const partnerPage=read("public/samantha-chaos.html");
 const chatbots=read("public/chatbots.html");
 const nav=read("public/nav.js");
+const presence=read("public/miss-chaos-presence.js");
 const companion=read("backend/src/chaos-companion.mjs");
 const backend=read("backend/src/index.js");
 
@@ -40,4 +41,5 @@ test("public Standard mode is restored while the separate owner workspace remain
 test("Knightfall navigation restores the public floating Miss Chaos assistant without loading it on the Inquisitor desk",()=>{
  assert.match(nav,/miss-chaos-presence\.js/);
  assert.match(nav,/samantha-chaos\.html/);
+ assert.match(presence,/full_chat:"\/chatbots\.html#miss-chaos"/);
 });
