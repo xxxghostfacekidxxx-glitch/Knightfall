@@ -85,7 +85,7 @@ export async function handleAiHandoff(request,env,url,{getUser,json,origin,rateL
  if(!user)return respond({error:'Sign in to your Knightfall account.'},401);
  if(!await ready(env))return respond({error:'Shared handoff storage is awaiting its production D1 migration.'},503);
  const rights=staffCapabilities(user),isGod=rights.can_eye_of_horus===true, invite=await partner(env);
- const isAccepted=!!invite&&invite.user_id===user.id&&invite.status==='accepted'&&rights.rank_code==='inquisitor';
+ const isAccepted=!!invite&&invite.user_id===user.id&&invite.status==='accepted'&&rights.can_development_lead===true;
  const isPending=!!invite&&invite.user_id===user.id&&invite.status==='pending'&&user.status==='active'&&user.role==='admin';
  const canRead=isGod||isAccepted;
  const path=url.pathname.slice(PREFIX.length)||'/';
