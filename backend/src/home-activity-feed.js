@@ -17,7 +17,7 @@ export async function handleHomeActivityFeed(request,env,url,{requireUser,json,r
     const {results}=await env.DB.prepare(
       "SELECT p.id,p.title,p.body,p.category,p.created_at,u.username,u.display_name,u.avatar_url,u.role,(SELECT title FROM member_bot_creator_privileges WHERE user_id=u.id) AS public_title,(EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.invited_by=u.id) OR EXISTS(SELECT 1 FROM site_settings lv WHERE lv.key='lord_vader_user_id' AND CAST(lv.value AS INTEGER)=u.id)) AS is_lord_vader,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='accepted' AND ap.user_id=u.id) AS is_inquisitor,EXISTS(SELECT 1 FROM site_settings gi WHERE gi.key='grand_inquisitor_user_id' AND gi.value=CAST(u.id AS TEXT)) AS is_grand_inquisitor FROM site_activity_posts p JOIN users u ON u.id=p.user_id WHERE u.status='active' AND p.deleted_at IS NULL AND p.id<? ORDER BY p.id DESC LIMIT ?"
     ).bind(before,limit).all();
-    // Verified owner and Grand Inquisitor ranks outrank public creator labels in the activity feed.
+    // Verified owner and Grand Inquisitor ranks outrank public creator labels in the activity feed; never infer them from usernames.
     const posts=(results||[]).map(p=>({
       id:p.id,title:p.title,body:p.body,category:p.category,created_at:p.created_at,
       username:p.username,display_name:p.display_name,avatar_url:p.avatar_url,
