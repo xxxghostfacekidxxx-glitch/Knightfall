@@ -18,7 +18,7 @@ test("all first-party application stylesheets are thin bridges to the pinned The
  const files=readdirSync(root).filter(file=>file.endsWith(".css")).sort();
  assert.equal(files.length,version.stylesheetCount,"The application stylesheet inventory changed; update the engine import manifest deliberately.");
  for(const file of files){
-  const expected="/* Generated Theme Engine bridge. Edit the source in knightfallthemeengine, not this file. */\\n@import url(\""+engineRoot+file+"\");\\n";
+  const expected="/* Generated Theme Engine bridge. Edit the source in knightfallthemeengine, not this file. */\n@import url(\""+engineRoot+file+"\");\n";
   assert.equal(tracked(file),expected,file+" must contain only its pinned Theme Engine import");
  }
 });
