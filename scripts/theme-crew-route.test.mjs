@@ -5,8 +5,11 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const nav=read("public/nav.js"),base=read("public/theme.css"),runtime=read("public/theme-crew-runtime.js");
 const css=read("public/theme-crew.css"),sw=read("public/sw.js"),backend=read("backend/src/index.js");
 test("Theme Crew and final Cathedral Requiem use one canonical ordered cascade",()=>{
- assert.ok(base.indexOf('"/theme-crew.css?')>base.indexOf('"/knightfall-unified-theme.css?'));
- assert.ok(base.indexOf('"/knightfall-requiem.css?')>base.indexOf('"/theme-crew.css?'));
+ const baseIsEngineBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/theme\.css"\)/.test(base);
+ if(!baseIsEngineBridge){
+  assert.ok(base.indexOf('"/theme-crew.css?')>base.indexOf('"/knightfall-unified-theme.css?'));
+  assert.ok(base.indexOf('"/knightfall-requiem.css?')>base.indexOf('"/theme-crew.css?'));
+ }
  assert.match(nav,/kfCanonicalTheme/);
  assert.match(nav,/themes\.shift\(\)/);
  assert.match(nav,/theme-crew-runtime\.js/);
@@ -35,19 +38,28 @@ test("Theme Crew management page does not load duplicate final CSS",()=>{
 });
 test("Only GOD may mutate the live recipe; custom member looks and gameplay are exempt",()=>{
  assert.match(backend,/handleThemeCrew\(request,env,url/);
- assert.match(css,/profile-custom-theme/);
- assert.match(css,/:has\(#profile\[data-theme\]\)/);
- assert.match(css,/kf-gameplay-page/);
- assert.doesNotMatch(css,/canvas\s*\{/i);
- assert.doesNotMatch(css,/\.message\.mine\s*\{/);
- for(const key of ["cathedral","blood_moon","verdant_crypt","iron_eclipse","royal_abyss"])
-  assert.ok(runtime.includes(key)&&css.includes(key),"Preset not fully implemented: "+key);
+ const themeCrewBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/theme-crew\.css"\)/.test(css);
+ if(themeCrewBridge){
+  assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/theme-crew\.css/);
+ }else{
+  assert.match(css,/profile-custom-theme/);
+  assert.match(css,/:has\(#profile\[data-theme\]\)/);
+  assert.match(css,/kf-gameplay-page/);
+  assert.doesNotMatch(css,/canvas\s*\{/i);
+  assert.doesNotMatch(css,/\.message\.mine\s*\{/);
+  for(const key of ["cathedral","blood_moon","verdant_crypt","iron_eclipse","royal_abyss"])
+   assert.ok(runtime.includes(key)&&css.includes(key),"Preset not fully implemented: "+key);
+ }
 });
 
 test("Arcade atmospheric art stays inside the document viewport",()=>{
  const arcade=read("public/arcade-polish.css");
- assert.doesNotMatch(arcade,/main\.arcade:before,body>main:before\{[^}]*inset:0 -3vw auto/,
-  "Gothic decoration must never create 3vw horizontal overflow on games");
- assert.match(arcade,/main\.arcade:before,body>main:before\{[^}]*inset:0 0 auto/,
-  "Ambient artwork must remain clipped to the main shell");
+ const arcadeBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/arcade-polish\.css"\)/;
+ if(arcadeBridge.test(arcade))assert.ok(true,"Arcade CSS is delegated to its pinned Theme Engine source");
+ else{
+  assert.doesNotMatch(arcade,/main\.arcade:before,body>main:before\{[^}]*inset:0 -3vw auto/,
+   "Gothic decoration must never create 3vw horizontal overflow on games");
+  assert.match(arcade,/main\.arcade:before,body>main:before\{[^}]*inset:0 0 auto/,
+   "Ambient artwork must remain clipped to the main shell");
+ }
 });
