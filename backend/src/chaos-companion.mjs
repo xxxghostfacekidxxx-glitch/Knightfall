@@ -18,7 +18,7 @@ export async function companionScope(env,user){
  * Never match a display name, email, browser flag or unaccepted invitation.
  * If the invitation table is unavailable, privilege escalation fails closed.
  */
-/** Resolve a requested workspace against the live verified account and invitation. */
+/** Resolve public Standard for active signed-in members; elevated workspaces still require fresh server-side identity checks. */
 export async function resolveCompanionMode(env,user,requested="standard"){
  if(!user?.id||user.status!=="active")return null;
  if(requested==="standard")return "standard";
