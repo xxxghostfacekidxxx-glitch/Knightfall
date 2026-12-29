@@ -19,13 +19,11 @@ export async function companionScope(env,user){
  * If the invitation table is unavailable, privilege escalation fails closed.
  */
 /** Resolve public Standard for active signed-in members; elevated workspaces still require fresh server-side identity checks. */
-export async function resolveCompanionMode(env,user,requested="standard"){
+export async function resolveCompanionMode(_env,user,requested="standard"){
  if(!user?.id||user.status!=="active")return null;
- if(requested==="standard")return "standard";
- if(requested!=="owner")return null;
- let scope;try{scope=await companionScope(env,user)}catch{return null}
- if(user.role==="god"&&scope.role==="owner"&&scope.royal_rank==="lord_vader")return "owner";
- return null;
+ // Knightfall's public API serves Standard only. Lord Vader's private mode
+ // lives exclusively on the separate miss-chaos Worker and private database.
+ return requested==="standard"?"standard":null;
 }
 
 /** Detect both additive workspace columns before private chat/history can use them. */
@@ -73,13 +71,9 @@ function permissionsForScope(user,delegated){
 export async function companionPermissions(env,user){
  return permissionsForScope(user,await acceptedAdminPartner(env,user));
 }
-/** Miss Chaos chat is reserved for the recorded Lord Vader owner. */
-export function companionModeList(scope){
- const modes=[];
- if(scope?.accepted&&scope.role==="owner")modes.push({
-   id:"owner",label:"Lord Vader · Private Chaos",detail:"Owner-only Miss Chaos workspace",full_chat:"https://miss-chaos.ash-fall.com/"
- });
- return modes;
+/** Private chat modes are never advertised by the public Knightfall API. */
+export function companionModeList(_scope){
+ return [];
 }
 const trim=(v,n)=>typeof v==="string"?v.trim().slice(0,n):"";
 const validId=v=>/^[a-f0-9]{32}$/.test(String(v||""));
@@ -230,14 +224,10 @@ export async function handleChaosCompanion(request,env,url,{requireUser,json,ori
   // Avoid a second invitation-table query for the same request.
   const permissions=permissionsForScope(user,user.role==="admin"&&scope.accepted===true&&scope.role==="partner");
   if(url.pathname==="/api/chaos/modes"){
-   const allModes=companionModeList(scope);
-   const storage=scope.role==="owner"
-     ?await chaosWorkspaceStatus(env,user,"owner")
-     :{ok:false,schema_ready:false};
-   const modes=storage.ok&&storage.schema_ready?allModes:[];
-   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes,account_bound:true,
-    workspace_storage:storage.ok?(storage.schema_ready?"ready":"migration_pending"):(scope.role==="owner"?"migration_pending":"disabled"),
-    private_modes_available:storage.ok&&storage.schema_ready});
+   // The public Knightfall chat client only receives Standard. The private
+   // Lord Vader workspace is a separate Worker with its own Access gate and storage.
+   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:[],account_bound:true,
+    workspace_storage:"separate_private_worker",private_modes_available:false});
   }
   if(!(scope.role==="owner"||scope.role==="partner"&&scope.royal_rank==="inquisitor"))return respond({error:"This page requires an authorized Inquisitor or Lord Vader account."},403);
   return respond({ok:true,role:scope.role,staff_role:user.role,permissions,modes:companionModeList(scope),companion:scope.role==="partner"?"Inquisitor Project Desk":"Lord Vader Miss Chaos",
