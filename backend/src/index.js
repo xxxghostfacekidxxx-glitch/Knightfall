@@ -48,7 +48,7 @@ import { handleStripeBilling } from "./stripe-billing.js";
 import { handleStripeInvoiceDraft } from "./stripe-invoicing.js";
 import { handleShopCommerce } from "./shop-commerce.js";
 import { botAccessPolicy } from "./bot-creator-access.js";
-import { staffCapabilities, canAccessCreatorFoundry, initialCindersBalance } from "./staff-capabilities.js";
+import { staffCapabilities, canAccessCreatorFoundry, initialCindersBalance, privilegedSessionMetadata } from "./staff-capabilities.js";
 import { handleQaAccountManagement } from "./qa-account-management.js";
 import { handleEyeOfHorus } from "./eye-of-horus.js";
 import { handleEyeOfChaos, runEyeChaosScheduledResearch } from "./eye-of-chaos.js";
@@ -2650,7 +2650,7 @@ For complex questions, organize the answer clearly and provide actionable detail
           "SELECT id FROM security_events WHERE actor_id=? AND event_type IN ('legal.eula_acceptance','legal.policy_acceptance') AND outcome IN ('accepted','account_created') AND json_extract(details,'$.eula_version')=? AND json_extract(details,'$.terms_version')=? AND json_extract(details,'$.privacy_version')=? ORDER BY id DESC LIMIT 1"
         ).bind(user.id,"2026-12-27","2026-12-27","2026-12-27").first();
         if(currentPolicyAcceptance){
-          const token=await createSession(user.id,env);
+          const token=await createSession(user.id,env,privilegedSessionMetadata(safeUser));
           await recordSecurityEvent(env,request,{eventType:"auth.login",outcome:"success",actorId:user.id,details:{role:safeUser.role,provider,policy_version:"2026-12-27",policy_acknowledgement:"current"}});
           return new Response(null,{status:302,headers:{"location":authDestination(saved.return_to,site),"set-cookie":sessionCookie(token),"cache-control":"no-store","referrer-policy":"no-referrer"}});
         }
@@ -2781,7 +2781,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       "SELECT id FROM security_events WHERE actor_id=? AND event_type IN ('legal.eula_acceptance','legal.policy_acceptance') AND outcome IN ('accepted','account_created') AND json_extract(details,'$.eula_version')=? AND json_extract(details,'$.terms_version')=? AND json_extract(details,'$.privacy_version')=? ORDER BY id DESC LIMIT 1"
     ).bind(user.id,"2026-12-27","2026-12-27","2026-12-27").first();
     if(currentPolicyAcceptance){
-      const token=await createSession(user.id,env);
+      const token=await createSession(user.id,env,privilegedSessionMetadata(safeUser));
       await recordSecurityEvent(env,request,{eventType:"auth.login",outcome:"success",actorId:user.id,details:{role:safeUser.role,policy_version:"2026-12-27",policy_acknowledgement:"current"}});
       return json({user:safeUser,policy_acknowledged:true,policy_version:"2026-12-27"},200,origin,{"set-cookie":sessionCookie(token),"cache-control":"no-store"});
     }
@@ -2813,7 +2813,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const safeUser=await readAuthenticatedAccount(env,pending.user_id);
     if(!safeUser||safeUser.role!==pending.role||String(safeUser.staff_access?.track||safeUser.role||"member")!==pending.track)
       return json({error:"This account or role changed during sign-in. Please restart sign-in."},403,origin);
-    const token=await createSession(pending.user_id,env,{policy_acknowledged:true,policy_version:"2026-12-27"});
+    const token=await createSession(pending.user_id,env,{policy_acknowledged:true,policy_version:"2026-12-27",...privilegedSessionMetadata(safeUser)});
     await recordSecurityEvent(env,request,{
       eventType:"legal.policy_acceptance",outcome:"accepted",actorId:pending.user_id,
       details:{eula_version:body.eula_version,terms_version:body.terms_version,privacy_version:body.privacy_version,
