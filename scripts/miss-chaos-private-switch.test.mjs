@@ -31,11 +31,12 @@ test("Inquisitor command desk remains separate and contains no Miss Chaos chat c
 
 test("public Standard mode is restored while the separate owner workspace remains owner-only",()=>{
  assert.match(companion,/requested==="standard"\)return "standard"/);
- assert.match(companion,/scope\.role==="owner"&&scope\.royal_rank==="lord_vader"/);
+ assert.match(companion,/return requested==="standard"\?"standard":null/);
+ assert.match(companion,/export function companionModeList\(_scope\)\{\s*return \[\];/);
  assert.doesNotMatch(companion,/id:"owner"/);
  assert.match(companion,/chat:"https:\/\/miss-chaos\.ash-fall\.com\//);
  assert.doesNotMatch(companion,/id:"admin"|id:"partner"/);
- assert.match(companion,/workspace_storage:storage\.ok/);
+ assert.match(companion,/workspace_storage:"separate_private_worker"/);
  assert.match(backend,/chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
 });
 
