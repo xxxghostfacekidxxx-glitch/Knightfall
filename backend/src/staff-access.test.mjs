@@ -19,14 +19,14 @@ hooks.deregister();
 const godTarget = { id: 2, username: "god-fixture", role: "god", status: "active" };
 const ownerTarget = { ...godTarget, username: "knightfall", role: "admin", is_lord_vader:1 };
 
-function fixture(role, username = "staff-fixture", target = godTarget, isInquisitor = false) {
+function fixture(role, username = "staff-fixture", target = godTarget, isInquisitor = false, isGrandInquisitor = false) {
   const writes = [];
   const env = {
     RESEND_API_KEY: "unused-fixture",
     PASSWORD_RESET_FROM: "unused-fixture",
     SESSIONS: {
       async get(key) {
-        return key === "session:fixture" ? { user_id: 1, expires_at: Date.now() + 60000, ...(role === "god" && username === "knightfall" ? { privileged_login_verified: true, privileged_login_track: "lord_vader" } : {}), ...(role === "admin" && isInquisitor ? { privileged_login_verified: true, privileged_login_track: "inquisitor" } : {}) } : null;
+        return key === "session:fixture" ? { user_id: 1, expires_at: Date.now() + 60000, ...(role === "god" && username === "knightfall" ? { privileged_login_verified: true, privileged_login_track: "lord_vader" } : {}), ...(role === "admin" && isInquisitor ? { privileged_login_verified: true, privileged_login_track: isGrandInquisitor ? "grand_inquisitor" : "inquisitor" } : {}) } : null;
       },
       async delete() {},
       async list() { return { keys: [] }; }
@@ -38,7 +38,7 @@ function fixture(role, username = "staff-fixture", target = godTarget, isInquisi
           sql,
           bind: () => query,
           async first() {
-            if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: isInquisitor ? 1 : 0 };
+            if (sql.includes("member_bot_creator_privileges")) return { id: 1, role, username, status: "active", is_lord_vader: role === "god" && username === "knightfall" ? 1 : 0, is_inquisitor: isInquisitor ? 1 : 0, is_grand_inquisitor: isGrandInquisitor ? 1 : 0 };
             if (sql === "SELECT 1 FROM god_bot_accounts WHERE user_id=?") return null; // Human session fixture.
             if (sql === "SELECT balance FROM user_wallets WHERE user_id=?") return null;
             if (sql.includes("FROM users WHERE id=?")) return target;
@@ -152,6 +152,18 @@ test("a second GOD-role account cannot authenticate as Lord Vader",async()=>{
  assert.ok([401,403].includes((await request("/api/vault/folders")).status));
 });
 
+test("Grand Inquisitor session is verified against the distinct owner-designated track",async()=>{
+ const grand=fixture("admin","inquisitor",{id:1,username:"inquisitor",role:"admin",status:"active",is_lord_vader:0},true,true);
+ const response=await grand.request("/api/auth/me");
+ assert.equal(response.status,200);
+ const data=await response.json();
+ assert.equal(data.user.rank_name,"Grand Inquisitor");
+ assert.equal(data.user.staff_access.track,"grand_inquisitor");
+ assert.equal(data.user.staff_access.level,3.5);
+ assert.equal(data.user.staff_access.can_eye_of_horus,false);
+ assert.equal(data.user.staff_access.can_private_vault,false);
+});
+ 
 test("Inquisitor retains delegated admin work but cannot edit Lord Vader or protected rank accounts",async()=>{
  const memberTarget={id:3,username:"member-fixture",role:"member",status:"active",is_inquisitor:0};
  const inquisitor=fixture("admin","inquisitor",memberTarget,true);
