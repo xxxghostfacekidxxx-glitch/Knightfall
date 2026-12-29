@@ -20,7 +20,7 @@ export async function handleHomeActivityFeed(request,env,url,{requireUser,json,r
     const posts=(results||[]).map(p=>({
       id:p.id,title:p.title,body:p.body,category:p.category,created_at:p.created_at,
       username:p.username,display_name:p.display_name,avatar_url:p.avatar_url,
-      author_title:p.public_title||(Number(p.is_lord_vader)===1?"Lord Vader":Number(p.is_inquisitor)===1&&Number(p.is_grand_inquisitor)===1&&p.role==="admin"?"Grand Inquisitor · Partial Owner":Number(p.is_inquisitor)===1&&p.role==="admin"?"Inquisitor":p.role==="god"?"Unverified GOD · blocked":({admin:"Administrator",moderator:"Moderator"}[p.role]||"Staff")),
+      author_title:Number(p.is_lord_vader)===1?"Lord Vader":Number(p.is_grand_inquisitor)===1&&Number(p.is_inquisitor)===1&&p.role==="admin"?"Grand Inquisitor · Partial Owner":p.public_title||(Number(p.is_inquisitor)===1&&p.role==="admin"?"Inquisitor":Number(p.is_inquisitor)===1&&p.role==="admin"?"Inquisitor":p.role==="god"?"Unverified GOD · blocked":({admin:"Administrator",moderator:"Moderator"}[p.role]||"Staff")),
       can_delete:!!viewer&&canPublishHomeActivity(viewer)&&
         (staffCapabilities(viewer).can_moderate===true||viewer.username===p.username)
     }));
