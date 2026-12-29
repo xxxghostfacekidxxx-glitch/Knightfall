@@ -111,7 +111,7 @@
   themeControl?.addEventListener("change",()=>setVisualTheme(themeControl.value,{persist:true}));
   window.addEventListener("storage",event=>{if(event.key===themeKey)setVisualTheme(event.newValue)});
   let userId=null, conversationId=null, busy=false, voiceEnabled=false;
-  let assistantMode="standard",verifiedPermissions=null,availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"}];
+  let assistantMode="standard",verifiedPermissions=null,availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/chatbots.html#miss-chaos"}];
   const modeSelect=$("#mc-companion-mode"),modeLabel=$("#mc-companion-label"),fullChat=$("#mc-full-chat"),privateToggle=$("#mc-private-switch");
   let chatPhoto=null,fieldKit=null,photoLoad=null,kitLoad=null;
   function loadChatTools(){
