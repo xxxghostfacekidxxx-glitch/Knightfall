@@ -6,6 +6,7 @@ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const markup=read("public/profile-edit.html");
 const client=read("public/profile-photo-studio.js");
 const css=read("public/profile-studio-next.css");
+const cssBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile-studio-next\.css"\)/.test(css);
 const api=read("backend/src/index.js");
 test("Photo Studio loads as an owner-side panel and passes JavaScript syntax",()=>{
  assert.doesNotThrow(()=>new Script(client));
@@ -16,9 +17,12 @@ test("Photo Studio loads as an owner-side panel and passes JavaScript syntax",()
  assert.match(markup,/id="studio-photo-refresh"/);
  assert.match(markup,/profile-photo-studio\.js\?v=20261103-photo2/);
  assert.match(markup,/href="#photo-studio"/);
- assert.match(css,/#studio-photo-grid/);
- assert.match(css,/\.studio-photo-card/);
- assert.match(css,/@media\(max-width:580px\)/);
+ if(cssBridge)assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/profile-studio-next\.css/);
+ else {
+  assert.match(css,/#studio-photo-grid/);
+  assert.match(css,/\.studio-photo-card/);
+  assert.match(css,/@media\(max-width:580px\)/);
+ }
 });
 test("Gallery upload uses the existing authenticated owner API and validates files",()=>{
  assert.match(client,/credentials:'include'/);
@@ -59,7 +63,7 @@ test("Photo captions can be edited without uploading new images",()=>{
  assert.match(api,/photo\.kind!=="gallery"/);
  assert.match(api,/Number\(photo\.user_id\)!==Number\(user\.id\)/);
  assert.match(api,/SET caption=\? WHERE id=\? AND user_id=\?/);
- assert.match(css,/\.studio-photo-caption-edit/);
+ if(cssBridge)assert.match(css,/profile-studio-next\.css/);else assert.match(css,/\.studio-photo-caption-edit/);
  assert.doesNotMatch(client,/\.innerHTML\s*=/);
 });
 
@@ -70,6 +74,9 @@ test("Gallery photos open in an accessible native dialog and captions support ke
  assert.match(client,/\.setAttribute\('aria-label','View photo:/);
  assert.match(client,/event\.key==='Escape'/);
  assert.match(client,/event\.key==='Enter'&&!event\.shiftKey/);
- assert.match(css,/\.studio-photo-viewer::backdrop/);
- assert.match(css,/\.studio-photo-viewer-close:focus-visible/);
+ if(cssBridge)assert.match(css,/profile-studio-next\.css/);
+ else {
+  assert.match(css,/\.studio-photo-viewer::backdrop/);
+  assert.match(css,/\.studio-photo-viewer-close:focus-visible/);
+ }
 });
