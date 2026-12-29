@@ -95,6 +95,23 @@ test("navigation retries temporary session failures without trusting unverified 
 });
 
 
+test("member directory resolves verified owner and delegated partner identities",()=>{
+ const source=read("backend/src/index.js"),members=read("public/members.js");
+ const start=source.indexOf('if(url.pathname==="/api/discover"&&request.method==="GET")');
+ const end=source.indexOf("const messageSummary=",start);
+ const discover=source.slice(start,end);
+ assert.ok(discover.includes("site_settings lv WHERE lv.key='lord_vader_user_id' AND lv.value=CAST(u.id AS TEXT)) AS is_lord_vader"));
+ assert.ok(discover.includes("site_settings gi WHERE gi.key='grand_inquisitor_user_id' AND gi.value=CAST(u.id AS TEXT)) AS is_grand_inquisitor"));
+ const begin=members.indexOf("function memberTitle(user) {");
+ const finish=members.indexOf("function memberCard(user)",begin);
+ assert.ok(begin>=0&&finish>begin);
+ const title=new Function(members.slice(begin,finish)+";return memberTitle")();
+ assert.equal(title({role:"god",is_lord_vader:1}),"Lord Vader");
+ assert.equal(title({role:"god",is_lord_vader:0}),"Unverified GOD · blocked");
+ assert.equal(title({role:"admin",is_inquisitor:1,is_grand_inquisitor:1}),"Grand Inquisitor · Partial Owner");
+ assert.equal(title({role:"admin",is_inquisitor:1}),"Inquisitor");
+ assert.equal(title({role:"member",public_title:"Digital Creator"}),"Digital Creator");
+});
 test("Grand Inquisitor is above Inquisitor but remains below Lord Vader",()=>{
  const grand=staffCapabilities({status:"active",role:"admin",is_inquisitor:1,is_grand_inquisitor:1});
  const inquisitor=staffCapabilities({status:"active",role:"admin",is_inquisitor:1});
