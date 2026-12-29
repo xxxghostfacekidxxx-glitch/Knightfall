@@ -75,64 +75,22 @@ function fixture(t) {
   return {request,chat,artifacts,db,inferenceCalls:()=>inferenceCalls};
 }
 
-async function readStream(response) {
-  assert.match(response.headers.get("content-type")||"",/^text\/event-stream/);
-  assert.equal(response.status,200);
-  const events=(await response.text()).trim().split("\n\n").map(block=>{
-    const [type,data] = block.split("\n");
-    return [type.slice("event: ".length),JSON.parse(data.slice("data: ".length))];
-  });
-  assert.deepEqual(events.map(([type])=>type),["delta","done"]);
-  return {text:events[0][1].text,...events[1][1]};
-}
-
-test("owner chat previews, builds, reloads history, and downloads the exact tested source",async t=>{
+test("public Knightfall API refuses private owner chat and keeps the owner workspace on its separate Worker",async t=>{
   const f=fixture(t);
-  const preview=await readStream(await f.chat(command));
-  assert.equal(preview.inference.engine,"native");
-  assert.equal(preview.inference.externalInference,false);
-  assert.equal(preview.inference.neuralGeneration,false);
-  const source=preview.text.match(/\x60{3}javascript\n([\s\S]+?)\x60{3}/)?.[1];
-  assert.ok(source,"native preview should show source");
-  assert.equal(f.artifacts(),0);
-  const downloaded=await readStream(await f.chat(build,{conversation_id:preview.conversation_id}));
-  assert.equal(downloaded.conversation_id,preview.conversation_id);
-  assert.equal(downloaded.inference.engine,"independent");
-  assert.equal(downloaded.inference.externalInference,false);
-  const link=downloaded.text.match(/https:\/\/api\.ash-fall\.com\/api\/god\/eye\/tools\/forge-download\/[a-f0-9-]+/)?.[0];
-  assert.ok(link);
-  assert.equal(f.artifacts(),1);
-  const historyPath="/api/chaos/conversations/"+preview.conversation_id+"/messages?companion_mode=owner";
-  const history=await (await f.request(historyPath)).json();
-  assert.deepEqual(history.messages.map(row=>[row.role,row.content]),[
-    ["user",command],["assistant",preview.text],["user",build],["assistant",downloaded.text]
-  ]);
-  const file=await f.request(new URL(link).pathname);
-  assert.equal(file.status,200);
-  assert.equal(file.headers.get("content-disposition"),'attachment; filename="miss-chaos-example-script.mjs"');
-  assert.equal(file.headers.get("cache-control"),"private, no-store");
-  assert.equal(await file.text(),source);
-  assert.equal((await f.request(historyPath,{session:"partner"})).status,403);
-  assert.equal((await f.request(new URL(link).pathname,{session:"partner"})).status,403);
-  assert.equal(f.inferenceCalls(),0);
-});
-
-test("failed verification returns a saved explanation and creates no file or hosted request",async t=>{
-  const f=fixture(t);
-  const examples=JSON.parse(command.slice(command.indexOf(":")+1));
-  examples.verify[0].output+=1;
-  const reply=await readStream(await f.chat("independent: build script from examples: "+JSON.stringify(examples)));
-  assert.doesNotMatch(reply.text,/forge-download\/|\x60{3}javascript/);
+  const denied=await f.chat(command);
+  assert.equal(denied.status,403);
   assert.equal(f.artifacts(),0);
   assert.equal(f.inferenceCalls(),0);
-});
 
-test("a stale draft cannot spend a Forge slot after its conversation has been deleted",async t=>{
-  const f=fixture(t);
-  const preview=await readStream(await f.chat(command));
-  f.db.prepare("UPDATE chaos_conversations SET deleted_at=? WHERE id=?").run(new Date().toISOString(),preview.conversation_id);
-  const blocked=await f.chat(build,{conversation_id:preview.conversation_id});
-  assert.equal(blocked.status,404);
-  assert.equal(f.artifacts(),0);
-  assert.equal(f.inferenceCalls(),0);
+  const catalog=await f.request("/api/chaos/modes");
+  assert.equal(catalog.status,200);
+  const data=await catalog.json();
+  assert.deepEqual(data.modes,[]);
+  assert.equal(data.private_modes_available,false);
+  assert.equal(data.workspace_storage,"separate_private_worker");
+
+  const history=await f.request("/api/chaos/conversations/00000000-0000-0000-0000-000000000000/messages?companion_mode=owner");
+  assert.equal(history.status,403);
+  const memories=await f.request("/api/chaos/memories?companion_mode=owner");
+  assert.equal(memories.status,403);
 });
