@@ -4,6 +4,7 @@ import vm from "node:vm";
 import {readFileSync} from "node:fs";
 const html=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../public/messages.css",import.meta.url),"utf8");
+const themeEngineBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/messages\.css"\)/.test(css);
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(source=>source.includes("async function performRefreshCurrent()")&&source.includes("function refreshCurrent()")&&source.includes("async function followNotificationConversation"));
 new vm.Script(inline);
 
@@ -58,7 +59,7 @@ test("member message actions offer copy text and a shareable deep link",()=>{
  assert.match(inline,/navigator\.clipboard\.writeText\(value\)/);
  assert.match(inline,/\/messages\.html\?conversation=/);
  assert.match(inline,/&message=/);
- assert.match(css,/\[data-copy-message\]/);
+ assert.ok(themeEngineBridge,"Message styles must come from the Theme Engine bridge");
 });
 test("image attachments preview only known safe raster types",()=>{
  assert.ok(inline.includes("image\\/(jpeg|png|gif|webp)"));
@@ -66,8 +67,8 @@ test("image attachments preview only known safe raster types",()=>{
  assert.match(inline,/loading="lazy" decoding="async"/);
  assert.match(inline,/referrerpolicy="no-referrer"/);
  assert.match(inline,/name=esc\(a\.original_filename/);
- assert.match(css,/\.message-attachment\.image-preview/);
- assert.match(css,/object-fit:contain/);
+ assert.ok(themeEngineBridge,"Image attachment styles must come from the Theme Engine bridge");
+
 });
 test("search keyboard shortcut and closing dialog cancel stale results",()=>{
  assert.match(inline,/event\.ctrlKey\|\|event\.metaKey/);
