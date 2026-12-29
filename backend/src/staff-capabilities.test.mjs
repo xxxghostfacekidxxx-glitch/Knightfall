@@ -13,6 +13,7 @@ test("privileged sign-ins receive a session marker bound to the current rank",()
  assert.deepEqual(privilegedSessionMetadata({staff_access:grand}),{privileged_login_verified:true,privileged_login_track:"grand_inquisitor"});
  assert.deepEqual(privilegedSessionMetadata({staff_access:inquisitor}),{privileged_login_verified:true,privileged_login_track:"inquisitor"});
  assert.deepEqual(privilegedSessionMetadata({staff_access:admin}),{});
+ assert.deepEqual(privilegedSessionMetadata({staff_access:{level:3}}),{},"privileged marker requires a concrete current track");
 });
 test("Level 1 has two mutually exclusive job tracks at identical rank",()=>{
  const mod={role:"moderator",status:"active"};
