@@ -1,9 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {staffCapabilities,canAccessCreatorFoundry,canAccessModeration,canAccessEyeOfChaos,canAccessEyeOfHorus,canAccessOwnerMailbox,initialCindersBalance} from "./staff-capabilities.js";
+import {staffCapabilities,canAccessCreatorFoundry,canAccessModeration,canAccessEyeOfChaos,canAccessEyeOfHorus,canAccessOwnerMailbox,initialCindersBalance,privilegedSessionMetadata} from "./staff-capabilities.js";
 import {botAccessPolicy} from "./bot-creator-access.js";
 
+test("privileged sign-ins receive a session marker bound to the current rank",()=>{
+ const lordVader=staffCapabilities({role:"god",status:"active",is_lord_vader:1});
+ const grand=staffCapabilities({role:"admin",status:"active",is_inquisitor:1,is_grand_inquisitor:1});
+ const inquisitor=staffCapabilities({role:"admin",status:"active",is_inquisitor:1});
+ const admin=staffCapabilities({role:"admin",status:"active"});
+ assert.deepEqual(privilegedSessionMetadata({staff_access:lordVader}),{privileged_login_verified:true,privileged_login_track:"lord_vader"});
+ assert.deepEqual(privilegedSessionMetadata({staff_access:grand}),{privileged_login_verified:true,privileged_login_track:"grand_inquisitor"});
+ assert.deepEqual(privilegedSessionMetadata({staff_access:inquisitor}),{privileged_login_verified:true,privileged_login_track:"inquisitor"});
+ assert.deepEqual(privilegedSessionMetadata({staff_access:admin}),{});
+});
 test("Level 1 has two mutually exclusive job tracks at identical rank",()=>{
  const mod={role:"moderator",status:"active"};
  const creator={role:"member",public_title:"Digital Creator",status:"active"};
