@@ -95,6 +95,10 @@ test("navigation retries temporary session failures without trusting unverified 
 });
 
 
+test("account page fallback preserves Grand Inquisitor designation",()=>{
+ const account=read("public/account.html");
+ assert.match(account,/is_grand_inquisitor\) === 1 \? "Grand Inquisitor · Partial Owner"/);
+});
 test("member directory resolves verified owner and delegated partner identities",()=>{
  const source=read("backend/src/index.js"),members=read("public/members.js");
  const start=source.indexOf('if(url.pathname==="/api/discover"&&request.method==="GET")');
