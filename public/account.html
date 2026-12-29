@@ -50,7 +50,7 @@
           <div>
             <p class="eyebrow">ACCOUNT</p>
             <h1>${esc(user.display_name || user.username)}</h1>
-            <p class="handle">@${esc(user.username)} · ${esc(user.rank_name || (user.role === "god" ? (Number(user.is_lord_vader)===1 ? "Lord Vader" : "Unverified GOD · blocked") : user.role === "admin" && Number(user.is_inquisitor) === 1 ? "Inquisitor" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member"))}</p>
+            <p class="handle">@${esc(user.username)} · ${esc(user.rank_name || (user.role === "god" ? (Number(user.is_lord_vader)===1 ? "Lord Vader" : "Unverified GOD · blocked") : user.role === "admin" && Number(user.is_inquisitor) === 1 && Number(user.is_grand_inquisitor) === 1 ? "Grand Inquisitor · Partial Owner" : user.role === "admin" && Number(user.is_inquisitor) === 1 ? "Inquisitor" : user.role === "admin" ? "Administrator" : user.role === "moderator" ? "Moderator" : "Member"))}</p>
           </div>
         </div>
         <section class="account-profile-tools" aria-labelledby="account-profile-tools-title">
