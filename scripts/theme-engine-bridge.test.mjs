@@ -39,7 +39,8 @@ test("first-party inline style blocks are extracted and linked from the Theme En
    const inlineRoot="https://cdn.jsdelivr.net/gh/"+version.repository+"@"+inlineCommit+"/"+version.inlineSourceDirectory;
    const url=inlineRoot+filename;
    assert.ok(html.includes('data-theme-engine-inline="true" href="'+url+'"'),page.path+" is missing "+filename);
-   const source=readFileSync(join("theme-engine",version.inlineSourceDirectory,filename),"utf8");
+   const sourceRoot=version.inlinePageCommits?.[page.path]?"theme-engine-inline":"theme-engine";
+   const source=readFileSync(join(sourceRoot,version.inlineSourceDirectory,filename),"utf8");
    assert.ok(source.trim().length>0,filename+" must have real engine-owned CSS");
    assert.doesNotMatch(source,/url\(\s*["']?\//,filename+" must not use root-relative URLs when served from jsDelivr");
   }
