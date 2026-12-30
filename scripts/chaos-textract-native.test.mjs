@@ -5,7 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textra
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
-import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems} from "../public/chaos-textract-upstream.mjs";
+import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,mergeKnightfallPdfOcrText} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -92,6 +92,12 @@ test("PDF.js column reading order preserves full-width page headings and footers
  ];
  assert.equal(orderKnightfallPdfTextItems(items,612),
   "Annual Report 2026\n\nLeft top\n\nRight top\n\nSection Two\n\nLeft lower\n\nRight lower\n\nConfidential");
+});
+test("mixed PDF OCR keeps distinct single-word labels without duplicating selectable text",()=>{
+ assert.equal(mergeKnightfallPdfOcrText("Invoice total 125","Invoice total 125\nPAID\nSubtotal 100\nSubtotal 100"),
+  "Invoice total 125\n\n[Additional text detected in embedded page image]\nPAID\nSubtotal 100");
+ assert.equal(mergeKnightfallPdfOcrText("Name Address","Name Address\nID\nX\n123"),
+  "Name Address\n\n[Additional text detected in embedded page image]\n123");
 });
 test("PDF.js column reading order retains isolated notes between column bands",()=>{
  const item=(str,x,y,width)=>({str,width,transform:[10,0,0,10,x,y]});
