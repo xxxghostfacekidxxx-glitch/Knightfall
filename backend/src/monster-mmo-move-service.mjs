@@ -34,3 +34,9 @@ export function resolveMonsterMove(creature,defender,moveId,typeMultiplier=()=>1
  defender.hp=Math.max(0,defender.hp-damage);
  return {creature:state,move,missed,damage,multiplier};
 }
+
+export function restoreMonsterMovePp(creature,previous=creature){
+ const state=normalizeMonsterMoveState(creature,previous);
+ for(const id of state.unlockedMoveIds)state.movePpById[id]=MOVES[id].pp;
+ return state;
+}
