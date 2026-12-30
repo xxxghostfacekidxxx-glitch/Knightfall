@@ -14,13 +14,11 @@ await mkdir(out,{recursive:true});
 const tesseract=path.join(root,"node_modules/tesseract.js");
 const core=path.join(root,"node_modules/tesseract.js-core");
 const pdfjs=path.join(root,"node_modules/pdfjs-dist/legacy/build");
-const jszip=path.join(root,"node_modules/jszip/dist/jszip.min.js");
 for(const file of [
  path.join(tesseract,"dist/tesseract.esm.min.js"),
  path.join(tesseract,"dist/worker.min.js"),
  path.join(pdfjs,"pdf.mjs"),
- path.join(pdfjs,"pdf.worker.mjs"),
- jszip
+ path.join(pdfjs,"pdf.worker.mjs")
 ]){
  if(!await exists(file))throw new Error("Missing expected upstream distribution file: "+file);
 }
@@ -34,7 +32,6 @@ for(const folder of ["cmaps","standard_fonts","wasm"]){
  try{await cp(path.join(pdfRoot,folder),path.join(out,"pdfjs",folder),{recursive:true});}
  catch(error){if(error.code!=="ENOENT")throw error;}
 }
-await copy(jszip,path.join(out,"jszip/jszip.min.js"));
 const tessdata=process.env.TESSDATA_DIR||path.join(root,"toolkit/vendor/tessdata_fast");
 const trained=path.join(tessdata,"eng.traineddata");
 if(!await exists(trained))throw new Error("Missing upstream English OCR model: "+trained);
@@ -108,7 +105,7 @@ const notices=`# Third-party notices
 - tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
 - English \`tessdata_fast\` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
-- JSZip 3.10.1 — MIT OR GPL-3.0-or-later; Knightfall relies on and preserves the package's MIT license option — https://github.com/Stuk/jszip\n- Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at \`licenses/emscripten-LICENSE\`.
+- Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at \`licenses/emscripten-LICENSE\`.
 
 The exact English model commit and SHA-256 are recorded in \`lang/MODEL-PROVENANCE.txt\`. Production npm dependency license metadata and available license texts are inventoried in \`licenses/NPM-DEPENDENCIES.md\`.
 
@@ -182,5 +179,4 @@ console.log("Built self-hosted Textract assets:");
 console.log("- Tesseract.js 6.0.1 + tesseract.js-core");
 console.log("- tessdata_fast English traineddata");
 console.log("- PDF.js 4.10.38 with local CMaps, standard fonts and WASM assets");
-console.log("- JSZip 3.10.1");
 console.log("Output: public/vendor/textract");
