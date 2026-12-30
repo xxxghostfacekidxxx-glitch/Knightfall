@@ -27,5 +27,5 @@ test("public directory route uses the tested helper and returns the Grand Inquis
  assert.match(worker,/escapeMemberSearchTerm\(q\)/);
  assert.match(worker,/AS is_grand_inquisitor/);
  assert.ok(client.includes('/api/discover?q='));
- assert.ok(client.includes('+"&relationship=" + relationship'));
+ assert.ok(client.includes('"&relationship=" + relationship'));
 });
