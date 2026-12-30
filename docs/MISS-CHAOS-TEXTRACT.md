@@ -8,7 +8,7 @@ The production Scribe dispatch uses pinned, self-hosted upstream browser engines
 - **Tesseract.js 6.0.1** and its WebAssembly core for local image OCR.
 - **tessdata_fast English traineddata** from the official tesseract-ocr project, stored locally.
 - **PDF.js 4.10.38** for PDF text extraction and rendering scanned pages before OCR.
-- **JSZip 3.10.1** to validate OOXML ZIP containers before Knightfall's bounded Word/Excel/PowerPoint semantic extraction.
+- **Knightfall's bounded ZIP/OOXML reader** for Word/Excel/PowerPoint extraction, including entry bounds, decompression caps, length checks and CRC verification only for entries actually read.
 
 Runtime files are built into `public/vendor/textract/` by `scripts/build-textract-vendor.mjs`. The `.github/workflows/textract-vendor.yml` workflow runs on changes to the pinned manifest or builder, fetches the open-source language model, builds the runtime assets, and commits the generated files directly to `main`. Cloudflare Pages then sees the generated asset commit through the existing Git integration.
 
@@ -17,7 +17,7 @@ All runtime URLs are same-origin. No external CDN, paid OCR API, remote processi
 ## Active modules
 
 - `public/chaos-textract-core.mjs`: validation, dispatch, limits, warnings, and private Miss Chaos handoff.
-- `public/chaos-textract-upstream.mjs`: local Tesseract.js, PDF.js, and JSZip integration.
+- `public/chaos-textract-upstream.mjs`: local Tesseract.js and PDF.js integration, with bounded image/PDF rendering and the first-party ZIP reader.
 - `public/chaos-textract-native-zip.mjs`: bounded OOXML Word/Excel/PowerPoint semantic reader.
 - `public/chaos-textract-native-pdf.mjs`: retained legacy parser for regression/reference tests; no longer the production PDF rendering path.
 - `public/chaos-textract-native-ocr.mjs`: retained experimental Glyph Forge implementation for historical regression/reference tests; no longer the production image OCR path.
@@ -27,13 +27,13 @@ All runtime URLs are same-origin. No external CDN, paid OCR API, remote processi
 
 ## Privacy and data flow
 
-Original documents are read from the browser's local File object. PDF.js, Tesseract.js, JSZip, the worker, WASM, and language data are served from Knightfall's own origin. OCR and parsing happen locally. Only the explicit Miss Chaos draft action stages a text excerpt in session storage; the user must review it and press Send before it reaches the chat backend.
+Original documents are read from the browser's local File object. PDF.js, Tesseract.js, the worker, WASM, and language data are served from Knightfall's own origin. Office files use the bounded first-party ZIP reader; no second whole-archive decompression pass is performed. OCR and parsing happen locally. Only the explicit Miss Chaos draft action stages a text excerpt in session storage; the user must review it and press Send before it reaches the chat backend.
 
 ## Accuracy and limitations
 
-Tesseract is a real trained OCR engine, not the former homemade glyph-template matcher. Accuracy still depends on image quality, font, language, layout, rotation, and device resources. The current model is English only. Handwriting, severe blur, perspective distortion, dense tables, unusual scripts, and low contrast can remain inaccurate. PDF.js renders general PDF pages, but very large or malformed documents may still fail. Up to 24 pages and 18 MB are processed per file; output is capped at 180,000 characters. Verify all names, dates, amounts, identifiers, and other important values against the source.
+Tesseract is a real trained OCR engine, not the former homemade glyph-template matcher. Accuracy still depends on image quality, font, language, layout, rotation, and device resources. The current model is English only. Handwriting, severe blur, perspective distortion, dense tables, unusual scripts, and low contrast can remain inaccurate. PDF.js renders general PDF pages. Mixed pages containing both a native text layer and embedded raster images are now OCRed as well; likely duplicate OCR lines are filtered against native text. Image OCR is capped at 24 megapixels and PDF page renders at 8 megapixels to bound decoded memory. Very large or malformed documents may still fail. Up to 24 pages and 18 MB are processed per file; output is capped at 180,000 characters. Verify all names, dates, amounts, identifiers, and other important values against the source.
 
-JSZip validates the Office package, while Knightfall's existing bounded OOXML reader extracts document semantics. This is deliberate: a generic ZIP library does not by itself understand Word reading order, Excel shared strings/relationships, or PowerPoint slide structure.
+Knightfall's bounded ZIP reader validates only the Office entries needed for extraction, enforcing per-entry and total expanded-size limits plus CRC checks. It avoids a second whole-archive decompression pass, which previously duplicated CPU and memory use before the bounded reader ran. Word reading order, Excel shared strings/relationships, and PowerPoint slide structure remain first-party semantic extraction responsibilities.
 
 ## Build and verification
 
