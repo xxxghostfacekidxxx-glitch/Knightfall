@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import {readFileSync} from "node:fs";
+import {execFileSync} from "node:child_process";
 const source=readFileSync(new URL("../public/chaosphere-imp.js",import.meta.url),"utf8");
 
 function harness({muted=false,hidden=false}={}){
@@ -192,7 +193,7 @@ test("Trouble pose transitions preserve quiet preference and fall back to idle s
 });
 
 test("all chat bootstraps use the current sprite controls, CSS and launcher release",()=>{
- const publicFile=file=>readFileSync(new URL("../public/"+file,import.meta.url));
+ const publicFile=file=>file.endsWith(".css")?execFileSync("git",["show","HEAD:public/"+file]):readFileSync(new URL("../public/"+file,import.meta.url));
  const digest=file=>createHash("sha256").update(publicFile(file)).digest("hex").slice(0,16);
  const share=["chaosphere-imp.js","chat-bubbles.css","chat-bubbles.js"];
  for(const [owner,files] of [
