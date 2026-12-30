@@ -5,7 +5,10 @@ const THEME_ENGINE_LEGACY_PREFIXES = [
   "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ba4bf421d05426b2392db267beb7f64ca72749a4/src/compat/knightfall-public/",
   "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/"
 ];
-const THEME_ENGINE_INLINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/inline/";
+const THEME_ENGINE_INLINE_PREFIXES = [
+  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/inline/",
+  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@6ac62865b7219924002405974bd2b436b461f18a/src/compat/knightfall-public/inline/"
+];
 const APP_SHELL = [
   "/",
   "/offline.html",
@@ -515,7 +518,7 @@ self.addEventListener("notificationclick", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-  const themeEngineAsset = url.origin === THEME_ENGINE_ORIGIN && (url.pathname.startsWith(THEME_ENGINE_PREFIX) || THEME_ENGINE_LEGACY_PREFIXES.some(prefix => url.pathname.startsWith(prefix)) || url.pathname.startsWith(THEME_ENGINE_INLINE_PREFIX));
+  const themeEngineAsset = url.origin === THEME_ENGINE_ORIGIN && (url.pathname.startsWith(THEME_ENGINE_PREFIX) || THEME_ENGINE_LEGACY_PREFIXES.some(prefix => url.pathname.startsWith(prefix)) || THEME_ENGINE_INLINE_PREFIXES.some(prefix => url.pathname.startsWith(prefix)));
   const sameOrigin = url.origin === self.location.origin;
   if (request.method !== "GET" || (!sameOrigin && !themeEngineAsset) || (sameOrigin && url.pathname.startsWith("/api/"))) return;
   if (themeEngineAsset) {
