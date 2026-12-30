@@ -4,6 +4,7 @@
  * tesseract-ocr/tessdata_fast English model, then served from this origin.
  * Original documents are never uploaded or sent to a remote OCR service.
  */
+import {readKnightfallOffice} from "./chaos-textract-native-zip.mjs";
 const BASE="/vendor/textract";
 export const MAX_IMAGE_PIXELS=24_000_000;
 export const MAX_PDF_PAGE_PIXELS=8_000_000;
