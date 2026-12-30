@@ -5,13 +5,13 @@ import {readFileSync} from "node:fs";
 const worker=readFileSync("backend/src/index.js","utf8");
 const client=readFileSync("public/members.js","utf8");
 
-test("public member discovery uses a single-character SQLite LIKE escape",()=>{
+ assert.ok(worker.includes('q.replace(/[%_]/g,"\\$&")'));
  assert.match(worker,/q\.replace\(\/\[%_\]\/g,"\\\\\$&"\)/);
  assert.equal((worker.match(/ESCAPE '\\\\'/g)||[]).length,4,"all four searchable fields must use the same one-character escape");
  assert.doesNotMatch(worker,/ESCAPE '\\\\\\\\'/,"SQLite ESCAPE must not receive a two-character backslash literal");
 });
 
-test("signed-out directory requests use the public all-members filter",()=>{
+ assert.ok(client.includes('+"&relationship=" + relationship'));
  assert.match(worker,/url\.searchParams\.get\("relationship"\)\|\|"all"/);
  assert.match(worker,/\["all","friends","following","not_connected"\]/);
  assert.match(client,/\/api\/discover\?q=/);
