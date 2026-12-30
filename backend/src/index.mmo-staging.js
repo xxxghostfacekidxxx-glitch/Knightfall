@@ -1355,7 +1355,7 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
       if(action==="move"){
         serverMoveResult=resolveMonsterMove(lead,battle,body.move_id,typeMultiplier);
         if(serverMoveResult.error)return json({error:serverMoveResult.error},serverMoveResult.error.includes("PP")?409:403,origin);
-        save.party[0]=serverMoveResult.creature;
+        Object.assign(lead,serverMoveResult.creature);
         chosenMove={name:serverMoveResult.move.name,type:serverMoveResult.move.type,power:serverMoveResult.move.power/55,charge:0,index:-1};
       }else if(["attack","quick","special"].includes(action)){
         const index=action==="attack"?0:action==="quick"?1:2;
