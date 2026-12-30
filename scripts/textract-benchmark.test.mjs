@@ -42,3 +42,18 @@ test("Scribe benchmark rejects corpus paths outside the manifest directory",asyn
  assert.notEqual(run.status,0);
  assert.match(run.stderr,/paths must remain inside/);
 });
+
+test("Scribe benchmark compares external engine output against the same gold text",async t=>{
+ const root=await fixture(t),manifest=path.join(root,"manifest.json"),report=path.join(root,"report.json");
+ await writeFile(path.join(root,"tika.txt"),"Hello wurld");
+ await writeFile(manifest,JSON.stringify([{
+  id:"comparison",file:"sample.txt",truth:"gold.txt",
+  competitors:{"Apache Tika":"tika.txt"}
+ }]));
+ const run=spawnSync(process.execPath,[runner,manifest,"--json",report],{encoding:"utf8"});
+ assert.equal(run.status,0,run.stderr||run.stdout);
+ const result=JSON.parse(await readFile(report,"utf8"));
+ assert.equal(result.engines.scribe.meanCER,0);
+ assert.ok(result.engines["Apache Tika"].meanCER>0);
+ assert.ok(result.results[0].competitors["Apache Tika"].wer>0);
+});
