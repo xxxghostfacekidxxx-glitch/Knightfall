@@ -7,6 +7,7 @@ on:
       - "public/monster-mmo-offline-download.js"
       - "public/admin.html"
       - "backend/src/index.mmo-staging.js"
+      - "backend/src/monster-mmo-move-service.mjs"
       - "scripts/monster-mmo-*.test.mjs"
       - ".github/workflows/monster-mmo-ci.yml"
   pull_request:
@@ -44,7 +45,12 @@ jobs:
           node --test scripts/monster-mmo-battle.test.mjs
           node --test scripts/monster-mmo-admin.test.mjs
           node --test scripts/monster-mmo-offline.test.mjs
+      - name: Validate server-authoritative online move loadouts
+        run: |
+          node --test backend/src/monster-mmo-move-service.test.mjs
+          node --test scripts/monster-mmo-server-moves.test.mjs
       - name: Validate source syntax
         run: |
           node --check public/monster-mmo.js
           node --check backend/src/index.mmo-staging.js
+          node --check backend/src/monster-mmo-move-service.mjs
