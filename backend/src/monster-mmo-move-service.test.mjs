@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {normalizeMonsterMoveState,equipMonsterMove,resolveMonsterMove} from "./monster-mmo-move-service.mjs";
+import {normalizeMonsterMoveState,equipMonsterMove,resolveMonsterMove,restoreMonsterMovePp} from "./monster-mmo-move-service.mjs";
 
 const creature=(overrides={})=>({id:"mossbit",name:"Mossbit",type:"grass",level:1,attack:3,hp:14,maxHp:14,...overrides});
 
@@ -49,4 +49,12 @@ test("battle resolution enforces PP and accuracy without trusting client damage"
  assert.equal(miss.damage,0);
  assert.equal(defender.hp,20);
  assert.equal(miss.creature.movePpById.tantrum,4);
+});
+
+test("restoration refills each learned move to its own PP limit",()=>{
+ const state=restoreMonsterMovePp(creature({level:15,equippedMoveIds:["overgrow","swipe","jab","rush"],movePpById:{overgrow:0,swipe:1,jab:2,rush:3}}));
+ assert.equal(state.movePpById.overgrow,10);
+ assert.equal(state.movePpById.swipe,30);
+ assert.equal(state.movePpById.jab,25);
+ assert.equal(state.movePpById.rush,20);
 });
