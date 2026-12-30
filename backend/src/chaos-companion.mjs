@@ -21,7 +21,8 @@ export async function companionScope(env,user){
 /** Resolve public Standard for active signed-in members; elevated workspaces still require fresh server-side identity checks. */
 export async function resolveCompanionMode(_env,user,requested="standard"){
  if(!user?.id||user.status!=="active")return null;
- // Knightfall's public API serves Standard only. Lord Vader's private mode
+ // Public Knightfall members get only their own Standard conversations and memories.
+ // Lord Vader's private mode
  // lives exclusively on the separate miss-chaos Worker and private database.
  return requested==="standard"?"standard":null;
 }
