@@ -10,7 +10,12 @@ async function tesseractWorker(notify=()=>{}){
  workerNotify=notify;
  if(!workerPromise){
   workerPromise=(async()=>{
-   const {createWorker}=await import(BASE+"/tesseract/tesseract.esm.min.js");
+   const tesseract=await import(BASE+"/tesseract/tesseract.esm.min.js");
+   // Support named and default-namespace exports from the self-hosted bundle.
+   const createWorker=tesseract.createWorker??tesseract.default?.createWorker;
+   if(typeof createWorker!=="function"){
+    throw Error("The locally hosted Tesseract runtime loaded, but its createWorker API is missing. Refresh Scribe after the vendor runtime finishes deploying.");
+   }
    return createWorker("eng",1,{
     workerPath:BASE+"/tesseract/worker.min.js",
     corePath:BASE+"/tesseract-core/",
