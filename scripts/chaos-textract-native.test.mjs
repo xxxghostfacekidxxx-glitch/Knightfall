@@ -210,3 +210,18 @@ test("HEIF and AVIF dimensions are read only from bounded ISO-BMFF ispe boxes",(
  assert.equal(readKnightfallImageDimensions(box("mdat",payload)),null);
 });
 
+test("ISO-BMFF extended-size boxes parse safely and malformed lengths are rejected",()=>{
+ const u32=(n)=>Uint8Array.of((n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255);
+ const join=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;};
+ const type=s=>new TextEncoder().encode(s);
+ const dimensions=join(new Uint8Array(4),u32(2048),u32(1536));
+ const ispe=join(u32(1),type("ispe"),u32(8+dimensions.length),dimensions);
+ const ipco=join(u32(8+ispe.length),type("ipco"),ispe);
+ const iprp=join(u32(8+ipco.length),type("iprp"),ipco);
+ const meta=join(u32(8+4+iprp.length),type("meta"),new Uint8Array(4),iprp);
+ assert.deepEqual(readKnightfallImageDimensions(meta),{width:2048,height:1536,format:"isobmff"});
+ const malformed=join(u32(0x7fffffff),type("meta"),new Uint8Array(4),iprp);
+ assert.equal(readKnightfallImageDimensions(malformed),null);
+});
+
+
