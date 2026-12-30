@@ -8,6 +8,7 @@ on:
       - "public/admin.html"
       - "backend/src/index.mmo-staging.js"
       - "backend/src/monster-mmo-move-service.mjs"
+      - "backend/src/monster-mmo-move-service.test.mjs"
       - "scripts/monster-mmo-*.test.mjs"
       - ".github/workflows/monster-mmo-ci.yml"
   pull_request:
