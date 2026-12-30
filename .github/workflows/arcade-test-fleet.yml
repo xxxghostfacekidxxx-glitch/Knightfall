@@ -171,7 +171,7 @@ jobs:
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine admin CSS for source-level checks
-        run: cp theme-engine/src/compat/knightfall-public/admin.css public/admin.css
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
