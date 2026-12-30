@@ -11,7 +11,7 @@ const read=path=>readFileSync(resolve(root,path),"utf8");
 const base="/assets/knightfall/theme-collections/egyptian-eclipse/";
 const pngs=JSON.parse(read("public/assets/knightfall/theme-collections/manifest.json")).assets.filter(a=>a.collection==="egyptian-eclipse");
 const svg=JSON.parse(read("public/assets/knightfall/theme-collections/ornaments.json")).assets.filter(a=>a.collection==="egyptian-eclipse");
-const sheet=read("public/egyptian-eclipse-theme.css"),forge=read("public/theme-crew-ui.js"),foundry=read("public/devil-tools.html");
+const sheet=read("theme-engine/src/compat/knightfall-public/egyptian-eclipse-theme.css"),forge=read("public/theme-crew-ui.js"),foundry=read("public/devil-tools.html");
 
 test("Egyptian Eclipse exists as approved switchable, published and reversible realm preset",()=>{
  assert.ok(Object.hasOwn(THEME_CREW_PRESETS,"egyptian_eclipse"));
@@ -27,7 +27,7 @@ test("Egyptian Eclipse exists as approved switchable, published and reversible r
 });
 
 test("canonical cascade has exactly one Egyptian module last, isolated from obsolete important selectors",()=>{
- const rootCss=read("public/theme.css");
+ const rootCss=read("theme-engine/src/compat/knightfall-public/theme.css");
  const imports=[...rootCss.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(m=>m[1]);
  assert.ok(imports.includes("egyptian-eclipse-theme.css"),"Original Egyptian theme CSS retained");
  assert.deepEqual(imports.slice(-4),["egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css","celestial-theme-presets.css"],
