@@ -16,7 +16,7 @@ export function readKnightfallImageDimensions(bytes){
  const u24=i=>i+3<=bytes.length?bytes[i]|(bytes[i+1]<<8)|(bytes[i+2]<<16):0;
  const u32=i=>i+4<=bytes.length?(bytes[i]|(bytes[i+1]<<8)|(bytes[i+2]<<16)|(bytes[i+3]<<24))>>>0:0;
  const ascii=(i,s)=>i+s.length<=bytes.length&&[...s].every((ch,n)=>bytes[i+n]===ch.charCodeAt(0));
- if(bytes.length>=24&&bytes[0]===137&&ascii(1,"PNG\\r\\n\\x1a\\n"))
+ if(bytes.length>=24&&bytes[0]===137&&ascii(1,"PNG\r\n\x1a\n"))
   return {width:u32(16),height:u32(20),format:"png"};
  if(bytes.length>=10&&(ascii(0,"GIF87a")||ascii(0,"GIF89a")))
   return {width:u16(6),height:u16(8),format:"gif"};
