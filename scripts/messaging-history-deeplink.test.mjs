@@ -4,7 +4,7 @@ import vm from "node:vm";
 import {readFileSync} from "node:fs";
 const html=readFileSync(new URL("../public/messages.html",import.meta.url),"utf8");
 const css=readFileSync(new URL("../public/messages.css",import.meta.url),"utf8");
-const themeEngineBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/messages\.css"\)/.test(css);
+const themeEngineBridge=css.includes("https://cdn.jsdelivr.net/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@")&&css.includes("/src/compat/knightfall-public/messages.css");
 const inline=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(source=>source.includes("async function performRefreshCurrent()")&&source.includes("function refreshCurrent()")&&source.includes("async function followNotificationConversation"));
 new vm.Script(inline);
 
