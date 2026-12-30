@@ -143,7 +143,6 @@ async function copyFirst(candidates,target){
 await copyFirst([path.join(tesseract,"LICENSE"),path.join(tesseract,"LICENSE.md")],path.join(out,"licenses/tesseract.js-LICENSE"));
 await copyFirst([path.join(core,"LICENSE"),path.join(core,"LICENSE.md")],path.join(out,"licenses/tesseract.js-core-LICENSE"));
 await copyFirst([path.join(root,"node_modules/pdfjs-dist/LICENSE"),path.join(root,"node_modules/pdfjs-dist/LICENSE.txt")],path.join(out,"licenses/pdfjs-dist-LICENSE"));
-await copyFirst([path.join(root,"node_modules/jszip/LICENSE.markdown"),path.join(root,"node_modules/jszip/LICENSE"),path.join(root,"node_modules/jszip/LICENSE.txt")],path.join(out,"licenses/jszip-LICENSE"));
 await copyFirst([path.join(tessdata,"LICENSE"),path.join(tessdata,"LICENSE.txt")],path.join(out,"licenses/tessdata_fast-LICENSE"));
 const emscriptenLicense=process.env.EMSCRIPTEN_LICENSE;
 if(!emscriptenLicense||!await exists(emscriptenLicense))throw new Error("Missing Emscripten 3.1.38 license file");
@@ -166,12 +165,7 @@ for(const [packagePath,metadata] of Object.entries(lock.packages||{})){
   await copy(source,destination);
   legal.push(path.relative(path.join(out,"licenses"),destination).split(path.sep).join("/"));
  }
- if(packageName==="pako"){
-  const zlibLicense=path.join(out,"licenses/tesseract-core/zlib/zlib-LICENSE.txt");
-  if(!await exists(zlibLicense))throw new Error("Pako declares the zlib license, but the zlib license text was not collected");
-  const target=path.join(out,"licenses/npm-dependencies/pako/zlib-LICENSE.txt");
-  await copy(zlibLicense,target);legal.push("npm-dependencies/pako/zlib-LICENSE.txt");
- }
+
  npmInventory.push(`- ${packageName}@${metadata.version||"unknown"} — ${license} — ${legal.length?legal.join(", "):"no separate license text file in installed package; package metadata recorded"}`);
 }
 await writeFile(path.join(out,"licenses/NPM-DEPENDENCIES.md"),npmInventory.join("\n")+"\n","utf8");
