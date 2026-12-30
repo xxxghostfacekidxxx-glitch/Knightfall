@@ -207,7 +207,7 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
    }
   }
  }
- for(const block of blocks)block.text=block.parts.join(" ").replace(/\\s+/g," ").trim();
+ for(const block of blocks)block.text=block.parts.join(" ").replace(/\s+/g," ").trim();
  const clusterTolerance=Math.max(24,width*.045),clusters=[];
  for(const block of [...blocks].sort((a,b)=>a.x-b.x)){
   let cluster=clusters.find(value=>Math.abs(value.x-block.x)<=clusterTolerance);
@@ -220,10 +220,10 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
  const clearColumns=repeated.length>=2&&repeated[1].x-repeated[0].x>width*.18;
  if(clearColumns){
   return repeated.map(cluster=>cluster.blocks.sort((a,b)=>b.y-a.y||a.x-b.x)
-   .map(block=>block.text).join("\\n")).join("\\n\\n");
+   .map(block=>block.text).join("\n")).join("\n\n");
  }
  return lines.map(line=>(line.blocks||[]).sort((a,b)=>a.x-b.x)
-  .map(block=>block.text).join(" ")).join("\\n").trim();
+  .map(block=>block.text).join(" ")).join("\n").trim();
 }
 export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
  // Node regression tests have no same-origin browser URL space or public vendor tree.
