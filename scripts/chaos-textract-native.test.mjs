@@ -306,7 +306,7 @@ test("ISO-BMFF extended-size boxes parse safely and malformed lengths are reject
  const join=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;};
  const type=s=>new TextEncoder().encode(s);
  const dimensions=join(new Uint8Array(4),u32(2048),u32(1536));
- const ispe=join(u32(1),type("ispe"),u32(16+dimensions.length),dimensions);
+ const ispe=join(u32(8+dimensions.length),type("ispe"),u32(1),dimensions);
  const ipco=join(u32(8+ispe.length),type("ipco"),ispe);
  const iprp=join(u32(8+ipco.length),type("iprp"),ipco);
  const meta=join(u32(8+4+iprp.length),type("meta"),new Uint8Array(4),iprp);
