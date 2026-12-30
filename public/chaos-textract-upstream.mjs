@@ -5,7 +5,8 @@
  * Original documents are never uploaded or sent to a remote OCR service.
  */
 const BASE="/vendor/textract";
-const MAX_IMAGE_PIXELS=24_000_000;
+export const MAX_IMAGE_PIXELS=24_000_000;
+export const MAX_PDF_PAGE_PIXELS=8_000_000;
 let workerPromise=null,workerNotify=()=>{};
 async function tesseractWorker(notify=()=>{}){
  workerNotify=notify;
@@ -84,8 +85,7 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
   cMapUrl:BASE+"/pdfjs/cmaps/",cMapPacked:true,
   standardFontDataUrl:BASE+"/pdfjs/standard_fonts/",wasmUrl:BASE+"/pdfjs/wasm/"});
  let pdf=null;
- const pagesDone=[];
- const MAX_PAGE_PIXELS=8_000_000;
+ const maxPagePixels=MAX_PDF_PAGE_PIXELS;
  try{
   pdf=await loading.promise;
   const pages=Math.min(pdf.numPages,maxPages),parts=[];
@@ -121,7 +121,7 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
     notify((selectable?"Checking embedded page image ":"Rendering scanned PDF page ")+n+" locally for OCR…");
     const unit=page.getViewport({scale:1});
     const scale=Math.min(2,1800/Math.max(unit.width,unit.height),
-     Math.sqrt(MAX_PAGE_PIXELS/(unit.width*unit.height)));
+     Math.sqrt(maxPagePixels/(unit.width*unit.height)));
     const viewport=page.getViewport({scale});
     canvas=document.createElement("canvas");
     canvas.width=Math.max(1,Math.ceil(viewport.width));
