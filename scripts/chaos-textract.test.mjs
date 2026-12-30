@@ -47,6 +47,7 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  assert.match(page,/id="textract-handoff"/);
  assert.match(page,/id="textract-self-test"/);
  assert.match(page,/id="textract-ocr-availability"/);
+ assert.match(page,/<script type="module" src="\\/chaos-textract\\.mjs"><\\/script>/,"Scribe controller must load so file selection and Extract text handlers initialize");
  assert.match(controller,/Knightfall Scribe self-test passed/);
  assert.match(core,/readKnightfallUpstreamImage/);
  assert.match(controller,/sessionStorage\.setItem\("knightfall:textract-draft"/);
