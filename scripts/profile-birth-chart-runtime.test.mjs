@@ -24,7 +24,7 @@ function fixture(){
     rateLimits.set(key,next);return {count:next.count};
    }
    if(sql.includes('FROM site_settings'))return {value:'false'};
-   if(sql.includes('FROM users WHERE id = ?'))return {id:values[0],username:'test-'+values[0],role:'member',status:'active'};
+   if(/FROM users WHERE id\\s*=\\s*\\?/.test(sql))return {id:values[0],username:'test-'+values[0],role:'member',status:'active'};
    if(sql.includes('FROM profile_birth_charts'))return charts.get(values[0])??null;
    throw Error('Unexpected test query: '+sql);
   },
