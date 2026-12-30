@@ -164,6 +164,66 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
  return {text,confidence:Number.isFinite(result.data.confidence)?result.data.confidence/100:null,
   method:"tesseract-local",rotation};
 }
+/**
+ * Rebuild PDF.js text items into visual lines and, only when repeated x-starts
+ * provide strong evidence, read columns top-to-bottom instead of row-by-row.
+ * Ambiguous layouts retain the page's original item order.
+ */
+export function orderKnightfallPdfTextItems(items,pageWidth=612){
+ const valid=(items||[]).filter(item=>typeof item?.str==="string"&&item.str.trim()&&
+  Number.isFinite(item.transform?.[4])&&Number.isFinite(item.transform?.[5]));
+ if(!valid.length)return "";
+ const width=Number.isFinite(pageWidth)&&pageWidth>0?pageWidth:612;
+ const sorted=valid.map(item=>({
+  text:item.str.trim(),x:item.transform[4],y:item.transform[5],
+  right:item.transform[4]+Math.max(0,Number(item.width)||0),
+  height:Math.max(1,Math.hypot(item.transform[2]||0,item.transform[3]||0))
+ })).sort((a,b)=>b.y-a.y||a.x-b.x);
+ const lines=[];
+ for(const item of sorted){
+  const tolerance=Math.max(2.5,item.height*.28);
+  let line=null,best=tolerance;
+  for(const candidate of lines){
+   const distance=Math.abs(candidate.y-item.y);
+   if(distance<=best){best=distance;line=candidate;}
+  }
+  if(!line){line={y:item.y,items:[]};lines.push(line);}
+  line.items.push(item);
+ }
+ lines.sort((a,b)=>b.y-a.y);
+ const gapLimit=Math.max(36,width*.035),blocks=[];
+ for(const line of lines){
+  line.items.sort((a,b)=>a.x-b.x);
+  let current=null;
+  for(const item of line.items){
+   if(!current||item.x-current.right>gapLimit){
+    current={x:item.x,y:line.y,right:item.right,parts:[item.text]};
+    blocks.push(current);
+   }else{
+    current.parts.push(item.text);
+    current.right=Math.max(current.right,item.right);
+   }
+  }
+ }
+ for(const block of blocks)block.text=block.parts.join(" ").replace(/\\s+/g," ").trim();
+ const clusterTolerance=Math.max(24,width*.045),clusters=[];
+ for(const block of [...blocks].sort((a,b)=>a.x-b.x)){
+  let cluster=clusters.find(value=>Math.abs(value.x-block.x)<=clusterTolerance);
+  if(!cluster){cluster={x:block.x,blocks:[]};clusters.push(cluster);}
+  cluster.blocks.push(block);
+  cluster.x=cluster.blocks.reduce((sum,value)=>sum+value.x,0)/cluster.blocks.length;
+ }
+ clusters.sort((a,b)=>a.x-b.x);
+ const repeated=clusters.filter(cluster=>new Set(cluster.blocks.map(block=>Math.round(block.y*2)/2)).size>=2);
+ const clearColumns=repeated.length>=2&&repeated[1].x-repeated[0].x>width*.18;
+ if(clearColumns){
+  return repeated.map(cluster=>cluster.blocks.sort((a,b)=>b.y-a.y||a.x-b.x)
+   .map(block=>block.text).join("\\n")).join("\\n\\n");
+ }
+ return lines.map(line=>blocks.filter(block=>Math.abs(block.y-line.y)<=Math.max(2.5,block.height*.28))
+  .sort((a,b)=>a.x-b.x).map(block=>block.text).join(" ")).join("\\n")
+  .replace(/[ \\t]+\\n/g,"\\n").trim();
+}
 export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
  // Node regression tests have no same-origin browser URL space or public vendor tree.
  // Keep those tests deterministic with the bounded native parser; production browsers use PDF.js below.
