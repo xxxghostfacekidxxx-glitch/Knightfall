@@ -163,7 +163,7 @@ test("preview URLs are constrained to the matching realm",async()=>{
 });
 test("scope styling is independently owned, no canvas overrides or new important wars",()=>{
  for(const scope of ["madhouse","arcade","chaosphere","admin","sanctum"])assert.ok(css.includes('data-kf-theme-scope="'+scope+'"'));
- assert.ok(root.includes('"/realm-theme-engine.css?'));
+ assert.ok(root.includes("cdn.jsdelivr.net/gh/")&&root.includes("/realm-theme-engine.css"));
  assert.ok(deck.includes('id="theme-crew-scope"'));
  for(const scope of ["site","madhouse","arcade","chaosphere","admin","sanctum"])assert.ok(deck.includes('value="'+scope+'"'));
  assert.match(ui,/realm:scope,expectedRevision:current\.revision/);
