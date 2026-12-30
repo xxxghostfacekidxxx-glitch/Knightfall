@@ -27,13 +27,14 @@ test("account and settings bootstrap never make production network requests on l
  assert.match(source,/function refreshNotifications\(\) \{\s*if \(!cloudAccountAvailable\) return;/);
  assert.match(source,/Promise\.resolve\(null\)/);
 });
-test("Miss Chaos entry point hands off to its standalone owner-only deployment",()=>{
+test("Miss Chaos entry point serves the public member companion without exposing the private owner workspace",()=>{
  const html=readFileSync("public/miss-chaos.html","utf8");
- assert.match(html,/name="robots" content="noindex,nofollow,noarchive"/);
- assert.match(html,/miss-chaos\.ash-fall\.com/);
- assert.match(html,/location\.replace\("https:\/\/miss-chaos\.ash-fall\.com\/"\)/);
- assert.match(html,/private workspace now lives behind owner-only sign-in/i);
- assert.doesNotMatch(html,/<script[^>]+src="\/nav\.js"|<script[^>]+src="\/miss-chaos\.js"/);
+ assert.match(html,/id="chat-form"/);
+ assert.match(html,/id="message-input"/);
+ assert.match(html,/<script[^>]+src="\/miss-chaos\.js/);
+ assert.match(html,/<script[^>]+src="\/nav\.js/);
+ assert.doesNotMatch(html,/https:\/\/miss-chaos\.ash-fall\.com\//);
+ assert.doesNotMatch(html,/admin-chaos-archive|chaos-textract\.html/);
 });
 
 test("Miss Chaos presence does not repeat a shared guest identity lookup",()=>{
