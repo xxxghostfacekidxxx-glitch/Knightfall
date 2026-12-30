@@ -83,45 +83,81 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
  const loading=pdfjs.getDocument({data:bytes,useSystemFonts:true,isEvalSupported:false,
   cMapUrl:BASE+"/pdfjs/cmaps/",cMapPacked:true,
   standardFontDataUrl:BASE+"/pdfjs/standard_fonts/",wasmUrl:BASE+"/pdfjs/wasm/"});
- const pdf=await loading.promise;
- const pages=Math.min(pdf.numPages,maxPages),parts=[];
+ let pdf=null;
+ const pagesDone=[];
+ const MAX_PAGE_PIXELS=8_000_000;
  try{
+  pdf=await loading.promise;
+  const pages=Math.min(pdf.numPages,maxPages),parts=[];
   for(let n=1;n<=pages;n++){
    if(cancelled())throw Error("Extraction cancelled.");
    notify("Reading PDF page "+n+" of "+pages+"…");
    const page=await pdf.getPage(n);
-   const content=await page.getTextContent();
-   let selectable="",lastY=null;
-   for(const item of content.items){
-    if(typeof item.str!=="string"||!item.str.trim())continue;
-    const y=Number.isFinite(item.transform?.[5])?item.transform[5]:null;
-    if(selectable)selectable+=y!==null&&lastY!==null&&Math.abs(y-lastY)>3?"\\n":" ";
-    selectable+=item.str.trim();
-    if(y!==null)lastY=y;
+   let canvas=null;
+   try{
+    const content=await page.getTextContent();
+    let selectable="",lastY=null;
+    for(const item of content.items){
+     if(typeof item.str!=="string"||!item.str.trim())continue;
+     const y=Number.isFinite(item.transform?.[5])?item.transform[5]:null;
+     if(selectable)selectable+=y!==null&&lastY!==null&&Math.abs(y-lastY)>3?"\n":" ";
+     selectable+=item.str.trim();
+     if(y!==null)lastY=y;
+    }
+    selectable=selectable.replace(/[ \t]+\n/g,"\n").trim();
+    // A page may contain a small digital heading plus a large scanned receipt,
+    // form, or photograph. Text length alone is not enough to classify it.
+    const operators=await page.getOperatorList();
+    const imageOps=new Set([
+     pdfjs.OPS.paintImageXObject,pdfjs.OPS.paintInlineImageXObject,
+     pdfjs.OPS.paintImageMaskXObject,pdfjs.OPS.paintJpegXObject,
+     pdfjs.OPS.paintImageXObjectRepeat
+    ].filter(Number.isFinite));
+    const hasRasterImage=operators.fnArray.some(op=>imageOps.has(op));
+    if(selectable.length>=12&&!hasRasterImage){
+     parts.push("Page "+n+"\n"+selectable);
+     continue;
+    }
+    notify((selectable?"Checking embedded page image ":"Rendering scanned PDF page ")+n+" locally for OCR…");
+    const unit=page.getViewport({scale:1});
+    const scale=Math.min(2,1800/Math.max(unit.width,unit.height),
+     Math.sqrt(MAX_PAGE_PIXELS/(unit.width*unit.height)));
+    const viewport=page.getViewport({scale});
+    canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.ceil(viewport.width));
+    canvas.height=Math.max(1,Math.ceil(viewport.height));
+    const ctx=canvas.getContext("2d",{willReadFrequently:false});
+    if(!ctx)throw Error("This browser cannot render the PDF page.");
+    await page.render({canvasContext:ctx,viewport}).promise;
+    if(cancelled())throw Error("Extraction cancelled.");
+    const worker=await tesseractWorker(notify);
+    const recognized=await worker.recognize(canvas);
+    if(cancelled())throw Error("Extraction cancelled.");
+    const ocrText=String(recognized?.data?.text||"").trim();
+    if(!selectable){
+     parts.push("Page "+n+"\n"+(ocrText||"[No readable text detected on this scanned page.]"));
+    }else{
+     const existing=new Set(selectable.toLowerCase().match(/[a-z0-9]+/g)||[]);
+     const additions=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(line=>{
+      const words=line.toLowerCase().match(/[a-z0-9]+/g)||[];
+      if(words.length<2)return false;
+      const novel=words.filter(word=>!existing.has(word)).length;
+      return novel>=Math.max(2,Math.ceil(words.length*0.4));
+     });
+     parts.push("Page "+n+"\n"+selectable+
+      (additions.length?"\n\n[Additional text detected in embedded page image]\n"+additions.join("\n"):""));
+    }
+   }finally{
+    if(canvas){canvas.width=0;canvas.height=0;}
+    page.cleanup();
    }
-   selectable=selectable.replace(/[ \t]+\\n/g,"\\n").trim();
-   if(selectable.length>=12){
-    parts.push("Page "+n+"\n"+selectable);
-    continue;
-   }
-   notify("Rendering scanned PDF page "+n+" locally for OCR…");
-   const viewport=page.getViewport({scale:Math.min(2,1800/Math.max(page.view[2]-page.view[0],page.view[3]-page.view[1]))});
-   const canvas=document.createElement("canvas");
-   canvas.width=Math.max(1,Math.ceil(viewport.width));
-   canvas.height=Math.max(1,Math.ceil(viewport.height));
-   const ctx=canvas.getContext("2d",{willReadFrequently:false});
-   if(!ctx)throw Error("This browser cannot render the PDF page.");
-   await page.render({canvasContext:ctx,viewport}).promise;
-   if(cancelled())throw Error("Extraction cancelled.");
-   const worker=await tesseractWorker(notify);
-   const recognized=await worker.recognize(canvas);
-   canvas.width=0;canvas.height=0;
-   const text=String(recognized?.data?.text||"").trim();
-   parts.push("Page "+n+"\n"+(text||"[No readable text detected on this scanned page.]"));
   }
- }finally{await pdf.destroy();}
- if(pdf.numPages>pages)parts.push("[Notice: Only "+pages+" of "+pdf.numPages+" PDF pages were processed. Split the document to extract the remainder.]");
- return parts.join("\n\n");
+  if(pdf.numPages>pages)parts.push("[Notice: Only "+pages+" of "+pdf.numPages+" PDF pages were processed. Split the document to extract the remainder.]");
+  return parts.join("\n\n");
+ }finally{
+  if(pdf)await pdf.destroy();
+  else await loading.destroy();
+ }
 }
 export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
  // Knightfall's ZIP reader already validates entry bounds, compression, lengths,
