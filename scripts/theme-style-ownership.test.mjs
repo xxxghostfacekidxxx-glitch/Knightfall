@@ -26,7 +26,7 @@ const important=css=>(css.match(/!important\b/g)||[]).length;
 
 test("one canonical, ordered CSS owner for shared chrome, realm recipes and staff editor",()=>{
  const root=read("theme.css");
- const imports=root.split("\n").filter(line=>line.trim().startsWith("@import url(")).map(line=>{const marker='url("',start=line.indexOf(marker)+marker.length,end=line.indexOf('"',start);if(start<marker.length||end<0)throw Error("invalid theme import declaration");const path=line.slice(start,end).split("?")[0];return path.startsWith("/")?path.slice(1):path;});
+ const imports=[...root.matchAll(/@import\s+url\(["']?\.\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
  assert.deepEqual(imports,ordered,"Shared CSS imports must stay single and in reviewed order");
  assert.equal(new Set(imports).size,imports.length);
  assert.match(read("theme-crew.css"),/data-kf-theme="blood_moon"/);
@@ -59,7 +59,7 @@ test("no top-level page duplicates theme.css or directly loads its internal laye
 });
 
 test("Chaosphere has one realm package entry with ordered, cached theme modules",()=>{
- const html=read("messages.html"),root=read("chaosphere-realm.css"),sw=read("sw.js");
+ const html=read("messages.html"),root=readFileSync(join(publicDir,"../theme-engine/src/compat/knightfall-public/chaosphere-realm.css"),"utf8"),sw=read("sw.js");
  assert.match(html,/<link rel="stylesheet" href="\/chaosphere-realm\.css\?/);
  for(const old of ["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"])
   assert.doesNotMatch(html,new RegExp("<link[^>]+"+old.replaceAll(".","\\.")),
@@ -67,7 +67,7 @@ test("Chaosphere has one realm package entry with ordered, cached theme modules"
  const imports=[...root.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
  assert.deepEqual(imports,["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"]);
  for(const file of ["chaosphere-realm.css",...imports,"chaosphere-palette.css"])
-  assert.ok(sw.includes('"/'+file+'"'),"Offline shell must cache "+file);
+  assert.ok(sw.includes("THEME_ENGINE_PREFIX")&&sw.includes("themeEngineAsset"),"Theme Engine imports must be cached on demand");
 });
 test("new global and realm architecture does not grow fresh forced overrides",()=>{
  const global=read("global-design-controls.css"),realm=read("realm-theme-engine.css");
