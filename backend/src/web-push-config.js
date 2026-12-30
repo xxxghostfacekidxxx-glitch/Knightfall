@@ -1,5 +1,7 @@
 export function isWebPushConfigured(env) {
-  return ["VAPID_PUBLIC_KEY","VAPID_PRIVATE_KEY","VAPID_SUBJECT"].every(name =>
-    typeof env?.[name] === "string" && env[name].trim().length > 0
-  );
+  const publicKey=env?.VAPID_PUBLIC_KEY;
+  const privateKey=env?.VAPID_PRIVATE_KEY;
+  const subject=env?.VAPID_SUBJECT;
+  const validSubject=typeof subject==="string"&&(/^(mailto:|https:\/\/)/i).test(subject.trim());
+  return [publicKey,privateKey].every(value=>typeof value==="string"&&value.trim().length>0)&&validSubject;
 }
