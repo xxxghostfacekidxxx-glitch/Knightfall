@@ -31,7 +31,6 @@ export function resolveMonsterMove(creature,defender,moveId,typeMultiplier=()=>1
  const missed=rng()*100>=move.accuracy;
  const multiplier=move.type==="normal"?1:typeMultiplier(move.type,defender.type);
  const damage=missed?0:Math.max(1,Math.round((state.attack+2)*move.power/55*multiplier));
- defender.hp=Math.max(0,defender.hp-damage);
  return {creature:state,move,missed,damage,multiplier};
 }
 
