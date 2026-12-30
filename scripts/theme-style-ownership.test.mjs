@@ -23,6 +23,7 @@ const ordered=[
  "celestial-theme-presets.css"
 ];
 const important=css=>(css.match(/!important\b/g)||[]).length;
+const themeSource=readFileSync(join(publicDir,"../theme-engine/src/compat/knightfall-public/theme.css"),"utf8");
 
 test("one canonical, ordered CSS owner for shared chrome, realm recipes and staff editor",()=>{
  const root=themeSource;
