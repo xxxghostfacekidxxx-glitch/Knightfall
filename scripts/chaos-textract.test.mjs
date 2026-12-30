@@ -13,6 +13,8 @@ test("Textract handles safe supported formats and bounds file size",()=>{
  assert.throws(()=>validateTextractFile(file("document.pdf",TEXTRACT_LIMITS.bytes+1)),/18 MB/);
  assert.throws(()=>validateTextractFile(file("empty.txt",0)),/nonempty/);
  assert.throws(()=>validateTextractFile(null),/nonempty/);
+ assert.equal(TEXTRACT_LIMITS.imagePixels,24_000_000);
+ assert.equal(TEXTRACT_LIMITS.pdfPagePixels,8_000_000);
 });
 test("Textract cleans text without destroying paragraphs",()=>{
  assert.equal(normalizeTextractText("A  \r\n\r\nB\u0000\n\n\n\nC"),"A\n\nB\n\n\nC");
@@ -48,7 +50,11 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  assert.match(page,/id="textract-self-test"/);
  assert.match(page,/id="textract-ocr-availability"/);
  assert.ok(page.includes('<script type="module" src="/chaos-textract.mjs"></script>'),"Scribe controller must load so file selection and Extract text handlers initialize");
- assert.match(controller,/Knightfall Scribe self-test passed/);
+ assert.match(controller,/Scribe self-test passed: searchable PDF, image OCR, scanned PDF OCR, and mixed-page text\+image extraction/);
+ assert.match(controller,/function makeImagePdf/);
+ assert.match(controller,/KNIGHTFALL SCANNED OCR TEST/);
+ assert.match(controller,/KNIGHTFALL MIXED OCR TEST/);
+ assert.match(controller,/DIGITAL MIXED PDF HEADING/);
  assert.match(core,/readKnightfallUpstreamImage/);
  assert.match(controller,/sessionStorage\.setItem\("knightfall:textract-draft"/);
  assert.match(chat,/sessionStorage\.removeItem\("knightfall:textract-draft"/);
