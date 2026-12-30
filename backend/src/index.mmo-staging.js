@@ -1347,31 +1347,21 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
       }
     }else{
       if(!battle)return json({error:"There is no active encounter."},409,origin);
-      // Server-owned PP per encounter; never trust client supplied move statistics.
+      // Legacy basic actions keep their short encounter PP pool. Named moves use the
+      // server-owned persistent four-slot loadout and per-move PP stored in the cloud save.
       const ppLimits=[30,25,15,8];
       if(!Array.isArray(battle.movePp)||battle.movePp.length!==4)battle.movePp=ppLimits.slice();
-      // Server-authoritative four-slot move table. Never accept client power or type.
-      const moveNames={
-       fire:["Cinder Jab","Spark Rush","Inferno Spit","Meteor Meltdown"],
-       grass:["Root Tap","Vine Lash","Grave Bloom","Cemetery Collapse"],
-       water:["Bubble Bite","Tidal Flick","Abyss Jet","Drowned Moon"],
-       electric:["Static Nip","Volt Dash","Voltage Bite","Blackout Storm"],
-       cosmic:["Orbit Bop","Star Skip","Orbital Glitch","Galactic Eviction"],
-       ghost:["Shadow Poke","Haunt Dash","Nightmare Ping","Eternal Hex"],
-       air:["Gust Peck","Sky Dash","Void Gust","Screaming Cyclone"],
-       thorn:["Briar Jab","Thorn Rush","Briar Hex","Thousand Needles"],
-       stone:["Pebble Bash","Rock Rush","Gravestone Slam","Faultline Fury"]
-      };
-      const speciesUltimate={embercub:"Ember Tantrum",ashhorn:"Tax-Free Inferno",mossbit:"Grave Sprout",mossreaper:"Cemetery Bloom",driftfin:"Drainpipe Jet",cryptfin:"Haunted Undertow",zipfang:"Outlet Chomp",voltmaw:"Blackout Bite",squibblex:"Pigeon Protocol",squibmarshal:"Admiral's Override",glorpbot:"Expired Coupon",glorpcannon:"Coupon Barrage",hexpup:"Hexadecimal Howl",starjelly:"Nebula Slap",gloamlet:"Sleep Debt",gloamshade:"Eclipse Debt",thornspit:"Needle Tax",thornmaw:"Briar Execution",grubruckle:"Pebble Audit",gravruckle:"Tombstone Stampede",mournwing:"Dramatic Shriek",doomwing:"Apocalypse Screech",noodloid:"Tentacle Invoice",noodlarch:"Galaxy Garnishment",blipmoth:"Signal Spam",bliporacle:"Future Leak",hexhound:"Firewall Howl",astraljelly:"Black Hole Hug",minionmouse:"Royal Short Circuit",minivillain:"Pocket-Sized Doom",minieddie:"Heartfire Nova"};
-      let chosenMove=null;
-      if(["move","attack","quick","special"].includes(action)){
-       const index=action==="move"?body.index:action==="attack"?0:action==="quick"?1:2;
-       if(!Number.isInteger(index)||index<0||index>3)return json({error:"Invalid move slot."},400,origin);
-       const levelRequired=[1,1,3,6][index];
-       if(action==="move"&&(lead.level||1)<levelRequired)return json({error:"This move has not been learned."},403,origin);
-       if(battle.movePp[index]<=0)return json({error:"That move has no PP remaining."},409,origin);
-       chosenMove={name:index===3?(speciesUltimate[lead.id]||(moveNames[lead.type]||moveNames.cosmic)[index]):(moveNames[lead.type]||moveNames.cosmic)[index],power:[1,.8,1.55,1.9][index],charge:index>=2?2:0,index};
-       if((lead.energy||0)<chosenMove.charge)return json({error:"Not enough charge."},409,origin);
+      let chosenMove=null,serverMoveResult=null;
+      if(action==="move"){
+        serverMoveResult=resolveMonsterMove(lead,battle,body.move_id,typeMultiplier);
+        if(serverMoveResult.error)return json({error:serverMoveResult.error},serverMoveResult.error.includes("PP")?409:403,origin);
+        save.party[0]=serverMoveResult.creature;
+        chosenMove={name:serverMoveResult.move.name,type:serverMoveResult.move.type,power:serverMoveResult.move.power/55,charge:0,index:-1};
+      }else if(["attack","quick","special"].includes(action)){
+        const index=action==="attack"?0:action==="quick"?1:2;
+        if(battle.movePp[index]<=0)return json({error:"That basic action has no PP remaining."},409,origin);
+        chosenMove={name:action==="special"?(moves[lead.id]||"Elemental Special"):action==="quick"?"Quick Strike":"Attack",type:lead.type,power:action==="special"?1.55:action==="quick"?.8:1,charge:action==="special"?2:0,index};
+        if((lead.energy||0)<chosenMove.charge)return json({error:"Not enough charge."},409,origin);
       }
       if(["attack","special","guard","quick","mend","switch","move"].includes(action)){
         if(action==="switch"){
@@ -1385,10 +1375,10 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
           if((special||mend)&&(lead.energy||0)<2)return json({error:"Special move needs two charge."},409,origin);
           if(special||mend)lead.energy-=2;else if(!guard)lead.energy=Math.min(4,(lead.energy||0)+(quick?2:1));if(mend){const healed=Math.min(lead.maxHp-lead.hp,Math.max(3,Math.ceil(lead.maxHp*.3)));lead.hp+=healed;lead.status=null;message=lead.name+" used Second Wind and healed "+healed+" HP. ";}
           if(!guard&&!mend){
-            if(chosenMove)battle.movePp[chosenMove.index]--;
-            const multiplier=typeMultiplier(lead.type,battle.type);
-            const damage=Math.max(1,Math.min(90,Math.round((lead.attack+Math.floor(Math.random()*4))*(chosenMove?chosenMove.power:special?1.55:quick?.8:1)*multiplier)));
-            const missed=chosenMove&&Math.random()*100>=[100,95,90,85][chosenMove.index];
+            if(chosenMove&&chosenMove.index>=0)battle.movePp[chosenMove.index]--;
+            const multiplier=serverMoveResult?serverMoveResult.multiplier:typeMultiplier(lead.type,battle.type);
+            const damage=serverMoveResult?serverMoveResult.damage:Math.max(1,Math.min(90,Math.round((lead.attack+Math.floor(Math.random()*4))*(chosenMove?chosenMove.power:special?1.55:quick?.8:1)*multiplier)));
+            const missed=serverMoveResult?serverMoveResult.missed:chosenMove&&Math.random()*100>=[100,95,90,85][chosenMove.index];
             battle.hp=Math.max(0,battle.hp-(missed?0:damage));
             message=lead.name+" used "+(chosenMove?chosenMove.name:special?(moves[lead.id]||"Elemental Special"):(quick?"Quick Strike":"Attack"))+(missed?" but missed! ":" for "+damage+" damage. ");
             if(!missed&&special&&!battle.status&&conditions[lead.type]&&Math.random()<.3){battle.status=conditions[lead.type];message+=battle.name+" is "+battle.status+"! ";}
