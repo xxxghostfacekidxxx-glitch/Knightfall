@@ -51,8 +51,44 @@ export function readKnightfallImageDimensions(bytes){
    i+=length;
   }
  }
- for(let i=4;i+16<=bytes.length;i++)if(ascii(i,"ispe"))
-  return {width:u32(i+8),height:u32(i+12),format:"isobmff"};
+ // HEIF/AVIF dimensions live in an ISO-BMFF "ispe" FullBox, not
+ // in arbitrary byte sequences. Walk real box boundaries so image payloads
+ // cannot masquerade as dimensions. Bound depth and box count for hostile files.
+ const containers=new Set(["meta","iprp","ipco","moov","trak","mdia","minf","stbl","dinf","edts","moof","traf","mfra","udta","ilst","sinf","schi","ipro","iref","grpl"]);
+ let visited=0;
+ const walk=(start,end,depth)=>{
+  if(depth>12||visited>4096)return null;
+  let offset=start;
+  while(offset+8<=end&&visited++<4096){
+   const size32=u32be(offset),type=String.fromCharCode(...bytes.subarray(offset+4,offset+8));
+   let header=8,size=size32;
+   if(size32===1){
+    if(offset+16>end)return null;
+    const high=u32be(offset+8),low=u32be(offset+12);
+    size=high*0x100000000+low;header=16;
+    if(!Number.isSafeInteger(size))return null;
+   }else if(size32===0)size=end-offset;
+   if(size<header||size>end-offset)return null;
+   const payload=offset+header,boxEnd=offset+size;
+   if(type==="ispe"&&size>=header+12){
+    const width=u32be(payload+4),height=u32be(payload+8);
+    if(width&&height)return {width,height,format:"isobmff"};
+   }
+   if(containers.has(type)){
+    const childStart=payload+(type==="meta"?4:0);
+    if(childStart<=boxEnd){
+     const found=walk(childStart,boxEnd,depth+1);
+     if(found)return found;
+    }
+   }
+   offset=boxEnd;
+  }
+  return null;
+ };
+ if(bytes.length>=16){
+  const found=walk(0,bytes.length,0);
+  if(found)return found;
+ }
  return null;
 }
 async function tesseractWorker(notify=()=>{}){
