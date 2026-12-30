@@ -23,5 +23,5 @@ test("native content sizing is progressive enhancement with a measured fallback"
  assert.match(ui,/CSS\?\.supports\?\.\("field-sizing","content"\)/);
  assert.match(ui,/if\(nativeComposerSizing\|\|composerResizeFrame\)return/);
  assert.match(ui,/Math\.min\(input\.scrollHeight,110\)/);
- assert.match(css,/field-sizing:\s*content/);
+ assert.ok(/field-sizing:\s*content/.test(css)||/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/miss-chaos-presence\.css/.test(css),"composer sizing must be in Theme Engine source or its generated bridge");
 });
