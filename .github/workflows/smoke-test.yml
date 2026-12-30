@@ -126,6 +126,13 @@ jobs:
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
         run: cp theme-engine/src/compat/knightfall-public/*.css public/
+      - name: Checkout corrected inline Theme Engine source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: 7f30a4cf9bb0156256f523d4ae7713e7ff4265b3
+          path: theme-engine-inline
+          persist-credentials: false
       - name: Verify Theme Engine bridge revision
         run: node --test scripts/theme-engine-bridge.test.mjs
       - name: Stage Theme Engine CSS for source-level checks
