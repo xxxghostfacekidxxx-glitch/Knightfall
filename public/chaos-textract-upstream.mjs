@@ -285,19 +285,27 @@ export function mergeKnightfallPdfOcrText(selectable,ocrText){
  const tokens=value=>String(value||"").toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
  const base=String(selectable||"").trim();
  const seen=new Set(tokens(base)),additions=[];
+ const lineKey=value=>tokens(value).join(" ");
+ const seenLines=new Set(base.split(/\r?\n/).map(lineKey).filter(Boolean));
  for(const rawLine of String(ocrText||"").split(/\r?\n/)){
   const line=rawLine.trim();
   if(!line)continue;
   const words=tokens(line);
   if(!words.length)continue;
+  const key=lineKey(line);
+  if(!key||seenLines.has(key))continue;
   const novel=words.filter(word=>!seen.has(word));
   const compact=line.replace(/[\s:.)\]-]+$/u,"");
   const shortLabel=/^[A-Z0-9]{2,}$/u.test(compact);
+  // A familiar field label must not hide a newly recognized value. Exact
+  // normalized line duplicates are filtered separately, so one novel token
+  // is enough for a multiword OCR line to survive.
   const keep=words.length===1
    ? (words[0].length>=3||shortLabel||(!/\p{Script=Latin}/u.test(words[0])&&[...words[0]].length>=2))&&novel.length===1
-   : novel.length>=Math.max(2,Math.ceil(words.length*.4));
+   : novel.length>=Math.max(1,Math.ceil(words.length*.25));
   if(!keep)continue;
   additions.push(line);
+  seenLines.add(key);
   for(const word of words)seen.add(word);
  }
  return base+(additions.length?"\n\n[Additional text detected in embedded page image]\n"+additions.join("\n"):"");
