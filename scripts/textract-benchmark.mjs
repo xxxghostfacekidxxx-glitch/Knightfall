@@ -94,15 +94,21 @@ async function main(){
  const engines={scribe:valid};
  for(const result of valid)for(const [engine,metrics] of Object.entries(result.competitors||{}))
   (engines[engine]??=[]).push(metrics);
- const engineSummary=Object.fromEntries(Object.entries(engines).map(([engine,samples])=>[engine,{
-  sampleCount:samples.length,exactMatches:samples.filter(x=>x.exact).length,
-  meanCER:samples.length?samples.reduce((n,x)=>n+x.cer,0)/samples.length:null,
-  meanWER:samples.length?samples.reduce((n,x)=>n+x.wer,0)/samples.length:null
- }]));
+ const engineSummary=Object.fromEntries(Object.entries(engines).map(([engine,samples])=>{
+  const referenceCharacters=samples.reduce((n,x)=>n+x.referenceCharacters,0);
+  const referenceWords=samples.reduce((n,x)=>n+x.referenceWords,0);
+  return [engine,{
+   sampleCount:samples.length,exactMatches:samples.filter(x=>x.exact).length,
+   characterErrors:samples.reduce((n,x)=>n+x.characterErrors,0),referenceCharacters,
+   wordErrors:samples.reduce((n,x)=>n+x.wordErrors,0),referenceWords,
+   corpusCER:referenceCharacters?samples.reduce((n,x)=>n+x.characterErrors,0)/referenceCharacters:null,
+   corpusWER:referenceWords?samples.reduce((n,x)=>n+x.wordErrors,0)/referenceWords:null
+  }];
+ }));
  const summary={schema:"knightfall-scribe-benchmark-v1",createdAt:new Date().toISOString(),
   sampleCount:results.length,passed:valid.length,failed:results.length-valid.length,
   exactMatches:valid.filter(x=>x.exact).length,
-  meanCER:engineSummary.scribe.meanCER,meanWER:engineSummary.scribe.meanWER,
+  meanCER:engineSummary.scribe.corpusCER,meanWER:engineSummary.scribe.corpusWER,
   engines:engineSummary,totalElapsedMs:results.reduce((n,x)=>n+x.elapsedMs,0),results};
  console.log("\nSummary: "+valid.length+"/"+results.length+" extracted; exact matches "+
   summary.exactMatches+"; mean CER "+(summary.meanCER===null?"n/a":(summary.meanCER*100).toFixed(2)+"%")+
