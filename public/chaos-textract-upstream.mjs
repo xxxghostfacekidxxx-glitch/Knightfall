@@ -258,6 +258,30 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
  return lines.map(line=>(line.blocks||[]).sort((a,b)=>a.x-b.x)
   .map(block=>block.text).join(" ")).join("\n").trim();
 }
+/**
+ * Merge text found in scanned portions of mixed PDFs without repeating the
+ * selectable layer. Keep meaningful single-word labels too: form fields and
+ * short headings are often exactly the text the native layer missed.
+ */
+export function mergeKnightfallPdfOcrText(selectable,ocrText){
+ const base=String(selectable||"").trim();
+ const existing=new Set(base.toLowerCase().match(/[a-z0-9]+/g)||[]);
+ const seen=new Set(existing),additions=[];
+ for(const rawLine of String(ocrText||"").split(/\r?\n/)){
+  const line=rawLine.trim();
+  if(!line)continue;
+  const words=line.toLowerCase().match(/[a-z0-9]+/g)||[];
+  if(!words.length)continue;
+  const novel=words.filter(word=>!seen.has(word));
+  const keep=words.length===1
+   ? words[0].length>=3&&novel.length===1
+   : novel.length>=Math.max(2,Math.ceil(words.length*.4));
+  if(!keep)continue;
+  additions.push(line);
+  for(const word of words)seen.add(word);
+ }
+ return base+(additions.length?"\n\n[Additional text detected in embedded page image]\n"+additions.join("\n"):"");
+}
 export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
  // Node regression tests have no same-origin browser URL space or public vendor tree.
  // Keep those tests deterministic with the bounded native parser; production browsers use PDF.js below.
@@ -318,15 +342,7 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
     if(!selectable){
      parts.push("Page "+n+"\n"+(ocrText||"[No readable text detected on this scanned page.]"));
     }else{
-     const existing=new Set(selectable.toLowerCase().match(/[a-z0-9]+/g)||[]);
-     const additions=ocrText.split(/\r?\n/).map(line=>line.trim()).filter(line=>{
-      const words=line.toLowerCase().match(/[a-z0-9]+/g)||[];
-      if(words.length<2)return false;
-      const novel=words.filter(word=>!existing.has(word)).length;
-      return novel>=Math.max(2,Math.ceil(words.length*0.4));
-     });
-     parts.push("Page "+n+"\n"+selectable+
-      (additions.length?"\n\n[Additional text detected in embedded page image]\n"+additions.join("\n"):""));
+     parts.push("Page "+n+"\n"+mergeKnightfallPdfOcrText(selectable,ocrText));
     }
    }finally{
     if(canvas){canvas.width=0;canvas.height=0;}
