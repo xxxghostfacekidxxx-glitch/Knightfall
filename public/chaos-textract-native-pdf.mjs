@@ -135,6 +135,10 @@ function extractTextOperators(content,fontMaps=new Map()){
    // Only a vertical displacement requires a new extracted line.
    if(buffer.trim()){
     if(dy===undefined||Math.abs(dy)>1.8)line();
+    // A negative horizontal move is a layout reset, not a word gap. PDFs
+    // commonly use Td to restart a second column or a separately positioned
+    // text block on the same baseline.
+    else if(dx!==undefined&&dx< -1.8)line();
     else if(dx!==undefined&&dx>1.8&&!buffer.endsWith(" "))buffer+=" ";
    }
    if(op==="TD"&&dy!==undefined)leading=-dy;
