@@ -79,6 +79,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout pinned Theme Engine CSS source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: ec89c8caf0fa5939866cb3ac44a4764208813418
+          path: theme-engine
+          persist-credentials: false
+      - name: Stage Theme Engine CSS for source-level checks
+        run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
