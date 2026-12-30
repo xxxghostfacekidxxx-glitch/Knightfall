@@ -74,6 +74,30 @@ test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",
  assert.match(result,/Tile 1/);
  assert.match(result,/Tile 2/);
 });
+test("PDF scan-tile OCR stops at four images and reports skipped tiles",async()=>{
+ const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x22));
+ const names=["A","B","C","D","E"];
+ const content=names.map(name=>"/Im"+name+" Do").join(" ");
+ const objects=names.map((name,index)=>{
+  const id=6+index;
+  return id+" 0 obj\\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\\nstream\\n"+jpeg+"\\nendstream\\nendobj\\n";
+ }).join("");
+ const resources=names.map((name,index)=>"/Im"+name+" "+(6+index)+" 0 R").join(" ");
+ const pdf="%PDF-1.4\\n"+
+  "1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n"+
+  "2 0 obj\\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\\nendobj\\n"+
+  "3 0 obj\\n<< /Type /Page /Parent 2 0 R /Resources 4 0 R /Contents 5 0 R >>\\nendobj\\n"+
+  "4 0 obj\\n<< /XObject << "+resources+" >> >>\\nendobj\\n"+
+  "5 0 obj\\n<< /Length "+content.length+" >>\\nstream\\n"+content+"\\nendstream\\nendobj\\n"+
+  objects+"%%EOF";
+ let calls=0;
+ const result=await readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
+  ocrImage:async()=>({text:"Tile "+(++calls)})
+ });
+ assert.equal(calls,4);
+ assert.match(result,/Tile 4/);
+ assert.match(result,/1 additional embedded page image\(s\) were skipped/);
+});
 test("original pattern OCR components are deterministic and support synthetic glyphs",()=>{
  const sample=new Uint8Array([0,0,0,0,0,255,255,0,0,255,255,0]);
  const threshold=otsuThreshold(sample);
