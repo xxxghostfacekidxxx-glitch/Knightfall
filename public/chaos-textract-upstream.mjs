@@ -20,8 +20,12 @@ export function readKnightfallImageDimensions(bytes){
   return {width:u32(16),height:u32(20),format:"png"};
  if(bytes.length>=10&&(ascii(0,"GIF87a")||ascii(0,"GIF89a")))
   return {width:u16(6),height:u16(8),format:"gif"};
- if(bytes.length>=26&&bytes[0]===66&&bytes[1]===77)
-  return {width:u32(18),height:u32(22),format:"bmp"};
+ if(bytes.length>=26&&bytes[0]===66&&bytes[1]===77){
+  const rawHeight=u32(22);
+  // BMP stores top-down image height as a signed negative 32-bit integer.
+  const height=rawHeight>0x7fffffff?0x100000000-rawHeight:rawHeight;
+  return {width:u32(18),height,format:"bmp"};
+ }
  if(bytes.length>=30&&ascii(0,"RIFF")&&ascii(8,"WEBP")){
   if(ascii(12,"VP8X"))return {width:u24(24)+1,height:u24(27)+1,format:"webp"};
   if(ascii(12,"VP8L")&&bytes[20]===0x2f){
