@@ -528,7 +528,8 @@
         }
       }
       // Unreported member AI chats are reviewed only in the God-only Eye of Horus.
-      if (isAdmin) $("#admin-chaos-archive").hidden = true;
+      const retiredAdminArchive=$("#admin-chaos-archive");
+      if(isAdmin&&retiredAdminArchive)retiredAdminArchive.hidden=true;
       // Optional memory panel must not delay or disable chat.
       refreshMemories().catch(error=>showMemoryStatus(error.message,true));
       const conversations = await refreshConversations();
