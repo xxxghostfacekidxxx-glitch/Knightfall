@@ -67,8 +67,8 @@ test("Textract vendor runtime versions and local-only URLs match the source inte
 test("Office extraction does not ship or load the redundant JSZip browser bundle",async()=>{
  await assert.rejects(()=>stat(asset("jszip/jszip.min.js")),{code:"ENOENT"});
  const source=readFileSync(path.join(root,"public/chaos-textract-upstream.mjs"),"utf8");
- assert.doesNotMatch(source,/JSZip\\.loadAsync|checkCRC32/);
+ assert.doesNotMatch(source,/JSZip\.loadAsync|checkCRC32/);
  assert.match(source,/Knightfall\x27s bounded ZIP reader/);
  const zip=readFileSync(path.join(root,"public/chaos-textract-native-zip.mjs"),"utf8");
- assert.match(zip,/crc32\\(plain\\)!==item\\.checksum/);
+ assert.match(zip,/crc32\(plain\)!==item\.checksum/);
 });
