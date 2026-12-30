@@ -237,6 +237,44 @@ $("textract-self-test").addEventListener("click",async()=>{
  try{
   const pdfResult=await extractTextract(pdfFile,{notify:message=>{if(run===active)report("PDF check: "+message);},cancelled:()=>run!==active});
   if(run!==active)return;
+  const searchableNormalized=pdfResult.text.toLowerCase().replace(/\s+/g," ");
+  if(!searchableNormalized.includes("knightfall scribe self-test passed"))
+   throw Error("Selectable PDF text extraction did not return the expected text: "+pdfResult.text);
+  function makePositionedTextPdf(){
+   const entries=[
+    [60,700,"LEFT COLUMN TOP"],
+    [340,700,"RIGHT COLUMN TOP"],
+    [60,670,"LEFT COLUMN BOTTOM"],
+    [340,670,"RIGHT COLUMN BOTTOM"]
+   ];
+   const encoder=new TextEncoder();
+   const stream=entries.map(([x,y,text])=>"BT /F1 12 Tf "+x+" "+y+" Td ("+text+") Tj ET").join("\n");
+   const objects=[
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Length "+encoder.encode(stream).length+" >>\nstream\n"+stream+"\nendstream"
+   ];
+   let source="%PDF-1.4\n";
+   const offsets=[0];
+   for(let index=0;index<objects.length;index++){
+    offsets.push(encoder.encode(source).length);
+    source+=(index+1)+" 0 obj\n"+objects[index]+"\nendobj\n";
+   }
+   const xref=encoder.encode(source).length;
+   source+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+   for(const offset of offsets.slice(1))source+=String(offset).padStart(10,"0")+" 00000 n \n";
+   source+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+   return new Blob([source],{type:"application/pdf"});
+  }
+  const orderFile=new File([makePositionedTextPdf()],"Knightfall-reading-order-self-test.pdf",{type:"application/pdf"});
+  const orderResult=await extractTextract(orderFile,{notify:message=>{if(run===active)report("PDF reading-order check: "+message);},cancelled:()=>run!==active});
+  if(run!==active)return;
+  const orderMarkers=["LEFT COLUMN TOP","LEFT COLUMN BOTTOM","RIGHT COLUMN TOP","RIGHT COLUMN BOTTOM"]
+   .map(marker=>orderResult.text.indexOf(marker));
+  if(orderMarkers.some(index=>index<0)||orderMarkers.some((index,position)=>position>0&&index<=orderMarkers[position-1]))
+   throw Error("PDF multi-column reading order was incorrect. Expected left-column top-to-bottom, then right-column top-to-bottom. Extracted: "+orderResult.text);
   async function makeJpeg(label){
    const canvas=document.createElement("canvas");
    canvas.width=1800;canvas.height=400;
@@ -308,11 +346,11 @@ $("textract-self-test").addEventListener("click",async()=>{
   const mixedNormalized=mixedResult.text.toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(!mixedNormalized.includes("DIGITALMIXEDPDFHEADING")||!mixedNormalized.includes("KNIGHTFALLMIXEDOCRTEST"))
    throw Error("Mixed PDF extraction did not preserve both selectable text and embedded image text: "+mixedResult.text);
-  output.value="Searchable PDF check:\n"+pdfResult.text+"\n\nImage OCR check:\n"+imageResult.text+"\n\nScanned PDF OCR check:\n"+scannedResult.text+"\n\nMixed PDF check:\n"+mixedResult.text;
+  output.value="Searchable PDF check:\n"+pdfResult.text+"\n\nPDF reading-order check:\n"+orderResult.text+"\n\nImage OCR check:\n"+imageResult.text+"\n\nScanned PDF OCR check:\n"+scannedResult.text+"\n\nMixed PDF check:\n"+mixedResult.text;
   renderInsights();
-  stats.textContent="4 extraction paths verified · local OCR · "+(imageResult.characters+scannedResult.characters+mixedResult.characters).toLocaleString()+" OCR characters";
+  stats.textContent="5 extraction paths verified · local OCR · "+(imageResult.characters+scannedResult.characters+mixedResult.characters).toLocaleString()+" OCR characters";
   copyButton.disabled=false;downloadButton.disabled=false;handoffButton.disabled=false;
-  report("Scribe self-test passed: searchable PDF, image OCR, scanned PDF OCR, and mixed-page text+image extraction all work locally.");
+  report("Scribe self-test passed: searchable PDF, multi-column reading order, image OCR, scanned PDF OCR, and mixed-page text+image extraction all work locally.");
  }catch(error){
   if(run===active){output.value="";renderInsights();report(error?.message||"Scribe self-test failed.",true);}
  }finally{if(run===active)setBusy(false);}
