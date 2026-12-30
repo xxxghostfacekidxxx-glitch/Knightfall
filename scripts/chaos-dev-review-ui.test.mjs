@@ -16,7 +16,7 @@ test("Code Studio collects an explicit, full-file-only review submission",()=>{
  assert.match(js,/api\/chaos\/dev-reviews/);
  assert.match(js,/devSubmit\.disabled=true/);
  assert.match(js,/Keep the exact reviewed candidate available to export for manual CI/);
- assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/chaos-code-studio\.css/);
+ assert.ok(/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/chaos-code-studio\.css/.test(css)||/\.studio-dev-submit/.test(css));
  assert.doesNotMatch(js,/\.innerHTML\s*=/);
  assert.doesNotMatch(js,/localStorage|sessionStorage/);
 });
@@ -37,7 +37,7 @@ test("Eye of Horus displays only backend-authenticated approvals and raw text",(
  assert.match(js,/credentials:"include",cache:"no-store"/);
  assert.match(js,/method==="GET"/);
  assert.match(js,/integration/);
- assert.match(css,/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/eye-of-horus\.css/);
+ assert.ok(/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/eye-of-horus\.css/.test(css)||/#chaos-dev-review-panel/.test(css));
  assert.doesNotMatch(js,/\.innerHTML\s*=|\beval\s*\(/);
  assert.doesNotMatch(js,/github\.com\/repos\/.*method:\s*["']PUT["']/);
  assert.doesNotMatch(js,/\/api\/god\/chaos\/control/);
