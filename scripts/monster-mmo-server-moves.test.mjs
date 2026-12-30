@@ -1,24 +1,47 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+
 const worker=await readFile(new URL("../backend/src/index.mmo-staging.js",import.meta.url),"utf8");
-test("online move slots enforce server-owned PP before a turn",()=>{
- assert.match(worker,/const ppLimits=\[30,25,15,8\]/);
- assert.match(worker,/battle\.movePp\[index\]<=0/);
- assert.match(worker,/battle\.movePp\[chosenMove\.index\]--/);
-});
-test("online move accuracy and misses are rolled server-side",()=>{
- assert.match(worker,/const missed=chosenMove&&Math\.random\(\)\*100>=\[100,95,90,85\]/);
- assert.match(worker,/battle\.hp=Math\.max\(0,battle\.hp-\(missed\?0:damage\)\)/);
- assert.match(worker,/missed\?" but missed!/);
-});
-test("level locks and charge checks remain server authoritative",()=>{
- assert.match(worker,/const levelRequired=\[1,1,3,6\]\[index\]/);
- assert.match(worker,/if\(\(lead\.energy\|\|0\)<chosenMove\.charge\)/);
+const service=await readFile(new URL("../backend/src/monster-mmo-move-service.mjs",import.meta.url),"utf8");
+const client=await readFile(new URL("../public/monster-mmo.js",import.meta.url),"utf8");
+
+test("online cloud saves persist server-normalized four-slot move loadouts",()=>{
+ assert.match(worker,/party\.push\(normalizeMonsterMoveState\(/);
+ assert.match(worker,/save\.party=save\.party\.map\(member=>normalizeMonsterMoveState\(member,member\)\)/);
+ assert.match(service,/unlockedMoveIds:available/);
+ assert.match(service,/equippedMoveIds:equipped/);
+ assert.match(service,/movePpById/);
 });
 
-test("legacy attack actions cannot bypass server move PP",()=>{
- assert.match(worker,/\["move","attack","quick","special"\]\.includes\(action\)/);
- assert.match(worker,/action==="move"\?body\.index:action==="attack"\?0:action==="quick"\?1:2/);
- assert.match(worker,/if\(battle\.movePp\[index\]<=0\)return json/);
+test("online move-slot changes are validated against learned moves and duplicate slots",()=>{
+ assert.match(worker,/action==="equip-move"/);
+ assert.match(worker,/equipMonsterMove\(save\.party\[partyIndex\],slot,body\.move_id/);
+ assert.match(service,/state\.unlockedMoveIds\.includes\(moveId\)/);
+ assert.match(service,/already equipped in another slot/);
+});
+
+test("online battle accepts move IDs, not client-selected indices or move statistics",()=>{
+ assert.match(worker,/resolveMonsterMove\(lead,battle,body\.move_id,typeMultiplier\)/);
+ assert.match(service,/state\.equippedMoveIds\.includes\(moveId\)/);
+ assert.match(service,/state\.movePpById\[moveId\]--/);
+ assert.match(service,/move\.accuracy/);
+ assert.doesNotMatch(worker,/action==="move"\?body\.index/);
+});
+
+test("move PP persists across battles and restores at camp",()=>{
+ assert.match(worker,/restoreMonsterMovePp\(\{\.\.\.member,hp:member\.maxHp,status:null,energy:0\},member\)/);
+ assert.match(worker,/party:save\.party\.slice\(0,6\)/);
+ assert.match(service,/MOVES\[id\]\.pp/);
+});
+
+test("the online UI edits move slots through the server and battles with move IDs",()=>{
+ assert.match(client,/action\("equip-move",\{party_index:i,slot,move_id:select\.value\}\)/);
+ assert.match(client,/action\("move",\{move_id:move\.id\}\)/);
+ assert.match(client,/const move=offlineLoadoutMoves\(save\.party\[0\]\)\[index\]/);
+});
+
+test("legacy basic actions retain their own server-owned encounter PP",()=>{
+ assert.match(worker,/battle\.movePp\[index\]<=0/);
+ assert.match(worker,/chosenMove&&chosenMove\.index>=0\)battle\.movePp\[chosenMove\.index\]--/);
 });
