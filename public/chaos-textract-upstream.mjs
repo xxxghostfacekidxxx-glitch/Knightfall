@@ -197,8 +197,10 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
   let current=null;
   for(const item of line.items){
    if(!current||item.x-current.right>gapLimit){
-    current={x:item.x,y:line.y,right:item.right,parts:[item.text]};
+    current={x:item.x,y:line.y,right:item.right,parts:[item.text],line};
     blocks.push(current);
+    line.blocks??=[];
+    line.blocks.push(current);
    }else{
     current.parts.push(item.text);
     current.right=Math.max(current.right,item.right);
@@ -220,9 +222,8 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
   return repeated.map(cluster=>cluster.blocks.sort((a,b)=>b.y-a.y||a.x-b.x)
    .map(block=>block.text).join("\\n")).join("\\n\\n");
  }
- return lines.map(line=>blocks.filter(block=>Math.abs(block.y-line.y)<=Math.max(2.5,block.height*.28))
-  .sort((a,b)=>a.x-b.x).map(block=>block.text).join(" ")).join("\\n")
-  .replace(/[ \\t]+\\n/g,"\\n").trim();
+ return lines.map(line=>(line.blocks||[]).sort((a,b)=>a.x-b.x)
+  .map(block=>block.text).join(" ")).join("\\n").trim();
 }
 export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
  // Node regression tests have no same-origin browser URL space or public vendor tree.
