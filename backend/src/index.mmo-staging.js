@@ -1250,9 +1250,9 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
       voidsnail:{name:"Voidsnail",type:"cosmic",icon:"☄",hp:23,attack:3},
       chronoshell:{name:"Chronoshell",type:"cosmic",icon:"☄",hp:43,attack:7}
     };
+    if(!Array.isArray(save.party)||!save.party[0]||!species[save.party[0].id])return json({error:"Your party save is invalid."},400,origin);
     save.party=save.party.map(member=>normalizeMonsterMoveState(member,member));
-    const lead=save.party?.[0];
-    if(!Array.isArray(save.party)||!lead||!species[lead.id])return json({error:"Your party save is invalid."},400,origin);
+    const lead=save.party[0];
     if(!Number.isInteger(lead.hp)||lead.hp<0||lead.hp>lead.maxHp)return json({error:"Your active creature has invalid health."},400,origin);
     const strongAgainst={cosmic:["ghost","air"],fire:["grass","thorn"],water:["fire","stone"],grass:["water","stone"],electric:["water","air"],stone:["fire","electric"],air:["thorn"],thorn:["water"],ghost:["ghost"]};
     const typeMultiplier=(attacker,defender)=>strongAgainst[attacker]?.includes(defender)?1.5:(strongAgainst[defender]?.includes(attacker)?0.75:1);
