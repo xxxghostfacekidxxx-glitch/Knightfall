@@ -28,7 +28,7 @@ test("Egyptian Eclipse exists as approved switchable, published and reversible r
 
 test("canonical cascade has exactly one Egyptian module last, isolated from obsolete important selectors",()=>{
  const rootCss=read("theme-engine/src/compat/knightfall-public/theme.css");
- const imports=[...rootCss.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(m=>m[1]);
+ const imports=[...rootCss.matchAll(/@import\s+url\(["']?\.\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(m=>m[1]);
  assert.ok(imports.includes("egyptian-eclipse-theme.css"),"Original Egyptian theme CSS retained");
  assert.deepEqual(imports.slice(-4),["egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css","celestial-theme-presets.css"],
  "Original Egyptian palette must remain separate from the additional art-kit template");
@@ -42,7 +42,8 @@ test("canonical cascade has exactly one Egyptian module last, isolated from obso
  const historic=read("public/theme-crew.css");
  assert.ok(!historic.includes('[data-kf-theme="egyptian_eclipse"]'),"Only named color recipes belong to Theme Crew");
  assert.ok(historic.includes(':is([data-kf-theme="blood_moon"],[data-kf-theme="verdant_crypt"],[data-kf-theme="iron_eclipse"],[data-kf-theme="royal_abyss"])'));
- assert.match(read("public/sw.js"),/"\/egyptian-eclipse-theme.css"/);
+ assert.match(read("public/sw.js"),/THEME_ENGINE_PREFIX/);
+ assert.match(read("public/sw.js"),/themeEngineAsset/);
  // The 4 full-resolution paintings should NOT be preloaded to every PWA installation.
  assert.doesNotMatch(read("public/sw.js"),/\/theme-collections\/egyptian-eclipse\/.*\.png/);
 });
