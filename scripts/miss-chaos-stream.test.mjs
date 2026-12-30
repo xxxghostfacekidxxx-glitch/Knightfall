@@ -15,7 +15,8 @@ test("Knightfall Miss Chaos route serves the public account-bound companion",()=
  assert.doesNotMatch(html,/http-equiv="refresh"|location\\.replace\\("https:\\/\\/miss-chaos\\.ash-fall\\.com/);
 });
 
-test("public Miss Chaos does not expose private owner workspace controls",()=>{
- for(const retiredId of ['id="memory-search"','id="export-chat"','id="private-archive"']) assert.ok(!html.includes(retiredId));
- assert.match(html,/data-kf-access="member"|data-requires-auth|/);
+test("public Miss Chaos keeps private owner workspace on its separate host",()=>{
+ assert.doesNotMatch(html,/https:\\/\\/miss-chaos\\.ash-fall\\.com/);
+ assert.match(html,/id="chat-form"/);
+ assert.match(html,/id="memory-form"/);
 });
