@@ -41,10 +41,11 @@ test("battle resolution verifies equipped move and persistent PP server-side",()
 });
 
 test("battle resolution enforces PP and accuracy without trusting client damage",()=>{
- const attacker=normalizeMonsterMoveState(creature({id:"embercub",type:"fire",level:30,equippedMoveIds:["tantrum","swipe","ember","inferno"],movePpById:{tantrum:5}}));
+ const grass=normalizeMonsterMoveState(creature({level:15,equippedMoveIds:["overgrow","swipe","sprout","jab"],movePpById:{overgrow:0}}));
  const defender={type:"fire",hp:20};
- assert.match(resolveMonsterMove(attacker,defender,"overgrow",()=>1,()=>0.5).error,/no PP/);
- const miss=resolveMonsterMove(attacker,defender,"tantrum",()=>1,()=>0.99);
+ assert.match(resolveMonsterMove(grass,defender,"overgrow",()=>1,()=>0.5).error,/no PP/);
+ const fire=normalizeMonsterMoveState(creature({id:"embercub",type:"fire",level:30,equippedMoveIds:["tantrum","swipe","ember","inferno"],movePpById:{tantrum:5}}));
+ const miss=resolveMonsterMove(fire,defender,"tantrum",()=>1,()=>0.99);
  assert.equal(miss.missed,true);
  assert.equal(miss.damage,0);
  assert.equal(defender.hp,20);
