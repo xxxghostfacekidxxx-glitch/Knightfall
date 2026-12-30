@@ -181,7 +181,7 @@ test("image header dimensions are checked before large pixel decode",()=>{
  assert.deepEqual(readKnightfallImageDimensions(png),{width:6000,height:5000,format:"png"});
  assert.ok(6000*5000>MAX_IMAGE_PIXELS);
  const gif=new Uint8Array(10);gif.set(new TextEncoder().encode("GIF89a"));
- new DataView(gif.buffer).setUint16(6,320);new DataView(gif.buffer).setUint16(8,240);
+ const gifView=new DataView(gif.buffer);gifView.setUint16(6,320,true);gifView.setUint16(8,240,true);
  assert.deepEqual(readKnightfallImageDimensions(gif),{width:320,height:240,format:"gif"});
  const bmp=new Uint8Array(26);bmp[0]=66;bmp[1]=77;const bmpView=new DataView(bmp.buffer);bmpView.setUint32(18,320,true);bmpView.setInt32(22,-240,true);assert.deepEqual(readKnightfallImageDimensions(bmp),{width:320,height:240,format:"bmp"});
  const jpeg=Uint8Array.of(0xff,0xd8,0xff,0xc0,0,7,8,0x13,0x88,0x17,0x70,0,0);
