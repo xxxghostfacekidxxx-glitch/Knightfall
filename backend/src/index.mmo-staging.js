@@ -1,3 +1,4 @@
+import {normalizeMonsterMoveState,equipMonsterMove,resolveMonsterMove,restoreMonsterMovePp} from "./monster-mmo-move-service.mjs";
 // Staging deliberately excludes production website origins. Add a dedicated staging
 // frontend origin through STAGING_ALLOWED_ORIGINS when one is provisioned.
 const DEFAULT_STAGING_ORIGINS = new Set(["http://localhost:8765", "http://127.0.0.1:8765"]);
@@ -1526,8 +1527,8 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
     const party=[];
     for(const member of input.party){
       if(!member||typeof member!=="object"||!species[member.id]||!int(member.level,1,100)||!int(member.hp,0,500)||!int(member.xp??0,0,999999))return json({error:"Party contains an invalid creature."},400,origin);
-      const base=species[member.id],level=member.level,maxHp=Math.min(500,base.hp+(level-1)*2);
-      party.push({id:member.id,name:base.name,type:base.type,icon:base.icon,level,xp:member.xp??0,hp:Math.min(member.hp,maxHp),maxHp,attack:Math.min(100,base.attack+Math.floor((level-1)/3)),energy:int(member.energy??0,0,4)?(member.energy??0):0,status:["burn","shock","poison"].includes(member.status)?member.status:null});
+      const base=species[member.id],level=member.level,maxHp=Math.min(500,base.hp+(level-1)*2),previousMember=previousSave?.party?.find(p=>p.id===member.id);
+      party.push(normalizeMonsterMoveState({id:member.id,name:base.name,type:base.type,icon:base.icon,level,xp:member.xp??0,hp:Math.min(member.hp,maxHp),maxHp,attack:Math.min(100,base.attack+Math.floor((level-1)/3)),energy:int(member.energy??0,0,4)?(member.energy??0):0,status:["burn","shock","poison"].includes(member.status)?member.status:null,equippedMoveIds:member.equippedMoveIds},previousMember||{}));
     }
     const clean={region:validatedRegion,x:input.x,y:input.y,steps:input.steps,encounters:input.encounters,caught:input.caught,caughtSpecies:previousSave?[...new Set([...(Array.isArray(previousSave.caughtSpecies)?previousSave.caughtSpecies:[]),...party.map(p=>p.id)])].filter(id=>Object.hasOwn(species,id)).slice(0,100):[...new Set(party.map(p=>p.id))],badges:input.badges,party,bag:input.bag,visitedLandmarks:previousSave?.visitedLandmarks||[],claimedContracts:previousSave?.claimedContracts||[],npcIntroductions:previousSave?.npcIntroductions||[],npcQuestsDone:previousSave?.npcQuestsDone||[],defeatedCommanders:previousSave?.defeatedCommanders||[],capturedLegendaries:previousSave?.capturedLegendaries||[]};
     const now=new Date().toISOString();
