@@ -237,25 +237,82 @@ $("textract-self-test").addEventListener("click",async()=>{
  try{
   const pdfResult=await extractTextract(pdfFile,{notify:message=>{if(run===active)report("PDF check: "+message);},cancelled:()=>run!==active});
   if(run!==active)return;
-  const canvas=document.createElement("canvas");
-  canvas.width=1200;canvas.height=220;
-  const context=canvas.getContext("2d");
-  if(!context)throw Error("Browser canvas is unavailable for the image OCR self-test.");
-  context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
-  context.fillStyle="#111";context.font="bold 64px Arial";
-  context.fillText("KNIGHTFALL OCR TEST",36,135);
-  const imageBlob=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("Could not create the local OCR test image.")),"image/png"));
-  canvas.width=0;canvas.height=0;
-  const imageFile=new File([imageBlob],"Knightfall-self-test.png",{type:"image/png"});
+  async function makeJpeg(label){
+   const canvas=document.createElement("canvas");
+   canvas.width=1800;canvas.height=400;
+   try{
+    const context=canvas.getContext("2d");
+    if(!context)throw Error("Browser canvas is unavailable for the OCR self-test.");
+    context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
+    context.fillStyle="#111";context.font="bold 90px Arial";
+    context.fillText(label,48,245);
+    const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error("Could not create the local OCR test image.")),"image/jpeg",0.96));
+    return new Uint8Array(await blob.arrayBuffer());
+   }finally{canvas.width=0;canvas.height=0;}
+  }
+  function makeImagePdf(jpeg,mixedText=""){
+   const encoder=new TextEncoder();
+   const safeText=String(mixedText).replace(/[\\()]/g,"\\$&");
+   const pageContent=(mixedText?"BT /F1 18 Tf 72 760 Td ("+safeText+") Tj ET\n":"")+
+    "q 612 0 0 136 0 300 cm /Im0 Do Q";
+   const contentBytes=encoder.encode(pageContent);
+   const objects=[
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> /Font << /F1 6 0 R >> >> /Contents 5 0 R >>",
+    "image","content",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+   ];
+   const chunks=[encoder.encode("%PDF-1.4\n")],offsets=[0];
+   let length=chunks[0].length;
+   for(let i=0;i<objects.length;i++){
+    offsets.push(length);
+    const head=encoder.encode((i+1)+" 0 obj\n");chunks.push(head);length+=head.length;
+    if(i===3){
+     const before=encoder.encode("<< /Type /XObject /Subtype /Image /Width 1800 /Height 400 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
+     const after=encoder.encode("\nendstream\n");
+     chunks.push(before,jpeg,after);length+=before.length+jpeg.length+after.length;
+    }else if(i===4){
+     const before=encoder.encode("<< /Length "+contentBytes.length+" >>\nstream\n");
+     const after=encoder.encode("\nendstream\n");
+     chunks.push(before,contentBytes,after);length+=before.length+contentBytes.length+after.length;
+    }else{
+     const body=encoder.encode(objects[i]+"\n");chunks.push(body);length+=body.length;
+    }
+    const tail=encoder.encode("endobj\n");chunks.push(tail);length+=tail.length;
+   }
+   const xrefOffset=length;
+   let xref="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
+   for(const offset of offsets.slice(1))xref+=String(offset).padStart(10,"0")+" 00000 n \n";
+   xref+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xrefOffset+"\n%%EOF";
+   chunks.push(encoder.encode(xref));
+   return new Blob(chunks,{type:"application/pdf"});
+  }
+  const imageBytes=await makeJpeg("KNIGHTFALL OCR TEST");
+  const imageFile=new File([imageBytes],"Knightfall-self-test.jpg",{type:"image/jpeg"});
   const imageResult=await extractTextract(imageFile,{notify:message=>{if(run===active)report("Image OCR check: "+message);},cancelled:()=>run!==active});
   if(run!==active)return;
   const normalized=imageResult.text.toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(!normalized.includes("KNIGHTFALLOCRTEST"))throw Error("Tesseract loaded, but the generated image text was not recognized accurately enough: "+imageResult.text);
-  output.value="PDF text-layer check:\n"+pdfResult.text+"\n\nImage OCR check:\n"+imageResult.text;
+  const scannedBytes=await makeJpeg("KNIGHTFALL SCANNED OCR TEST");
+  const scannedFile=new File([makeImagePdf(scannedBytes)],"Knightfall-scanned-self-test.pdf",{type:"application/pdf"});
+  const scannedResult=await extractTextract(scannedFile,{notify:message=>{if(run===active)report("Scanned PDF check: "+message);},cancelled:()=>run!==active});
+  if(run!==active)return;
+  const scannedNormalized=scannedResult.text.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!scannedNormalized.includes("KNIGHTFALLSCANNEDOCRTEST"))
+   throw Error("The scanned PDF image was not OCRed accurately enough: "+scannedResult.text);
+  const mixedBytes=await makeJpeg("KNIGHTFALL MIXED OCR TEST");
+  const mixedFile=new File([makeImagePdf(mixedBytes,"DIGITAL MIXED PDF HEADING")],"Knightfall-mixed-self-test.pdf",{type:"application/pdf"});
+  const mixedResult=await extractTextract(mixedFile,{notify:message=>{if(run===active)report("Mixed PDF check: "+message);},cancelled:()=>run!==active});
+  if(run!==active)return;
+  const mixedNormalized=mixedResult.text.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!mixedNormalized.includes("DIGITALMIXEDPDFHEADING")||!mixedNormalized.includes("KNIGHTFALLMIXEDOCRTEST"))
+   throw Error("Mixed PDF extraction did not preserve both selectable text and embedded image text: "+mixedResult.text);
+  output.value="Searchable PDF check:\n"+pdfResult.text+"\n\nImage OCR check:\n"+imageResult.text+"\n\nScanned PDF OCR check:\n"+scannedResult.text+"\n\nMixed PDF check:\n"+mixedResult.text;
   renderInsights();
   stats.textContent="PDF text extraction + PNG · Tesseract OCR · "+imageResult.characters.toLocaleString()+" OCR characters";
   copyButton.disabled=false;downloadButton.disabled=false;handoffButton.disabled=false;
-  report("Scribe self-test passed: PDF extraction and live Tesseract image OCR both work locally.");
+  report("Scribe self-test passed: searchable PDF, image OCR, scanned PDF OCR, and mixed-page text+image extraction all work locally.");
  }catch(error){
   if(run===active){output.value="";renderInsights();report(error?.message||"Scribe self-test failed.",true);}
  }finally{if(run===active)setBusy(false);}
