@@ -43,13 +43,14 @@ test("first-party inline style blocks are extracted and linked from the Theme En
  assert.equal(blocks,version.inlineStylesheetCount);
 });
 
-test("the PWA caches same-origin bridges and both pinned Theme Engine revisions",()=>{
+test("the PWA caches same-origin bridges and fetches pinned Theme Engine assets on demand",()=>{
  const sw=readFileSync(join(root,"sw.js"),"utf8");
  assert.ok(sw.includes('const THEME_ENGINE_ORIGIN = "https://cdn.jsdelivr.net"'));
  assert.ok(sw.includes("/"+version.repository+"@"+version.commit+"/"+version.sourceDirectory));
  assert.ok(sw.includes("/"+version.repository+"@"+version.inlineCommit+"/"+version.inlineSourceDirectory));
  assert.ok(sw.includes('request.destination === "style"'),"Every local CSS bridge must be cacheable");
  assert.ok(sw.includes("themeEngineAsset"),"Cross-origin Theme Engine imports must be cached on demand");
- assert.ok(sw.includes("...THEME_ENGINE_CORE_FILES"),"Shared engine foundation must be precached");
- assert.ok(sw.includes("...THEME_ENGINE_INLINE_CORE_FILES"),"Login and offline inline styles must be precached");
+ const essential=sw.match(/const ESSENTIAL_SHELL = \\[([\\s\\S]*?)\\];/)?.[1]||"";
+ assert.doesNotMatch(essential,/THEME_ENGINE_(?:CORE|INLINE)_FILES/,"Large CDN stylesheets must not be downloaded during mobile installation");
+ assert.ok(sw.includes("THEME_ENGINE_LEGACY_PREFIX"),"Previously installed Theme Engine revisions remain cacheable during migration");
 });
