@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T11:36:06.940Z",
+  "generatedAt": "2026-12-30T11:46:57.237Z",
   "reportsFound": 10,
   "catalogRoutes": 129,
   "targets": {
@@ -21,7 +21,7 @@
           "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)",
           "target": "live",
           "screenshot": "005.png",
-          "networkErrorCount": 28,
+          "networkErrorCount": 1,
           "browserErrorCount": 0
         },
         {
@@ -29,7 +29,7 @@
           "route": "/arcade/hosted/cinder-hopper/index.html",
           "profile": "largePhone",
           "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
+          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43\n    at runNextTicks (node:internal/process/task_queues:64:5)\n    at process.processImmediate (node:internal/timers:452:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)",
           "target": "live",
           "screenshot": "004.png",
           "networkErrorCount": 2,
@@ -44,17 +44,6 @@
           "target": "live",
           "screenshot": "002.png",
           "networkErrorCount": 2,
-          "browserErrorCount": 0
-        },
-        {
-          "game": "skifree",
-          "route": "/arcade/hosted/skifree/index.html",
-          "profile": "tablet",
-          "action": "start game",
-          "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
-          "target": "live",
-          "screenshot": "011.png",
-          "networkErrorCount": 14,
           "browserErrorCount": 0
         },
         {
@@ -76,7 +65,7 @@
           "reason": "Error: Browser errors or failed assets\n    at file:///home/runner/work/Knightfall/Knightfall/scripts/arcade-sharded-smoke.mjs:167:43",
           "target": "live",
           "screenshot": "008.png",
-          "networkErrorCount": 28,
+          "networkErrorCount": 2,
           "browserErrorCount": 0
         }
       ],
@@ -84,5 +73,5 @@
     }
   },
   "passed": false,
-  "sourceRunId": 52741492089
+  "sourceRunId": 52742966876
 }
