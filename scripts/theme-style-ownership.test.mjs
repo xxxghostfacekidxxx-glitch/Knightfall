@@ -26,6 +26,15 @@ const important=css=>(css.match(/!important\b/g)||[]).length;
 
 test("one canonical, ordered CSS owner for shared chrome, realm recipes and staff editor",()=>{
  const root=read("theme.css");
+ const imports=[...root.matchAll(/@import\s+url\(["']?\.\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
+ assert.deepEqual(imports,ordered);
+});
+test("Chaosphere has one realm package entry with ordered Theme Engine modules",()=>{
+ const html=read("messages.html"),root=readFileSync(join(publicDir,"../theme-engine/src/compat/knightfall-public/chaosphere-realm.css"),"utf8"),sw=read("sw.js");
+ assert.match(html,/<link rel="stylesheet" href="\/chaosphere-realm\.css\?/);
+ for(const old of ["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"])
+  assert.doesNotMatch(html,new RegExp("<link[^>]+"+old.replaceAll(".","\\\\.")),
+   "Messages page must not load overlapping package layers individually");
  const imports=["chaosphere-polish.css","chaosphere-neon.css","chaosphere-next.css","chaosphere-themes.css","chaosphere-ascendant.css"];
  for(const file of imports)assert.ok(root.includes('url("./'+file+'?'),"Theme Engine package missing "+file);
  assert.ok(sw.includes("THEME_ENGINE_PREFIX")&&sw.includes("themeEngineAsset"),"Theme Engine imports must be cached on demand");
