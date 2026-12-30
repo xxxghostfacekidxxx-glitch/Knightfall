@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {Script} from "node:vm";
 const root=new URL("../public/",import.meta.url);
 const sw=readFileSync(new URL("sw.js",root),"utf8");
@@ -86,7 +86,8 @@ test("iOS install precaches only essential files and survives storage/download f
 });
 
 test("Safari fallback keeps mobile navigation and home-screen shell usable",()=>{
-  const css=readFileSync(new URL("theme.css",root),"utf8");
+  const cssPath=existsSync("theme-engine/src/compat/knightfall-public/theme.css")?"theme-engine/src/compat/knightfall-public/theme.css":new URL("theme.css",root);
+  const css=readFileSync(cssPath,"utf8");
   const home=readFileSync(new URL("index.html",root),"utf8");
   assert.ok(nav.includes("mobileNavViewport.addListener"),"older Safari MediaQueryList must be supported");
   assert.ok(css.includes("max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px)"),
