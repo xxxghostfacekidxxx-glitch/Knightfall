@@ -28,7 +28,6 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  await required("licenses/tesseract-core/INDEX.txt",100);
  await required("licenses/tesseract-core/PROVENANCE.txt",100);
  await required("licenses/tesseract-core/zlib/zlib-LICENSE.txt",500);
- await required("licenses/npm-dependencies/pako/zlib-LICENSE.txt",500);
  await required("licenses/emscripten-LICENSE",1000);
  await required("licenses/NPM-DEPENDENCIES.md",100);
  await required("pdfjs/standard_fonts/LICENSE_LIBERATION",1000);
@@ -49,8 +48,6 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  }
  assert.doesNotMatch(index,/patent\.png/i);
  const npmInventory=await readFile(asset("licenses/NPM-DEPENDENCIES.md"),"utf8");
- assert.match(npmInventory,/pako@/);
- assert.match(npmInventory,/npm-dependencies\/pako\/zlib-LICENSE\.txt/);
  const notice=await readFile(asset("THIRD-PARTY-NOTICES.md"),"utf8");
  for(const component of ["Leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","OpenLibm"]){
   assert.match(notice,new RegExp(component,"i"));
@@ -62,7 +59,7 @@ test("Textract vendor runtime versions and local-only URLs match the source inte
  assert.equal(manifest.dependencies["tesseract.js"],"6.0.1");
  assert.equal(manifest.dependencies["tesseract.js-core"],"6.0.0");
  assert.equal(manifest.dependencies["pdfjs-dist"],"4.10.38");
- assert.equal(manifest.dependencies.jszip,"3.10.1");
+ assert.equal(manifest.dependencies.jszip,undefined);
  const source=readFileSync(path.join(root,"public/chaos-textract-upstream.mjs"),"utf8");
  assert.match(source,/\/vendor\/textract/);
  assert.doesNotMatch(source,/https?:\/\/|\bfetch\s*\(/);
