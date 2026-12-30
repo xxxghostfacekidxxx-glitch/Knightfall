@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {Script} from "node:vm";
 const read=p=>readFileSync(p,"utf8");
 const base="public/arcade/hosted/";
@@ -34,7 +34,8 @@ test("all original game pages use one versioned visual layer without losing game
    const css=html.match(/href="\/card-deck-skins\.css\?v=([^"]+)"/)?.[1];
    const js=html.match(/src="\/card-deck-skins\.js\?v=([^"]+)"/)?.[1];
    assert.ok(css,"Versioned deck skin must exist");assert.equal(css,js);
-   assert.match(read("public/card-deck-skins.css"),/prefers-reduced-motion:reduce/);
+   const deckCssPath=existsSync("theme-engine/src/compat/knightfall-public/card-deck-skins.css")?"theme-engine/src/compat/knightfall-public/card-deck-skins.css":"public/card-deck-skins.css";
+   assert.match(read(deckCssPath),/prefers-reduced-motion:reduce/);
    assert.doesNotMatch(html,/\/arcade\/nextgen\.(?:css|js)/);
   }else{
    assert.match(html,/<link rel="stylesheet" href="\/arcade\/nextgen\.css\?v=20261102-1">/,path);
