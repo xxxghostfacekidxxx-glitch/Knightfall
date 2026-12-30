@@ -182,9 +182,17 @@ jobs:
           npx playwright install chromium
       - name: Start local static site
         run: |
-          python3 -m http.server 8765 --directory public > /tmp/knightfall-static.log 2>&1 &
+          nohup python3 -m http.server 8765 --directory "$GITHUB_WORKSPACE/public" </dev/null >/tmp/knightfall-static.log 2>&1 &
+          server_pid=$!
           for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:8765/chaos-cartridge.html >/dev/null; then exit 0; fi
+            if curl --fail --silent --show-error --max-time 2 http://127.0.0.1:8765/chaos-cartridge.html >/dev/null; then
+              echo "Knightfall static server ready (pid $server_pid)"
+              exit 0
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat /tmp/knightfall-static.log
+              exit 1
+            fi
             sleep 1
           done
           cat /tmp/knightfall-static.log
