@@ -5,7 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textra
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
-import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS} from "../public/chaos-textract-upstream.mjs";
+import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -65,6 +65,21 @@ test("PDF Td horizontal resets separate columns while forward moves preserve inl
  assert.equal(extractKnightfallPdfOperators(columns),"Right column\nLeft column");
  const inline="BT 1 0 0 1 72 700 Tm (First) Tj 48 0 Td (Second) Tj ET";
  assert.equal(extractKnightfallPdfOperators(inline),"First Second");
+});
+test("PDF.js reading order groups clear columns top-to-bottom and preserves ambiguous layouts",()=>{
+ const item=(str,x,y,width=110)=>({str,width,transform:[10,0,0,10,x,y]});
+ const columns=[
+  item("Right top",320,700),item("Left top",72,700),
+  item("Right lower",320,680),item("Left lower",72,680)
+ ];
+ assert.equal(orderKnightfallPdfTextItems(columns,612),
+  "Left top\\nLeft lower\\n\\nRight top\\nRight lower");
+ const single=[
+  item("First paragraph",72,700),item("Continued line",82,680),
+  item("Last line",72,660)
+ ];
+ assert.equal(orderKnightfallPdfTextItems(single,612),
+  "First paragraph\\nContinued line\\nLast line");
 });
 test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",async()=>{
  const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x11));
