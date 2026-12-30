@@ -6,17 +6,18 @@ import {readKnightfallOffice,parseKnightfallXml} from "../public/chaos-textract-
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
 
 const enc=new TextEncoder();
+function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
 function zipPack(entries){
  const locals=[],centrals=[];let offset=0;
  for(const [name,source,method=8] of entries){
-  const filename=enc.encode(name),raw=enc.encode(source),packed=method===8?deflateRawSync(raw):raw;
+  const filename=enc.encode(name),raw=enc.encode(source),packed=method===8?deflateRawSync(raw):raw,checksum=crc32(raw);
   const local=new Uint8Array(30+filename.length+packed.length),a=new DataView(local.buffer);
   a.setUint32(0,0x04034b50,true);a.setUint16(4,20,true);a.setUint16(6,0x800,true);a.setUint16(8,method,true);
-  a.setUint32(18,packed.length,true);a.setUint32(22,raw.length,true);a.setUint16(26,filename.length,true);
+  a.setUint32(14,checksum,true);a.setUint32(18,packed.length,true);a.setUint32(22,raw.length,true);a.setUint16(26,filename.length,true);
   local.set(filename,30);local.set(packed,30+filename.length);locals.push(local);
   const center=new Uint8Array(46+filename.length),b=new DataView(center.buffer);
   b.setUint32(0,0x02014b50,true);b.setUint16(4,20,true);b.setUint16(6,20,true);
-  b.setUint16(8,0x800,true);b.setUint16(10,method,true);b.setUint32(20,packed.length,true);
+  b.setUint16(8,0x800,true);b.setUint16(10,method,true);b.setUint32(16,checksum,true);b.setUint32(20,packed.length,true);
   b.setUint32(24,raw.length,true);b.setUint16(28,filename.length,true);b.setUint32(42,offset,true);
   center.set(filename,46);centrals.push(center);offset+=local.length;
  }
