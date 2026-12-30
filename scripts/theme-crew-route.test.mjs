@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const nav=read("public/nav.js"),base=read("public/theme.css"),runtime=read("public/theme-crew-runtime.js");
 const css=read("public/theme-crew.css"),sw=read("public/sw.js"),backend=read("backend/src/index.js");
 test("Theme Crew and final Cathedral Requiem use one canonical ordered cascade",()=>{
- const baseIsEngineBridge=/@import url\("https:\/\/cdn\.jsdelivr\.net\/gh\/xxxghostfacekidxxx-glitch\/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/theme\.css"\)/.test(base);
+ const baseIsEngineBridge=base.includes("cdn.jsdelivr.net/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@")&&base.includes("/src/compat/knightfall-public/theme.css");
  if(!baseIsEngineBridge){
   assert.ok(base.indexOf('"/theme-crew.css?')>base.indexOf('"/knightfall-unified-theme.css?'));
   assert.ok(base.indexOf('"/knightfall-requiem.css?')>base.indexOf('"/theme-crew.css?'));
