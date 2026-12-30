@@ -13,4 +13,5 @@ test("Web Push is available only when all three VAPID settings exist",()=>{
  }
  assert.equal(isWebPushConfigured(null),false);
  assert.equal(isWebPushConfigured({}),false);
+ assert.equal(isWebPushConfigured({...configured,VAPID_SUBJECT:"not-a-valid-subject"}),false);
 });
