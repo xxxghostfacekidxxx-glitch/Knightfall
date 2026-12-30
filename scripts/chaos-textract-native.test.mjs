@@ -165,3 +165,11 @@ test("photo orientation selector is exposed only to image extraction and rejects
  assert.match(ui,/compareToken\+\+;compareBusy=false;secondFile=null/);
  assert.match(core,/rotation:imageRotation/);
 });
+
+test("image OCR releases decoded bitmap and canvas on every exit path",()=>{
+ const source=readFileSync(new URL("../public/chaos-textract-native-ocr.mjs",import.meta.url),"utf8");
+ assert.match(source,/let canvas=null;/);
+ assert.match(source,/finally\s*\{\s*\/\/ Release decoded pixels on success, cancellation, and every thrown error\./);
+ assert.match(source,/if\(canvas\)\{canvas\.width=0;canvas\.height=0;\}/);
+ assert.match(source,/bitmap\.close\(\);/);
+});
