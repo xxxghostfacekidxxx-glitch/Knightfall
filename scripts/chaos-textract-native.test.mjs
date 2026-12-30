@@ -191,3 +191,22 @@ test("image header dimensions are checked before large pixel decode",()=>{
  assert.deepEqual(readKnightfallImageDimensions(webp),{width:6000,height:5000,format:"webp"});
  assert.equal(readKnightfallImageDimensions(new Uint8Array(12)),null);
 });
+
+test("HEIF and AVIF dimensions are read only from bounded ISO-BMFF ispe boxes",()=>{
+ const box=(type,payload)=>{
+  const out=new Uint8Array(8+payload.length),view=new DataView(out.buffer);
+  view.setUint32(0,out.length,false);out.set(new TextEncoder().encode(type),4);out.set(payload,8);return out;
+ };
+ const join=(...parts)=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;};
+ const dimensions=new Uint8Array(12),view=new DataView(dimensions.buffer);
+ view.setUint32(4,6400,false);view.setUint32(8,4800,false);
+ const ispe=box("ispe",dimensions),ipco=box("ipco",ispe),iprp=box("iprp",ipco);
+ const meta=box("meta",join(new Uint8Array(4),iprp));
+ const file=join(box("ftyp",new Uint8Array(8)),meta);
+ assert.deepEqual(readKnightfallImageDimensions(file),{width:6400,height:4800,format:"isobmff"});
+ const payload=new Uint8Array(32);payload.set(new TextEncoder().encode("ispe"),8);
+ new DataView(payload.buffer).setUint32(12,6400,false);
+ new DataView(payload.buffer).setUint32(16,4800,false);
+ assert.equal(readKnightfallImageDimensions(box("mdat",payload)),null);
+});
+
