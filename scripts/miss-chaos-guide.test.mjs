@@ -89,5 +89,6 @@ test("old guide route is a noindex redirect and contains no private app code",()
  assert.match(html,/owner-only workspace/);
  assert.doesNotMatch(html,/src=["'].*miss-chaos-guide\.mjs/);
  assert.equal(existsSync(new URL("../public/miss-chaos-guide.mjs",import.meta.url)),true,"Keep the old source available for rollback until migration acceptance closes");
- assert.match(read("public/miss-chaos.html"),/https:\/\/miss-chaos\.ash-fall\.com/);
+ assert.match(read("public/miss-chaos.html"),/id="chat-form"/);
+ assert.doesNotMatch(read("public/miss-chaos.html"),/https:\/\/miss-chaos\.ash-fall\.com/);
 });
