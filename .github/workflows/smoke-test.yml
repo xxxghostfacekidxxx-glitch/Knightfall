@@ -96,6 +96,8 @@ on:
       - 'scripts/theme-crew-browser-smoke.mjs'
       - 'scripts/knightfall-sitewide-artwork.test.mjs'
       - 'scripts/cathedral-overhaul.test.mjs'
+      - 'scripts/textract-benchmark.mjs'
+      - 'scripts/textract-benchmark.test.mjs'
       - '.github/workflows/smoke-test.yml'
   workflow_dispatch:
   workflow_run:
