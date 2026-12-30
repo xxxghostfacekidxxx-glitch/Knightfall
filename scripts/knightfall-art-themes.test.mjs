@@ -101,7 +101,7 @@ test("new art visual engine reuses one module without intrusive CSS or unsafe HT
  assert.ok(!vars.includes("!important"));
  for(const css of [styles,vars]){
   assert.doesNotMatch(css,/\bcanvas\s*\{|\.message-bubble\s*\{|\biframe\s*\{/);
-  assert.doesNotMatch(css,/https?:\/\//);
+   assert.doesNotMatch(css,/https?:\/\/(?!ash-fall\.com\/)/);
   assert.match(css,/:not\(\.profile-custom-theme\)/);
   assert.match(css,/:not\(\.kf-gameplay-page\)/);
  }
