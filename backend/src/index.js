@@ -36,6 +36,7 @@ import { handleChaosForgeVision } from "./chaos-forge-vision.js";
 import { inspectChaosChatImage } from "./chaos-chat-image.js";
 import { isTransientPushStatus, shouldRetryPushQueueMessage } from "./push-retry-policy.js";
 import { isWebPushConfigured } from "./web-push-config.js";
+import { escapeMemberSearchTerm, normalizeMemberRelationship } from "./member-discovery.js";
 import { revokeSessionsForUser } from "./session-revocation.js";
 import { revokeAccountAccess, restoreAccountAccess } from "./account-access-revocation.js";
 import { cleanupPendingMessageAttachments } from "./message-attachment-cleanup.js";
@@ -3463,10 +3464,10 @@ For complex questions, organize the answer clearly and provide actionable detail
     const q=String(url.searchParams.get("q")||"").trim().slice(0,80);
     const limit=boundedInt(url.searchParams.get("limit"),24,1,50);
     const offset=boundedInt(url.searchParams.get("offset"),0,0,1000000);
-    const relationship=String(url.searchParams.get("relationship")||"all").trim().toLowerCase();
-    if(!["all","friends","following","not_connected"].includes(relationship))return json({error:"Choose a valid member relationship filter."},400,origin);
+    const relationship=normalizeMemberRelationship(url.searchParams.get("relationship"));
+    if(!relationship)return json({error:"Choose a valid member relationship filter."},400,origin);
     if(relationship!=="all"&&!user)return json({error:"Sign in to filter your connections."},401,origin);
-    const like="%"+q.replace(/[%_]/g,"\\$&")+"%";
+    const like="%"+escapeMemberSearchTerm(q)+"%";
     const relationshipFields=user
       ? ",COALESCE((SELECT fr.status FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1),'none') AS friend_status"
         + ",(SELECT fr.id FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1) AS friend_request_id"
