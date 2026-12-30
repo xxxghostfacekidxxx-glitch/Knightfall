@@ -155,6 +155,7 @@ function extractTextOperators(content,fontMaps=new Map()){
    const values=pending.filter(x=>x.type==="number").map(x=>x.value);
    const x=values.at(-2),y=values.at(-1);
    if(lastY!==null&&y!==undefined&&Math.abs(lastY-y)>1.8)line();
+   else if(buffer.trim()&&lastX!==null&&x!==undefined&&x<lastX-1.8)line();
    else if(buffer.trim()&&lastX!==null&&x!==undefined&&x-lastX>1.8&&!buffer.endsWith(" "))buffer+=" ";
    if(x!==undefined)lastX=x;
    if(y!==undefined)lastY=y;
