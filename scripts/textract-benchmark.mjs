@@ -10,7 +10,7 @@
  * Paths are relative to the manifest. The source file is never uploaded.
  * Image OCR requires a browser and is intentionally excluded from this Node runner.
  */
-import {readFile,writeFile} from "node:fs/promises";
+import {readFile,writeFile,realpath} from "node:fs/promises";
 import path from "node:path";
 import {extractTextract} from "../public/chaos-textract-core.mjs";
 
@@ -47,7 +47,7 @@ async function main(){
   console.log("Usage: node scripts/textract-benchmark.mjs <manifest.json> [--json report.json]");
   process.exitCode=manifestArg?0:2;return;
  }
- const manifestPath=path.resolve(manifestArg),root=path.dirname(manifestPath);
+ const manifestPath=path.resolve(manifestArg),root=await realpath(path.dirname(manifestPath));
  const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
  if(!Array.isArray(manifest)||!manifest.length)throw Error("Benchmark manifest must be a nonempty JSON array.");
  const results=[];
@@ -56,18 +56,24 @@ async function main(){
    throw Error("Each sample needs string id, file, and truth fields.");
   if(item.competitors!==undefined&&(!item.competitors||typeof item.competitors!=="object"||Array.isArray(item.competitors)))
    throw Error("competitors must be an object mapping engine names to output paths.");
-  const sourcePath=path.resolve(root,item.file),truthPath=path.resolve(root,item.truth);
-  const competitorPaths=Object.entries(item.competitors||{}).map(([engine,file])=>{
+  const requestedPaths=[path.resolve(root,item.file),path.resolve(root,item.truth)];
+  const competitorRequests=Object.entries(item.competitors||{}).map(([engine,file])=>{
    if(!engine.trim()||typeof file!=="string")throw Error("Competitor entries need a nonempty engine name and output path.");
    return [engine,path.resolve(root,file)];
   });
-  for(const candidate of [sourcePath,truthPath,...competitorPaths.map(([,file])=>file)]){
+  requestedPaths.push(...competitorRequests.map(([,file])=>file));
+  const resolvedPaths=await Promise.all(requestedPaths.map(realpath));
+  for(const candidate of resolvedPaths){
    const relative=path.relative(root,candidate);
-   if(relative.startsWith("..")||path.isAbsolute(relative))throw Error("Sample paths must remain inside the manifest directory.");
+   if(relative===".."||relative.startsWith(".."+path.sep)||path.isAbsolute(relative))
+    throw Error("Sample paths must remain inside the manifest directory, including through symlinks.");
   }
   const [source,truth,...competitorTexts]=await Promise.all([
-   readFile(sourcePath),readFile(truthPath,"utf8"),...competitorPaths.map(([,file])=>readFile(file,"utf8"))
+   readFile(resolvedPaths[0]),readFile(resolvedPaths[1],"utf8"),
+   ...resolvedPaths.slice(2).map(file=>readFile(file,"utf8"))
   ]);
+  const sourcePath=resolvedPaths[0];
+  const competitorPaths=competitorRequests.map(([engine],index)=>[engine,resolvedPaths[index+2]]);
   const competitorScores=Object.fromEntries(competitorPaths.map(([engine],index)=>
    [engine,score(competitorTexts[index],truth)]));
   const name=path.basename(sourcePath);
