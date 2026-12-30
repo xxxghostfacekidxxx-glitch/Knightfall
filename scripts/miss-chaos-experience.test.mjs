@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 
-test("legacy Knightfall Miss Chaos URL contains no public chat or memory interface",()=>{
+test("public Knightfall Miss Chaos page provides the standard member chat",()=>{
  const html=read("public/miss-chaos.html");
- assert.match(html,/noindex,nofollow,noarchive/);
- assert.match(html,/https:\/\/miss-chaos\.ash-fall\.com\//);
- assert.match(html,/location\.replace/);
- assert.doesNotMatch(html,/chat-form|message-input|memory-form|chaos-radar|miss-chaos\.js/);
+ assert.match(html,/chat-form/);
+ assert.match(html,/message-input/);
+ assert.match(html,/miss-chaos\.js/);
+ assert.match(html,/mc-history-panel/);
+ assert.doesNotMatch(html,/admin-chaos-archive|chaos-textract\.html/);
 });
 
 test("Inquisitor command desk has no Lord Vader chat client or private-memory controls",()=>{
@@ -27,9 +28,9 @@ test("Knightfall theme assets remain available to their separate public profile 
   assert.ok(source.includes('value="bubblegum-havoc"'),path);
   assert.ok(source.includes('"obsidian","bubblegum-havoc","hellfire"'),path);
  }
- assert.match(read("public/realm-theme-engine.css"),/data-mc-theme="bubblegum-havoc"/);
+ assert.match(read("public/realm-theme-engine.css"),/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/realm-theme-engine\.css/);
  assert.match(read("public/assets/knightfall/miss-chaos/bubblegum-realm.svg"),/<svg/);
- assert.match(read("public/miss-chaos.css"),/\.chaos-shell/);
+ assert.match(read("public/miss-chaos.css"),/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/miss-chaos\.css/);
 });
 
 test("persona guidance remains available to the standalone app without making the old Knightfall page public",()=>{
