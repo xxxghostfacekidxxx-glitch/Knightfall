@@ -311,9 +311,11 @@ test("four-slot battles preserve guard and validate multiplayer evolution animat
 test("species ultimate attacks and nine elemental battle effects",()=>{
  const battle=readFileSync("public/monster-mmo-pixel-battle.js","utf8");
  const server=readFileSync("backend/src/index.mmo-staging.js","utf8");
+ const moveService=readFileSync("backend/src/monster-mmo-move-service.mjs","utf8");
  assert.match(js,/name:index===3\?\(speciesMoves\[creature\?\.id\]/);
- assert.match(server,/const speciesUltimate=/);
- assert.match(server,/index===3\?\(speciesUltimate\[lead\.id\]/);
+ assert.match(server,/resolveMonsterMove\(lead,battle,body\.move_id,typeMultiplier\)/);
+ assert.match(moveService,/import \{MOVES,learnset\}/);
+ assert.match(moveService,/MOVES\[id\]\.pp/);
  for(const type of ["fire","grass","water","electric","cosmic","ghost","air","thorn","stone"]){
   assert.ok(battle.includes(type),"Missing elemental animation: "+type);
  }
