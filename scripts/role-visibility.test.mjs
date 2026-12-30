@@ -55,6 +55,18 @@ test("accepted Inquisitor partnership is resolved into the authenticated QA-butt
  assert.equal(inquisitor.can_manage_qa_accounts,true);
 });
 
+
+test("public member directory and profile APIs expose the Grand Inquisitor rank projection",()=>{
+ const source=read("backend/src/index.js"),members=read("public/members.js");
+ const membersStart=source.indexOf('if(url.pathname==="/api/members"&&request.method==="GET"){');
+ const profileStart=source.indexOf('const userMatch=url.pathname.match');
+ const profileEnd=source.indexOf('const messageSummary=',profileStart);
+ assert.ok(membersStart>=0&&profileStart>membersStart&&profileEnd>profileStart);
+ assert.match(source.slice(membersStart,profileStart),/AS is_grand_inquisitor/,"member directory API must return the owner-granted tier");
+ assert.match(source.slice(profileStart,profileEnd),/AS is_grand_inquisitor/,"public profile API must return the owner-granted tier");
+ assert.match(members,/Number\(user\.is_grand_inquisitor\)===1/,"member cards must render the Grand Inquisitor title");
+});
+
 test("verified Inquisitor receives the same QA Accounts button as Lord Vader",()=>{
  const inquisitor=staffCapabilities({status:"active",role:"admin",is_inquisitor:1});
  const fn=admin.match(/function allowedAdminTab\(tab\)\{[^\n]+\}/)[0];
