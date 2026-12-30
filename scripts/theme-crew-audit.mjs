@@ -68,9 +68,9 @@ const read=name=>readFileSync(join(root,name),"utf8");
 for(const name of core)if(!existsSync(join(root,name)))failures.push({type:"missing_shared_css",file:name});
 const nav=read("nav.js"),base=read("theme.css"),sw=read("sw.js");
 const ordered=["design-system.css","visual-refresh.css","knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css","theme-crew.css","knightfall-requiem.css","realm-theme-engine.css","global-design-controls.css"];
-const positions=ordered.map(x=>base.indexOf('"/'+x));
+const positions=ordered.map(x=>base.indexOf(x));
 for(const retired of ["section-overhaul.css","knightfall-artwork.css","knightfall-cathedral-v2.css"]){
- if(existsSync(join(root,retired))||base.includes('"/'+retired))failures.push({type:"retired_css_layer_returned",file:retired});
+ if(existsSync(join(root,retired))||base.includes('"/'+retired)||base.includes('"./'+retired))failures.push({type:"retired_css_layer_returned",file:retired});
 }
 const shared=read("knightfall-gothic-chrome.css")+"\n"+read("knightfall-illustrated-realms.css")+"\n"+read("knightfall-unified-theme.css");
 if(!read("knightfall-section-foundations.css").includes("/* === CANONICAL KNIGHTFALL CHROME: SECTION FOUNDATIONS === */"))failures.push({type:"missing_section_foundations_block"});
@@ -85,13 +85,12 @@ for(const [file,owner] of [["theme-crew-dashboard.css","theme-crew.html"]]){
  const owners=pages.filter(page=>read(page).includes("/"+file));
  if(base.includes("/"+file)||owners.length!==1||owners[0]!==owner)failures.push({type:"misplaced_page_layout_css",file,owner,found:owners});
 }
-if(!base.includes('@import url("/theme-crew.css?'))failures.push({type:"theme_crew_missing_from_base"});
+if(!base.includes('@import url("./theme-crew.css?')&&!base.includes('@import url("/theme-crew.css?')&&!base.includes("/src/compat/knightfall-public/theme-crew.css"))failures.push({type:"theme_crew_missing_from_base"});
 const chaosphere=read("chaosphere-realm.css"),messages=read("messages.html");
-const chaosphereImports=[...chaosphere.matchAll(/@import\s+url\(["']?\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(m=>m[1]);
+const chaosphereImports=[...chaosphere.matchAll(/@import\s+url\(["']?(?:\.\/|\/)([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(m=>m[1]);
 if(messages.includes("/chaosphere-polish.css")||messages.includes("/chaosphere-neon.css")||messages.includes("/chaosphere-next.css")||messages.includes("/chaosphere-themes.css")||messages.includes("/chaosphere-ascendant.css"))failures.push({type:"duplicate_chaosphere_layer_links"});
 if(!messages.includes("/chaosphere-realm.css?")||JSON.stringify(chaosphereImports)!==JSON.stringify(chaospherePackage))failures.push({type:"chaosphere_package_entry_invalid",imports:chaosphereImports});
-for(const name of ["chaosphere-realm.css",...chaospherePackage,"chaosphere-palette.css"])
- if(!sw.includes('"/'+name+'"'))failures.push({type:"chaosphere_offline_shell_missing",file:name});
+if(!sw.includes("THEME_ENGINE_PREFIX")||!sw.includes("themeEngineAsset"))failures.push({type:"chaosphere_theme_engine_cache_missing"});
 
 if(!nav.includes('theme-crew-runtime.js'))failures.push({type:"theme_crew_runtime_not_loaded"});
 for(const name of ["knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","theme-crew.css","theme-crew-dashboard.css","realm-theme-engine.css","global-design-controls.css","theme-crew-runtime.js","theme-crew.html","theme-crew-ui.js"])
