@@ -92,7 +92,7 @@ test('style source keeps balanced declarations and no unsupported remote assets'
   assert.ok(depth>=0,'Unexpected closing CSS brace');
  }
  assert.equal(depth,0,'Unbalanced Gothic CSS rules');
- assert.doesNotMatch(chrome,/@import\s+url\(https?:/i);
+ assert.doesNotMatch(chrome,/url\(["']?https?:\/\/(?!ash-fall\.com\/)/i);
  assert.doesNotMatch(chrome,/url\(["']?https?:/i);
 });
 
