@@ -16,7 +16,7 @@ test("local art lab is discoverable, usable without staff login, and responsive"
   assert.ok(html.includes('id="'+id+'"'),id);
  }
  assert.match(html,/Your selected image and QR design stay in your browser/);
- assert.match(css,/@media\(max-width:480px\)/);
+ assert.ok(css.includes("https://cdn.jsdelivr.net/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@")&&css.includes("/src/compat/knightfall-public/chaos-visual-lab.css"),"Responsive styles must be supplied by the Theme Engine source bridge");
  assert.match(html,/src="\/nav.js"/);
 });
 test("art imports are locally bounded, with real image and color exports",()=>{
@@ -91,7 +91,7 @@ test("tattoo stencil controls use the actual deterministic pixel math and print 
  assert.match(js,/reset\(\);source\.value=""/);
  assert.match(html,/class="cvl-workstations"/);
  assert.equal((html.match(/href="#(?:image-workbench|palette-extract|stencil-forge|sigil-maker|commons-scout)"/g)||[]).length,5);
- assert.match(css,/\.cvl-workstations/);
+ assert.ok(css.includes("/src/compat/knightfall-public/chaos-visual-lab.css"),"Visual Lab layout styles must come from the Theme Engine source");
  assert.match(effects,/function applyChaosArtworkEffects|export function applyChaosArtworkEffects/);
  assert.match(effects,/export function buildChaosPrintSheet/);
  assert.doesNotMatch(effects,/\bfetch\s*\(|XMLHttpRequest|WebSocket|eval\s*\(|\.innerHTML/);
