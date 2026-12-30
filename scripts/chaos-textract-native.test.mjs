@@ -101,7 +101,7 @@ test("PDF.js reading order supports three clear columns without interleaving row
   item("Middle bottom",240,700),item("Left bottom",72,700),item("Right bottom",408,700)
  ];
  assert.equal(orderKnightfallPdfTextItems(items,612),
-  "Left top\\nLeft middle\\nLeft bottom\\n\\nMiddle top\\nMiddle middle\\nMiddle bottom\\n\\nRight top\\nRight middle\\nRight bottom");
+  "Left top\nLeft middle\nLeft bottom\n\nMiddle top\nMiddle middle\nMiddle bottom\n\nRight top\nRight middle\nRight bottom");
 });
 test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",async()=>{
  const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x11));
