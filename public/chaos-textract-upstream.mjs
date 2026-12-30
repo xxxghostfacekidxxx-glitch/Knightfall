@@ -224,11 +224,13 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
  if(clearColumns){
   // Full-width headings and footers do not belong to either column. Keep them
   // instead of silently dropping them when the column clusters are selected.
+  // Preserve every non-column block too. Isolated callouts, captions, and
+  // marginal notes are not evidence of a column, but dropping them would make
+  // extraction silently incomplete. Treat them as full-width separators.
   const columnBlocks=repeated.flatMap(cluster=>cluster.blocks);
-  const columnTop=Math.max(...columnBlocks.map(block=>block.y));
-  const columnBottom=Math.min(...columnBlocks.map(block=>block.y));
-  const fullWidth=fullWidthBlocks;
-  const separators=fullWidth.sort((a,b)=>b.y-a.y);
+  const columnSet=new Set(columnBlocks);
+  const separators=[...fullWidthBlocks,...blocks.filter(block=>!columnSet.has(block)&&!fullWidthBlocks.includes(block))]
+   .sort((a,b)=>b.y-a.y);
   const output=[];
   let upper=Infinity;
   for(const separator of separators){
