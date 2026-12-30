@@ -1185,7 +1185,7 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
     if(!(await rateLimit(env,request,"monster-action",30,60,user.id)))return json({error:"Too many battle actions. Slow down."},429,origin);
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
     const action=body?.action;
-    if(!["start","encounter-check","attack","special","guard","quick","mend","switch","move","capture","flee","status","party-lead","rest","contract","npc","commander","legendary"].includes(action))return json({error:"Unknown game action."},400,origin);
+    if(!["start","encounter-check","attack","special","guard","quick","mend","switch","move","equip-move","capture","flee","status","party-lead","rest","contract","npc","commander","legendary"].includes(action))return json({error:"Unknown game action."},400,origin);
     const row=await env.DB.prepare("SELECT save_json,version FROM monster_game_saves WHERE user_id=?").bind(user.id).first();
     if(!row)return json({error:"Create a cloud save before using online battles."},409,origin);
     let save;try{save=JSON.parse(row.save_json);}catch{return json({error:"Saved game data is unreadable."},500,origin);}
@@ -1250,6 +1250,7 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
       voidsnail:{name:"Voidsnail",type:"cosmic",icon:"☄",hp:23,attack:3},
       chronoshell:{name:"Chronoshell",type:"cosmic",icon:"☄",hp:43,attack:7}
     };
+    save.party=save.party.map(member=>normalizeMonsterMoveState(member,member));
     const lead=save.party?.[0];
     if(!Array.isArray(save.party)||!lead||!species[lead.id])return json({error:"Your party save is invalid."},400,origin);
     if(!Number.isInteger(lead.hp)||lead.hp<0||lead.hp>lead.maxHp)return json({error:"Your active creature has invalid health."},400,origin);
@@ -1268,7 +1269,15 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
     const commanders={"squibblex-prime":{species:"squibblex",name:"ADMIRAL SQUIBBLEX PRIME",steps:15,level:5,reward:3},"ember-auditor":{species:"embercub",name:"INFERNAL AUDITOR EMBER-9",steps:30,level:7,reward:4},"glorp-collector":{species:"glorpbot",name:"COLLECTOR GLORPBOT 9000",steps:45,level:9,reward:5}};
     let message="",battleFinished=false;
     if(action==="status")return json({battle,save,version},200,origin);
-    if(action==="contract"){
+    if(action==="equip-move"){
+      if(battle)return json({error:"Finish the active battle before changing a move loadout."},409,origin);
+      const partyIndex=body.party_index,slot=body.slot;
+      if(!Number.isInteger(partyIndex)||partyIndex<0||partyIndex>=save.party.length)return json({error:"Choose a valid party member."},400,origin);
+      const equipped=equipMonsterMove(save.party[partyIndex],slot,body.move_id,save.party[partyIndex]);
+      if(equipped.error)return json({error:equipped.error},403,origin);
+      save.party[partyIndex]=equipped.creature;
+      message=save.party[partyIndex].name+" equipped "+body.move_id+" in slot "+(slot+1)+".";
+    }else if(action==="contract"){
       if(battle)return json({error:"Finish the battle before filing a contract."},409,origin);
       const contract=contracts[body.id];
       if(!Object.hasOwn(contracts,body.id)||save.steps<contract.need)return json({error:"Contract is not unlocked."},403,origin);
