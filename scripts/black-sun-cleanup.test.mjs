@@ -43,7 +43,7 @@ test("Black Sun styling respects private palettes and hosted game canvas isolati
   assert.match(final, /:not\(\.chaos-glitch-arcade\)/);
   assert.doesNotMatch(final, /(^|\})\s*canvas\s*\{/m);
   assert.match(nav, /kfCanonicalTheme/);
-  assert.match(root, /@import url\("\/knightfall-requiem\.css\?v=/);
+  assert.match(root, /@import url\("\.\/knightfall-requiem\.css\?v=/);
 });
 
 test("illustrations exist locally, have accessible descriptions and are cached offline", () => {
