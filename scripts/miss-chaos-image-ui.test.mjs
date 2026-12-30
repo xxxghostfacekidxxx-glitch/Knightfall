@@ -10,11 +10,14 @@ const library=load("public/devil-tools.html");
 const libraryJs=load("public/creator-art-studio.js");
 const imageModule=load("public/chaos-chat-image-picker.mjs");
 
-test("old Knightfall routes do not expose or load the private Miss Chaos image-chat client",()=>{
- assert.match(fullHtml,/https:\/\/miss-chaos\.ash-fall\.com\//);
- assert.doesNotMatch(fullHtml,/chaos-chat-image-picker|miss-chaos\.js|chat-form|message-input/);
- assert.doesNotMatch(isisHtml,/chaos-chat-image-picker|miss-chaos\.js|chat-form|message-input/);
- assert.doesNotMatch(nav,/miss-chaos-presence\.js/);
+test("public Knightfall Miss Chaos uses its member chat while Samantha remains isolated",()=>{
+ assert.doesNotMatch(fullHtml,/https:\\/\\/miss-chaos\\.ash-fall\\.com\\//);
+ assert.match(fullHtml,/chat-form/);
+ assert.match(fullHtml,/message-input/);
+ assert.match(fullHtml,/miss-chaos\\.js/);
+ assert.doesNotMatch(fullHtml,/admin-chaos-archive|chaos-textract\\.html/);
+ assert.doesNotMatch(isisHtml,/miss-chaos\\.js|chat-form|message-input|chaos-chat-image-picker/);
+ assert.match(nav,/miss-chaos-presence\\.js/);
 });
 
 test("browser image selection rejects unsafe formats and oversized files",()=>{
