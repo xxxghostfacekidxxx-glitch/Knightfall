@@ -209,5 +209,8 @@
     }
   ],
   "delivery": "jsDelivr immutable commit URLs",
-  "policy": "Edit all first-party visual styling only in the Theme Engine. Knightfall stylesheet bridges and inline page links are generated references."
+  "policy": "Edit all first-party visual styling only in the Theme Engine. Knightfall stylesheet bridges and inline page links are generated references.",
+  "inlinePageCommits": {
+    "public/offline.html": "6ac62865b7219924002405974bd2b436b461f18a"
+  }
 }
