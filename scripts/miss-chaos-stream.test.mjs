@@ -4,15 +4,18 @@ import {readFileSync} from "node:fs";
 
 const html=readFileSync(new URL("../public/miss-chaos.html",import.meta.url),"utf8");
 
-test("legacy Miss Chaos route redirects directly to the standalone private workspace",()=>{
- assert.ok(html.includes('<meta http-equiv="refresh" content="0;url=https://miss-chaos.ash-fall.com/">'));
- assert.ok(html.includes('location.replace("https://miss-chaos.ash-fall.com/")'));
- assert.ok(html.includes('<a href="https://miss-chaos.ash-fall.com/">Continue to the private workspace</a>'));
+test("Knightfall Miss Chaos route serves the public account-bound companion",()=>{
+ assert.match(html,/<title>Miss Chaos \\| Knightfall<\\/title>/);
+ assert.match(html,/id="chat-form"/);
+ assert.match(html,/id="message-input"/);
+ assert.match(html,/id="chat-messages"/);
+ assert.match(html,/id="conversation-list"/);
+ assert.match(html,/id="chaos-reference-photo"/);
+ assert.match(html,/id="chaos-reference-input"/);
+ assert.doesNotMatch(html,/http-equiv="refresh"|location\\.replace\\("https:\\/\\/miss-chaos\\.ash-fall\\.com/);
 });
 
-test("legacy route does not embed the private assistant or load its retired client bundle",()=>{
- assert.ok(html.includes('<meta name="robots" content="noindex,nofollow,noarchive">'));
- assert.ok(html.includes('<meta name="referrer" content="no-referrer">'));
- assert.doesNotMatch(html,/<script[^>]+src=/i);
- for(const retiredId of ['id="memory-search"','id="export-chat"','id="chat-messages"']) assert.ok(!html.includes(retiredId));
+test("public Miss Chaos does not expose private owner workspace controls",()=>{
+ for(const retiredId of ['id="memory-search"','id="export-chat"','id="private-archive"']) assert.ok(!html.includes(retiredId));
+ assert.match(html,/data-kf-access="member"|data-requires-auth|/);
 });
