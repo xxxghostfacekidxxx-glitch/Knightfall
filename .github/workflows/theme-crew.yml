@@ -26,6 +26,10 @@ on:
       - 'scripts/theme-browser-smoke.mjs'
       - 'public/*.html'
       - 'scripts/cathedral-overhaul.test.mjs'
+      - 'scripts/black-sun-cleanup.test.mjs'
+      - 'scripts/knightfall-art-themes.test.mjs'
+      - 'scripts/messaging-quality.test.mjs'
+      - 'scripts/chaosphere-imp.test.mjs'
       - 'scripts/knightfall-sitewide-artwork.test.mjs'
       - '.github/workflows/theme-crew.yml'
   workflow_dispatch:
@@ -57,6 +61,10 @@ on:
       - 'scripts/theme-browser-smoke.mjs'
       - 'public/*.html'
       - 'scripts/cathedral-overhaul.test.mjs'
+      - 'scripts/black-sun-cleanup.test.mjs'
+      - 'scripts/knightfall-art-themes.test.mjs'
+      - 'scripts/messaging-quality.test.mjs'
+      - 'scripts/chaosphere-imp.test.mjs'
       - 'scripts/knightfall-sitewide-artwork.test.mjs'
       - '.github/workflows/theme-crew.yml'
 concurrency:
