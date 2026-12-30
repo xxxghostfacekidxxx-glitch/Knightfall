@@ -228,16 +228,25 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
   const columnTop=Math.max(...columnBlocks.map(block=>block.y));
   const columnBottom=Math.min(...columnBlocks.map(block=>block.y));
   const fullWidth=fullWidthBlocks;
-  const before=fullWidth.filter(block=>block.y>columnTop).sort((a,b)=>b.y-a.y);
-  const after=fullWidth.filter(block=>block.y<columnBottom).sort((a,b)=>b.y-a.y);
-  const between=fullWidth.filter(block=>block.y<=columnTop&&block.y>=columnBottom)
-   .sort((a,b)=>b.y-a.y);
-  const orderedColumns=repeated.map(cluster=>cluster.blocks.sort((a,b)=>b.y-a.y||a.x-b.x)
-   .map(block=>block.text).join("\n"));
-  // Interior full-width separators are retained after the column text. This
-  // conservative fallback avoids inventing a column boundary from one heading.
-  return [...before.map(block=>block.text),...orderedColumns,...between.map(block=>block.text),
-   ...after.map(block=>block.text)].join("\n\n");
+  const separators=fullWidth.sort((a,b)=>b.y-a.y);
+  const output=[];
+  let upper=Infinity;
+  for(const separator of separators){
+   // A full-width heading or rule divides the page into independent reading
+   // bands. Within each band, retain left-column then right-column order.
+   for(const cluster of repeated){
+    const band=cluster.blocks.filter(block=>block.y<upper&&block.y>separator.y)
+     .sort((a,b)=>b.y-a.y||a.x-b.x);
+    if(band.length)output.push(band.map(block=>block.text).join("\n"));
+   }
+   output.push(separator.text);
+   upper=separator.y;
+  }
+  for(const cluster of repeated){
+   const band=cluster.blocks.filter(block=>block.y<upper).sort((a,b)=>b.y-a.y||a.x-b.x);
+   if(band.length)output.push(band.map(block=>block.text).join("\n"));
+  }
+  return output.join("\n\n");
  }
  return lines.map(line=>(line.blocks||[]).sort((a,b)=>a.x-b.x)
   .map(block=>block.text).join(" ")).join("\n").trim();
