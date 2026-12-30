@@ -25,6 +25,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Test server-authoritative move progression before staging deploy
+        run: |
+          node --test backend/src/monster-mmo-move-service.test.mjs
+          node --test scripts/monster-mmo-server-moves.test.mjs
+          node --check backend/src/index.mmo-staging.js
+
       - name: Validate isolated staging configuration and credentials
         working-directory: backend
         shell: bash
