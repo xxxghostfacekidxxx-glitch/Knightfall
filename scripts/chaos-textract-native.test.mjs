@@ -5,6 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textra
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
+import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -172,4 +173,20 @@ test("image OCR releases decoded bitmap and canvas on every exit path",()=>{
  assert.match(source,/finally\s*\{\s*\/\/ Release decoded pixels on success, cancellation, and every thrown error\./);
  assert.match(source,/if\(canvas\)\{canvas\.width=0;canvas\.height=0;\}/);
  assert.match(source,/bitmap\.close\(\);/);
+});
+
+test("image header dimensions are checked before large pixel decode",()=>{
+ const png=new Uint8Array(24);png.set([137,80,78,71,13,10,26,10]);
+ const p=new DataView(png.buffer);p.setUint32(16,6000);p.setUint32(20,5000);
+ assert.deepEqual(readKnightfallImageDimensions(png),{width:6000,height:5000,format:"png"});
+ assert.ok(6000*5000>MAX_IMAGE_PIXELS);
+ const gif=new Uint8Array(10);gif.set(new TextEncoder().encode("GIF89a"));
+ new DataView(gif.buffer).setUint16(6,320);new DataView(gif.buffer).setUint16(8,240);
+ assert.deepEqual(readKnightfallImageDimensions(gif),{width:320,height:240,format:"gif"});
+ const jpeg=Uint8Array.of(0xff,0xd8,0xff,0xc0,0,7,8,0x13,0x88,0x17,0x70,0,0);
+ assert.deepEqual(readKnightfallImageDimensions(jpeg),{width:6000,height:5000,format:"jpeg"});
+ const webp=new Uint8Array(30);webp.set(new TextEncoder().encode("RIFF"));webp.set(new TextEncoder().encode("WEBP"),8);webp.set(new TextEncoder().encode("VP8X"),12);
+ webp[24]=0x57;webp[25]=0x17;webp[27]=0x87;webp[28]=0x13;
+ assert.deepEqual(readKnightfallImageDimensions(webp),{width:6000,height:5000,format:"webp"});
+ assert.equal(readKnightfallImageDimensions(new Uint8Array(12)),null);
 });
