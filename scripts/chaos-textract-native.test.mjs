@@ -90,7 +90,7 @@ test("PDF.js column reading order preserves full-width page headings and footers
   item("Confidential",72,660,468)
  ];
  assert.equal(orderKnightfallPdfTextItems(items,612),
-  "Annual Report 2026\\n\\nLeft top\\nLeft lower\\n\\nRight top\\nRight lower\\n\\nConfidential");
+  "Annual Report 2026\n\nLeft top\nLeft lower\n\nRight top\nRight lower\n\nConfidential");
 });
 test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",async()=>{
  const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x11));
