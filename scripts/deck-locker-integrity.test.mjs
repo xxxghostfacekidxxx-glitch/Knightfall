@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import vm from "node:vm";
 const read=p=>readFileSync(p,"utf8");
 const source=read("public/card-deck-skins.js");
-const css=read("public/card-deck-skins.css");
+const css=read(existsSync("theme-engine/src/compat/knightfall-public/card-deck-skins.css")?"theme-engine/src/compat/knightfall-public/card-deck-skins.css":"public/card-deck-skins.css");
 const catalog=JSON.parse(read("public/arcade/catalog.json"));
 const shop=read("public/cinder-shop.html");
 const sw=read("public/sw.js");
