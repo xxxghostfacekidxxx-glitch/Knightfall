@@ -251,15 +251,8 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
    let canvas=null;
    try{
     const content=await page.getTextContent();
-    let selectable="",lastY=null;
-    for(const item of content.items){
-     if(typeof item.str!=="string"||!item.str.trim())continue;
-     const y=Number.isFinite(item.transform?.[5])?item.transform[5]:null;
-     if(selectable)selectable+=y!==null&&lastY!==null&&Math.abs(y-lastY)>3?"\n":" ";
-     selectable+=item.str.trim();
-     if(y!==null)lastY=y;
-    }
-    selectable=selectable.replace(/[ \t]+\n/g,"\n").trim();
+    const pageWidth=Array.isArray(page.view)&&page.view.length>=4?page.view[2]-page.view[0]:612;
+    const selectable=orderKnightfallPdfTextItems(content.items,pageWidth);
     // A page may contain a small digital heading plus a large scanned receipt,
     // form, or photograph. Text length alone is not enough to classify it.
     const operators=await page.getOperatorList();
