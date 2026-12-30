@@ -16,7 +16,7 @@ test("private messages, profiles, and adult content are never cached",()=>{
  for(const path of ["/profile","/miss-chaos","/adult","/dating","/messages","/account","/vault"])
    assert.ok(sw.includes('url.pathname.startsWith("'+path+'")'),path);
  assert.match(sw,/request\.method !== "GET"/);
- assert.match(sw,/url\.origin !== self\.location\.origin/);
+ assert.match(sw,/!sameOrigin && !themeEngineAsset/);
 });
 test("app provides offline shell and quick Miss Chaos launch",()=>{
  assert.ok(sw.includes('"/offline.html"'));
