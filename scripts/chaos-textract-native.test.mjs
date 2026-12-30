@@ -97,7 +97,9 @@ test("mixed PDF OCR keeps distinct single-word labels without duplicating select
  assert.equal(mergeKnightfallPdfOcrText("Invoice total 125","Invoice total 125\nPAID\nSubtotal 100\nSubtotal 100"),
   "Invoice total 125\n\n[Additional text detected in embedded page image]\nPAID\nSubtotal 100");
  assert.equal(mergeKnightfallPdfOcrText("Name Address","Name Address\nID\nX\n123"),
-  "Name Address\n\n[Additional text detected in embedded page image]\n123");
+  "Name Address\n\n[Additional text detected in embedded page image]\nID\n123");
+ assert.equal(mergeKnightfallPdfOcrText("Résumé","Résumé\nRésumé\n東京\n東京"),
+  "Résumé\n\n[Additional text detected in embedded page image]\n東京");
 });
 test("PDF.js column reading order retains isolated notes between column bands",()=>{
  const item=(str,x,y,width)=>({str,width,transform:[10,0,0,10,x,y]});
