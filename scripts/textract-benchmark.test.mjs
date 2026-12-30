@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {mkdtemp,writeFile,readFile,rm} from "node:fs/promises";
+import {mkdtemp,writeFile,readFile,rm,symlink} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {spawnSync} from "node:child_process";
@@ -56,4 +56,16 @@ test("Scribe benchmark compares external engine output against the same gold tex
  assert.equal(result.engines.scribe.meanCER,0);
  assert.ok(result.engines["Apache Tika"].meanCER>0);
  assert.ok(result.results[0].competitors["Apache Tika"].wer>0);
+});
+
+test("Scribe benchmark rejects symlinks that escape the private corpus",async t=>{
+ const root=await fixture(t),manifest=path.join(root,"manifest.json");
+ const outside=path.join(os.tmpdir(),"scribe-outside-"+path.basename(root)+".txt");
+ await writeFile(outside,"secret outside corpus");
+ t.after(()=>rm(outside,{force:true}));
+ await symlink(outside,path.join(root,"linked.txt"));
+ await writeFile(manifest,JSON.stringify([{id:"symlink-escape",file:"linked.txt",truth:"gold.txt"}]));
+ const run=spawnSync(process.execPath,[runner,manifest],{encoding:"utf8"});
+ assert.notEqual(run.status,0);
+ assert.match(run.stderr,/including through symlinks/);
 });
