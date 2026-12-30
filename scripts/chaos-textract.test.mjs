@@ -73,6 +73,7 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  assert.match(upstream,/tesseract\.esm\.min\.js/);
  assert.match(upstream,/tesseract\.createWorker\?\?tesseract\.default\?\.createWorker/);
  assert.match(upstream,/typeof createWorker!=="function"/);
+ assert.match(upstream,/import \{readKnightfallOffice\}/);
  assert.match(upstream,/pdfjs\/pdf\.mjs/);
  assert.match(upstream,/Knightfall's bounded ZIP reader/);
  assert.match(upstream,/MAX_IMAGE_PIXELS=24_000_000/);
