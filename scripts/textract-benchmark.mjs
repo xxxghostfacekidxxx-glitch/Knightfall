@@ -54,12 +54,22 @@ async function main(){
  for(const item of manifest){
   if(!item||typeof item.id!=="string"||typeof item.file!=="string"||typeof item.truth!=="string")
    throw Error("Each sample needs string id, file, and truth fields.");
+  if(item.competitors!==undefined&&(!item.competitors||typeof item.competitors!=="object"||Array.isArray(item.competitors)))
+   throw Error("competitors must be an object mapping engine names to output paths.");
   const sourcePath=path.resolve(root,item.file),truthPath=path.resolve(root,item.truth);
-  for(const candidate of [sourcePath,truthPath]){
+  const competitorPaths=Object.entries(item.competitors||{}).map(([engine,file])=>{
+   if(!engine.trim()||typeof file!=="string")throw Error("Competitor entries need a nonempty engine name and output path.");
+   return [engine,path.resolve(root,file)];
+  });
+  for(const candidate of [sourcePath,truthPath,...competitorPaths.map(([,file])=>file)]){
    const relative=path.relative(root,candidate);
    if(relative.startsWith("..")||path.isAbsolute(relative))throw Error("Sample paths must remain inside the manifest directory.");
   }
-  const [source,truth]=await Promise.all([readFile(sourcePath),readFile(truthPath,"utf8")]);
+  const [source,truth,...competitorTexts]=await Promise.all([
+   readFile(sourcePath),readFile(truthPath,"utf8"),...competitorPaths.map(([,file])=>readFile(file,"utf8"))
+  ]);
+  const competitorScores=Object.fromEntries(competitorPaths.map(([engine],index)=>
+   [engine,score(competitorTexts[index],truth)]));
   const name=path.basename(sourcePath);
   const input={name,size:source.length,arrayBuffer:async()=>source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength)};
   const started=performance.now();
@@ -67,7 +77,8 @@ async function main(){
    const extracted=await extractTextract(input);
    results.push({id:item.id,file:item.file,extension:extracted.extension,mode:extracted.mode,
     elapsedMs:Math.round(performance.now()-started),...score(extracted.text,truth),
-    extractedCharacters:extracted.characters,warning:extracted.warning??null});
+    extractedCharacters:extracted.characters,warning:extracted.warning??null,
+    competitors:competitorScores});
   }catch(error){
    results.push({id:item.id,file:item.file,elapsedMs:Math.round(performance.now()-started),
     failed:true,error:String(error?.message||error)});
@@ -75,15 +86,24 @@ async function main(){
   const latest=results.at(-1);
   console.log(latest.failed
    ? "FAIL "+latest.id+": "+latest.error
-   : latest.id+" | CER "+(latest.cer*100).toFixed(2)+"% | WER "+(latest.wer*100).toFixed(2)+"% | "+latest.elapsedMs+" ms"+(latest.warning?" | WARNING":""));
+   : latest.id+" | Scribe CER "+(latest.cer*100).toFixed(2)+"% | WER "+(latest.wer*100).toFixed(2)+"% | "+latest.elapsedMs+" ms"+(latest.warning?" | WARNING":""));
+  if(!latest.failed)for(const [engine,metrics] of Object.entries(latest.competitors||{}))
+   console.log("  "+engine+" | CER "+(metrics.cer*100).toFixed(2)+"% | WER "+(metrics.wer*100).toFixed(2)+"%");
  }
  const valid=results.filter(x=>!x.failed);
+ const engines={scribe:valid};
+ for(const result of valid)for(const [engine,metrics] of Object.entries(result.competitors||{}))
+  (engines[engine]??=[]).push(metrics);
+ const engineSummary=Object.fromEntries(Object.entries(engines).map(([engine,samples])=>[engine,{
+  sampleCount:samples.length,exactMatches:samples.filter(x=>x.exact).length,
+  meanCER:samples.length?samples.reduce((n,x)=>n+x.cer,0)/samples.length:null,
+  meanWER:samples.length?samples.reduce((n,x)=>n+x.wer,0)/samples.length:null
+ }]));
  const summary={schema:"knightfall-scribe-benchmark-v1",createdAt:new Date().toISOString(),
   sampleCount:results.length,passed:valid.length,failed:results.length-valid.length,
   exactMatches:valid.filter(x=>x.exact).length,
-  meanCER:valid.length?valid.reduce((n,x)=>n+x.cer,0)/valid.length:null,
-  meanWER:valid.length?valid.reduce((n,x)=>n+x.wer,0)/valid.length:null,
-  totalElapsedMs:results.reduce((n,x)=>n+x.elapsedMs,0),results};
+  meanCER:engineSummary.scribe.meanCER,meanWER:engineSummary.scribe.meanWER,
+  engines:engineSummary,totalElapsedMs:results.reduce((n,x)=>n+x.elapsedMs,0),results};
  console.log("\nSummary: "+valid.length+"/"+results.length+" extracted; exact matches "+
   summary.exactMatches+"; mean CER "+(summary.meanCER===null?"n/a":(summary.meanCER*100).toFixed(2)+"%")+
   "; mean WER "+(summary.meanWER===null?"n/a":(summary.meanWER*100).toFixed(2)+"%"));
