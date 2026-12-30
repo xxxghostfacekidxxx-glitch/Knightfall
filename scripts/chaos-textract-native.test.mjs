@@ -54,6 +54,12 @@ test("original PDF parser reads text operators and a standard uncompressed page"
  const result=await readKnightfallPdf({arrayBuffer:async()=>data.buffer});
  assert.match(result,/Page 1/);assert.match(result,/Hello Knightfall/);
 });
+test("PDF text extraction separates backward-positioned column blocks",()=>{
+ const columns="BT 1 0 0 1 300 700 Tm (Right column) Tj 1 0 0 1 72 700 Tm (Left column) Tj ET";
+ assert.equal(extractKnightfallPdfOperators(columns),"Right column\nLeft column");
+ const inline="BT 1 0 0 1 72 700 Tm (First) Tj 1 0 0 1 120 700 Tm (Second) Tj ET";
+ assert.equal(extractKnightfallPdfOperators(inline),"First Second");
+});
 test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",async()=>{
  const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x11));
  const image=id=>id+" 0 obj\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\nstream\n"+jpeg+"\nendstream\nendobj\n";
