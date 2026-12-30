@@ -310,7 +310,7 @@ $("textract-self-test").addEventListener("click",async()=>{
    throw Error("Mixed PDF extraction did not preserve both selectable text and embedded image text: "+mixedResult.text);
   output.value="Searchable PDF check:\n"+pdfResult.text+"\n\nImage OCR check:\n"+imageResult.text+"\n\nScanned PDF OCR check:\n"+scannedResult.text+"\n\nMixed PDF check:\n"+mixedResult.text;
   renderInsights();
-  stats.textContent="PDF text extraction + PNG · Tesseract OCR · "+imageResult.characters.toLocaleString()+" OCR characters";
+  stats.textContent="4 extraction paths verified · local OCR · "+(imageResult.characters+scannedResult.characters+mixedResult.characters).toLocaleString()+" OCR characters";
   copyButton.disabled=false;downloadButton.disabled=false;handoffButton.disabled=false;
   report("Scribe self-test passed: searchable PDF, image OCR, scanned PDF OCR, and mixed-page text+image extraction all work locally.");
  }catch(error){
