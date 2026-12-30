@@ -91,17 +91,30 @@ export function readKnightfallImageDimensions(bytes){
  }
  return null;
 }
+/** Resolve the API shape used by the pinned Tesseract.js ESM distribution.
+ * Its 6.0.1 browser bundle exposes a default object (not named exports).
+ * Keep compatibility with named exports and nested CJS/ESM interop wrappers.
+ */
+export function resolveKnightfallTesseractCreateWorker(module){
+ const candidates=[module,module?.default,module?.default?.default];
+ for(const owner of candidates){
+  if(typeof owner==="function")return {createWorker:owner,owner};
+  if(owner&&typeof owner.createWorker==="function")return {createWorker:owner.createWorker,owner};
+ }
+ return null;
+}
 async function tesseractWorker(notify=()=>{}){
  workerNotify=notify;
  if(!workerPromise){
   workerPromise=(async()=>{
    const tesseract=await import(BASE+"/tesseract/tesseract.esm.min.js");
-   // Support named and default-namespace exports from the self-hosted bundle.
-   const createWorker=tesseract.createWorker??tesseract.default?.createWorker;
-   if(typeof createWorker!=="function"){
-    throw Error("The locally hosted Tesseract runtime loaded, but its createWorker API is missing. Refresh Scribe after the vendor runtime finishes deploying.");
+   const api=resolveKnightfallTesseractCreateWorker(tesseract);
+   if(!api){
+    const exports=Object.keys(tesseract||{}).join(", ")||"none";
+    const defaults=Object.keys(tesseract?.default||{}).join(", ")||"none";
+    throw Error("The locally hosted Tesseract 6.0.1 module has no callable createWorker export. Module exports: "+exports+"; default exports: "+defaults+". Check the deployed vendor bundle, then refresh Scribe.");
    }
-   return createWorker("eng",1,{
+   return api.createWorker.call(api.owner,"eng",1,{
     workerPath:BASE+"/tesseract/worker.min.js",
     corePath:BASE+"/tesseract-core/",
     langPath:BASE+"/lang/",
