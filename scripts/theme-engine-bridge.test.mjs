@@ -21,6 +21,8 @@ test("all first-party application stylesheets are thin bridges to the pinned The
  for(const file of files){
   const expected="/* Generated Theme Engine bridge. Edit the source in knightfallthemeengine, not this file. */\n@import url(\""+engineRoot+file+"\");\n";
   assert.equal(tracked(file),expected,file+" must contain only its pinned Theme Engine import");
+  const source=readFileSync(join("theme-engine",version.sourceDirectory,file),"utf8");
+  assert.doesNotMatch(source,/url\\(\\s*["']?\\//,file+" must not use root-relative asset or CSS import URLs when served from jsDelivr");
  }
 });
 
@@ -38,6 +40,7 @@ test("first-party inline style blocks are extracted and linked from the Theme En
    assert.ok(html.includes('data-theme-engine-inline="true" href="'+url+'"'),page.path+" is missing "+filename);
    const source=readFileSync(join("theme-engine",version.inlineSourceDirectory,filename),"utf8");
    assert.ok(source.trim().length>0,filename+" must have real engine-owned CSS");
+   assert.doesNotMatch(source,/url\\(\\s*["']?\\//,filename+" must not use root-relative URLs when served from jsDelivr");
   }
  }
  assert.equal(blocks,version.inlineStylesheetCount);
