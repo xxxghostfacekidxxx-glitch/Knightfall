@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 const source=readFileSync("backend/src/index.mmo-staging.js","utf8");
+const moveService=readFileSync("backend/src/monster-mmo-move-service.mjs","utf8");
 test("monster staging Worker parses",()=>{const result=spawnSync(process.execPath,["--check","--input-type=module"],{input:source,encoding:"utf8"});assert.equal(result.status,0,result.stderr);});
 test("battle damage can faint the lead and end the encounter",()=>{
  assert.match(source,/active\.hp=Math\.max\(0,active\.hp-counter\)/);
@@ -75,14 +76,14 @@ test("multiplayer validates tactical recovery and expanded evolution roster",()=
  assert.match(source,/const evolutions=/);
 });
 
-test("server validates level, slot, charge and damage for four-move battles",()=>{
- assert.match(source,/if\(\["move","attack","quick","special"\]\.includes\(action\)\)/);
- assert.match(source,/Number\.isInteger\(index\)\|\|index<0\|\|index>3/);
- assert.match(source,/\[1,1,3,6\]\[index\]/);
- assert.match(source,/lead\.level\|\|1/);
- assert.match(source,/chosenMove\.charge/);
- assert.match(source,/chosenMove\?chosenMove\.power/);
- assert.match(source,/chosenMove\?chosenMove\.name/);
+test("server validates learned move IDs, slots, PP and damage for four-move battles",()=>{
+ assert.match(source,/if\(action==="equip-move"\)/);
+ assert.match(source,/equipMonsterMove\(save\.party\[partyIndex\],slot,body\.move_id/);
+ assert.match(source,/resolveMonsterMove\(lead,battle,body\.move_id,typeMultiplier\)/);
+ assert.match(moveService,/state\.unlockedMoveIds\.includes\(moveId\)/);
+ assert.match(moveService,/state\.equippedMoveIds\.includes\(moveId\)/);
+ assert.match(moveService,/state\.movePpById\[moveId\]--/);
+ assert.match(moveService,/move\.power\/55/);
  assert.doesNotMatch(source,/body\.movePower/);
 });
 
@@ -92,5 +93,6 @@ test("server balances experience, rarity and move strength",()=>{
  assert.match(source,/member\.xp>=xpRequired\(member\.level\)/);
  assert.match(source,/grantXp\(save\.party\[0\],experienceReward\(battle\)\)/);
  assert.match(source,/enemy\.legendaryId\?1\.75:enemy\.bossId\?1\.4:1/);
- assert.match(source,/power:\[1,\.8,1\.55,1\.9\]/);
+ assert.match(source,/power:action==="special"\?1\.55:action==="quick"\?\.8:1/);
+ assert.match(moveService,/move\.power\/55/);
 });
