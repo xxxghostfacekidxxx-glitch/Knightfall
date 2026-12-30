@@ -1,4 +1,4 @@
-const CACHE_NAME = "knightfall-shell-v152";
+const CACHE_NAME = "knightfall-shell-v153";
 const THEME_ENGINE_ORIGIN = "https://cdn.jsdelivr.net";
 const THEME_ENGINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@5b45677ff8f7eff347b62527858b5cb1c27b4960/src/compat/knightfall-public/";
 const THEME_ENGINE_LEGACY_PREFIXES = [
@@ -8,7 +8,8 @@ const THEME_ENGINE_LEGACY_PREFIXES = [
 ];
 const THEME_ENGINE_INLINE_PREFIXES = [
   "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/inline/",
-  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@6ac62865b7219924002405974bd2b436b461f18a/src/compat/knightfall-public/inline/"
+  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@6ac62865b7219924002405974bd2b436b461f18a/src/compat/knightfall-public/inline/",
+  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@7f30a4cf9bb0156256f523d4ae7713e7ff4265b3/src/compat/knightfall-public/inline/"
 ];
 const APP_SHELL = [
   "/",
