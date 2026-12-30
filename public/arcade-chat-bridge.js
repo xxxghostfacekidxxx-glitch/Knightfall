@@ -75,7 +75,7 @@
   document.body.appendChild(script);
  }
  function connect(userId){
-  stylesheet("/chat-bubbles.css?v=d86185e95bdb1059");
+  stylesheet("/chat-bubbles.css?v=c35d828ed4d0e02f");
   if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
     const mascot=document.createElement("script");
     mascot.src="/chaosphere-imp.js?v=122ccc3e8ee9c85e";
