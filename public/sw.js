@@ -1,8 +1,10 @@
-const CACHE_NAME = "knightfall-shell-v150";
+const CACHE_NAME = "knightfall-shell-v151";
 const THEME_ENGINE_ORIGIN = "https://cdn.jsdelivr.net";
 const THEME_ENGINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@481983858bcdb49b7ac4ec8c4418d85a7ae9cdfc/src/compat/knightfall-public/";
-const THEME_ENGINE_LEGACY_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ba4bf421d05426b2392db267beb7f64ca72749a4/src/compat/knightfall-public/";
-const THEME_ENGINE_LEGACY_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/";
+const THEME_ENGINE_LEGACY_PREFIXES = [
+  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ba4bf421d05426b2392db267beb7f64ca72749a4/src/compat/knightfall-public/",
+  "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/"
+];
 const THEME_ENGINE_INLINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/inline/";
 const APP_SHELL = [
   "/",
@@ -513,7 +515,7 @@ self.addEventListener("notificationclick", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
-  const themeEngineAsset = url.origin === THEME_ENGINE_ORIGIN && (url.pathname.startsWith(THEME_ENGINE_PREFIX) || url.pathname.startsWith(THEME_ENGINE_LEGACY_PREFIX) || url.pathname.startsWith(THEME_ENGINE_INLINE_PREFIX));
+  const themeEngineAsset = url.origin === THEME_ENGINE_ORIGIN && (url.pathname.startsWith(THEME_ENGINE_PREFIX) || THEME_ENGINE_LEGACY_PREFIXES.some(prefix => url.pathname.startsWith(prefix)) || url.pathname.startsWith(THEME_ENGINE_INLINE_PREFIX));
   const sameOrigin = url.origin === self.location.origin;
   if (request.method !== "GET" || (!sameOrigin && !themeEngineAsset) || (sameOrigin && url.pathname.startsWith("/api/"))) return;
   if (themeEngineAsset) {
