@@ -209,7 +209,10 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
  }
  for(const block of blocks)block.text=block.parts.join(" ").replace(/\s+/g," ").trim();
  const clusterTolerance=Math.max(24,width*.045),clusters=[];
- for(const block of [...blocks].sort((a,b)=>a.x-b.x)){
+ const fullWidthBlocks=blocks.filter(block=>block.right-block.x>=width*.55&&
+  block.x<=width*.28&&block.right>=width*.72);
+ const clusterCandidates=blocks.filter(block=>!fullWidthBlocks.includes(block));
+ for(const block of [...clusterCandidates].sort((a,b)=>a.x-b.x)){
   let cluster=clusters.find(value=>Math.abs(value.x-block.x)<=clusterTolerance);
   if(!cluster){cluster={x:block.x,blocks:[]};clusters.push(cluster);}
   cluster.blocks.push(block);
@@ -224,8 +227,7 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
   const columnBlocks=repeated.flatMap(cluster=>cluster.blocks);
   const columnTop=Math.max(...columnBlocks.map(block=>block.y));
   const columnBottom=Math.min(...columnBlocks.map(block=>block.y));
-  const fullWidth=blocks.filter(block=>block.right-block.x>=width*.55&&
-   block.x<=width*.28&&block.right>=width*.72);
+  const fullWidth=fullWidthBlocks;
   const before=fullWidth.filter(block=>block.y>columnTop).sort((a,b)=>b.y-a.y);
   const after=fullWidth.filter(block=>block.y<columnBottom).sort((a,b)=>b.y-a.y);
   const between=fullWidth.filter(block=>block.y<=columnTop&&block.y>=columnBottom)
