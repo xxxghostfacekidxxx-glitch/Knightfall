@@ -121,7 +121,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
-          ref: 7bde2b1a0ae2e7d9880145dc666f3799f8440a77
+          ref: ec89c8caf0fa5939866cb3ac44a4764208813418
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
