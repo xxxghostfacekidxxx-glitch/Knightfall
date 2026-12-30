@@ -22,7 +22,7 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  await required("pdfjs/pdf.worker.mjs",100000);
  await required("pdfjs/cmaps/78-EUC-H.bcmap",100);
  await required("pdfjs/standard_fonts/FoxitSans.pfb",1000).catch(()=>required("pdfjs/standard_fonts/LiberationSans-Regular.ttf",1000));
- await required("jszip/jszip.min.js",10000);
+ await assert.rejects(()=>stat(asset("jszip/jszip.min.js")),{code:"ENOENT"});
  await required("THIRD-PARTY-NOTICES.md",100);
  await required("lang/MODEL-PROVENANCE.txt",100);
  await required("licenses/tesseract-core/INDEX.txt",100);
@@ -67,13 +67,11 @@ test("Textract vendor runtime versions and local-only URLs match the source inte
  assert.match(source,/\/vendor\/textract/);
  assert.doesNotMatch(source,/https?:\/\/|\bfetch\s*\(/);
 });
-test("JSZip local browser bundle initializes and opens an OOXML ZIP archive",async()=>{
- await import(pathToFileURL(await required("jszip/jszip.min.js",10000)));
- const JSZip=globalThis.JSZip;
- assert.equal(typeof JSZip?.loadAsync,"function");
- const zip=new JSZip();zip.file("word/document.xml","<w:document>KNIGHTFALL</w:document>");
- const bytes=await zip.generateAsync({type:"uint8array"});
- const loaded=await JSZip.loadAsync(bytes,{checkCRC32:true});
- assert.match(await loaded.file("word/document.xml").async("string"),/KNIGHTFALL/);
+test("Office extraction does not ship or load the redundant JSZip browser bundle",async()=>{
+ await assert.rejects(()=>stat(asset("jszip/jszip.min.js")),{code:"ENOENT"});
+ const source=readFileSync(path.join(root,"public/chaos-textract-upstream.mjs"),"utf8");
+ assert.doesNotMatch(source,/JSZip\\.loadAsync|checkCRC32/);
+ assert.match(source,/Knightfall\x27s bounded ZIP reader/);
+ const zip=readFileSync(path.join(root,"public/chaos-textract-native-zip.mjs"),"utf8");
+ assert.match(zip,/crc32\\(plain\\)!==item\\.checksum/);
 });
-import {pathToFileURL} from "node:url";
