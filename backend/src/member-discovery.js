@@ -6,5 +6,5 @@ export function normalizeMemberRelationship(value){
 }
 
 export function escapeMemberSearchTerm(value){
- return String(value??"").replace(/[\\%_]/g,"\\\\$&");
+ return String(value??"").replace(/[\\%_]/g,"\\$&");
 }
