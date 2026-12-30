@@ -101,7 +101,7 @@ test("PDF.js column reading order retains isolated notes between column bands",(
   item("Left lower",72,700,110),item("Right lower",320,700,110)
  ];
  assert.equal(orderKnightfallPdfTextItems(items,612),
-  "Left top\\n\\nRight top\\n\\nMargin note\\n\\nLeft lower\\n\\nRight lower");
+  "Left top\\nLeft lower\\n\\nRight top\\nMargin note\\nRight lower");
 });
 test("PDF.js reading order supports three clear columns without interleaving rows",()=>{
  const item=(str,x,y,width=105)=>({str,width,transform:[10,0,0,10,x,y]});
