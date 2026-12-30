@@ -3466,7 +3466,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const relationship=String(url.searchParams.get("relationship")||"all").trim().toLowerCase();
     if(!["all","friends","following","not_connected"].includes(relationship))return json({error:"Choose a valid member relationship filter."},400,origin);
     if(relationship!=="all"&&!user)return json({error:"Sign in to filter your connections."},401,origin);
-    const like="%"+q.replace(/[%_]/g,"\\\\$&")+"%";
+    const like="%"+q.replace(/[%_]/g,"\\q.replace(/[%_]/g,"\\\\$&")")+"%";
     const relationshipFields=user
       ? ",COALESCE((SELECT fr.status FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1),'none') AS friend_status"
         + ",(SELECT fr.id FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1) AS friend_request_id"
@@ -3487,7 +3487,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const params=user?[...relationshipParams,user.id,...filterParams,like,like,like,like,limit,offset]:[like,like,like,like,limit,offset];
     const sql="SELECT u.id,u.username,u.display_name,u.role,(SELECT title FROM member_bot_creator_privileges WHERE user_id=u.id) AS public_title,EXISTS(SELECT 1 FROM ai_handoff_partner ap WHERE ap.slot=1 AND ap.status='accepted' AND ap.user_id=u.id) AS is_inquisitor,EXISTS(SELECT 1 FROM site_settings lv WHERE lv.key='lord_vader_user_id' AND lv.value=CAST(u.id AS TEXT)) AS is_lord_vader,EXISTS(SELECT 1 FROM site_settings gi WHERE gi.key='grand_inquisitor_user_id' AND gi.value=CAST(u.id AS TEXT)) AS is_grand_inquisitor,u.bio,u.avatar_url,u.location,u.pronouns,u.created_at,u.last_seen_at,(SELECT COUNT(*) FROM follows f WHERE f.following_id=u.id) AS followers"+relationshipFields
       +" FROM users u "+(user?"LEFT JOIN user_blocks b ON b.blocker_id=? AND b.blocked_id=u.id WHERE b.blocked_id IS NULL AND ":"WHERE ")
-      +"u.status='active'"+filterSql+" AND (u.username LIKE ? ESCAPE '\\\\' OR u.display_name LIKE ? ESCAPE '\\\\' OR COALESCE(u.bio,'') LIKE ? ESCAPE '\\\\' OR COALESCE(u.location,'') LIKE ? ESCAPE '\\\\') ORDER BY u.created_at DESC LIMIT ? OFFSET ?";
+      +"u.status='active'"+filterSql+" AND (u.username LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\' OR COALESCE(u.bio,'') LIKE ? ESCAPE '\\' OR COALESCE(u.location,'') LIKE ? ESCAPE '\\') ORDER BY u.created_at DESC LIMIT ? OFFSET ?";
     const {results}=await env.DB.prepare(sql).bind(...params).all();
     return json({users:results,viewer_id:user?.id||null,viewer_authenticated:!!user,relationship},200,origin);
   }
