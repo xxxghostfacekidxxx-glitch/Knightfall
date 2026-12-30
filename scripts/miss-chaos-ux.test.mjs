@@ -4,15 +4,17 @@ import {readFileSync} from "node:fs";
 
 const html=readFileSync(new URL("../public/miss-chaos.html",import.meta.url),"utf8");
 
-test("retired Miss Chaos page gives a clear standalone destination",()=>{
- assert.match(html,/<title>Miss Chaos · Private Workspace<\/title>/);
- assert.match(html,/<h1>Miss Chaos has moved\.<\/h1>/);
- assert.match(html,/Her private workspace now lives behind owner-only sign-in\./);
- assert.match(html,/https:\/\/miss-chaos\.ash-fall\.com\//);
+test("public Miss Chaos full chat is restored inside Knightfall",()=>{
+ assert.match(html,/<title>Miss Chaos \| Knightfall<\/title>/);
+ assert.match(html,/id="chat-messages"/);
+ assert.match(html,/id="chat-form"/);
+ assert.match(html,/id="message-input"/);
+ assert.match(html,/src="\/miss-chaos\.js/);
+ assert.doesNotMatch(html,/miss-chaos\.ash-fall\.com/);
 });
 
-test("legacy route is private-by-default and contains no embedded assistant controls",()=>{
- assert.match(html,/noindex,nofollow,noarchive/);
- assert.match(html,/no-referrer/);
- assert.doesNotMatch(html,/miss-chaos\.js|export-chat|memory-search|advanced-starters/);
+test("public full chat keeps account-bound conversations and excludes owner-only archive controls",()=>{
+ assert.match(html,/Account-bound conversations/);
+ assert.match(html,/Your chats stay attached to your account/);
+ assert.doesNotMatch(html,/admin-chaos-archive|admin-chaos-search/);
 });
