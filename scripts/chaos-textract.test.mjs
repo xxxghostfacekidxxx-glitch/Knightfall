@@ -80,6 +80,10 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  assert.match(upstream,/MAX_PDF_PAGE_PIXELS=8_000_000/);
  assert.match(upstream,/hasRasterImage/);
  assert.doesNotMatch(upstream,/JSZip\.loadAsync|checkCRC32/);
+ const regression=read("scripts/chaos-textract-regression.test.mjs");
+ assert.match(regression,/checksum=crc32\\(raw\\)/);
+ assert.match(regression,/setUint32\\(14,checksum,true\\)/);
+ assert.match(regression,/setUint32\\(16,checksum,true\\)/);
  assert.doesNotMatch(upstream,/https?:\/\/|\bfetch\s*\(/);
  const manifest=JSON.parse(read("package.json"));
  assert.equal(manifest.dependencies["tesseract.js"],"6.0.1");
