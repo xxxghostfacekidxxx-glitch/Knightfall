@@ -16,7 +16,7 @@ function renderVariables(catalog,development){
  ];
  const large=[];
  for(const t of catalog.themes){
-  const base="/assets/knightfall/theme-collections/"+t.collection+"/";
+  const base="https://ash-fall.com/assets/knightfall/theme-collections/"+t.collection+"/";
   const selector=`html body[data-kf-realm][data-kf-theme="${t.preset}"]:not(.profile-custom-theme):not(.kf-gameplay-page)`;
   const sceneKeys=t.legacyStandalone?["--kf-egypt-hero","--kf-egypt-backdrop"]:["--kf-kit-scene","--kf-kit-backdrop"];
   const art={
@@ -46,7 +46,7 @@ function renderVariables(catalog,development){
  }
  lines.push("","@media(min-width:781px){",...large,"}");
  for(const t of development.collections){
-  const base="/assets/knightfall/theme-collections/"+t.slug+"/";
+  const base="https://ash-fall.com/assets/knightfall/theme-collections/"+t.slug+"/";
   const environment=t.artwork.environmentPreview.replace(/\.webp$/,".ui.webp");
   const palette={
    "--kf-kit-metal":t.kit.metal,"--kf-kit-glow":t.kit.glow,"--kf-kit-accent":t.kit.accent,
