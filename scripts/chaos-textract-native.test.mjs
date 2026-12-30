@@ -7,17 +7,18 @@ import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMa
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
 import {readFileSync} from "node:fs";
 
+function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
 function zipStored(name,source,method=0){
  const encoder=new TextEncoder(),filename=encoder.encode(name),data=encoder.encode(source);
- const packed=method===8?deflateRawSync(data):data;
+ const packed=method===8?deflateRawSync(data):data,checksum=crc32(data);
  const local=new Uint8Array(30+filename.length+packed.length);
  const view=new DataView(local.buffer);
  view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(8,method,true);
- view.setUint32(18,packed.length,true);view.setUint32(22,data.length,true);
+ view.setUint32(14,checksum,true);view.setUint32(18,packed.length,true);view.setUint32(22,data.length,true);
  view.setUint16(26,filename.length,true);local.set(filename,30);local.set(packed,30+filename.length);
  const center=new Uint8Array(46+filename.length),c=new DataView(center.buffer);
  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
- c.setUint16(10,method,true);c.setUint32(20,packed.length,true);c.setUint32(24,data.length,true);
+ c.setUint16(10,method,true);c.setUint32(16,checksum,true);c.setUint32(20,packed.length,true);c.setUint32(24,data.length,true);
  c.setUint16(28,filename.length,true);center.set(filename,46);
  const footer=new Uint8Array(22),e=new DataView(footer.buffer);
  e.setUint32(0,0x06054b50,true);e.setUint16(8,1,true);e.setUint16(10,1,true);
@@ -33,6 +34,9 @@ test("Knightfall native ZIP reads stored files and detects corruption",async()=>
  const zip=await openKnightfallZip(buffer);
  assert.equal(await zip.read("word/document.xml"),"<w:document>KNIGHTFALL</w:document>");
  assert.throws(()=>listKnightfallZipEntries(new Uint8Array(22)),/directory not found/);
+ const corrupted=buffer.slice();corrupted[30+"word/document.xml".length]^=1;
+ const damaged=await openKnightfallZip(corrupted);
+ await assert.rejects(()=>damaged.read("word/document.xml"),/CRC integrity verification/);
 });
 test("Knightfall native ZIP decompresses deflate without third-party library",async()=>{
  const buffer=zipStored("word/document.xml","hello native office engine",8);
