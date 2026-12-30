@@ -5,15 +5,15 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const nav=read("public/nav.js"),base=read("public/theme.css"),runtime=read("public/theme-crew-runtime.js");
 const css=read("public/theme-crew.css"),sw=read("public/sw.js"),backend=read("backend/src/index.js");
 test("Theme Crew and final Cathedral Requiem use one canonical ordered cascade",()=>{
- const baseIsEngineBridge=base.includes("cdn.jsdelivr.net/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@")&&base.includes("/src/compat/knightfall-public/theme.css");
- if(!baseIsEngineBridge){
-  assert.ok(base.indexOf('"/theme-crew.css?')>base.indexOf('"/knightfall-unified-theme.css?'));
-  assert.ok(base.indexOf('"/knightfall-requiem.css?')>base.indexOf('"/theme-crew.css?'));
- }
+ const baseIsEngineSource=base.includes('url("./theme-crew.css?')&&base.includes('url("./knightfall-requiem.css?');
+ if(baseIsEngineSource){
+  assert.ok(base.indexOf('url("./theme-crew.css?')>base.indexOf('url("./knightfall-unified-theme.css?'));
+  assert.ok(base.indexOf('url("./knightfall-requiem.css?')>base.indexOf('url("./theme-crew.css?'));
+ }else assert.ok(base.includes("cdn.jsdelivr.net/gh/")&&base.includes("/src/compat/knightfall-public/theme.css"));
  assert.match(nav,/kfCanonicalTheme/);
  assert.match(nav,/themes\.shift\(\)/);
  assert.match(nav,/theme-crew-runtime\.js/);
- if(!baseIsEngineBridge)assert.match(base,/^@import url\("\/theme-crew\.css/m);
+ if(baseIsEngineSource)assert.match(base,/^@import url\("\.\/theme-crew\.css/m);
  assert.match(sw,/knightfall-shell-v\d+/);
  for(const asset of ["theme-crew.css","theme-crew-runtime.js","theme-crew.html","theme-crew-ui.js"])
   assert.ok(sw.includes('"/'+asset+'"'),asset+" not in offline shell");
