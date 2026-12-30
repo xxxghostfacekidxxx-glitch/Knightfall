@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {spawnSync} from "node:child_process";
 import {runInNewContext} from "node:vm";
 const js=readFileSync("public/monster-mmo.js","utf8");
 const html=readFileSync("public/monster-mmo.html","utf8");
-const css=readFileSync("public/monster-mmo.css","utf8");
+const cssPath=existsSync("theme-engine/src/compat/knightfall-public/monster-mmo.css")?"theme-engine/src/compat/knightfall-public/monster-mmo.css":"public/monster-mmo.css";
+const css=readFileSync(cssPath,"utf8");
 const moves=readFileSync("public/monster-mmo-moves.js","utf8");
 test("creature frontend parses as a module",()=>{
  const result=spawnSync(process.execPath,["--check","--input-type=module"],{input:js,encoding:"utf8"});
