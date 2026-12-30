@@ -551,26 +551,30 @@ export async function readKnightfallPdf(file,{notify=()=>{},cancelled=()=>false,
   }
   if(!chunks.length&&drawn.size){
    const images=pageImageObjects(page,objects,drawn);
-   if(images.length){
-    const image=images[0];
+   let recognizedArea=0,attempted=0;
+   for(const image of images){
+    // Multi-tile scans are common. Read several bounded tiles instead of
+    // silently extracting only the largest embedded image.
+    if(attempted>=4||recognizedArea+image.area>24000000)continue;
+    attempted++;recognizedArea+=image.area;
     try{
      notify("Recognizing embedded "+(image.kind==="jpeg"?"JPEG":"Flate")+
-      " image on PDF page "+(i+1)+" of "+visible.length+"…");
+      " image "+attempted+" on PDF page "+(i+1)+" of "+visible.length+"…");
      const imageBlob=image.kind==="jpeg"?new Blob([image.bytes],{type:"image/jpeg"}):
       await rasterizeImage(image);
      if(cancelled())throw Error("Extraction cancelled.");
      const result=await ocrImage(imageBlob,{notify,cancelled});
      if(cancelled())throw Error("Extraction cancelled.");
-     if(result?.text?.trim()){
+     if(result?.text?.trim())
       chunks.push("[OCR from embedded "+(image.kind==="jpeg"?"JPEG":"Flate")+
        " image; verify text and numbers]\n"+result.text.trim());
-      if(images.length>1)chunks.push("[Notice: Other embedded page images on this page were not recognized.]");
-     }
     }catch(error){
      if(cancelled())throw Error("Extraction cancelled.");
      chunks.push("[Embedded "+(image.kind==="jpeg"?"JPEG":"Flate")+" OCR unsuccessful: "+String(error?.message||error).slice(0,180)+"]");
     }
    }
+   if(images.length>attempted)
+    chunks.push("[Notice: "+(images.length-attempted)+" additional embedded page image(s) were skipped by the local OCR safety budget.]");
   }
   if(chunks.some(x=>!/^\[Embedded (?:JPEG|Flate) OCR unsuccessful:/.test(x))){valid++;totalChars+=chunks.join("").length;}
   if(totalChars>MAX_TOTAL)throw Error("PDF extracted text exceeds memory safety limits.");
