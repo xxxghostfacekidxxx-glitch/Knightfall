@@ -186,7 +186,7 @@ test("image header dimensions are checked before large pixel decode",()=>{
  const jpeg=Uint8Array.of(0xff,0xd8,0xff,0xc0,0,7,8,0x13,0x88,0x17,0x70,0,0);
  assert.deepEqual(readKnightfallImageDimensions(jpeg),{width:6000,height:5000,format:"jpeg"});
  const webp=new Uint8Array(30);webp.set(new TextEncoder().encode("RIFF"));webp.set(new TextEncoder().encode("WEBP"),8);webp.set(new TextEncoder().encode("VP8X"),12);
- webp[24]=0x57;webp[25]=0x17;webp[27]=0x87;webp[28]=0x13;
+ webp[24]=0x6f;webp[25]=0x17;webp[27]=0x87;webp[28]=0x13;
  assert.deepEqual(readKnightfallImageDimensions(webp),{width:6000,height:5000,format:"webp"});
  assert.equal(readKnightfallImageDimensions(new Uint8Array(12)),null);
 });
