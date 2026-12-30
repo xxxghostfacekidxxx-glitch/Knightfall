@@ -1,0 +1,99 @@
+#!/usr/bin/env node
+/**
+ * Reproducible offline benchmark for Knightfall Scribe.
+ *
+ * Manifest JSON:
+ * [
+ *   { "id": "receipt-01", "file": "samples/receipt.pdf", "truth": "gold/receipt.txt" }
+ * ]
+ *
+ * Paths are relative to the manifest. The source file is never uploaded.
+ * Image OCR requires a browser and is intentionally excluded from this Node runner.
+ */
+import {readFile,writeFile} from "node:fs/promises";
+import path from "node:path";
+import {pathToFileURL} from "node:url";
+import {extractTextract} from "../public/chaos-textract-core.mjs";
+
+function normalize(value){
+ return String(value??"").normalize("NFKC").toLowerCase()
+  .replace(/\r\n?/g,"\n").replace(/[\t ]+/g," ")
+  .replace(/ *\n */g,"\n").trim();
+}
+function words(value){return normalize(value).match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu)||[];}
+function editDistance(a,b){
+ let previous=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const current=new Array(b.length+1);current[0]=i;
+  for(let j=1;j<=b.length;j++)current[j]=Math.min(
+   current[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+  previous=current;
+ }
+ return previous[b.length];
+}
+function score(actual,expected){
+ const a=normalize(actual),e=normalize(expected),aw=words(a),ew=words(e);
+ const chars=editDistance([...a],[...e]),wordErrors=editDistance(aw,ew);
+ return {
+  exact:a===e,
+  cer:e.length?chars/e.length:(a.length?1:0),
+  wer:ew.length?wordErrors/ew.length:(aw.length?1:0),
+  characterErrors:chars,referenceCharacters:e.length,
+  wordErrors,referenceWords:ew.length
+ };
+}
+async function main(){
+ const args=process.argv.slice(2),manifestArg=args.find(x=>!x.startsWith("--"));
+ if(!manifestArg||args.includes("--help")){
+  console.log("Usage: node scripts/textract-benchmark.mjs <manifest.json> [--json report.json]");
+  process.exitCode=manifestArg?0:2;return;
+ }
+ const manifestPath=path.resolve(manifestArg),root=path.dirname(manifestPath);
+ const manifest=JSON.parse(await readFile(manifestPath,"utf8"));
+ if(!Array.isArray(manifest)||!manifest.length)throw Error("Benchmark manifest must be a nonempty JSON array.");
+ const results=[];
+ for(const item of manifest){
+  if(!item||typeof item.id!=="string"||typeof item.file!=="string"||typeof item.truth!=="string")
+   throw Error("Each sample needs string id, file, and truth fields.");
+  const sourcePath=path.resolve(root,item.file),truthPath=path.resolve(root,item.truth);
+  for(const candidate of [sourcePath,truthPath]){
+   const relative=path.relative(root,candidate);
+   if(relative.startsWith("..")||path.isAbsolute(relative))throw Error("Sample paths must remain inside the manifest directory.");
+  }
+  const [source,truth]=await Promise.all([readFile(sourcePath),readFile(truthPath,"utf8")]);
+  const name=path.basename(sourcePath);
+  const input={name,size:source.length,arrayBuffer:async()=>source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength)};
+  const started=performance.now();
+  try{
+   const extracted=await extractTextract(input);
+   results.push({id:item.id,file:item.file,extension:extracted.extension,mode:extracted.mode,
+    elapsedMs:Math.round(performance.now()-started),...score(extracted.text,truth),
+    extractedCharacters:extracted.characters,warning:extracted.warning??null});
+  }catch(error){
+   results.push({id:item.id,file:item.file,elapsedMs:Math.round(performance.now()-started),
+    failed:true,error:String(error?.message||error)});
+  }
+  const latest=results.at(-1);
+  console.log(latest.failed
+   ? "FAIL "+latest.id+": "+latest.error
+   : latest.id+" | CER "+(latest.cer*100).toFixed(2)+"% | WER "+(latest.wer*100).toFixed(2)+"% | "+latest.elapsedMs+" ms"+(latest.warning?" | WARNING":""));
+ }
+ const valid=results.filter(x=>!x.failed);
+ const summary={schema:"knightfall-scribe-benchmark-v1",createdAt:new Date().toISOString(),
+  sampleCount:results.length,passed:valid.length,failed:results.length-valid.length,
+  exactMatches:valid.filter(x=>x.exact).length,
+  meanCER:valid.length?valid.reduce((n,x)=>n+x.cer,0)/valid.length:null,
+  meanWER:valid.length?valid.reduce((n,x)=>n+x.wer,0)/valid.length:null,
+  totalElapsedMs:results.reduce((n,x)=>n+x.elapsedMs,0),results};
+ console.log("\nSummary: "+valid.length+"/"+results.length+" extracted; exact matches "+
+  summary.exactMatches+"; mean CER "+(summary.meanCER===null?"n/a":(summary.meanCER*100).toFixed(2)+"%")+
+  "; mean WER "+(summary.meanWER===null?"n/a":(summary.meanWER*100).toFixed(2)+"%"));
+ const jsonIndex=args.indexOf("--json");
+ if(jsonIndex>=0){
+  const destination=args[jsonIndex+1];
+  if(!destination)throw Error("--json requires an output path.");
+  await writeFile(path.resolve(destination),JSON.stringify(summary,null,2)+"\n");
+ }
+ if(summary.failed)process.exitCode=1;
+}
+main().catch(error=>{console.error("Benchmark error: "+error.message);process.exitCode=1;});
