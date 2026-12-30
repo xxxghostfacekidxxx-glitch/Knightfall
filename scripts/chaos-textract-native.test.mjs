@@ -56,14 +56,14 @@ test("original PDF parser reads text operators and a standard uncompressed page"
 });
 test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",async()=>{
  const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x11));
- const image=id=>id+" 0 obj\\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\\nstream\\n"+jpeg+"\\nendstream\\nendobj\\n";
+ const image=id=>id+" 0 obj\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\nstream\n"+jpeg+"\nendstream\nendobj\n";
  const content="/ImA Do /ImB Do";
- const pdf="%PDF-1.4\\n"+
-  "1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n"+
-  "2 0 obj\\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\\nendobj\\n"+
-  "3 0 obj\\n<< /Type /Page /Parent 2 0 R /Resources 4 0 R /Contents 5 0 R >>\\nendobj\\n"+
-  "4 0 obj\\n<< /XObject << /ImA 6 0 R /ImB 7 0 R >> >>\\nendobj\\n"+
-  "5 0 obj\\n<< /Length "+content.length+" >>\\nstream\\n"+content+"\\nendstream\\nendobj\\n"+
+ const pdf="%PDF-1.4\n"+
+  "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"+
+  "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"+
+  "3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources 4 0 R /Contents 5 0 R >>\nendobj\n"+
+  "4 0 obj\n<< /XObject << /ImA 6 0 R /ImB 7 0 R >> >>\nendobj\n"+
+  "5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n"+
   image(6)+image(7)+"%%EOF";
  let calls=0;
  const result=await readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
@@ -80,15 +80,15 @@ test("PDF scan-tile OCR stops at four images and reports skipped tiles",async()=
  const content=names.map(name=>"/Im"+name+" Do").join(" ");
  const objects=names.map((name,index)=>{
   const id=6+index;
-  return id+" 0 obj\\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\\nstream\\n"+jpeg+"\\nendstream\\nendobj\\n";
+  return id+" 0 obj\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\nstream\n"+jpeg+"\nendstream\nendobj\n";
  }).join("");
  const resources=names.map((name,index)=>"/Im"+name+" "+(6+index)+" 0 R").join(" ");
- const pdf="%PDF-1.4\\n"+
-  "1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n"+
-  "2 0 obj\\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\\nendobj\\n"+
-  "3 0 obj\\n<< /Type /Page /Parent 2 0 R /Resources 4 0 R /Contents 5 0 R >>\\nendobj\\n"+
-  "4 0 obj\\n<< /XObject << "+resources+" >> >>\\nendobj\\n"+
-  "5 0 obj\\n<< /Length "+content.length+" >>\\nstream\\n"+content+"\\nendstream\\nendobj\\n"+
+ const pdf="%PDF-1.4\n"+
+  "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"+
+  "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"+
+  "3 0 obj\n<< /Type /Page /Parent 2 0 R /Resources 4 0 R /Contents 5 0 R >>\nendobj\n"+
+  "4 0 obj\n<< /XObject << "+resources+" >> >>\nendobj\n"+
+  "5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n"+
   objects+"%%EOF";
  let calls=0;
  const result=await readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
