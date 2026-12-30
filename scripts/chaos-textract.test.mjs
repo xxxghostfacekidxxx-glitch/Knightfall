@@ -50,7 +50,13 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  assert.match(page,/id="textract-self-test"/);
  assert.match(page,/id="textract-ocr-availability"/);
  assert.ok(page.includes('<script type="module" src="/chaos-textract.mjs"></script>'),"Scribe controller must load so file selection and Extract text handlers initialize");
- assert.match(controller,/Scribe self-test passed: searchable PDF, image OCR, scanned PDF OCR, and mixed-page text\+image extraction/);
+ assert.match(controller,/Scribe self-test passed: searchable PDF, multi-column reading order, image OCR, scanned PDF OCR, and mixed-page text\+image extraction/);
+ assert.match(controller,/Selectable PDF text extraction did not return the expected text/);
+ assert.match(controller,/PDF multi-column reading order was incorrect/);
+ assert.match(controller,/LEFT COLUMN TOP/);
+ assert.match(controller,/RIGHT COLUMN BOTTOM/);
+ assert.match(controller,/5 extraction paths verified/);
+ assert.match(controller,/function makePositionedTextPdf/);
  assert.match(controller,/function makeImagePdf/);
  assert.match(controller,/KNIGHTFALL SCANNED OCR TEST/);
  assert.match(controller,/KNIGHTFALL MIXED OCR TEST/);
