@@ -29,6 +29,13 @@ jobs:
           ref: 481983858bcdb49b7ac4ec8c4418d85a7ae9cdfc
           path: theme-engine
           persist-credentials: false
+      - name: Checkout corrected offline inline Theme Engine source
+        uses: actions/checkout@v4
+        with:
+          repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
+          ref: 6ac62865b7219924002405974bd2b436b461f18a
+          path: theme-engine-inline
+          persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
         run: cp theme-engine/src/compat/knightfall-public/*.css public/
       - uses: actions/setup-node@v4
