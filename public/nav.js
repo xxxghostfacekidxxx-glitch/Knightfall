@@ -535,6 +535,15 @@
   window.visualViewport?.addEventListener("scroll",scheduleMenuBounds,{passive:true});
   function setDrawer(open) {
     const visible = Boolean(open && mobileNavViewport.matches);
+    // Hide the announcement element itself while the mobile drawer is open.
+    // This is an accessibility/layout fallback as well as a CSS paint rule:
+    // it prevents late-loaded announcement styles from covering navigation.
+    const ticker=header.querySelector("#kf-shared-announcement,.kf-leadership-ticker");
+    if(ticker){
+      if(!Object.hasOwn(ticker.dataset,"kfWasHiddenBeforeNavigation"))
+        ticker.dataset.kfWasHiddenBeforeNavigation=String(ticker.hidden);
+      ticker.hidden=visible||ticker.dataset.kfWasHiddenBeforeNavigation==="true";
+    }
     nav.classList.toggle("open", visible);
     document.body.classList.toggle("kf-navigation-open", visible);
     toggle.setAttribute("aria-expanded", String(visible));
