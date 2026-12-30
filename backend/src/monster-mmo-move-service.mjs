@@ -8,7 +8,7 @@ export function normalizeMonsterMoveState(creature,previous=creature){
  const oldPp=previous?.movePpById&&typeof previous.movePpById==="object"&&!Array.isArray(previous.movePpById)?previous.movePpById:{};
  const movePpById=Object.fromEntries(available.map(id=>{
   const raw=oldPp[id],value=Number(raw);
-  return [id,Number.isInteger(value)?Math.max(0,Math.min(MOVES[id].pp,value)):MOVES[id].pp];
+  return [id,raw!==null&&raw!==undefined&&raw!==""&&Number.isInteger(value)?Math.max(0,Math.min(MOVES[id].pp,value)):MOVES[id].pp];
  }));
  return {...creature,unlockedMoveIds:available,equippedMoveIds:equipped,movePpById};
 }
