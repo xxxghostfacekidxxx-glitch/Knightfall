@@ -107,11 +107,11 @@ try {
         const menu=group.querySelector(".kf-nav-menu");
         const scrollBox=node.classList.contains("open")?node:menu;
         const rect=scrollBox.getBoundingClientRect(),visual=window.visualViewport;
-        return {navZ:Number(getComputedStyle(node).zIndex),tickerZ:Number(getComputedStyle(ticker).zIndex),
+        return {menuZ:Number(getComputedStyle(menu).zIndex),tickerZ:Number(getComputedStyle(ticker).zIndex),
           bottom:rect.bottom,viewportBottom:(visual?.offsetTop||0)+(visual?.height||innerHeight),
           overflow:getComputedStyle(scrollBox).overflowY,paused:getComputedStyle(ticker.querySelector(".kf-ticker-track")).animationPlayState};
       });
-      assert.ok(geometry.navZ>geometry.tickerZ,"Dropdown must paint above ticker");
+      assert.ok(geometry.menuZ>geometry.tickerZ,"Dropdown must paint above ticker");
       assert.ok(geometry.bottom<=geometry.viewportBottom+2,"Navigation scroll area must fit viewport");
       assert.equal(geometry.overflow,"auto","Navigation must scroll to reach every link");
       assert.equal(geometry.paused,"paused","Ticker motion must pause during navigation");
