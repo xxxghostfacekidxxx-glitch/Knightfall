@@ -276,7 +276,7 @@ export function mergeKnightfallPdfOcrText(selectable,ocrText){
   const compact=line.replace(/[\s:.)\]-]+$/u,"");
   const shortLabel=/^[A-Z0-9]{2,}$/u.test(compact);
   const keep=words.length===1
-   ? (words[0].length>=3||shortLabel)&&novel.length===1
+   ? (words[0].length>=3||shortLabel||(!/\p{Script=Latin}/u.test(words[0])&&[...words[0]].length>=2))&&novel.length===1
    : novel.length>=Math.max(2,Math.ceil(words.length*.4));
   if(!keep)continue;
   additions.push(line);
