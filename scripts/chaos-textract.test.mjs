@@ -37,8 +37,8 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
  const index=read("backend/chaos-public-tools.mjs");
  const missEntry=read("public/miss-chaos.html");
  const partnerDesk=read("public/samantha-chaos.html");
- assert.ok(missEntry.includes("/miss-chaos.html"));
- assert.doesNotMatch(missEntry,/chaos-textract\.html/,"Miss Chaos must hand off to the standalone owner-only app");
+ assert.ok(missEntry.includes('id="chat-form"'),"Miss Chaos public full chat must be restored");
+ assert.doesNotMatch(missEntry,/chaos-textract\.html/,"The public chat must not expose the private Scribe tool");
  assert.doesNotMatch(partnerDesk,/chaos-textract\.html/,"The partner command desk must not expose the owner's private Miss Chaos tools");
  assert.match(foundry,/href="\/chaos-textract\.html"/);
  assert.match(index,/url:"\/chaos-textract\.html"/);
