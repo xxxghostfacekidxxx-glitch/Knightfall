@@ -5,7 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textra
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
-import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker} from "../public/chaos-textract-upstream.mjs";
+import {readKnightfallImageDimensions,readKnightfallUpstreamImage,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -363,6 +363,23 @@ test("image header dimensions are checked before large pixel decode",()=>{
  webp[24]=0x6f;webp[25]=0x17;webp[27]=0x87;webp[28]=0x13;
  assert.deepEqual(readKnightfallImageDimensions(webp),{width:6000,height:5000,format:"webp"});
  assert.equal(readKnightfallImageDimensions(new Uint8Array(12)),null);
+});
+
+test("oversized image preflight reads only a bounded header, never the full file",async()=>{
+ const png=new Uint8Array(24);png.set([137,80,78,71,13,10,26,10]);
+ const view=new DataView(png.buffer);view.setUint32(16,6000);view.setUint32(20,5000);
+ let fullReads=0;
+ const file={
+  size:40_000_000,
+  slice(start,end){
+   assert.equal(start,0);
+   assert.equal(end,1024*1024);
+   return {arrayBuffer:async()=>png.buffer};
+  },
+  async arrayBuffer(){fullReads++;throw Error("full image buffer must not be read");}
+ };
+ await assert.rejects(()=>readKnightfallUpstreamImage(file),/too large to OCR safely/);
+ assert.equal(fullReads,0);
 });
 
 test("HEIF and AVIF dimensions are read only from bounded ISO-BMFF ispe boxes",()=>{
