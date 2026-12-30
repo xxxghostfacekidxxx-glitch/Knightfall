@@ -2,8 +2,8 @@
  * Knightfall Scribe uses locally hosted upstream OCR/PDF engines.
  * Office structure extraction remains first-party and bounded.
  */
-import {readKnightfallUpstreamImage,readKnightfallUpstreamPdf,readKnightfallUpstreamOffice} from "./chaos-textract-upstream.mjs";
-export const TEXTRACT_LIMITS=Object.freeze({bytes:18*1024*1024,chars:180000,pdfPages:24,ocrPages:24,jpegPdfOcrPages:24,imagePixels:24_000_000,pdfPagePixels:8_000_000});
+import {readKnightfallUpstreamImage,readKnightfallUpstreamPdf,readKnightfallUpstreamOffice,MAX_IMAGE_PIXELS,MAX_PDF_PAGE_PIXELS} from "./chaos-textract-upstream.mjs";
+export const TEXTRACT_LIMITS=Object.freeze({bytes:18*1024*1024,chars:180000,pdfPages:24,ocrPages:24,jpegPdfOcrPages:24,imagePixels:MAX_IMAGE_PIXELS,pdfPagePixels:MAX_PDF_PAGE_PIXELS});
 export const TEXTRACT_ENGINE="tesseract-6-pdfjs-4-bounded-zip-local";
 const supported=new Set(["txt","md","csv","tsv","json","xml","html","htm","log","css","js","mjs","ts","svg","pdf","docx","xlsx","pptx","png","jpg","jpeg","webp","gif","bmp","avif"]);
 const TEXT_EXT=new Set(["txt","md","csv","tsv","json","xml","html","htm","log","css","js","mjs","ts","svg"]);
