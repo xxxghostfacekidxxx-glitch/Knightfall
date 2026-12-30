@@ -22,7 +22,11 @@ The manifest is a JSON array. Each source and reference path is relative to the 
   {
     "id": "contract-docx-01",
     "file": "samples/contract.docx",
-    "truth": "gold/contract.txt"
+    "truth": "gold/contract.txt",
+    "competitors": {
+      "Apache Tika": "outputs/tika-contract.txt",
+      "Unstructured": "outputs/unstructured-contract.txt"
+    }
   }
 ]
 ```
@@ -37,7 +41,9 @@ Use real, representative documents and manually verified reference text. Keep th
 - Per-sample results include extraction mode, elapsed time, truncation/incompleteness warnings, and failures.
 - Failed extractions remain visible and cause a nonzero process exit code.
 
-The Node runner benchmarks text, PDF, DOCX, XLSX, and PPTX paths that can run in Node. Browser image OCR is intentionally not simulated: it depends on browser APIs and the self-hosted Tesseract assets. Image OCR needs a separate browser benchmark with fixed image fixtures and the same gold-text scoring.
+The Node runner benchmarks text, PDF, DOCX, XLSX, and PPTX paths that can run in Node. Add optional `competitors` objects to each sample to score output files produced by Apache Tika, Unstructured, OCRmyPDF, or another engine against the exact same gold text. Competitor outputs must be generated separately with documented versions and settings. The report includes per-engine aggregate CER/WER and per-sample scores.
+
+Browser image OCR is intentionally not simulated: it depends on browser APIs and the self-hosted Tesseract assets. Image OCR needs a separate browser benchmark with fixed image fixtures and the same gold-text scoring.
 
 ## Fair comparisons
 
