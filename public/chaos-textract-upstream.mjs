@@ -9,6 +9,47 @@ const BASE="/vendor/textract";
 export const MAX_IMAGE_PIXELS=24_000_000;
 export const MAX_PDF_PAGE_PIXELS=8_000_000;
 let workerPromise=null,workerNotify=()=>{};
+/** Read dimensions from common image headers before allocating decoded pixels. */
+export function readKnightfallImageDimensions(bytes){
+ if(!(bytes instanceof Uint8Array))return null;
+ const u16=i=>i+2<=bytes.length?bytes[i]|(bytes[i+1]<<8):0;
+ const u24=i=>i+3<=bytes.length?bytes[i]|(bytes[i+1]<<8)|(bytes[i+2]<<16):0;
+ const u32=i=>i+4<=bytes.length?(bytes[i]|(bytes[i+1]<<8)|(bytes[i+2]<<16)|(bytes[i+3]<<24))>>>0:0;
+ const ascii=(i,s)=>i+s.length<=bytes.length&&[...s].every((ch,n)=>bytes[i+n]===ch.charCodeAt(0));
+ if(bytes.length>=24&&bytes[0]===137&&ascii(1,"PNG\\r\\n\\x1a\\n"))
+  return {width:u32(16),height:u32(20),format:"png"};
+ if(bytes.length>=10&&(ascii(0,"GIF87a")||ascii(0,"GIF89a")))
+  return {width:u16(6),height:u16(8),format:"gif"};
+ if(bytes.length>=26&&bytes[0]===66&&bytes[1]===77)
+  return {width:u32(18),height:u32(22),format:"bmp"};
+ if(bytes.length>=30&&ascii(0,"RIFF")&&ascii(8,"WEBP")){
+  if(ascii(12,"VP8X"))return {width:u24(24)+1,height:u24(27)+1,format:"webp"};
+  if(ascii(12,"VP8L")&&bytes[20]===0x2f){
+   const b1=bytes[21],b2=bytes[22],b3=bytes[23],b4=bytes[24];
+   return {width:1+(((b2&0x3f)<<8)|b1),height:1+(((b4&0x0f)<<10)|(b3<<2)|((b2&0xc0)>>6)),format:"webp"};
+  }
+  if(ascii(12,"VP8 ")&&bytes.length>=30&&bytes[23]===0x9d&&bytes[24]===0x01&&bytes[25]===0x2a)
+   return {width:u16(26)&0x3fff,height:u16(28)&0x3fff,format:"webp"};
+ }
+ if(bytes.length>=4&&bytes[0]===0xff&&bytes[1]===0xd8){
+  let i=2;
+  while(i+4<=bytes.length){
+   if(bytes[i]!==0xff){i++;continue;}
+   while(i<bytes.length&&bytes[i]===0xff)i++;
+   const marker=bytes[i++];
+   if(marker===0xd8||marker===0xd9||marker===0x01||(marker>=0xd0&&marker<=0xd7))continue;
+   if(i+2>bytes.length)break;
+   const length=(bytes[i]<<8)|bytes[i+1];
+   if(length<2||i+length>bytes.length)break;
+   if([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf].includes(marker)&&length>=7)
+    return {width:(bytes[i+5]<<8)|bytes[i+6],height:(bytes[i+3]<<8)|bytes[i+4],format:"jpeg"};
+   i+=length;
+  }
+ }
+ for(let i=4;i+16<=bytes.length;i++)if(ascii(i,"ispe"))
+  return {width:u32(i+8),height:u32(i+12),format:"isobmff"};
+ return null;
+}
 async function tesseractWorker(notify=()=>{}){
  workerNotify=notify;
  if(!workerPromise){
@@ -38,8 +79,19 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
  if(cancelled())throw Error("OCR cancelled.");
  let input=file,bitmap=null,canvas=null;
  try{
-  // Decode once to enforce a pixel budget before handing an image to WebAssembly.
-  // Compressed file size alone is not a reliable bound on decoded memory use.
+  // Inspect common image headers before decoding: an 18 MB compressed photo can
+  // expand into hundreds of megabytes of pixel memory.
+  const headerBytes=new Uint8Array(await file.arrayBuffer());
+  const dimensions=readKnightfallImageDimensions(headerBytes);
+  if(dimensions){
+   const declaredPixels=dimensions.width*dimensions.height;
+   if(!Number.isSafeInteger(declaredPixels)||declaredPixels<1)
+    throw Error("The image has invalid dimensions.");
+   if(declaredPixels>MAX_IMAGE_PIXELS)
+    throw Error("This image is too large to OCR safely ("+dimensions.width+" × "+dimensions.height+" pixels). Resize it below 24 megapixels and try again.");
+  }
+  if(cancelled())throw Error("OCR cancelled.");
+  // Keep the post-decode check for formats with unknown or malformed headers.
   bitmap=await createImageBitmap(file);
   const pixels=bitmap.width*bitmap.height;
   if(!Number.isSafeInteger(pixels)||pixels<1)throw Error("The image has invalid dimensions.");
