@@ -110,11 +110,11 @@ try {
         const z=el=>getComputedStyle(el).zIndex==="auto"?0:Number(getComputedStyle(el).zIndex);
         return {menuZ:z(menu),tickerZ:z(ticker),tickerHidden:ticker.hidden||getComputedStyle(ticker).display==="none",
           bottom:rect.bottom,viewportBottom:(visual?.offsetTop||0)+(visual?.height||innerHeight),
-          overflow:getComputedStyle(scrollBox).overflowY,paused:getComputedStyle(ticker.querySelector(".kf-ticker-track")).animationPlayState};
+          overflow:getComputedStyle(scrollBox).overflowY,scrollHeight:scrollBox.scrollHeight,clientHeight:scrollBox.clientHeight,paused:getComputedStyle(ticker.querySelector(".kf-ticker-track")).animationPlayState};
       });
       assert.ok(geometry.tickerHidden||geometry.menuZ>geometry.tickerZ,"Dropdown must paint above ticker or hide it: "+JSON.stringify(geometry));
       assert.ok(geometry.bottom<=geometry.viewportBottom+2,"Navigation scroll area must fit viewport");
-      assert.equal(geometry.overflow,"auto","Navigation must scroll to reach every link");
+      assert.ok(geometry.scrollHeight<=geometry.clientHeight||geometry.overflow==="auto","Navigation must scroll when its link list exceeds available space: "+JSON.stringify(geometry));
       assert.equal(geometry.paused,"paused","Ticker motion must pause during navigation");
       assert.equal(await nav.getByRole("link", { name: "Member Directory" }).count(), 1);
       await forum.focus();
