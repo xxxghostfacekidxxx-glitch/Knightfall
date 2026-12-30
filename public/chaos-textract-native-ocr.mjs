@@ -269,6 +269,7 @@ export async function readKnightfallImageOcr(file,{notify=()=>{},cancelled=()=>f
  if(typeof createImageBitmap!=="function")throw Error("This browser cannot decode images for native OCR.");
  notify("Preparing original Knightfall printed-text OCR…");
  const bitmap=await createImageBitmap(file);
+ let canvas=null;
  try{
   if(cancelled())throw Error("OCR cancelled.");
   if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>50000000)
@@ -295,7 +296,9 @@ export async function readKnightfallImageOcr(file,{notify=()=>{},cancelled=()=>f
   }
   const scale=Math.min(1,Math.sqrt(MAX_IMAGE_PIXELS/(bitmap.width*bitmap.height)),1300/Math.max(bitmap.width,bitmap.height));
   const w=Math.max(1,Math.round(bitmap.width*scale)),h=Math.max(1,Math.round(bitmap.height*scale));
-  const {canvas,ctx}=canvasFor(w,h);
+  const surface=canvasFor(w,h);
+  canvas=surface.canvas;
+  const {ctx}=surface;
   ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(bitmap,0,0,w,h);
   const rgba=ctx.getImageData(0,0,w,h).data;
   const greys=new Uint8Array(w*h);
@@ -322,12 +325,15 @@ export async function readKnightfallImageOcr(file,{notify=()=>{},cancelled=()=>f
    }
   }
   const result=scan.result;
-  canvas.width=0;canvas.height=0;
   if(!result.text.trim())throw Error("No high-contrast printed text detected. Try a sharper, straight-on photo with dark text on a bright background.");
   const unknowns=(result.text.match(/\?/g)||[]).length;
   const letters=(result.text.match(/[A-Za-z0-9]/g)||[]).length;
   if(result.confidence<.45||unknowns>Math.max(3,letters*.25))
    throw Error("This photo is too difficult for the offline experimental OCR. Improve lighting/crop and straighten it, or use a selectable-text document. No guessed text was returned.");
   return {text:result.text,confidence:result.confidence,method:"original-template-ocr",rotation:chosen};
- }finally{bitmap.close();}
+ }finally{
+  // Release decoded pixels on success, cancellation, and every thrown error.
+  if(canvas){canvas.width=0;canvas.height=0;}
+  bitmap.close();
+ }
 }
