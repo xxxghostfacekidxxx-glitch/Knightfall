@@ -4,8 +4,6 @@ const THEME_ENGINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine
 const THEME_ENGINE_LEGACY_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ba4bf421d05426b2392db267beb7f64ca72749a4/src/compat/knightfall-public/";
 const THEME_ENGINE_LEGACY_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/";
 const THEME_ENGINE_INLINE_PREFIX = "/gh/xxxghostfacekidxxx-glitch/knightfallthemeengine@ec89c8caf0fa5939866cb3ac44a4764208813418/src/compat/knightfall-public/inline/";
-const THEME_ENGINE_CORE_FILES = ["theme.css","design-system.css","visual-refresh.css","knightfall-section-foundations.css","knightfall-gothic-chrome.css","knightfall-illustrated-realms.css","knightfall-unified-theme.css","theme-crew.css","knightfall-requiem.css","realm-theme-engine.css","global-design-controls.css","egyptian-eclipse-theme.css","knightfall-art-theme-variables.css","knightfall-art-theme-template.css","celestial-theme-presets.css"].map(file => THEME_ENGINE_ORIGIN + THEME_ENGINE_PREFIX + file);
-const THEME_ENGINE_INLINE_CORE_FILES = ["index-inline-01.css","auth-inline-01.css","offline-inline-01.css","personal-bots-offline-inline-01.css"].map(file => THEME_ENGINE_ORIGIN + THEME_ENGINE_INLINE_PREFIX + file);
 const APP_SHELL = [
   "/",
   "/offline.html",
