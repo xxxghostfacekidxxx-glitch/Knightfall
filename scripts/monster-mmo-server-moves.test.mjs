@@ -37,7 +37,7 @@ test("move PP persists across battles and restores at camp",()=>{
 
 test("the online UI edits move slots through the server and battles with move IDs",()=>{
  assert.match(client,/action\("equip-move",\{party_index:i,slot,move_id:select\.value\}\)/);
- assert.match(client,/action\("move",\{move_id:move\.id\}\)/);
+ assert.match(client,/action\("move",connected\?\{move_id:move\.id\}/);
  assert.match(client,/const move=offlineLoadoutMoves\(save\.party\[0\]\)\[index\]/);
 });
 
