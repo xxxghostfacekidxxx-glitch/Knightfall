@@ -3466,7 +3466,7 @@ For complex questions, organize the answer clearly and provide actionable detail
     const relationship=String(url.searchParams.get("relationship")||"all").trim().toLowerCase();
     if(!["all","friends","following","not_connected"].includes(relationship))return json({error:"Choose a valid member relationship filter."},400,origin);
     if(relationship!=="all"&&!user)return json({error:"Sign in to filter your connections."},401,origin);
-    const like="%"+q.replace(/[%_]/g,"\\const like="%"+q.replace(/[%_]/g,"\\q.replace(/[%_]/g,"\\\\$&")")+"%";")+"%";
+    const like="%"+q.replace(/[%_]/g,"\\$&")+"%";")+"%";
     const relationshipFields=user
       ? ",COALESCE((SELECT fr.status FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1),'none') AS friend_status"
         + ",(SELECT fr.id FROM friend_requests fr WHERE (fr.requester_id=? AND fr.addressee_id=u.id) OR (fr.requester_id=u.id AND fr.addressee_id=?) ORDER BY CASE fr.status WHEN 'accepted' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END,fr.id DESC LIMIT 1) AS friend_request_id"
