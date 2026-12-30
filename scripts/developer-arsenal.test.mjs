@@ -83,7 +83,7 @@ test("signed diagnostic endpoints use existing Worker role and tool authorizatio
   const workflow = await load(".github/workflows/developer-arsenal-audit.yml");
   assert.match(worker, /\/api\/internal\/developer-audit/);
   assert.match(worker, /\/api\/god\/developer-audit/);
-  assert.match(worker, /actor\.role!=="god"/);
+  assert.match(worker, /if\(!chaosOwner\(actor\)\)/);
   assert.match(worker, /storeAuditUpload\(/);
   assert.match(worker, /name:"god\.audit_summary"/);
   assert.match(protocol, /verifyAuditUpload\(/);
