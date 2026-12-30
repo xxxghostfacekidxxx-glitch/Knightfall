@@ -64,6 +64,8 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  const upstream=read("public/chaos-textract-upstream.mjs");
  assert.match(upstream,/\/vendor\/textract/);
  assert.match(upstream,/tesseract\.esm\.min\.js/);
+ assert.match(upstream,/tesseract\.createWorker\?\?tesseract\.default\?\.createWorker/);
+ assert.match(upstream,/typeof createWorker!=="function"/);
  assert.match(upstream,/pdfjs\/pdf\.mjs/);
  assert.match(upstream,/jszip\/jszip\.min\.js/);
  assert.doesNotMatch(upstream,/https?:\/\/|\bfetch\s*\(/);
