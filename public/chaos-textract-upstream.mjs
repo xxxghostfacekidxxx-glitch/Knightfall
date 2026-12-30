@@ -219,8 +219,23 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
  const repeated=clusters.filter(cluster=>new Set(cluster.blocks.map(block=>Math.round(block.y*2)/2)).size>=2);
  const clearColumns=repeated.length>=2&&repeated[1].x-repeated[0].x>width*.18;
  if(clearColumns){
-  return repeated.map(cluster=>cluster.blocks.sort((a,b)=>b.y-a.y||a.x-b.x)
-   .map(block=>block.text).join("\n")).join("\n\n");
+  // Full-width headings and footers do not belong to either column. Keep them
+  // instead of silently dropping them when the column clusters are selected.
+  const columnBlocks=repeated.flatMap(cluster=>cluster.blocks);
+  const columnTop=Math.max(...columnBlocks.map(block=>block.y));
+  const columnBottom=Math.min(...columnBlocks.map(block=>block.y));
+  const fullWidth=blocks.filter(block=>block.right-block.x>=width*.55&&
+   block.x<=width*.28&&block.right>=width*.72);
+  const before=fullWidth.filter(block=>block.y>columnTop).sort((a,b)=>b.y-a.y);
+  const after=fullWidth.filter(block=>block.y<columnBottom).sort((a,b)=>b.y-a.y);
+  const between=fullWidth.filter(block=>block.y<=columnTop&&block.y>=columnBottom)
+   .sort((a,b)=>b.y-a.y);
+  const orderedColumns=repeated.map(cluster=>cluster.blocks.sort((a,b)=>b.y-a.y||a.x-b.x)
+   .map(block=>block.text).join("\n"));
+  // Interior full-width separators are retained after the column text. This
+  // conservative fallback avoids inventing a column boundary from one heading.
+  return [...before.map(block=>block.text),...orderedColumns,...between.map(block=>block.text),
+   ...after.map(block=>block.text)].join("\n\n");
  }
  return lines.map(line=>(line.blocks||[]).sort((a,b)=>a.x-b.x)
   .map(block=>block.text).join(" ")).join("\n").trim();
