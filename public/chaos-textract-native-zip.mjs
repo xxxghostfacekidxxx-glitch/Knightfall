@@ -103,7 +103,7 @@ export async function openKnightfallZip(file){
    const packed=bytes.subarray(start,start+item.compressed);
    const plain=item.method===0?packed:await inflateDeflate(packed);
    if(plain.length!==item.size)throw Error("ZIP section length failed verification.");
-   if(item.checksum!==0&&crc32(plain)!==item.checksum)
+   if(crc32(plain)!==item.checksum)
     throw Error("ZIP section failed CRC integrity verification: "+item.name);
    expandedRead+=plain.length;
    if(expandedRead>MAX_TOTAL)throw Error("Extracted Office XML exceeds memory safety limits.");
