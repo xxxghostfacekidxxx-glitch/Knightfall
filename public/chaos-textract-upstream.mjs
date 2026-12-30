@@ -264,17 +264,19 @@ export function orderKnightfallPdfTextItems(items,pageWidth=612){
  * short headings are often exactly the text the native layer missed.
  */
 export function mergeKnightfallPdfOcrText(selectable,ocrText){
+ const tokens=value=>String(value||"").toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
  const base=String(selectable||"").trim();
- const existing=new Set(base.toLowerCase().match(/[a-z0-9]+/g)||[]);
- const seen=new Set(existing),additions=[];
+ const seen=new Set(tokens(base)),additions=[];
  for(const rawLine of String(ocrText||"").split(/\r?\n/)){
   const line=rawLine.trim();
   if(!line)continue;
-  const words=line.toLowerCase().match(/[a-z0-9]+/g)||[];
+  const words=tokens(line);
   if(!words.length)continue;
   const novel=words.filter(word=>!seen.has(word));
+  const compact=line.replace(/[\s:.)\]-]+$/u,"");
+  const shortLabel=/^[A-Z0-9]{2,}$/u.test(compact);
   const keep=words.length===1
-   ? words[0].length>=3&&novel.length===1
+   ? (words[0].length>=3||shortLabel)&&novel.length===1
    : novel.length>=Math.max(2,Math.ceil(words.length*.4));
   if(!keep)continue;
   additions.push(line);
