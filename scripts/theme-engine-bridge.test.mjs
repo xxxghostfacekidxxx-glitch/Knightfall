@@ -50,7 +50,7 @@ test("the PWA caches same-origin bridges and fetches pinned Theme Engine assets 
  assert.ok(sw.includes("/"+version.repository+"@"+version.inlineCommit+"/"+version.inlineSourceDirectory));
  assert.ok(sw.includes('request.destination === "style"'),"Every local CSS bridge must be cacheable");
  assert.ok(sw.includes("themeEngineAsset"),"Cross-origin Theme Engine imports must be cached on demand");
- const essential=sw.match(/const ESSENTIAL_SHELL = \\[([\\s\\S]*?)\\];/)?.[1]||"";
+ const essential=sw.match(/const ESSENTIAL_SHELL = \[([\s\S]*?)\];/)?.[1]||"";
  assert.doesNotMatch(essential,/THEME_ENGINE_(?:CORE|INLINE)_FILES/,"Large CDN stylesheets must not be downloaded during mobile installation");
  assert.ok(sw.includes("THEME_ENGINE_LEGACY_PREFIX"),"Previously installed Theme Engine revisions remain cacheable during migration");
 });
