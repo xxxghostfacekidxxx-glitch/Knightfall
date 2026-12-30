@@ -25,7 +25,7 @@ const ordered=[
 const important=css=>(css.match(/!important\b/g)||[]).length;
 
 test("one canonical, ordered CSS owner for shared chrome, realm recipes and staff editor",()=>{
- const root=read("theme.css");
+ const root=themeSource;
  const imports=[...root.matchAll(/@import\s+url\(["']?\.\/([^"'?)]+)(?:\?[^)"']*)?["']?\);/g)].map(x=>x[1]);
  assert.deepEqual(imports,ordered);
 });
@@ -110,8 +110,8 @@ test("installed PWA and edge cache recognize each CSS owner",()=>{
   // revalidates theme.css. Do not add a 100th duplicate rule just for this asset.
   const named=headers.includes("/"+file+"\n  Cache-Control: no-cache");
   const group=file.startsWith("knightfall-")&&headers.includes("/knightfall-*\n  Cache-Control: no-cache");
-  const versioned=(file==="egyptian-eclipse-theme.css"&&read("theme.css").includes('/egyptian-eclipse-theme.css?v=20261203-art1'))||
-   (file==="celestial-theme-presets.css"&&read("theme.css").includes("/celestial-theme-presets.css?v=20261211-celestial-theme-engine1"))
+  const versioned=(file==="egyptian-eclipse-theme.css"&&themeSource.includes('url("./egyptian-eclipse-theme.css?v=20261203-art1")'))||
+   (file==="celestial-theme-presets.css"&&themeSource.includes('url("./celestial-theme-presets.css?v=20261211-celestial-theme-engine1")'))
   assert.ok(named||group||versioned,"Missing cache revalidation or pinned import version: "+file);
  }
 });
