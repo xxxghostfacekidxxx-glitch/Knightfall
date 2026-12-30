@@ -133,9 +133,9 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
  if(cancelled())throw Error("OCR cancelled.");
  let input=file,bitmap=null,canvas=null;
  try{
-  // Inspect common image headers before decoding: an 18 MB compressed photo can
-  // expand into hundreds of megabytes of pixel memory.
-  const headerBytes=new Uint8Array(await file.arrayBuffer());
+  // Read a bounded header only. Copying the entire compressed file just to
+  // inspect dimensions needlessly doubles memory before image decoding.
+  const headerBytes=new Uint8Array(await file.slice(0,1024*1024).arrayBuffer());
   const dimensions=readKnightfallImageDimensions(headerBytes);
   if(dimensions){
    const declaredPixels=dimensions.width*dimensions.height;
@@ -143,6 +143,11 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
     throw Error("The image has invalid dimensions.");
    if(declaredPixels>MAX_IMAGE_PIXELS)
     throw Error("This image is too large to OCR safely ("+dimensions.width+" × "+dimensions.height+" pixels). Resize it below 24 megapixels and try again.");
+  }else if(headerBytes.length>=12&&String.fromCharCode(...headerBytes.subarray(4,8))==="ftyp"&&
+    Number(file.size)>headerBytes.length){
+   // A large HEIF/AVIF whose dimensions are not visible in the bounded
+   // metadata scan cannot be safely decoded without a preflight check.
+   throw Error("This HEIF/AVIF image has metadata too large to inspect safely. Convert it to JPEG or PNG and try again.");
   }
   if(cancelled())throw Error("OCR cancelled.");
   // Keep the post-decode check for formats with unknown or malformed headers.
