@@ -3,8 +3,8 @@
  * Office structure extraction remains first-party and bounded.
  */
 import {readKnightfallUpstreamImage,readKnightfallUpstreamPdf,readKnightfallUpstreamOffice} from "./chaos-textract-upstream.mjs";
-export const TEXTRACT_LIMITS=Object.freeze({bytes:18*1024*1024,chars:180000,pdfPages:24,ocrPages:24,jpegPdfOcrPages:24});
-export const TEXTRACT_ENGINE="tesseract-6-pdfjs-4-jszip-3-local";
+export const TEXTRACT_LIMITS=Object.freeze({bytes:18*1024*1024,chars:180000,pdfPages:24,ocrPages:24,jpegPdfOcrPages:24,imagePixels:24_000_000,pdfPagePixels:8_000_000});
+export const TEXTRACT_ENGINE="tesseract-6-pdfjs-4-bounded-zip-local";
 const supported=new Set(["txt","md","csv","tsv","json","xml","html","htm","log","css","js","mjs","ts","svg","pdf","docx","xlsx","pptx","png","jpg","jpeg","webp","gif","bmp","avif"]);
 const TEXT_EXT=new Set(["txt","md","csv","tsv","json","xml","html","htm","log","css","js","mjs","ts","svg"]);
 const IMAGE_EXT=new Set(["png","jpg","jpeg","webp","gif","bmp","avif"]);
@@ -50,7 +50,7 @@ export async function extractTextract(file,{notify=()=>{},cancelled=()=>false,im
  let output="",mode="text",warning=null,confidence=null,rotation=null;
  if(TEXT_EXT.has(ext)){notify("Reading text locally…");output=await readTextractPlainText(file);}
  else if(["docx","xlsx","pptx"].includes(ext)){
-  mode="jszip-office";output=await readKnightfallUpstreamOffice(file,ext,{notify,cancelled});
+  mode="bounded-zip-office";output=await readKnightfallUpstreamOffice(file,ext,{notify,cancelled});
   if(output.includes("[Notice: ")){
    const reasons=[];
    if(output.includes("workbook tab(s) could not be read"))
