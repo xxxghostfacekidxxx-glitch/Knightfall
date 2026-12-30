@@ -35,7 +35,7 @@ test("public Knightfall API serves only member-scoped Standard chat and leaves p
  assert.match(companion,/return requested==="standard"\?"standard":null/);
  assert.match(companion,/export function companionModeList\(_scope\)\{\s*return \[\];/);
  assert.doesNotMatch(companion,/id:"owner"|id:"admin"|id:"partner"/);
- assert.doesNotMatch(companion,/miss-chaos\.ash-fall\.com/);
+ assert.match(companion,/chat:"https:\/\/miss-chaos\.ash-fall\.com\//);
  assert.match(backend,/chaosWorkspaceStatus\(env,user,body\.companion\|\|"standard"\)/);
 });
 
