@@ -72,7 +72,7 @@ test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",
   "5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n"+
   image(6)+image(7)+"%%EOF";
  let calls=0;
- const result=await readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
+ const result=await readKnightfallPdf({arrayBuffer:async()=>Uint8Array.from(pdf,c=>c.charCodeAt(0)).buffer},{
   ocrImage:async()=>({text:"Tile "+(++calls)}),
   rasterizeImage:async()=>{throw Error("JPEG path should not rasterize");}
  });
@@ -97,7 +97,7 @@ test("PDF scan-tile OCR stops at four images and reports skipped tiles",async()=
   "5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n"+
   objects+"%%EOF";
  let calls=0;
- const result=await readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
+ const result=await readKnightfallPdf({arrayBuffer:async()=>Uint8Array.from(pdf,c=>c.charCodeAt(0)).buffer},{
   ocrImage:async()=>({text:"Tile "+(++calls)})
  });
  assert.equal(calls,4);
@@ -121,7 +121,7 @@ test("PDF OCR enforces the aggregate 24-million-pixel budget across image tiles"
   "5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n"+
   objects+"%%EOF";
  let calls=0;
- const result=await readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
+ const result=await readKnightfallPdf({arrayBuffer:async()=>Uint8Array.from(pdf,c=>c.charCodeAt(0)).buffer},{
   ocrImage:async()=>({text:"Budget tile "+(++calls)})
  });
  assert.equal(calls,2,"two 9MP tiles fit, but a third would exceed the shared 24MP budget");
@@ -139,7 +139,7 @@ test("PDF OCR cancellation stops immediately after an OCR callback requests canc
   "5 0 obj\n<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream\nendobj\n"+
   image(6)+image(7)+"%%EOF";
  let calls=0,stop=false;
- await assert.rejects(()=>readKnightfallPdf({arrayBuffer:async()=>new TextEncoder().encode(pdf).buffer},{
+ await assert.rejects(()=>readKnightfallPdf({arrayBuffer:async()=>Uint8Array.from(pdf,c=>c.charCodeAt(0)).buffer},{
   cancelled:()=>stop,
   ocrImage:async()=>{calls++;stop=true;return {text:"first tile"};}
  }),/Extraction cancelled/);
