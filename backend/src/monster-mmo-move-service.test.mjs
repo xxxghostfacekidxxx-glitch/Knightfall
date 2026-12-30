@@ -37,7 +37,7 @@ test("battle resolution verifies equipped move and persistent PP server-side",()
  assert.equal(result.missed,false);
  assert.equal(result.damage,4);
  assert.equal(result.creature.movePpById.swipe,29);
- assert.equal(defender.hp,16);
+ assert.equal(defender.hp,20,"the service returns damage without mutating the battle object");
 });
 
 test("battle resolution enforces PP and accuracy without trusting client damage",()=>{
