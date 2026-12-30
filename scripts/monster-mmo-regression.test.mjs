@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-const load=async path=>readFile(new URL("../"+path,import.meta.url),"utf8");
+import {existsSync} from "node:fs";
+const load=async path=>{if(path==="public/monster-mmo.css"&&existsSync("theme-engine/src/compat/knightfall-public/monster-mmo.css"))return readFile("theme-engine/src/compat/knightfall-public/monster-mmo.css","utf8");return readFile(new URL("../"+path,import.meta.url),"utf8")};
 test("battle commands have matching selectable panels",async()=>{
  const html=await load("public/monster-mmo.html");
  for(const tab of ["fight","party","bag"]){
