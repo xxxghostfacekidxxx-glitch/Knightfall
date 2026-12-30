@@ -111,7 +111,7 @@
   themeControl?.addEventListener("change",()=>setVisualTheme(themeControl.value,{persist:true}));
   window.addEventListener("storage",event=>{if(event.key===themeKey)setVisualTheme(event.newValue)});
   let userId=null, conversationId=null, busy=false, voiceEnabled=false;
-  let assistantMode="standard",verifiedPermissions=null,availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/chatbots.html#miss-chaos"}];
+  let assistantMode="standard",verifiedPermissions=null,availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"}];
   const modeSelect=$("#mc-companion-mode"),modeLabel=$("#mc-companion-label"),fullChat=$("#mc-full-chat"),privateToggle=$("#mc-private-switch");
   let chatPhoto=null,fieldKit=null,photoLoad=null,kitLoad=null;
   function loadChatTools(){
@@ -311,7 +311,7 @@
       // Never persist an old privileged option when the server cannot verify it.
       error.textContent="Private workspaces could not be verified. Standard chat is still available.";
     }
-    availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/chatbots.html#miss-chaos"},
+    availableModes=[{id:"standard",label:"Miss Chaos",full_chat:"/miss-chaos.html"},
       ...list.filter(m=>["owner","partner","admin"].includes(m.id)&&typeof m.label==="string"&&typeof m.full_chat==="string")];
     modeSelect.replaceChildren();
     for(const m of availableModes){
