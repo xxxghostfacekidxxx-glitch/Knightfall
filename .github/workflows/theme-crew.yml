@@ -84,7 +84,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
-          ref: 5b45677ff8f7eff347b62527858b5cb1c27b4960
+          ref: 257a8b751a973b84a96430f5063fc99d93e48840
           path: theme-engine
           persist-credentials: false
       - name: Checkout corrected inline Theme Engine source
@@ -132,7 +132,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
-          ref: 5b45677ff8f7eff347b62527858b5cb1c27b4960
+          ref: 257a8b751a973b84a96430f5063fc99d93e48840
           path: theme-engine
           persist-credentials: false
       - name: Stage Theme Engine CSS for source-level checks
