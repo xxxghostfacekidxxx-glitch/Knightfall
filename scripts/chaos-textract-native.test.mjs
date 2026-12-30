@@ -62,7 +62,7 @@ test("PDF text extraction separates backward-positioned column blocks",()=>{
 });
 test("PDF Td horizontal resets separate columns while forward moves preserve inline text",()=>{
  const columns="BT 1 0 0 1 300 700 Tm (Right column) Tj -228 0 Td (Left column) Tj ET";
- assert.equal(extractKnightfallPdfOperators(columns),"Right column\\nLeft column");
+ assert.equal(extractKnightfallPdfOperators(columns),"Right column\nLeft column");
  const inline="BT 1 0 0 1 72 700 Tm (First) Tj 48 0 Td (Second) Tj ET";
  assert.equal(extractKnightfallPdfOperators(inline),"First Second");
 });
