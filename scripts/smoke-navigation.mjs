@@ -107,7 +107,8 @@ try {
         const menu=group.querySelector(".kf-nav-menu");
         const scrollBox=node.classList.contains("open")?node:menu;
         const rect=scrollBox.getBoundingClientRect(),visual=window.visualViewport;
-        return {menuZ:Number(getComputedStyle(menu).zIndex),tickerZ:Number(getComputedStyle(ticker).zIndex),
+        const z=el=>getComputedStyle(el).zIndex==="auto"?0:Number(getComputedStyle(el).zIndex);
+        return {menuZ:z(menu),tickerZ:z(ticker),
           bottom:rect.bottom,viewportBottom:(visual?.offsetTop||0)+(visual?.height||innerHeight),
           overflow:getComputedStyle(scrollBox).overflowY,paused:getComputedStyle(ticker.querySelector(".kf-ticker-track")).animationPlayState};
       });
