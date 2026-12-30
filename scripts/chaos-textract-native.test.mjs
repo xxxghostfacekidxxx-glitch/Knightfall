@@ -5,7 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textra
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
-import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,mergeKnightfallPdfOcrText} from "../public/chaos-textract-upstream.mjs";
+import {readKnightfallImageDimensions,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -66,6 +66,27 @@ test("PDF Td horizontal resets separate columns while forward moves preserve inl
  const inline="BT 1 0 0 1 72 700 Tm (First) Tj 48 0 Td (Second) Tj ET";
  assert.equal(extractKnightfallPdfOperators(inline),"First Second");
 });
+
+test("Tesseract 6.0.1 worker API resolves the real default-export bundle and interop variants",()=>{
+ const createWorker=function(){return "worker-created";};
+ assert.equal(resolveKnightfallTesseractCreateWorker({default:{createWorker}}).createWorker,createWorker);
+ assert.equal(resolveKnightfallTesseractCreateWorker({createWorker}).createWorker,createWorker);
+ assert.equal(resolveKnightfallTesseractCreateWorker({default:{default:{createWorker}}}).createWorker,createWorker);
+ assert.equal(resolveKnightfallTesseractCreateWorker({default:createWorker}).createWorker,createWorker);
+ assert.equal(resolveKnightfallTesseractCreateWorker({default:{createWorker:null}}),null);
+ assert.equal(resolveKnightfallTesseractCreateWorker(null),null);
+});
+
+test("Tesseract worker initialization uses the pinned same-origin runtime and model paths",()=>{
+ const source=readFileSync(new URL("../public/chaos-textract-upstream.mjs",import.meta.url),"utf8");
+ assert.match(source,/resolveKnightfallTesseractCreateWorker\(tesseract\)/);
+ assert.match(source,/api\.createWorker\.call\(api\.owner,"eng",1/);
+ assert.match(source,/workerPath:BASE\+"\/tesseract\/worker\.min\.js"/);
+ assert.match(source,/corePath:BASE\+"\/tesseract-core\//);
+ assert.match(source,/langPath:BASE\+"\/lang\//);
+ assert.match(source,/gzip:false/);
+});
+
 test("PDF.js reading order groups clear columns top-to-bottom and preserves ambiguous layouts",()=>{
  const item=(str,x,y,width=110)=>({str,width,transform:[10,0,0,10,x,y]});
  const columns=[
