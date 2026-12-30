@@ -5,6 +5,7 @@
  * Original documents are never uploaded or sent to a remote OCR service.
  */
 const BASE="/vendor/textract";
+const MAX_IMAGE_PIXELS=24_000_000;
 let workerPromise=null,workerNotify=()=>{};
 async function tesseractWorker(notify=()=>{}){
  workerNotify=notify;
@@ -33,11 +34,18 @@ async function tesseractWorker(notify=()=>{}){
 export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=()=>false,rotation=0}={}){
  if(![0,90,180,270].includes(rotation))throw Error("Unsupported photo orientation.");
  if(cancelled())throw Error("OCR cancelled.");
- let input=file;
- if(rotation){
-  const bitmap=await createImageBitmap(file);
-  try{
-   const canvas=document.createElement("canvas");
+ let input=file,bitmap=null,canvas=null;
+ try{
+  // Decode once to enforce a pixel budget before handing an image to WebAssembly.
+  // Compressed file size alone is not a reliable bound on decoded memory use.
+  bitmap=await createImageBitmap(file);
+  const pixels=bitmap.width*bitmap.height;
+  if(!Number.isSafeInteger(pixels)||pixels<1)throw Error("The image has invalid dimensions.");
+  if(pixels>MAX_IMAGE_PIXELS)
+   throw Error("This image is too large to OCR safely ("+bitmap.width+" × "+bitmap.height+" pixels). Resize it below 24 megapixels and try again.");
+  if(cancelled())throw Error("OCR cancelled.");
+  if(rotation){
+   canvas=document.createElement("canvas");
    canvas.width=rotation===180?bitmap.width:bitmap.height;
    canvas.height=rotation===180?bitmap.height:bitmap.width;
    const ctx=canvas.getContext("2d");
@@ -46,8 +54,10 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
    ctx.rotate(rotation*Math.PI/180);
    ctx.drawImage(bitmap,-bitmap.width/2,-bitmap.height/2);
    input=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("Could not prepare the rotated photo.")),"image/png"));
-   canvas.width=0;canvas.height=0;
-  }finally{bitmap.close();}
+  }
+ }finally{
+  if(canvas){canvas.width=0;canvas.height=0;}
+  bitmap?.close();
  }
  notify("Starting locally hosted Tesseract OCR…");
  const worker=await tesseractWorker(notify);
@@ -114,16 +124,10 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
  return parts.join("\n\n");
 }
 export async function readKnightfallUpstreamOffice(file,extension,{notify=()=>{},cancelled=()=>false}={}){
- const {readKnightfallOffice}=await import("./chaos-textract-native-zip.mjs");
- // Node regression tests run without a browser origin or generated public vendor
- // tree; production browsers always validate the package with self-hosted JSZip.
- if(typeof window==="undefined")return readKnightfallOffice(file,extension,{notify,cancelled});
- await import(BASE+"/jszip/jszip.min.js");
- const JSZip=globalThis.JSZip;
- if(!JSZip)throw Error("The locally hosted JSZip runtime did not initialize.");
- // Validate the OOXML container with the upstream ZIP implementation before
- // the existing bounded semantic reader extracts its document relationships.
- notify("Validating Office package with locally hosted JSZip…");
- await JSZip.loadAsync(file,{checkCRC32:true,createFolders:false});
- return readKnightfallOffice(file,extension,{notify});
+ // Knightfall's ZIP reader already validates entry bounds, compression, lengths,
+ // CRCs and total expanded XML while reading only the OOXML parts it needs.
+ // A second whole-archive JSZip pass decompressed every embedded item first,
+ // defeating those limits and duplicating CPU and memory use.
+ notify("Reading Office package with Knightfall's bounded ZIP reader…");
+ return readKnightfallOffice(file,extension,{notify,cancelled});
 }
