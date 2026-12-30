@@ -690,7 +690,7 @@
           if(chatLoadFailures>=3)return;
           if (!document.querySelector('link[data-kf-chat-bubbles]')) {
             const sheet=document.createElement("link");
-            sheet.rel="stylesheet";sheet.href="/chat-bubbles.css?v=d86185e95bdb1059";
+            sheet.rel="stylesheet";sheet.href="/chat-bubbles.css?v=c35d828ed4d0e02f";
             sheet.dataset.kfChatBubbles="true";document.head.append(sheet);
           }
           if(!window.ChaosphereImp&&!document.querySelector('script[data-kf-chaosphere-imp]')){
