@@ -51,7 +51,7 @@ test("celestial, music and chatbot hubs reuse the correct existing tools",()=>{
  assert.match(bots,/signed-in Knightfall members/);
  assert.match(bots,/PUBLIC KNIGHTFALL COMPANION/);
  assert.match(bots,/Lord Vader's private workspace/);
- assert.ok(!bots.includes('href="/miss-chaos.html"'),"Private Miss Chaos must not be linked from public chatbot hub");
+ assert.ok(bots.includes('href="/miss-chaos.html">Open Miss Chaos ↗</a>'),"Public Miss Chaos full chat must be linked from the chatbot hub");
 });
 
 test("realm hubs inherit current theme tokens without a new forced CSS war",()=>{
