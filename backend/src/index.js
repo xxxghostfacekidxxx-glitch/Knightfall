@@ -35,6 +35,7 @@ import { searchChaosResources } from "../chaos-resources.mjs";
 import { handleChaosForgeVision } from "./chaos-forge-vision.js";
 import { inspectChaosChatImage } from "./chaos-chat-image.js";
 import { isTransientPushStatus, shouldRetryPushQueueMessage } from "./push-retry-policy.js";
+import { isWebPushConfigured } from "./web-push-config.js";
 import { revokeSessionsForUser } from "./session-revocation.js";
 import { revokeAccountAccess, restoreAccountAccess } from "./account-access-revocation.js";
 import { cleanupPendingMessageAttachments } from "./message-attachment-cleanup.js";
@@ -3247,7 +3248,7 @@ For complex questions, organize the answer clearly and provide actionable detail
   if(url.pathname==="/api/activity/ping"&&request.method==="POST"){const user=await requireUser(request,env);if(!user)return json({error:"Authentication required."},401,origin);const now=new Date().toISOString();await env.DB.prepare("UPDATE users SET last_seen_at=? WHERE id=?").bind(now,user.id).run();return json({ok:true,last_seen_at:now},200,origin);}
 
   if(url.pathname==="/api/push/vapid-public-key"&&request.method==="GET"){
-    if(!env.VAPID_PUBLIC_KEY)return json({error:"Push notifications are not configured yet."},503,origin);
+    if(!isWebPushConfigured(env))return json({error:"Push notifications are not configured yet."},503,origin);
     return json({public_key:env.VAPID_PUBLIC_KEY},200,origin);
   }
   if(url.pathname==="/api/push/subscriptions"&&request.method==="GET"){
@@ -3324,7 +3325,7 @@ For complex questions, organize the answer clearly and provide actionable detail
       await env.DB.prepare("INSERT OR IGNORE INTO notification_preferences (user_id,updated_at) VALUES (?,?)").bind(user.id,new Date().toISOString()).run();
       const preferences=await env.DB.prepare("SELECT push_messages,push_community,push_account,quiet_start,quiet_end FROM notification_preferences WHERE user_id=?").bind(user.id).first();
       const subscriptions=await env.DB.prepare("SELECT COUNT(*) AS count FROM push_subscriptions WHERE user_id=?").bind(user.id).first();
-      return json({preferences:{push_messages:!!preferences.push_messages,push_community:!!preferences.push_community,push_account:!!preferences.push_account,quiet_start:preferences.quiet_start,quiet_end:preferences.quiet_end},subscribed:Number(subscriptions?.count||0)>0,push_available:!!env.VAPID_PUBLIC_KEY},200,origin);
+      return json({preferences:{push_messages:!!preferences.push_messages,push_community:!!preferences.push_community,push_account:!!preferences.push_account,quiet_start:preferences.quiet_start,quiet_end:preferences.quiet_end},subscribed:Number(subscriptions?.count||0)>0,push_available:isWebPushConfigured(env)},200,origin);
     }
     let body;try{body=await request.json();}catch{return json({error:"Invalid JSON."},400,origin);}
     const bools=["push_messages","push_community","push_account"];
