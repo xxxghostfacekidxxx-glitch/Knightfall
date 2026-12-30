@@ -83,5 +83,5 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  const manifest=JSON.parse(read("package.json"));
  assert.equal(manifest.dependencies["tesseract.js"],"6.0.1");
  assert.equal(manifest.dependencies["pdfjs-dist"],"4.10.38");
- assert.equal(manifest.dependencies.jszip,"3.10.1");
+ assert.equal(manifest.dependencies.jszip,undefined);
 });
