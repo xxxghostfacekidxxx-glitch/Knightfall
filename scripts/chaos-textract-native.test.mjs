@@ -93,6 +93,16 @@ test("PDF.js column reading order preserves full-width page headings and footers
  assert.equal(orderKnightfallPdfTextItems(items,612),
   "Annual Report 2026\n\nLeft top\n\nRight top\n\nSection Two\n\nLeft lower\n\nRight lower\n\nConfidential");
 });
+test("PDF.js column reading order retains isolated notes between column bands",()=>{
+ const item=(str,x,y,width)=>({str,width,transform:[10,0,0,10,x,y]});
+ const items=[
+  item("Left top",72,740,110),item("Right top",320,740,110),
+  item("Margin note",520,730,65),
+  item("Left lower",72,700,110),item("Right lower",320,700,110)
+ ];
+ assert.equal(orderKnightfallPdfTextItems(items,612),
+  "Left top\\n\\nRight top\\n\\nMargin note\\n\\nLeft lower\\n\\nRight lower");
+});
 test("PDF.js reading order supports three clear columns without interleaving rows",()=>{
  const item=(str,x,y,width=105)=>({str,width,transform:[10,0,0,10,x,y]});
  const items=[
