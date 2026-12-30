@@ -81,6 +81,17 @@ test("PDF.js reading order groups clear columns top-to-bottom and preserves ambi
  assert.equal(orderKnightfallPdfTextItems(single,612),
   "First paragraph\nContinued line\nLast line");
 });
+test("PDF.js column reading order preserves full-width page headings and footers",()=>{
+ const item=(str,x,y,width)=>({str,width,transform:[10,0,0,10,x,y]});
+ const items=[
+  item("Annual Report 2026",72,760,468),
+  item("Left top",72,720,110),item("Right top",320,720,110),
+  item("Left lower",72,700,110),item("Right lower",320,700,110),
+  item("Confidential",72,660,468)
+ ];
+ assert.equal(orderKnightfallPdfTextItems(items,612),
+  "Annual Report 2026\\n\\nLeft top\\nLeft lower\\n\\nRight top\\nRight lower\\n\\nConfidential");
+});
 test("PDF OCR reads multiple embedded scan tiles within a shared safety budget",async()=>{
  const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x11));
  const image=id=>id+" 0 obj\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\nstream\n"+jpeg+"\nendstream\nendobj\n";
