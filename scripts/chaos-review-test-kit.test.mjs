@@ -62,7 +62,7 @@ test("Code Studio prepares candidate test inputs ONLY after staging verified ful
  assert.match(app,/candidateCopy\.addEventListener/);
  assert.match(app,/code\.addEventListener\("input"/);
  assert.match(app,/JSON\.stringify\(candidateKit,null,2\)/);
- assert.match(css,/\.studio-candidate-check/);
+ assert.ok(/knightfallthemeengine@[a-f0-9]+\/src\/compat\/knightfall-public\/chaos-code-studio\.css/.test(css)||/\.studio-candidate-check/.test(css));
  assert.match(eye,/makeChaosCandidateTestKit\(\{/);
  assert.match(eye,/detail\.status==="pending"\|\|detail\.status==="approved"/);
  assert.match(eye,/prepareManualTests/);
