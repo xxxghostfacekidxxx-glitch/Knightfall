@@ -58,7 +58,7 @@ test("Textract is linked to all chat modes, floating console, Creator Foundry an
 });
 test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  const core=read("public/chaos-textract-core.mjs");
- assert.match(core,/TEXTRACT_ENGINE="tesseract-6-pdfjs-4-jszip-3-local"/);
+ assert.match(core,/TEXTRACT_ENGINE="tesseract-6-pdfjs-4-bounded-zip-local"/);
  assert.match(core,/readKnightfallUpstreamPdf/);
  assert.match(core,/readKnightfallUpstreamOffice/);
  const upstream=read("public/chaos-textract-upstream.mjs");
@@ -67,7 +67,11 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  assert.match(upstream,/tesseract\.createWorker\?\?tesseract\.default\?\.createWorker/);
  assert.match(upstream,/typeof createWorker!=="function"/);
  assert.match(upstream,/pdfjs\/pdf\.mjs/);
- assert.match(upstream,/jszip\/jszip\.min\.js/);
+ assert.match(upstream,/Knightfall's bounded ZIP reader/);
+ assert.match(upstream,/MAX_IMAGE_PIXELS=24_000_000/);
+ assert.match(upstream,/MAX_PAGE_PIXELS=8_000_000/);
+ assert.match(upstream,/hasRasterImage/);
+ assert.doesNotMatch(upstream,/JSZip\.loadAsync|checkCRC32/);
  assert.doesNotMatch(upstream,/https?:\/\/|\bfetch\s*\(/);
  const manifest=JSON.parse(read("package.json"));
  assert.equal(manifest.dependencies["tesseract.js"],"6.0.1");
