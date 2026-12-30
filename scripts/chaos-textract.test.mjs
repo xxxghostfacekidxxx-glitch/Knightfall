@@ -67,6 +67,7 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  assert.match(core,/TEXTRACT_ENGINE="tesseract-6-pdfjs-4-bounded-zip-local"/);
  assert.match(core,/readKnightfallUpstreamPdf/);
  assert.match(core,/readKnightfallUpstreamOffice/);
+ assert.match(core,/MAX_IMAGE_PIXELS,MAX_PDF_PAGE_PIXELS/);
  const upstream=read("public/chaos-textract-upstream.mjs");
  assert.match(upstream,/\/vendor\/textract/);
  assert.match(upstream,/tesseract\.esm\.min\.js/);
@@ -75,7 +76,7 @@ test("Textract uses Knightfall-native readers and honest capabilities",()=>{
  assert.match(upstream,/pdfjs\/pdf\.mjs/);
  assert.match(upstream,/Knightfall's bounded ZIP reader/);
  assert.match(upstream,/MAX_IMAGE_PIXELS=24_000_000/);
- assert.match(upstream,/MAX_PAGE_PIXELS=8_000_000/);
+ assert.match(upstream,/MAX_PDF_PAGE_PIXELS=8_000_000/);
  assert.match(upstream,/hasRasterImage/);
  assert.doesNotMatch(upstream,/JSZip\.loadAsync|checkCRC32/);
  assert.doesNotMatch(upstream,/https?:\/\/|\bfetch\s*\(/);
