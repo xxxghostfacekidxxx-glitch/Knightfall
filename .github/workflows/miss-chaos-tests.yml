@@ -107,6 +107,7 @@ on:
       - 'public/memo-pad.html'
       - 'scripts/miss-chaos-memo.test.mjs'
       - 'scripts/miss-chaos-private-switch.test.mjs'
+      - 'scripts/miss-chaos-presence-performance.test.mjs'
       - 'public/miss-chaos-dock.js'
       - 'public/miss-chaos-field-kit.mjs'
       - 'public/chaos-crucible*'
