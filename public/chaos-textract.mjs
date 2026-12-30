@@ -210,24 +210,53 @@ renderInsights();
    problems from unreadable scans or unsupported source formats. */
 const capability=$("textract-ocr-availability");
 capability.textContent="Tesseract.js, PDF.js and the English OCR model are served from Knightfall. Recognition runs locally in this browser; no external OCR service is used.";
-$("textract-self-test").addEventListener("click",()=>{
+$("textract-self-test").addEventListener("click",async()=>{
  if(busy)return;
- if(output.value.trim()&&!confirm("Replace the current text preview with a small PDF extraction self-test?"))return;
+ if(output.value.trim()&&!confirm("Replace the current text preview with PDF and image OCR self-tests?"))return;
  const stream="BT /F1 12 Tf 72 720 Td (Knightfall Scribe self-test passed) Tj ET";
  const objects=[
   "<< /Type /Catalog /Pages 2 0 R >>",
   "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
   "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
   "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-  "<< /Length "+new TextEncoder().encode(stream).length+" >>\nstream\n"+stream+"\nendstream"
+  "<< /Length "+new TextEncoder().encode(stream).length+" >>\\nstream\\n"+stream+"\\nendstream"
  ];
- let pdf="%PDF-1.4\n",offsets=[0];
- for(let i=0;i<objects.length;i++){offsets.push(new TextEncoder().encode(pdf).length);pdf+=(i+1)+" 0 obj\n"+objects[i]+"\nendobj\n";}
+ let pdf="%PDF-1.4\\n",offsets=[0];
+ for(let i=0;i<objects.length;i++){offsets.push(new TextEncoder().encode(pdf).length);pdf+=(i+1)+" 0 obj\\n"+objects[i]+"\\nendobj\\n";}
  const xref=new TextEncoder().encode(pdf).length;
- pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
- for(const offset of offsets.slice(1))pdf+=String(offset).padStart(10,"0")+" 00000 n \n";
- pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ pdf+="xref\\n0 "+(objects.length+1)+"\\n0000000000 65535 f \\n";
+ for(const offset of offsets.slice(1))pdf+=String(offset).padStart(10,"0")+" 00000 n \\n";
+ pdf+="trailer\\n<< /Size "+(objects.length+1)+" /Root 1 0 R >>\\nstartxref\\n"+xref+"\\n%%EOF";
  input.value="";
- choose(new File([pdf],"Knightfall-self-test.pdf",{type:"application/pdf"}));
- extractButton.click();
+ const pdfFile=new File([pdf],"Knightfall-self-test.pdf",{type:"application/pdf"});
+ choose(pdfFile);
+ if(!currentFile)return;
+ const run=++active;
+ setBusy(true);output.value="";stats.textContent="";
+ copyButton.disabled=true;downloadButton.disabled=true;handoffButton.disabled=true;
+ try{
+  const pdfResult=await extractTextract(pdfFile,{notify:message=>{if(run===active)report("PDF check: "+message);},cancelled:()=>run!==active});
+  if(run!==active)return;
+  const canvas=document.createElement("canvas");
+  canvas.width=1200;canvas.height=220;
+  const context=canvas.getContext("2d");
+  if(!context)throw Error("Browser canvas is unavailable for the image OCR self-test.");
+  context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);
+  context.fillStyle="#111";context.font="bold 64px Arial";
+  context.fillText("KNIGHTFALL OCR TEST",36,135);
+  const imageBlob=await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error("Could not create the local OCR test image.")),"image/png"));
+  canvas.width=0;canvas.height=0;
+  const imageFile=new File([imageBlob],"Knightfall-self-test.png",{type:"image/png"});
+  const imageResult=await extractTextract(imageFile,{notify:message=>{if(run===active)report("Image OCR check: "+message);},cancelled:()=>run!==active});
+  if(run!==active)return;
+  const normalized=imageResult.text.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!normalized.includes("KNIGHTFALLOCRTEST"))throw Error("Tesseract loaded, but the generated image text was not recognized accurately enough: "+imageResult.text);
+  output.value="PDF text-layer check:\\n"+pdfResult.text+"\\n\\nImage OCR check:\\n"+imageResult.text;
+  renderInsights();
+  stats.textContent="PDF text extraction + PNG · Tesseract OCR · "+imageResult.characters.toLocaleString()+" OCR characters";
+  copyButton.disabled=false;downloadButton.disabled=false;handoffButton.disabled=false;
+  report("Scribe self-test passed: PDF extraction and live Tesseract image OCR both work locally.");
+ }catch(error){
+  if(run===active){output.value="";renderInsights();report(error?.message||"Scribe self-test failed.",true);}
+ }finally{if(run===active)setBusy(false);}
 });
