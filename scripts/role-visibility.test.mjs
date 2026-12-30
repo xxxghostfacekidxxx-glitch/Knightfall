@@ -64,7 +64,7 @@ test("public member directory and profile APIs expose the Grand Inquisitor rank 
  assert.ok(membersStart>=0&&profileStart>membersStart&&profileEnd>profileStart);
  assert.match(source.slice(membersStart,profileStart),/AS is_grand_inquisitor/,"member directory API must return the owner-granted tier");
  assert.match(source.slice(profileStart,profileEnd),/AS is_grand_inquisitor/,"public profile API must return the owner-granted tier");
- assert.match(members,/Number\(user\.is_grand_inquisitor\)===1/,"member cards must render the Grand Inquisitor title");
+ assert.match(members,/Number\(user\.is_grand_inquisitor\)\s*===\s*1/,"member cards must render the Grand Inquisitor title");
 });
 
 test("verified Inquisitor receives the same QA Accounts button as Lord Vader",()=>{
