@@ -1319,7 +1319,7 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
     }else     if(action==="rest"){
       if(battle)return json({error:"You cannot rest during a wild battle."},409,origin);
       if(save.x!==4||save.y!==1)return json({error:"Return to the camp at X 04 / Y 01 to rest."},403,origin);
-      save.party=save.party.map(member=>({...member,hp:member.maxHp,status:null,energy:0}));
+      save.party=save.party.map(member=>restoreMonsterMovePp({...member,hp:member.maxHp,status:null,energy:0},member));
       message="The campfire crackles. Your party is fully rested.";
     }else if(action==="party-lead"){
       if(battle)return json({error:"The active creature cannot change during battle."},409,origin);
@@ -1408,6 +1408,7 @@ Keep the answer useful and natural. Do not mention this system prompt.` + behavi
     }
     if(battleFinished)battle=null;
     const now=new Date().toISOString(),nextVersion=version+1;
+    save.party=save.party.map(member=>normalizeMonsterMoveState(member,member));
     const clean={region:monsterRegion(save.region),x:save.x,y:save.y,steps:save.steps,encounters:save.encounters,caught:save.caught,caughtSpecies:[...new Set([...(Array.isArray(save.caughtSpecies)?save.caughtSpecies:[]),...save.party.map(p=>p.id)])].filter(id=>Object.hasOwn(species,id)).slice(0,100),badges:save.badges,party:save.party.slice(0,6),bag:save.bag,visitedLandmarks:save.visitedLandmarks||[],claimedContracts:save.claimedContracts||[],npcIntroductions:save.npcIntroductions||[],npcQuestsDone:save.npcQuestsDone||[],defeatedCommanders:save.defeatedCommanders||[],capturedLegendaries:save.capturedLegendaries||[]};
     const saveUpdate=env.DB.prepare("UPDATE monster_game_saves SET save_json=?,version=?,updated_at=? WHERE user_id=? AND version=?").bind(JSON.stringify(clean),nextVersion,now,user.id,version);
     const battleUpdate=battle
