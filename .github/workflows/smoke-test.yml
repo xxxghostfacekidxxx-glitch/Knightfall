@@ -99,6 +99,7 @@ on:
       - 'scripts/textract-benchmark.mjs'
       - 'scripts/textract-benchmark.test.mjs'
       - 'scripts/chaos-textract*.test.mjs'
+      - 'scripts/chaos-textract-browser.mjs'
       - '.github/workflows/smoke-test.yml'
   workflow_dispatch:
   workflow_run:
@@ -280,6 +281,8 @@ jobs:
           done
           cat /tmp/knightfall-static.log
           exit 1
+      - name: Exercise Knightfall Scribe local OCR, PDF reading order and Extract button
+        run: node scripts/chaos-textract-browser.mjs
       - name: Verify Chaos Visual Lab mobile and desktop real export and privacy workflows
         run: node scripts/chaos-visual-lab-browser.mjs
       - name: Exercise Chaos Forge mobile and desktop drafting, preview and photo analysis
