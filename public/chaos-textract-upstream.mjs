@@ -256,9 +256,18 @@ export function extractKnightfallPdfTableRows(items,pageWidth=612){
   .some(values=>values.length>=3&&values.filter(value=>
    /^(?:[€£$¥]?\s*[-+]?\d[\d,.:/%-]*\s*)$/u.test(value)||
    /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/u.test(value)).length>=Math.ceil(values.length*.6));
- if(!hasValueColumn)return null;
+ const textOnlyGrid=columnCount>=3&&aligned.length>=4&&
+  Array.from({length:columnCount},(_,column)=>{
+   const values=aligned.map(row=>row.cells[column].parts.join(" ").trim());
+   const compact=values.filter(value=>value.length<=64).length;
+   const distinct=new Set(values.map(value=>value.toLocaleLowerCase()));
+   return compact>=Math.ceil(values.length*.75)&&distinct.size>=3;
+  }).every(Boolean);
+ if(!hasValueColumn&&!textOnlyGrid)return null;
  // Distinct, consistently ordered column anchors are the key safeguard against
- // mistaking arbitrary text fragments for a grid.
+ // mistaking arbitrary text fragments for a grid. Text-only grids need at least
+ // three columns and four compact, consistently aligned rows; ordinary two-column
+ // prose still fails the independent numeric/date signal above.
  for(let i=1;i<anchors.length;i++)
   if(anchors[i].value-anchors[i-1].value<Math.max(20,width*.035))return null;
  const output=aligned.sort((a,b)=>b.y-a.y).map(row=>
