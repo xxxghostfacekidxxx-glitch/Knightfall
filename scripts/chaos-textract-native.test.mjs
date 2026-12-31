@@ -485,7 +485,7 @@ test("PDF.js detects coordinate-aligned tables with repeated numeric columns",()
   item(label,72,y,label.length*7),item(value,340,y,value.length*7)
  ]);
  assert.equal(extractKnightfallPdfTableRows(items,612),
-  "Item\\tAmount\\nRepairs\\t$125.00\\nParts\\t$42.50");
+  "Item\tAmount\nRepairs\t$125.00\nParts\t$42.50");
 });
 test("PDF.js does not misclassify ordinary two-column prose as a numeric table",()=>{
  const item=(str,x,y,width=150)=>({str,width,transform:[10,0,0,10,x,y]});
