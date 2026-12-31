@@ -8,7 +8,9 @@ import {readKnightfallOffice} from "./chaos-textract-native-zip.mjs";
 const BASE="/vendor/textract";
 export const MAX_IMAGE_PIXELS=24_000_000;
 export const MAX_PDF_PAGE_PIXELS=8_000_000;
-let workerPromise=null,workerNotify=()=>{};
+let workerPromise=null,workerNotify=()=>{},workerLanguage=null;
+export const TEXTRACT_OCR_LANGUAGES=Object.freeze({eng:"English",spa:"Spanish",fra:"French",deu:"German"});
+export function resolveTextractOcrLanguage(value){return Object.hasOwn(TEXTRACT_OCR_LANGUAGES,String(value||""))?String(value):"eng";}
 /** Read dimensions from common image headers before allocating decoded pixels. */
 export function readKnightfallImageDimensions(bytes){
  if(!(bytes instanceof Uint8Array))return null;
@@ -103,7 +105,8 @@ export function resolveKnightfallTesseractCreateWorker(module){
  }
  return null;
 }
-async function tesseractWorker(notify=()=>{}){
+async function tesseractWorker(notify=()=>{},requestedLanguage="eng"){
+ const language=resolveTextractOcrLanguage(requestedLanguage);
  workerNotify=notify;
  if(!workerPromise){
   workerPromise=(async()=>{
@@ -114,7 +117,7 @@ async function tesseractWorker(notify=()=>{}){
     const defaults=Object.keys(tesseract?.default||{}).join(", ")||"none";
     throw Error("The locally hosted Tesseract 6.0.1 module has no callable createWorker export. Module exports: "+exports+"; default exports: "+defaults+". Check the deployed vendor bundle, then refresh Scribe.");
    }
-   return api.createWorker.call(api.owner,"eng",1,{
+   const worker=await api.createWorker.call(api.owner,language,1,{
     workerPath:BASE+"/tesseract/worker.min.js",
     corePath:BASE+"/tesseract-core/",
     langPath:BASE+"/lang/",
@@ -124,11 +127,21 @@ async function tesseractWorker(notify=()=>{}){
       (Number.isFinite(event.progress)?" "+Math.round(event.progress*100)+"%":""));
     }
    });
-  })().catch(error=>{workerPromise=null;throw error;});
+   workerLanguage=language;
+   return worker;
+  })().catch(error=>{workerPromise=null;workerLanguage=null;throw error;});
  }
- return workerPromise;
+ const worker=await workerPromise;
+ if(workerLanguage!==language){
+  if(typeof worker.reinitialize!=="function")
+   throw Error("This local Tesseract worker cannot switch OCR languages. Refresh Scribe after its vendor update.");
+  notify("Loading local "+TEXTRACT_OCR_LANGUAGES[language]+" OCR model…");
+  await worker.reinitialize(language,1);
+  workerLanguage=language;
+ }
+ return worker;
 }
-export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=()=>false,rotation=0}={}){
+export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=()=>false,rotation=0,language="eng"}={}){
  if(![0,90,180,270].includes(rotation))throw Error("Unsupported photo orientation.");
  if(cancelled())throw Error("OCR cancelled.");
  let input=file,bitmap=null,canvas=null;
@@ -173,14 +186,15 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
   bitmap?.close();
  }
  notify("Starting locally hosted Tesseract OCR…");
- const worker=await tesseractWorker(notify);
+ const selectedLanguage=resolveTextractOcrLanguage(language);
+ const worker=await tesseractWorker(notify,selectedLanguage);
  if(cancelled())throw Error("OCR cancelled.");
  const result=await worker.recognize(input);
  if(cancelled())throw Error("OCR cancelled.");
  const text=String(result?.data?.text||"").trim();
  if(!text)throw Error("Tesseract could not recognize readable text in this image.");
  return {text,confidence:Number.isFinite(result.data.confidence)?result.data.confidence/100:null,
-  method:"tesseract-local",rotation};
+  method:"tesseract-local",rotation,language:selectedLanguage};
 }
 /**
  * Rebuild PDF.js text items into visual lines and, only when repeated x-starts
@@ -374,7 +388,7 @@ export function mergeKnightfallPdfOcrText(selectable,ocrText){
  }
  return base+(additions.length?"\n\n[Additional text detected in embedded page image]\n"+additions.join("\n"):"");
 }
-export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24}={}){
+export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()=>{},maxPages=24,language="eng"}={}){
  // Node regression tests have no same-origin browser URL space or public vendor tree.
  // Keep those tests deterministic with the bounded native parser; production browsers use PDF.js below.
  if(typeof window==="undefined"){
@@ -433,7 +447,7 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
     if(!ctx)throw Error("This browser cannot render the PDF page.");
     await page.render({canvasContext:ctx,viewport}).promise;
     if(cancelled())throw Error("Extraction cancelled.");
-    const worker=await tesseractWorker(notify);
+    const worker=await tesseractWorker(notify,language);
     const recognized=await worker.recognize(canvas);
     if(cancelled())throw Error("Extraction cancelled.");
     const ocrText=String(recognized?.data?.text||"").trim();
