@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {deflateRawSync} from "node:zlib";
-import {listKnightfallZipEntries,openKnightfallZip} from "../public/chaos-textract-native-zip.mjs";
+import {listKnightfallZipEntries,openKnightfallZip,readKnightfallOffice} from "../public/chaos-textract-native-zip.mjs";
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
@@ -434,4 +434,43 @@ test("native PDF OCR preserves selectable text and also reads embedded scan tile
  assert.equal(calls,1,"the embedded scan image must be OCRed even when the page has selectable text");
  assert.match(result,/Digital heading/);
  assert.match(result,/Scanned body content 1/);
+});
+
+
+function zipArchive(files){
+ const encoder=new TextEncoder(),locals=[],centrals=[];let offset=0;
+ for(const [name,source] of Object.entries(files)){
+  const filename=encoder.encode(name),data=encoder.encode(source),packed=deflateRawSync(data),checksum=crc32(data);
+  const local=new Uint8Array(30+filename.length+packed.length),lv=new DataView(local.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(8,8,true);
+  lv.setUint32(14,checksum,true);lv.setUint32(18,packed.length,true);lv.setUint32(22,data.length,true);
+  lv.setUint16(26,filename.length,true);local.set(filename,30);local.set(packed,30+filename.length);
+  const central=new Uint8Array(46+filename.length),cv=new DataView(central.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+  cv.setUint16(10,8,true);cv.setUint32(16,checksum,true);cv.setUint32(20,packed.length,true);cv.setUint32(24,data.length,true);
+  cv.setUint16(28,filename.length,true);cv.setUint32(42,offset,true);central.set(filename,46);
+  locals.push(local);centrals.push(central);offset+=local.length;
+ }
+ const directoryLength=centrals.reduce((sum,item)=>sum+item.length,0);
+ const end=new Uint8Array(22),ev=new DataView(end.buffer);
+ ev.setUint32(0,0x06054b50,true);ev.setUint16(8,centrals.length,true);ev.setUint16(10,centrals.length,true);
+ ev.setUint32(12,directoryLength,true);ev.setUint32(16,offset,true);
+ const result=new Uint8Array(offset+directoryLength+end.length);let cursor=0;
+ for(const item of locals){result.set(item,cursor);cursor+=item.length;}
+ for(const item of centrals){result.set(item,cursor);cursor+=item.length;}
+ result.set(end,cursor);return result;
+}
+test("Excel extraction preserves cached formulas, uncached formulas, worksheet range and merged cells",async()=>{
+ const archive=zipArchive({
+  "xl/workbook.xml":'<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/></sheets></workbook>',
+  "xl/_rels/workbook.xml.rels":'<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+  "xl/sharedStrings.xml":'<sst><si><t>Revenue</t></si></sst>',
+  "xl/worksheets/sheet1.xml":'<worksheet><dimension ref="A1:B4"/><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><t>FY2026</t></is></c></row><row r="2"><c r="A2"><v>100</v></c></row><row r="3"><c r="A3"><f>SUM(A1:A2)</f><v>100</v></c></row><row r="4"><c r="A4"><f>AVERAGE(A1:A3)</f></c></row></sheetData><mergeCells><mergeCell ref="A1:B1"/></mergeCells></worksheet>'
+ });
+ const result=await readKnightfallOffice(archive,"xlsx");
+ assert.match(result,/Sheet 1 · Summary/);
+ assert.match(result,/\[Range: A1:B4\]/);
+ assert.match(result,/\[Merged cells: A1:B1\]/);
+ assert.match(result,/A3=100 \[formula: =SUM\(A1:A2\)\]/);
+ assert.match(result,/A4=\[Formula value not cached: =AVERAGE\(A1:A3\)\]/);
 });
