@@ -390,14 +390,14 @@ export async function readKnightfallOffice(file,extension,{notify=()=>{},cancell
     unreadableTabs.push(def.name||"Sheet "+(i+1));continue;
    }
    usedPaths.add(path);
-   allSheets.push({path,label:def.name||"Sheet "+(i+1),position:i+1});
+   allSheets.push({path,label:def.name||"Sheet "+(i+1),position:i+1,state:def.state||"visible"});
   }
  }else{
   // Damaged or simplified OOXML fixtures may lack workbook relationships.
   // Preserve readable cells but never claim their tab names are authoritative.
   inferredOrder=definitions.length>0&&!relationshipsXml;
   allSheets=available.map((path,i)=>({
-   path,label:inferredOrder?"":definitions[i]?.name||"Sheet "+(i+1),position:i+1
+   path,label:inferredOrder?"":definitions[i]?.name||"Sheet "+(i+1),position:i+1,state:definitions[i]?.state||"visible"
   }));
  }
  const sheets=allSheets.slice(0,25);
