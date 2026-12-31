@@ -222,6 +222,16 @@ function excelDateValue(raw,date1904){
  const iso=date.toISOString();
  return iso.slice(0,10)+(numeric%1?(" "+iso.slice(11,19)):"");
 }
+function worksheetMetadata(raw){
+ let dimension="",mergedRanges=[];
+ for(const token of parseKnightfallXml(raw)){
+  if(token.type!=="start")continue;
+  if(token.name==="dimension")dimension=token.attrs.ref||"";
+  else if(token.name==="mergeCell"&&token.attrs.ref&&mergedRanges.length<500)
+   mergedRanges.push(token.attrs.ref);
+ }
+ return {dimension,mergedRanges};
+}
 function worksheetRows(raw,strings,styles=[],date1904=false){
  const rows=[];let row=null,cell=null,field="",used=0,truncated=false;
  const finishCell=()=>{
@@ -232,7 +242,10 @@ function worksheetRows(raw,strings,styles=[],date1904=false){
    const date=excelDateValue(value,date1904);
    if(date)value=date+" [Excel serial "+value+"]";
   }
-  if(!value&&cell.formula)value="[Formula value not cached: "+cell.formula.slice(0,100)+"]";
+  if(cell.formula){
+   const formula="="+cell.formula.slice(0,160);
+   value=value?value+" [formula: "+formula+"]":"[Formula value not cached: "+formula+"]";
+  }
   if(value)row.push((cell.ref||"cell")+"="+value);
   cell=null;
  };
@@ -394,8 +407,14 @@ export async function readKnightfallOffice(file,extension,{notify=()=>{},cancell
  const out=[];
  for(let i=0;i<sheets.length;i++){
   check();notify("Reading worksheet "+(i+1)+" of "+sheets.length+"…");
-  const {rows,truncated}=worksheetRows(await read(sheets[i].path),strings,styles,date1904);
+  const worksheet=await read(sheets[i].path);
+  const {rows,truncated}=worksheetRows(worksheet,strings,styles,date1904);
+  const metadata=worksheetMetadata(worksheet);
+  const details=[];
+  if(metadata.dimension)details.push("[Range: "+metadata.dimension+"]");
+  if(metadata.mergedRanges.length)details.push("[Merged cells: "+metadata.mergedRanges.join(", ")+"]");
   out.push("Sheet "+sheets[i].position+(sheets[i].label&&sheets[i].label!=="Sheet "+sheets[i].position?" · "+sheets[i].label:"")+"\n"+
+   (details.length?details.join("\n")+"\n":"")+
    (rows.join("\n")||"[No cached cell values]")+
    (truncated?"\n[Notice: Worksheet text exceeded the local 10,000-row or 170,000-character limit; remaining cells were not extracted.]":""));
  }
