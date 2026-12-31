@@ -62,6 +62,13 @@ async function main(){
    return [engine,path.resolve(root,file)];
   });
   requestedPaths.push(...competitorRequests.map(([,file])=>file));
+  // Reject lexical traversal before resolving paths, including missing targets. Then
+  // resolve every path and repeat the check to catch symlinks escaping the corpus.
+  for(const candidate of requestedPaths){
+   const relative=path.relative(root,candidate);
+   if(relative===".."||relative.startsWith(".."+path.sep)||path.isAbsolute(relative))
+    throw Error("Sample paths must remain inside the manifest directory, including through symlinks.");
+  }
   const resolvedPaths=await Promise.all(requestedPaths.map(candidate=>realpath(candidate)));
   for(const candidate of resolvedPaths){
    const relative=path.relative(root,candidate);
@@ -108,7 +115,9 @@ async function main(){
    characterErrors:samples.reduce((n,x)=>n+x.characterErrors,0),referenceCharacters,
    wordErrors:samples.reduce((n,x)=>n+x.wordErrors,0),referenceWords,
    corpusCER:referenceCharacters?samples.reduce((n,x)=>n+x.characterErrors,0)/referenceCharacters:null,
-   corpusWER:referenceWords?samples.reduce((n,x)=>n+x.wordErrors,0)/referenceWords:null
+   corpusWER:referenceWords?samples.reduce((n,x)=>n+x.wordErrors,0)/referenceWords:null,
+   meanCER:referenceCharacters?samples.reduce((n,x)=>n+x.characterErrors,0)/referenceCharacters:null,
+   meanWER:referenceWords?samples.reduce((n,x)=>n+x.wordErrors,0)/referenceWords:null
   }];
  }));
  const summary={schema:"knightfall-scribe-benchmark-v1",createdAt:new Date().toISOString(),
