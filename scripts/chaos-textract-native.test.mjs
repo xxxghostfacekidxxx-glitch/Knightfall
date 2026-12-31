@@ -490,6 +490,19 @@ test("PDF.js detects coordinate-aligned tables with repeated numeric columns",()
   "Item\tAmount\nRepairs\t$125.00\nParts\t$42.50");
 });
 
+test("PDF.js detects compact text-only tables with stable three-column alignment",()=>{
+ const item=(str,x,y,width=70)=>({str,width,transform:[10,0,0,10,x,y]});
+ const rows=[
+  ["Name","Role","Office"],
+  ["Alice","Engineer","Des Moines"],
+  ["Bob","Designer","Indianola"],
+  ["Casey","Analyst","Ankeny"]
+ ];
+ const items=rows.flatMap((row,index)=>row.map((value,column)=>item(value,[72,230,390][column],700-index*20)));
+ assert.equal(extractKnightfallPdfTableRows(items,612),
+  "Name\tRole\tOffice\nAlice\tEngineer\tDes Moines\nBob\tDesigner\tIndianola\nCasey\tAnalyst\tAnkeny");
+});
+
 test("PDF table supplements use real line breaks instead of literal backslash sequences",()=>{
  const source=readFileSync(new URL("../public/chaos-textract-upstream.mjs",import.meta.url),"utf8");
  const expected='readingOrder+"\\n\\n[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:';
