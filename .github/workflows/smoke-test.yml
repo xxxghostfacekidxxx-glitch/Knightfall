@@ -236,7 +236,7 @@ jobs:
           node --check public/chaos-textract-native-ocr.mjs
           node --check public/chaos-textract-upstream.mjs
           node --check public/chaos-textract-core.mjs
-          node --test scripts/chaos-textract-native.test.mjs scripts/chaos-textract-regression.test.mjs scripts/chaos-textract.test.mjs scripts/textract-benchmark.test.mjs
+          node --test scripts/chaos-textract-native.test.mjs scripts/chaos-textract-regression.test.mjs scripts/chaos-textract.test.mjs scripts/textract-benchmark.test.mjs scripts/chaos-textract-vendor.test.mjs
       - name: Audit JavaScript, configs, and local HTML assets
         run: node --check public/sw.js && node --check public/nav.js && node --check public/miss-chaos.js && node --check public/cosmic-chart.js && node --check public/cosmic-lexicon.js && node --check public/cosmic-insights.js && node --check public/cosmic-place-timezone.js && node --check public/vendor/tz-lookup.js && node --check public/cosmic-timezone.js && node --check backend/src/index.js && node scripts/static-audit.mjs && node --test backend/src/privacy-assistance.test.mjs scripts/security-headers.test.mjs scripts/registration-release.test.mjs scripts/turnstile.test.mjs scripts/turnstile-ui.test.mjs scripts/notification-queue.test.mjs scripts/push-retry-policy.test.mjs scripts/cloudflare-free-config.test.mjs scripts/push-navigation.test.mjs && node scripts/push-notifications-audit.mjs && node scripts/account-deletion-audit.mjs && node --test scripts/astrology.test.mjs scripts/profile-birth-chart.test.mjs scripts/miss-chaos-ux.test.mjs scripts/miss-chaos-stream.test.mjs scripts/pwa-update-audit.test.mjs scripts/profile-navigation.test.mjs
 
