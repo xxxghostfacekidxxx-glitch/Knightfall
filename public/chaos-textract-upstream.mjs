@@ -401,10 +401,13 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
    try{
     const content=await page.getTextContent();
     const pageWidth=Array.isArray(page.view)&&page.view.length>=4?page.view[2]-page.view[0]:612;
+    const readingOrder=orderKnightfallPdfTextItems(content.items,pageWidth);
     const table=extractKnightfallPdfTableRows(content.items,pageWidth);
+    // Keep all page text intact; expose the coordinate-aligned grid as a clearly
+    // labeled structured supplement instead of replacing surrounding prose.
     const selectable=table?
-     "[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:
-     orderKnightfallPdfTextItems(content.items,pageWidth);
+     readingOrder+"\\n\\n[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:
+     readingOrder;
     // A page may contain a small digital heading plus a large scanned receipt,
     // form, or photograph. Text length alone is not enough to classify it.
     const operators=await page.getOperatorList();
