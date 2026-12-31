@@ -416,4 +416,22 @@ test("ISO-BMFF extended-size boxes parse safely and malformed lengths are reject
  assert.equal(readKnightfallImageDimensions(malformed),null);
 });
 
-
+\n
+test("native PDF OCR preserves selectable text and also reads embedded scan tiles on mixed pages",async()=>{
+ const jpeg=String.fromCharCode(0xff,0xd8,0xff,...new Array(125).fill(0x55));
+ const content="BT /F1 12 Tf 72 720 Td (Digital heading) Tj ET /ImA Do";
+ const pdf="%PDF-1.4\\n"+
+  "1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n"+
+  "2 0 obj\\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\\nendobj\\n"+
+  "3 0 obj\\n<< /Type /Page /Parent 2 0 R /Resources 4 0 R /Contents 5 0 R >>\\nendobj\\n"+
+  "4 0 obj\\n<< /XObject << /ImA 6 0 R >> >>\\nendobj\\n"+
+  "5 0 obj\\n<< /Length "+content.length+" >>\\nstream\\n"+content+"\\nendstream\\nendobj\\n"+
+  "6 0 obj\\n<< /Subtype /Image /Filter /DCTDecode /Width 200 /Height 200 /Length "+jpeg.length+" >>\\nstream\\n"+jpeg+"\\nendstream\\nendobj\\n%%EOF";
+ let calls=0;
+ const result=await readKnightfallPdf({arrayBuffer:async()=>Uint8Array.from(pdf,c=>c.charCodeAt(0)).buffer},{
+  ocrImage:async()=>({text:"Scanned body content "+(++calls)})
+ });
+ assert.equal(calls,1,"the embedded scan image must be OCRed even when the page has selectable text");
+ assert.match(result,/Digital heading/);
+ assert.match(result,/Scanned body content 1/);
+});
