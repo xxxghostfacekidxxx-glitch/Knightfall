@@ -99,7 +99,6 @@ on:
       - 'scripts/textract-benchmark.mjs'
       - 'scripts/textract-benchmark.test.mjs'
       - 'scripts/chaos-textract*.test.mjs'
-      - 'scripts/textract-benchmark.test.mjs'
       - '.github/workflows/smoke-test.yml'
   workflow_dispatch:
   workflow_run:
@@ -119,7 +118,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout        uses: actions/checkout@v7
+      - name: Checkout
+        uses: actions/checkout@v7
       - name: Checkout pinned Theme Engine CSS source
         uses: actions/checkout@v4
         with:
@@ -245,7 +245,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v7      - name: Checkout pinned Theme Engine CSS source
+        uses: actions/checkout@v7
+      - name: Checkout pinned Theme Engine CSS source
         uses: actions/checkout@v4
         with:
           repository: xxxghostfacekidxxx-glitch/knightfallthemeengine
