@@ -77,7 +77,37 @@ try {
   await page.locator("#textract-extract").click();
   await page.waitForFunction(() => /HOLA|MUNDO/i.test(document.querySelector("#textract-output")?.value || ""), null, { timeout: 120000 });
   assert.ok([...localLanguageAssets].some(path => path.endsWith("/spa.traineddata")), "Spanish OCR model must load from Knightfall's own origin");
+
   assert.match(await page.locator("#textract-output").inputValue(), /HOLA|MUNDO/i, "Spanish OCR should produce the expected text");
+  for (const [language,phrase,expected] of [
+    ["fra","BONJOUR MONDE",/BONJOUR|MONDE/i],
+    ["deu","GUTEN TAG",/GUTEN|TAG/i]
+  ]) {
+    await page.locator("#textract-clear").click();
+    await page.locator("#textract-ocr-language").selectOption(language);
+    const image = await page.evaluate(phrase => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 620; canvas.height = 140;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff"; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#000"; context.font = "bold 58px Arial"; context.fillText(phrase, 18, 92);
+      return canvas.toDataURL("image/png").split(",")[1];
+    }, phrase);
+    await page.locator("#textract-file").setInputFiles({
+      name: "scribe-" + language + "-ocr.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(image, "base64")
+    });
+    await page.locator("#textract-extract").click();
+    await page.waitForFunction(expectedSource => {
+      const value = document.querySelector("#textract-output")?.value || "";
+      return new RegExp(expectedSource, "i").test(value);
+    }, expected.source, { timeout: 120000 });
+    assert.ok([...localLanguageAssets].some(asset => asset.endsWith("/lang/" + language + ".traineddata")),
+      language + " OCR model must load from Knightfall's own origin");
+    assert.match(await page.locator("#textract-output").inputValue(), expected,
+      language + " OCR should produce recognizable text");
+  }
   assert.deepEqual(pageErrors, [], "Scribe must not throw browser-side errors");
   assert.deepEqual(remoteOcrRequests, [], "Scribe must not call remote OCR/PDF services");
   assert.ok([...localOcrAssets].some(path => path.includes("tesseract")), "Tesseract runtime must load from Knightfall's own vendor assets");
