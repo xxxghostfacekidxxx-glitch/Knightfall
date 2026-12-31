@@ -489,6 +489,11 @@ test("PDF.js detects coordinate-aligned tables with repeated numeric columns",()
  assert.equal(extractKnightfallPdfTableRows(items,612),
   "Item\tAmount\nRepairs\t$125.00\nParts\t$42.50");
 });
+
+test("PDF table supplements use real line breaks instead of literal backslash sequences",()=>{
+ const source=readFileSync(new URL("../public/chaos-textract-upstream.mjs",import.meta.url),"utf8");
+ assert.ok(source.includes(String.raw\`readingOrder+"\\n\\n[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:\`));
+});
 test("PDF.js does not misclassify ordinary two-column prose as a numeric table",()=>{
  const item=(str,x,y,width=150)=>({str,width,transform:[10,0,0,10,x,y]});
  const items=[
