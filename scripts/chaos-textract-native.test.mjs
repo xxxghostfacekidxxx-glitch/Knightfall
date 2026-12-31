@@ -5,7 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip,readKnightfallOffice} from ".
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
-import {readKnightfallImageDimensions,readKnightfallUpstreamImage,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,extractKnightfallPdfTableRows,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker} from "../public/chaos-textract-upstream.mjs";
+import {readKnightfallImageDimensions,readKnightfallUpstreamImage,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,extractKnightfallPdfTableRows,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker,TEXTRACT_OCR_LANGUAGES,resolveTextractOcrLanguage} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -80,7 +80,9 @@ test("Tesseract 6.0.1 worker API resolves the real default-export bundle and int
 test("Tesseract worker initialization uses the pinned same-origin runtime and model paths",()=>{
  const source=readFileSync(new URL("../public/chaos-textract-upstream.mjs",import.meta.url),"utf8");
  assert.match(source,/resolveKnightfallTesseractCreateWorker\(tesseract\)/);
- assert.match(source,/api\.createWorker\.call\(api\.owner,"eng",1/);
+ assert.match(source,/api\.createWorker\.call\(api\.owner,language,1/);
+ assert.match(source,/worker\.reinitialize\(language,1\)/);
+ assert.match(source,/TEXTRACT_OCR_LANGUAGES/);
  assert.match(source,/workerPath:BASE\+"\/tesseract\/worker\.min\.js"/);
  assert.match(source,/corePath:BASE\+"\/tesseract-core\//);
  assert.match(source,/langPath:BASE\+"\/lang\//);
@@ -495,4 +497,20 @@ test("PDF.js does not misclassify ordinary two-column prose as a numeric table",
   item("across the next line",72,660),item("across another line",320,660)
  ];
  assert.equal(extractKnightfallPdfTableRows(items,612),null);
+});
+
+test("Scribe exposes only the four pinned local OCR languages and safely defaults unknown values",()=>{
+ assert.deepEqual(TEXTRACT_OCR_LANGUAGES,{eng:"English",spa:"Spanish",fra:"French",deu:"German"});
+ for(const language of ["eng","spa","fra","deu"])assert.equal(resolveTextractOcrLanguage(language),language);
+ for(const invalid of ["","ita","eng+spa","../../spa","undefined",null])assert.equal(resolveTextractOcrLanguage(invalid),"eng");
+});
+test("Scribe vendor builder and workflow pin every selected traineddata model",()=>{
+ const builder=readFileSync(new URL("../scripts/build-textract-vendor.mjs",import.meta.url),"utf8");
+ const workflow=readFileSync(new URL("../.github/workflows/textract-vendor.yml",import.meta.url),"utf8");
+ for(const language of ["eng","spa","fra","deu"]){
+  assert.ok(builder.includes('"'+language+'"'));
+  assert.ok(workflow.includes("for language in eng spa fra deu"));
+ }
+ assert.match(builder,/SHA-256/);
+ assert.match(builder,/MODEL-PROVENANCE\.txt/);
 });
