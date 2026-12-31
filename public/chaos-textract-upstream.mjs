@@ -420,7 +420,7 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
     // Keep all page text intact; expose the coordinate-aligned grid as a clearly
     // labeled structured supplement instead of replacing surrounding prose.
     const selectable=table?
-     readingOrder+"\\n\\n[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:
+     readingOrder+"\n\n[Detected coordinate-aligned table; verify cell boundaries]\n"+table:
      readingOrder;
     // A page may contain a small digital heading plus a large scanned receipt,
     // form, or photograph. Text length alone is not enough to classify it.
