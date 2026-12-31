@@ -38,13 +38,15 @@ jobs:
             git -C /tmp/tesseract.js-core submodule status --recursive
           } > /tmp/tesseract.js-core/PROVENANCE.txt
           echo "CORE_SOURCE_DIR=/tmp/tesseract.js-core" >> "$GITHUB_ENV"
-      - name: Fetch pinned official English OCR model and license
+      - name: Fetch pinned official OCR language models and license
         run: |
           TESSDATA_COMMIT=87416418657359cb625c412a48b6e1d6d41c29bd
           mkdir -p /tmp/tessdata_fast
-          curl --fail --location --retry 4 --retry-delay 2 \
-            "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/eng.traineddata" \
-            --output /tmp/tessdata_fast/eng.traineddata
+          for language in eng spa fra deu; do
+            curl --fail --location --retry 4 --retry-delay 2 \
+              "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/$language.traineddata" \
+              --output "/tmp/tessdata_fast/$language.traineddata"
+          done
           curl --fail --location --retry 4 --retry-delay 2 \
             "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/$TESSDATA_COMMIT/LICENSE" \
             --output /tmp/tessdata_fast/LICENSE
