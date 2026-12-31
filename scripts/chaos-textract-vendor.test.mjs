@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {stat,readFile} from "node:fs/promises";
 import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
 import path from "node:path";
 const root=process.cwd();
 const asset=relative=>path.join(root,"public/vendor/textract",relative);
@@ -36,8 +37,11 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  const provenance=await readFile(asset("lang/MODEL-PROVENANCE.txt"),"utf8");
  assert.match(provenance,/87416418657359cb625c412a48b6e1d6d41c29bd/);
  for(const language of ["eng","spa","fra","deu"]){
-  assert.match(provenance,new RegExp("File: "+language+"\\.traineddata"));
-  assert.match(provenance,/SHA-256: [a-f0-9]{64}/);
+  const record=provenance.match(new RegExp("File: "+language+"\\.traineddata\\nSHA-256: ([a-f0-9]{64})"));
+  assert.ok(record,"missing provenance record for "+language);
+  const model=await readFile(asset("lang/"+language+".traineddata"));
+  assert.equal(createHash("sha256").update(model).digest("hex"),record[1],
+   language+" traineddata must match its recorded SHA-256");
  }
  const coreProvenance=await readFile(asset("licenses/tesseract-core/PROVENANCE.txt"),"utf8");
  assert.match(coreProvenance,/Core commit: [a-f0-9]{40}/);
