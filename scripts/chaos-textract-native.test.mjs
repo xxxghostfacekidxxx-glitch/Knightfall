@@ -471,6 +471,6 @@ test("Excel extraction preserves cached formulas, uncached formulas, worksheet r
  assert.match(result,/Sheet 1 · Summary/);
  assert.match(result,/\[Range: A1:B4\]/);
  assert.match(result,/\[Merged cells: A1:B1\]/);
- assert.match(result,/A3=100 \[formula: =SUM\(A1:A2\)\]/);
- assert.match(result,/A4=\[Formula value not cached: =AVERAGE\(A1:A3\)\]/);
+ assert.match(result,/A3=100 \[formula: SUM\(A1:A2\)\]/);
+ assert.match(result,/A4=\[Formula value not cached: AVERAGE\(A1:A3\)\]/);
 });
