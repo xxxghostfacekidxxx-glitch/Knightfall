@@ -304,6 +304,48 @@ function worksheetRelationships(raw){
  }
  return relationships;
 }
+function pptxNotesSlideTarget(raw){
+ for(const token of parseKnightfallXml(raw)){
+  if(token.type!=="start"||token.name!=="Relationship")continue;
+  const {Target,Type,TargetMode}=token.attrs;
+  if(!Target||TargetMode==="External"||! /\/slide$/.test(Type||""))continue;
+  const stack=Target.startsWith("/")?[]:["ppt","notesSlides"];
+  let unsafe=false;
+  for(const segment of Target.split("/")){
+   if(!segment||segment===".")continue;
+   if(segment===".."){if(!stack.length){unsafe=true;break;}stack.pop();}
+   else if(/^[A-Za-z0-9_.-]+$/.test(segment))stack.push(segment);
+   else {unsafe=true;break;}
+  }
+  const path=stack.join("/");
+  if(!unsafe&&/^ppt\/slides\/slide\d+\.xml$/.test(path))return path;
+ }
+ return "";
+}
+function pptxSpeakerNotes(raw){
+ const shapes=[];let shape=null,reading=false;
+ for(const token of parseKnightfallXml(raw)){
+  if(token.type==="start"){
+   if(token.name==="sp"){shape={placeholder:"",text:""};continue;}
+   if(!shape)continue;
+   if(token.name==="ph")shape.placeholder=token.attrs.type||"";
+   if(token.name==="t")reading=true;
+   if(token.name==="br"||token.name==="cr")shape.text+=" ";
+  }else if(token.type==="text"){
+   if(shape&&reading)shape.text+=token.value;
+  }else{
+   if(token.name==="t")reading=false;
+   if(token.name==="sp"&&shape){
+    if(!["sldNum","hdr","ftr","dt","sldImg"].includes(shape.placeholder)){
+     const text=shape.text.replace(/\s+/g," ").trim();
+     if(text)shapes.push(text);
+    }
+    shape=null;
+   }
+  }
+ }
+ return shapes.join("\n").slice(0,12000);
+}
 function presentationSlideOrder(presentation,references,available){
  if(!presentation||!references)return available;
  const relationships=new Map();
@@ -359,10 +401,23 @@ export async function readKnightfallOffice(file,extension,{notify=()=>{},cancell
   );
   const slides=orderedSlides.slice(0,60);
   if(!slides.length)throw Error("No PowerPoint slide text files found.");
+  const notesBySlide=new Map();
+  const notePaths=names.filter(s=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(s)).slice(0,60);
+  for(const notePath of notePaths){
+   check();
+   const filename=notePath.split("/").at(-1);
+   const relPath="ppt/notesSlides/_rels/"+filename+".rels";
+   const target=pptxNotesSlideTarget(await read(relPath));
+   if(!target||!slides.includes(target))continue;
+   const notes=pptxSpeakerNotes(await read(notePath));
+   if(notes)notesBySlide.set(target,notes);
+  }
   const out=[];
   for(let i=0;i<slides.length;i++){
    check();notify("Reading slide "+(i+1)+" of "+slides.length+"…");
-   out.push("Slide "+(i+1)+"\n"+(xmlText(await read(slides[i]),{includeRows:true})||"[No editable text on this slide]"));
+   const text=xmlText(await read(slides[i]),{includeRows:true})||"[No editable text on this slide]";
+   const notes=notesBySlide.get(slides[i]);
+   out.push("Slide "+(i+1)+"\n"+text+(notes?"\n[Speaker notes]\n"+notes:""));
   }
   if(orderedSlides.length>slides.length)
    out.push("[Notice: Only "+slides.length+" of "+orderedSlides.length+" slides were processed. Split the presentation to extract the remainder.]");
