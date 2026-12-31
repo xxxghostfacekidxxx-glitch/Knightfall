@@ -492,7 +492,8 @@ test("PDF.js detects coordinate-aligned tables with repeated numeric columns",()
 
 test("PDF table supplements use real line breaks instead of literal backslash sequences",()=>{
  const source=readFileSync(new URL("../public/chaos-textract-upstream.mjs",import.meta.url),"utf8");
- assert.ok(source.includes(String.raw\`readingOrder+"\\n\\n[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:\`));
+ const expected='readingOrder+"\\n\\n[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:';
+ assert.ok(source.includes(expected));
 });
 test("PDF.js does not misclassify ordinary two-column prose as a numeric table",()=>{
  const item=(str,x,y,width=150)=>({str,width,transform:[10,0,0,10,x,y]});
