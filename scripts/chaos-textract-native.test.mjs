@@ -5,7 +5,7 @@ import {listKnightfallZipEntries,openKnightfallZip,readKnightfallOffice} from ".
 import {extractKnightfallPdfOperators,readKnightfallPdf} from "../public/chaos-textract-native-pdf.mjs";
 import {otsuThreshold,adaptiveInkMask,normalizeGlyph,classifyGlyph,decodeGlyphMask,rotateKnightfallGrey} from "../public/chaos-textract-native-ocr.mjs";
 import {extractTextract,TEXTRACT_ENGINE} from "../public/chaos-textract-core.mjs";
-import {readKnightfallImageDimensions,readKnightfallUpstreamImage,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker} from "../public/chaos-textract-upstream.mjs";
+import {readKnightfallImageDimensions,readKnightfallUpstreamImage,MAX_IMAGE_PIXELS,orderKnightfallPdfTextItems,extractKnightfallPdfTableRows,mergeKnightfallPdfOcrText,resolveKnightfallTesseractCreateWorker} from "../public/chaos-textract-upstream.mjs";
 import {readFileSync} from "node:fs";
 
 function crc32(bytes){let crc=0xFFFFFFFF;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xEDB88320:0);}return (crc^0xFFFFFFFF)>>>0;}
@@ -473,4 +473,26 @@ test("Excel extraction preserves cached formulas, uncached formulas, worksheet r
  assert.match(result,/\[Merged cells: A1:B1\]/);
  assert.match(result,/A3=100 \[formula: SUM\(A1:A2\)\]/);
  assert.match(result,/A4=\[Formula value not cached: AVERAGE\(A1:A3\)\]/);
+});
+
+
+test("PDF.js detects coordinate-aligned tables with repeated numeric columns",()=>{
+ const item=(str,x,y,width)=>({str,width,transform:[10,0,0,10,x,y]});
+ const rows=[
+  ["Item","Amount",700],["Repairs","$125.00",680],["Parts","$42.50",660]
+ ];
+ const items=rows.flatMap(([label,value,y])=>[
+  item(label,72,y,label.length*7),item(value,340,y,value.length*7)
+ ]);
+ assert.equal(extractKnightfallPdfTableRows(items,612),
+  "Item\\tAmount\\nRepairs\\t$125.00\\nParts\\t$42.50");
+});
+test("PDF.js does not misclassify ordinary two-column prose as a numeric table",()=>{
+ const item=(str,x,y,width=150)=>({str,width,transform:[10,0,0,10,x,y]});
+ const items=[
+  item("The first paragraph continues",72,700),item("The second paragraph continues",320,700),
+  item("with additional explanation",72,680),item("and more explanation",320,680),
+  item("across the next line",72,660),item("across another line",320,660)
+ ];
+ assert.equal(extractKnightfallPdfTableRows(items,612),null);
 });
