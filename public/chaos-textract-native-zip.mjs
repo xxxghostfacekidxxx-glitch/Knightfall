@@ -281,7 +281,8 @@ function workbookSheetDefinitions(raw){
  const definitions=[];
  for(const token of parseKnightfallXml(raw))
   if(token.type==="start"&&token.name==="sheet")
-   definitions.push({name:token.attrs.name||"",id:token.attrs["r:id"]||""});
+   definitions.push({name:token.attrs.name||"",id:token.attrs["r:id"]||"",
+    state:["hidden","veryHidden"].includes(token.attrs.state)?token.attrs.state:"visible"});
  return definitions;
 }
 function worksheetRelationships(raw){
@@ -411,6 +412,7 @@ export async function readKnightfallOffice(file,extension,{notify=()=>{},cancell
   const {rows,truncated}=worksheetRows(worksheet,strings,styles,date1904);
   const metadata=worksheetMetadata(worksheet);
   const details=[];
+  if(sheets[i].state!=="visible")details.push("[Visibility: "+sheets[i].state+"]");
   if(metadata.dimension)details.push("[Range: "+metadata.dimension+"]");
   if(metadata.mergedRanges.length)details.push("[Merged cells: "+metadata.mergedRanges.join(", ")+"]");
   out.push("Sheet "+sheets[i].position+(sheets[i].label&&sheets[i].label!=="Sheet "+sheets[i].position?" · "+sheets[i].label:"")+"\n"+
