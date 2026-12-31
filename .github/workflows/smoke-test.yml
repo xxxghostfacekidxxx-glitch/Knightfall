@@ -368,7 +368,8 @@ jobs:
               case "$rc" in
                 6|7|18|28|35|52|56|92) ;;
                 *) return "$rc" ;;
-              esac              if [ "$attempt" -ge 3 ]; then return "$rc"; fi
+              esac
+              if [ "$attempt" -ge 3 ]; then return "$rc"; fi
               echo "Retrying read-only smoke request (curl exit $rc, attempt $attempt)." >&2
               sleep "$attempt"
               attempt=$((attempt + 1))
