@@ -115,7 +115,7 @@ const notices=`# Third-party notices
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
 - Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at \`licenses/emscripten-LICENSE\`.
 
-The exact English model commit and SHA-256 are recorded in \`lang/MODEL-PROVENANCE.txt\`. Production npm dependency license metadata and available license texts are inventoried in \`licenses/NPM-DEPENDENCIES.md\`.
+The exact commit and individual SHA-256 hashes for all four language models are recorded in \`lang/MODEL-PROVENANCE.txt\`. Production npm dependency license metadata and available license texts are inventoried in \`licenses/NPM-DEPENDENCIES.md\`.
 
 ## Compiled WebAssembly core: embedded upstream projects
 
@@ -179,6 +179,6 @@ for(const [packagePath,metadata] of Object.entries(lock.packages||{})){
 await writeFile(path.join(out,"licenses/NPM-DEPENDENCIES.md"),npmInventory.join("\n")+"\n","utf8");
 console.log("Built self-hosted Textract assets:");
 console.log("- Tesseract.js 6.0.1 + tesseract.js-core");
-console.log("- tessdata_fast English traineddata");
+console.log("- tessdata_fast English, Spanish, French and German traineddata");
 console.log("- PDF.js 4.10.38 with local CMaps, standard fonts and WASM assets");
 console.log("Output: public/vendor/textract");
