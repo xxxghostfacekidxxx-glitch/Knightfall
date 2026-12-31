@@ -8,10 +8,12 @@ try {
   const pageErrors = [];
   const remoteOcrRequests = [];
   const localOcrAssets = new Set();
+  const localLanguageAssets = new Set();
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("request", request => {
     const url = new URL(request.url());
     if (url.pathname.includes("/vendor/textract/")) localOcrAssets.add(url.pathname);
+    if (/\\/lang\\/(?:eng|spa|fra|deu)\\.traineddata$/.test(url.pathname)) localLanguageAssets.add(url.pathname);
     if (url.origin !== new URL(base).origin && /(tesseract|pdfjs|textract|ocr)/i.test(url.href)) remoteOcrRequests.push(request.url());
   });
 
@@ -56,6 +58,25 @@ try {
 
   await page.locator("#textract-clear").click();
   assert.equal(await page.locator("#textract-extract").isDisabled(), true, "Clear must disable Extract again");
+  const languageOptions = await page.locator("#textract-ocr-language option").evaluateAll(options => options.map(option => option.value));
+  assert.deepEqual(languageOptions, ["eng", "spa", "fra", "deu"], "Scribe should expose only bundled OCR languages");
+  await page.locator("#textract-ocr-language").selectOption("spa");
+  const spanishImage = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 560; canvas.height = 120;
+    const context = canvas.getContext("2d");
+    context.fillStyle = "#fff"; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#000"; context.font = "bold 54px Arial"; context.fillText("HOLA MUNDO", 18, 82);
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  await page.locator("#textract-file").setInputFiles({
+    name: "scribe-spanish-ocr.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(spanishImage, "base64")
+  });
+  await page.locator("#textract-extract").click();
+  await page.waitForFunction(() => /HOLA|MUNDO/i.test(document.querySelector("#textract-output")?.value || ""), null, { timeout: 120000 });
+  assert.ok([...localLanguageAssets].some(path => path.endsWith("/spa.traineddata")), "Spanish OCR model must load from Knightfall's own origin");
   assert.equal(await page.locator("#textract-output").inputValue(), "");
   assert.deepEqual(pageErrors, [], "Scribe must not throw browser-side errors");
   assert.deepEqual(remoteOcrRequests, [], "Scribe must not call remote OCR/PDF services");
