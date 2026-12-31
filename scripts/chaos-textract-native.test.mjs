@@ -464,13 +464,14 @@ function zipArchive(files){
 }
 test("Excel extraction preserves cached formulas, uncached formulas, worksheet range and merged cells",async()=>{
  const archive=zipArchive({
-  "xl/workbook.xml":'<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary" sheetId="1" r:id="rId1"/></sheets></workbook>',
+  "xl/workbook.xml":'<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Summary" sheetId="1" state="veryHidden" r:id="rId1"/></sheets></workbook>',
   "xl/_rels/workbook.xml.rels":'<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
   "xl/sharedStrings.xml":'<sst><si><t>Revenue</t></si></sst>',
   "xl/worksheets/sheet1.xml":'<worksheet><dimension ref="A1:B4"/><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><t>FY2026</t></is></c></row><row r="2"><c r="A2"><v>100</v></c></row><row r="3"><c r="A3"><f>SUM(A1:A2)</f><v>100</v></c></row><row r="4"><c r="A4"><f>AVERAGE(A1:A3)</f></c></row></sheetData><mergeCells><mergeCell ref="A1:B1"/></mergeCells></worksheet>'
  });
  const result=await readKnightfallOffice(archive,"xlsx");
  assert.match(result,/Sheet 1 · Summary/);
+ assert.match(result,/\[Visibility: veryHidden\]/);
  assert.match(result,/\[Range: A1:B4\]/);
  assert.match(result,/\[Merged cells: A1:B1\]/);
  assert.match(result,/A3=100 \[formula: SUM\(A1:A2\)\]/);
