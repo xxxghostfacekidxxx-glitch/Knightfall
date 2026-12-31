@@ -361,7 +361,7 @@ export async function readKnightfallOffice(file,extension,{notify=()=>{},cancell
   const out=[];
   for(let i=0;i<slides.length;i++){
    check();notify("Reading slide "+(i+1)+" of "+slides.length+"…");
-   out.push("Slide "+(i+1)+"\n"+(xmlText(await read(slides[i]))||"[No editable text on this slide]"));
+   out.push("Slide "+(i+1)+"\n"+(xmlText(await read(slides[i]),{includeRows:true})||"[No editable text on this slide]"));
   }
   if(orderedSlides.length>slides.length)
    out.push("[Notice: Only "+slides.length+" of "+orderedSlides.length+" slides were processed. Split the presentation to extract the remainder.]");
