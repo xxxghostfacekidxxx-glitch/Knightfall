@@ -52,6 +52,7 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  assert.doesNotMatch(index,/patent\.png/i);
  const npmInventory=await readFile(asset("licenses/NPM-DEPENDENCIES.md"),"utf8");
  const notice=await readFile(asset("THIRD-PARTY-NOTICES.md"),"utf8");
+ assert.match(notice,/English, Spanish, French and German `tessdata_fast` models/);
  for(const component of ["Leptonica","libjpeg","giflib","libpng","libtiff","libwebp","zlib","OpenLibm"]){
   assert.match(notice,new RegExp(component,"i"));
  }
