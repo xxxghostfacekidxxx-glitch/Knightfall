@@ -239,8 +239,8 @@ export function extractKnightfallPdfTableRows(items,pageWidth=612){
  for(let i=1;i<anchors.length;i++)
   if(anchors[i].value-anchors[i-1].value<Math.max(20,width*.035))return null;
  const output=aligned.sort((a,b)=>b.y-a.y).map(row=>
-  row.cells.map(cell=>cell.parts.join(" ").replace(/\\s+/g," ").trim()).join("\\t"));
- return output.join("\\n");
+  row.cells.map(cell=>cell.parts.join(" ").replace(/\s+/g," ").trim()).join("\t"));
+ return output.join("\n");
 }
 export function orderKnightfallPdfTextItems(items,pageWidth=612){
  const valid=(items||[]).filter(item=>typeof item?.str==="string"&&item.str.trim()&&
