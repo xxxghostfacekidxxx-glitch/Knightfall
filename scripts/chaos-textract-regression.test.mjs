@@ -173,6 +173,18 @@ test("PPTX table extraction preserves cell boundaries as tab-separated columns",
  assert.match(result.text,/Item\tAmount/);
  assert.match(result.text,/Repairs\t\$125/);
 });
+test("PPTX speaker notes are extracted through bounded slide relationships",async()=>{
+ const data=zipPack([
+  ["ppt/slides/slide1.xml",'<p:sld><a:p><a:r><a:t>Quarterly review</a:t></a:r></a:p></p:sld>'],
+  ["ppt/notesSlides/notesSlide1.xml",'<p:notes><p:sp><p:nvSpPr><p:nvPr><p:ph type="sldNum"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>1</a:t></a:r></a:p></p:txBody></p:sp><p:sp><p:nvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>Remember to mention the budget.</a:t></a:r></a:p><a:p><a:r><a:t>Confirm the launch date.</a:t></a:r></a:p></p:txBody></p:sp></p:notes>'],
+  ["ppt/notesSlides/_rels/notesSlide1.xml.rels",'<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="../slides/slide1.xml"/></Relationships>']
+ ]);
+ const result=await extractTextract(file("notes.pptx",data));
+ assert.match(result.text,/Slide 1\nQuarterly review/);
+ assert.match(result.text,/\[Speaker notes\]\nRemember to mention the budget\. Confirm the launch date\./);
+ assert.doesNotMatch(result.text,/\[Speaker notes\]\n1(?:\n|$)/);
+});
+
 test("Office files with many embedded photos do not spend extraction memory on unused images",async()=>{
  const image="X".repeat(3*1024*1024);
  const entries=[["word/document.xml",'<w:document><w:p><w:t>Text still readable</w:t></w:p></w:document>']];
