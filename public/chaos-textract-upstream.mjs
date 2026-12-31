@@ -240,8 +240,8 @@ export function extractKnightfallPdfTableRows(items,pageWidth=612){
  const hasValueColumn=Array.from({length:columnCount},(_,column)=>
   aligned.map(row=>row.cells[column].parts.join(" ").trim()))
   .some(values=>values.length>=3&&values.filter(value=>
-   /^[([€£$¥]?\\s*[-+]?\\d[\\d,.:/%-]*\\s*[)\\]]?$/u.test(value)||
-   /^\\d{1,4}[-/.]\\d{1,2}[-/.]\\d{1,4}$/u.test(value)).length>=Math.ceil(values.length*.6));
+   /^[([€£$¥]?\s*[-+]?\d[\d,.:/%-]*\s*[)\\]]?$/u.test(value)||
+   /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/u.test(value)).length>=Math.ceil(values.length*.6));
  if(!hasValueColumn)return null;
  // Distinct, consistently ordered column anchors are the key safeguard against
  // mistaking arbitrary text fragments for a grid.
