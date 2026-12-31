@@ -6,11 +6,11 @@
 
 - Tesseract.js 6.0.1 — Apache-2.0 — https://github.com/naptha/tesseract.js
 - tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
-- English `tessdata_fast` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
+- English, Spanish, French and German `tessdata_fast` models — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
 - Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at `licenses/emscripten-LICENSE`.
 
-The exact English model commit and SHA-256 are recorded in `lang/MODEL-PROVENANCE.txt`. Production npm dependency license metadata and available license texts are inventoried in `licenses/NPM-DEPENDENCIES.md`.
+The exact commit and individual SHA-256 hashes for all four language models are recorded in `lang/MODEL-PROVENANCE.txt`. Production npm dependency license metadata and available license texts are inventoried in `licenses/NPM-DEPENDENCIES.md`.
 
 ## Compiled WebAssembly core: embedded upstream projects
 
