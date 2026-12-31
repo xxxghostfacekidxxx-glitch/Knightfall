@@ -17,7 +17,7 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  await required("tesseract-core/tesseract-core.wasm.js",10000);
  await required("tesseract-core/tesseract-core.wasm",10000);
  await required("tesseract-core/tesseract-core-simd-lstm.wasm",10000);
- await required("lang/eng.traineddata",1000000);
+ for(const language of ["eng","spa","fra","deu"])await required("lang/"+language+".traineddata",1000000);
  await required("pdfjs/pdf.mjs",100000);
  await required("pdfjs/pdf.worker.mjs",100000);
  await required("pdfjs/cmaps/78-EUC-H.bcmap",100);
@@ -35,7 +35,7 @@ test("Textract ships its complete same-origin OCR, PDF and Office runtime",async
  await required("pdfjs/cmaps/LICENSE",1000);
  const provenance=await readFile(asset("lang/MODEL-PROVENANCE.txt"),"utf8");
  assert.match(provenance,/87416418657359cb625c412a48b6e1d6d41c29bd/);
- assert.match(provenance,/SHA-256: [a-f0-9]{64}/);
+ for(const language of ["eng","spa","fra","deu"]){\n  assert.match(provenance,new RegExp("File: "+language+"\\\\.traineddata"));\n  assert.match(provenance,/SHA-256: [a-f0-9]{64}/);\n }
  const coreProvenance=await readFile(asset("licenses/tesseract-core/PROVENANCE.txt"),"utf8");
  assert.match(coreProvenance,/Core commit: [a-f0-9]{40}/);
  assert.match(coreProvenance,/Submodule revisions:/);
