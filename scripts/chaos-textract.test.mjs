@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {TEXTRACT_LIMITS,validateTextractFile,normalizeTextractText,buildTextractDraft} from "../public/chaos-textract-core.mjs";
+import {TEXTRACT_LIMITS,validateTextractFile,readTextractPlainText,extractTextract,normalizeTextractText,buildTextractDraft} from "../public/chaos-textract-core.mjs";
 const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 const file=(name,size=1024)=>({name,size});
 
@@ -15,6 +15,37 @@ test("Textract handles safe supported formats and bounds file size",()=>{
  assert.throws(()=>validateTextractFile(null),/nonempty/);
  assert.equal(TEXTRACT_LIMITS.imagePixels,24_000_000);
  assert.equal(TEXTRACT_LIMITS.pdfPagePixels,8_000_000);
+});
+test("Textract decodes UTF-16LE/BE and UTF-8 BOM text without corrupting characters",async()=>{
+ const encode16=(value,littleEndian)=>{
+  const bytes=new Uint8Array(2+value.length*2);
+  bytes[0]=littleEndian?0xff:0xfe;bytes[1]=littleEndian?0xfe:0xff;
+  for(let i=0;i<value.length;i++){
+   const code=value.charCodeAt(i),offset=2+i*2;
+   bytes[offset]=littleEndian?code&255:code>>>8;
+   bytes[offset+1]=littleEndian?code>>>8:code&255;
+  }
+  return bytes;
+ };
+ for(const [bytes,expected] of [
+  [encode16("Receipt £12.50 😀",true),"Receipt £12.50 😀"],
+  [encode16("Résumé 東京",false),"Résumé 東京"],
+  [new Uint8Array([0xef,0xbb,0xbf,...new TextEncoder().encode("naïve café")]),"naïve café"]
+ ]){
+  const file={name:"encoded.txt",size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+  assert.equal(await readTextractPlainText(file),expected);
+ }
+});
+test("Textract never returns a broken surrogate pair when the output character cap is reached",async()=>{
+ const source="a".repeat(TEXTRACT_LIMITS.chars-1)+"😀tail";
+ const bytes=new TextEncoder().encode(source);
+ const file={name:"unicode.txt",size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+ const result=await extractTextract(file);
+ assert.equal(result.text.length,TEXTRACT_LIMITS.chars-1);
+ assert.equal(result.text,"a".repeat(TEXTRACT_LIMITS.chars-1));
+ assert.equal(result.truncated,true);
+ assert.match(result.warning,/additional characters were omitted/);
+ assert.ok(!/[\\uD800-\\uDBFF]$/.test(result.text));
 });
 test("Textract cleans text without destroying paragraphs",()=>{
  assert.equal(normalizeTextractText("A  \r\n\r\nB\u0000\n\n\n\nC"),"A\n\nB\n\n\nC");
