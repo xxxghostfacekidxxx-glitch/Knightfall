@@ -14,11 +14,11 @@ Knightfall Scribe redistributes these separately licensed components. Their name
 |---|---:|---|---|
 | Tesseract.js | 6.0.1 | Apache-2.0 | https://github.com/naptha/tesseract.js |
 | tesseract.js-core | 6.0.0 | Apache-2.0 for its source package; see compiled-core notes below | https://github.com/naptha/tesseract.js-core |
-| Tesseract English `tessdata_fast` model | commit `87416418657359cb625c412a48b6e1d6d41c29bd` | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast |
+| Tesseract English, Spanish, French, and German `tessdata_fast` models | commit `87416418657359cb625c412a48b6e1d6d41c29bd` | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast |
 | PDF.js (`pdfjs-dist`) | 4.10.38 | Apache-2.0 | https://github.com/mozilla/pdf.js |
 | Emscripten generated runtime glue | 3.1.38 | MIT OR University of Illinois/NCSA | https://github.com/emscripten-core/emscripten/tree/3.1.38 |
 
-The JavaScript packages, the `tessdata_fast` model, and the Tesseract.js Core source tag are pinned. The vendor build records the exact model commit and SHA-256 in `public/vendor/textract/lang/MODEL-PROVENANCE.txt`.
+The JavaScript packages, the four `tessdata_fast` models, and the Tesseract.js Core source tag are pinned. The vendor build records the exact model commit and SHA-256 in `public/vendor/textract/lang/MODEL-PROVENANCE.txt`.
 
 ## Compiled WebAssembly notices
 
@@ -32,7 +32,7 @@ The PDF.js distribution's `standard_fonts/` directory contains separate `LICENSE
 
 Knightfall may identify Scribe as its own product/workbench and may own and license its original integration, interface, orchestration, tests, documentation, and original features, subject to any applicable contributor agreements and repository terms.
 
-Knightfall must not claim authorship or exclusive ownership of Tesseract, Tesseract.js, tesseract.js-core, PDF.js, their bundled dependencies, or the English OCR model. Their project names, copyright notices, license texts, and applicable attribution must remain intact. Apache-2.0 redistribution also requires preserving notices and marking modified upstream files when modifications are made. The current vendor build copies upstream distribution assets without patching their contents.
+Knightfall must not claim authorship or exclusive ownership of Tesseract, Tesseract.js, tesseract.js-core, PDF.js, their bundled dependencies, or the English, Spanish, French, and German OCR models. Their project names, copyright notices, license texts, and applicable attribution must remain intact. Apache-2.0 redistribution also requires preserving notices and marking modified upstream files when modifications are made. The current vendor build copies upstream distribution assets without patching their contents.
 
 ## User-facing disclosure
 
