@@ -344,12 +344,13 @@ test("JPEG PDF OCR supports inherited page resources and does not read unused im
  const hidden=jpegPdfFixture({draw:false});
  await assert.rejects(()=>readKnightfallPdf(hidden.bytes,{ocrImage:async()=>{throw Error("Unreferenced image should never be OCRed");}}),/No selectable text/);
 });
-test("PDF already containing selectable text never OCRs unrelated scanned image resources",async()=>{
+test("PDF with selectable text also OCRs drawn scanned image resources",async()=>{
  const example=jpegPdfFixture({selectable:true});
  let calls=0;
- const output=await readKnightfallPdf(example.bytes,{ocrImage:async()=>{calls++;throw Error("Should not OCR");}});
+ const output=await readKnightfallPdf(example.bytes,{ocrImage:async()=>{calls++;return{text:"SCANNED IMAGE CONTENT"};}});
  assert.match(output,/SELECTABLE CONTENT/);
- assert.equal(calls,0);
+ assert.match(output,/SCANNED IMAGE CONTENT/);
+ assert.equal(calls,1);
 });
 test("PDF JPEG OCR failure reports inability to recover source text rather than fabricating it",async()=>{
  const {bytes}=jpegPdfFixture();
