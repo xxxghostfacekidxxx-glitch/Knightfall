@@ -6,6 +6,7 @@ const extractButton=$("textract-extract"),stopButton=$("textract-stop"),copyButt
 const downloadButton=$("textract-download"),handoffButton=$("textract-handoff");
 const nameLabel=$("textract-filename"),stats=$("textract-stats"),task=$("textract-task");
 const rotationControl=$("textract-photo-rotation"),rotationSection=$("textract-photo-orientation");
+const languageControl=$("textract-ocr-language");
 let currentFile=null,active=0,busy=false;
 function report(message,isError=false){status.textContent=message;status.dataset.error=String(isError);}
 function choose(file){
@@ -26,7 +27,7 @@ function choose(file){
   report("Ready. Press Extract text. The original stays on your device.");
  }catch(error){extractButton.disabled=true;report(error.message,true);}
 }
-function setBusy(on){busy=on;extractButton.disabled=on||!currentFile;stopButton.hidden=!on;input.disabled=on;rotationControl.disabled=on;}
+function setBusy(on){busy=on;extractButton.disabled=on||!currentFile;stopButton.hidden=!on;input.disabled=on;rotationControl.disabled=on;if(languageControl)languageControl.disabled=on;}
 rotationSection.hidden=true;
 rotationControl.addEventListener("change",()=>{
  if(!currentFile||rotationSection.hidden||busy)return;
@@ -51,7 +52,7 @@ extractButton.addEventListener("click",async()=>{
  report("Preparing extraction…");
  try{
   const data=await extractTextract(file,{notify:message=>{if(run===active)report(message);},
-   cancelled:()=>run!==active,imageRotation:rotationControl.value==="auto"?"auto":Number(rotationControl.value)});
+   cancelled:()=>run!==active,imageRotation:rotationControl.value==="auto"?"auto":Number(rotationControl.value),imageLanguage:languageControl?.value||"eng"});
   if(run!==active)return;
   output.value=data.text;renderInsights();
   stats.textContent=data.characters.toLocaleString()+" characters · "+data.extension.toUpperCase()+
