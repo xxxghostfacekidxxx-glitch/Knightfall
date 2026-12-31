@@ -44,7 +44,7 @@ export function buildTextractDraft(name,text,task="Summarize this document, dist
  if(available<100)throw Error("The instruction or filename is too long.");
  return preface+source.slice(0,available)+(source.length>available?warning:"")+suffix;
 }
-export async function extractTextract(file,{notify=()=>{},cancelled=()=>false,imageRotation="auto"}={}){
+export async function extractTextract(file,{notify=()=>{},cancelled=()=>false,imageRotation="auto",imageLanguage="eng"}={}){
  const ext=validateTextractFile(file);
  if(cancelled())throw Error("Extraction cancelled.");
  let output="",mode="text",warning=null,confidence=null,rotation=null;
@@ -62,13 +62,13 @@ export async function extractTextract(file,{notify=()=>{},cancelled=()=>false,im
    warning="This Office extraction is incomplete or unverified. "+reasons.join(" ");
   }
  }else if(ext==="pdf"){
-  mode="pdfjs-tesseract";output=await readKnightfallUpstreamPdf(file,{notify,cancelled,maxPages:TEXTRACT_LIMITS.pdfPages});
+  mode="pdfjs-tesseract";output=await readKnightfallUpstreamPdf(file,{notify,cancelled,maxPages:TEXTRACT_LIMITS.pdfPages,language:imageLanguage});
   if(output.includes("[No readable text detected on this scanned page.]"))
    warning="One or more scanned PDF pages produced no readable OCR. Review those pages against the original.";
   if(output.includes("[Notice: Only "))
    warning=[warning,"Only the first 24 PDF pages were processed. Split the document to read later pages."].filter(Boolean).join(" ");
  }else if(IMAGE_EXT.has(ext)){
-  const result=await readKnightfallUpstreamImage(file,{notify,cancelled,rotation:imageRotation==="auto"?0:imageRotation});
+  const result=await readKnightfallUpstreamImage(file,{notify,cancelled,rotation:imageRotation==="auto"?0:imageRotation,language:imageLanguage});
   output=result.text;confidence=result.confidence??null;rotation=result.rotation??null;
   mode="tesseract-ocr";
   warning="Tesseract OCR completed locally. Verify names, dates, amounts, and other critical details against the original.";
