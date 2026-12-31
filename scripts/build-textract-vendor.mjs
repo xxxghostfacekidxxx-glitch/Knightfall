@@ -33,14 +33,22 @@ for(const folder of ["cmaps","standard_fonts","wasm"]){
  catch(error){if(error.code!=="ENOENT")throw error;}
 }
 const tessdata=process.env.TESSDATA_DIR||path.join(root,"toolkit/vendor/tessdata_fast");
-const trained=path.join(tessdata,"eng.traineddata");
-if(!await exists(trained))throw new Error("Missing upstream English OCR model: "+trained);
-await copy(trained,path.join(out,"lang/eng.traineddata"));
-const modelHash=createHash("sha256").update(await readFile(trained)).digest("hex");
+const languages=["eng","spa","fra","deu"];
 const modelCommit=process.env.TESSDATA_COMMIT;
 if(!modelCommit||! /^[0-9a-f]{40}$/.test(modelCommit))throw new Error("TESSDATA_COMMIT must be a full 40-character upstream commit SHA");
+const modelRecords=[];
+for(const language of languages){
+ const trained=path.join(tessdata,language+".traineddata");
+ if(!await exists(trained))throw new Error("Missing upstream OCR model ("+language+"): "+trained);
+ await copy(trained,path.join(out,"lang",language+".traineddata"));
+ const modelHash=createHash("sha256").update(await readFile(trained)).digest("hex");
+ modelRecords.push("File: "+language+".traineddata\nSHA-256: "+modelHash);
+}
 await writeFile(path.join(out,"lang/MODEL-PROVENANCE.txt"),
-  `Source: https://github.com/tesseract-ocr/tessdata_fast/tree/${modelCommit}\nFile: eng.traineddata\nSHA-256: ${modelHash}\nLicense: Apache-2.0 (see ../licenses/tessdata_fast-LICENSE)\n`,"utf8");
+ "Source: https://github.com/tesseract-ocr/tessdata_fast/tree/"+modelCommit+
+ "\nLanguages: "+languages.join(", ")+
+ "\n"+modelRecords.join("\n")+
+ "\nLicense: Apache-2.0 (see ../licenses/tessdata_fast-LICENSE)\n","utf8");
 const coreSource=process.env.CORE_SOURCE_DIR;
 if(!coreSource||!await exists(path.join(coreSource,".gitmodules")) )throw new Error("CORE_SOURCE_DIR must point to the recursively checked out tesseract.js-core v6.0.0 source tree");
 if(!await exists(path.join(coreSource,"PROVENANCE.txt")))throw new Error("Missing exact Tesseract.js Core and submodule provenance record");
