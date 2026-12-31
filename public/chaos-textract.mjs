@@ -210,7 +210,7 @@ renderInsights();
 /* Local diagnostic: a tiny, public synthetic PDF helps distinguish engine
    problems from unreadable scans or unsupported source formats. */
 const capability=$("textract-ocr-availability");
-capability.textContent="Tesseract.js, PDF.js and the English OCR model are served from Knightfall. Recognition runs locally in this browser; no external OCR service is used.";
+capability.textContent="Tesseract.js, PDF.js and the English, Spanish, French, and German OCR models are served from Knightfall. Recognition runs locally in this browser; no external OCR service is used.";
 $("textract-self-test").addEventListener("click",async()=>{
  if(busy)return;
  if(output.value.trim()&&!confirm("Replace the current text preview with PDF and image OCR self-tests?"))return;
