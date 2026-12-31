@@ -187,6 +187,61 @@ export async function readKnightfallUpstreamImage(file,{notify=()=>{},cancelled=
  * provide strong evidence, read columns top-to-bottom instead of row-by-row.
  * Ambiguous layouts retain the page's original item order.
  */
+export function extractKnightfallPdfTableRows(items,pageWidth=612){
+ const width=Number.isFinite(pageWidth)&&pageWidth>0?pageWidth:612;
+ const valid=(items||[]).filter(item=>typeof item?.str==="string"&&item.str.trim()&&
+  Number.isFinite(item.transform?.[4])&&Number.isFinite(item.transform?.[5]))
+  .map(item=>({text:item.str.trim(),x:item.transform[4],
+   right:item.transform[4]+Math.max(0,Number(item.width)||0),
+   y:item.transform[5],height:Math.max(1,Math.hypot(item.transform[2]||0,item.transform[3]||0))}));
+ if(valid.length<6)return null;
+ const rows=[];
+ for(const item of valid.sort((a,b)=>b.y-a.y||a.x-b.x)){
+  const tolerance=Math.max(2.2,item.height*.25);
+  let target=null,best=tolerance;
+  for(const row of rows){const delta=Math.abs(row.y-item.y);if(delta<=best){best=delta;target=row;}}
+  if(!target){target={y:item.y,items:[]};rows.push(target);}
+  target.items.push(item);
+ }
+ const cellGap=Math.max(18,width*.025);
+ const candidates=[];
+ for(const row of rows){
+  row.items.sort((a,b)=>a.x-b.x);
+  const cells=[];
+  for(const item of row.items){
+   let cell=cells.at(-1);
+   if(!cell||item.x-cell.right>cellGap){
+    cell={x:item.x,right:item.right,parts:[item.text]};cells.push(cell);
+   }else{
+    cell.parts.push(item.text);cell.right=Math.max(cell.right,item.right);
+   }
+  }
+  if(cells.length>=2&&cells.length<=6)candidates.push({y:row.y,cells});
+ }
+ if(candidates.length<3)return null;
+ const counts=new Map();
+ for(const row of candidates)counts.set(row.cells.length,(counts.get(row.cells.length)||0)+1);
+ const [columnCount,frequency]=[...counts.entries()].sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0]||[];
+ if(!columnCount||columnCount<2||frequency<3)return null;
+ const aligned=candidates.filter(row=>row.cells.length===columnCount);
+ if(aligned.length<3)return null;
+ const tolerance=Math.max(7,width*.014);
+ const anchors=Array.from({length:columnCount},(_,column)=>{
+  const cells=aligned.map(row=>row.cells[column]);
+  const starts=cells.map(cell=>cell.x),ends=cells.map(cell=>cell.right);
+  const spread=values=>Math.max(...values)-Math.min(...values);
+  return spread(starts)<=spread(ends)?{edge:"start",value:starts.reduce((a,b)=>a+b,0)/starts.length,spread:spread(starts)}:
+   {edge:"end",value:ends.reduce((a,b)=>a+b,0)/ends.length,spread:spread(ends)};
+ });
+ if(anchors.some(anchor=>anchor.spread>tolerance))return null;
+ // Distinct, consistently ordered column anchors are the key safeguard against
+ // mistaking arbitrary text fragments for a grid.
+ for(let i=1;i<anchors.length;i++)
+  if(anchors[i].value-anchors[i-1].value<Math.max(20,width*.035))return null;
+ const output=aligned.sort((a,b)=>b.y-a.y).map(row=>
+  row.cells.map(cell=>cell.parts.join(" ").replace(/\\s+/g," ").trim()).join("\\t"));
+ return output.join("\\n");
+}
 export function orderKnightfallPdfTextItems(items,pageWidth=612){
  const valid=(items||[]).filter(item=>typeof item?.str==="string"&&item.str.trim()&&
   Number.isFinite(item.transform?.[4])&&Number.isFinite(item.transform?.[5]));
@@ -337,7 +392,10 @@ export async function readKnightfallUpstreamPdf(file,{notify=()=>{},cancelled=()
    try{
     const content=await page.getTextContent();
     const pageWidth=Array.isArray(page.view)&&page.view.length>=4?page.view[2]-page.view[0]:612;
-    const selectable=orderKnightfallPdfTextItems(content.items,pageWidth);
+    const table=extractKnightfallPdfTableRows(content.items,pageWidth);
+    const selectable=table?
+     "[Detected coordinate-aligned table; verify cell boundaries]\\n"+table:
+     orderKnightfallPdfTextItems(content.items,pageWidth);
     // A page may contain a small digital heading plus a large scanned receipt,
     // form, or photograph. Text length alone is not enough to classify it.
     const operators=await page.getOperatorList();
