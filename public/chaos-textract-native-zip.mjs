@@ -329,6 +329,7 @@ function pptxSpeakerNotes(raw){
    if(token.name==="sp"){shape={placeholder:"",text:""};continue;}
    if(!shape)continue;
    if(token.name==="ph")shape.placeholder=token.attrs.type||"";
+   if(token.name==="p"&&shape.text&&!/\s$/.test(shape.text))shape.text+=" ";
    if(token.name==="t")reading=true;
    if(token.name==="br"||token.name==="cr")shape.text+=" ";
   }else if(token.type==="text"){
