@@ -45,7 +45,8 @@ test("Textract never returns a broken surrogate pair when the output character c
  assert.equal(result.text,"a".repeat(TEXTRACT_LIMITS.chars-1));
  assert.equal(result.truncated,true);
  assert.match(result.warning,/additional characters were omitted/);
- assert.ok(!/[\\uD800-\\uDBFF]$/.test(result.text));
+ const last=result.text.charCodeAt(result.text.length-1);
+ assert.ok(!(last>=0xd800&&last<=0xdbff),"output must not end with an unpaired high surrogate");
 });
 test("Textract cleans text without destroying paragraphs",()=>{
  assert.equal(normalizeTextractText("A  \r\n\r\nB\u0000\n\n\n\nC"),"A\n\nB\n\n\nC");
