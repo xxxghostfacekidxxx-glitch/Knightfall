@@ -217,8 +217,7 @@ function runLengthDecode(raw,cap){
   if(count<128){
    if(i+count+1>raw.length)throw Error("Truncated PDF run-length stream.");
    for(let n=0;n<=count;n++)out.push(raw[i++]);
-  }else{
-   if(i>=raw.length)throw Error("Truncated PDF run-length sequence.");
+  }else{   if(i>=raw.length)throw Error("Truncated PDF run-length sequence.");
    const value=raw[i++];for(let n=0;n<257-count;n++)out.push(value);
   }
   if(out.length>cap)throw Error("Expanded PDF stream exceeds safety limit.");
@@ -437,8 +436,7 @@ function collectPages(objects){
   if(depth>40||visited.has(id))return;
   visited.add(id);const text=objects.get(id)||"";
   if(/\/Type\s*\/Page\b/.test(text)){ordered.push(id);return;}
-  for(const child of objectReferences(text,"Kids"))walk(child,depth+1);
- }
+  for(const child of objectReferences(text,"Kids"))walk(child,depth+1); }
  if(root)walk(root,0);
  return ordered.length?ordered:candidates;
 }
@@ -554,7 +552,7 @@ export async function readKnightfallPdf(file,{notify=()=>{},cancelled=()=>false,
    const extracted=extractTextOperators(stream,fonts);
    if(extracted)chunks.push(extracted);
   }
-  if(!chunks.length&&drawn.size){
+  if(drawn.size){
    const images=pageImageObjects(page,objects,drawn);
    let recognizedArea=0,attempted=0;
    for(const image of images){
