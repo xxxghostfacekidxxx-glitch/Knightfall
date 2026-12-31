@@ -77,7 +77,7 @@ try {
   await page.locator("#textract-extract").click();
   await page.waitForFunction(() => /HOLA|MUNDO/i.test(document.querySelector("#textract-output")?.value || ""), null, { timeout: 120000 });
   assert.ok([...localLanguageAssets].some(path => path.endsWith("/spa.traineddata")), "Spanish OCR model must load from Knightfall's own origin");
-  assert.equal(await page.locator("#textract-output").inputValue(), "");
+  assert.match(await page.locator("#textract-output").inputValue(), /HOLA|MUNDO/i, "Spanish OCR should produce the expected text");
   assert.deepEqual(pageErrors, [], "Scribe must not throw browser-side errors");
   assert.deepEqual(remoteOcrRequests, [], "Scribe must not call remote OCR/PDF services");
   assert.ok([...localOcrAssets].some(path => path.includes("tesseract")), "Tesseract runtime must load from Knightfall's own vendor assets");
