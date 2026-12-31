@@ -243,7 +243,7 @@ function worksheetRows(raw,strings,styles=[],date1904=false){
    if(date)value=date+" [Excel serial "+value+"]";
   }
   if(cell.formula){
-   const formula="="+cell.formula.slice(0,160);
+   const formula=cell.formula.slice(0,160);
    value=value?value+" [formula: "+formula+"]":"[Formula value not cached: "+formula+"]";
   }
   if(value)row.push((cell.ref||"cell")+"="+value);
