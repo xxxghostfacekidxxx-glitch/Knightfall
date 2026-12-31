@@ -13,7 +13,7 @@ try {
   page.on("request", request => {
     const url = new URL(request.url());
     if (url.pathname.includes("/vendor/textract/")) localOcrAssets.add(url.pathname);
-    if (/\\/lang\\/(?:eng|spa|fra|deu)\\.traineddata$/.test(url.pathname)) localLanguageAssets.add(url.pathname);
+    if (url.pathname.endsWith("/lang/spa.traineddata")) localLanguageAssets.add(url.pathname);
     if (url.origin !== new URL(base).origin && /(tesseract|pdfjs|textract|ocr)/i.test(url.href)) remoteOcrRequests.push(request.url());
   });
 
