@@ -1,6 +1,6 @@
 # Knightfall Scribe · Product and self-hosted engines (December 2026)
 
-**Product ownership boundary:** Knightfall owns the Scribe workbench, interface, document workflow, local integration, extraction orchestration, tests, and Knightfall-specific features. Tesseract.js, tesseract.js-core, PDF.js, Emscripten-generated glue, the PDF.js fonts/CMaps, and the English OCR model remain upstream components under their own licenses. See [Knightfall Scribe ownership and licenses](KNIGHTFALL-TEXTRACT-OWNERSHIP-AND-LICENSES.md), the public [Scribe ownership page](/textract-ownership.html), and the generated [third-party notices](/vendor/textract/THIRD-PARTY-NOTICES.md). The vendor build pins the English model, records its SHA-256, recursively checks out the exact Tesseract.js Core v6.0.0 submodule revisions, and includes the discovered upstream legal files, exact recursive Core/submodule revision provenance, and an npm production-dependency license inventory. Do not remove upstream copyright/license notices or present those engines as Knightfall-authored.
+**Product ownership boundary:** Knightfall owns the Scribe workbench, interface, document workflow, local integration, extraction orchestration, tests, and Knightfall-specific features. Tesseract.js, tesseract.js-core, PDF.js, Emscripten-generated glue, the PDF.js fonts/CMaps, and the English OCR model remain upstream components under their own licenses. See [Knightfall Scribe ownership and licenses](KNIGHTFALL-TEXTRACT-OWNERSHIP-AND-LICENSES.md), the public [Scribe ownership page](/textract-ownership.html), and the generated [third-party notices](/vendor/textract/THIRD-PARTY-NOTICES.md). The vendor build pins the selected language model, records its SHA-256, recursively checks out the exact Tesseract.js Core v6.0.0 submodule revisions, and includes the discovered upstream legal files, exact recursive Core/submodule revision provenance, and an npm production-dependency license inventory. Do not remove upstream copyright/license notices or present those engines as Knightfall-authored.
 
 ## Active engine
 
@@ -12,7 +12,7 @@ The production Scribe dispatch uses pinned, self-hosted upstream browser engines
 
 Runtime files are built into `public/vendor/textract/` by `scripts/build-textract-vendor.mjs`. The `.github/workflows/textract-vendor.yml` workflow runs on changes to the pinned manifest or builder, fetches the open-source language model, builds the runtime assets, and commits the generated files directly to `main`. Cloudflare Pages then sees the generated asset commit through the existing Git integration.
 
-All runtime URLs are same-origin. No external CDN, paid OCR API, remote processing endpoint, or automatic upload of a user's document is used. OCR runs in the browser using a Web Worker and WebAssembly. The English model is currently the only bundled language. Add other languages only with their corresponding licensed traineddata files and explicit size/device testing.
+All runtime URLs are same-origin. No external CDN, paid OCR API, remote processing endpoint, or automatic upload of a user's document is used. OCR runs in the browser using a Web Worker and WebAssembly. English, Spanish, French, and German `tessdata_fast` models are bundled from one pinned upstream commit. The user selects one language per extraction; the worker reinitializes instead of loading every model into memory simultaneously. Additional languages require explicit licensing, provenance, bundle-size, and device-memory review.
 
 ## Active modules
 
@@ -23,7 +23,7 @@ All runtime URLs are same-origin. No external CDN, paid OCR API, remote processi
 - `public/chaos-textract-native-ocr.mjs`: retained experimental Glyph Forge implementation for historical regression/reference tests; no longer the production image OCR path.
 - `public/chaos-textract-lab-core.mjs`: search, word/page counts, line/table/key-value extraction, CSV/JSON exports and text comparison.
 - `public/chaos-textract.mjs` + `public/chaos-textract.html`: responsive workbench, file handling and explicit Miss Chaos draft handoff.
-- `scripts/build-textract-vendor.mjs`: reproducible vendor asset assembly from pinned package versions and the official English model.
+- `scripts/build-textract-vendor.mjs`: reproducible vendor asset assembly from pinned package versions and the official English, Spanish, French, and German models.
 
 ## Privacy and data flow
 
