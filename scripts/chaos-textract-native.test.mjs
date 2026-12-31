@@ -514,3 +514,11 @@ test("Scribe vendor builder and workflow pin every selected traineddata model",(
  assert.match(builder,/SHA-256/);
  assert.match(builder,/MODEL-PROVENANCE\.txt/);
 });
+
+test("selected OCR language reaches both image and scanned-PDF dispatch paths",()=>{
+ const core=readFileSync(new URL("../public/chaos-textract-core.mjs",import.meta.url),"utf8");
+ const ui=readFileSync(new URL("../public/chaos-textract.mjs",import.meta.url),"utf8");
+ assert.match(core,/readKnightfallUpstreamPdf\(file,\{notify,cancelled,maxPages:TEXTRACT_LIMITS\.pdfPages,language:imageLanguage\}\)/);
+ assert.match(core,/readKnightfallUpstreamImage\(file,\{notify,cancelled,rotation:imageRotation===\"auto\"\?0:imageRotation,language:imageLanguage\}\)/);
+ assert.match(ui,/imageLanguage:languageControl\?\.value\|\|\"eng\"/);
+});
