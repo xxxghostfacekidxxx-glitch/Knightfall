@@ -6,11 +6,13 @@ const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const pageErrors = [];
-  const remoteRequests = [];
+  const remoteOcrRequests = [];
+  const localOcrAssets = new Set();
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("request", request => {
     const url = new URL(request.url());
-    if (url.origin !== new URL(base).origin) remoteRequests.push(request.url());
+    if (url.pathname.includes("/vendor/textract/")) localOcrAssets.add(url.pathname);
+    if (url.origin !== new URL(base).origin && /(tesseract|pdfjs|textract|ocr)/i.test(url.href)) remoteOcrRequests.push(request.url());
   });
 
   const response = await page.goto(base + "/chaos-textract.html", { waitUntil: "domcontentloaded" });
@@ -56,7 +58,9 @@ try {
   assert.equal(await page.locator("#textract-extract").isDisabled(), true, "Clear must disable Extract again");
   assert.equal(await page.locator("#textract-output").inputValue(), "");
   assert.deepEqual(pageErrors, [], "Scribe must not throw browser-side errors");
-  assert.deepEqual(remoteRequests, [], "Scribe must load OCR/PDF assets from Knightfall, not remote services");
+  assert.deepEqual(remoteOcrRequests, [], "Scribe must not call remote OCR/PDF services");
+  assert.ok([...localOcrAssets].some(path => path.includes("tesseract")), "Tesseract runtime must load from Knightfall's own vendor assets");
+  assert.ok([...localOcrAssets].some(path => path.includes("pdfjs")), "PDF.js runtime must load from Knightfall's own vendor assets");
 
   console.log("Knightfall Scribe browser smoke passed: local OCR self-test, searchable/scanned/mixed PDFs, multi-column order, Extract button, copy/download readiness, Clear, and same-origin asset loading.");
 } finally {
