@@ -160,6 +160,19 @@ test("PPTX text runs are read in slide order",async()=>{
  const result=await extractTextract(file("deck.pptx",data));
  assert.match(result.text,/Slide 1\nFirst slide/);assert.match(result.text,/Slide 2\nSecond slide/);
 });
+
+test("PPTX table extraction preserves cell boundaries as tab-separated columns",async()=>{
+ const table='<p:sld><a:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tr>'+
+  '<a:tc><a:txBody><a:p><a:r><a:t>Item</a:t></a:r></a:p></a:txBody></a:tc>'+
+  '<a:tc><a:txBody><a:p><a:r><a:t>Amount</a:t></a:r></a:p></a:txBody></a:tc>'+
+  '</a:tr><a:tr><a:tc><a:txBody><a:p><a:r><a:t>Repairs</a:t></a:r></a:p></a:txBody></a:tc>'+
+  '<a:tc><a:txBody><a:p><a:r><a:t>$125</a:t></a:r></a:p></a:txBody></a:tc>'+
+  '</a:tr></a:tbl></a:graphicData></a:graphic></a:graphicFrame></p:sld>';
+ const data=zipPack([["ppt/slides/slide1.xml",table]]);
+ const result=await extractTextract(file("table.pptx",data));
+ assert.match(result.text,/Item\tAmount/);
+ assert.match(result.text,/Repairs\t\$125/);
+});
 test("Office files with many embedded photos do not spend extraction memory on unused images",async()=>{
  const image="X".repeat(3*1024*1024);
  const entries=[["word/document.xml",'<w:document><w:p><w:t>Text still readable</w:t></w:p></w:document>']];
