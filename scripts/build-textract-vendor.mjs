@@ -179,6 +179,6 @@ for(const [packagePath,metadata] of Object.entries(lock.packages||{})){
 await writeFile(path.join(out,"licenses/NPM-DEPENDENCIES.md"),npmInventory.join("\n")+"\n","utf8");
 console.log("Built self-hosted Textract assets:");
 console.log("- Tesseract.js 6.0.1 + tesseract.js-core");
-console.log("- tessdata_fast English, Spanish, French and German traineddata");
+console.log("- tessdata_fast OCR languages: "+languages.join(", "));
 console.log("- PDF.js 4.10.38 with local CMaps, standard fonts and WASM assets");
 console.log("Output: public/vendor/textract");
