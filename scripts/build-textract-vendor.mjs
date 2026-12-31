@@ -111,7 +111,7 @@ const notices=`# Third-party notices
 
 - Tesseract.js 6.0.1 — Apache-2.0 — https://github.com/naptha/tesseract.js
 - tesseract.js-core 6.0.0 — Apache-2.0 for its source package — https://github.com/naptha/tesseract.js-core
-- English \`tessdata_fast\` model — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
+- English, Spanish, French and German \`tessdata_fast\` models — Apache-2.0 — https://github.com/tesseract-ocr/tessdata_fast
 - PDF.js 4.10.38 — Apache-2.0 — https://github.com/mozilla/pdf.js
 - Emscripten 3.1.38 generated WebAssembly glue — MIT or University of Illinois/NCSA; full dual-license text is included at \`licenses/emscripten-LICENSE\`.
 
