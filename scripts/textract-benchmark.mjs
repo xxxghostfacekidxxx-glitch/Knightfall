@@ -62,7 +62,7 @@ async function main(){
    return [engine,path.resolve(root,file)];
   });
   requestedPaths.push(...competitorRequests.map(([,file])=>file));
-  const resolvedPaths=await Promise.all(requestedPaths.map(realpath));
+  const resolvedPaths=await Promise.all(requestedPaths.map(candidate=>realpath(candidate)));
   for(const candidate of resolvedPaths){
    const relative=path.relative(root,candidate);
    if(relative===".."||relative.startsWith(".."+path.sep)||path.isAbsolute(relative))
